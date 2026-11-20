@@ -3,3 +3,7 @@ dist
 *.log
 .DS_Store
 scripts/screenshots
+.env.local
+.env.*.local
+.firebase
+*.tsbuildinfo

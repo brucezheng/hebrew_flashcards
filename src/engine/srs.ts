@@ -9,6 +9,8 @@ export interface CardState {
   due: number;
   reps: number;
   lapses: number;
+  /** Epoch ms of the last change; the newer side wins when syncing devices. */
+  updatedAt?: number;
 }
 
 export type Progress = Record<string, CardState>;
@@ -30,11 +32,17 @@ function startOfDay(now: number): number {
 export function schedule(state: CardState | undefined, grade: Grade, now: number): CardState {
   const prev = state ?? { box: 0, due: now, reps: 0, lapses: 0 };
   if (grade === 'again') {
-    return { box: 0, due: now, reps: prev.reps + 1, lapses: prev.lapses + (state ? 1 : 0) };
+    return { box: 0, due: now, reps: prev.reps + 1, lapses: prev.lapses + (state ? 1 : 0), updatedAt: now };
   }
   const box = Math.min(MAX_BOX, prev.box + (grade === 'easy' ? 2 : 1));
   // Due at the start of the target day, so "tomorrow" means tomorrow morning.
-  return { box, due: startOfDay(now) + INTERVAL_DAYS[box] * DAY_MS, reps: prev.reps + 1, lapses: prev.lapses };
+  return {
+    box,
+    due: startOfDay(now) + INTERVAL_DAYS[box] * DAY_MS,
+    reps: prev.reps + 1,
+    lapses: prev.lapses,
+    updatedAt: now,
+  };
 }
 
 export function isNew(id: string, progress: Progress): boolean {

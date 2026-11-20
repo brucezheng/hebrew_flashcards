@@ -13,7 +13,7 @@ describe('schedule', () => {
 
   it('Again resets to box 0, due now, and counts a lapse for seen cards', () => {
     const s = schedule({ box: 3, due: NOW - DAY, reps: 4, lapses: 0 }, 'again', NOW);
-    expect(s).toEqual({ box: 0, due: NOW, reps: 5, lapses: 1 });
+    expect(s).toEqual({ box: 0, due: NOW, reps: 5, lapses: 1, updatedAt: NOW });
     expect(schedule(undefined, 'again', NOW).lapses).toBe(0);
   });
 

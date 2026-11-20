@@ -17,6 +17,10 @@ npm run build        # type-check and build to dist/
 - Forms with the same spelling (תִּקְטֹל = 3fs and 2ms) are one card listing every parsing.
 - **Keys:** `Space` reveal · `1`/`2`/`3` grade · `S` play audio · `Esc` back.
 
+## Syncing between devices (optional)
+
+Progress is always saved in the browser. To sync it between devices, sign in with Google; the data goes to Firebase (Firestore). Setup, hosting and deployment are covered in **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**. Without the `VITE_FIREBASE_*` settings the app runs local-only and shows no sign-in button.
+
 ## Project layout
 
 ```
@@ -33,9 +37,14 @@ src/engine/          ← engine: no content in here
   decks.ts             content → decks and cards (homograph merging)
   srs.ts               Leitner scheduling and session queue
   storage.ts           localStorage
+src/engine/sync.ts     merge rules for cloud sync (newer card wins)
+src/cloud/cloud.ts     Firebase sign-in + Firestore sync (loaded only if configured)
 src/audio/speaker.ts   audio files + speech synthesis
 public/audio/          recorded audio + manifest.json
 scripts/browser-check.mjs  end-to-end check in real Chrome
+scripts/sync-check.mjs     two-device sync check against the Firebase emulators
+docs/FIREBASE_SETUP.md     cloud sync setup
+firebase.json, firestore.rules  Firebase Hosting + security rules
 ```
 
 ## Adding content
@@ -50,7 +59,7 @@ In `src/data/nouns.ts`:
 { lemma: 'לֵב', gloss: 'heart', translit: 'lēḇ', gender: 'm', plural: 'לִבּוֹת', note: 'Also לֵבָב.' },
 ```
 
-`plural` and `note` are optional. Use `pluralLabel: 'dual'` for duals.
+`plural` and `note` are optional. Use `pluralLabel: 'Dual'` for duals.
 
 ### A strong verb (one line)
 

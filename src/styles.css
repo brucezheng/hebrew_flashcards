@@ -253,6 +253,22 @@ h3 {
   background: var(--surface);
 }
 
+.sync {
+  margin: 0.5rem 0 1rem;
+}
+
+.sync p {
+  margin: 0 0 0.5rem;
+}
+
+.sync .row {
+  margin: 0;
+}
+
+.error {
+  color: var(--again);
+}
+
 /* ---------- Deck screen ---------- */
 
 .chips {

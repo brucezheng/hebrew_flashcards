@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from './audio/speaker';
 import { useSpeaker } from './audio/useSpeaker';
+import { cloud } from './cloud/cloud';
 import { cardsInGroup, DeckScreen } from './components/DeckScreen';
 import { Reference } from './components/Reference';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
+import { SyncPanel } from './components/SyncPanel';
 import { content } from './data';
 import { buildDecks } from './engine/decks';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadState, saveState, type Settings } from './engine/storage';
+import { mergeRemote } from './engine/sync';
 
 type View =
   | { name: 'home' }
@@ -24,7 +27,19 @@ export function App() {
   const { progress, settings } = saved;
   const now = Date.now();
 
-  useEffect(() => saveState(saved), [saved]);
+  const savedRef = useRef(saved);
+  savedRef.current = saved;
+
+  useEffect(() => {
+    saveState(saved);
+    cloud.schedulePush();
+  }, [saved]);
+  useEffect(() => {
+    void cloud.start({
+      getLocal: () => savedRef.current,
+      applyRemote: (remote) => setSaved((s) => mergeRemote(s, remote)),
+    });
+  }, []);
   useEffect(() => {
     speaker.rate = settings.speechRate;
   }, [settings.speechRate]);
@@ -40,7 +55,8 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [view]);
 
-  const updateSettings = (patch: Partial<Settings>) => setSaved((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+  const updateSettings = (patch: Partial<Settings>) =>
+    setSaved((s) => ({ ...s, settings: { ...s.settings, ...patch }, settingsUpdatedAt: Date.now() }));
 
   const onGrade = (cardId: string, grade: Grade) =>
     setSaved((s) => ({ ...s, progress: { ...s.progress, [cardId]: schedule(s.progress[cardId], grade, Date.now()) } }));
@@ -111,6 +127,7 @@ export function App() {
 
             <section className="settings">
               <h2>Settings</h2>
+              <SyncPanel />
               <label>
                 New cards per session
                 <input

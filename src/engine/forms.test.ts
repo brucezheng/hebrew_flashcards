@@ -229,7 +229,7 @@ describe('decks', () => {
 
   it('builds one deck per conjugation plus nouns and both suffix decks', () => {
     expect(decks.map((d) => d.id)).toEqual(['nouns', 'verbs:qal.perf', 'verbs:qal.impf', 'possessive', 'object']);
-    expect(decks[0].cards).toHaveLength(20);
+    expect(decks[0].cards).toHaveLength(40);
   });
 
   it('merges homographs into one card listing every parsing', () => {

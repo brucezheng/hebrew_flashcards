@@ -17,6 +17,8 @@ export const DEFAULT_SETTINGS: Settings = { newPerSession: 10, speechRate: 0.8, 
 export interface SavedState {
   progress: Progress;
   settings: Settings;
+  /** Epoch ms of the last settings change (0 = never changed). */
+  settingsUpdatedAt: number;
 }
 
 export function loadState(): SavedState {
@@ -27,12 +29,13 @@ export function loadState(): SavedState {
       return {
         progress: parsed.progress ?? {},
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
+        settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
       };
     }
   } catch {
     // fall through to defaults
   }
-  return { progress: {}, settings: { ...DEFAULT_SETTINGS } };
+  return { progress: {}, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0 };
 }
 
 export function saveState(state: SavedState): void {

@@ -1,0 +1,62 @@
+import { cloud } from '../cloud/cloud';
+import { useCloudStatus } from '../cloud/useCloud';
+
+function time(ms: number): string {
+  return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+export function SyncPanel() {
+  const status = useCloudStatus();
+  if (status.state === 'off') return null;
+
+  if (status.state === 'loading') return <p className="muted small">Loading sync…</p>;
+
+  if (status.state === 'signed-out') {
+    return (
+      <div className="sync" data-testid="sync">
+        <p className="small">Sign in to sync your progress between devices. Without signing in, progress stays on this device.</p>
+        <button type="button" onClick={() => void cloud.signIn()}>
+          Sign in with Google
+        </button>
+        {status.error && <p className="small error">Sign-in failed: {status.error}</p>}
+      </div>
+    );
+  }
+
+  const who = status.user.email ?? status.user.name ?? 'your account';
+  let line: string;
+  switch (status.state) {
+    case 'connecting':
+      line = 'Connecting…';
+      break;
+    case 'pending':
+      line = navigator.onLine
+        ? 'Saving…'
+        : 'Offline: progress is saved on this device and will sync when you are back online.';
+      break;
+    case 'synced':
+      line = `Synced at ${time(status.lastSynced)}`;
+      break;
+    case 'error':
+      line = `Sync error: ${status.error}. Progress is still saved on this device.`;
+      break;
+  }
+
+  return (
+    <div className="sync" data-testid="sync">
+      <p className={`small ${status.state === 'error' ? 'error' : ''}`}>
+        {line} <span className="muted">· {who}</span>
+      </p>
+      <div className="row">
+        {status.state === 'error' && (
+          <button type="button" onClick={() => cloud.retry()}>
+            Retry
+          </button>
+        )}
+        <button type="button" className="secondary" onClick={() => void cloud.signOut()}>
+          Sign out
+        </button>
+      </div>
+    </div>
+  );
+}
