@@ -18,7 +18,7 @@ export const lessonUnits: LessonUnitDef[] = [
           'This lesson covers the first five letters. Learn each one, then practice: name each letter, and pick each letter out by its name. Anything you miss comes back until you get it.',
         ],
         letters: [
-          { letter: 'א', tip: 'A slanted stroke with an arm on each side. Alef has no sound of its own: it holds a vowel, so אָ is simply "a".' },
+          { letter: 'א', tip: 'A slanted stroke with an arm on each side. Alef has no sound of its own: it holds a vowel, which are indicated by diacritics. For example the dot in אָ makes it an "a".' },
           { letter: 'ב', tip: 'Bet means "house": a box that is open on the left, with a small heel sticking out at the bottom right. It makes a "v" sound, but sometimes a harder "b" sound when it has a dagesh (we\'ll learn what a dagesh is later).' },
           { letter: 'ג', tip: 'A stroke coming down, with a foot that kicks out to the left at the bottom.' },
           { letter: 'ד', tip: 'A roof with one leg on the right. The roof pokes out past the leg, making a sharp corner. Resh (ר), which comes later, is rounded instead.' },
