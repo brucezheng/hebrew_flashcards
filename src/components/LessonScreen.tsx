@@ -201,12 +201,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
     return (
       <div className="session-done" data-testid="lesson-done">
         <h2>Lesson complete</h2>
-        <p>
-          {lesson.review
-            ? `You got all ${lesson.practiceItems.length} letters and final forms right.`
-            : `You can name all ${lesson.items.length} letters and pick each one out by name.`}{' '}
-          {practice.missed === 0 ? 'No misses.' : `${practice.missed} miss${practice.missed === 1 ? '' : 'es'} along the way.`}
-        </p>
         <div className="row">
           {next && (
             <button type="button" className="primary" onClick={() => onOpen(next.id)}>

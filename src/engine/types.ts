@@ -18,9 +18,9 @@ export interface LetterEntry {
   name: string;
   /** Pointed Hebrew name. The audio button speaks this. */
   hebrewName: string;
-  /** Transliteration of the Hebrew name: 'ḇêṯ'. */
+  /** Transliteration of the Hebrew name: 'vet'. */
   nameTranslit: string;
-  /** Transliteration: 'b', 'ḇ'. */
+  /** Transliteration: 'b', 'v', 'kh'. */
   translit: string;
   /** How to say it: 'b as in "boy"'. */
   sound: string;
@@ -35,7 +35,7 @@ export interface VowelEntry {
   /** Consonant the card shows the sign on, if not the default carrier. */
   carrier?: string;
   name: string;
-  /** Transliteration of the vowel alone: 'a', 'ā', 'ᵊ'. */
+  /** Transliteration of the vowel alone: 'a', 'e'. */
   translit: string;
   sound: string;
   /** Vowel class; shewa has none. */

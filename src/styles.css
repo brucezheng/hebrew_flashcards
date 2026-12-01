@@ -799,7 +799,7 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  /* One shared text baseline, however tall each value is (a boxed ʾ, a Hebrew word). */
+  /* One shared text baseline, however tall each value is (a boxed ', a Hebrew word). */
   align-items: baseline;
   gap: 0.5rem 1.5rem;
   margin: 0.75rem 0 0;
@@ -994,7 +994,7 @@ tbody th {
   font-style: italic;
 }
 
-/* A single transliterated sound: boxed and enlarged so marks like ʾ ʿ ᵊ can't be missed. */
+/* A single transliterated sound: boxed and enlarged so a lone ' can't be missed. */
 .translit-symbol {
   display: inline-block;
   min-width: 1.8em;

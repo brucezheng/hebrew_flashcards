@@ -1,6 +1,6 @@
 /**
- * A transliteration. A single sound (ʾ, ḇ, ᵊ) is shown large and boxed, because
- * marks like ʾ and ʿ are easy to miss at text size. Words are shown as text.
+ * A transliteration. A single sound (', v, kh) is shown large and boxed, because
+ * a lone apostrophe (for א and ע) is easy to miss at text size. Words are shown as text.
  */
 export function Translit({ text }: { text: string }) {
   const symbol = Array.from(text.normalize('NFC')).length <= 2;

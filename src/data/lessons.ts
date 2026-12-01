@@ -18,7 +18,7 @@ export const lessonUnits: LessonUnitDef[] = [
           'This lesson covers the first five letters. Learn each one, then practice: name each letter, and pick each letter out by its name. Anything you miss comes back until you get it.',
         ],
         letters: [
-          { letter: 'א', tip: 'A slanted stroke with an arm on each side. Alef has no sound of its own: it holds a vowel, which are indicated by diacritics. For example the dot in אָ makes it an "a".' },
+          { letter: 'א', tip: 'Alef has default sound of its own: it is more like a container for vowel sounds which are indicated by diacritics. For example the dot below "Alef" in אָ makes it an "a" sound.' },
           { letter: 'ב', tip: 'Bet means "house": a box that is open on the left, with a small heel sticking out at the bottom right. It makes a "v" sound, but sometimes a harder "b" sound when it has a dagesh (we\'ll learn what a dagesh is later).' },
           { letter: 'ג', tip: 'A stroke coming down, with a foot that kicks out to the left at the bottom.' },
           { letter: 'ד', tip: 'A roof with one leg on the right. The roof pokes out past the leg, making a sharp corner. Resh (ר), which comes later, is rounded instead.' },
@@ -27,12 +27,12 @@ export const lessonUnits: LessonUnitDef[] = [
       },
       {
         id: 'alphabet-2',
-        title: 'Waw to Yod',
+        title: 'Vav to Yod',
         intro: [
           'Five more letters. Three of them are thin strokes that are easy to mix up (ו ז י), so look closely at their heads and how far down they reach.',
         ],
         letters: [
-          { letter: 'ו', tip: 'A single upright stroke with a small head pointing left. Waw is said v today; transliteration writes w, its original sound.' },
+          { letter: 'ו', tip: 'A single upright stroke with a small head pointing left. Vav sounds v (it was originally w).' },
           { letter: 'ז', tip: 'Like ו, but the head sticks out on both sides instead of only to the left.' },
           { letter: 'ח', tip: 'Two legs joined by a roof, closed on both sides. ה has a gap at the top left; ח does not. It sounds like the ch in Scottish "loch".' },
           { letter: 'ט', tip: 'Rounded at the bottom and open at the top, with the right arm curling in.' },
@@ -54,7 +54,7 @@ export const lessonUnits: LessonUnitDef[] = [
       },
       {
         id: 'alphabet-4',
-        title: 'Samek to Tsade',
+        title: 'Samekh to Tsade',
         intro: [
           'Four more letters. Two of them (פ צ) also have final forms, which come in Lesson 6.',
         ],
@@ -67,12 +67,12 @@ export const lessonUnits: LessonUnitDef[] = [
       },
       {
         id: 'alphabet-5',
-        title: 'Qof to Tav',
+        title: 'Kof to Tav',
         intro: [
           'The last letters of the alphabet. ש is one letter with two sounds: a dot over its right arm makes it Shin (sh), a dot over its left arm makes it Sin (s). Learn them as two letters.',
         ],
         letters: [
-          { letter: 'ק', tip: 'Like ה, but the left leg drops below the line. Qof was originally a k said further back in the throat; today it sounds k.' },
+          { letter: 'ק', tip: 'Like ה, but the left leg drops below the line. Kof was originally a k said further back in the throat; today it sounds k.' },
           { letter: 'ר', tip: 'A rounded corner with one leg. Compare ד, whose roof pokes out at a sharp corner.' },
           { letter: 'שׂ', tip: 'Three arms rising from a base, like a crown. The dot over the left arm makes it Sin: s, as in "sit".' },
           { letter: 'שׁ', tip: 'The same shape with the dot over the right arm: Shin, sh as in "shut".' },

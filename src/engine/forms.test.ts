@@ -298,7 +298,7 @@ describe('alphabet decks', () => {
   it('shows vowels on בּ, and hateph vowels under א', () => {
     const card = (name: string) => vowels.cards.find((c) => c.gloss === name)!;
     expect(card('Patah').hebrew).toBe(nfc('בַּ'));
-    expect(card('Holem waw').hebrew).toBe(nfc('בּוֹ'));
+    expect(card('Holem vav').hebrew).toBe(nfc('בּוֹ'));
     expect(card('Hireq yod').hebrew).toBe(nfc('בִּי'));
     expect(card('Hateph segol').hebrew).toBe(nfc('אֱ'));
   });

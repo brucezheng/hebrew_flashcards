@@ -26,6 +26,10 @@ Lessons come first on the home screen, grouped into units. The first unit, **The
 - **Alphabet decks:** Consonants has one card per letter shape: the 22 letters, the 5 final forms, שׁ and שׂ, and each begadkefat letter with and without dagesh lene. Vowels shows each vowel point (and vowel letter: ִי ֵי ֶי וֹ וּ ָה) on בּ, so it reads as a syllable (בַּ ba); hateph vowels are shown under א. On these cards the audio is the answer (the letter's Hebrew name, the vowel's syllable), so the play button, `S` and auto-play wait until the answer is shown.
 - **Keys:** `Space` reveal · `1`/`2`/`3` grade · `S` play audio · `Esc` back.
 
+## Transliteration
+
+Transliteration everywhere in the app follows the Academy of the Hebrew Language's **2006 romanization rules**: v, kh, f and ẖ, ts, sh, and plain a e i o u without length marks. The full mapping and rules are in **[docs/TRANSLITERATION.md](docs/TRANSLITERATION.md)**. Follow it for any new `translit`.
+
 ## Syncing between devices (optional)
 
 Progress is always saved in the browser. To sync it between devices, sign in with Google; the data goes to Firebase (Firestore). Setup, hosting and deployment are covered in **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**. With sync set up, a signed-out device opens on a fullscreen sign-in screen; **Continue without signing in** is remembered on that device (signing in later from Settings, then out, brings the screen back). Without the `VITE_FIREBASE_*` settings the app runs local-only and shows no sign-in screen or button.
@@ -56,6 +60,7 @@ public/audio/          recorded audio + manifest.json
 scripts/browser-check.mjs  end-to-end check in real Chrome
 scripts/sync-check.mjs     two-device sync check against the Firebase emulators
 docs/FIREBASE_SETUP.md     cloud sync setup
+docs/TRANSLITERATION.md    the transliteration standard (Academy 2006)
 firebase.json, firestore.rules  Firebase Hosting + security rules
 ```
 
@@ -93,7 +98,7 @@ Each `letter` must exist in `alphabet.ts`, which supplies its name, sound and au
 In `src/data/nouns.ts`:
 
 ```ts
-{ lemma: 'לֵב', gloss: 'heart', translit: 'lēḇ', gender: 'm', plural: 'לִבּוֹת', note: 'Also לֵבָב.' },
+{ lemma: 'לֵב', gloss: 'heart', translit: 'lev', gender: 'm', plural: 'לִבּוֹת', note: 'Also לֵבָב.' },
 ```
 
 `plural` and `note` are optional. Use `pluralLabel: 'Dual'` for duals.
