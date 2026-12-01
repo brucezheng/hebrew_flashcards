@@ -44,6 +44,26 @@ export interface VowelEntry {
   note?: string;
 }
 
+// ---------- Lessons ----------
+
+export interface LessonDef {
+  /** Stable ID; completion is saved under it. */
+  id: string;
+  title: string;
+  /** Paragraphs shown before the letters. */
+  intro: string[];
+  /** Letters taught, in order. `letter` matches an entry in `letters`. */
+  letters: { letter: string; tip: string }[];
+  /** A review: no teaching pages; practices every letter from the earlier lessons of the unit. */
+  review?: boolean;
+}
+
+export interface LessonUnitDef {
+  id: string;
+  title: string;
+  lessons: LessonDef[];
+}
+
 // ---------- Nouns ----------
 
 export interface NounEntry {

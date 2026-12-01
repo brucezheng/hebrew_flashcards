@@ -3,11 +3,14 @@ import { speaker } from './audio/speaker';
 import { useSpeaker } from './audio/useSpeaker';
 import { cloud } from './cloud/cloud';
 import { cardsInGroup, DeckScreen } from './components/DeckScreen';
+import { LessonScreen, LetterList } from './components/LessonScreen';
 import { Reference } from './components/Reference';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { SyncPanel } from './components/SyncPanel';
 import { content } from './data';
+import { LOOK_ALIKES, lessonUnits } from './data/lessons';
 import { buildDecks } from './engine/decks';
+import { buildUnits } from './engine/lessons';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadState, saveState, type Settings } from './engine/storage';
 import { mergeRemote } from './engine/sync';
@@ -16,15 +19,18 @@ type View =
   | { name: 'home' }
   | { name: 'deck'; deckId: string }
   | { name: 'session'; deckId: string; mode: StudyMode; queue: string[]; run: number }
+  | { name: 'lesson'; lessonId: string; run: number }
   | { name: 'reference' };
 
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
+  const units = useMemo(() => buildUnits(lessonUnits, content.letters), []);
+  const allLessons = useMemo(() => units.flatMap((u) => u.lessons), [units]);
   const [saved, setSaved] = useState(loadState);
   const [view, setView] = useState<View>({ name: 'home' });
   const [groups, setGroups] = useState<Record<string, string | null>>({});
   const speakerState = useSpeaker();
-  const { progress, settings } = saved;
+  const { progress, settings, lessons } = saved;
   const now = Date.now();
 
   const savedRef = useRef(saved);
@@ -58,6 +64,13 @@ export function App() {
   const updateSettings = (patch: Partial<Settings>) =>
     setSaved((s) => ({ ...s, settings: { ...s.settings, ...patch }, settingsUpdatedAt: Date.now() }));
 
+  // The first finish is kept; finishing again changes nothing.
+  const completeLesson = (lessonId: string) =>
+    setSaved((s) => (s.lessons[lessonId] ? s : { ...s, lessons: { ...s.lessons, [lessonId]: { completedAt: Date.now() } } }));
+
+  const openLesson = (lessonId: string) =>
+    setView((v) => ({ name: 'lesson', lessonId, run: v.name === 'lesson' ? v.run + 1 : 0 }));
+
   const onGrade = (cardId: string, grade: Grade) =>
     setSaved((s) => ({ ...s, progress: { ...s.progress, [cardId]: schedule(s.progress[cardId], grade, Date.now()) } }));
 
@@ -74,6 +87,7 @@ export function App() {
   };
 
   const deck = 'deckId' in view ? decks.find((d) => d.id === view.deckId) : undefined;
+  const lessonIndex = view.name === 'lesson' ? allLessons.findIndex((l) => l.id === view.lessonId) : -1;
 
   return (
     <div className="app">
@@ -107,23 +121,69 @@ export function App() {
         )}
         {view.name === 'home' && (
           <>
-            <ul className="deck-list">
-              {decks.map((d) => {
-                const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
-                const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
+            <section className="home-section">
+              <h2>Lessons</h2>
+              {units.map((unit) => {
+                const upNext = unit.lessons.find((l) => !lessons[l.id]);
+                const finished = unit.lessons.filter((l) => lessons[l.id]).length;
                 return (
-                  <li key={d.id}>
-                    <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
-                      <span className="deck-title">{d.title}</span>
-                      <span className="muted small">{d.subtitle}</span>
-                      <span className="deck-counts">
-                        <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
+                  <div key={unit.id}>
+                    <h3 className="unit-title">
+                      {unit.title}{' '}
+                      <span className="muted small">
+                        {finished} of {unit.lessons.length} done
                       </span>
-                    </button>
-                  </li>
+                    </h3>
+                    <ol className="lesson-list">
+                      {unit.lessons.map((l) => {
+                        const done = !!lessons[l.id];
+                        const state = done ? 'done' : l === upNext ? 'next' : '';
+                        return (
+                          <li key={l.id}>
+                            <button
+                              type="button"
+                              className={`lesson-tile ${state}`}
+                              data-lesson={l.id}
+                              onClick={() => openLesson(l.id)}
+                            >
+                              <span className="lesson-number" aria-hidden="true">
+                                {done ? '✓' : l.number}
+                              </span>
+                              <span className="lesson-text">
+                                <span className="deck-title">{l.title}</span>
+                                {l.items.length > 0 && <LetterList items={l.items} className="lesson-preview" />}
+                                <span className="lesson-status">{done ? 'Done' : l === upNext ? 'Up next' : ''}</span>
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
                 );
               })}
-            </ul>
+            </section>
+
+            <section className="home-section">
+              <h2>Flashcards</h2>
+              <ul className="deck-list">
+                {decks.map((d) => {
+                  const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
+                  const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
+                  return (
+                    <li key={d.id}>
+                      <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
+                        <span className="deck-title">{d.title}</span>
+                        <span className="muted small">{d.subtitle}</span>
+                        <span className="deck-counts">
+                          <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
 
             <section className="settings">
               <h2>Settings</h2>
@@ -181,6 +241,19 @@ export function App() {
             onGrade={onGrade}
             onExit={() => setView({ name: 'deck', deckId: deck.id })}
             onRestart={() => startSession(deck.id, view.mode, view.run + 1)}
+          />
+        )}
+
+        {view.name === 'lesson' && lessonIndex >= 0 && (
+          <LessonScreen
+            key={`${view.lessonId}#${view.run}`}
+            lesson={allLessons[lessonIndex]}
+            next={allLessons[lessonIndex + 1]}
+            lookAlikes={LOOK_ALIKES}
+            autoPlay={settings.autoPlay}
+            onComplete={completeLesson}
+            onOpen={openLesson}
+            onExit={() => setView({ name: 'home' })}
           />
         )}
 

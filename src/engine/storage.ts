@@ -12,10 +12,19 @@ export interface Settings {
   autoPlay: boolean;
 }
 
+/** A finished lesson. Once finished, a lesson stays finished. */
+export interface LessonRecord {
+  completedAt: number;
+}
+
+export type LessonProgress = Record<string, LessonRecord>;
+
 export const DEFAULT_SETTINGS: Settings = { newPerSession: 10, speechRate: 0.8, autoPlay: false };
 
 export interface SavedState {
   progress: Progress;
+  /** Lesson ID → when it was first finished. */
+  lessons: LessonProgress;
   settings: Settings;
   /** Epoch ms of the last settings change (0 = never changed). */
   settingsUpdatedAt: number;
@@ -28,6 +37,7 @@ export function loadState(): SavedState {
       const parsed = JSON.parse(raw) as Partial<SavedState>;
       return {
         progress: parsed.progress ?? {},
+        lessons: parsed.lessons ?? {},
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
       };
@@ -35,7 +45,7 @@ export function loadState(): SavedState {
   } catch {
     // fall through to defaults
   }
-  return { progress: {}, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0 };
+  return { progress: {}, lessons: {}, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0 };
 }
 
 export function saveState(state: SavedState): void {

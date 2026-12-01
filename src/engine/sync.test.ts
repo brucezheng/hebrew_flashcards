@@ -4,8 +4,9 @@ import { DEFAULT_SETTINGS, type SavedState } from './storage';
 import { localChanges, mergeRemote, parseRemote } from './sync';
 
 const card = (box: number, updatedAt?: number): CardState => ({ box, due: 0, reps: box, lapses: 0, updatedAt });
-const state = (progress: SavedState['progress'], settingsUpdatedAt = 0): SavedState => ({
+const state = (progress: SavedState['progress'], settingsUpdatedAt = 0, lessons: SavedState['lessons'] = {}): SavedState => ({
   progress,
+  lessons,
   settings: { ...DEFAULT_SETTINGS },
   settingsUpdatedAt,
 });
@@ -65,9 +66,43 @@ describe('localChanges', () => {
   });
 });
 
+describe('lessons', () => {
+  const done = (completedAt: number) => ({ completedAt });
+
+  it('a lesson finished on either device counts as finished on both', () => {
+    let phone = state({}, 0, { 'alphabet-1': done(100) });
+    let laptop = state({}, 0, { 'alphabet-2': done(200) });
+    const cloud: { progress: SavedState['progress']; lessons?: SavedState['lessons'] } = { progress: {} };
+    for (const device of [phone, laptop]) cloud.lessons = { ...cloud.lessons, ...localChanges(device, cloud)?.lessons };
+    phone = mergeRemote(phone, cloud);
+    laptop = mergeRemote(laptop, cloud);
+    expect(phone.lessons).toEqual({ 'alphabet-1': done(100), 'alphabet-2': done(200) });
+    expect(laptop.lessons).toEqual(phone.lessons);
+  });
+
+  it('keeps the first finish when both devices finished the same lesson', () => {
+    const local = state({}, 0, { 'alphabet-1': done(100) });
+    expect(mergeRemote(local, { progress: {}, lessons: { 'alphabet-1': done(500) } })).toBe(local);
+    expect(localChanges(local, { progress: {}, lessons: { 'alphabet-1': done(500) } })).toBeNull();
+  });
+
+  it('documents written before lessons existed merge cleanly', () => {
+    const local = state({ a: card(1, 100) }, 0, { 'alphabet-1': done(100) });
+    expect(mergeRemote(local, { progress: { a: card(1, 100) } })).toBe(local);
+    expect(localChanges(local, { progress: { a: card(1, 100) } })).toEqual({
+      progress: {},
+      lessons: { 'alphabet-1': done(100) },
+    });
+  });
+});
+
 describe('parseRemote', () => {
   it('drops malformed entries and missing documents', () => {
     expect(parseRemote(undefined)).toEqual({ progress: {} });
     expect(parseRemote({ progress: { a: card(1, 1), b: { box: 'x' }, c: null } })).toEqual({ progress: { a: card(1, 1) } });
+    expect(parseRemote({ progress: {}, lessons: { x: { completedAt: 5 }, y: { completedAt: 'soon' }, z: null } })).toEqual({
+      progress: {},
+      lessons: { x: { completedAt: 5 } },
+    });
   });
 });

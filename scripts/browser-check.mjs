@@ -2,8 +2,8 @@
 // Usage: npm run dev  (in another terminal), then npm run check:browser, or
 //        node scripts/browser-check.mjs [http://localhost:5173]
 // Drives a multi-card study session with audio on every card, a practice
-// session, the alphabet decks (audio held back until the answer is shown), the
-// Reference view, phone width and dark mode. Screenshots go to
+// session, the alphabet decks (audio held back until the answer is shown), a
+// lesson from start to finish, the Reference view, phone width and dark mode. Screenshots go to
 // scripts/screenshots/.
 
 import { chromium } from 'playwright';
@@ -208,16 +208,29 @@ await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
 
 // ---------- Alphabet: the audio is the answer, so it waits for the reveal ----------
+/** Horizontal distance (px) from the card's center to the center of the word on its front. */
+const offCenter = () =>
+  page.evaluate(() => {
+    const word = document.querySelector('.card-front > :first-child').getBoundingClientRect();
+    const card = document.querySelector('.card').getBoundingClientRect();
+    return Math.round(word.left + word.width / 2 - (card.left + card.width / 2));
+  });
 await page.getByRole('button', { name: /Consonants/ }).click();
 await page.getByRole('button', { name: /^Practice all/ }).click();
 for (let i = 0; i < 3; i++) {
   const front = (await page.textContent('.card-hebrew')).trim();
   check(!(await page.isVisible('button.play')), `letter ${front}: no play button before reveal`);
+  const hiddenOff = await offCenter();
   const from = await logLength();
   await page.keyboard.press('s');
   await page.waitForTimeout(300);
   check((await logLength()) === from, `letter ${front}: S does nothing before reveal`);
   await page.keyboard.press(' ');
+  const shownOff = await offCenter();
+  check(
+    Math.abs(hiddenOff) <= 1 && Math.abs(shownOff) <= 1,
+    `letter ${front}: centered with the play button hidden and shown (${hiddenOff}px, ${shownOff}px off)`,
+  );
   const name = (await page.textContent('[data-testid=card-back] .details .spoken')).trim();
   await page.click('button.play');
   const sp = await waitForSpeech(name, from);
@@ -246,6 +259,67 @@ for (let i = 0; i < 3; i++) {
 await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
 await autoPlay.uncheck();
+
+// ---------- Lesson: teach, then practice until every answer is right ----------
+check(await page.isVisible('.lesson-tile.next[data-lesson=alphabet-1]'), 'home: Lesson 1 is up next');
+await page.click('[data-lesson=alphabet-1]');
+check(await page.isVisible('[data-testid=lesson-intro]'), 'Lesson 1 opens on its intro');
+await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
+await page.keyboard.press('Enter');
+const taught = [];
+for (let i = 0; i < 10 && (await page.isVisible('[data-testid=lesson-teach]')); i++) {
+  taught.push((await page.textContent('.teach-glyph')).trim());
+  if (i === 1) {
+    const name = (await page.textContent('.teach-card .details .spoken')).trim();
+    const from = await logLength();
+    await page.keyboard.press('s');
+    check((await waitForSpeech(name, from)).ok, `teach page: S says the letter's name ${name}`);
+    await page.screenshot({ path: SHOTS + '13-lesson-teach.png' });
+  }
+  await page.keyboard.press('Enter');
+}
+check(taught.join(' ') === 'א ב ג ד ה', `Lesson 1 teaches one letter per page: ${taught.join(' ')}`);
+check((await page.locator('.letter-tile').count()) === 5, 'summary page shows the 5 letters');
+await page.screenshot({ path: SHOTS + '13b-lesson-ready.png' });
+await page.keyboard.press('Enter');
+
+const quiz = async () => ({
+  answer: await page.getAttribute('.quiz-card', 'data-answer'),
+  direction: await page.getAttribute('.quiz-card', 'data-direction'),
+  options: await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item)),
+});
+let q = await quiz();
+check(q.options.length === 4 && q.options.includes(q.answer), 'question has 4 options including the answer');
+check(q.direction === 'name' && !(await page.isVisible('button.play')), 'naming question: no audio until answered');
+// Miss the first question on purpose.
+const missedQ = q;
+await page.keyboard.press(String(q.options.findIndex((o) => o !== q.answer) + 1));
+const wrongFb = (await page.textContent('[data-testid=lesson-feedback]')).replace(/\s+/g, ' ');
+check(/Not quite/.test(wrongFb) && /your answer/.test(wrongFb), `wrong answer shows both letters: ${wrongFb.slice(0, 70)}`);
+await page.screenshot({ path: SHOTS + '14-lesson-wrong.png' });
+await page.keyboard.press('Enter');
+let asked = 0;
+let cameBack = false;
+while (!(await page.isVisible('[data-testid=lesson-done]')) && asked < 40) {
+  q = await quiz();
+  asked++;
+  if (asked === 4) cameBack = q.answer === missedQ.answer && q.direction === missedQ.direction;
+  await page.keyboard.press(String(q.options.indexOf(q.answer) + 1));
+  if (q.direction === 'letter' && !(await page.isVisible('.feedback.right'))) check(false, `right answer to ${q.answer} marked correct`);
+  await page.keyboard.press('Enter');
+}
+check(cameBack, `missed question (${missedQ.answer}, ${missedQ.direction}) came back 3 questions later`);
+check(asked === 10, `practice ended once all 10 questions were right (${asked} answers after the miss)`);
+const savedLessons = await page.evaluate(() => JSON.parse(localStorage.getItem('hebrew-flashcards:v1')).lessons);
+check(!!savedLessons['alphabet-1'], 'finishing the lesson is saved');
+await page.screenshot({ path: SHOTS + '15-lesson-done.png' });
+await page.keyboard.press('Escape');
+check(
+  (await page.isVisible('.lesson-tile.done[data-lesson=alphabet-1]')) &&
+    (await page.isVisible('.lesson-tile.next[data-lesson=alphabet-2]')),
+  'home: Lesson 1 done, Lesson 2 up next',
+);
+await page.screenshot({ path: SHOTS + '16-home-lessons.png' });
 
 // ---------- Reference ----------
 await page.getByRole('button', { name: 'Reference' }).click();
@@ -293,6 +367,15 @@ await p2.screenshot({ path: SHOTS + '08-phone-dark-reference.png' });
 await p2.getByRole('tab', { name: 'Alphabet' }).click();
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on the Alphabet tables');
 await p2.screenshot({ path: SHOTS + '12-phone-dark-alphabet.png', fullPage: true });
+await p2.goto(APP);
+await p2.click('[data-lesson=alphabet-2]');
+await p2.keyboard.press('Enter');
+check((await overflow()) <= 0, 'phone width: no horizontal page scroll on a lesson page');
+await p2.screenshot({ path: SHOTS + '17-phone-dark-teach.png' });
+for (let i = 0; i < 6; i++) await p2.keyboard.press('Enter');
+await p2.locator('.option').first().click();
+check((await overflow()) <= 0, 'phone width: no horizontal page scroll on a lesson question');
+await p2.screenshot({ path: SHOTS + '18-phone-dark-question.png' });
 await phone.close();
 
 const light = await browser.newContext({ viewport: { width: 375, height: 760 }, colorScheme: 'light' });

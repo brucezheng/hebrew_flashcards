@@ -9,6 +9,14 @@ export function He({ children, className = '' }: { children: ReactNode; classNam
   );
 }
 
+// A run of Hebrew words (letters and points, with spaces or maqaf between them).
+const HEBREW_RUN = /([֑-״יִ-ﭏ]+(?:[ ־][֑-״יִ-ﭏ]+)*)/;
+
+/** English prose with Hebrew in it: the Hebrew is set in the Hebrew font, right to left. */
+export function HebrewText({ text }: { text: string }) {
+  return <>{text.split(HEBREW_RUN).map((part, i) => (i % 2 ? <He key={i} className="inline-he">{part}</He> : part))}</>;
+}
+
 /** A Hebrew word you can click to hear. */
 export function SpokenWord({ text, className = '' }: { text: string; className?: string }) {
   const speaker = useSpeaker();

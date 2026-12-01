@@ -1,13 +1,16 @@
 // Merging progress between devices. Pure functions; the Firebase wiring is in
 // src/cloud/. Each card (and the settings object) carries an updatedAt
-// timestamp, and for each one the newer side wins.
+// timestamp, and for each one the newer side wins. A lesson finished on either
+// side counts as finished.
 
 import type { CardState, Progress } from './srs';
-import { DEFAULT_SETTINGS, type SavedState, type Settings } from './storage';
+import { DEFAULT_SETTINGS, type LessonProgress, type SavedState, type Settings } from './storage';
 
 /** What is stored in the cloud: the same shape as SavedState, possibly partial. */
 export interface RemoteState {
   progress: Progress;
+  /** Absent in documents written before lessons existed. */
+  lessons?: LessonProgress;
   settings?: Settings;
   settingsUpdatedAt?: number;
 }
@@ -27,10 +30,18 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
       progress[id] = r;
     }
   }
+  let lessons: LessonProgress | null = null;
+  for (const [id, r] of Object.entries(remote.lessons ?? {})) {
+    if (!local.lessons[id]) {
+      lessons ??= { ...local.lessons };
+      lessons[id] = r;
+    }
+  }
   const remoteSettingsNewer = !!remote.settings && (remote.settingsUpdatedAt ?? 0) > local.settingsUpdatedAt;
-  if (!progress && !remoteSettingsNewer) return local;
+  if (!progress && !lessons && !remoteSettingsNewer) return local;
   return {
     progress: progress ?? local.progress,
+    lessons: lessons ?? local.lessons,
     settings: remoteSettingsNewer ? { ...DEFAULT_SETTINGS, ...remote.settings } : local.settings,
     settingsUpdatedAt: remoteSettingsNewer ? remote.settingsUpdatedAt! : local.settingsUpdatedAt,
   };
@@ -47,11 +58,20 @@ export function localChanges(local: SavedState, remote: RemoteState): RemoteStat
       any = true;
     }
   }
+  const lessons: LessonProgress = {};
+  let anyLessons = false;
+  for (const [id, l] of Object.entries(local.lessons)) {
+    if (!remote.lessons?.[id]) {
+      lessons[id] = l;
+      anyLessons = true;
+    }
+  }
   const settingsNewer = local.settingsUpdatedAt > (remote.settingsUpdatedAt ?? 0);
-  if (!any && !settingsNewer) return null;
-  return settingsNewer
-    ? { progress, settings: local.settings, settingsUpdatedAt: local.settingsUpdatedAt }
-    : { progress };
+  if (!any && !anyLessons && !settingsNewer) return null;
+  const changes: RemoteState = { progress };
+  if (anyLessons) changes.lessons = lessons;
+  if (settingsNewer) Object.assign(changes, { settings: local.settings, settingsUpdatedAt: local.settingsUpdatedAt });
+  return changes;
 }
 
 function isCardState(v: unknown): v is CardState {
@@ -74,6 +94,13 @@ export function parseRemote(data: unknown): RemoteState {
     for (const [id, v] of Object.entries(d.progress)) if (isCardState(v)) progress[id] = v;
   }
   const out: RemoteState = { progress };
+  if (typeof d.lessons === 'object' && d.lessons !== null) {
+    const lessons: LessonProgress = {};
+    for (const [id, v] of Object.entries(d.lessons)) {
+      if (typeof (v as { completedAt?: unknown })?.completedAt === 'number') lessons[id] = v as LessonProgress[string];
+    }
+    out.lessons = lessons;
+  }
   if (typeof d.settings === 'object' && d.settings !== null && typeof d.settingsUpdatedAt === 'number') {
     out.settings = d.settings as Settings;
     out.settingsUpdatedAt = d.settingsUpdatedAt;

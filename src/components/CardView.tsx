@@ -1,5 +1,6 @@
 import { cardAudio, type Card } from '../engine/decks';
 import { He, PlayButton, SpokenWord } from './Hebrew';
+import { Translit } from './Translit';
 
 export function CardView({ card, revealed }: { card: Card; revealed: boolean }) {
   const audio = cardAudio(card, revealed);
@@ -7,8 +8,7 @@ export function CardView({ card, revealed }: { card: Card; revealed: boolean }) 
     <div className="card">
       <div className="card-front">
         <He className="card-hebrew">{card.hebrew}</He>
-        {/* Until the answer is shown, hold the button's place so the front doesn't shift. */}
-        {audio === null ? <span className="play-placeholder" aria-hidden="true" /> : <PlayButton text={audio} />}
+        {audio !== null && <PlayButton text={audio} />}
       </div>
       {revealed && <CardBack card={card} />}
     </div>
@@ -19,7 +19,11 @@ function CardBack({ card }: { card: Card }) {
   return (
     <div className="card-back" data-testid="card-back">
       {card.gloss && <p className="gloss">{card.gloss}</p>}
-      {card.translit && <p className="translit">{card.translit}</p>}
+      {card.translit && (
+        <p className="translit">
+          <Translit text={card.translit} />
+        </p>
+      )}
 
       {card.parsings.length > 0 && (
         <ul className="parsings">

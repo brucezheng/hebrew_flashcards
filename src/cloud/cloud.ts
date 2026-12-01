@@ -183,6 +183,7 @@ export class Cloud {
     const { firestore, db } = this.fb;
     // Count these as written so a second push before the echo doesn't resend them.
     Object.assign(this.remote.progress, changes.progress);
+    if (changes.lessons) this.remote.lessons = { ...this.remote.lessons, ...changes.lessons };
     if (changes.settings) Object.assign(this.remote, { settings: changes.settings, settingsUpdatedAt: changes.settingsUpdatedAt });
     this.inFlight++;
     this.setStatus({ state: 'pending', user, lastSynced: this.lastSynced });

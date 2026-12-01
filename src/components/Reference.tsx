@@ -5,6 +5,7 @@ import { SUFFIX_PGNS, conjugate, englishVerb, objectSuffixForms, suffixedNounFor
 import type { GeneratedForm } from '../engine/forms';
 import type { PGN, SuffixPGN, VowelEntry } from '../engine/types';
 import { He, SpokenWord } from './Hebrew';
+import { Translit } from './Translit';
 
 type Tab = 'alphabet' | 'nouns' | 'verbs' | 'possessive' | 'object';
 const TABS: { id: Tab; label: string }[] = [
@@ -91,7 +92,9 @@ function AlphabetTables() {
                   <td>
                     {l.name} <SpokenWord text={l.hebrewName} />
                   </td>
-                  <td className="translit-cell">{l.translit}</td>
+                  <td>
+                    <Translit text={l.translit} />
+                  </td>
                   <td>{l.sound}</td>
                 </tr>
               ))}
@@ -120,7 +123,9 @@ function AlphabetTables() {
                     <SpokenWord className="glyph" text={vowelOnCarrier(v, content)} />
                   </td>
                   <td>{v.name}</td>
-                  <td className="translit-cell">{v.translit}</td>
+                  <td>
+                    <Translit text={v.translit} />
+                  </td>
                   <td>{v.sound}</td>
                   <td className="small">{vowelKindLabel(v)}</td>
                   <td>

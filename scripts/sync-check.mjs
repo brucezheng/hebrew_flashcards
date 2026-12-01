@@ -8,7 +8,8 @@
 //
 // Two isolated browser profiles ("laptop" and "phone") sign in as the same
 // emulator Google account and check that progress and settings move between
-// them, including changes made offline before the tab was closed. Then checks
+// them (finished lessons too), including changes made offline before the tab
+// was closed. Then checks
 // that firestore.rules keeps each user's document private.
 
 import { chromium } from 'playwright';
@@ -67,6 +68,19 @@ async function gradeCards({ page }, deck, n) {
   await page.keyboard.press('Escape');
 }
 
+/** Go through a lesson, answering every question right. */
+async function finishLesson({ page }, lessonId) {
+  await page.click(`[data-lesson=${lessonId}]`);
+  for (let i = 0; i < 10 && !(await page.locator('.quiz-card').count()); i++) await page.keyboard.press('Enter');
+  for (let i = 0; i < 40 && !(await page.getByTestId('lesson-done').count()); i++) {
+    const answer = await page.getAttribute('.quiz-card', 'data-answer');
+    const options = await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item));
+    await page.keyboard.press(String(options.indexOf(answer) + 1));
+    await page.keyboard.press('Enter');
+  }
+  await page.keyboard.press('Escape');
+}
+
 async function waitFor(fn, timeout = 10000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeout) {
@@ -99,6 +113,13 @@ await phone.page.getByLabel('New cards per session').fill('7');
 check(
   await waitFor(async () => (await laptop.page.getByLabel('New cards per session').inputValue()) === '7'),
   'settings change on phone appears on laptop',
+);
+
+// A lesson finished on the laptop shows as done on the phone.
+await finishLesson(laptop, 'alphabet-1');
+check(
+  await waitFor(() => phone.page.locator('.lesson-tile.done[data-lesson=alphabet-1]').isVisible()),
+  'lesson finished on the laptop shows as done on the phone',
 );
 
 // Offline on the laptop: study, close the tab while offline, reopen online.

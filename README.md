@@ -1,6 +1,6 @@
 # Biblical Hebrew Flashcards
 
-A personal flashcard app for Biblical Hebrew: the alphabet (consonants and vowels), nouns, Qal perfect and imperfect, and pronominal suffixes (possessive on nouns, object on verbs). Hebrew → English, Leitner-box spaced repetition, audio, and reference paradigm tables. There is no backend; progress is saved in `localStorage`.
+A personal app for learning Biblical Hebrew. Lessons teach the alphabet step by step. Flashcards cover the alphabet (consonants and vowels), nouns, Qal perfect and imperfect, and pronominal suffixes (possessive on nouns, object on verbs), with Hebrew → English, Leitner-box spaced repetition, audio, and reference paradigm tables. There is no backend; progress is saved in `localStorage`.
 
 ```sh
 npm install
@@ -8,6 +8,14 @@ npm run dev          # http://localhost:5173
 npm test             # paradigm + SRS unit tests (Vitest)
 npm run build        # type-check and build to dist/
 ```
+
+## Lessons
+
+Lessons come first on the home screen, grouped into units. The first unit, **The alphabet**, teaches the consonants without dagesh: א–ה, ו–י, כ–נ, ס–צ, ק–ת (with שׁ and שׂ as two letters), the five final forms, then a review of all 28 shapes.
+
+- A lesson starts with an introduction, then one page per letter (shape, name, sound, Hebrew name with audio, and a tip for telling it from look-alikes), then a summary of its letters.
+- **Practice** is multiple choice, both ways: name each letter, then pick each letter by its name. Wrong answers are mostly look-alikes (ד/ר, ה/ח/ת, ו/ז/ן…). A miss shows both letters side by side and comes back 3 questions later. The lesson is done when every question has been answered correctly. The review asks each letter once.
+- Finished lessons are marked on the home screen and saved (and synced) like card progress. **Keys:** `1`–`4` answer · `Enter` next/continue · `S` audio · `Esc` leave.
 
 ## Studying
 
@@ -26,7 +34,8 @@ Progress is always saved in the browser. To sync it between devices, sign in wit
 
 ```
 src/data/            ← content: edit these to add words
-  alphabet.ts          consonant and vowel cards
+  alphabet.ts          consonant and vowel cards (lessons use the consonants too)
+  lessons.ts           lessons: units, letters per lesson, tips, look-alike letters
   nouns.ts             noun cards
   verbs.ts             verbs (root + class + English)
   verbClasses.ts       paradigm templates per verb class
@@ -37,6 +46,7 @@ src/engine/          ← engine: no content in here
   template.ts          template → pointed form
   forms.ts             paradigm / suffix generation
   decks.ts             content → decks and cards (homograph merging)
+  lessons.ts           content → lessons; practice questions and the retry queue
   srs.ts               Leitner scheduling and session queue
   storage.ts           localStorage
 src/engine/sync.ts     merge rules for cloud sync (newer card wins)
@@ -62,6 +72,21 @@ In `src/data/alphabet.ts`. A letter:
 ```
 
 A vowel gives the sign alone (`sign: 'ַ'`, or `'וֹ'` with its vowel letter). The card shows it on `VOWEL_CARRIER` (בּ), unless the entry sets `carrier` (the hateph vowels use `'א'`). `example` is a word that uses it. Cards are introduced in list order, so keep each list in teaching order.
+
+### A lesson
+
+In `src/data/lessons.ts`, add to a unit's `lessons`:
+
+```ts
+{
+  id: 'alphabet-3',              // saved when finished: don't rename it later
+  title: 'Kaf to Nun',
+  intro: ['Paragraphs shown before the letters. Hebrew in them is set in the Hebrew font.'],
+  letters: [{ letter: 'כ', tip: 'How to recognize it…' }, …],
+},
+```
+
+Each `letter` must exist in `alphabet.ts`, which supplies its name, sound and audio. `review: true` (with `letters: []`) makes a review of everything earlier in the unit. Add easily confused letters to `LOOK_ALIKES`; practice prefers them as wrong answers.
 
 ### A noun (one entry)
 
@@ -183,6 +208,6 @@ In dev mode the speaker is exposed as `window.__speaker`; `__speaker.log` shows 
 
 ## Tests
 
-`npm test` checks that the Consonants deck covers every letter shape, then checks generated forms against textbook paradigms (full קָטַל perfect and imperfect, begadkefat in כָּתַב/זָכַר, shin dot in שָׁמַר, the full סוּס suffix paradigm singular and plural, object suffixes on קָטַל, final forms, dagesh forte, class inheritance and overrides) plus the SRS logic. Comparisons are made after NFC normalization.
+`npm test` checks that the Consonants deck and the alphabet lessons cover every letter shape, the lesson practice (look-alike wrong answers, missed questions coming back, finishing only when all are right) and the sync rules for finished lessons, then checks generated forms against textbook paradigms (full קָטַל perfect and imperfect, begadkefat in כָּתַב/זָכַר, shin dot in שָׁמַר, the full סוּס suffix paradigm singular and plural, object suffixes on קָטַל, final forms, dagesh forte, class inheritance and overrides) plus the SRS logic. Comparisons are made after NFC normalization.
 
-`npm run check:browser` (with `npm run dev` running) drives real Chrome through a multi-card study session with audio on every card, a practice session, the alphabet decks (audio held back until the answer is shown), the Reference view, phone width and dark mode. Speech plays out loud. Add `--no-audio` to replace speech synthesis with a silent fake, which checks the app flow only.
+`npm run check:browser` (with `npm run dev` running) drives real Chrome through a multi-card study session with audio on every card, a practice session, the alphabet decks (audio held back until the answer is shown), a lesson from intro to finish (including a missed question coming back), the Reference view, phone width and dark mode. Speech plays out loud. Add `--no-audio` to replace speech synthesis with a silent fake, which checks the app flow only.
