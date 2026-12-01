@@ -1,3 +1,4 @@
+import { Markdown } from '../copy/Markdown';
 import { cardAudio, type Card } from '../engine/decks';
 import { He, PlayButton, SpokenWord } from './Hebrew';
 import { Translit } from './Translit';
@@ -70,7 +71,7 @@ function CardBack({ card }: { card: Card }) {
           ))}
         </p>
       )}
-      {card.note && <p className="note">{card.note}</p>}
+      {card.note && <Markdown copy={card.note} className="note" />}
     </div>
   );
 }

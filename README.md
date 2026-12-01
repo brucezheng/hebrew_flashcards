@@ -34,12 +34,36 @@ Transliteration everywhere in the app follows the Academy of the Hebrew Language
 
 Progress is always saved in the browser. To sync it between devices, sign in with Google; the data goes to Firebase (Firestore). Setup, hosting and deployment are covered in **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**. With sync set up, a signed-out device opens on a fullscreen sign-in screen; **Continue without signing in** is remembered on that device (signing in later from Settings, then out, brings the screen back). Without the `VITE_FIREBASE_*` settings the app runs local-only and shows no sign-in screen or button.
 
+## Editing text (copy)
+
+The app's prose lives in Markdown files under **`src/content/`**, and is rendered as Markdown (bold, italics, links, lists). Hebrew in it is set in the Hebrew font automatically.
+
+| File | What it holds |
+|---|---|
+| `lessons/<lesson id>.md` | One lesson: `# Title`, the intro, then a `## א` section per letter taught (in teaching order) holding that letter's tip |
+| `notes/letters.md`, `notes/vowels.md` | Notes on the Consonants and Vowels cards, under `## <letter>` / `## <vowel name>` |
+| `notes/nouns.md`, `notes/possessive.md` | Notes on the noun and possessive-suffix cards, under `## <noun>` |
+| `ui.md` | Sentences around the interface (sign-in screen, lesson instructions, quiz prompts…), under `## <key>` |
+
+**Edit them in the app:** with `npm run dev` running, click **Edit copy** (bottom right). Every editable block gets an outline. Click one to edit its Markdown with a live preview, then **Save** (`⌘↵`). The change is written to the file and appears in place. Or edit the files directly; the running app updates the same way.
+
+Rules for the files:
+
+- `#` (the title) and `##` (sections) give the file its structure, so copy can only use `###` and smaller headings. The editor refuses `#` and `##` lines.
+- The code finds a section by its heading. Change the text under a heading, not the heading itself (except to rename a lesson's letter on purpose). `npm test` catches a note heading that doesn't match any card.
+- Raw HTML isn't rendered; it shows as text.
+
+Short data stays in `src/data/*.ts`: letter names, sounds, transliterations and example words. So do button labels and headings, which are in the components.
+
+The editor only exists in `npm run dev`. Production builds contain the copy but not the editor or its write endpoint (`scripts/vite-copy-editor.ts`, which only accepts requests from the app itself and only writes `.md` files in `src/content/`).
+
 ## Project layout
 
 ```
+src/content/         ← copy (Markdown): lesson text, card notes, interface sentences
 src/data/            ← content: edit these to add words
   alphabet.ts          consonant and vowel cards (lessons use the consonants too)
-  lessons.ts           lessons: units, letters per lesson, tips, look-alike letters
+  lessons.ts           order of units and lessons, look-alike letters
   nouns.ts             noun cards
   verbs.ts             verbs (root + class + English)
   verbClasses.ts       paradigm templates per verb class
@@ -56,9 +80,12 @@ src/engine/          ← engine: no content in here
 src/engine/sync.ts     merge rules for cloud sync (newer card wins)
 src/cloud/cloud.ts     Firebase sign-in + Firestore sync (loaded only if configured)
 src/audio/speaker.ts   audio files + speech synthesis
+src/copy/              copy files: format, loader, Markdown rendering, dev-only editor
 public/audio/          recorded audio + manifest.json
 scripts/browser-check.mjs  end-to-end check in real Chrome
 scripts/sync-check.mjs     two-device sync check against the Firebase emulators
+scripts/vite-copy-editor.ts  dev-server endpoint the copy editor saves through
+tsconfig.node.json         type-checks the Vite config and that endpoint
 docs/FIREBASE_SETUP.md     cloud sync setup
 docs/TRANSLITERATION.md    the transliteration standard (Academy 2006)
 firebase.json, firestore.rules  Firebase Hosting + security rules
@@ -73,35 +100,40 @@ All Hebrew is compared and stored NFC-normalized, so the order you type vowel po
 In `src/data/alphabet.ts`. A letter:
 
 ```ts
-{ letter: 'בּ', name: 'Bet', hebrewName: 'בֵּית', translit: 'b', sound: 'b as in "boy"', note: '…' },
+{ letter: 'בּ', name: 'Bet', hebrewName: 'בֵּית', nameTranslit: 'bet', translit: 'b', sound: 'b as in "boy"' },
 ```
 
-A vowel gives the sign alone (`sign: 'ַ'`, or `'וֹ'` with its vowel letter). The card shows it on `VOWEL_CARRIER` (בּ), unless the entry sets `carrier` (the hateph vowels use `'א'`). `example` is a word that uses it. Cards are introduced in list order, so keep each list in teaching order.
+Its note goes under `## בּ` in `src/content/notes/letters.md`. A vowel gives the sign alone (`sign: 'ַ'`, or `'וֹ'` with its vowel letter). The card shows it on `VOWEL_CARRIER` (בּ), unless the entry sets `carrier` (the hateph vowels use `'א'`). `example` is a word that uses it. Cards are introduced in list order, so keep each list in teaching order.
 
 ### A lesson
 
-In `src/data/lessons.ts`, add to a unit's `lessons`:
+Create `src/content/lessons/<id>.md`:
 
-```ts
-{
-  id: 'alphabet-3',              // saved when finished: don't rename it later
-  title: 'Kaf to Nun',
-  intro: ['Paragraphs shown before the letters. Hebrew in them is set in the Hebrew font.'],
-  letters: [{ letter: 'כ', tip: 'How to recognize it…' }, …],
-},
+```md
+# Kaf to Nun
+
+The intro, in Markdown.
+
+## כ
+
+How to recognize כ…
+
+## ל
+
+How to recognize ל…
 ```
 
-Each `letter` must exist in `alphabet.ts`, which supplies its name, sound and audio. `review: true` (with `letters: []`) makes a review of everything earlier in the unit. Add easily confused letters to `LOOK_ALIKES`; practice prefers them as wrong answers.
+Then add `{ id: '<id>' }` to a unit in `src/data/lessons.ts`, where it sets the lesson's place. The ID is saved when the lesson is finished, so don't rename it later. Each `##` letter must exist in `alphabet.ts`, which supplies its name, sound and audio. `{ id, review: true }`, with a file that has no letter sections, makes a review of everything earlier in the unit. Add easily confused letters to `LOOK_ALIKES`; practice prefers them as wrong answers.
 
 ### A noun (one entry)
 
 In `src/data/nouns.ts`:
 
 ```ts
-{ lemma: 'לֵב', gloss: 'heart', translit: 'lev', gender: 'm', plural: 'לִבּוֹת', note: 'Also לֵבָב.' },
+{ lemma: 'לֵב', gloss: 'heart', translit: 'lev', gender: 'm', plural: 'לִבּוֹת' },
 ```
 
-`plural` and `note` are optional. Use `pluralLabel: 'Dual'` for duals.
+`plural` is optional. Use `pluralLabel: 'Dual'` for duals. A note goes under `## לֵב` in `src/content/notes/nouns.md`.
 
 ### A strong verb (one line)
 
@@ -213,6 +245,6 @@ In dev mode the speaker is exposed as `window.__speaker`; `__speaker.log` shows 
 
 ## Tests
 
-`npm test` checks that the Consonants deck and the alphabet lessons cover every letter shape, the lesson practice (look-alike wrong answers, missed questions coming back, finishing only when all are right) and the sync rules for finished lessons, then checks generated forms against textbook paradigms (full קָטַל perfect and imperfect, begadkefat in כָּתַב/זָכַר, shin dot in שָׁמַר, the full סוּס suffix paradigm singular and plural, object suffixes on קָטַל, final forms, dagesh forte, class inheritance and overrides) plus the SRS logic. Comparisons are made after NFC normalization.
+`npm test` checks that the Consonants deck and the alphabet lessons cover every letter shape, the copy files (format, Markdown rendering, no note heading without a card), the lesson practice (look-alike wrong answers, missed questions coming back, finishing only when all are right) and the sync rules for finished lessons, then checks generated forms against textbook paradigms (full קָטַל perfect and imperfect, begadkefat in כָּתַב/זָכַר, shin dot in שָׁמַר, the full סוּס suffix paradigm singular and plural, object suffixes on קָטַל, final forms, dagesh forte, class inheritance and overrides) plus the SRS logic. Comparisons are made after NFC normalization.
 
-`npm run check:browser` (with `npm run dev` running) drives real Chrome through a multi-card study session with audio on every card, a practice session, the alphabet decks (audio held back until the answer is shown), a lesson from intro to finish (including a missed question coming back), the Reference view, phone width and dark mode. Speech plays out loud. Add `--no-audio` to replace speech synthesis with a silent fake, which checks the app flow only.
+`npm run check:browser` (with `npm run dev` running) drives real Chrome through a multi-card study session with audio on every card, a practice session, the alphabet decks (audio held back until the answer is shown), a lesson from intro to finish (including a missed question coming back), editing a lesson intro with the copy editor (dev server only; the file is restored afterwards), the Reference view, phone width and dark mode. Speech plays out loud. Add `--no-audio` to replace speech synthesis with a silent fake, which checks the app flow only.

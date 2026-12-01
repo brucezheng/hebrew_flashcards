@@ -4,7 +4,7 @@
 
 import { nfc } from './hebrew';
 import { shuffle } from './srs';
-import type { LessonUnitDef, LetterEntry } from './types';
+import type { Copy, LessonUnitDef, LetterEntry } from './types';
 
 export interface LessonItem {
   /** The letter as written, NFC. Also the item's ID. */
@@ -17,7 +17,7 @@ export interface LessonItem {
   translit: string;
   sound: string;
   /** How to recognize it. */
-  tip: string;
+  tip: Copy;
 }
 
 export interface Lesson {
@@ -26,7 +26,7 @@ export interface Lesson {
   /** 1-based position in the unit. */
   number: number;
   title: string;
-  intro: string[];
+  intro: Copy;
   /** Letters taught on their own pages; empty for a review. */
   items: LessonItem[];
   review: boolean;

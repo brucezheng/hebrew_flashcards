@@ -1,4 +1,6 @@
 import { Fragment, useState } from 'react';
+import { ui } from '../copy/content';
+import { Markdown } from '../copy/Markdown';
 import { content } from '../data';
 import { lexicalFormOf, vowelKindLabel, vowelOnCarrier } from '../engine/decks';
 import { SUFFIX_PGNS, conjugate, englishVerb, objectSuffixForms, suffixedNounForms } from '../engine/forms';
@@ -21,7 +23,7 @@ export function Reference() {
   return (
     <div className="reference">
       <h2>Reference</h2>
-      <p className="muted small">Click any Hebrew word to hear it.</p>
+      <Markdown copy={ui('reference.hint')} className="muted small" />
       <div className="tabs" role="tablist">
         {TABS.map((t) => (
           <button
@@ -171,7 +173,7 @@ function NounTable() {
                 {n.plural ? <SpokenWord text={n.plural} /> : <span className="muted">—</span>}
                 {n.pluralLabel && <div className="small muted">{n.pluralLabel}</div>}
               </td>
-              <td className="small">{n.note}</td>
+              <td className="small">{n.note && <Markdown copy={n.note} />}</td>
             </tr>
           ))}
         </tbody>

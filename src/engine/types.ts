@@ -9,6 +9,17 @@ export type SuffixPGN = '1cs' | '2ms' | '2fs' | '3ms' | '3fs' | '1cp' | '2mp' | 
 /** One form, or several: the first is the main form, the rest are shown as "also". */
 export type FormValue = string | string[];
 
+// ---------- Copy ----------
+
+/** A piece of Markdown copy, and where it lives (so the dev copy editor can save it). */
+export interface Copy {
+  text: string;
+  /** File under src/content/, e.g. 'lessons/alphabet-1.md'. */
+  file: string;
+  /** The `##` section it is in, or null for the text before the first section. */
+  section: string | null;
+}
+
 // ---------- Alphabet ----------
 
 export interface LetterEntry {
@@ -24,7 +35,8 @@ export interface LetterEntry {
   translit: string;
   /** How to say it: 'b as in "boy"'. */
   sound: string;
-  note?: string;
+  /** From src/content/notes/letters.md. */
+  note?: Copy;
 }
 
 export type VowelClass = 'A' | 'E' | 'I' | 'O' | 'U';
@@ -43,7 +55,8 @@ export interface VowelEntry {
   /** 'vowel letter' = long vowel written with a mater lectionis (ִי, וֹ, ָה…). */
   kind: 'long' | 'short' | 'reduced' | 'vowel letter';
   example: { word: string; translit: string; gloss: string };
-  note?: string;
+  /** From src/content/notes/vowels.md. */
+  note?: Copy;
 }
 
 // ---------- Lessons ----------
@@ -52,10 +65,10 @@ export interface LessonDef {
   /** Stable ID; completion is saved under it. */
   id: string;
   title: string;
-  /** Paragraphs shown before the letters. */
-  intro: string[];
+  /** Shown before the letters. */
+  intro: Copy;
   /** Letters taught, in order. `letter` matches an entry in `letters`. */
-  letters: { letter: string; tip: string }[];
+  letters: { letter: string; tip: Copy }[];
   /** A review: no teaching pages; practices every letter from the earlier lessons of the unit. */
   review?: boolean;
 }
@@ -77,7 +90,8 @@ export interface NounEntry {
   plural?: string;
   /** Label for `plural` when it is not an ordinary plural, e.g. 'dual'. */
   pluralLabel?: string;
-  note?: string;
+  /** From src/content/notes/nouns.md. */
+  note?: Copy;
 }
 
 // ---------- Verbs ----------
@@ -153,5 +167,6 @@ export interface SuffixedNounEntry {
     singular?: Partial<Record<SuffixPGN, FormValue>>;
     plural?: Partial<Record<SuffixPGN, FormValue>>;
   };
-  note?: string;
+  /** From src/content/notes/possessive.md. */
+  note?: Copy;
 }

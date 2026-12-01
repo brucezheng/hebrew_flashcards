@@ -4,11 +4,12 @@
 // Starts at the sign-in screen (when cloud sync is configured), then drives a
 // multi-card study session with audio on every card, a practice
 // session, the alphabet decks (audio held back until the answer is shown), a
-// lesson from start to finish, the Reference view, phone width and dark mode. Screenshots go to
+// lesson from start to finish, the in-app copy editor (dev server only), the
+// Reference view, phone width and dark mode. Screenshots go to
 // scripts/screenshots/.
 
 import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const APP = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'http://localhost:5173';
@@ -349,6 +350,46 @@ await page.click('[data-lesson=alphabet-2]');
 await page.getByRole('button', { name: 'Skip to practice' }).click();
 check(await page.isVisible('.quiz-card'), 'lesson intro: "Skip to practice" goes straight to the questions');
 await page.keyboard.press('Escape');
+
+// ---------- Copy editor: edit a lesson intro in the app, saved to its Markdown file ----------
+const copyEndpoint = await fetch(new URL('/__copy', APP)).then((r) => r.status, () => 0);
+if (copyEndpoint === 405) {
+  const lessonFile = fileURLToPath(new URL('../src/content/lessons/alphabet-1.md', import.meta.url));
+  const original = readFileSync(lessonFile, 'utf8');
+  const fromFirstLetter = (text) => text.slice(text.indexOf('\n## '));
+  try {
+    await page.getByRole('button', { name: 'Edit copy' }).click();
+    await page.click('[data-lesson=alphabet-1]');
+    const intro = page.locator('[data-testid=lesson-intro] .copy-editable').first();
+    check(await intro.isVisible(), 'edit mode outlines the lesson intro');
+    await intro.click();
+    const editor = page.getByTestId('copy-editor');
+    const box = editor.locator('textarea');
+    check((await box.inputValue()).startsWith('Biblical Hebrew is written'), 'the editor opens on the Markdown source');
+    await box.fill('## Not allowed');
+    check(
+      (await editor.getByText(/Use ### or smaller/).isVisible()) && (await editor.getByRole('button', { name: /^Save/ }).isDisabled()),
+      'a ## heading is refused before saving',
+    );
+    await box.fill('An **edited** intro about אָלֶף.');
+    check(await editor.locator('.copy-editor-preview strong').isVisible(), 'the editor previews the Markdown');
+    await page.screenshot({ path: SHOTS + '19-copy-editor.png' });
+    await page.keyboard.press('Control+Enter');
+    await page.locator('[data-testid=lesson-intro] strong', { hasText: 'edited' }).waitFor({ timeout: 8000 });
+    check(await page.isVisible('[data-testid=lesson-intro]'), 'the saved text appears in place, without leaving the page');
+    const saved = readFileSync(lessonFile, 'utf8');
+    check(saved.includes('An **edited** intro about אָלֶף.'), 'the edit is written to src/content/lessons/alphabet-1.md');
+    check(fromFirstLetter(saved) === fromFirstLetter(original), 'the rest of the file is unchanged');
+  } finally {
+    writeFileSync(lessonFile, original);
+  }
+  await page.getByText(/Biblical Hebrew is written/).waitFor({ timeout: 8000 });
+  await page.getByRole('button', { name: /Editing copy/ }).click();
+  check(!(await page.isVisible('.copy-editable')), 'turning edit mode off removes the outlines');
+  await page.keyboard.press('Escape');
+} else {
+  console.log('SKIP  copy editor: not running against the dev server');
+}
 
 // ---------- Reference ----------
 await page.getByRole('button', { name: 'Reference' }).click();

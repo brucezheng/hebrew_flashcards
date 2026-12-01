@@ -35,7 +35,7 @@ describe('alphabet lessons', () => {
   it('only use letters that exist, and give every letter a tip', () => {
     const letters = new Set(content.letters.map((l) => nfc(l.letter)));
     for (const group of LOOK_ALIKES) for (const g of group) expect(letters.has(nfc(g))).toBe(true);
-    for (const l of alphabet.lessons) for (const item of l.items) expect(item.tip.length).toBeGreaterThan(10);
+    for (const l of alphabet.lessons) for (const item of l.items) expect(item.tip.text.length).toBeGreaterThan(10);
   });
 });
 

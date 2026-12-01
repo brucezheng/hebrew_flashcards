@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { speaker } from '../audio/speaker';
+import { ui } from '../copy/content';
+import { Markdown } from '../copy/Markdown';
 import { cardAudio, type Card, type Deck } from '../engine/decks';
 import { answer, startSession, type Grade } from '../engine/srs';
 import { CardView } from './CardView';
@@ -81,7 +83,7 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
   if (session.total === 0) {
     return (
       <div className="session-done">
-        <p>Nothing to study right now: no cards are due and no new cards are left in this selection.</p>
+        <Markdown copy={ui('study.nothing-due')} />
         <button type="button" onClick={onExit}>
           Back
         </button>

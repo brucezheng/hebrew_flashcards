@@ -10,6 +10,7 @@ import {
 } from './forms';
 import type {
   ConjugationDef,
+  Copy,
   LetterEntry,
   NounEntry,
   ObjectSuffixHost,
@@ -46,7 +47,7 @@ export interface Card {
   details: { label: string; value: string; hebrew?: boolean; gloss?: string }[];
   /** Every parsing of this spelling (homographs are merged into one card). */
   parsings: Parsing[];
-  note?: string;
+  note?: Copy;
   /**
    * Audio that is part of the answer (a letter's name, a vowel's sound). It is
    * spoken instead of `hebrew` and only offered once the card is revealed.

@@ -7,6 +7,7 @@ import { cardsInGroup, DeckScreen } from './components/DeckScreen';
 import { LessonScreen, LetterList } from './components/LessonScreen';
 import { Reference } from './components/Reference';
 import { SignInScreen } from './components/SignInScreen';
+import { CopyEditToggle } from './copy/editor';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { SyncPanel } from './components/SyncPanel';
 import { content } from './data';
@@ -103,14 +104,17 @@ export function App() {
 
   if (!signInSkipped && (cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out')) {
     return (
-      <SignInScreen
-        checking={cloudStatus.state === 'loading'}
-        error={cloudStatus.state === 'signed-out' ? cloudStatus.error : undefined}
-        onSkip={() => {
-          saveSignInSkipped(true);
-          setSignInSkipped(true);
-        }}
-      />
+      <>
+        <SignInScreen
+          checking={cloudStatus.state === 'loading'}
+          error={cloudStatus.state === 'signed-out' ? cloudStatus.error : undefined}
+          onSkip={() => {
+            saveSignInSkipped(true);
+            setSignInSkipped(true);
+          }}
+        />
+        {import.meta.env.DEV && <CopyEditToggle />}
+      </>
     );
   }
 
@@ -284,6 +288,7 @@ export function App() {
 
         {view.name === 'reference' && <Reference />}
       </main>
+      {import.meta.env.DEV && <CopyEditToggle />}
     </div>
   );
 }

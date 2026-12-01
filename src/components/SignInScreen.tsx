@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { cloud } from '../cloud/cloud';
+import { ui } from '../copy/content';
+import { Markdown } from '../copy/Markdown';
 
 /** How long to show only the brand while checking for an existing sign-in. */
 const SPLASH_MS = 2000;
@@ -34,8 +36,8 @@ export function SignInScreen({ checking, error, onSkip }: Props) {
         <h1>Biblical Hebrew</h1>
         {(!checking || slow) && (
           <>
-            <p className="signin-lede">Learn to read the Hebrew Bible, starting with the alphabet.</p>
-            <p>Sign in to save your progress to your account and pick up where you left off on any device.</p>
+            <Markdown copy={ui('sign-in.lede')} className="signin-lede" />
+            <Markdown copy={ui('sign-in.body')} />
             {checking ? (
               <p className="muted" role="status">
                 Checking sign-in…
@@ -49,7 +51,7 @@ export function SignInScreen({ checking, error, onSkip }: Props) {
             <button type="button" className="link signin-skip" onClick={onSkip}>
               Continue without signing in
             </button>
-            <p className="muted small">Your progress will be saved on this device only. You can sign in later from Settings.</p>
+            <Markdown copy={ui('sign-in.skip-note')} className="muted small" />
           </>
         )}
       </div>

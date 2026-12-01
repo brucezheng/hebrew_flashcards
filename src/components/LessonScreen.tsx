@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
 import { advance, startPractice, type Lesson, type LessonItem, type Practice, type Question } from '../engine/lessons';
-import { He, HebrewText, PlayButton, SpokenWord } from './Hebrew';
+import { ui } from '../copy/content';
+import { Markdown } from '../copy/Markdown';
+import { He, PlayButton, SpokenWord } from './Hebrew';
 import { isTypingTarget } from './StudySession';
 import { Translit } from './Translit';
 
@@ -125,13 +127,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
         <h2>
           Lesson {lesson.number}: {lesson.title}
         </h2>
-        <div className="prose">
-          {lesson.intro.map((p, i) => (
-            <p key={i}>
-              <HebrewText text={p} />
-            </p>
-          ))}
-        </div>
+        <Markdown copy={lesson.intro} className="prose" />
         {lesson.items.length > 0 && <LetterList items={lesson.items} className="letter-strip" />}
         <div className="row">
           <button type="button" className="primary" onClick={forward}>
@@ -177,14 +173,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
       <div className="lesson" data-testid="lesson-ready">
         {heading}
         <h2>Your letters</h2>
-        <p className="muted">In alphabetical order. Click a letter to hear its name.</p>
+        <Markdown copy={ui('lesson.letters-hint')} className="muted" />
         <LetterGrid items={lesson.items} />
-        <div className="prose">
-          <p>
-            Now practice. First name each letter, then pick each letter out by its name. A letter you miss comes back a
-            few questions later, and the lesson is done when you have every one right.
-          </p>
-        </div>
+        <Markdown copy={ui('lesson.practice-intro')} className="prose" />
         <div className="row">
           <button type="button" className="secondary" onClick={back}>
             Back
@@ -277,9 +268,7 @@ function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) 
             </dd>
           </div>
         </dl>
-        <p className="teach-tip">
-          <HebrewText text={item.tip} />
-        </p>
+        <Markdown copy={item.tip} className="teach-tip" />
       </div>
     </div>
   );
@@ -327,7 +316,7 @@ function QuestionCard({ question, chosen, onChoose }: { question: Question; chos
     <div className="card quiz-card" data-answer={item.id} data-direction={direction}>
       {direction === 'name' ? (
         <>
-          <p className="quiz-prompt">What is this letter called?</p>
+          <Markdown copy={ui('quiz.name-prompt')} className="quiz-prompt" />
           <div className="card-front">
             <He className="quiz-glyph">{item.id}</He>
             {chosen && <PlayButton text={item.hebrewName} />}
@@ -335,7 +324,7 @@ function QuestionCard({ question, chosen, onChoose }: { question: Question; chos
         </>
       ) : (
         <>
-          <p className="quiz-prompt">Which letter is this?</p>
+          <Markdown copy={ui('quiz.letter-prompt')} className="quiz-prompt" />
           <div className="card-front">
             <span className="quiz-name">{item.name}</span>
             <PlayButton text={item.hebrewName} />
@@ -388,9 +377,7 @@ function Feedback({ question, chosen }: { question: Question; chosen: string }) 
               <figcaption>{picked.name} (your answer)</figcaption>
             </figure>
           </div>
-          <p className="note">
-            <HebrewText text={item.tip} />
-          </p>
+          <Markdown copy={item.tip} className="note" />
         </>
       )}
     </div>

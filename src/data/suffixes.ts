@@ -1,3 +1,4 @@
+import { findCopy } from '../copy/content';
 import type { SuffixPGN, SuffixedNounEntry } from '../engine/types';
 
 // Possessive suffixes. The leading '-' marks the join with the stem (so the
@@ -43,15 +44,14 @@ export const POSSESSOR: Record<SuffixPGN, string> = {
 };
 
 // Nouns drilled with possessive suffixes.
-export const suffixedNouns: SuffixedNounEntry[] = [
+const SUFFIXED_NOUNS: SuffixedNounEntry[] = [
   { lemma: 'סוּס', gloss: 'horse', pluralGloss: 'horses', stem: 'סוּס', pluralStem: 'סוּס' },
   { lemma: 'קוֹל', gloss: 'voice', stem: 'קוֹל' },
-  { lemma: 'עִיר', gloss: 'city', pluralGloss: 'cities', stem: 'עִיר', pluralStem: 'עָר', note: 'Plural עָרִים: the plural stem is עָר-.' },
+  { lemma: 'עִיר', gloss: 'city', pluralGloss: 'cities', stem: 'עִיר', pluralStem: 'עָר' },
   { lemma: 'אִישׁ', gloss: 'man / husband', stem: 'אִישׁ' },
   {
     lemma: 'אָב',
     gloss: 'father',
-    note: 'Irregular: before suffixes the stem is אֲבִי- (cf. construct אֲבִי).',
     forms: {
       singular: {
         '1cs': 'אָבִי',
@@ -68,3 +68,8 @@ export const suffixedNouns: SuffixedNounEntry[] = [
     },
   },
 ];
+
+export const suffixedNouns: SuffixedNounEntry[] = SUFFIXED_NOUNS.map((n) => ({
+  ...n,
+  note: findCopy('notes/possessive.md', n.lemma),
+}));

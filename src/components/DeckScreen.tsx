@@ -1,3 +1,5 @@
+import { ui } from '../copy/content';
+import { Markdown } from '../copy/Markdown';
 import type { Deck } from '../engine/decks';
 import { isDue, isNew, type Progress } from '../engine/srs';
 import type { StudyMode } from './StudySession';
@@ -73,7 +75,7 @@ export function DeckScreen({ deck, group, progress, newPerSession, now, onGroup,
           Practice all ({cards.length})
         </button>
       </div>
-      <p className="muted small">Practice all goes through every card in the selection without changing your schedule.</p>
+      <Markdown copy={ui('deck.practice-note')} className="muted small" />
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import { cloud } from '../cloud/cloud';
 import { useCloudStatus } from '../cloud/useCloud';
+import { ui } from '../copy/content';
+import { Markdown } from '../copy/Markdown';
 
 function time(ms: number): string {
   return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -14,7 +16,7 @@ export function SyncPanel() {
   if (status.state === 'signed-out') {
     return (
       <div className="sync" data-testid="sync">
-        <p className="small">Sign in to sync your progress between devices. Without signing in, progress stays on this device.</p>
+        <Markdown copy={ui('sync.signed-out')} className="small" />
         <button type="button" onClick={() => void cloud.signIn()}>
           Sign in with Google
         </button>
