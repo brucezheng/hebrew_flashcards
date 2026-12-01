@@ -269,6 +269,54 @@ h3 {
   color: var(--again);
 }
 
+/* ---------- Sign-in screen ---------- */
+
+/* Top-aligned (not centered) so the brand stays put when the options appear below it. */
+.signin {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  padding: 14vh 16px 2rem;
+  text-align: center;
+}
+
+.signin-box {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.signin-brand {
+  margin: 0;
+  font-size: 4rem;
+  line-height: 1.5;
+  color: var(--accent);
+}
+
+.signin h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.6rem;
+}
+
+.signin-lede {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.signin-button {
+  width: 100%;
+  padding: 0.8rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.signin-skip {
+  margin-top: 0.75rem;
+}
+
+.signin .small {
+  margin-top: 0.25rem;
+}
+
 /* ---------- Lessons ---------- */
 
 .home-section {
@@ -751,6 +799,8 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  /* One shared text baseline, however tall each value is (a boxed ʾ, a Hebrew word). */
+  align-items: baseline;
   gap: 0.5rem 1.5rem;
   margin: 0.75rem 0 0;
 }

@@ -28,7 +28,7 @@ Lessons come first on the home screen, grouped into units. The first unit, **The
 
 ## Syncing between devices (optional)
 
-Progress is always saved in the browser. To sync it between devices, sign in with Google; the data goes to Firebase (Firestore). Setup, hosting and deployment are covered in **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**. Without the `VITE_FIREBASE_*` settings the app runs local-only and shows no sign-in button.
+Progress is always saved in the browser. To sync it between devices, sign in with Google; the data goes to Firebase (Firestore). Setup, hosting and deployment are covered in **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**. With sync set up, a signed-out device opens on a fullscreen sign-in screen; **Continue without signing in** is remembered on that device (signing in later from Settings, then out, brings the screen back). Without the `VITE_FIREBASE_*` settings the app runs local-only and shows no sign-in screen or button.
 
 ## Project layout
 

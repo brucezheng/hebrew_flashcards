@@ -30,11 +30,13 @@ await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${PROJECT}/databases/(de
 
 const browser = await chromium.launch({ channel: 'chrome' });
 
-async function device(name, viewport) {
+async function device(name, viewport, { skipSignIn = true } = {}) {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
   page.on('pageerror', (e) => console.log(`[${name}] page error: ${e}`));
   await page.goto(APP);
+  // A signed-out device opens on the sign-in screen; these devices start by studying signed out.
+  if (skipSignIn) await page.getByRole('button', { name: 'Continue without signing in' }).click({ timeout: 15000 });
   return { name, context, page };
 }
 
@@ -108,6 +110,17 @@ check(
   'laptop received the phone’s 2 cards live (no reload)',
 );
 
+// A new device signs in straight from the sign-in screen.
+const tablet = await device('tablet', { width: 820, height: 1000 }, { skipSignIn: false });
+await tablet.page.getByRole('button', { name: 'Sign in with Google' }).waitFor({ timeout: 15000 });
+check(await tablet.page.getByTestId('sign-in-screen').isVisible(), 'a new signed-out device opens on the sign-in screen');
+await signIn(tablet);
+check(
+  await waitFor(async () => Object.keys(await progressOf(tablet.page)).length === 5),
+  'signing in from the sign-in screen opens the app with the synced progress',
+);
+await tablet.context.close();
+
 // Settings sync live.
 await phone.page.getByLabel('New cards per session').fill('7');
 check(
@@ -159,6 +172,7 @@ check(
 await phone.page.getByRole('button', { name: 'Sign out' }).click();
 await phone.page.getByRole('button', { name: 'Sign in with Google' }).waitFor();
 check(Object.keys(await progressOf(phone.page)).length === 7, 'signing out keeps progress on the device');
+check(await phone.page.getByTestId('sign-in-screen').isVisible(), 'after signing out, the sign-in screen shows again');
 await phone.page.screenshot({ path: 'scripts/screenshots/sync-phone-signed-out.png' });
 await reopened.screenshot({ path: 'scripts/screenshots/sync-laptop-synced.png' });
 

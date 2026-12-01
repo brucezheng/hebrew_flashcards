@@ -137,6 +137,11 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
           <button type="button" className="primary" onClick={forward}>
             {lesson.items.length > 0 ? 'Start the lesson' : 'Start practice'} <kbd>Enter</kbd>
           </button>
+          {lesson.items.length > 0 && (
+            <button type="button" className="secondary" onClick={beginPractice}>
+              Skip to practice
+            </button>
+          )}
         </div>
       </div>
     );
@@ -274,7 +279,7 @@ function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) 
           <div>
             <dt>Hebrew name</dt>
             <dd>
-              <SpokenWord text={item.hebrewName} />
+              <SpokenWord text={item.hebrewName} /> <span className="detail-gloss">({item.nameTranslit})</span>
             </dd>
           </div>
         </dl>

@@ -19,7 +19,7 @@ export const lessonUnits: LessonUnitDef[] = [
         ],
         letters: [
           { letter: 'א', tip: 'A slanted stroke with an arm on each side. Alef has no sound of its own: it holds a vowel, so אָ is simply "a".' },
-          { letter: 'ב', tip: 'Bet means "house": a box that is open on the left, with a small heel sticking out at the bottom right. Without a dot it sounds v; with a dot inside (בּ) it sounds b.' },
+          { letter: 'ב', tip: 'Bet means "house": a box that is open on the left, with a small heel sticking out at the bottom right. It makes a "v" sound, but sometimes a harder "b" sound when it has a dagesh (we\'ll learn what a dagesh is later).' },
           { letter: 'ג', tip: 'A stroke coming down, with a foot that kicks out to the left at the bottom.' },
           { letter: 'ד', tip: 'A roof with one leg on the right. The roof pokes out past the leg, making a sharp corner. Resh (ר), which comes later, is rounded instead.' },
           { letter: 'ה', tip: 'Like ד, with a second, shorter leg on the left that does not touch the roof. At the end of a word ה is usually silent.' },
@@ -46,7 +46,7 @@ export const lessonUnits: LessonUnitDef[] = [
           'Four letters from the middle of the alphabet. Three of them (כ מ נ) take a different shape at the end of a word; those final forms are Lesson 6.',
         ],
         letters: [
-          { letter: 'כ', tip: 'Rounded on the right and open on the left. Compare ב, which has a square corner and a heel. Without a dot it sounds like the ch in "loch"; with a dot (כּ) it sounds k.' },
+          { letter: 'כ', tip: 'Rounded on the right and open on the left. Compare ב, which has a square corner and a heel. It makes a "ch" sound, as in "loch", but sometimes a harder "k" sound when it has a dagesh (we\'ll learn what a dagesh is later).' },
           { letter: 'ל', tip: 'The tallest letter, and the only one that rises above the top of the line.' },
           { letter: 'מ', tip: 'Look for the small gap at the bottom left, where the stroke does not quite close.' },
           { letter: 'נ', tip: 'Narrow: a short head, a stroke down and a short base. ג is similar, but its foot kicks out at an angle; כ is wider and rounded.' },
@@ -61,7 +61,7 @@ export const lessonUnits: LessonUnitDef[] = [
         letters: [
           { letter: 'ס', tip: 'Round and closed all the way around.' },
           { letter: 'ע', tip: 'Two arms meeting at the bottom, with a tail swinging down to the left. Like Alef, Ayin is silent today and holds a vowel; it was once a sound made deep in the throat.' },
-          { letter: 'פ', tip: 'Like כ, with a small hook hanging down inside it from the top. Without a dot it sounds f; with a dot (פּ) it sounds p.' },
+          { letter: 'פ', tip: 'Like כ, with a small hook hanging down inside it from the top. It makes an "f" sound, but sometimes a harder "p" sound when it has a dagesh (we\'ll learn what a dagesh is later).' },
           { letter: 'צ', tip: 'A slanted stroke with a small arm on its right, sitting on a flat base. It sounds ts, as in "nets".' },
         ],
       },

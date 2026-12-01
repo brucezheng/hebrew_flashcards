@@ -150,7 +150,7 @@ function consonantDeck(content: Content): Deck {
       translit: l.translit,
       details: [
         { label: 'Sound', value: l.sound },
-        { label: 'Hebrew name', value: nfc(l.hebrewName), hebrew: true },
+        { label: 'Hebrew name', value: nfc(l.hebrewName), hebrew: true, gloss: `(${l.nameTranslit})` },
       ],
       parsings: [],
       note: l.note,

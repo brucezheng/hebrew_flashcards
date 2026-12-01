@@ -1,7 +1,8 @@
 // End-to-end check in real Google Chrome (headed, so the OS Hebrew voice is used).
 // Usage: npm run dev  (in another terminal), then npm run check:browser, or
 //        node scripts/browser-check.mjs [http://localhost:5173]
-// Drives a multi-card study session with audio on every card, a practice
+// Starts at the sign-in screen (when cloud sync is configured), then drives a
+// multi-card study session with audio on every card, a practice
 // session, the alphabet decks (audio held back until the answer is shown), a
 // lesson from start to finish, the Reference view, phone width and dark mode. Screenshots go to
 // scripts/screenshots/.
@@ -79,9 +80,33 @@ async function waitForSpeech(text, from, timeout = 8000) {
   return { ok: false, log: (await speechLog()).slice(from) };
 }
 
+/** Click "Continue without signing in" if the sign-in screen shows (it only does when cloud sync is configured). */
+async function skipSignIn(p) {
+  const skip = p.getByRole('button', { name: 'Continue without signing in' });
+  await skip.or(p.locator('.lesson-list')).first().waitFor();
+  if (await skip.isVisible()) await skip.click();
+}
+
 await page.goto(APP);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+
+// ---------- Sign-in screen ----------
+const skipButton = page.getByRole('button', { name: 'Continue without signing in' });
+await skipButton.or(page.locator('.lesson-list')).first().waitFor();
+if (await skipButton.isVisible()) {
+  check(await page.getByRole('button', { name: 'Sign in with Google' }).isVisible(), 'signed out: fullscreen sign-in screen');
+  check(!(await page.isVisible('.lesson-list')), 'the sign-in screen covers the app');
+  await page.screenshot({ path: SHOTS + '00-sign-in.png' });
+  await skipButton.click();
+  check(await page.isVisible('.lesson-list'), '"Continue without signing in" opens the app');
+  await page.reload();
+  await page.locator('.lesson-list').waitFor();
+  await page.waitForTimeout(1500); // let the sign-in check finish
+  check(!(await page.isVisible('[data-testid=sign-in-screen]')), 'continuing without signing in is remembered after a reload');
+} else {
+  console.log('SKIP  sign-in screen: cloud sync is not configured (no VITE_FIREBASE_* settings)');
+}
 await page.waitForFunction(() => window.__speaker?.hasVoice, null, { timeout: 8000 }).catch(() => {});
 const voice = await page.textContent('[data-testid=voice-status]');
 check(/he[-_]IL/i.test(voice ?? ''), `Hebrew voice detected: ${voice}`);
@@ -320,6 +345,10 @@ check(
   'home: Lesson 1 done, Lesson 2 up next',
 );
 await page.screenshot({ path: SHOTS + '16-home-lessons.png' });
+await page.click('[data-lesson=alphabet-2]');
+await page.getByRole('button', { name: 'Skip to practice' }).click();
+check(await page.isVisible('.quiz-card'), 'lesson intro: "Skip to practice" goes straight to the questions');
+await page.keyboard.press('Escape');
 
 // ---------- Reference ----------
 await page.getByRole('button', { name: 'Reference' }).click();
@@ -350,6 +379,13 @@ const phone = await browser.newContext({ viewport: { width: 375, height: 760 }, 
 if (!AUDIO) await phone.addInitScript(FAKE_SPEECH);
 const p2 = await phone.newPage();
 await p2.goto(APP);
+const phoneSkip = p2.getByRole('button', { name: 'Continue without signing in' });
+await phoneSkip.or(p2.locator('.lesson-list')).first().waitFor();
+if (await phoneSkip.isVisible()) {
+  check((await p2.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, 'phone width: no horizontal page scroll on the sign-in screen');
+  await p2.screenshot({ path: SHOTS + '06a-phone-dark-sign-in.png' });
+  await phoneSkip.click();
+}
 const overflow = async () => p2.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on home');
 const bg = await p2.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -382,6 +418,7 @@ const light = await browser.newContext({ viewport: { width: 375, height: 760 }, 
 if (!AUDIO) await light.addInitScript(FAKE_SPEECH);
 const p3 = await light.newPage();
 await p3.goto(APP);
+await skipSignIn(p3);
 await p3.getByRole('button', { name: /Basic nouns/ }).click();
 await p3.getByRole('button', { name: /^Study/ }).click();
 await p3.keyboard.press(' ');

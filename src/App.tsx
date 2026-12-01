@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from './audio/speaker';
 import { useSpeaker } from './audio/useSpeaker';
 import { cloud } from './cloud/cloud';
+import { useCloudStatus } from './cloud/useCloud';
 import { cardsInGroup, DeckScreen } from './components/DeckScreen';
 import { LessonScreen, LetterList } from './components/LessonScreen';
 import { Reference } from './components/Reference';
+import { SignInScreen } from './components/SignInScreen';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { SyncPanel } from './components/SyncPanel';
 import { content } from './data';
@@ -12,7 +14,7 @@ import { LOOK_ALIKES, lessonUnits } from './data/lessons';
 import { buildDecks } from './engine/decks';
 import { buildUnits } from './engine/lessons';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
-import { loadState, saveState, type Settings } from './engine/storage';
+import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
 import { mergeRemote } from './engine/sync';
 
 type View =
@@ -30,6 +32,9 @@ export function App() {
   const [view, setView] = useState<View>({ name: 'home' });
   const [groups, setGroups] = useState<Record<string, string | null>>({});
   const speakerState = useSpeaker();
+  const cloudStatus = useCloudStatus();
+  const [signInSkipped, setSignInSkipped] = useState(loadSignInSkipped);
+  const signedIn = 'user' in cloudStatus;
   const { progress, settings, lessons } = saved;
   const now = Date.now();
 
@@ -49,6 +54,13 @@ export function App() {
   useEffect(() => {
     speaker.rate = settings.speechRate;
   }, [settings.speechRate]);
+  // Signing in undoes "continue without signing in", so signing out shows the sign-in screen again.
+  useEffect(() => {
+    if (signedIn && signInSkipped) {
+      saveSignInSkipped(false);
+      setSignInSkipped(false);
+    }
+  }, [signedIn, signInSkipped]);
 
   // Esc = back, from anywhere.
   useEffect(() => {
@@ -88,6 +100,19 @@ export function App() {
 
   const deck = 'deckId' in view ? decks.find((d) => d.id === view.deckId) : undefined;
   const lessonIndex = view.name === 'lesson' ? allLessons.findIndex((l) => l.id === view.lessonId) : -1;
+
+  if (!signInSkipped && (cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out')) {
+    return (
+      <SignInScreen
+        checking={cloudStatus.state === 'loading'}
+        error={cloudStatus.state === 'signed-out' ? cloudStatus.error : undefined}
+        onSkip={() => {
+          saveSignInSkipped(true);
+          setSignInSkipped(true);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="app">

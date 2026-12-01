@@ -55,3 +55,24 @@ export function saveState(state: SavedState): void {
     // not persisted; the session still works in memory
   }
 }
+
+// "Continue without signing in" on the sign-in screen. Per device, so it is kept
+// apart from the synced state above.
+const SIGN_IN_SKIPPED_KEY = 'hebrew-flashcards:sign-in-skipped';
+
+export function loadSignInSkipped(): boolean {
+  try {
+    return localStorage.getItem(SIGN_IN_SKIPPED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveSignInSkipped(skipped: boolean): void {
+  try {
+    if (skipped) localStorage.setItem(SIGN_IN_SKIPPED_KEY, '1');
+    else localStorage.removeItem(SIGN_IN_SKIPPED_KEY);
+  } catch {
+    // not remembered; the sign-in screen shows again next visit
+  }
+}

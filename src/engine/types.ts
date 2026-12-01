@@ -18,6 +18,8 @@ export interface LetterEntry {
   name: string;
   /** Pointed Hebrew name. The audio button speaks this. */
   hebrewName: string;
+  /** Transliteration of the Hebrew name: 'ḇêṯ'. */
+  nameTranslit: string;
   /** Transliteration: 'b', 'ḇ'. */
   translit: string;
   /** How to say it: 'b as in "boy"'. */

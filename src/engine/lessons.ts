@@ -12,6 +12,8 @@ export interface LessonItem {
   name: string;
   /** Pointed Hebrew name, for audio. */
   hebrewName: string;
+  /** Transliteration of the Hebrew name. */
+  nameTranslit: string;
   translit: string;
   sound: string;
   /** How to recognize it. */
@@ -52,6 +54,7 @@ export function buildUnits(defs: LessonUnitDef[], letters: LetterEntry[]): Lesso
           id: nfc(entry.letter),
           name: entry.name,
           hebrewName: nfc(entry.hebrewName),
+          nameTranslit: entry.nameTranslit,
           translit: entry.translit,
           sound: entry.sound,
           tip,
