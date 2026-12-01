@@ -9,6 +9,41 @@ export type SuffixPGN = '1cs' | '2ms' | '2fs' | '3ms' | '3fs' | '1cp' | '2mp' | 
 /** One form, or several: the first is the main form, the rest are shown as "also". */
 export type FormValue = string | string[];
 
+// ---------- Alphabet ----------
+
+export interface LetterEntry {
+  /** The letter as written, with dagesh or shin/sin dot if it has one: 'בּ', 'ב', 'שׁ'. */
+  letter: string;
+  /** English name: 'Bet', 'Final Kaf'. */
+  name: string;
+  /** Pointed Hebrew name. The audio button speaks this. */
+  hebrewName: string;
+  /** Transliteration: 'b', 'ḇ'. */
+  translit: string;
+  /** How to say it: 'b as in "boy"'. */
+  sound: string;
+  note?: string;
+}
+
+export type VowelClass = 'A' | 'E' | 'I' | 'O' | 'U';
+
+export interface VowelEntry {
+  /** The vowel point(s), plus the vowel letter if it has one: 'ַ', 'ִי', 'וֹ'. */
+  sign: string;
+  /** Consonant the card shows the sign on, if not the default carrier. */
+  carrier?: string;
+  name: string;
+  /** Transliteration of the vowel alone: 'a', 'ā', 'ᵊ'. */
+  translit: string;
+  sound: string;
+  /** Vowel class; shewa has none. */
+  vowelClass?: VowelClass;
+  /** 'vowel letter' = long vowel written with a mater lectionis (ִי, וֹ, ָה…). */
+  kind: 'long' | 'short' | 'reduced' | 'vowel letter';
+  example: { word: string; translit: string; gloss: string };
+  note?: string;
+}
+
 // ---------- Nouns ----------
 
 export interface NounEntry {

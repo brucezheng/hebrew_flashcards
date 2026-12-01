@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { speaker } from '../audio/speaker';
-import type { Card, Deck } from '../engine/decks';
+import { cardAudio, type Card, type Deck } from '../engine/decks';
 import { answer, startSession, type Grade } from '../engine/srs';
 import { CardView } from './CardView';
 
@@ -33,6 +33,8 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
   const card = session.queue.length > 0 ? cardsById.get(session.queue[0]) : undefined;
   // Distinguish repeat showings of the same card (after Again) for auto-play.
   const showing = session.answered;
+  // Null until reveal on cards whose audio is the answer; auto-play then fires on reveal.
+  const audio = card ? cardAudio(card, revealed) : null;
 
   const grade = (g: Grade) => {
     if (!card || !revealed) return;
@@ -42,8 +44,8 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
   };
 
   useEffect(() => {
-    if (card && autoPlay) speaker.speak(card.hebrew);
-  }, [card, showing, autoPlay]);
+    if (audio !== null && autoPlay) speaker.speak(audio);
+  }, [audio, card, showing, autoPlay]);
 
   useEffect(() => () => void speaker.stop(), []);
 
@@ -56,7 +58,7 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
         if (!revealed) setRevealed(true);
       } else if (e.key === 's' || e.key === 'S') {
         e.preventDefault();
-        if (speaker.canPlay(card.hebrew)) speaker.speak(card.hebrew);
+        if (audio !== null && speaker.canPlay(audio)) speaker.speak(audio);
       } else if (revealed) {
         const g = GRADES.find((x) => x.key === e.key);
         if (g) {

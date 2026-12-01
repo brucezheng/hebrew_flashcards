@@ -2,7 +2,8 @@
 // Usage: npm run dev  (in another terminal), then npm run check:browser, or
 //        node scripts/browser-check.mjs [http://localhost:5173]
 // Drives a multi-card study session with audio on every card, a practice
-// session, the Reference view, phone width and dark mode. Screenshots go to
+// session, the alphabet decks (audio held back until the answer is shown), the
+// Reference view, phone width and dark mode. Screenshots go to
 // scripts/screenshots/.
 
 import { chromium } from 'playwright';
@@ -206,9 +207,49 @@ check(/suffix/.test(objBack), `object-suffix card back: ${objBack.slice(0, 100)}
 await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
 
+// ---------- Alphabet: the audio is the answer, so it waits for the reveal ----------
+await page.getByRole('button', { name: /Consonants/ }).click();
+await page.getByRole('button', { name: /^Practice all/ }).click();
+for (let i = 0; i < 3; i++) {
+  const front = (await page.textContent('.card-hebrew')).trim();
+  check(!(await page.isVisible('button.play')), `letter ${front}: no play button before reveal`);
+  const from = await logLength();
+  await page.keyboard.press('s');
+  await page.waitForTimeout(300);
+  check((await logLength()) === from, `letter ${front}: S does nothing before reveal`);
+  await page.keyboard.press(' ');
+  const name = (await page.textContent('[data-testid=card-back] .details .spoken')).trim();
+  await page.click('button.play');
+  const sp = await waitForSpeech(name, from);
+  check(sp.ok, `letter ${front}: play after reveal says its name ${name}`);
+  if (i === 0) await page.screenshot({ path: SHOTS + '10-letter-card.png' });
+  await page.keyboard.press('2');
+}
+await page.keyboard.press('Escape');
+await page.keyboard.press('Escape');
+
+const autoPlay = page.getByLabel(/Play audio automatically/);
+await autoPlay.check();
+await page.getByRole('button', { name: /Vowels/ }).click();
+await page.getByRole('button', { name: /^Practice all/ }).click();
+for (let i = 0; i < 3; i++) {
+  const front = (await page.textContent('.card-hebrew')).trim();
+  const from = await logLength();
+  await page.waitForTimeout(400);
+  check((await logLength()) === from, `vowel ${front}: auto-play waits for the reveal`);
+  await page.keyboard.press(' ');
+  const sp = await waitForSpeech(front, from);
+  check(sp.ok, `vowel ${front}: auto-play speaks it on reveal`);
+  if (i === 0) await page.screenshot({ path: SHOTS + '11-vowel-card.png' });
+  await page.keyboard.press('2');
+}
+await page.keyboard.press('Escape');
+await page.keyboard.press('Escape');
+await autoPlay.uncheck();
+
 // ---------- Reference ----------
 await page.getByRole('button', { name: 'Reference' }).click();
-for (const tab of ['Nouns', 'Verbs', 'Possessive suffixes', 'Object suffixes']) {
+for (const tab of ['Alphabet', 'Nouns', 'Verbs', 'Possessive suffixes', 'Object suffixes']) {
   await page.getByRole('tab', { name: tab }).click();
   const words = page.locator('main button.spoken');
   const n = await words.count();
@@ -249,6 +290,9 @@ await p2.getByRole('button', { name: 'Reference' }).click();
 await p2.getByRole('tab', { name: 'Possessive suffixes' }).click();
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on Reference (tables scroll inside their box)');
 await p2.screenshot({ path: SHOTS + '08-phone-dark-reference.png' });
+await p2.getByRole('tab', { name: 'Alphabet' }).click();
+check((await overflow()) <= 0, 'phone width: no horizontal page scroll on the Alphabet tables');
+await p2.screenshot({ path: SHOTS + '12-phone-dark-alphabet.png', fullPage: true });
 await phone.close();
 
 const light = await browser.newContext({ viewport: { width: 375, height: 760 }, colorScheme: 'light' });

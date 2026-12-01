@@ -1,6 +1,6 @@
 # Biblical Hebrew Flashcards
 
-A personal flashcard app for Biblical Hebrew: nouns, Qal perfect and imperfect, and pronominal suffixes (possessive on nouns, object on verbs). Hebrew → English, Leitner-box spaced repetition, audio, and reference paradigm tables. There is no backend; progress is saved in `localStorage`.
+A personal flashcard app for Biblical Hebrew: the alphabet (consonants and vowels), nouns, Qal perfect and imperfect, and pronominal suffixes (possessive on nouns, object on verbs). Hebrew → English, Leitner-box spaced repetition, audio, and reference paradigm tables. There is no backend; progress is saved in `localStorage`.
 
 ```sh
 npm install
@@ -11,10 +11,11 @@ npm run build        # type-check and build to dist/
 
 ## Studying
 
-- **Decks:** Basic nouns, one deck per conjugation (Qal perfect, Qal imperfect), Possessive suffixes, Object suffixes. Verb and suffix decks have filter chips to drill a single word.
+- **Decks:** Consonants, Vowels, Basic nouns, one deck per conjugation (Qal perfect, Qal imperfect), Possessive suffixes, Object suffixes. Verb and suffix decks have filter chips to drill a single word.
 - **Study** = cards due now plus up to *N* new cards (N is set on the home screen). Grades: **Again** (back to box 0; the card returns 3 cards later in the same session), **Good** (+1 box), **Easy** (+2 boxes). Boxes 1–5 are due after 1, 3, 7, 14 and 30 days.
 - **Practice all** goes through every card in the selection and never changes the schedule.
 - Forms with the same spelling (תִּקְטֹל = 3fs and 2ms) are one card listing every parsing.
+- **Alphabet decks:** Consonants has one card per letter shape: the 22 letters, the 5 final forms, שׁ and שׂ, and each begadkefat letter with and without dagesh lene. Vowels shows each vowel point (and vowel letter: ִי ֵי ֶי וֹ וּ ָה) on בּ, so it reads as a syllable (בַּ ba); hateph vowels are shown under א. On these cards the audio is the answer (the letter's Hebrew name, the vowel's syllable), so the play button, `S` and auto-play wait until the answer is shown.
 - **Keys:** `Space` reveal · `1`/`2`/`3` grade · `S` play audio · `Esc` back.
 
 ## Syncing between devices (optional)
@@ -25,6 +26,7 @@ Progress is always saved in the browser. To sync it between devices, sign in wit
 
 ```
 src/data/            ← content: edit these to add words
+  alphabet.ts          consonant and vowel cards
   nouns.ts             noun cards
   verbs.ts             verbs (root + class + English)
   verbClasses.ts       paradigm templates per verb class
@@ -50,6 +52,16 @@ firebase.json, firestore.rules  Firebase Hosting + security rules
 ## Adding content
 
 All Hebrew is compared and stored NFC-normalized, so the order you type vowel points and dagesh in doesn't matter.
+
+### The alphabet
+
+In `src/data/alphabet.ts`. A letter:
+
+```ts
+{ letter: 'בּ', name: 'Bet', hebrewName: 'בֵּית', translit: 'b', sound: 'b as in "boy"', note: '…' },
+```
+
+A vowel gives the sign alone (`sign: 'ַ'`, or `'וֹ'` with its vowel letter). The card shows it on `VOWEL_CARRIER` (בּ), unless the entry sets `carrier` (the hateph vowels use `'א'`). `example` is a word that uses it. Cards are introduced in list order, so keep each list in teaching order.
 
 ### A noun (one entry)
 
@@ -171,6 +183,6 @@ In dev mode the speaker is exposed as `window.__speaker`; `__speaker.log` shows 
 
 ## Tests
 
-`npm test` checks generated forms against textbook paradigms (full קָטַל perfect and imperfect, begadkefat in כָּתַב/זָכַר, shin dot in שָׁמַר, the full סוּס suffix paradigm singular and plural, object suffixes on קָטַל, final forms, dagesh forte, class inheritance and overrides) plus the SRS logic. Comparisons are made after NFC normalization.
+`npm test` checks that the Consonants deck covers every letter shape, then checks generated forms against textbook paradigms (full קָטַל perfect and imperfect, begadkefat in כָּתַב/זָכַר, shin dot in שָׁמַר, the full סוּס suffix paradigm singular and plural, object suffixes on קָטַל, final forms, dagesh forte, class inheritance and overrides) plus the SRS logic. Comparisons are made after NFC normalization.
 
-`npm run check:browser` (with `npm run dev` running) drives real Chrome through a multi-card study session with audio on every card, a practice session, the Reference view, phone width and dark mode. Speech plays out loud. Add `--no-audio` to replace speech synthesis with a silent fake, which checks the app flow only.
+`npm run check:browser` (with `npm run dev` running) drives real Chrome through a multi-card study session with audio on every card, a practice session, the alphabet decks (audio held back until the answer is shown), the Reference view, phone width and dark mode. Speech plays out loud. Add `--no-audio` to replace speech synthesis with a silent fake, which checks the app flow only.

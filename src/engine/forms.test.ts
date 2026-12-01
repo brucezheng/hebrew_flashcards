@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../data';
-import { applyFinalForms, nfc, parseRoot } from './hebrew';
+import { DAGESH, applyFinalForms, isBegadkefat, nfc, parseRoot, stripPoints } from './hebrew';
 import { applyTemplate } from './template';
 import { attachSuffix, conjugate, objectSuffixForms, suffixedNounForms } from './forms';
-import { buildDecks } from './decks';
+import { buildDecks, cardAudio } from './decks';
 import type { ConjugationDef, VerbEntry } from './types';
 
 const conj = (id: string): ConjugationDef => content.conjugations.find((c) => c.id === id)!;
@@ -227,9 +227,17 @@ describe('verb classes and overrides', () => {
 describe('decks', () => {
   const decks = buildDecks(content);
 
-  it('builds one deck per conjugation plus nouns and both suffix decks', () => {
-    expect(decks.map((d) => d.id)).toEqual(['nouns', 'verbs:qal.perf', 'verbs:qal.impf', 'possessive', 'object']);
-    expect(decks[0].cards).toHaveLength(40);
+  it('builds the alphabet decks, then one deck per conjugation plus nouns and both suffix decks', () => {
+    expect(decks.map((d) => d.id)).toEqual([
+      'consonants',
+      'vowels',
+      'nouns',
+      'verbs:qal.perf',
+      'verbs:qal.impf',
+      'possessive',
+      'object',
+    ]);
+    expect(decks.find((d) => d.id === 'nouns')!.cards).toHaveLength(40);
   });
 
   it('merges homographs into one card listing every parsing', () => {
@@ -254,5 +262,56 @@ describe('decks', () => {
         expect(c.hebrew).toBe(nfc(c.hebrew));
         expect(c.hebrew).not.toMatch(/[A-Za-z0-9*!-]/);
       }
+  });
+});
+
+describe('alphabet decks', () => {
+  const decks = buildDecks(content);
+  const consonants = decks.find((d) => d.id === 'consonants')!;
+  const vowels = decks.find((d) => d.id === 'vowels')!;
+
+  it('has a card for every letter shape, final forms included', () => {
+    const shapes = new Set(consonants.cards.map((c) => stripPoints(c.hebrew)));
+    const all = Array.from({ length: 0x05ea - 0x05d0 + 1 }, (_, i) => String.fromCodePoint(0x05d0 + i));
+    expect([...shapes].sort()).toEqual(all); // 22 letters + 5 final forms
+  });
+
+  it('has each begadkefat letter with and without dagesh lene, and both shin and sin', () => {
+    const fronts = new Set(consonants.cards.map((c) => c.hebrew));
+    for (const letter of 'בגדכפת') {
+      expect(isBegadkefat(letter)).toBe(true);
+      expect(fronts.has(nfc(letter + DAGESH))).toBe(true);
+      expect(fronts.has(letter)).toBe(true);
+    }
+    expect(fronts.has(nfc('שׁ'))).toBe(true);
+    expect(fronts.has(nfc('שׂ'))).toBe(true);
+    expect(consonants.cards).toHaveLength(34);
+  });
+
+  it('every front is a different shape, so no two cards look the same', () => {
+    for (const deck of [consonants, vowels]) {
+      const fronts = deck.cards.map((c) => c.hebrew);
+      expect(new Set(fronts).size).toBe(fronts.length);
+    }
+  });
+
+  it('shows vowels on בּ, and hateph vowels under א', () => {
+    const card = (name: string) => vowels.cards.find((c) => c.gloss === name)!;
+    expect(card('Patah').hebrew).toBe(nfc('בַּ'));
+    expect(card('Holem waw').hebrew).toBe(nfc('בּוֹ'));
+    expect(card('Hireq yod').hebrew).toBe(nfc('בִּי'));
+    expect(card('Hateph segol').hebrew).toBe(nfc('אֱ'));
+  });
+
+  it('holds back audio that gives the answer away until the card is revealed', () => {
+    const bet = consonants.cards.find((c) => c.hebrew === nfc('בּ'))!;
+    expect(cardAudio(bet, false)).toBeNull();
+    expect(cardAudio(bet, true)).toBe(nfc('בֵּית'));
+    const patah = vowels.cards.find((c) => c.gloss === 'Patah')!;
+    expect(cardAudio(patah, false)).toBeNull();
+    expect(cardAudio(patah, true)).toBe(nfc('בַּ'));
+    // Other decks: the front is spoken as soon as the card appears.
+    const noun = decks.find((d) => d.id === 'nouns')!.cards[0];
+    expect(cardAudio(noun, false)).toBe(noun.hebrew);
   });
 });

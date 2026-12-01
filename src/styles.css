@@ -394,6 +394,11 @@ h3 {
   color: var(--accent);
 }
 
+.play-placeholder {
+  flex: none;
+  width: 2.6rem;
+}
+
 .card-back {
   border-top: 1px solid var(--line);
   padding-top: 1rem;
@@ -468,6 +473,11 @@ h3 {
 
 .details dd {
   margin: 0;
+}
+
+.detail-gloss {
+  color: var(--muted);
+  font-style: italic;
 }
 
 .note,
@@ -626,6 +636,17 @@ tbody th {
 
 .paradigm h3 .spoken {
   font-size: 1.5rem;
+}
+
+/* A single letter or vowel sign in the Alphabet tables: large enough to see the points. */
+.glyph,
+.spoken.glyph {
+  font-size: 2rem;
+  line-height: 1.5;
+}
+
+.translit-cell {
+  font-style: italic;
 }
 
 @media (max-width: 420px) {

@@ -10,6 +10,7 @@ import {
 } from './forms';
 import type {
   ConjugationDef,
+  LetterEntry,
   NounEntry,
   ObjectSuffixHost,
   PGN,
@@ -17,6 +18,7 @@ import type {
   SuffixedNounEntry,
   VerbClassDef,
   VerbEntry,
+  VowelEntry,
 } from './types';
 
 export interface Parsing {
@@ -40,10 +42,16 @@ export interface Card {
   /** Main English gloss (nouns). */
   gloss?: string;
   translit?: string;
-  details: { label: string; value: string; hebrew?: boolean }[];
+  /** `gloss` is shown after the value, e.g. the meaning of a Hebrew example word. */
+  details: { label: string; value: string; hebrew?: boolean; gloss?: string }[];
   /** Every parsing of this spelling (homographs are merged into one card). */
   parsings: Parsing[];
   note?: string;
+  /**
+   * Audio that is part of the answer (a letter's name, a vowel's sound). It is
+   * spoken instead of `hebrew` and only offered once the card is revealed.
+   */
+  answerAudio?: string;
 }
 
 export interface DeckGroup {
@@ -62,6 +70,10 @@ export interface Deck {
 }
 
 export interface Content {
+  letters: LetterEntry[];
+  vowels: VowelEntry[];
+  /** Consonant a vowel sign is shown on, unless the vowel names its own. */
+  vowelCarrier: string;
   nouns: NounEntry[];
   verbs: VerbEntry[];
   verbClasses: Record<string, VerbClassDef>;
@@ -73,6 +85,23 @@ export interface Content {
   suffixedNouns: SuffixedNounEntry[];
   possessiveSuffixes: Record<'singular' | 'plural', Record<SuffixPGN, string>>;
   possessor: Record<SuffixPGN, string>;
+}
+
+/** What the card's audio says, or null while it would give the answer away. */
+export function cardAudio(card: Card, revealed: boolean): string | null {
+  if (card.answerAudio === undefined) return card.hebrew;
+  return revealed ? card.answerAudio : null;
+}
+
+/** A vowel sign written on its carrier consonant, e.g. ַ → בַּ. NFC. */
+export function vowelOnCarrier(vowel: VowelEntry, content: Content): string {
+  return nfc((vowel.carrier ?? content.vowelCarrier) + vowel.sign);
+}
+
+/** e.g. 'A-class, long'; shewa is just 'reduced'. */
+export function vowelKindLabel(vowel: VowelEntry): string {
+  const kind = vowel.kind === 'vowel letter' ? 'long, with a vowel letter' : vowel.kind;
+  return vowel.vowelClass ? `${vowel.vowelClass}-class, ${kind}` : kind;
 }
 
 /** Merge cards with the same spelling (and chip) into one card listing every parsing. */
@@ -104,6 +133,58 @@ function verbGroups(content: Content): DeckGroup[] {
     label: lexicalFormOf(v, content),
     sublabel: v.gloss.base,
   }));
+}
+
+function consonantDeck(content: Content): Deck {
+  return {
+    id: 'consonants',
+    title: 'Consonants',
+    subtitle: 'The 22 letters, final forms and dagesh lene',
+    groups: [],
+    cards: content.letters.map((l) => ({
+      id: `letter:${nfc(l.letter)}`,
+      deckId: 'consonants',
+      hebrew: nfc(l.letter),
+      alts: [],
+      gloss: l.name,
+      translit: l.translit,
+      details: [
+        { label: 'Sound', value: l.sound },
+        { label: 'Hebrew name', value: nfc(l.hebrewName), hebrew: true },
+      ],
+      parsings: [],
+      note: l.note,
+      answerAudio: nfc(l.hebrewName),
+    })),
+  };
+}
+
+function vowelDeck(content: Content): Deck {
+  return {
+    id: 'vowels',
+    title: 'Vowels',
+    subtitle: `${content.vowels.length} vowel points and vowel letters`,
+    groups: [],
+    cards: content.vowels.map((v) => {
+      const written = vowelOnCarrier(v, content);
+      return {
+        id: `vowel:${nfc(v.sign)}`,
+        deckId: 'vowels',
+        hebrew: written,
+        alts: [],
+        gloss: v.name,
+        translit: v.translit,
+        details: [
+          { label: 'Sound', value: v.sound },
+          { label: 'Type', value: vowelKindLabel(v) },
+          { label: 'Example', value: nfc(v.example.word), hebrew: true, gloss: `${v.example.translit}, "${v.example.gloss}"` },
+        ],
+        parsings: [],
+        note: v.note,
+        answerAudio: written,
+      };
+    }),
+  };
 }
 
 function nounDeck(content: Content): Deck {
@@ -234,7 +315,12 @@ function objectDeck(content: Content): Deck {
 }
 
 export function buildDecks(content: Content): Deck[] {
-  return [nounDeck(content), ...verbDecks(content), possessiveDeck(content), objectDeck(content)].filter(
-    (d) => d.cards.length > 0,
-  );
+  return [
+    consonantDeck(content),
+    vowelDeck(content),
+    nounDeck(content),
+    ...verbDecks(content),
+    possessiveDeck(content),
+    objectDeck(content),
+  ].filter((d) => d.cards.length > 0);
 }

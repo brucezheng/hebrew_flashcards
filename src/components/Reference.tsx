@@ -1,13 +1,14 @@
 import { Fragment, useState } from 'react';
 import { content } from '../data';
-import { lexicalFormOf } from '../engine/decks';
+import { lexicalFormOf, vowelKindLabel, vowelOnCarrier } from '../engine/decks';
 import { SUFFIX_PGNS, conjugate, englishVerb, objectSuffixForms, suffixedNounForms } from '../engine/forms';
 import type { GeneratedForm } from '../engine/forms';
-import type { PGN, SuffixPGN } from '../engine/types';
-import { SpokenWord } from './Hebrew';
+import type { PGN, SuffixPGN, VowelEntry } from '../engine/types';
+import { He, SpokenWord } from './Hebrew';
 
-type Tab = 'nouns' | 'verbs' | 'possessive' | 'object';
+type Tab = 'alphabet' | 'nouns' | 'verbs' | 'possessive' | 'object';
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'alphabet', label: 'Alphabet' },
   { id: 'nouns', label: 'Nouns' },
   { id: 'verbs', label: 'Verbs' },
   { id: 'possessive', label: 'Possessive suffixes' },
@@ -15,7 +16,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 export function Reference() {
-  const [tab, setTab] = useState<Tab>('nouns');
+  const [tab, setTab] = useState<Tab>('alphabet');
   return (
     <div className="reference">
       <h2>Reference</h2>
@@ -34,6 +35,7 @@ export function Reference() {
           </button>
         ))}
       </div>
+      {tab === 'alphabet' && <AlphabetTables />}
       {tab === 'nouns' && <NounTable />}
       {tab === 'verbs' && content.verbs.map((v) => <VerbParadigm key={v.root} root={v.root} />)}
       {tab === 'possessive' && <PossessiveGrid />}
@@ -52,6 +54,87 @@ function Cell({ form }: { form?: GeneratedForm }) {
           also <SpokenWord text={a} />
         </span>
       ))}
+    </>
+  );
+}
+
+// Vowel chart order: by class, then long, long with a vowel letter, short, reduced. Shewa last.
+const CLASS_ORDER = ['A', 'E', 'I', 'O', 'U', undefined];
+const KIND_ORDER: VowelEntry['kind'][] = ['long', 'vowel letter', 'short', 'reduced'];
+
+function AlphabetTables() {
+  const vowels = [...content.vowels].sort(
+    (a, b) =>
+      CLASS_ORDER.indexOf(a.vowelClass) - CLASS_ORDER.indexOf(b.vowelClass) ||
+      KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind),
+  );
+  return (
+    <>
+      <section className="paradigm">
+        <h3>Consonants</h3>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Letter</th>
+                <th>Name</th>
+                <th>Translit.</th>
+                <th>Sound</th>
+              </tr>
+            </thead>
+            <tbody>
+              {content.letters.map((l) => (
+                <tr key={l.letter}>
+                  <td>
+                    <He className="glyph">{l.letter}</He>
+                  </td>
+                  <td>
+                    {l.name} <SpokenWord text={l.hebrewName} />
+                  </td>
+                  <td className="translit-cell">{l.translit}</td>
+                  <td>{l.sound}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="paradigm">
+        <h3>Vowels</h3>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sign</th>
+                <th>Name</th>
+                <th>Translit.</th>
+                <th>Sound</th>
+                <th>Type</th>
+                <th>Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              {vowels.map((v) => (
+                <tr key={v.sign}>
+                  <td>
+                    <SpokenWord className="glyph" text={vowelOnCarrier(v, content)} />
+                  </td>
+                  <td>{v.name}</td>
+                  <td className="translit-cell">{v.translit}</td>
+                  <td>{v.sound}</td>
+                  <td className="small">{vowelKindLabel(v)}</td>
+                  <td>
+                    <SpokenWord text={v.example.word} />
+                    <div className="small muted">
+                      <span className="translit-cell">{v.example.translit}</span> {v.example.gloss}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </>
   );
 }
