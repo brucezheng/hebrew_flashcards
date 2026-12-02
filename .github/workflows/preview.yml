@@ -1,0 +1,79 @@
+name: Preview
+
+# A dev environment for each open pull request, on a Firebase Hosting preview
+# channel. Every push to the PR redeploys it, and the bot comments the URL on
+# the PR. Closing or merging the PR deletes the channel.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+
+env:
+  PROJECT_ID: hebrew-flashcards-a49f6
+  CHANNEL_ID: pr-${{ github.event.pull_request.number }}
+
+jobs:
+  deploy:
+    # PRs from forks get no secrets, so they can't deploy.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+
+      # Hosting only: the preview uses the production Firestore database and rules.
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HEBREW_FLASHCARDS_A49F6 }}
+          projectId: ${{ env.PROJECT_ID }}
+          channelId: ${{ env.CHANNEL_ID }}
+          # Safety net in case cleanup doesn't run. Each push resets the clock.
+          expires: 30d
+
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Delete preview channel
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HEBREW_FLASHCARDS_A49F6 }}
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/service-account.json"
+          printf '%s' "$SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          # The channel may already be gone (expired, or the deploy never ran).
+          npx --yes firebase-tools@15 hosting:channel:delete "$CHANNEL_ID" \
+            --project "$PROJECT_ID" --force \
+            || echo "No preview channel $CHANNEL_ID to delete."
+          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
