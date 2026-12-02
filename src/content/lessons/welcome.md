@@ -12,7 +12,7 @@ My goal with this app is to help you learn Hebrew with as much fun and as little
 Hi, I'm Bruce! I am a software engineer for BibleProject and was a bible nerd before that. I grew up in a bilingual household and also spent some years as an adult traveling the world to learn various languages. I wouldn't call myself a polyglot, but I feel like I have a decent amount of linguistics and language acquisition under my belt.
 
 #### How to use this app
-This app has guided lessions, and also active practice. As you progress in language learning, the idea is that practice starts to become more central to the learning journey. Think of a video game where you have a structured tutorial, and then move on to more of an open world where
+This app has guided lessions, and also active practice. As you progress in language learning, the idea is that practice starts to become more central to the learning journey. Think of a video game where you have a structured tutorial, and then move on to more of an open world where it's more free form.
 
 ### What's next?
 Click the button "Next Page" to go to the next part of the lesson. Or click "Skip" to go straight to the home.
