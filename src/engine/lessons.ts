@@ -1,10 +1,10 @@
-// Lessons: content → lessons, and the practice that runs at the end of each one.
-// Practice is multiple choice and lasts until every question has been answered
-// correctly; a missed question comes back a few questions later.
+// The course: sections of lessons, built from the outline and its text. Letter
+// lessons end with practice: multiple choice that lasts until every question has
+// been answered correctly; a missed question comes back a few questions later.
 
 import { nfc } from './hebrew';
 import { shuffle } from './srs';
-import type { Copy, LessonUnitDef, LetterEntry } from './types';
+import type { Copy, LessonKind, LessonQuiz, LetterEntry, SectionDef } from './types';
 
 export interface LessonItem {
   /** The letter as written, NFC. Also the item's ID. */
@@ -22,34 +22,51 @@ export interface LessonItem {
 
 export interface Lesson {
   id: string;
-  unitId: string;
-  /** 1-based position in the unit. */
+  kind: LessonKind;
+  /** 1-based position in its section. */
   number: number;
+  /** Title of the section it's in. */
+  sectionTitle: string;
   title: string;
+  /** The first page. */
   intro: Copy;
-  /** Letters taught on their own pages; empty for a review. */
+  /** Heading of the first page, if it has its own (otherwise the lesson title is shown). */
+  introHeading?: string;
+  /** Reading lessons: the pages after the first. */
+  pages: Copy[];
+  /** Reading lessons: true/false questions after the last page. */
+  quiz?: LessonQuiz;
+  /** Shown on the "Lesson complete" screen; may be empty. */
+  complete: Copy;
+  /** Letters taught on their own pages; empty except in letters lessons. */
   items: LessonItem[];
   review: boolean;
-  /** What the practice asks about: the lesson's letters, or for a review, everything before it. */
+  /** What the practice asks about: the lesson's letters, or for a review, every letter taught earlier in its section. */
   practiceItems: LessonItem[];
-  /** Every letter taught so far in the unit, this lesson included. Wrong answers come from here. */
+  /** Every letter taught so far in the course, this lesson included. Wrong answers come from here. */
   known: LessonItem[];
 }
 
-export interface LessonUnit {
+export interface Section {
   id: string;
+  /** '0', '1', '1.2'…, from its place in the outline. */
+  number: string;
   title: string;
+  intro: Copy;
   lessons: Lesson[];
+  sections: Section[];
 }
 
-export function buildUnits(defs: LessonUnitDef[], letters: LetterEntry[]): LessonUnit[] {
+export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section[] {
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
-  return defs.map((unit) => {
-    const known: LessonItem[] = [];
-    const lessons = unit.lessons.map((def, i): Lesson => {
-      const items = def.letters.map(({ letter, tip }): LessonItem => {
+  const known: LessonItem[] = []; // in course order: a section's lessons, then its subsections
+
+  const build = (def: SectionDef, number: string): Section => {
+    const taughtHere: LessonItem[] = [];
+    const lessons = def.lessons.map((lesson, i): Lesson => {
+      const items = lesson.letters.map(({ letter, tip }): LessonItem => {
         const entry = byLetter.get(nfc(letter));
-        if (!entry) throw new Error(`Lesson ${def.id}: no letter ${letter} in the alphabet data`);
+        if (!entry) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
         return {
           id: nfc(entry.letter),
           name: entry.name,
@@ -60,28 +77,49 @@ export function buildUnits(defs: LessonUnitDef[], letters: LetterEntry[]): Lesso
           tip,
         };
       });
-      const before = [...known];
+      const before = [...taughtHere];
+      taughtHere.push(...items);
       known.push(...items);
+      const review = lesson.kind === 'review';
       return {
-        id: def.id,
-        unitId: unit.id,
+        id: lesson.id,
+        kind: lesson.kind,
         number: i + 1,
-        title: def.title,
-        intro: def.intro,
+        sectionTitle: def.title,
+        title: lesson.title,
+        intro: lesson.intro,
+        introHeading: lesson.introHeading,
+        pages: lesson.pages,
+        quiz: lesson.quiz,
+        complete: lesson.complete,
         items,
-        review: def.review ?? false,
-        practiceItems: def.review ? before : items,
+        review,
+        practiceItems: review ? before : items,
         known: [...known],
       };
     });
-    return { id: unit.id, title: unit.title, lessons };
-  });
+    const sections = def.sections.map((sub, i) => build(sub, `${number}.${i + 1}`));
+    return { id: def.id, number, title: def.title, intro: def.intro, lessons, sections };
+  };
+
+  return defs.map((def, i) => build(def, String(i)));
+}
+
+/** Every lesson in a list of sections, in course order. */
+export function lessonsIn(sections: Section[]): Lesson[] {
+  return sections.flatMap((s) => [...s.lessons, ...lessonsIn(s.sections)]);
 }
 
 // ---------- Practice ----------
 
-/** 'name': the letter is shown, choose its name. 'letter': the name is given, choose the letter. */
-export type Direction = 'name' | 'letter';
+/**
+ * 'name': the letter is shown, choose its name. 'letter': the name is given,
+ * choose the letter. 'translit': the letter is shown, choose its transliteration.
+ */
+export type Direction = 'name' | 'letter' | 'translit';
+
+/** Practice rounds in a letters lesson, in order. */
+export const DIRECTIONS: Direction[] = ['name', 'letter', 'translit'];
 
 export interface Question {
   item: LessonItem;
@@ -109,8 +147,24 @@ export const RETRY_GAP = 3;
 
 type Random = () => number;
 
-/** The answer plus up to three wrong answers, preferring letters that look like it. */
-export function chooseOptions(item: LessonItem, known: LessonItem[], lookAlikes: string[][], random: Random = Math.random): LessonItem[] {
+/**
+ * The answer plus up to three wrong answers, preferring letters that look like
+ * it. For a transliteration question the four options all have different
+ * transliterations (several letters share one: ב and ו are both v), so only
+ * the answer is right.
+ */
+export function chooseOptions(
+  item: LessonItem,
+  known: LessonItem[],
+  lookAlikes: string[][],
+  random: Random = Math.random,
+  direction: Direction = 'name',
+): LessonItem[] {
+  if (direction === 'translit') {
+    const seen = new Set([item.translit]);
+    const wrong = shuffle(known, random).filter((k) => !seen.has(k.translit) && seen.add(k.translit));
+    return shuffle([item, ...wrong.slice(0, OPTION_COUNT - 1)], random);
+  }
   const similar = new Set(lookAlikes.filter((group) => group.some((g) => nfc(g) === item.id)).flat().map(nfc));
   const others = known.filter((k) => k.id !== item.id);
   const alike = shuffle(others.filter((o) => similar.has(o.id)), random).slice(0, MAX_LOOK_ALIKES);
@@ -120,24 +174,29 @@ export function chooseOptions(item: LessonItem, known: LessonItem[], lookAlikes:
 }
 
 /**
- * A lesson asks every letter both ways: first name each letter, then pick each
- * letter by name. A review asks each letter once, either way.
+ * A lesson asks about every letter three ways, one round each: name it, pick it
+ * by its name, then match it to its transliteration. A review asks about each
+ * letter once, in a random one of those ways.
  */
 export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Random = Math.random): Practice {
   const ask = (item: LessonItem, direction: Direction): Question => ({
     item,
     direction,
-    options: chooseOptions(item, lesson.known, lookAlikes, random),
+    options: chooseOptions(item, lesson.known, lookAlikes, random, direction),
   });
   let queue: Question[];
   if (lesson.review) {
-    queue = shuffle(lesson.practiceItems, random).map((item) => ask(item, random() < 0.5 ? 'name' : 'letter'));
+    queue = shuffle(lesson.practiceItems, random).map((item) =>
+      ask(item, DIRECTIONS[Math.floor(random() * DIRECTIONS.length)]),
+    );
   } else {
-    const names = shuffle(lesson.practiceItems, random).map((item) => ask(item, 'name'));
-    const letters = shuffle(lesson.practiceItems, random).map((item) => ask(item, 'letter'));
-    // Don't ask about the same letter twice in a row where the two rounds meet.
-    if (letters.length > 1 && letters[0].item === names.at(-1)?.item) [letters[0], letters[1]] = [letters[1], letters[0]];
-    queue = [...names, ...letters];
+    queue = [];
+    for (const direction of DIRECTIONS) {
+      const round = shuffle(lesson.practiceItems, random).map((item) => ask(item, direction));
+      // Don't ask about the same letter twice in a row where two rounds meet.
+      if (round.length > 1 && round[0].item === queue.at(-1)?.item) [round[0], round[1]] = [round[1], round[0]];
+      queue.push(...round);
+    }
   }
   return { queue, total: queue.length, correct: 0, missed: 0 };
 }
@@ -147,7 +206,10 @@ export function advance(practice: Practice, wasCorrect: boolean, lesson: Lesson,
   const [current, ...rest] = practice.queue;
   if (!current) return practice;
   if (wasCorrect) return { ...practice, queue: rest, correct: practice.correct + 1 };
-  const retry: Question = { ...current, options: chooseOptions(current.item, lesson.known, lookAlikes, random) };
+  const retry: Question = {
+    ...current,
+    options: chooseOptions(current.item, lesson.known, lookAlikes, random, current.direction),
+  };
   const at = Math.min(RETRY_GAP, rest.length);
   return { ...practice, queue: [...rest.slice(0, at), retry, ...rest.slice(at)], missed: practice.missed + 1 };
 }

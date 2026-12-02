@@ -71,7 +71,8 @@ export function copyTextProblem(text: string): string | null {
 
 /**
  * Replace the text of one section (or of the intro, when `section` is null),
- * leaving the rest of the file exactly as it was.
+ * leaving the rest of the file exactly as it was. A section that doesn't exist
+ * yet is added at the end of the file.
  */
 export function setCopyText(src: string, section: string | null, text: string): string {
   const problem = copyTextProblem(text);
@@ -83,7 +84,10 @@ export function setCopyText(src: string, section: string | null, text: string): 
     start = titleLine(ls) + 1; // 0 when there is no title
   } else {
     const heading = ls.findIndex((l) => isSection(l) && key(SECTION.exec(l)![1]) === key(section));
-    if (heading < 0) throw new CopyFormatError(`No section "## ${section}" in this file.`);
+    if (heading < 0) {
+      const body = text.replace(/\r\n?/g, '\n').trim();
+      return `${src.replace(/\s*$/, '')}\n\n## ${section}\n${body ? `\n${body}\n` : ''}`;
+    }
     start = heading + 1;
   }
   let end = ls.findIndex((l, i) => i >= start && isSection(l));

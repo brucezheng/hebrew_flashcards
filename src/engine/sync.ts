@@ -1,16 +1,18 @@
 // Merging progress between devices. Pure functions; the Firebase wiring is in
 // src/cloud/. Each card (and the settings object) carries an updatedAt
 // timestamp, and for each one the newer side wins. A lesson finished on either
-// side counts as finished.
+// side counts as finished, and the higher onboarding version wins.
 
 import type { CardState, Progress } from './srs';
-import { DEFAULT_SETTINGS, type LessonProgress, type SavedState, type Settings } from './storage';
+import { DEFAULT_SETTINGS, type LessonProgress, type OnboardingRecord, type SavedState, type Settings } from './storage';
 
 /** What is stored in the cloud: the same shape as SavedState, possibly partial. */
 export interface RemoteState {
   progress: Progress;
   /** Absent in documents written before lessons existed. */
   lessons?: LessonProgress;
+  /** Absent until onboarding has been synced. */
+  onboarding?: OnboardingRecord;
   settings?: Settings;
   settingsUpdatedAt?: number;
 }
@@ -37,9 +39,11 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
       lessons[id] = r;
     }
   }
+  const remoteOnboardingNewer = !!remote.onboarding && remote.onboarding.version > (local.onboarding?.version ?? 0);
   const remoteSettingsNewer = !!remote.settings && (remote.settingsUpdatedAt ?? 0) > local.settingsUpdatedAt;
-  if (!progress && !lessons && !remoteSettingsNewer) return local;
+  if (!progress && !lessons && !remoteOnboardingNewer && !remoteSettingsNewer) return local;
   return {
+    onboarding: remoteOnboardingNewer ? remote.onboarding! : local.onboarding,
     progress: progress ?? local.progress,
     lessons: lessons ?? local.lessons,
     settings: remoteSettingsNewer ? { ...DEFAULT_SETTINGS, ...remote.settings } : local.settings,
@@ -66,10 +70,12 @@ export function localChanges(local: SavedState, remote: RemoteState): RemoteStat
       anyLessons = true;
     }
   }
+  const onboardingNewer = !!local.onboarding && local.onboarding.version > (remote.onboarding?.version ?? 0);
   const settingsNewer = local.settingsUpdatedAt > (remote.settingsUpdatedAt ?? 0);
-  if (!any && !anyLessons && !settingsNewer) return null;
+  if (!any && !anyLessons && !onboardingNewer && !settingsNewer) return null;
   const changes: RemoteState = { progress };
   if (anyLessons) changes.lessons = lessons;
+  if (onboardingNewer) changes.onboarding = local.onboarding!;
   if (settingsNewer) Object.assign(changes, { settings: local.settings, settingsUpdatedAt: local.settingsUpdatedAt });
   return changes;
 }
@@ -101,6 +107,8 @@ export function parseRemote(data: unknown): RemoteState {
     }
     out.lessons = lessons;
   }
+  const o = d.onboarding as Partial<OnboardingRecord> | undefined;
+  if (typeof o?.version === 'number' && typeof o.at === 'number') out.onboarding = { version: o.version, at: o.at };
   if (typeof d.settings === 'object' && d.settings !== null && typeof d.settingsUpdatedAt === 'number') {
     out.settings = d.settings as Settings;
     out.settingsUpdatedAt = d.settingsUpdatedAt;

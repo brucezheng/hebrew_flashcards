@@ -19,12 +19,21 @@ export interface LessonRecord {
 
 export type LessonProgress = Record<string, LessonRecord>;
 
+/** Which version of onboarding this learner has been through (see src/data/onboarding.ts). */
+export interface OnboardingRecord {
+  version: number;
+  /** Epoch ms when they went through it. */
+  at: number;
+}
+
 export const DEFAULT_SETTINGS: Settings = { newPerSession: 10, speechRate: 0.8, autoPlay: false };
 
 export interface SavedState {
   progress: Progress;
   /** Lesson ID → when it was first finished. */
   lessons: LessonProgress;
+  /** Null until they've been through onboarding. */
+  onboarding: OnboardingRecord | null;
   settings: Settings;
   /** Epoch ms of the last settings change (0 = never changed). */
   settingsUpdatedAt: number;
@@ -38,6 +47,7 @@ export function loadState(): SavedState {
       return {
         progress: parsed.progress ?? {},
         lessons: parsed.lessons ?? {},
+        onboarding: parsed.onboarding ?? null,
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
       };
@@ -45,7 +55,7 @@ export function loadState(): SavedState {
   } catch {
     // fall through to defaults
   }
-  return { progress: {}, lessons: {}, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0 };
+  return { progress: {}, lessons: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0 };
 }
 
 export function saveState(state: SavedState): void {

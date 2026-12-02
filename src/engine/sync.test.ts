@@ -7,6 +7,7 @@ const card = (box: number, updatedAt?: number): CardState => ({ box, due: 0, rep
 const state = (progress: SavedState['progress'], settingsUpdatedAt = 0, lessons: SavedState['lessons'] = {}): SavedState => ({
   progress,
   lessons,
+  onboarding: null,
   settings: { ...DEFAULT_SETTINGS },
   settingsUpdatedAt,
 });
@@ -93,6 +94,26 @@ describe('lessons', () => {
       progress: {},
       lessons: { 'alphabet-1': done(100) },
     });
+  });
+});
+
+describe('onboarding', () => {
+  const onboarded = (version: number, local = state({})): SavedState => ({ ...local, onboarding: { version, at: version * 100 } });
+
+  it('the higher version wins, in either direction', () => {
+    expect(mergeRemote(state({}), { progress: {}, onboarding: { version: 1, at: 5 } }).onboarding).toEqual({ version: 1, at: 5 });
+    const local = onboarded(2);
+    expect(mergeRemote(local, { progress: {}, onboarding: { version: 1, at: 5 } })).toBe(local);
+    expect(localChanges(local, { progress: {}, onboarding: { version: 1, at: 5 } })).toEqual({
+      progress: {},
+      onboarding: { version: 2, at: 200 },
+    });
+    expect(localChanges(onboarded(1), { progress: {}, onboarding: { version: 1, at: 5 } })).toBeNull();
+  });
+
+  it('is read from the cloud only when well formed', () => {
+    expect(parseRemote({ progress: {}, onboarding: { version: 1, at: 2 } }).onboarding).toEqual({ version: 1, at: 2 });
+    expect(parseRemote({ progress: {}, onboarding: { version: 'x' } }).onboarding).toBeUndefined();
   });
 });
 

@@ -58,6 +58,11 @@ export function CopyEditToggle() {
   );
 }
 
+/** Shown only while editing copy: for copy with no place of its own on screen, like a quiz's question list. */
+export function EditOnly({ children }: { children: ReactNode }) {
+  return useEditMode() ? <>{children}</> : null;
+}
+
 export function EditableCopy({ copy, children }: { copy: Copy; children: ReactNode }) {
   const on = useEditMode();
   const [draft, setDraft] = useState<string | null>(null);
@@ -80,7 +85,7 @@ export function EditableCopy({ copy, children }: { copy: Copy; children: ReactNo
         if (e.key === 'Enter') open(e);
       }}
     >
-      {children}
+      {children ?? <span className="copy-empty">Empty: click to write it</span>}
     </div>
   );
 }

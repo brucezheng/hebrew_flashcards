@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../data';
-import { LOOK_ALIKES, lessonUnits } from '../data/lessons';
+import { LOOK_ALIKES, course } from '../data/course';
 import { DAGESH, nfc } from './hebrew';
-import { OPTION_COUNT, RETRY_GAP, advance, buildUnits, chooseOptions, startPractice } from './lessons';
+import { OPTION_COUNT, RETRY_GAP, advance, buildCourse, chooseOptions, lessonsIn, startPractice } from './lessons';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -12,8 +12,57 @@ function seeded(seed: number) {
   };
 }
 
-const [alphabet] = buildUnits(lessonUnits, content.letters);
-const lesson = (id: string) => alphabet.lessons.find((l) => l.id === id)!;
+const sections = buildCourse(course, content.letters);
+const allLessons = lessonsIn(sections);
+const alphabet = sections[1].sections[1]; // 1.2 Consonants
+const lesson = (id: string) => allLessons.find((l) => l.id === id)!;
+
+describe('course', () => {
+  it('is numbered from its outline: Section 0, then Section 1 with 1.1–1.3', () => {
+    const outline = (list: typeof sections): unknown[] =>
+      list.map((s) => [s.number, s.title, s.lessons.length, outline(s.sections)]);
+    expect(outline(sections)).toEqual([
+      ['0', 'Introduction (Start here!)', 1, []],
+      [
+        '1',
+        'Writing system',
+        0,
+        [
+          ['1.1', 'Hebrew Writing System Overview', 1, []],
+          ['1.2', 'Consonants', 7, []],
+          ['1.3', 'Diacritics', 0, []],
+        ],
+      ],
+    ]);
+  });
+
+  it('starts with a reading lesson whose ## sections are its pages', () => {
+    const [first] = allLessons;
+    expect(first.id).toBe('welcome');
+    expect(first.kind).toBe('reading');
+    expect(first.items).toEqual([]);
+    expect(first.pages.length).toBeGreaterThan(0);
+    for (const page of first.pages) expect(page.section).toBeTruthy();
+  });
+
+  it('ends the Welcome lesson with a true/false quiz, which is not a page', () => {
+    const [first] = allLessons;
+    expect(first.quiz?.questions.length).toBeGreaterThan(0);
+    expect(first.pages.map((p) => p.section)).not.toContain('Quiz');
+  });
+
+  it('keeps the alphabet lesson IDs, so finished lessons stay finished', () => {
+    expect(alphabet.lessons.map((l) => l.id)).toEqual([
+      'alphabet-1',
+      'alphabet-2',
+      'alphabet-3',
+      'alphabet-4',
+      'alphabet-5',
+      'alphabet-6',
+      'alphabet-review',
+    ]);
+  });
+});
 
 describe('alphabet lessons', () => {
   it('teach every letter shape once, without dagesh, before the review', () => {
@@ -64,15 +113,29 @@ describe('answer options', () => {
 });
 
 describe('practice', () => {
-  it('asks each letter both ways: first name it, then pick it by name', () => {
+  it('asks each letter three ways: name it, pick it by name, then match its transliteration', () => {
     const l = lesson('alphabet-1');
     for (let seed = 1; seed <= 20; seed++) {
       const p = startPractice(l, LOOK_ALIKES, seeded(seed));
-      expect(p.total).toBe(10);
+      expect(p.total).toBe(15);
       expect(p.queue.slice(0, 5).every((q) => q.direction === 'name')).toBe(true);
-      expect(p.queue.slice(5).every((q) => q.direction === 'letter')).toBe(true);
+      expect(p.queue.slice(5, 10).every((q) => q.direction === 'letter')).toBe(true);
+      expect(p.queue.slice(10).every((q) => q.direction === 'translit')).toBe(true);
       expect(p.queue[5].item).not.toBe(p.queue[4].item);
+      expect(p.queue[10].item).not.toBe(p.queue[9].item);
     }
+  });
+
+  it('gives transliteration questions four different transliterations, only one of them right', () => {
+    // Several letters share one (ב and ו are v; a final form matches its regular form).
+    for (const l of alphabet.lessons)
+      for (let seed = 1; seed <= 10; seed++)
+        for (const q of startPractice(l, LOOK_ALIKES, seeded(seed)).queue.filter((q) => q.direction === 'translit')) {
+          const translits = q.options.map((o) => o.translit);
+          expect(new Set(translits).size).toBe(translits.length);
+          expect(translits.length).toBe(OPTION_COUNT);
+          expect(q.options).toContain(q.item);
+        }
   });
 
   it('a review asks each letter once', () => {

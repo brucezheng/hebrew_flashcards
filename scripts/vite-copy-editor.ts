@@ -6,7 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import { CopyFormatError, setCopyText } from '../src/copy/format';
+import { CopyFormatError, setCopyText } from '../src/copy/format.ts';
 
 const MAX_BODY = 200_000;
 // Paths under src/content/: plain names, slash-separated, ending in .md.

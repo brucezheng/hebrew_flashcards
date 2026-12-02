@@ -36,24 +36,30 @@ async function device(name, viewport, { skipSignIn = true } = {}) {
   page.on('pageerror', (e) => console.log(`[${name}] page error: ${e}`));
   await page.goto(APP);
   // A signed-out device opens on the sign-in screen; these devices start by studying signed out.
-  if (skipSignIn) await page.getByRole('button', { name: 'Continue without signing in' }).click({ timeout: 15000 });
+  // Continuing goes into the onboarding lesson; leave it for the home screen.
+  if (skipSignIn) {
+    await page.getByRole('button', { name: 'Continue without signing in' }).click({ timeout: 15000 });
+    await page.getByTestId('lesson-intro').waitFor();
+    await page.keyboard.press('Escape');
+  }
   return { name, context, page };
 }
 
-async function signIn({ page }) {
+/** Sign in through the emulator's Google popup. `landing` is what to wait for afterwards. */
+async function signIn({ page }, { email = EMAIL, landing = page.getByText(/Synced at/) } = {}) {
   await page.getByRole('button', { name: 'Sign in with Google' }).click({ timeout: 15000 });
   const popup = await page.waitForEvent('popup');
   await popup.waitForLoadState();
-  const existing = popup.getByText(EMAIL);
+  const existing = popup.getByText(email);
   if (await existing.count()) {
     await existing.first().click();
   } else {
     await popup.getByText('Add new account').click();
-    await popup.locator('#email-input').fill(EMAIL);
+    await popup.locator('#email-input').fill(email);
     await popup.locator('#display-name-input').fill('Learner');
     await popup.locator('#sign-in').click();
   }
-  await page.getByText(/Synced at/).waitFor({ timeout: 15000 });
+  await landing.waitFor({ timeout: 15000 });
 }
 
 const progressOf = (page) =>
@@ -73,7 +79,7 @@ async function gradeCards({ page }, deck, n) {
 /** Go through a lesson, answering every question right. */
 async function finishLesson({ page }, lessonId) {
   await page.click(`[data-lesson=${lessonId}]`);
-  for (let i = 0; i < 10 && !(await page.locator('.quiz-card').count()); i++) await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Skip to practice' }).click();
   for (let i = 0; i < 40 && !(await page.getByTestId('lesson-done').count()); i++) {
     const answer = await page.getAttribute('.quiz-card', 'data-answer');
     const options = await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item));
@@ -119,7 +125,17 @@ check(
   await waitFor(async () => Object.keys(await progressOf(tablet.page)).length === 5),
   'signing in from the sign-in screen opens the app with the synced progress',
 );
+check(
+  (await tablet.page.isVisible('.course')) && !(await tablet.page.getByTestId('lesson-intro').isVisible()),
+  'an account that already onboarded on another device skips the onboarding lesson',
+);
 await tablet.context.close();
+
+// A brand-new account signing in from the sign-in screen goes straight into the first lesson.
+const newcomer = await device('newcomer', { width: 820, height: 1000 }, { skipSignIn: false });
+await signIn(newcomer, { email: 'newcomer@example.com', landing: newcomer.page.getByTestId('lesson-intro') });
+check(/Welcome/.test(await newcomer.page.textContent('h2')), 'a new account signs in, then lands in the Welcome lesson');
+await newcomer.context.close();
 
 // Settings sync live.
 await phone.page.getByLabel('New cards per session').fill('7');

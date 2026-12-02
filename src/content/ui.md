@@ -20,11 +20,11 @@ Sign in to sync your progress between devices. Without signing in, progress stay
 
 ## lesson.letters-hint
 
-In alphabetical order. Click a letter to hear its name.
+Click a letter to hear its name.
 
 ## lesson.practice-intro
 
-Now practice. First name each letter, then pick each letter out by its name. A letter you miss comes back a few questions later, and the lesson is done when you have every one right.
+Now it's time to practice! Take your time and don't beat yourself up if you don't get it right away.
 
 ## quiz.name-prompt
 
@@ -33,6 +33,14 @@ What is this letter called?
 ## quiz.letter-prompt
 
 Which letter is this?
+
+## quiz.translit-prompt
+
+How is this letter transliterated?
+
+## quiz.true-false-prompt
+
+True or false?
 
 ## deck.practice-note
 

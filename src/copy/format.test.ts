@@ -69,6 +69,11 @@ describe('setCopyText', () => {
     expect(copyTextProblem('# Not allowed')).not.toBeNull();
     expect(copyTextProblem('### Allowed\nAnd a #hashtag')).toBeNull();
     expect(() => setCopyText(FILE, 'א', 'Text\n## Oops')).toThrow(CopyFormatError);
-    expect(() => setCopyText(FILE, 'ג', 'Text')).toThrow(/No section/);
+  });
+
+  it('adds a section that does not exist yet at the end of the file', () => {
+    const out = setCopyText(FILE, 'Complete', 'Well **done**.');
+    expect(out).toBe(`${FILE}\n## Complete\n\nWell **done**.\n`);
+    expect(parseCopyDoc(out).sections.at(-1)).toEqual({ key: 'Complete', body: 'Well **done**.' });
   });
 });

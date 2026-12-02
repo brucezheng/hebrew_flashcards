@@ -1,23 +1,28 @@
 # Vav to Yod
 
-Five more letters. Three of them are thin strokes that are easy to mix up (ו ז י), so look closely at their heads and how far down they reach.
+You'll start to notice, a lot of these look really similar to each other. 
+
+Well, they used to look *even* more similar to each other written by hand in Jesus' time so be grateful! 
+
+In english we have lowercase L and upper case I and the letter O looks like the numeral 0 and so forth. I havent heard you complaining about those recently.
+
+Another tip for learning - It's helpful for me personally to think about how the alphabet in Hebrew *is* related to the english alphabet, so there are natural correspondences although it's not a 1:1 mapping.
 
 ## ו
 
-A single upright stroke with a small head pointing left. Vav sounds v (it was originally w).
+This one is super important. It literally means "And". Yes that is true.
 
 ## ז
 
-Like ו, but the head sticks out on both sides instead of only to the left.
+Like ו (Vav), but the head sticks out on both sides instead of only to the left.
 
 ## ח
 
-Two legs joined by a roof, closed on both sides. ה has a gap at the top left; ח does not. It sounds like the ch in Scottish "loch".
+Another "h". Two legs joined by a roof, closed on both sides. ה has a gap at the top left; ח does not. It sounds like the ch in Scottish "loch".
 
 ## ט
 
-Rounded at the bottom and open at the top, with the right arm curling in.
 
 ## י
 
-The smallest letter: a short stroke hanging at the top of the line, about half the height of the others.
+The smallest letter, and yet it is the start of God's name!

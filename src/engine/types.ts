@@ -59,24 +59,47 @@ export interface VowelEntry {
   note?: Copy;
 }
 
-// ---------- Lessons ----------
+// ---------- Course ----------
+
+/** A reading lesson's true/false quiz: its "## Quiz" section, and the questions in it. */
+export interface LessonQuiz {
+  source: Copy;
+  questions: import('./quiz').TrueFalse[];
+}
+
+/**
+ * 'reading': pages of text, no quiz. 'letters': teaches letters, then quizzes
+ * them. 'review': quizzes every letter from the earlier lessons of its section.
+ */
+export type LessonKind = 'reading' | 'letters' | 'review';
 
 export interface LessonDef {
   /** Stable ID; completion is saved under it. */
   id: string;
+  kind: LessonKind;
   title: string;
-  /** Shown before the letters. */
+  /** The first page. */
   intro: Copy;
-  /** Letters taught, in order. `letter` matches an entry in `letters`. */
+  /** Heading of the first page, when the file starts with a "##" section instead of intro text. */
+  introHeading?: string;
+  /** 'letters' lessons: the letters taught, in order. `letter` matches an entry in `letters`. */
   letters: { letter: string; tip: Copy }[];
-  /** A review: no teaching pages; practices every letter from the earlier lessons of the unit. */
-  review?: boolean;
+  /** 'reading' lessons: the pages after the first, one per `##` section of the file. */
+  pages: Copy[];
+  /** 'reading' lessons: true/false questions after the last page, from a "## Quiz" section. */
+  quiz?: LessonQuiz;
+  /** Shown on the "Lesson complete" screen, from a "## Complete" section; may be empty. */
+  complete: Copy;
 }
 
-export interface LessonUnitDef {
+/** A section of the course: its own lessons, then its subsections. */
+export interface SectionDef {
   id: string;
   title: string;
+  /** Shown under the section's title on the home screen; may be empty. */
+  intro: Copy;
   lessons: LessonDef[];
+  sections: SectionDef[];
 }
 
 // ---------- Nouns ----------

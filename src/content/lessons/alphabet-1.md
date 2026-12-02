@@ -1,41 +1,41 @@
 # Alef to He
 
-### Introduction
+The Hebrew alphabet (Abjad) has 22 letters. We're going to start learning them now!
 
-Welcome to my Biblical Hebrew app! My goal with this app is to help you learn Hebrew with as much fun and as little friction as possible!
+Note: there is another diacritic (marking that isn't a consonant and also not in the original text) called dagesh (בּ), which changes the sound of a few of the letters. Another way to think about this is that there are letters that change sound contextually. Think of the "s" in Caesar vs the "s" in "Sewer". We'll introduce the letters with a specific sound, then let you know what the "alterate" sound is later.
 
-#### About me
-I am a software engineer for BibleProject and was a bible nerd before that. I grew up in a bilingual household and also spent some years as an adult traveling the world to learn various languages. I wouldn't call myself a polyglot, but I feel like I have a decent amount of linguistics and language acquisition under my belt.
-
-#### How to use this app
-This app has guided lessions, and also active practice. As you progress in language learning, the idea is that practice starts to become more central to the learning journey. Think of a video game where you have a structured tutorial, and then move on to more of an open world where
-
-Biblical Hebrew is written from right to left. Its alphabet has 22 letters, and every one of them is a consonant. Vowels are small marks added above and below the letters; they come in a later unit.
-
-Some letters can take a dot inside them, called dagesh (בּ), which changes the sound of a few of them. These lessons teach the letters without it, so you learn each shape on its own first.
-
-Alright! We're gonna start actyally learning letters of the alphabet. You already know two, because the word alphabet comes form the first two letters of the hebrew alphabet, alef + bet!
-
-We're just starting with the first five in this lesson. We'll present each letter and then ask you to practice memorizing them.
+Alright! We're gonna start actually learning letters of the alphabet, starting with the first five. You already know two, because the word alphabet comes form the first two letters of the hebrew alphabet, alef + bet! We'll present each letter and then ask you to practice memorizing them.
 
 Learning a writing system is a lot of brute force: don't stress if you get something wrong, and just keep practicing. You will remember it eventually! I know this to be true, because you are reading this and therefore have demonstrated your ability to learn a writing system. You can do it again!
 
 ## א
 
-Alef has default sound of its own: it is more like a container for vowel sounds which are indicated by diacritics. For example the dot below "Alef" in אָ makes it an "a" sound.
+For our intents and purposes, Alef doesn't *really* have a sound.
+
+It is more like a container for sounds which are indicated by diacritical vowel marks. For example the little mark below "Alef" in אָ makes it an "a" sound.
+
+*Well*, it maybe *used* to have a specific sound ([maybe this one](https://en.wikipedia.org/wiki/Voiced_alveolar_approximant)?), and even now in some languages it may be a [glottal stop](https://en.wikipedia.org/wiki/Glottal_stop).
+
+Still, I like to think of it as a silent letter, and it serves a purpose because Hebrew requires consonants to work, and if you didn't write down vowels, how would you know that there was a vowel there? Alef serves that purpose.
 
 ## ב
 
-Bet means "house": a box that is open on the left, with a small heel sticking out at the bottom right. It makes a "v" sound, but sometimes a harder "b" sound when it has a dagesh (we'll learn what a dagesh is later).
+Bet is *literally* the word for "house", and the letter itself is derived from the pictogram for house. Doesn't it look like a house to you? 
+
+It makes a "v" sound, when there is a dot inside of it, it makes a "b" sound (we'll learn about this later).
 
 ## ג
 
-A stroke coming down, with a foot that kicks out to the left at the bottom.
+Something that distinguishes this letter is that it has two "feet".
 
 ## ד
 
-A roof with one leg on the right. The roof pokes out past the leg, making a sharp corner. Resh (ר), which comes later, is rounded instead.
+It kind of looks like a door to me, and that's how I personally remember it's a "d".
 
 ## ה
 
-Like ד, with a second, shorter leg on the left that does not touch the roof. At the end of a word ה is usually silent.
+Like ד (Dalet), with a second, shorter leg on the left that does not touch the roof. At the end of a word ה is often silent. There are a bunch of "h" sounds in Hebrew, 3 to be exact!
+
+## Complete
+
+You're already 22% done with learning the alphabet!

@@ -9,12 +9,31 @@ npm test             # paradigm + SRS unit tests (Vitest)
 npm run build        # type-check and build to dist/
 ```
 
+## Onboarding
+
+The first time someone opens the app, it shows the sign-in screen (when cloud sync is set up), then goes straight into the first lesson, *Welcome*. Choosing "Continue without signing in" goes there too.
+
+- **When it's done:** onboarding counts as done once that lesson opens. The version they went through is saved as `onboarding: { version, at }` in the browser, and synced with their account. When two devices disagree, the higher version wins. An account that already onboarded on another device skips the lesson after signing in.
+- **To show it again:** after changing onboarding, raise `version` in [src/data/onboarding.ts](src/data/onboarding.ts). Everyone below that version goes through it again, including people who chose to continue without signing in. The lesson it opens is set there too (`lessonId`).
+
 ## Lessons
 
-Lessons come first on the home screen, grouped into units. The first unit, **The alphabet**, teaches the consonants without dagesh: א–ה, ו–י, כ–נ, ס–צ, ק–ת (with שׁ and שׂ as two letters), the five final forms, then a review of all 28 shapes.
+Lessons come first on the home screen, in numbered sections:
 
-- A lesson starts with an introduction, then one page per letter (shape, name, sound, Hebrew name with audio, and a tip for telling it from look-alikes), then a summary of its letters.
-- **Practice** is multiple choice, both ways: name each letter, then pick each letter by its name. Wrong answers are mostly look-alikes (ד/ר, ה/ח/ת, ו/ז/ן…). A miss shows both letters side by side and comes back 3 questions later. The lesson is done when every question has been answered correctly. The review asks each letter once.
+- **Section 0, Introduction (Start here!):** *Welcome*, a reading lesson.
+- **Section 1, Writing system:**
+  - **1.1 Hebrew Writing System Overview:** coming soon.
+  - **1.2 Consonants:** the consonants without dagesh: א–ה, ו–י, כ–נ, ס–צ, ק–ת (with שׁ and שׂ as two letters), the five final forms, then a review of all 28 shapes.
+  - **1.3 Diacritics:** coming soon.
+
+A section with no lessons yet shows "Coming soon". "Up next" marks the first unfinished lesson in the course.
+
+There are three kinds of lesson:
+
+- A **reading** lesson is pages of text, optionally followed by a true/false quiz. Finishing the last page, or the quiz, completes it.
+- A **letters** lesson starts with an introduction, then one page per letter (shape, name, sound, Hebrew name with audio, and a tip for telling it from look-alikes). Each letter page is followed by a quick check: pick that letter by its name from four. Getting it wrong goes back to the letter's page; getting it right moves on. Then comes a summary of its letters.
+- **Practice** is multiple choice, both ways: name each letter, then pick each letter by its name. Wrong answers are mostly look-alikes (ד/ר, ה/ח/ת, ו/ז/ן…). A miss shows both letters side by side and comes back 3 questions later. The lesson is done when every question has been answered correctly.
+- A **review** lesson asks each letter taught earlier in its section once.
 - Finished lessons are marked on the home screen and saved (and synced) like card progress. **Keys:** `1`–`4` answer · `Enter` next/continue · `S` audio · `Esc` leave.
 
 ## Studying
@@ -40,7 +59,8 @@ The app's prose lives in Markdown files under **`src/content/`**, and is rendere
 
 | File | What it holds |
 |---|---|
-| `lessons/<lesson id>.md` | One lesson: `# Title`, the intro, then a `## א` section per letter taught (in teaching order) holding that letter's tip |
+| `sections/<section id>.md` | A section's `# Title`, then an optional description shown under it on the home screen |
+| `lessons/<lesson id>.md` | One lesson: `# Title` and its first page. Then, for a reading lesson, a `## Page heading` section per further page; for a letters lesson, a `## א` section per letter taught (in teaching order) holding that letter's tip |
 | `notes/letters.md`, `notes/vowels.md` | Notes on the Consonants and Vowels cards, under `## <letter>` / `## <vowel name>` |
 | `notes/nouns.md`, `notes/possessive.md` | Notes on the noun and possessive-suffix cards, under `## <noun>` |
 | `ui.md` | Sentences around the interface (sign-in screen, lesson instructions, quiz prompts…), under `## <key>` |
@@ -52,6 +72,7 @@ Rules for the files:
 - `#` (the title) and `##` (sections) give the file its structure, so copy can only use `###` and smaller headings. The editor refuses `#` and `##` lines.
 - The code finds a section by its heading. Change the text under a heading, not the heading itself (except to rename a lesson's letter on purpose). `npm test` catches a note heading that doesn't match any card.
 - Raw HTML isn't rendered; it shows as text.
+- Images go in `public/images/` and are linked as `![alt text](images/name.png)`. Put line art on a transparent background (diagrams, text) in `public/images/ink/` instead; the app flips those to light ink in dark mode. Large text images for lessons, including the red-diacritics kind, are made by `node scripts/render-text-images.mjs` (the texts are listed at the top of the script).
 
 Short data stays in `src/data/*.ts`: letter names, sounds, transliterations and example words. So do button labels and headings, which are in the components.
 
@@ -63,7 +84,7 @@ The editor only exists in `npm run dev`. Production builds contain the copy but 
 src/content/         ← copy (Markdown): lesson text, card notes, interface sentences
 src/data/            ← content: edit these to add words
   alphabet.ts          consonant and vowel cards (lessons use the consonants too)
-  lessons.ts           order of units and lessons, look-alike letters
+  course.ts            the course outline (sections, lessons, their order), look-alike letters
   nouns.ts             noun cards
   verbs.ts             verbs (root + class + English)
   verbClasses.ts       paradigm templates per verb class
@@ -74,7 +95,7 @@ src/engine/          ← engine: no content in here
   template.ts          template → pointed form
   forms.ts             paradigm / suffix generation
   decks.ts             content → decks and cards (homograph merging)
-  lessons.ts           content → lessons; practice questions and the retry queue
+  lessons.ts           outline → numbered sections and lessons; practice questions and the retry queue
   srs.ts               Leitner scheduling and session queue
   storage.ts           localStorage
 src/engine/sync.ts     merge rules for cloud sync (newer card wins)
@@ -123,7 +144,25 @@ How to recognize כ…
 How to recognize ל…
 ```
 
-Then add `{ id: '<id>' }` to a unit in `src/data/lessons.ts`, where it sets the lesson's place. The ID is saved when the lesson is finished, so don't rename it later. Each `##` letter must exist in `alphabet.ts`, which supplies its name, sound and audio. `{ id, review: true }`, with a file that has no letter sections, makes a review of everything earlier in the unit. Add easily confused letters to `LOOK_ALIKES`; practice prefers them as wrong answers.
+Then add `{ id: '<id>', kind: 'letters' }` to a section in `src/data/course.ts`, where it sets the lesson's place. The ID is saved when the lesson is finished, so don't rename it later. Each `##` letter must exist in `alphabet.ts`, which supplies its name, sound and audio. `kind: 'review'`, with a file that has no sections, makes a review of every letter taught earlier in the section. Add easily confused letters to `LOOK_ALIKES`; practice prefers them as wrong answers.
+
+A **reading** lesson (`kind: 'reading'`) uses the same file format. The text after the title is the first page, and each `## Heading` starts another page. To give page 1 its own heading too, put no text before the first `##`: that section becomes page 1. A `## Quiz` section is not a page: it holds true/false questions, asked after the last page until every one is answered correctly.
+
+```md
+## Quiz
+
+- True: Hebrew is read from right to left.
+- False: Every Hebrew letter is a vowel.
+  An optional explanation, indented under its question, shown after answering.
+```
+
+A line that isn't in this format stops the app with an error naming the line, so mistakes show up at once.
+
+Any lesson can also have a `## Complete` section: text shown on its "Lesson complete" screen, under the confetti. In the app's edit mode the screen shows an empty block for it; saving there adds the section to the end of the file. (Saving any section the file doesn't have yet adds it the same way.)
+
+The confetti is BibleProject's Rive animation (`public/animations/bp_confetti_v004.riv`), with the component adapted from BibleProject's web app. The Rive runtime is served from this app rather than a CDN, and it's skipped for people who've turned on reduced motion.
+
+A **section** is `{ id, lessons: [...], sections: [...] }` in `OUTLINE`, plus `src/content/sections/<id>.md` with its `# Title`. Sections are numbered by their position: the top level from 0, then 1.1, 1.2 and so on.
 
 ### A noun (one entry)
 

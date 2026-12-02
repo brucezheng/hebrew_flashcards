@@ -4,16 +4,18 @@ import { useSpeaker } from './audio/useSpeaker';
 import { cloud } from './cloud/cloud';
 import { useCloudStatus } from './cloud/useCloud';
 import { cardsInGroup, DeckScreen } from './components/DeckScreen';
-import { LessonScreen, LetterList } from './components/LessonScreen';
+import { CourseOutline } from './components/CourseOutline';
+import { LessonScreen } from './components/LessonScreen';
 import { Reference } from './components/Reference';
 import { SignInScreen } from './components/SignInScreen';
 import { CopyEditToggle } from './copy/editor';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { SyncPanel } from './components/SyncPanel';
 import { content } from './data';
-import { LOOK_ALIKES, lessonUnits } from './data/lessons';
+import { LOOK_ALIKES, course } from './data/course';
+import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
-import { buildUnits } from './engine/lessons';
+import { buildCourse, lessonsIn } from './engine/lessons';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
 import { mergeRemote } from './engine/sync';
@@ -27,8 +29,8 @@ type View =
 
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
-  const units = useMemo(() => buildUnits(lessonUnits, content.letters), []);
-  const allLessons = useMemo(() => units.flatMap((u) => u.lessons), [units]);
+  const sections = useMemo(() => buildCourse(course, content.letters), []);
+  const allLessons = useMemo(() => lessonsIn(sections), [sections]);
   const [saved, setSaved] = useState(loadState);
   const [view, setView] = useState<View>({ name: 'home' });
   const [groups, setGroups] = useState<Record<string, string | null>>({});
@@ -62,6 +64,24 @@ export function App() {
       setSignInSkipped(false);
     }
   }, [signedIn, signInSkipped]);
+
+  // ---------- Onboarding: sign in (screen 1), then straight into the first lesson ----------
+  const onboardingPending = (saved.onboarding?.version ?? 0) < ONBOARDING.version;
+  const startOnboarding = () => {
+    setSaved((s) => ({ ...s, onboarding: { version: ONBOARDING.version, at: Date.now() } }));
+    setView({ name: 'lesson', lessonId: ONBOARDING.lessonId, run: 0 });
+  };
+  // Signed in (or no cloud sync): open the lesson. After signing in, wait for the
+  // synced state first: an account that already went through onboarding skips it.
+  const readyToOnboard = cloudStatus.state === 'off' || (signedIn && cloudStatus.state !== 'connecting');
+  useEffect(() => {
+    if (!onboardingPending || !readyToOnboard) return;
+    // A tick later, so state merged from the cloud in the same update has landed.
+    const timer = setTimeout(() => {
+      if ((savedRef.current.onboarding?.version ?? 0) < ONBOARDING.version) startOnboarding();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [onboardingPending, readyToOnboard]);
 
   // Esc = back, from anywhere.
   useEffect(() => {
@@ -102,15 +122,22 @@ export function App() {
   const deck = 'deckId' in view ? decks.find((d) => d.id === view.deckId) : undefined;
   const lessonIndex = view.name === 'lesson' ? allLessons.findIndex((l) => l.id === view.lessonId) : -1;
 
-  if (!signInSkipped && (cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out')) {
+  // The sign-in screen: for signed-out visitors who haven't chosen to continue
+  // without signing in, and for everyone signed out who hasn't onboarded at the
+  // current version. While a new sign-in is loading its synced state during
+  // onboarding, it stays up (as a splash) so the home screen doesn't flash past.
+  const signedOut = cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out';
+  const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
+  if ((signedOut && (!signInSkipped || onboardingPending)) || loadingSignIn) {
     return (
       <>
         <SignInScreen
-          checking={cloudStatus.state === 'loading'}
+          checking={cloudStatus.state === 'loading' || loadingSignIn}
           error={cloudStatus.state === 'signed-out' ? cloudStatus.error : undefined}
           onSkip={() => {
             saveSignInSkipped(true);
             setSignInSkipped(true);
+            if (onboardingPending) startOnboarding();
           }}
         />
         {import.meta.env.DEV && <CopyEditToggle />}
@@ -152,45 +179,12 @@ export function App() {
           <>
             <section className="home-section">
               <h2>Lessons</h2>
-              {units.map((unit) => {
-                const upNext = unit.lessons.find((l) => !lessons[l.id]);
-                const finished = unit.lessons.filter((l) => lessons[l.id]).length;
-                return (
-                  <div key={unit.id}>
-                    <h3 className="unit-title">
-                      {unit.title}{' '}
-                      <span className="muted small">
-                        {finished} of {unit.lessons.length} done
-                      </span>
-                    </h3>
-                    <ol className="lesson-list">
-                      {unit.lessons.map((l) => {
-                        const done = !!lessons[l.id];
-                        const state = done ? 'done' : l === upNext ? 'next' : '';
-                        return (
-                          <li key={l.id}>
-                            <button
-                              type="button"
-                              className={`lesson-tile ${state}`}
-                              data-lesson={l.id}
-                              onClick={() => openLesson(l.id)}
-                            >
-                              <span className="lesson-number" aria-hidden="true">
-                                {done ? '✓' : l.number}
-                              </span>
-                              <span className="lesson-text">
-                                <span className="deck-title">{l.title}</span>
-                                {l.items.length > 0 && <LetterList items={l.items} className="lesson-preview" />}
-                                <span className="lesson-status">{done ? 'Done' : l === upNext ? 'Up next' : ''}</span>
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </div>
-                );
-              })}
+              <CourseOutline
+                sections={sections}
+                done={lessons}
+                upNext={allLessons.find((l) => !lessons[l.id])?.id}
+                onOpen={openLesson}
+              />
             </section>
 
             <section className="home-section">

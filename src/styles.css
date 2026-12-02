@@ -140,8 +140,64 @@ kbd {
   text-align: start;
 }
 
+.markdown img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+/* A paragraph that is only an image keeps its caption close below it. */
+.markdown p:has(> img:only-child) {
+  margin-bottom: 0.4em;
+}
+
 td .markdown {
   margin: 0;
+}
+
+.markdown a {
+  color: var(--accent);
+}
+
+/* Line art on a transparent background (public/images/ink/): dark ink, flipped
+   to light ink in dark mode. Inverting then turning the hue half way round keeps
+   colours (red marks stay red); photos elsewhere in images/ are left alone. */
+@media (prefers-color-scheme: dark) {
+  .markdown img[src*='images/ink/'] {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
+
+/* "> quote" in copy */
+.markdown blockquote {
+  margin: 1.25em 0;
+  padding: 0.4em 0 0.4em 1em;
+  border-inline-start: 3px solid var(--accent);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.2em;
+  font-style: italic;
+}
+
+.markdown blockquote p {
+  margin: 0.3em 0;
+}
+
+/* A citation line inside the quote, e.g. "> — John 1:1" */
+.markdown blockquote p:last-child:not(:first-child) {
+  font-family: var(--font-ui);
+  font-size: 0.75em;
+  font-style: normal;
+  color: var(--muted);
+}
+
+/* Images in copy fit the column; put them in public/images/ and link as images/name.png. */
+.markdown img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
 }
 
 .sync .markdown {
@@ -358,10 +414,48 @@ h3 {
   margin-bottom: 0.5rem;
 }
 
-.unit-title {
-  margin: 0.25rem 0 0.6rem;
+/* The course outline: numbered sections; subsections indented under a rule. */
+.course-section.depth-0 {
+  margin: 0 0 1.75rem;
+}
+
+.course-section.depth-1 {
+  margin: 0.75rem 0 1.25rem;
+  padding-inline-start: 0.9rem;
+  border-inline-start: 2px solid var(--line);
+}
+
+.section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+}
+
+h4.section-title {
   font-size: 1rem;
-  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.section-number {
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-status {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.section-intro {
+  margin: -0.25rem 0 0.75rem;
+  max-width: 38rem;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
 .lesson-list {
@@ -444,8 +538,9 @@ h3 {
   margin: 0 0 0.25rem;
 }
 
+/* Lesson text and its images use the full width of the page's column. */
 .prose {
-  max-width: 38rem;
+  max-width: none;
 }
 
 /* Hebrew inside an English sentence. */
@@ -519,6 +614,33 @@ h3 {
 .quiz-glyph {
   font-size: clamp(3.5rem, 18vw, 5.5rem);
   line-height: 1.4;
+}
+
+.lesson-complete-text {
+  margin: 1rem auto 1.5rem;
+  text-align: start;
+}
+
+/* Full-screen, over everything, never in the way of clicks. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  user-select: none;
+}
+
+.confetti canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.tf-statement {
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-align: center;
+  max-width: 34rem;
+  margin: 1rem auto 1.25rem;
 }
 
 .quiz-name {
@@ -1074,6 +1196,14 @@ tbody th {
 .copy-editable:focus-visible {
   outline: 2px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.copy-empty {
+  display: block;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--muted);
 }
 
 .copy-editor {

@@ -81,33 +81,68 @@ async function waitForSpeech(text, from, timeout = 8000) {
   return { ok: false, log: (await speechLog()).slice(from) };
 }
 
-/** Click "Continue without signing in" if the sign-in screen shows (it only does when cloud sync is configured). */
-async function skipSignIn(p) {
+/**
+ * Get a fresh profile to the home screen: past the sign-in screen (shown only when
+ * cloud sync is configured) and out of the onboarding lesson it leads to.
+ */
+async function enterApp(p) {
   const skip = p.getByRole('button', { name: 'Continue without signing in' });
-  await skip.or(p.locator('.lesson-list')).first().waitFor();
-  if (await skip.isVisible()) await skip.click();
+  const lesson = p.getByTestId('lesson-intro');
+  await skip.or(p.locator('.course')).or(lesson).first().waitFor();
+  if (await skip.isVisible()) {
+    await skip.click();
+    await lesson.or(p.locator('.course')).first().waitFor();
+  }
+  if (await lesson.isVisible()) {
+    await p.keyboard.press('Escape');
+    await p.locator('.course').waitFor();
+  }
 }
+const savedState = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('hebrew-flashcards:v1') ?? '{}'));
 
 await page.goto(APP);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
 
-// ---------- Sign-in screen ----------
+// ---------- Onboarding: sign-in screen, then straight into the first lesson ----------
 const skipButton = page.getByRole('button', { name: 'Continue without signing in' });
-await skipButton.or(page.locator('.lesson-list')).first().waitFor();
+const onboardingLesson = page.getByTestId('lesson-intro');
+await skipButton.or(page.locator('.course')).or(onboardingLesson).first().waitFor();
 if (await skipButton.isVisible()) {
-  check(await page.getByRole('button', { name: 'Sign in with Google' }).isVisible(), 'signed out: fullscreen sign-in screen');
-  check(!(await page.isVisible('.lesson-list')), 'the sign-in screen covers the app');
+  check(await page.getByRole('button', { name: 'Sign in with Google' }).isVisible(), 'onboarding screen 1: fullscreen sign-in');
+  check(!(await page.isVisible('.course')), 'the sign-in screen covers the app');
   await page.screenshot({ path: SHOTS + '00-sign-in.png' });
   await skipButton.click();
-  check(await page.isVisible('.lesson-list'), '"Continue without signing in" opens the app');
-  await page.reload();
-  await page.locator('.lesson-list').waitFor();
-  await page.waitForTimeout(1500); // let the sign-in check finish
-  check(!(await page.isVisible('[data-testid=sign-in-screen]')), 'continuing without signing in is remembered after a reload');
 } else {
   console.log('SKIP  sign-in screen: cloud sync is not configured (no VITE_FIREBASE_* settings)');
 }
+await onboardingLesson.waitFor({ timeout: 5000 }).catch(() => {});
+check(
+  (await onboardingLesson.isVisible()) && /Welcome/.test(await page.textContent('h2')),
+  'onboarding then opens the first lesson (Welcome)',
+);
+const onboarded = (await savedState(page)).onboarding;
+check(onboarded?.version >= 1, `onboarding is saved with its version (${JSON.stringify(onboarded)})`);
+await page.keyboard.press('Escape');
+await page.reload();
+await page.locator('.course').waitFor();
+await page.waitForTimeout(1500); // let the sign-in check finish
+check(
+  !(await page.isVisible('[data-testid=sign-in-screen]')) && !(await onboardingLesson.isVisible()),
+  'after onboarding, a reload opens the home screen',
+);
+// A newer onboarding version brings it back, even after "Continue without signing in".
+await page.evaluate(() => {
+  const s = JSON.parse(localStorage.getItem('hebrew-flashcards:v1'));
+  s.onboarding.version = 0;
+  localStorage.setItem('hebrew-flashcards:v1', JSON.stringify(s));
+});
+await page.reload();
+await skipButton.or(onboardingLesson).first().waitFor();
+const shownAgain = (await skipButton.isVisible()) || (await onboardingLesson.isVisible());
+check(shownAgain, 'raising the onboarding version shows onboarding again');
+await enterApp(page);
+
 await page.waitForFunction(() => window.__speaker?.hasVoice, null, { timeout: 8000 }).catch(() => {});
 const voice = await page.textContent('[data-testid=voice-status]');
 check(/he[-_]IL/i.test(voice ?? ''), `Hebrew voice detected: ${voice}`);
@@ -286,15 +321,73 @@ await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
 await autoPlay.uncheck();
 
+// ---------- Course outline, and the Welcome reading lesson ----------
+const outline = await page.locator('.course .section-title').allTextContents();
+check(
+  // Structure only (numbers and lesson counts), so renaming a section doesn't break this.
+  outline.length === 5 &&
+    /^Section 0/.test(outline[0]) &&
+    /^Section 1/.test(outline[1]) &&
+    /^1\.1.*0 of 1 done$/.test(outline[2]) &&
+    /^1\.2.*0 of 7 done$/.test(outline[3]) &&
+    /^1\.3.*Coming soon$/.test(outline[4]),
+  `home: course outline ${outline.join(' | ')}`,
+);
+check(await page.isVisible('.lesson-tile.next[data-lesson=welcome]'), 'home: the Welcome lesson is up next');
+await page.click('[data-lesson=welcome]');
+check(await page.isVisible('[data-testid=lesson-intro]'), 'Welcome opens on its first page');
+let pagesRead = 1;
+await page.keyboard.press('Enter');
+while ((await page.isVisible('[data-testid=lesson-page]')) && pagesRead < 10) {
+  pagesRead++;
+  if (pagesRead === 2) await page.screenshot({ path: SHOTS + '11b-reading-page.png' });
+  await page.keyboard.press('Enter');
+}
+check(await page.isVisible('.tf-card'), `reading lesson: ${pagesRead} pages, then its true/false quiz`);
+const tfAnswer = () => page.getAttribute('.tf-card', 'data-answer');
+const firstStatement = await page.textContent('.tf-statement');
+await page.keyboard.press((await tfAnswer()) === 'true' ? '2' : '1'); // miss it on purpose
+check(/Not quite/.test(await page.textContent('[data-testid=lesson-feedback]')), 'quiz: a wrong answer says so');
+await page.screenshot({ path: SHOTS + '11d-true-false.png' });
+await page.keyboard.press('Enter');
+let tfAsked = 0;
+let tfCameBack = false;
+while ((await page.isVisible('.tf-card')) && tfAsked < 30) {
+  tfAsked++;
+  if (tfAsked === 4 || (await page.textContent('.tf-statement')) === firstStatement) tfCameBack ||= (await page.textContent('.tf-statement')) === firstStatement;
+  await page.keyboard.press((await tfAnswer()) === 'true' ? '1' : '2');
+  await page.keyboard.press('Enter');
+}
+check(tfCameBack, 'quiz: the missed question came back');
+check(await page.isVisible('[data-testid=lesson-done]'), `quiz: the lesson finishes once every answer is right (${tfAsked} answers after the miss)`);
+const afterWelcome = await page.evaluate(() => JSON.parse(localStorage.getItem('hebrew-flashcards:v1')).lessons);
+check(!!afterWelcome.welcome, 'finishing the Welcome lesson is saved');
+await page.keyboard.press('Escape');
+await page.screenshot({ path: SHOTS + '11c-home-course.png', fullPage: true });
+
+// 1.1 comes next; go through it (pages, and its quiz if it has one) to reach 1.2.
+check(await page.isVisible('.lesson-tile.next[data-lesson=alphabets]'), 'home: 1.1 Hebrew Writing is up next');
+await page.click('[data-lesson=alphabets]');
+for (let i = 0; i < 40 && !(await page.isVisible('[data-testid=lesson-done]')); i++) {
+  if (await page.isVisible('.tf-card')) await page.keyboard.press((await tfAnswer()) === 'true' ? '1' : '2');
+  await page.keyboard.press('Enter');
+}
+check(await page.isVisible('[data-testid=lesson-done]'), 'Hebrew Writing can be read through to the end, quiz included');
+await page.keyboard.press('Escape');
+
 // ---------- Lesson: teach, then practice until every answer is right ----------
-check(await page.isVisible('.lesson-tile.next[data-lesson=alphabet-1]'), 'home: Lesson 1 is up next');
+check(await page.isVisible('.lesson-tile.next[data-lesson=alphabet-1]'), 'home: Consonants lesson 1 is up next');
 await page.click('[data-lesson=alphabet-1]');
 check(await page.isVisible('[data-testid=lesson-intro]'), 'Lesson 1 opens on its intro');
 await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
 await page.keyboard.press('Enter');
+// Each letter page is followed by a quick check: pick that letter by its name.
 const taught = [];
+let checksAsked = 0;
+let wentBack = false;
 for (let i = 0; i < 10 && (await page.isVisible('[data-testid=lesson-teach]')); i++) {
-  taught.push((await page.textContent('.teach-glyph')).trim());
+  const glyph = (await page.textContent('.teach-glyph')).trim();
+  taught.push(glyph);
   if (i === 1) {
     const name = (await page.textContent('.teach-card .details .spoken')).trim();
     const from = await logLength();
@@ -303,8 +396,26 @@ for (let i = 0; i < 10 && (await page.isVisible('[data-testid=lesson-teach]')); 
     await page.screenshot({ path: SHOTS + '13-lesson-teach.png' });
   }
   await page.keyboard.press('Enter');
+  await page.getByTestId('lesson-check').waitFor();
+  checksAsked++;
+  const answer = await page.getAttribute('.quiz-card', 'data-answer');
+  const options = await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item));
+  if (i === 1) {
+    check(answer === glyph && options.length === 4, `quick check after ${glyph}: pick it by name from 4 letters`);
+    // Miss it: back to the letter's page, then the check again.
+    await page.keyboard.press(String(options.findIndex((o) => o !== answer) + 1));
+    await page.keyboard.press('Enter');
+    wentBack = (await page.isVisible('[data-testid=lesson-teach]')) && (await page.textContent('.teach-glyph')).trim() === glyph;
+    await page.keyboard.press('Enter');
+    await page.getByTestId('lesson-check').waitFor();
+  }
+  const again = await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item));
+  await page.keyboard.press(String(again.indexOf(await page.getAttribute('.quiz-card', 'data-answer')) + 1));
+  await page.keyboard.press('Enter');
 }
 check(taught.join(' ') === 'א ב ג ד ה', `Lesson 1 teaches one letter per page: ${taught.join(' ')}`);
+check(checksAsked === 5, `a quick check follows each of the ${checksAsked} letters`);
+check(wentBack, 'a missed quick check goes back to that letter\'s page');
 check((await page.locator('.letter-tile').count()) === 5, 'summary page shows the 5 letters');
 await page.screenshot({ path: SHOTS + '13b-lesson-ready.png' });
 await page.keyboard.press('Enter');
@@ -326,16 +437,24 @@ await page.screenshot({ path: SHOTS + '14-lesson-wrong.png' });
 await page.keyboard.press('Enter');
 let asked = 0;
 let cameBack = false;
+let translitShot = false;
 while (!(await page.isVisible('[data-testid=lesson-done]')) && asked < 40) {
   q = await quiz();
   asked++;
   if (asked === 4) cameBack = q.answer === missedQ.answer && q.direction === missedQ.direction;
+  if (q.direction === 'translit' && !translitShot) {
+    await page.screenshot({ path: SHOTS + '14b-translit-question.png' });
+    translitShot = true;
+  }
   await page.keyboard.press(String(q.options.indexOf(q.answer) + 1));
-  if (q.direction === 'letter' && !(await page.isVisible('.feedback.right'))) check(false, `right answer to ${q.answer} marked correct`);
+  if (q.direction !== 'name' && !(await page.isVisible('.feedback.right'))) check(false, `right answer to ${q.answer} (${q.direction}) marked correct`);
   await page.keyboard.press('Enter');
 }
 check(cameBack, `missed question (${missedQ.answer}, ${missedQ.direction}) came back 3 questions later`);
-check(asked === 10, `practice ended once all 10 questions were right (${asked} answers after the miss)`);
+check(asked === 15, `practice ended once all 15 questions (3 rounds) were right (${asked} answers after the miss)`);
+check(await page.isVisible('.confetti canvas'), 'lesson complete: confetti');
+await page.waitForTimeout(700); // mid-animation, for the screenshot
+await page.screenshot({ path: SHOTS + '15b-lesson-done-confetti.png' });
 const savedLessons = await page.evaluate(() => JSON.parse(localStorage.getItem('hebrew-flashcards:v1')).lessons);
 check(!!savedLessons['alphabet-1'], 'finishing the lesson is saved');
 await page.screenshot({ path: SHOTS + '15-lesson-done.png' });
@@ -357,6 +476,16 @@ if (copyEndpoint === 405) {
   const lessonFile = fileURLToPath(new URL('../src/content/lessons/alphabet-1.md', import.meta.url));
   const original = readFileSync(lessonFile, 'utf8');
   const fromFirstLetter = (text) => text.slice(text.indexOf('\n## '));
+  // The intro: after the "# Title" line, before the first "## " section.
+  const introOf = (text) => text.replace(/\r\n?/g, '\n').split('\n## ')[0].replace(/^\s*# .*\n/, '').trim();
+  const originalIntro = introOf(original);
+  /** Put back only the intro (as the editor would), so edits made elsewhere in the file meanwhile survive. */
+  const restoreIntro = () =>
+    fetch(new URL('/__copy', APP), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file: 'lessons/alphabet-1.md', section: null, text: originalIntro }),
+    }).then((r) => r.ok);
   try {
     await page.getByRole('button', { name: 'Edit copy' }).click();
     await page.click('[data-lesson=alphabet-1]');
@@ -365,7 +494,7 @@ if (copyEndpoint === 405) {
     await intro.click();
     const editor = page.getByTestId('copy-editor');
     const box = editor.locator('textarea');
-    check((await box.inputValue()).startsWith('Biblical Hebrew is written'), 'the editor opens on the Markdown source');
+    check((await box.inputValue()) === originalIntro, 'the editor opens on the Markdown source from the file');
     await box.fill('## Not allowed');
     check(
       (await editor.getByText(/Use ### or smaller/).isVisible()) && (await editor.getByRole('button', { name: /^Save/ }).isDisabled()),
@@ -381,9 +510,10 @@ if (copyEndpoint === 405) {
     check(saved.includes('An **edited** intro about אָלֶף.'), 'the edit is written to src/content/lessons/alphabet-1.md');
     check(fromFirstLetter(saved) === fromFirstLetter(original), 'the rest of the file is unchanged');
   } finally {
-    writeFileSync(lessonFile, original);
+    if (!(await restoreIntro().catch(() => false))) writeFileSync(lessonFile, original);
   }
-  await page.getByText(/Biblical Hebrew is written/).waitFor({ timeout: 8000 });
+  await page.locator('[data-testid=lesson-intro] strong', { hasText: 'edited' }).waitFor({ state: 'detached', timeout: 8000 });
+  check(readFileSync(lessonFile, 'utf8') === original, 'the lesson file is back exactly as it was');
   await page.getByRole('button', { name: /Editing copy/ }).click();
   check(!(await page.isVisible('.copy-editable')), 'turning edit mode off removes the outlines');
   await page.keyboard.press('Escape');
@@ -421,12 +551,12 @@ if (!AUDIO) await phone.addInitScript(FAKE_SPEECH);
 const p2 = await phone.newPage();
 await p2.goto(APP);
 const phoneSkip = p2.getByRole('button', { name: 'Continue without signing in' });
-await phoneSkip.or(p2.locator('.lesson-list')).first().waitFor();
+await phoneSkip.or(p2.locator('.course')).or(p2.getByTestId('lesson-intro')).first().waitFor();
 if (await phoneSkip.isVisible()) {
   check((await p2.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, 'phone width: no horizontal page scroll on the sign-in screen');
   await p2.screenshot({ path: SHOTS + '06a-phone-dark-sign-in.png' });
-  await phoneSkip.click();
 }
+await enterApp(p2);
 const overflow = async () => p2.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on home');
 const bg = await p2.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -449,7 +579,9 @@ await p2.click('[data-lesson=alphabet-2]');
 await p2.keyboard.press('Enter');
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on a lesson page');
 await p2.screenshot({ path: SHOTS + '17-phone-dark-teach.png' });
-for (let i = 0; i < 6; i++) await p2.keyboard.press('Enter');
+await p2.keyboard.press('Escape');
+await p2.click('[data-lesson=alphabet-2]');
+await p2.getByRole('button', { name: 'Skip to practice' }).click();
 await p2.locator('.option').first().click();
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on a lesson question');
 await p2.screenshot({ path: SHOTS + '18-phone-dark-question.png' });
@@ -459,7 +591,7 @@ const light = await browser.newContext({ viewport: { width: 375, height: 760 }, 
 if (!AUDIO) await light.addInitScript(FAKE_SPEECH);
 const p3 = await light.newPage();
 await p3.goto(APP);
-await skipSignIn(p3);
+await enterApp(p3);
 await p3.getByRole('button', { name: /Basic nouns/ }).click();
 await p3.getByRole('button', { name: /^Study/ }).click();
 await p3.keyboard.press(' ');
