@@ -91,7 +91,7 @@ It kind of looks like a door to me, and that's how I personally remember it's a 
 
 ## ה
 
-Like ד (Dalet), with a second, shorter leg on the left that does not touch the roof. At the end of a word ה is often silent.
+Like Dalet (ד), with a second, shorter leg on the left that does not touch the roof. At the end of a word ה is often silent.
 
 ## Complete
 

@@ -18,7 +18,7 @@ This one is super important because it is literally how you write the word "And"
 
 ## ז
 
-Like ו (Vav), but the head sticks out on both sides instead of only to the left.
+Like Vav (ו), but the head sticks out on both sides instead of only to the left.
 
 ## ח
 
