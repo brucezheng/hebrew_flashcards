@@ -74,7 +74,7 @@ function AlphabetTables() {
   return (
     <>
       <section className="paradigm">
-        <h3>Consonants</h3>
+        <h3>Letters</h3>
         <div className="table-wrap">
           <table>
             <thead>
@@ -82,7 +82,7 @@ function AlphabetTables() {
                 <th>Letter</th>
                 <th>Name</th>
                 <th>Translit.</th>
-                <th>Sound</th>
+                <th>Pronunciation</th>
               </tr>
             </thead>
             <tbody>
@@ -113,7 +113,7 @@ function AlphabetTables() {
                 <th>Sign</th>
                 <th>Name</th>
                 <th>Translit.</th>
-                <th>Sound</th>
+                <th>Pronunciation</th>
                 <th>Type</th>
                 <th>Example</th>
               </tr>

@@ -1,6 +1,6 @@
 # Biblical Hebrew Flashcards
 
-A personal app for learning Biblical Hebrew. Lessons teach the alphabet step by step. Flashcards cover the alphabet (consonants and vowels), nouns, Qal perfect and imperfect, and pronominal suffixes (possessive on nouns, object on verbs), with Hebrew → English, Leitner-box spaced repetition, audio, and reference paradigm tables. There is no backend; progress is saved in `localStorage`.
+A personal app for learning Biblical Hebrew. Lessons teach the alphabet step by step. Flashcards cover the alphabet (letters and vowels), nouns, Qal perfect and imperfect, and pronominal suffixes (possessive on nouns, object on verbs), with Hebrew → English, Leitner-box spaced repetition, audio, and reference paradigm tables. There is no backend; progress is saved in `localStorage`. Alef, Bet, and the rest are letters; vowel points and dagesh are diacritics. That split is written down in **[docs/TERMINOLOGY.md](docs/TERMINOLOGY.md)**.
 
 ```sh
 npm install
@@ -8,6 +8,10 @@ npm run dev          # http://localhost:5173
 npm test             # paradigm + SRS unit tests (Vitest)
 npm run build        # type-check and build to dist/
 ```
+
+## Tone
+
+Mistakes are part of practice. Feedback never scolds, there are no scores or right/wrong counts, and missed items come back quietly instead of being announced. Every miss shows the right answer and why, and a near miss says "Close!" and explains the difference. The full guidelines, for people and coding agents alike, are in [CLAUDE.md](CLAUDE.md#how-we-talk-to-the-learner).
 
 ## Onboarding
 
@@ -23,26 +27,27 @@ Lessons come first on the home screen, in numbered sections:
 - **Section 0, Introduction (Start here!):** *Welcome*, a reading lesson.
 - **Section 1, Writing system:**
   - **1.1 Hebrew Writing System Overview:** coming soon.
-  - **1.2 Consonants:** the consonants without dagesh: א–ה, ו–י, כ–נ, ס–צ, ק–ת (with שׁ and שׂ as two letters), the five final forms, then a review of all 28 shapes.
-  - **1.3 Diacritics:** coming soon.
+  - **1.2 Letters:** the letters without dagesh: א–ה, ו–י, כ–נ, ס–צ, ק–ת (with שׁ and שׂ as two letters), the five final forms, a review of all 28 shapes, then *Practice: Sight Reading*, a practice with words from Genesis 1 and Psalm 2 to come back to anytime.
+  - **1.3 Diacritics:** a placeholder reading lesson (`diacritics-intro`) until the real lessons are written.
 
 A section with no lessons yet shows "Coming soon". "Up next" marks the first unfinished lesson in the course.
 
-There are three kinds of lesson:
+There are four kinds of lesson:
 
 - A **reading** lesson is pages of text, optionally followed by a true/false quiz. Finishing the last page, or the quiz, completes it.
 - A **letters** lesson starts with an introduction, then one page per letter (shape, name, sound, Hebrew name with audio, and a tip for telling it from look-alikes). Each letter page is followed by a quick check: pick that letter by its name from four. Getting it wrong goes back to the letter's page; getting it right moves on. Then comes a summary of its letters.
-- **Practice** is multiple choice, both ways: name each letter, then pick each letter by its name. Wrong answers are mostly look-alikes (ד/ר, ה/ח/ת, ו/ז/ן…). A miss shows both letters side by side and comes back 3 questions later. The lesson is done when every question has been answered correctly.
+- **Practice** is multiple choice, both ways: name each letter, then pick each letter by its name. Wrong answers are mostly look-alikes (ד/ר, ה/ח/ת, ו/ז/ן…). A miss shows both letters side by side and comes back 3 questions later. The lesson is done when every question has been answered correctly. The counter shows which question this is, out of all the questions so far plus those left, so a question that comes back adds one to the total; it moves forward with every answer and never shows a score. The true/false quiz counts the same way.
 - A **review** lesson asks each letter taught earlier in its section once.
+- A **words** lesson is a practice to repeat as often as you like, in rounds of 10 words. Each word is shown without vowels and asked once, shortest first and, at the same length, most common first. You type each word's transliteration letter by letter (אלהים → `'lhym`), with buttons under the box for `'` (א ע) and `ẖ` (ח). Case, spaces, curly apostrophes and `ḥ` for `ẖ` are all accepted, and a bare ש is read as Shin (`sh`). Every answer shows the word letter by letter. There's no score. A missed word quietly starts the next round, until it's answered right. The first two rounds are planned (`plannedRounds`) so that between them they ask every letter and final form: letters are taken rarest first, each bringing in the most common word that has it, the most common other words fill the rounds out, and round 1 gets the easier half. Missed words come back in place of the filler, never the words a letter depends on. After that, each round is fresh words from the word bank, more common words more often. The bank is Genesis 1 and Psalm 2 together; Genesis 1 alone has no ס. An answer with vowels in it (`et` for עת) isn't checked: a note says the practice is letters only, and they try again. Neither is an answer that is right except for reading ב, כ, פ or ש as its dotted form (`b`, `k`, `p`, `s` for בּ, כּ, פּ, שׂ): the words have no dots, so a note explains that each letter is read as written without one, names the letters, and they try again. These readings are often right for the real, pointed word (בראשית is *b'reshit*), so they never count as a miss; the dotted forms come from `alphabet.ts` (`dottedVariants`). A wrong answer that is right except for one letter read as a look-alike (`hyh` for חיה, ח read as ה; groups from `LOOK_ALIKES`) says "Close!", names the two letters with their transliterations ("You read י (Yod `y`) as ו (Vav `v`).") and shows a one-line hint for telling them apart, from [src/content/look-alikes.md](src/content/look-alikes.md); it still counts as missed. So does a Yod typed as the apostrophe it looks like (`'mym` for ימים): "Close!" and a note that י is a letter, `y`. Every look-alike pair the practice can spot needs a hint there (a test checks), so adding a group to `LOOK_ALIKES` means writing its hints. Two rounds complete the lesson. After that, every round is extra practice, and the home screen counts them ("Done · 5 rounds"). Rounds and missed words are saved and synced like card progress.
 - Finished lessons are marked on the home screen and saved (and synced) like card progress. **Keys:** `1`–`4` answer · `Enter` next/continue · `S` audio · `Esc` leave.
 
 ## Studying
 
-- **Decks:** Consonants, Vowels, Basic nouns, one deck per conjugation (Qal perfect, Qal imperfect), Possessive suffixes, Object suffixes. Verb and suffix decks have filter chips to drill a single word.
+- **Decks:** Letters, Vowels, Basic nouns, one deck per conjugation (Qal perfect, Qal imperfect), Possessive suffixes, Object suffixes. Verb and suffix decks have filter chips to drill a single word.
 - **Study** = cards due now plus up to *N* new cards (N is set on the home screen). Grades: **Again** (back to box 0; the card returns 3 cards later in the same session), **Good** (+1 box), **Easy** (+2 boxes). Boxes 1–5 are due after 1, 3, 7, 14 and 30 days.
 - **Practice all** goes through every card in the selection and never changes the schedule.
 - Forms with the same spelling (תִּקְטֹל = 3fs and 2ms) are one card listing every parsing.
-- **Alphabet decks:** Consonants has one card per letter shape: the 22 letters, the 5 final forms, שׁ and שׂ, and each begadkefat letter with and without dagesh lene. Vowels shows each vowel point (and vowel letter: ִי ֵי ֶי וֹ וּ ָה) on בּ, so it reads as a syllable (בַּ ba); hateph vowels are shown under א. On these cards the audio is the answer (the letter's Hebrew name, the vowel's syllable), so the play button, `S` and auto-play wait until the answer is shown.
+- **Alphabet decks:** Letters has one card per letter shape: the 22 letters, the 5 final forms, שׁ and שׂ, and each begadkefat letter with and without dagesh lene. Vowels shows each vowel point (and vowel letter: ִי ֵי ֶי וֹ וּ ָה) on בּ, so it reads as a syllable (בַּ ba); hateph vowels are shown under א. On these cards the audio is the answer (the letter's Hebrew name, the vowel's syllable), so the play button, `S` and auto-play wait until the answer is shown.
 - **Keys:** `Space` reveal · `1`/`2`/`3` grade · `S` play audio · `Esc` back.
 
 ## Transliteration
@@ -61,7 +66,7 @@ The app's prose lives in Markdown files under **`src/content/`**, and is rendere
 |---|---|
 | `sections/<section id>.md` | A section's `# Title`, then an optional description shown under it on the home screen |
 | `lessons/<lesson id>.md` | One lesson: `# Title` and its first page. Then, for a reading lesson, a `## Page heading` section per further page; for a letters lesson, a `## א` section per letter taught (in teaching order) holding that letter's tip |
-| `notes/letters.md`, `notes/vowels.md` | Notes on the Consonants and Vowels cards, under `## <letter>` / `## <vowel name>` |
+| `notes/letters.md`, `notes/vowels.md` | Notes on the Letters and Vowels cards, under `## <letter>` / `## <vowel name>` |
 | `notes/nouns.md`, `notes/possessive.md` | Notes on the noun and possessive-suffix cards, under `## <noun>` |
 | `ui.md` | Sentences around the interface (sign-in screen, lesson instructions, quiz prompts…), under `## <key>` |
 
@@ -72,7 +77,7 @@ Rules for the files:
 - `#` (the title) and `##` (sections) give the file its structure, so copy can only use `###` and smaller headings. The editor refuses `#` and `##` lines.
 - The code finds a section by its heading. Change the text under a heading, not the heading itself (except to rename a lesson's letter on purpose). `npm test` catches a note heading that doesn't match any card.
 - Raw HTML isn't rendered; it shows as text.
-- Images go in `public/images/` and are linked as `![alt text](images/name.png)`. Put line art on a transparent background (diagrams, text) in `public/images/ink/` instead; the app flips those to light ink in dark mode. Large text images for lessons, including the red-diacritics kind, are made by `node scripts/render-text-images.mjs` (the texts are listed at the top of the script).
+- Images go in `public/images/` and are linked as `![alt text](images/name.png)`. Put line art on a transparent background (diagrams, text) in `public/images/ink/` instead; the app flips those to light ink in dark mode. Large text images for lessons, including the red-diacritics kind, are made by `node scripts/render-text-images.mjs` (the texts are listed at the top of the script). Annotated screenshots of the app (the numbered letter page in Alef to He) are made by `node scripts/render-lesson-screenshots.mjs` with `npm run dev` running.
 
 Short data stays in `src/data/*.ts`: letter names, sounds, transliterations and example words. So do button labels and headings, which are in the components.
 
@@ -83,8 +88,10 @@ The editor only exists in `npm run dev`. Production builds contain the copy but 
 ```
 src/content/         ← copy (Markdown): lesson text, card notes, interface sentences
 src/data/            ← content: edit these to add words
-  alphabet.ts          consonant and vowel cards (lessons use the consonants too)
+  alphabet.ts          letter and vowel cards (lessons use the letters too)
   course.ts            the course outline (sections, lessons, their order), look-alike letters
+  genesis1.ts          word bank: every distinct word of Genesis 1, unpointed, with its count
+  psalm2.ts            word bank: every distinct word of Psalm 2 (it has every letter, ס included)
   nouns.ts             noun cards
   verbs.ts             verbs (root + class + English)
   verbClasses.ts       paradigm templates per verb class
@@ -96,6 +103,7 @@ src/engine/          ← engine: no content in here
   forms.ts             paradigm / suffix generation
   decks.ts             content → decks and cards (homograph merging)
   lessons.ts           outline → numbered sections and lessons; practice questions and the retry queue
+  words.ts             word practice: transliterating unpointed words, answer checking, picking words
   srs.ts               Leitner scheduling and session queue
   storage.ts           localStorage
 src/engine/sync.ts     merge rules for cloud sync (newer card wins)
@@ -108,6 +116,7 @@ scripts/sync-check.mjs     two-device sync check against the Firebase emulators
 scripts/vite-copy-editor.ts  dev-server endpoint the copy editor saves through
 tsconfig.node.json         type-checks the Vite config and that endpoint
 docs/FIREBASE_SETUP.md     cloud sync setup
+docs/TERMINOLOGY.md       letters and diacritics: the names this app uses
 docs/TRANSLITERATION.md    the transliteration standard (Academy 2006)
 firebase.json, firestore.rules  Firebase Hosting + security rules
 ```
@@ -144,7 +153,7 @@ How to recognize כ…
 How to recognize ל…
 ```
 
-Then add `{ id: '<id>', kind: 'letters' }` to a section in `src/data/course.ts`, where it sets the lesson's place. The ID is saved when the lesson is finished, so don't rename it later. Each `##` letter must exist in `alphabet.ts`, which supplies its name, sound and audio. `kind: 'review'`, with a file that has no sections, makes a review of every letter taught earlier in the section. Add easily confused letters to `LOOK_ALIKES`; practice prefers them as wrong answers.
+Then add `{ id: '<id>', kind: 'letters' }` to a section in `src/data/course.ts`, where it sets the lesson's place. The ID is saved when the lesson is finished, so don't rename it later. Each `##` letter must exist in `alphabet.ts`, which supplies its name, sound and audio. `kind: 'review'`, with a file that has no sections, makes a review of every letter taught earlier in the section. Add easily confused letters to `LOOK_ALIKES`; practice prefers them as wrong answers. `kind: 'words'` with `words: <a word bank>` (like `GENESIS_1` in `src/data/genesis1.ts`, a list of `{ word, count }`; `mergeWordBanks` combines several, adding up the counts of shared words), and a file with no sections, makes a word practice; every word must be bare letters, with no points.
 
 A **reading** lesson (`kind: 'reading'`) uses the same file format. The text after the title is the first page, and each `## Heading` starts another page. To give page 1 its own heading too, put no text before the first `##`: that section becomes page 1. A `## Quiz` section is not a page: it holds true/false questions, asked after the last page until every one is answered correctly.
 
@@ -284,6 +293,6 @@ In dev mode the speaker is exposed as `window.__speaker`; `__speaker.log` shows 
 
 ## Tests
 
-`npm test` checks that the Consonants deck and the alphabet lessons cover every letter shape, the copy files (format, Markdown rendering, no note heading without a card), the lesson practice (look-alike wrong answers, missed questions coming back, finishing only when all are right) and the sync rules for finished lessons, then checks generated forms against textbook paradigms (full קָטַל perfect and imperfect, begadkefat in כָּתַב/זָכַר, shin dot in שָׁמַר, the full סוּס suffix paradigm singular and plural, object suffixes on קָטַל, final forms, dagesh forte, class inheritance and overrides) plus the SRS logic. Comparisons are made after NFC normalization.
+`npm test` checks that the Letters deck and the alphabet lessons cover every letter shape, the copy files (format, Markdown rendering, no note heading without a card), the lesson practice (look-alike wrong answers, missed questions coming back, finishing only when all are right) and the sync rules for finished lessons, then checks generated forms against textbook paradigms (full קָטַל perfect and imperfect, begadkefat in כָּתַב/זָכַר, shin dot in שָׁמַר, the full סוּס suffix paradigm singular and plural, object suffixes on קָטַל, final forms, dagesh forte, class inheritance and overrides) plus the SRS logic. Comparisons are made after NFC normalization.
 
 `npm run check:browser` (with `npm run dev` running) drives real Chrome through a multi-card study session with audio on every card, a practice session, the alphabet decks (audio held back until the answer is shown), a lesson from intro to finish (including a missed question coming back), editing a lesson intro with the copy editor (dev server only; the file is restored afterwards), the Reference view, phone width and dark mode. Speech plays out loud. Add `--no-audio` to replace speech synthesis with a silent fake, which checks the app flow only.

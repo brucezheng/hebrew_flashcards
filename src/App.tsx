@@ -16,6 +16,7 @@ import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
 import { buildCourse, lessonsIn } from './engine/lessons';
+import { ROUNDS_TO_COMPLETE, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
 import { mergeRemote } from './engine/sync';
@@ -38,7 +39,7 @@ export function App() {
   const cloudStatus = useCloudStatus();
   const [signInSkipped, setSignInSkipped] = useState(loadSignInSkipped);
   const signedIn = 'user' in cloudStatus;
-  const { progress, settings, lessons } = saved;
+  const { progress, settings, lessons, practice } = saved;
   const now = Date.now();
 
   const savedRef = useRef(saved);
@@ -100,6 +101,21 @@ export function App() {
   // The first finish is kept; finishing again changes nothing.
   const completeLesson = (lessonId: string) =>
     setSaved((s) => (s.lessons[lessonId] ? s : { ...s, lessons: { ...s.lessons, [lessonId]: { completedAt: Date.now() } } }));
+
+  /** A round of a words lesson is over: count it, keep its missed words, and complete the lesson at ROUNDS_TO_COMPLETE. */
+  const finishRound = (lessonId: string, round: WordPractice) =>
+    setSaved((s) => {
+      const now = Date.now();
+      const before = s.practice[lessonId];
+      const rounds = (before?.rounds ?? 0) + 1;
+      const record = { rounds, missed: stillMissed(before?.missed ?? [], round), updatedAt: now };
+      const complete = rounds >= ROUNDS_TO_COMPLETE && !s.lessons[lessonId];
+      return {
+        ...s,
+        practice: { ...s.practice, [lessonId]: record },
+        lessons: complete ? { ...s.lessons, [lessonId]: { completedAt: now } } : s.lessons,
+      };
+    });
 
   const openLesson = (lessonId: string) =>
     setView((v) => ({ name: 'lesson', lessonId, run: v.name === 'lesson' ? v.run + 1 : 0 }));
@@ -182,6 +198,7 @@ export function App() {
               <CourseOutline
                 sections={sections}
                 done={lessons}
+                practice={practice}
                 upNext={allLessons.find((l) => !lessons[l.id])?.id}
                 onOpen={openLesson}
               />
@@ -275,6 +292,9 @@ export function App() {
             lookAlikes={LOOK_ALIKES}
             autoPlay={settings.autoPlay}
             onComplete={completeLesson}
+            practice={practice[allLessons[lessonIndex].id]}
+            completed={!!lessons[allLessons[lessonIndex].id]}
+            onRound={finishRound}
             onOpen={openLesson}
             onExit={() => setView({ name: 'home' })}
           />

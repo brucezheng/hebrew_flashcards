@@ -38,6 +38,38 @@ Which letter is this?
 
 How is this letter transliterated?
 
+## quiz.word-prompt
+
+Type this word's transliteration.
+
+## quiz.word-vowels
+
+This practice is just for the letters, so leave the vowels out and try again. Type one letter at a time: אלהים is `'lhym`.
+
+## quiz.word-dots
+
+These words have no dots, so read each letter as it's written without one, and try again.
+
+## practice.progress-started
+
+**You've completed this once.** 
+You need to finish this twice, but you can repeat it as much as you want.
+My recommendation is to move on once it feels easy.
+
+## practice.round-one-done
+
+Nice work! Do one more round to complete the lesson. Each round brings a new set of words.
+
+## practice.progress-complete
+
+**You've completed this practice the minimum number of times.**
+
+You can repeat this as much as you want. My recommendation is to keep practicing occasionally until it's easy.
+
+## quiz.word-yod-apostrophe
+
+Doesn't י look a lot like an apostrophe? However, it's Yod (`y`)! The transliterated character `'` is used for Alef (א) and Ayin (ע).
+
 ## quiz.true-false-prompt
 
 True or false?

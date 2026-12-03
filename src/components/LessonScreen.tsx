@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
-import { advance, chooseOptions, startPractice, type Lesson, type LessonItem, type Practice, type Question } from '../engine/lessons';
+import { advance, chooseOptions, progressThrough, startPractice, type Lesson, type LessonItem, type Practice, type Question } from '../engine/lessons';
 import { answerQuiz, startQuiz, type Quiz } from '../engine/quiz';
+import { ROUNDS_TO_COMPLETE, type WordPractice } from '../engine/words';
+import type { PracticeRecord } from '../engine/storage';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
@@ -10,6 +12,7 @@ import { He, PlayButton, SpokenWord } from './Hebrew';
 import { Confetti } from './Confetti';
 import { isTypingTarget } from './StudySession';
 import { Translit } from './Translit';
+import { WordPracticeSession } from './WordPractice';
 
 type Phase =
   | { name: 'intro' }
@@ -19,6 +22,8 @@ type Phase =
   | { name: 'check'; index: number }
   | { name: 'ready' }
   | { name: 'practice' }
+  /** Words lessons: type words' transliterations. `run` gives each round fresh words. */
+  | { name: 'words'; run: number }
   | { name: 'quiz' }
   | { name: 'done' };
 
@@ -28,11 +33,17 @@ interface Props {
   lookAlikes: string[][];
   autoPlay: boolean;
   onComplete: (lessonId: string) => void;
+  /** Words lessons: rounds done so far, and the words to bring back. */
+  practice?: PracticeRecord;
+  /** Whether the lesson has been completed (now or before). */
+  completed: boolean;
+  /** Words lessons: a round is over. Counting it (and completing the lesson) is up to the caller. */
+  onRound: (lessonId: string, round: WordPractice) => void;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, onOpen, onExit }: Props) {
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onOpen, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>({ name: 'intro' });
   const [practice, setPractice] = useState<Practice | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -41,10 +52,16 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
   const [tfChosen, setTfChosen] = useState<boolean | null>(null);
   const tfQuestion = phase.name === 'quiz' && quiz && lesson.quiz ? lesson.quiz.questions[quiz.queue[0]] : undefined;
   const [checkQuestion, setCheckQuestion] = useState<Question | null>(null);
+  const [wordRuns, setWordRuns] = useState(0);
   const question =
     phase.name === 'practice' ? practice?.queue[0] : phase.name === 'check' ? (checkQuestion ?? undefined) : undefined;
 
   const beginPractice = () => {
+    if (lesson.kind === 'words') {
+      setPhase({ name: 'words', run: wordRuns });
+      setWordRuns(wordRuns + 1);
+      return;
+    }
     setPractice(startPractice(lesson, lookAlikes));
     setChosen(null);
     setPhase({ name: 'practice' });
@@ -143,6 +160,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+      if (phase.name === 'words') return; // the word practice handles its own keys
       const go = e.key === 'Enter' || e.key === ' ';
       if (e.key === 's' || e.key === 'S') {
         if (audio && speaker.canPlay(audio)) {
@@ -202,6 +220,23 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
         ? 'Start the lesson'
         : 'Start practice';
 
+  if (phase.name === 'words') {
+    return (
+      <WordPracticeSession
+        key={phase.run}
+        lesson={lesson}
+        carried={record?.missed ?? []}
+        round={record?.rounds ?? 0}
+        lookAlikes={lookAlikes}
+        onFinish={(round) => {
+          onRound(lesson.id, round);
+          setPhase({ name: 'done' });
+        }}
+        onExit={onExit}
+      />
+    );
+  }
+
   if (phase.name === 'intro') {
     return (
       <div className="lesson" data-testid="lesson-intro">
@@ -211,6 +246,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
         </p>
         <h2>{lesson.introHeading ?? lesson.title}</h2>
         {lesson.kind === 'reading' && pageCount > 1 && <p className="muted small">Page 1 of {pageCount}</p>}
+        {lesson.kind === 'words' && <PracticeProgress rounds={record?.rounds ?? 0} completed={completed} />}
         <Markdown copy={lesson.intro} className="prose" />
         {lesson.items.length > 0 && <LetterList items={lesson.items} className="letter-strip" />}
         <div className="row">
@@ -220,6 +256,11 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
           {lesson.items.length > 0 && (
             <button type="button" className="secondary" onClick={beginPractice}>
               Skip to practice
+            </button>
+          )}
+          {lesson.kind === 'words' && completed && next && (
+            <button type="button" className="secondary" onClick={() => onOpen(next.id)}>
+              Next: {next.title}
             </button>
           )}
           {lesson.kind === 'reading' && lesson.pages.length > 0 && (
@@ -270,13 +311,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
       <div className="session lesson">
         <div className="session-bar">
           <span className="mode-badge">{lesson.title} · quiz</span>
-          <span className="count" data-testid="progress">
-            {quiz.correct} / {quiz.total}
-          </span>
+          <ProgressCount answered={quiz.correct + quiz.missed} left={quiz.queue.length} />
         </div>
-        <div className="progress" aria-hidden="true">
-          <div style={{ width: `${(100 * quiz.correct) / quiz.total}%` }} />
-        </div>
+        <ProgressBar answered={quiz.correct + quiz.missed} left={quiz.queue.length} />
         {import.meta.env.DEV && (
           <EditOnly>
             <p className="copy-editor-label">All of this lesson's questions (src/content/{lesson.quiz.source.file} › ## Quiz)</p>
@@ -363,11 +400,11 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
             Back
           </button>
           <button type="button" className="primary" onClick={forward}>
-            Check it <kbd>Enter</kbd>
+            Review <kbd>Enter</kbd>
           </button>
         </div>
         <p className="keys-hint">
-          <kbd>Enter</kbd> check · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
+          <kbd>Enter</kbd> review · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
         </p>
       </div>
     );
@@ -391,6 +428,10 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
         </div>
       </div>
     );
+  }
+
+  if (phase.name === 'done' && lesson.kind === 'words') {
+    return <RoundDone lesson={lesson} next={next} rounds={record?.rounds ?? 0} completed={completed} onAgain={beginPractice} onOpen={onOpen} onExit={onExit} />;
   }
 
   if (phase.name === 'done') {
@@ -428,13 +469,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
         <span className="mode-badge">
           Lesson {lesson.number} · practice
         </span>
-        <span className="count" data-testid="progress">
-          {practice.correct} / {practice.total}
-        </span>
+        <ProgressCount answered={practice.correct + practice.missed} left={practice.queue.length} />
       </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${(100 * practice.correct) / practice.total}%` }} />
-      </div>
+      <ProgressBar answered={practice.correct + practice.missed} left={practice.queue.length} />
       <QuestionCard key={`${practice.correct + practice.missed}`} question={question} chosen={chosen} onChoose={choose} />
       {chosen && (
         <div className="actions">
@@ -456,15 +493,17 @@ function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) 
   }, [item, autoPlay]);
   return (
     <div className="card teach-card">
-      <div className="card-front">
-        <He className="teach-glyph">{item.id}</He>
+      <div className="card-front teach-name">
+        <p className="gloss">{item.name}</p>
         <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
       </div>
+      <div className="teach-front">
+        <He className="teach-glyph">{item.id}</He>
+      </div>
       <div className="card-back">
-        <p className="gloss">{item.name}</p>
         <dl className="details">
           <div>
-            <dt>Sound</dt>
+            <dt>Pronunciation</dt>
             <dd>{item.sound}</dd>
           </div>
           <div>
@@ -594,6 +633,101 @@ function Feedback({ question, chosen }: { question: Question; chosen: string }) 
           </div>
           <Markdown copy={item.tip} className="note" />
         </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The end of a words lesson's round. No score: just how many rounds are done.
+ * Round ROUNDS_TO_COMPLETE completes the lesson; after that, every round is extra.
+ */
+function RoundDone({
+  lesson,
+  next,
+  rounds,
+  completed,
+  onAgain,
+  onOpen,
+  onExit,
+}: {
+  lesson: Lesson;
+  next?: Lesson;
+  rounds: number;
+  /** Completed now or before (a lesson finished before it took two rounds counts). */
+  completed: boolean;
+  onAgain: () => void;
+  onOpen: (lessonId: string) => void;
+  onExit: () => void;
+}) {
+  const left = completed ? 0 : ROUNDS_TO_COMPLETE - rounds;
+  const justCompleted = rounds === ROUNDS_TO_COMPLETE;
+  return (
+    <div className="session-done" data-testid="lesson-done" data-rounds={rounds}>
+      {left <= 0 && <Confetti variant="fall" />}
+      <h2>{justCompleted ? 'Lesson complete' : `Round ${rounds} done`}</h2>
+      {left === 1 ? (
+        <Markdown copy={ui('practice.round-one-done')} className="prose lesson-complete-text" />
+      ) : left > 1 ? (
+        <p>{left} more rounds to complete the lesson.</p>
+      ) : (
+        <>
+          {!justCompleted && (
+            <p>
+              You've done {rounds} round{rounds === 1 ? '' : 's'}.
+            </p>
+          )}
+          <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
+        </>
+      )}
+      <div className="row">
+        {left <= 0 && next && (
+          <button type="button" className="primary" onClick={() => onOpen(next.id)}>
+            Next: {next.title}
+          </button>
+        )}
+        <button type="button" className={left <= 0 && next ? 'secondary' : 'primary'} onClick={onAgain}>
+          {left > 0 ? 'Next round' : 'Practice again'}
+        </button>
+        <button type="button" className="secondary" onClick={onExit}>
+          Home
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Which question this is, out of all asked so far plus those left (see progressThrough). */
+function ProgressCount({ answered, left }: { answered: number; left: number }) {
+  const { current, total } = progressThrough(answered, left);
+  return (
+    <span className="count" data-testid="progress">
+      {current} / {total}
+    </span>
+  );
+}
+
+function ProgressBar({ answered, left }: { answered: number; left: number }) {
+  return (
+    <div className="progress" aria-hidden="true">
+      <div style={{ width: `${100 * progressThrough(answered, left).fraction}%` }} />
+    </div>
+  );
+}
+
+/**
+ * Above a words lesson's intro, once there's progress: how far along it is.
+ * Nothing before the first round.
+ */
+function PracticeProgress({ rounds, completed }: { rounds: number; completed: boolean }) {
+  if (rounds === 0 && !completed) return null;
+  return (
+    <div className="practice-progress" data-testid="practice-progress">
+      <Markdown copy={ui(completed ? 'practice.progress-complete' : 'practice.progress-started')} />
+      {completed && rounds > 0 && (
+        <p className="muted small">
+          {rounds} round{rounds === 1 ? '' : 's'} done
+        </p>
       )}
     </div>
   );

@@ -10,7 +10,7 @@ const BEGADKEFAT = new Set(['ב', 'ג', 'ד', 'כ', 'פ', 'ת']);
 const MEDIAL_TO_FINAL: Record<string, string> = { כ: 'ך', מ: 'ם', נ: 'ן', פ: 'ף', צ: 'ץ' };
 const FINAL_TO_MEDIAL: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
 
-/** Hebrew consonant (U+05D0–U+05EA), including final forms. */
+/** Hebrew letter (U+05D0–U+05EA), including final forms. */
 export function isLetter(ch: string): boolean {
   return ch >= 'א' && ch <= 'ת';
 }
@@ -65,13 +65,13 @@ export function stripFinalForms(s: string): string {
   return Array.from(s).map(toMedial).join('');
 }
 
-/** Remove all points, leaving bare consonants. */
+/** Remove every diacritic, leaving the letters. */
 export function stripPoints(s: string): string {
   return Array.from(s.normalize('NFD')).filter((ch) => !isMark(ch)).join('');
 }
 
 export interface Radical {
-  /** Bare consonant in medial form, e.g. 'כ'. */
+  /** Bare letter in medial form, e.g. 'כ'. */
   letter: string;
   /** Shin or sin dot, for ש only. */
   dot?: string;

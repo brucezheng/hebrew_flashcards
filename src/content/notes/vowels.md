@@ -20,7 +20,7 @@ Followed by a silent י it is long: hireq yod (ִי).
 
 ## Holem
 
-A dot above the top left of its consonant.
+A dot above the top left of its letter.
 
 ## Qibbuts
 
@@ -40,11 +40,11 @@ Tsere followed by a silent י.
 
 ## Holem vav
 
-A vav with a dot on top is the vowel o, not the consonant vav.
+A vav with a dot on top is the vowel o, not the letter vav.
 
 ## Shureq
 
-A vav with a dot in it. When the consonant before it has no vowel of its own, it is the vowel u, not vav with dagesh.
+A vav with a dot in it. When the letter before it has no vowel of its own, it is the vowel u, not vav with dagesh.
 
 ## Qamets he
 

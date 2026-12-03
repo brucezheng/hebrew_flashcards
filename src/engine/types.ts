@@ -37,6 +37,12 @@ export interface LetterEntry {
   sound: string;
   /** From src/content/notes/letters.md. */
   note?: Copy;
+  /**
+   * How a lesson introduces the bare letter when it has more than one sound
+   * (ב v or b, פ f or p, ש sh or s, from Shin's card): both sounds, and the name
+   * people usually say. The flashcards keep each form's own sound and name.
+   */
+  taught?: Partial<Pick<LetterEntry, 'sound' | 'hebrewName' | 'nameTranslit'>>;
 }
 
 export type VowelClass = 'A' | 'E' | 'I' | 'O' | 'U';
@@ -44,7 +50,7 @@ export type VowelClass = 'A' | 'E' | 'I' | 'O' | 'U';
 export interface VowelEntry {
   /** The vowel point(s), plus the vowel letter if it has one: 'ַ', 'ִי', 'וֹ'. */
   sign: string;
-  /** Consonant the card shows the sign on, if not the default carrier. */
+  /** Letter the card shows the sign on, if not the default carrier. */
   carrier?: string;
   name: string;
   /** Transliteration of the vowel alone: 'a', 'e'. */
@@ -70,8 +76,16 @@ export interface LessonQuiz {
 /**
  * 'reading': pages of text, no quiz. 'letters': teaches letters, then quizzes
  * them. 'review': quizzes every letter from the earlier lessons of its section.
+ * 'words': type the transliteration of words drawn from a word bank; meant to
+ * be repeated, with different words each time.
  */
-export type LessonKind = 'reading' | 'letters' | 'review';
+export type LessonKind = 'reading' | 'letters' | 'review' | 'words';
+
+/** A word in a word bank: unpointed letters, and how often it occurs in the text it comes from. */
+export interface WordBankEntry {
+  word: string;
+  count: number;
+}
 
 export interface LessonDef {
   /** Stable ID; completion is saved under it. */
@@ -88,6 +102,8 @@ export interface LessonDef {
   pages: Copy[];
   /** 'reading' lessons: true/false questions after the last page, from a "## Quiz" section. */
   quiz?: LessonQuiz;
+  /** 'words' lessons: the words practice draws from. */
+  words: WordBankEntry[];
   /** Shown on the "Lesson complete" screen, from a "## Complete" section; may be empty. */
   complete: Copy;
 }
@@ -129,7 +145,7 @@ export interface EnglishVerb {
 }
 
 export interface VerbEntry {
-  /** Consonantal root; ש must be pointed שׁ or שׂ. */
+  /** Root, written with letters; ש must be pointed שׁ or שׂ. */
   root: string;
   /** Key into verbClasses. */
   class: string;

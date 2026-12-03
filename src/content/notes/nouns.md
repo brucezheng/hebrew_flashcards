@@ -104,7 +104,7 @@ Feminine without a feminine ending; irregular plural with -ִים.
 
 ## עַם
 
-Doubled final consonant reappears before endings (עַמִּים, עַמִּי).
+Doubled final letter reappears before endings (עַמִּים, עַמִּי).
 
 ## עֵץ
 

@@ -73,7 +73,7 @@ export interface Deck {
 export interface Content {
   letters: LetterEntry[];
   vowels: VowelEntry[];
-  /** Consonant a vowel sign is shown on, unless the vowel names its own. */
+  /** Letter a vowel sign is shown on, unless the vowel names its own. */
   vowelCarrier: string;
   nouns: NounEntry[];
   verbs: VerbEntry[];
@@ -94,7 +94,7 @@ export function cardAudio(card: Card, revealed: boolean): string | null {
   return revealed ? card.answerAudio : null;
 }
 
-/** A vowel sign written on its carrier consonant, e.g. ַ → בַּ. NFC. */
+/** A vowel sign written on its carrier letter, e.g. ַ → בַּ. NFC. */
 export function vowelOnCarrier(vowel: VowelEntry, content: Content): string {
   return nfc((vowel.carrier ?? content.vowelCarrier) + vowel.sign);
 }
@@ -136,21 +136,21 @@ function verbGroups(content: Content): DeckGroup[] {
   }));
 }
 
-function consonantDeck(content: Content): Deck {
+function letterDeck(content: Content): Deck {
   return {
-    id: 'consonants',
-    title: 'Consonants',
+    id: 'letters',
+    title: 'Letters',
     subtitle: 'The 22 letters, final forms and dagesh lene',
     groups: [],
     cards: content.letters.map((l) => ({
       id: `letter:${nfc(l.letter)}`,
-      deckId: 'consonants',
+      deckId: 'letters',
       hebrew: nfc(l.letter),
       alts: [],
       gloss: l.name,
       translit: l.translit,
       details: [
-        { label: 'Sound', value: l.sound },
+        { label: 'Pronunciation', value: l.sound },
         { label: 'Hebrew name', value: nfc(l.hebrewName), hebrew: true, gloss: `(${l.nameTranslit})` },
       ],
       parsings: [],
@@ -176,7 +176,7 @@ function vowelDeck(content: Content): Deck {
         gloss: v.name,
         translit: v.translit,
         details: [
-          { label: 'Sound', value: v.sound },
+          { label: 'Pronunciation', value: v.sound },
           { label: 'Type', value: vowelKindLabel(v) },
           { label: 'Example', value: nfc(v.example.word), hebrew: true, gloss: `${v.example.translit}, "${v.example.gloss}"` },
         ],
@@ -317,7 +317,7 @@ function objectDeck(content: Content): Deck {
 
 export function buildDecks(content: Content): Deck[] {
   return [
-    consonantDeck(content),
+    letterDeck(content),
     vowelDeck(content),
     nounDeck(content),
     ...verbDecks(content),
