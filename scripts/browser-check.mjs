@@ -276,7 +276,7 @@ const offCenter = () =>
     const card = document.querySelector('.card').getBoundingClientRect();
     return Math.round(word.left + word.width / 2 - (card.left + card.width / 2));
   });
-await page.getByRole('button', { name: /Consonants/ }).click();
+await page.getByRole('button', { name: /Letters/ }).click();
 await page.getByRole('button', { name: /^Practice all/ }).click();
 for (let i = 0; i < 3; i++) {
   const front = (await page.textContent('.card-hebrew')).trim();
@@ -376,7 +376,7 @@ check(await page.isVisible('[data-testid=lesson-done]'), 'Hebrew Writing can be 
 await page.keyboard.press('Escape');
 
 // ---------- Lesson: teach, then practice until every answer is right ----------
-check(await page.isVisible('.lesson-tile.next[data-lesson=alphabet-1]'), 'home: Consonants lesson 1 is up next');
+check(await page.isVisible('.lesson-tile.next[data-lesson=alphabet-1]'), 'home: Letters lesson 1 is up next');
 await page.click('[data-lesson=alphabet-1]');
 check(await page.isVisible('[data-testid=lesson-intro]'), 'Lesson 1 opens on its intro');
 await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });

@@ -7,6 +7,7 @@ const card = (box: number, updatedAt?: number): CardState => ({ box, due: 0, rep
 const state = (progress: SavedState['progress'], settingsUpdatedAt = 0, lessons: SavedState['lessons'] = {}): SavedState => ({
   progress,
   lessons,
+  practice: {},
   onboarding: null,
   settings: { ...DEFAULT_SETTINGS },
   settingsUpdatedAt,
@@ -94,6 +95,31 @@ describe('lessons', () => {
       progress: {},
       lessons: { 'alphabet-1': done(100) },
     });
+  });
+});
+
+describe('practice rounds', () => {
+  const rounds = (n: number, updatedAt: number, missed: string[] = []) => ({ rounds: n, missed, updatedAt });
+  const practicing = (record: ReturnType<typeof rounds>): SavedState => ({ ...state({}), practice: { transliteration: record } });
+
+  it('the newer record wins, in either direction', () => {
+    const local = practicing(rounds(2, 200, ['טוב']));
+    const remote = { progress: {}, practice: { transliteration: rounds(3, 300) } };
+    expect(mergeRemote(local, remote).practice).toEqual({ transliteration: rounds(3, 300) });
+    expect(localChanges(local, remote)).toBeNull();
+
+    const older = { progress: {}, practice: { transliteration: rounds(1, 100, ['ארץ']) } };
+    expect(mergeRemote(local, older)).toBe(local);
+    expect(localChanges(local, older)).toEqual({ progress: {}, practice: { transliteration: rounds(2, 200, ['טוב']) } });
+  });
+
+  it('is read from the cloud only when well formed', () => {
+    expect(
+      parseRemote({
+        progress: {},
+        practice: { a: rounds(1, 5, ['טוב']), b: { rounds: 1, updatedAt: 5, missed: [3] }, c: { rounds: '2' }, d: null },
+      }).practice,
+    ).toEqual({ a: rounds(1, 5, ['טוב']) });
   });
 });
 

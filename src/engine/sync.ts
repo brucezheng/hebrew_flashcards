@@ -1,23 +1,34 @@
 // Merging progress between devices. Pure functions; the Firebase wiring is in
 // src/cloud/. Each card (and the settings object) carries an updatedAt
-// timestamp, and for each one the newer side wins. A lesson finished on either
-// side counts as finished, and the higher onboarding version wins.
+// timestamp, and for each one the newer side wins; so does each practice record.
+// A lesson finished on either side counts as finished, and the higher onboarding
+// version wins.
 
 import type { CardState, Progress } from './srs';
-import { DEFAULT_SETTINGS, type LessonProgress, type OnboardingRecord, type SavedState, type Settings } from './storage';
+import {
+  DEFAULT_SETTINGS,
+  type LessonProgress,
+  type OnboardingRecord,
+  type PracticeProgress,
+  type PracticeRecord,
+  type SavedState,
+  type Settings,
+} from './storage';
 
 /** What is stored in the cloud: the same shape as SavedState, possibly partial. */
 export interface RemoteState {
   progress: Progress;
   /** Absent in documents written before lessons existed. */
   lessons?: LessonProgress;
+  /** Absent until a practice round has been synced. */
+  practice?: PracticeProgress;
   /** Absent until onboarding has been synced. */
   onboarding?: OnboardingRecord;
   settings?: Settings;
   settingsUpdatedAt?: number;
 }
 
-const stamp = (s: CardState | undefined) => s?.updatedAt ?? 0;
+const stamp = (s: CardState | PracticeRecord | undefined) => s?.updatedAt ?? 0;
 
 /**
  * Bring remote changes into local state. Returns `local` itself (same object)
@@ -39,13 +50,21 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
       lessons[id] = r;
     }
   }
+  let practice: PracticeProgress | null = null;
+  for (const [id, r] of Object.entries(remote.practice ?? {})) {
+    if (stamp(r) > stamp(local.practice[id])) {
+      practice ??= { ...local.practice };
+      practice[id] = r;
+    }
+  }
   const remoteOnboardingNewer = !!remote.onboarding && remote.onboarding.version > (local.onboarding?.version ?? 0);
   const remoteSettingsNewer = !!remote.settings && (remote.settingsUpdatedAt ?? 0) > local.settingsUpdatedAt;
-  if (!progress && !lessons && !remoteOnboardingNewer && !remoteSettingsNewer) return local;
+  if (!progress && !lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer) return local;
   return {
     onboarding: remoteOnboardingNewer ? remote.onboarding! : local.onboarding,
     progress: progress ?? local.progress,
     lessons: lessons ?? local.lessons,
+    practice: practice ?? local.practice,
     settings: remoteSettingsNewer ? { ...DEFAULT_SETTINGS, ...remote.settings } : local.settings,
     settingsUpdatedAt: remoteSettingsNewer ? remote.settingsUpdatedAt! : local.settingsUpdatedAt,
   };
@@ -70,14 +89,35 @@ export function localChanges(local: SavedState, remote: RemoteState): RemoteStat
       anyLessons = true;
     }
   }
+  const practice: PracticeProgress = {};
+  let anyPractice = false;
+  for (const [id, l] of Object.entries(local.practice)) {
+    if (stamp(l) > stamp(remote.practice?.[id])) {
+      practice[id] = l;
+      anyPractice = true;
+    }
+  }
   const onboardingNewer = !!local.onboarding && local.onboarding.version > (remote.onboarding?.version ?? 0);
   const settingsNewer = local.settingsUpdatedAt > (remote.settingsUpdatedAt ?? 0);
-  if (!any && !anyLessons && !onboardingNewer && !settingsNewer) return null;
+  if (!any && !anyLessons && !anyPractice && !onboardingNewer && !settingsNewer) return null;
   const changes: RemoteState = { progress };
   if (anyLessons) changes.lessons = lessons;
+  if (anyPractice) changes.practice = practice;
   if (onboardingNewer) changes.onboarding = local.onboarding!;
   if (settingsNewer) Object.assign(changes, { settings: local.settings, settingsUpdatedAt: local.settingsUpdatedAt });
   return changes;
+}
+
+function isPracticeRecord(v: unknown): v is PracticeRecord {
+  const r = v as PracticeRecord;
+  return (
+    typeof r === 'object' &&
+    r !== null &&
+    typeof r.rounds === 'number' &&
+    typeof r.updatedAt === 'number' &&
+    Array.isArray(r.missed) &&
+    r.missed.every((w) => typeof w === 'string')
+  );
 }
 
 function isCardState(v: unknown): v is CardState {
@@ -106,6 +146,11 @@ export function parseRemote(data: unknown): RemoteState {
       if (typeof (v as { completedAt?: unknown })?.completedAt === 'number') lessons[id] = v as LessonProgress[string];
     }
     out.lessons = lessons;
+  }
+  if (typeof d.practice === 'object' && d.practice !== null) {
+    const practice: PracticeProgress = {};
+    for (const [id, v] of Object.entries(d.practice)) if (isPracticeRecord(v)) practice[id] = v;
+    out.practice = practice;
   }
   const o = d.onboarding as Partial<OnboardingRecord> | undefined;
   if (typeof o?.version === 'number' && typeof o.at === 'number') out.onboarding = { version: o.version, at: o.at };

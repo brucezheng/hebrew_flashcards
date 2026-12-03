@@ -1,6 +1,6 @@
 # Letter notes
 
-Notes on the back of the Consonants flashcards. Each `##` heading is a letter exactly as it appears on its card, with its dot if it has one. Change the text under a heading, not the heading.
+Notes on the back of the Letters flashcards. Each `##` heading is a letter exactly as it appears on its card, with its dot if it has one. Change the text under a heading, not the heading.
 
 ## א
 

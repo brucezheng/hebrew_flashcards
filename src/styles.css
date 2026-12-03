@@ -562,6 +562,24 @@ h4.section-title {
   justify-content: space-between;
 }
 
+/* A lesson's letter page: the name and its play button sit together in the middle. */
+.card-front.teach-name {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 0;
+}
+
+.teach-name .gloss {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.teach-front {
+  text-align: center;
+  padding-bottom: 0.75rem;
+}
+
 .teach-glyph {
   font-size: clamp(4.5rem, 22vw, 7rem);
   line-height: 1.3;
@@ -723,6 +741,32 @@ h4.section-title {
   color: var(--again);
 }
 
+/* A words lesson's intro: how far along the practice is. */
+.practice-progress {
+  margin: 0.5rem 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.practice-progress p {
+  margin: 0.15rem 0;
+}
+
+/* Word practice: an answer with vowels, sent back to try again. */
+.feedback.hint {
+  color: var(--muted);
+}
+
+/* Word practice: a letter read as its look-alike, and the hint telling them apart. */
+.word-mixup-tip {
+  max-width: 32rem;
+  margin: 0.5rem auto;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
 .compare {
   display: flex;
   justify-content: center;
@@ -794,11 +838,12 @@ h4.section-title {
 
 .special-key {
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  min-width: 3.5rem;
-  padding: 0.3rem 0.8rem 0.25rem;
-  line-height: 1.2;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  line-height: 1;
 }
 
 .special-char {
@@ -806,10 +851,6 @@ h4.section-title {
   font-weight: 600;
 }
 
-.special-letters {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
 
 .word-translit {
   font-size: 1.15rem;

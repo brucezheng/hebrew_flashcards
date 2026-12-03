@@ -229,7 +229,7 @@ describe('decks', () => {
 
   it('builds the alphabet decks, then one deck per conjugation plus nouns and both suffix decks', () => {
     expect(decks.map((d) => d.id)).toEqual([
-      'consonants',
+      'letters',
       'vowels',
       'nouns',
       'verbs:qal.perf',
@@ -267,17 +267,17 @@ describe('decks', () => {
 
 describe('alphabet decks', () => {
   const decks = buildDecks(content);
-  const consonants = decks.find((d) => d.id === 'consonants')!;
+  const letters = decks.find((d) => d.id === 'letters')!;
   const vowels = decks.find((d) => d.id === 'vowels')!;
 
   it('has a card for every letter shape, final forms included', () => {
-    const shapes = new Set(consonants.cards.map((c) => stripPoints(c.hebrew)));
+    const shapes = new Set(letters.cards.map((c) => stripPoints(c.hebrew)));
     const all = Array.from({ length: 0x05ea - 0x05d0 + 1 }, (_, i) => String.fromCodePoint(0x05d0 + i));
     expect([...shapes].sort()).toEqual(all); // 22 letters + 5 final forms
   });
 
   it('has each begadkefat letter with and without dagesh lene, and both shin and sin', () => {
-    const fronts = new Set(consonants.cards.map((c) => c.hebrew));
+    const fronts = new Set(letters.cards.map((c) => c.hebrew));
     for (const letter of 'בגדכפת') {
       expect(isBegadkefat(letter)).toBe(true);
       expect(fronts.has(nfc(letter + DAGESH))).toBe(true);
@@ -285,11 +285,11 @@ describe('alphabet decks', () => {
     }
     expect(fronts.has(nfc('שׁ'))).toBe(true);
     expect(fronts.has(nfc('שׂ'))).toBe(true);
-    expect(consonants.cards).toHaveLength(34);
+    expect(letters.cards).toHaveLength(34);
   });
 
   it('every front is a different shape, so no two cards look the same', () => {
-    for (const deck of [consonants, vowels]) {
+    for (const deck of [letters, vowels]) {
       const fronts = deck.cards.map((c) => c.hebrew);
       expect(new Set(fronts).size).toBe(fronts.length);
     }
@@ -304,7 +304,7 @@ describe('alphabet decks', () => {
   });
 
   it('holds back audio that gives the answer away until the card is revealed', () => {
-    const bet = consonants.cards.find((c) => c.hebrew === nfc('בּ'))!;
+    const bet = letters.cards.find((c) => c.hebrew === nfc('בּ'))!;
     expect(cardAudio(bet, false)).toBeNull();
     expect(cardAudio(bet, true)).toBe(nfc('בֵּית'));
     const patah = vowels.cards.find((c) => c.gloss === 'Patah')!;

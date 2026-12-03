@@ -2,21 +2,31 @@
 
 ## Invention of the Alphabets
 
-Our first step in learning Biblical Hebrew is learning how to read it. Specifically, to take written symbols and turn them into sounds. But before we do that, we'll do a little detour on history and linguistics.
+Our first step in learning Biblical Hebrew is learning how to read it. You will start by learning how to read this.
+
+![The alphabet chart](images/ink/alphabet-chart.png)
+
+Before we do that, we'll do a little detour on history and linguistics.
 
 > In the beginning was the Word
 
 The word for "Word" in Hebrew, *Davar* דָּבָר can also mean "thing". It's just a really general utility word.
 
-Language seems to be an inherent property of human societies. There exist no human groups that do not use language. There is a documented case where students at a deaf school in Nicaragua spontaneously developed a [robust sign language over a few years](https://en.wikipedia.org/wiki/Nicaraguan_Sign_Language) after not having been taught any langauges other than a few rudimentary signs to communicate at home.
+Language is something that happens wherever there are humans. There actually is a documented case where students at a deaf school in Nicaragua spontaneously developed a [robust sign language over a few years](https://en.wikipedia.org/wiki/Nicaraguan_Sign_Language).
 
-Written Language, on the other hand, is a tool. It is developed through intentional effort, and must be learned with intentional effort. Like all tools, it is imperfect and various writing systems have various tradeoffs.
+Written Language is a tool, invented through intentional effort and learned with intentional effort. It is imperfect and various writing systems have various tradeoffs.
 
-For example, English writing preserves linguistic heritage (to some degree), so by reading a word, you can guess what language it's from. For example *Photograph* (because it uses "ph") we can tell is derived from Greek. However it is spelled exactly the same as "Fotograf" and it's kind of confusing that there are multiple ways to write down the same sound. There are also many times where you wouldn't know how to spell a word just by hearing it. "Spelling bees" are only a thing for us because our writing system is not phonetic.
+For example, English writing preserves linguistic heritage, but has ambiguity. We can tell that *Photograph* (because it uses "ph") we can tell is derived from Greek. However it is spelled exactly the same as "Fotograf" (if that was a word), which is ambiguous (two different words can sound the same). The ambiguity is so high with our language that we have competitions called "Spelling bees".
 
 Written language was not developed to capture spoken language. It seems to have been developed in order to track debts, and then later humans started using it to record other things.
 
-So written language did not come into existence inherently representing sound in any way. However it quickly became really useful to do that. For example, Egyptian would be written with a mix of characters that represented meaning like 𓇳 (sun), but also characters that represented sound like 𓂋𓂝 (*ra* maybe), and then Ra's name would be 𓂋𓂝𓇳 where 𓇳 doesn't have any "pronunciation" so to speak.
+Written language eventually started capturing sounds. Egyptian shows how that went: a word could mix a character for a meaning with characters for a sound.
+
+![The Egyptian sun means "sun" and is not pronounced. A mouth and an arm together are read ra*; the vowels are a guess. Ra's name writes the mouth, the arm and the sun, and the sun is still not pronounced.](images/ink/egyptian-ra.png)
+
+*\*These signs don't write the vowels, so we don't actually know if it's pronounced "rah", just an educated guess.*
+
+The sun is there for its meaning. It says "sun", and it isn't pronounced. The mouth and the arm are there for their sound, and together they say *ra*\*. Put all three together and that's Ra's name, with the sun still sitting there saying nothing.
 
 Then someone had a *huge* idea. What if we only had characters that made sounds, and then our entire writing system was that way? Enter the alphabet:
 
@@ -76,7 +86,7 @@ This explains another thing - why they are dots. These are annotative of the tex
 
 Oh, also, they added more stuff than just vowel marks. Generally speaking, this class of markings is called "Diacritics", and we'll have a dedicated section on them. For now, it's enough that you know that they exist and kind of... don't exist at the same time.
 
-Now we've given a primer on the hebrew writing system, we can dive in to learning some consonants! After a short quiz.
+Now we've given a primer on the hebrew writing system, we can dive in to learning some letters! After a short quiz.
 
 ## Quiz
 
@@ -87,9 +97,9 @@ Now we've given a primer on the hebrew writing system, we can dive in to learnin
 - False: Writing was invented to record spoken language.
   It seems to have been developed to track debts, and only later used to record other things.
 - True: Egyptian writing mixed characters for meaning with characters for sound.
-  𓇳 means "sun" and has no pronunciation, while 𓂋𓂝 stands for the sound *ra*.
+  The sun sign means "sun" and has no pronunciation, while a mouth and an arm stand for the sounds in *ra*.
 - True: An abjad is an alphabet with no letters for vowels.
-  The first alphabets, like Phoenician, wrote only consonants. Biblical Hebrew uses an abjad too.
+  The first alphabets, like Phoenician, wrote the letters and left the vowels out. Biblical Hebrew uses an abjad too.
 - False: Most modern Hebrew text is written with vowel marks.
   Most of it leaves the vowels out. You'll mostly see the marks in materials for learners.
 - False: The Hebrew scrolls of Jesus' time were written with vowel marks.

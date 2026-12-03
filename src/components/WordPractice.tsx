@@ -1,44 +1,99 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ui } from '../copy/content';
+import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import type { Lesson } from '../engine/lessons';
-import { answerWord, isRight, specialCharacters, startWordPractice, type WordItem, type WordPractice } from '../engine/words';
+import {
+  answerWord,
+  findDotReadings,
+  findMixUp,
+  findShapeReadings,
+  hasVowels,
+  lookAlikeKey,
+  isRight,
+  isRoundOver,
+  plannedRounds,
+  specialCharacters,
+  startWordPractice,
+  type DotReading,
+  type MixUp,
+  type WordItem,
+  type WordLetter,
+  type WordPractice,
+} from '../engine/words';
 import { He } from './Hebrew';
 import { isTypingTarget } from './StudySession';
 
 interface Props {
   lesson: Lesson;
+  /** Words missed in earlier rounds; this round starts with them. */
+  carried: string[];
+  /** Rounds done before this one. The first ones are planned to cover every letter (see plannedRounds). */
+  round: number;
+  /** Groups of letters that are easy to misread for each other. */
+  lookAlikes: string[][];
   onFinish: (result: WordPractice) => void;
   onExit: () => void;
 }
 
-/** A words lesson's practice: type each word's transliteration. Enter checks, then Enter again continues. */
-export function WordPracticeSession({ lesson, onFinish, onExit }: Props) {
-  const [practice, setPractice] = useState(() => startWordPractice(lesson.words));
+/**
+ * One round of a words lesson: type each word's transliteration. Enter checks,
+ * then Enter again continues. There's no score: the bar shows how far through
+ * the round you are, and a missed word is flagged and comes back next round.
+ */
+export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFinish, onExit }: Props) {
+  const [practice, setPractice] = useState(() =>
+    startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]),
+  );
   const [typed, setTyped] = useState('');
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
+  /**
+   * Why the last check was sent back instead of checked (vowels in it, or a
+   * letter read as its dotted form): they try again, and it doesn't count.
+   */
+  const [retry, setRetry] = useState<{ kind: 'vowels' } | { kind: 'dots'; readings: DotReading[] } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
   const specials = useMemo(() => specialCharacters(lesson.words), [lesson.words]);
-  const item = practice.queue[0];
+  // Every letter taught so far, for spotting look-alike mix-ups, and each one's tip.
+  const known = useMemo(
+    () => lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit })),
+    [lesson.known],
+  );
+  const item = practice.words[practice.answered];
   const answered = answer !== null;
   const right = answered && isRight(item, answer);
+  const mixUp = answered && !right ? findMixUp(item, answer, known, lookAlikes) : null;
+  // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
+  const shapes = answered && !right && !mixUp ? findShapeReadings(item, answer) : null;
 
   const proceed = () => {
     if (!answered) return;
     const after = answerWord(practice, right);
-    if (after.queue.length === 0) return onFinish(after);
+    if (isRoundOver(after)) return onFinish(after);
     setPractice(after);
     setTyped('');
     setAnswer(null);
+    setRetry(null);
+  };
+
+  /** Don't check this answer: say why, and let them fix it. */
+  const sendBack = (why: NonNullable<typeof retry>) => {
+    setRetry(why);
+    input.current?.focus();
   };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (answered) proceed();
-    else if (typed.trim()) setAnswer(typed);
+    else if (!typed.trim()) return;
+    else if (hasVowels(typed)) sendBack({ kind: 'vowels' });
+    else {
+      const readings = findDotReadings(item, typed, lesson.dotted);
+      if (readings) sendBack({ kind: 'dots', readings });
+      else setAnswer(typed);
+    }
   };
 
   /** Type a character at the cursor, as if from the keyboard. */
@@ -80,11 +135,11 @@ export function WordPracticeSession({ lesson, onFinish, onExit }: Props) {
       <div className="session-bar">
         <span className="mode-badge">{lesson.title}</span>
         <span className="count" data-testid="progress">
-          {practice.correct} / {practice.total}
+          {practice.answered + 1} / {practice.words.length}
         </span>
       </div>
       <div className="progress" aria-hidden="true">
-        <div style={{ width: `${(100 * practice.correct) / practice.total}%` }} />
+        <div style={{ width: `${(100 * practice.answered) / practice.words.length}%` }} />
       </div>
       <div className="card quiz-card word-card" data-answer={item.translit}>
         <Markdown copy={ui('quiz.word-prompt')} className="quiz-prompt" />
@@ -114,19 +169,18 @@ export function WordPracticeSession({ lesson, onFinish, onExit }: Props) {
             enterKeyHint={answered ? 'next' : 'done'}
           />
           <div className="special-keys" role="group" aria-label="Special characters">
-            {specials.map(({ char, letters }) => (
+            {specials.map(({ char }) => (
               <button
                 key={char}
                 type="button"
                 className="special-key"
                 disabled={answered}
-                title={`Type ${char} (for ${letters.join(' and ')})`}
+                aria-label={`Type ${char}`}
                 // Keep focus (and the cursor) in the box.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insert(char)}
               >
                 <span className="special-char">{char}</span>
-                <He className="special-letters">{letters.join(' ')}</He>
               </button>
             ))}
           </div>
@@ -134,7 +188,13 @@ export function WordPracticeSession({ lesson, onFinish, onExit }: Props) {
             {answered ? 'Continue' : 'Check'} <kbd>Enter</kbd>
           </button>
         </form>
-        {answered && <WordFeedback item={item} answer={answer} right={right} />}
+        {retry?.kind === 'vowels' && !answered && (
+          <div className="feedback hint" data-testid="word-vowels" role="status">
+            <Markdown copy={ui('quiz.word-vowels')} />
+          </div>
+        )}
+        {retry?.kind === 'dots' && !answered && <DotsNote readings={retry.readings} />}
+        {answered && <WordFeedback item={item} answer={answer} right={right} mixUp={mixUp} shapes={!!shapes} />}
       </div>
       <p className="keys-hint">
         <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
@@ -143,10 +203,36 @@ export function WordPracticeSession({ lesson, onFinish, onExit }: Props) {
   );
 }
 
-function WordFeedback({ item, answer, right }: { item: WordItem; answer: string; right: boolean }) {
+/** The hint that tells a mix-up's two letters apart, from src/content/look-alikes.md. */
+const mixUpHint = ({ letter, readAs }: MixUp) => findCopy('look-alikes.md', lookAlikeKey(letter.letter, readAs.letter));
+
+function WordFeedback({
+  item,
+  answer,
+  right,
+  mixUp,
+  shapes,
+}: {
+  item: WordItem;
+  answer: string;
+  right: boolean;
+  mixUp: MixUp | null;
+  /** Yod typed as an apostrophe. */
+  shapes: boolean;
+}) {
+  const hint = mixUp && mixUpHint(mixUp);
   return (
     <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
+      <p className="feedback-head">{right ? 'Correct' : mixUp || shapes ? 'Close!' : 'Not quite'}</p>
+      {shapes && <Markdown copy={ui('quiz.word-yod-apostrophe')} className="word-mixup-tip" />}
+      {mixUp && (
+        <div className="word-mixup" data-testid="word-mixup">
+          <p>
+            You read <LetterRef letter={mixUp.letter} /> as <LetterRef letter={mixUp.readAs} />.
+          </p>
+          {hint && <Markdown copy={hint} className="word-mixup-tip" />}
+        </div>
+      )}
       <p>
         <He className="inline-he">{item.word}</He> is <strong className="word-translit">{item.translit}</strong>
         {!right && (
@@ -167,6 +253,34 @@ function WordFeedback({ item, answer, right }: { item: WordItem; answer: string;
           </li>
         ))}
       </ol>
+    </div>
+  );
+}
+
+/** ח (Het ẖ) */
+function LetterRef({ letter }: { letter: WordLetter }) {
+  return (
+    <>
+      <He className="inline-he">{letter.letter}</He> ({letter.name} <span className="word-translit">{letter.translit}</span>)
+    </>
+  );
+}
+
+/** An answer that read letters as their dotted forms: the no-dots rule, then each letter, and try again. */
+function DotsNote({ readings }: { readings: DotReading[] }) {
+  // One line per letter, even if it comes up twice in the word.
+  const seen = new Set<string>();
+  const unique = readings.filter((r) => !seen.has(r.letter.letter) && seen.add(r.letter.letter));
+  return (
+    <div className="feedback hint" data-testid="word-dots" role="status">
+      <Markdown copy={ui('quiz.word-dots')} />
+      {unique.map(({ letter, readAs }) => (
+        <p key={letter.letter}>
+          <He className="inline-he">{letter.letter}</He> is <span className="word-translit">{letter.translit}</span> here.{' '}
+          <span className="word-translit">{readAs.translit}</span> is for <He className="inline-he">{readAs.letter}</He>
+          {readAs.name !== letter.name && ` (${readAs.name})`}, with a dot.
+        </p>
+      ))}
     </div>
   );
 }

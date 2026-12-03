@@ -19,6 +19,18 @@ export interface LessonRecord {
 
 export type LessonProgress = Record<string, LessonRecord>;
 
+/** A practice lesson done round after round (a words lesson). */
+export interface PracticeRecord {
+  /** Rounds finished, ever. */
+  rounds: number;
+  /** Words missed and not yet answered right; they start the next round. */
+  missed: string[];
+  /** Epoch ms of the last round; the newer record wins when syncing. */
+  updatedAt: number;
+}
+
+export type PracticeProgress = Record<string, PracticeRecord>;
+
 /** Which version of onboarding this learner has been through (see src/data/onboarding.ts). */
 export interface OnboardingRecord {
   version: number;
@@ -32,6 +44,8 @@ export interface SavedState {
   progress: Progress;
   /** Lesson ID → when it was first finished. */
   lessons: LessonProgress;
+  /** Lesson ID → rounds of practice done, for lessons meant to be repeated. */
+  practice: PracticeProgress;
   /** Null until they've been through onboarding. */
   onboarding: OnboardingRecord | null;
   settings: Settings;
@@ -47,6 +61,7 @@ export function loadState(): SavedState {
       return {
         progress: parsed.progress ?? {},
         lessons: parsed.lessons ?? {},
+        practice: parsed.practice ?? {},
         onboarding: parsed.onboarding ?? null,
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
@@ -55,7 +70,7 @@ export function loadState(): SavedState {
   } catch {
     // fall through to defaults
   }
-  return { progress: {}, lessons: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0 };
+  return { progress: {}, lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0 };
 }
 
 export function saveState(state: SavedState): void {

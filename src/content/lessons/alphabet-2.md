@@ -1,5 +1,9 @@
 # Vav to Yod
 
+Here are this lesson's letters:
+
+![The alphabet chart with this lesson's letters in red: ו Vav, ז Zayin, ח Het, ט Tet, י Yod](images/ink/alphabet-chart-2.png)
+
 You'll start to notice, a lot of these look really similar to each other. 
 
 Well, they used to look *even* more similar to each other written by hand in Jesus' time so be grateful! 
@@ -10,7 +14,7 @@ Another tip for learning - It's helpful for me personally to think about how the
 
 ## ו
 
-This one is super important. It literally means "And". Yes that is true.
+This one is super important because it is literally how you write the word "And". Yes that is true.
 
 ## ז
 

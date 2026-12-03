@@ -8,7 +8,10 @@ import type { LetterEntry, VowelEntry } from '../engine/types';
 const LETTERS: LetterEntry[] = [
   { letter: 'א', name: 'Alef', hebrewName: 'אָלֶף', nameTranslit: 'alef', translit: "'", sound: 'silent' },
   { letter: 'בּ', name: 'Bet', hebrewName: 'בֵּית', nameTranslit: 'bet', translit: 'b', sound: 'b as in "boy"' },
-  { letter: 'ב', name: 'Bet', hebrewName: 'בֵית', nameTranslit: 'vet', translit: 'v', sound: 'v as in "vine"' },
+  {
+    letter: 'ב', name: 'Bet', hebrewName: 'בֵית', nameTranslit: 'vet', translit: 'v', sound: 'v as in "vine"',
+    taught: { sound: 'v as in "vine" or b as in "boy"', hebrewName: 'בֵּית', nameTranslit: 'bet' },
+  },
   { letter: 'גּ', name: 'Gimel', hebrewName: 'גִּימֶל', nameTranslit: 'gimel', translit: 'g', sound: 'g as in "go"' },
   { letter: 'ג', name: 'Gimel', hebrewName: 'גִימֶל', nameTranslit: 'gimel', translit: 'g', sound: 'g as in "go"' },
   { letter: 'דּ', name: 'Dalet', hebrewName: 'דָּלֶת', nameTranslit: 'dalet', translit: 'd', sound: 'd as in "do"' },
@@ -30,21 +33,27 @@ const LETTERS: LetterEntry[] = [
   { letter: 'ס', name: 'Samekh', hebrewName: 'סָמֶךְ', nameTranslit: 'samekh', translit: 's', sound: 's as in "sit"' },
   { letter: 'ע', name: 'Ayin', hebrewName: 'עַיִן', nameTranslit: 'ayin', translit: "'", sound: 'silent' },
   { letter: 'פּ', name: 'Pe', hebrewName: 'פֵּא', nameTranslit: 'pe', translit: 'p', sound: 'p as in "pen"' },
-  { letter: 'פ', name: 'Pe', hebrewName: 'פֵא', nameTranslit: 'fe', translit: 'f', sound: 'f as in "fun"' },
+  {
+    letter: 'פ', name: 'Pe', hebrewName: 'פֵא', nameTranslit: 'fe', translit: 'f', sound: 'f as in "fun"',
+    taught: { sound: 'f as in "fun" or p as in "pen"', hebrewName: 'פֵּא', nameTranslit: 'pe' },
+  },
   { letter: 'ף', name: 'Final Pe', hebrewName: 'פֵא סוֹפִית', nameTranslit: 'fe sofit', translit: 'f', sound: 'f as in "fun"' },
   { letter: 'צ', name: 'Tsade', hebrewName: 'צָדֵי', nameTranslit: 'tsade', translit: 'ts', sound: 'ts as in "nets"' },
   { letter: 'ץ', name: 'Final Tsade', hebrewName: 'צָדֵי סוֹפִית', nameTranslit: 'tsade sofit', translit: 'ts', sound: 'ts as in "nets"' },
   { letter: 'ק', name: 'Kof', hebrewName: 'קוֹף', nameTranslit: 'kof', translit: 'k', sound: 'k as in "king"' },
   { letter: 'ר', name: 'Resh', hebrewName: 'רֵישׁ', nameTranslit: 'resh', translit: 'r', sound: 'r as in "run"' },
   { letter: 'שׂ', name: 'Sin', hebrewName: 'שִׂין', nameTranslit: 'sin', translit: 's', sound: 's as in "sit"' },
-  { letter: 'שׁ', name: 'Shin', hebrewName: 'שִׁין', nameTranslit: 'shin', translit: 'sh', sound: 'sh as in "shut"' },
+  {
+    letter: 'שׁ', name: 'Shin', hebrewName: 'שִׁין', nameTranslit: 'shin', translit: 'sh', sound: 'sh as in "shut"',
+    taught: { sound: 'sh as in "shut" or s as in "sit"' },
+  },
   { letter: 'תּ', name: 'Tav', hebrewName: 'תָּו', nameTranslit: 'tav', translit: 't', sound: 't as in "top"' },
   { letter: 'ת', name: 'Tav', hebrewName: 'תָו', nameTranslit: 'tav', translit: 't', sound: 't as in "top"' },
 ];
 
 export const letters: LetterEntry[] = LETTERS.map((l) => ({ ...l, note: findCopy('notes/letters.md', l.letter) }));
 
-/** Consonant each vowel is shown on: בּ (with dagesh), so the syllables read ba, be, bi… */
+/** Letter each vowel is shown on: בּ (with dagesh), so the syllables read ba, be, bi… */
 export const VOWEL_CARRIER = 'בּ';
 /** Hateph vowels are shown under א, because they occur almost only under gutturals. */
 const GUTTURAL = 'א';

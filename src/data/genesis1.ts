@@ -7,7 +7,7 @@ import type { WordBankEntry } from '../engine/types';
 // Hebrew Bible (the `morphhb` npm package, wlc/Gen.xml), verses Gen 1:1–31.
 // Each word is taken as written, prefixes and suffixes included; words joined
 // by a maqaf (־) count separately. All points and accents are removed, so
-// different words with the same consonants (זרע "seed", "seeding") are one entry.
+// different words with the same letters (זרע "seed", "seeding") are one entry.
 
 const WORDS: [word: string, count: number][] = [
   ['אלהים', 32], ['ויהי', 20], ['הארץ', 16], ['את', 13], ['על', 11], ['ויאמר', 10], ['אשר', 9],

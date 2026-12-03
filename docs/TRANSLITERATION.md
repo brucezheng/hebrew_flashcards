@@ -4,16 +4,16 @@ All transliteration in the app follows the **Academy of the Hebrew Language's 20
 
 Source: the "2006" column of the comparison table in Wikipedia's [Romanization of Hebrew](https://en.wikipedia.org/wiki/Romanization_of_Hebrew). The Academy's own rules document wasn't reachable when this was set up, so check it if one of the rules below looks wrong.
 
-## Consonants
+## Letters
 
 | Letter | Written | Notes |
 |---|---|---|
-| א | `'` | Only between vowels or right after a consonant. Otherwise not written: אֱלֹהִים elohim, רֹאשׁ rosh |
+| א | `'` | Only between vowels or right after a letter. Otherwise not written: אֱלֹהִים elohim, רֹאשׁ rosh |
 | בּ / ב | b / v | |
 | גּ ג | g | Same with or without dagesh |
 | דּ ד | d | Same with or without dagesh |
 | ה | h | Not written when silent at the end of a word: שָׁנָה shana |
-| ו | v | As a consonant. As a vowel letter, see below |
+| ו | v | When ו is the letter vav. As a vowel letter, see below |
 | ז | z | |
 | ח | ẖ | Kept apart from כ kh: חֶרֶב ẖerev |
 | ט | t | |
@@ -46,7 +46,7 @@ Source: the "2006" column of the comparison table in Wikipedia's [Romanization o
 
 - **Vowel length isn't marked.** On the vowel cards, the Type line (long, short, reduced) carries it.
 - **Vocal shewa is always e** (בְּרִית berit), even where everyday speech drops it.
-- **Doubled consonants** (dagesh forte) are written twice: בָּתִּים battim. Two-letter spellings aren't doubled: אִשָּׁה isha.
+- **Doubled letters** (dagesh forte) are written twice: בָּתִּים battim. Two-letter spellings aren't doubled: אִשָּׁה isha.
 - **Furtive patah** is written where it's said, before the final letter: רוּחַ ruaẖ.
 - **Letter names** use the same spelling: Vav, Samekh, Kof. Het keeps its usual English name; its Hebrew name is transliterated ẖet.
 

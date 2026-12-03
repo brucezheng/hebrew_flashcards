@@ -37,6 +37,12 @@ export interface LetterEntry {
   sound: string;
   /** From src/content/notes/letters.md. */
   note?: Copy;
+  /**
+   * How a lesson introduces the bare letter when it has more than one sound
+   * (ב v or b, פ f or p, ש sh or s, from Shin's card): both sounds, and the name
+   * people usually say. The flashcards keep each form's own sound and name.
+   */
+  taught?: Partial<Pick<LetterEntry, 'sound' | 'hebrewName' | 'nameTranslit'>>;
 }
 
 export type VowelClass = 'A' | 'E' | 'I' | 'O' | 'U';
@@ -44,7 +50,7 @@ export type VowelClass = 'A' | 'E' | 'I' | 'O' | 'U';
 export interface VowelEntry {
   /** The vowel point(s), plus the vowel letter if it has one: 'ַ', 'ִי', 'וֹ'. */
   sign: string;
-  /** Consonant the card shows the sign on, if not the default carrier. */
+  /** Letter the card shows the sign on, if not the default carrier. */
   carrier?: string;
   name: string;
   /** Transliteration of the vowel alone: 'a', 'e'. */
@@ -75,7 +81,7 @@ export interface LessonQuiz {
  */
 export type LessonKind = 'reading' | 'letters' | 'review' | 'words';
 
-/** A word in a word bank: unpointed consonants, and how often it occurs in the text it comes from. */
+/** A word in a word bank: unpointed letters, and how often it occurs in the text it comes from. */
 export interface WordBankEntry {
   word: string;
   count: number;
@@ -139,7 +145,7 @@ export interface EnglishVerb {
 }
 
 export interface VerbEntry {
-  /** Consonantal root; ש must be pointed שׁ or שׂ. */
+  /** Root, written with letters; ש must be pointed שׁ or שׂ. */
   root: string;
   /** Key into verbClasses. */
   class: string;

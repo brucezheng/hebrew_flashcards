@@ -1,19 +1,30 @@
 import { describe, expect, it } from 'vitest';
+import { copySections } from '../copy/content';
 import { content } from '../data';
-import { course } from '../data/course';
+import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
+import { PSALM_2 } from '../data/psalm2';
 import { isMark } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import {
   WORDS_PER_SESSION,
-  WORD_RETRY_GAP,
   answerWord,
+  dottedVariants,
+  findDotReadings,
+  findMixUp,
+  findShapeReadings,
+  hasVowels,
   isRight,
+  mixUpPairs,
+  isRoundOver,
   letterTable,
+  mergeWordBanks,
   normalizeAnswer,
   pickWords,
+  plannedRounds,
   specialCharacters,
   startWordPractice,
+  stillMissed,
   wordItem,
 } from './words';
 
@@ -35,7 +46,7 @@ const table = letterTable(content.letters);
 const item = (word: string, count = 1) => wordItem({ word, count }, table);
 const words = lessonsIn(buildCourse(course, content.letters)).find((l) => l.id === 'transliteration')!;
 
-describe('the Genesis 1 word bank', () => {
+describe('the word banks', () => {
   it('has every distinct word of the chapter, unpointed', () => {
     expect(GENESIS_1).toHaveLength(169);
     expect(GENESIS_1.reduce((n, w) => n + w.count, 0)).toBe(434);
@@ -44,11 +55,32 @@ describe('the Genesis 1 word bank', () => {
     expect(GENESIS_1[0]).toEqual({ word: 'אלהים', count: 32 });
   });
 
-  it('is practiced at the end of Consonants, after the review', () => {
+  it('has every distinct word of Psalm 2, unpointed, Samekh included', () => {
+    expect(PSALM_2).toHaveLength(84);
+    expect(PSALM_2.reduce((n, w) => n + w.count, 0)).toBe(92);
+    expect(new Set(PSALM_2.map((w) => w.word)).size).toBe(84);
+    for (const { word } of PSALM_2) expect(Array.from(word).some(isMark)).toBe(false);
+    expect(PSALM_2.filter((w) => w.word.includes('ס')).map((w) => w.word)).toContain('נוסדו');
+  });
+
+  it('merges words found in both, adding up their counts', () => {
+    const merged = mergeWordBanks(GENESIS_1, PSALM_2);
+    const shared = GENESIS_1.filter((g) => PSALM_2.some((p) => p.word === g.word));
+    expect(merged).toHaveLength(169 + 84 - shared.length);
+    expect(merged.reduce((n, w) => n + w.count, 0)).toBe(434 + 92);
+    expect(merged.find((w) => w.word === 'ארץ')).toEqual({ word: 'ארץ', count: 2 + 3 });
+  });
+
+  it('is practiced at the end of Letters, after the review, from Genesis 1 and Psalm 2', () => {
     expect(words.kind).toBe('words');
-    expect(words.sectionTitle).toBe('Consonants');
-    expect(words.words).toHaveLength(169);
+    expect(words.sectionTitle).toBe('Letters');
+    expect(words.words).toHaveLength(mergeWordBanks(GENESIS_1, PSALM_2).length);
     expect(words.items).toEqual([]);
+  });
+
+  it('has every letter and final form between them', () => {
+    const letters = new Set(words.words.flatMap((w) => w.letters.map((l) => l.letter)));
+    expect([...'אבגדהוזחטיכךלמםנןסעפףצץקרשת'].filter((l) => !letters.has(l))).toEqual([]);
   });
 });
 
@@ -101,6 +133,101 @@ describe('checking an answer', () => {
     expect(isRight(item('בראשית'), "br'shyt")).toBe(false);
     expect(normalizeAnswer('ḤYH')).toBe('ẖyh');
   });
+
+  it('notices vowels, which no letter is written with', () => {
+    expect(hasVowels('et')).toBe(true);
+    expect(hasVowels('Elohim')).toBe(true);
+    expect(hasVowels("'t")).toBe(false);
+    expect(hasVowels('ẖshkh')).toBe(false);
+    for (const w of words.words) expect(hasVowels(w.translit)).toBe(false);
+  });
+});
+
+describe('letters read as their dotted forms', () => {
+  const dotted = dottedVariants(content.letters);
+  const readings = (word: string, typed: string) =>
+    findDotReadings(item(word), typed, dotted)?.map((r) => [r.letter.letter, r.readAs.translit]);
+
+  it('knows which letters a dot changes', () => {
+    expect(Object.fromEntries([...dotted].map(([bare, vs]) => [bare, vs.map((v) => v.translit)]))).toEqual({
+      ב: ['b'],
+      כ: ['k'],
+      פ: ['p'],
+      ש: ['s'],
+    });
+  });
+
+  it('spots b, k, p and s for ב, כ, פ and ש', () => {
+    expect(readings('בראשית', "br'shyt")).toEqual([['ב', 'b']]);
+    expect(readings('שמים', 'smym')).toEqual([['ש', 's']]);
+    expect(readings('פני', 'pny')).toEqual([['פ', 'p']]);
+    expect(readings('כי', 'ky')).toEqual([['כ', 'k']]);
+    expect(readings('בראשית', "br'syt")).toEqual([
+      ['ב', 'b'],
+      ['ש', 's'],
+    ]);
+  });
+
+  it('needs everything else to be right', () => {
+    expect(readings('בראשית', "vr'shyt")).toBeUndefined(); // right
+    expect(readings('בראשית', 'brshyt')).toBeUndefined(); // b, and the alef is missing
+    expect(readings('חיה', 'hyh')).toBeUndefined(); // a look-alike, not a dot
+  });
+});
+
+describe('Yod typed as an apostrophe', () => {
+  const shapes = (word: string, typed: string) => findShapeReadings(item(word), typed)?.map((r) => [r.letter.letter, r.typed]);
+
+  it('spots one Yod or more written as the apostrophe it looks like', () => {
+    expect(shapes('ימים', "'mym")).toEqual([['י', "'"]]);
+    expect(shapes('ימים', "'m'm")).toEqual([
+      ['י', "'"],
+      ['י', "'"],
+    ]);
+    expect(shapes('ימים', '’mym')).toEqual([['י', "'"]]); // a curly apostrophe
+  });
+
+  it('needs everything else to be right', () => {
+    expect(shapes('ימים', 'ymym')).toBeUndefined(); // right
+    expect(shapes('ימים', "'mm")).toBeUndefined(); // and a letter missing
+    expect(shapes('אלהים', "'lh'm")).toEqual([['י', "'"]]); // the real alef stays '
+    expect(shapes('אלהים', 'lhym')).toBeUndefined(); // alef left out: not a Yod
+  });
+});
+
+describe('look-alike mix-ups', () => {
+  const letters = [...letterTable(content.letters).values()];
+  const mixUp = (word: string, typed: string) => {
+    const m = findMixUp(item(word), typed, letters, LOOK_ALIKES);
+    return m && [m.letter.letter, m.readAs.letter];
+  };
+
+  it('spots one letter read as its look-alike', () => {
+    expect(mixUp('חיה', 'hyh')).toEqual(['ח', 'ה']); // Het read as He
+    expect(mixUp('אלהים', "'lẖym")).toEqual(['ה', 'ח']);
+    expect(mixUp('ארץ', "'dts")).toEqual(['ר', 'ד']);
+    expect(mixUp('ויאמר', "vn'mr")).toEqual(['י', 'ן']); // a short stroke read as a long one
+    expect(mixUp('ויאמר', "vl'mr")).toBeNull(); // י read as ל: not look-alikes
+  });
+
+  it('needs everything else to be right', () => {
+    expect(mixUp('חיה', 'ẖyẖ')).toEqual(['ה', 'ח']);
+    expect(mixUp('חיה', 'hyẖ')).toBeNull(); // both swapped: two letters wrong
+    expect(mixUp('חיה', 'hyy')).toBeNull(); // ח read as ה, and ה as י
+    expect(mixUp('חיה', 'yh')).toBeNull();
+    expect(mixUp('חיה', 'ẖyh')).toBeNull(); // right
+  });
+
+  it('has a hint for every pair it can report, and none for other pairs', () => {
+    const hints = copySections('look-alikes.md');
+    expect(hints.map((h) => h.section).sort()).toEqual(mixUpPairs(letters, LOOK_ALIKES).sort());
+    for (const h of hints) expect(h.text.trim()).not.toBe('');
+  });
+
+  it("can't see look-alikes written the same way", () => {
+    expect(mixUp('טוב', 'tvv')).toBeNull(); // right
+    expect(mixUp('ושמים', 'vshmym')).toBeNull(); // right: ם and מ are both m
+  });
 });
 
 describe('word practice', () => {
@@ -121,29 +248,76 @@ describe('word practice', () => {
 
   it('starts with short, common words and works up to longer ones', () => {
     for (let seed = 1; seed <= 50; seed++) {
-      const { queue } = startWordPractice(words.words, seeded(seed));
-      for (let i = 1; i < queue.length; i++) {
-        const [a, b] = [queue[i - 1], queue[i]];
+      const { words: round } = startWordPractice(words.words, [], seeded(seed));
+      expect(round).toHaveLength(WORDS_PER_SESSION);
+      for (let i = 1; i < round.length; i++) {
+        const [a, b] = [round[i - 1], round[i]];
         expect(a.letters.length).toBeLessThanOrEqual(b.letters.length);
         if (a.letters.length === b.letters.length) expect(a.count).toBeGreaterThanOrEqual(b.count);
       }
     }
   });
 
-  it('brings a missed word back a few words later, and ends when every word is right', () => {
-    let p = startWordPractice(words.words, seeded(5));
-    const missed = p.queue[0];
+  it('asks each word once, missed or not', () => {
+    let p = startWordPractice(words.words, [], seeded(5));
+    const first = p.words[0];
     p = answerWord(p, false);
-    p = answerWord(p, true);
-    expect(p.queue[WORD_RETRY_GAP - 1]).toBe(missed);
-    expect(p.missedWords).toEqual([missed.word]);
+    expect(p.missed).toEqual([first.word]);
+    while (!isRoundOver(p)) p = answerWord(p, true);
+    expect(p.answered).toBe(WORDS_PER_SESSION);
+    expect(p.missed).toEqual([first.word]);
+    expect(answerWord(p, false)).toBe(p); // nothing left to answer
+  });
 
-    let steps = 0;
-    while (p.queue.length > 0 && steps++ < 100) p = answerWord(p, p.queue[0] !== missed);
-    expect(p.queue[0]).toBe(missed); // missed again: still there
-    p = answerWord(p, true);
-    expect(p.queue).toHaveLength(0);
-    expect(p.correct).toBe(p.total);
-    expect(p.missedWords).toEqual([missed.word]);
+  it('brings missed words back in the next round, until they are answered right', () => {
+    let p = startWordPractice(words.words, [], seeded(5));
+    const [a, b] = [p.words[0], p.words[1]];
+    p = answerWord(answerWord(p, false), false);
+    while (!isRoundOver(p)) p = answerWord(p, true);
+    let missed = stillMissed([], p);
+    expect(missed).toEqual([a.word, b.word]);
+
+    // Next round: both are back. a is right this time, b wrong again.
+    p = startWordPractice(words.words, missed, seeded(6));
+    expect(p.words).toHaveLength(WORDS_PER_SESSION);
+    expect(p.words).toEqual(expect.arrayContaining([a, b]));
+    while (!isRoundOver(p)) p = answerWord(p, p.words[p.answered] !== b);
+    missed = stillMissed(missed, p);
+    expect(missed).toEqual([b.word]);
+  });
+
+  it('carries over only as many missed words as fit in a round, keeping the rest for later', () => {
+    const missed = words.words.slice(0, WORDS_PER_SESSION + 3).map((w) => w.word);
+    const p = startWordPractice(words.words, missed, seeded(1));
+    expect(p.words.map((w) => w.word).sort()).toEqual(missed.slice(0, WORDS_PER_SESSION).sort());
+    let done = p;
+    while (!isRoundOver(done)) done = answerWord(done, true);
+    expect(stillMissed(missed, done)).toEqual(missed.slice(WORDS_PER_SESSION));
+  });
+
+  it('plans the first two rounds to cover every letter and final form, easiest first', () => {
+    const plan = plannedRounds(words.words);
+    expect(plan).toHaveLength(2);
+    const asked = plan.flatMap((r) => [...r.required, ...r.filler]);
+    expect(asked).toHaveLength(2 * WORDS_PER_SESSION);
+    expect(new Set(asked).size).toBe(asked.length);
+    const every = new Set(words.words.flatMap((w) => w.letters.map((l) => l.letter)));
+    const required = new Set(plan.flatMap((r) => r.required).flatMap((w) => w.letters.map((l) => l.letter)));
+    expect([...every].filter((l) => !required.has(l))).toEqual([]);
+    const longest = (r: (typeof plan)[0]) => Math.max(...[...r.required, ...r.filler].map((w) => w.letters.length));
+    expect(longest(plan[0])).toBeLessThanOrEqual(longest(plan[1]));
+  });
+
+  it("keeps a planned round's required words when missed words come back, giving up filler instead", () => {
+    const [, second] = plannedRounds(words.words);
+    const missed = words.words.filter((w) => !second.required.includes(w) && !second.filler.includes(w)).slice(0, 4);
+    const p = startWordPractice(words.words, missed.map((w) => w.word), seeded(1), WORDS_PER_SESSION, second);
+    expect(p.words).toHaveLength(WORDS_PER_SESSION);
+    expect(p.words).toEqual(expect.arrayContaining([...second.required, ...missed]));
+  });
+
+  it('ignores carried-over words that are no longer in the word bank', () => {
+    const p = startWordPractice(words.words, ['זזזז'], seeded(1));
+    expect(p.words).toHaveLength(WORDS_PER_SESSION);
   });
 });

@@ -5,7 +5,7 @@
 import { nfc } from './hebrew';
 import { shuffle } from './srs';
 import type { Copy, LessonKind, LessonQuiz, LetterEntry, SectionDef } from './types';
-import { letterTable, wordItem, type WordItem } from './words';
+import { BARE_SHIN, dottedVariants, letterTable, wordItem, type WordItem, type WordLetter } from './words';
 
 export interface LessonItem {
   /** The letter as written, NFC. Also the item's ID. */
@@ -48,6 +48,8 @@ export interface Lesson {
   known: LessonItem[];
   /** Words lessons: the word bank practice draws from. */
   words: WordItem[];
+  /** Words lessons: letters whose dotted form is written differently (see dottedVariants). */
+  dotted: Map<string, WordLetter[]>;
 }
 
 export interface Section {
@@ -63,21 +65,24 @@ export interface Section {
 export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section[] {
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
   const table = letterTable(letters);
+  const dotted = dottedVariants(letters);
   const known: LessonItem[] = []; // in course order: a section's lessons, then its subsections
 
   const build = (def: SectionDef, number: string): Section => {
     const taughtHere: LessonItem[] = [];
     const lessons = def.lessons.map((lesson, i): Lesson => {
       const items = lesson.letters.map(({ letter, tip }): LessonItem => {
-        const entry = byLetter.get(nfc(letter));
+        // A bare ש is taught as one letter, from Shin's card (its `taught` adds Sin's sound).
+        const entry = byLetter.get(nfc(letter)) ?? (nfc(letter) === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
         if (!entry) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
+        const taught = { ...entry, ...entry.taught };
         return {
-          id: nfc(entry.letter),
+          id: nfc(letter),
           name: entry.name,
-          hebrewName: nfc(entry.hebrewName),
-          nameTranslit: entry.nameTranslit,
+          hebrewName: nfc(taught.hebrewName),
+          nameTranslit: taught.nameTranslit,
           translit: entry.translit,
-          sound: entry.sound,
+          sound: taught.sound,
           tip,
         };
       });
@@ -107,6 +112,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
             throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
           }
         }),
+        dotted,
       };
     });
     const sections = def.sections.map((sub, i) => build(sub, `${number}.${i + 1}`));
@@ -148,6 +154,17 @@ export interface Practice {
   correct: number;
   /** Wrong answers so far. */
   missed: number;
+}
+
+/**
+ * How far through a practice or quiz that repeats missed questions: the current
+ * question's number, out of every question asked so far plus those left. A
+ * question that comes back adds one to the total, so the count and the bar move
+ * forward with every answer, right or not, and never show a score.
+ */
+export function progressThrough(answered: number, left: number): { current: number; total: number; fraction: number } {
+  const total = answered + left;
+  return { current: Math.min(answered + 1, total), total, fraction: total ? answered / total : 1 };
 }
 
 export const OPTION_COUNT = 4;

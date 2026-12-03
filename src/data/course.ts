@@ -1,7 +1,9 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { parseTrueFalse } from '../engine/quiz';
 import type { LessonDef, LessonKind, LessonQuiz, SectionDef, WordBankEntry } from '../engine/types';
+import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
+import { PSALM_2 } from './psalm2';
 
 // The course outline: which sections and lessons there are, and their order.
 // Section numbers (0, 1, 1.1…) come from this order. The text is in Markdown:
@@ -51,7 +53,7 @@ const OUTLINE: SectionOrder[] = [
         lessons: [{ id: 'alphabets', kind: 'reading' }],
       },
       {
-        id: 'consonants',
+        id: 'letters',
         lessons: [
           { id: 'alphabet-1', kind: 'letters' },
           { id: 'alphabet-2', kind: 'letters' },
@@ -60,10 +62,14 @@ const OUTLINE: SectionOrder[] = [
           { id: 'alphabet-5', kind: 'letters' },
           { id: 'alphabet-6', kind: 'letters' },
           { id: 'alphabet-review', kind: 'review' },
-          { id: 'transliteration', kind: 'words', words: GENESIS_1 },
+          { id: 'transliteration', kind: 'words', words: mergeWordBanks(GENESIS_1, PSALM_2) },
         ],
       },
-      { id: 'diacritics' },
+      {
+        id: 'diacritics',
+        // Placeholder until the real lessons are written; keep the ID for the first one.
+        lessons: [{ id: 'diacritics-intro', kind: 'reading' }],
+      },
     ],
   },
 ];

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../data';
 import { LOOK_ALIKES, course } from '../data/course';
 import { DAGESH, nfc } from './hebrew';
-import { OPTION_COUNT, RETRY_GAP, advance, buildCourse, chooseOptions, lessonsIn, startPractice } from './lessons';
+import { OPTION_COUNT, RETRY_GAP, advance, buildCourse, chooseOptions, lessonsIn, progressThrough, startPractice } from './lessons';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -14,7 +14,7 @@ function seeded(seed: number) {
 
 const sections = buildCourse(course, content.letters);
 const allLessons = lessonsIn(sections);
-const alphabet = sections[1].sections[1]; // 1.2 Consonants
+const alphabet = sections[1].sections[1]; // 1.2 Letters
 const lesson = (id: string) => allLessons.find((l) => l.id === id)!;
 
 describe('course', () => {
@@ -29,8 +29,8 @@ describe('course', () => {
         0,
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
-          ['1.2', 'Consonants', 8, []],
-          ['1.3', 'Diacritics', 0, []],
+          ['1.2', 'Letters', 8, []],
+          ['1.3', 'Diacritics', 1, []],
         ],
       ],
     ]);
@@ -68,18 +68,27 @@ describe('course', () => {
 describe('alphabet lessons', () => {
   it('teach every letter shape once, without dagesh, before the review', () => {
     const taught = alphabet.lessons.flatMap((l) => l.items.map((i) => i.id));
-    const shapes = Array.from({ length: 0x05ea - 0x05d0 + 1 }, (_, i) => String.fromCodePoint(0x05d0 + i))
-      .filter((l) => l !== 'ש')
-      .concat(nfc('שׁ'), nfc('שׂ'));
-    expect([...taught].sort()).toEqual([...shapes].sort()); // 22 letters (ש as shin and sin) + 5 final forms
+    const shapes = Array.from({ length: 0x05ea - 0x05d0 + 1 }, (_, i) => String.fromCodePoint(0x05d0 + i));
+    expect([...taught].sort()).toEqual([...shapes].sort()); // 22 letters + 5 final forms
     expect(taught.some((t) => t.includes(DAGESH))).toBe(false);
+  });
+
+  it('introduce ב, פ and ש with both sounds and the name people usually say', () => {
+    const bet = lesson('alphabet-1').items.find((i) => i.id === 'ב');
+    expect(bet).toMatchObject({ sound: 'v as in "vine" or b as in "boy"', hebrewName: nfc('בֵּית'), nameTranslit: 'bet', translit: 'v' });
+    const pe = lesson('alphabet-4').items.find((i) => i.id === 'פ');
+    expect(pe).toMatchObject({ sound: 'f as in "fun" or p as in "pen"', hebrewName: nfc('פֵּא'), nameTranslit: 'pe', translit: 'f' });
+    const shin = lesson('alphabet-5').items.find((i) => i.id === 'ש');
+    expect(shin).toMatchObject({ name: 'Shin', sound: 'sh as in "shut" or s as in "sit"', nameTranslit: 'shin', translit: 'sh' });
+    // The flashcard keeps the bare form's own sound and name.
+    expect(content.letters.find((l) => l.letter === 'ב')).toMatchObject({ sound: 'v as in "vine"', nameTranslit: 'vet' });
   });
 
   it('end with a review (then word practice) that practices everything and teaches nothing new', () => {
     const review = lesson('alphabet-review');
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);
-    expect(review.practiceItems).toHaveLength(28);
+    expect(review.practiceItems).toHaveLength(27);
   });
 
   // A letter's tip may be empty (its page then shows no tip); only the letters themselves are checked.
@@ -110,6 +119,28 @@ describe('answer options', () => {
       const ids = chooseOptions(dalet('alphabet-5'), lesson('alphabet-5').known, LOOK_ALIKES, seeded(seed)).map((o) => o.id);
       expect(ids).toContain('ר');
     }
+  });
+});
+
+describe('progress through a practice', () => {
+  it('moves forward with every answer, right or not', () => {
+    expect(progressThrough(0, 10)).toEqual({ current: 1, total: 10, fraction: 0 });
+    expect(progressThrough(1, 9)).toEqual({ current: 2, total: 10, fraction: 0.1 }); // right
+    expect(progressThrough(2, 9)).toEqual({ current: 3, total: 11, fraction: 2 / 11 }); // missed: it comes back
+    expect(progressThrough(11, 0)).toEqual({ current: 11, total: 11, fraction: 1 });
+  });
+
+  it('never goes backwards over a real practice', () => {
+    let p = startPractice(lesson('alphabet-1'), LOOK_ALIKES, seeded(3));
+    let last = progressThrough(0, p.queue.length);
+    for (let i = 0; p.queue.length > 0 && i < 200; i++) {
+      p = advance(p, i % 3 !== 0, lesson('alphabet-1'), LOOK_ALIKES, seeded(i));
+      const now = progressThrough(p.correct + p.missed, p.queue.length);
+      expect(now.fraction).toBeGreaterThan(last.fraction);
+      expect(now.current).toBeGreaterThanOrEqual(last.current);
+      last = now;
+    }
+    expect(last.fraction).toBe(1);
   });
 });
 
