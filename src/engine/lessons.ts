@@ -5,6 +5,7 @@
 import { nfc } from './hebrew';
 import { shuffle } from './srs';
 import type { Copy, LessonKind, LessonQuiz, LetterEntry, SectionDef } from './types';
+import { letterTable, wordItem, type WordItem } from './words';
 
 export interface LessonItem {
   /** The letter as written, NFC. Also the item's ID. */
@@ -45,6 +46,8 @@ export interface Lesson {
   practiceItems: LessonItem[];
   /** Every letter taught so far in the course, this lesson included. Wrong answers come from here. */
   known: LessonItem[];
+  /** Words lessons: the word bank practice draws from. */
+  words: WordItem[];
 }
 
 export interface Section {
@@ -59,6 +62,7 @@ export interface Section {
 
 export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section[] {
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
+  const table = letterTable(letters);
   const known: LessonItem[] = []; // in course order: a section's lessons, then its subsections
 
   const build = (def: SectionDef, number: string): Section => {
@@ -96,6 +100,13 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         review,
         practiceItems: review ? before : items,
         known: [...known],
+        words: lesson.words.map((w) => {
+          try {
+            return wordItem(w, table);
+          } catch (e) {
+            throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
+          }
+        }),
       };
     });
     const sections = def.sections.map((sub, i) => build(sub, `${number}.${i + 1}`));

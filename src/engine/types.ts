@@ -70,8 +70,16 @@ export interface LessonQuiz {
 /**
  * 'reading': pages of text, no quiz. 'letters': teaches letters, then quizzes
  * them. 'review': quizzes every letter from the earlier lessons of its section.
+ * 'words': type the transliteration of words drawn from a word bank; meant to
+ * be repeated, with different words each time.
  */
-export type LessonKind = 'reading' | 'letters' | 'review';
+export type LessonKind = 'reading' | 'letters' | 'review' | 'words';
+
+/** A word in a word bank: unpointed consonants, and how often it occurs in the text it comes from. */
+export interface WordBankEntry {
+  word: string;
+  count: number;
+}
 
 export interface LessonDef {
   /** Stable ID; completion is saved under it. */
@@ -88,6 +96,8 @@ export interface LessonDef {
   pages: Copy[];
   /** 'reading' lessons: true/false questions after the last page, from a "## Quiz" section. */
   quiz?: LessonQuiz;
+  /** 'words' lessons: the words practice draws from. */
+  words: WordBankEntry[];
   /** Shown on the "Lesson complete" screen, from a "## Complete" section; may be empty. */
   complete: Copy;
 }

@@ -3,6 +3,7 @@ import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
 import { advance, chooseOptions, startPractice, type Lesson, type LessonItem, type Practice, type Question } from '../engine/lessons';
 import { answerQuiz, startQuiz, type Quiz } from '../engine/quiz';
+import type { WordPractice } from '../engine/words';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
@@ -10,6 +11,7 @@ import { He, PlayButton, SpokenWord } from './Hebrew';
 import { Confetti } from './Confetti';
 import { isTypingTarget } from './StudySession';
 import { Translit } from './Translit';
+import { WordPracticeSession } from './WordPractice';
 
 type Phase =
   | { name: 'intro' }
@@ -19,6 +21,8 @@ type Phase =
   | { name: 'check'; index: number }
   | { name: 'ready' }
   | { name: 'practice' }
+  /** Words lessons: type words' transliterations. `run` gives each round fresh words. */
+  | { name: 'words'; run: number }
   | { name: 'quiz' }
   | { name: 'done' };
 
@@ -41,10 +45,18 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
   const [tfChosen, setTfChosen] = useState<boolean | null>(null);
   const tfQuestion = phase.name === 'quiz' && quiz && lesson.quiz ? lesson.quiz.questions[quiz.queue[0]] : undefined;
   const [checkQuestion, setCheckQuestion] = useState<Question | null>(null);
+  /** Words lessons: how the last round went, for the "complete" screen. */
+  const [wordResult, setWordResult] = useState<WordPractice | null>(null);
+  const [wordRuns, setWordRuns] = useState(0);
   const question =
     phase.name === 'practice' ? practice?.queue[0] : phase.name === 'check' ? (checkQuestion ?? undefined) : undefined;
 
   const beginPractice = () => {
+    if (lesson.kind === 'words') {
+      setPhase({ name: 'words', run: wordRuns });
+      setWordRuns(wordRuns + 1);
+      return;
+    }
     setPractice(startPractice(lesson, lookAlikes));
     setChosen(null);
     setPhase({ name: 'practice' });
@@ -143,6 +155,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+      if (phase.name === 'words') return; // the word practice handles its own keys
       const go = e.key === 'Enter' || e.key === ' ';
       if (e.key === 's' || e.key === 'S') {
         if (audio && speaker.canPlay(audio)) {
@@ -201,6 +214,21 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
       : lesson.items.length > 0
         ? 'Start the lesson'
         : 'Start practice';
+
+  if (phase.name === 'words') {
+    return (
+      <WordPracticeSession
+        key={phase.run}
+        lesson={lesson}
+        onFinish={(result) => {
+          setWordResult(result);
+          onComplete(lesson.id);
+          setPhase({ name: 'done' });
+        }}
+        onExit={onExit}
+      />
+    );
+  }
 
   if (phase.name === 'intro') {
     return (
@@ -398,7 +426,12 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, o
     return (
       <div className="session-done" data-testid="lesson-done">
         <Confetti variant="fall" />
-        <h2>Lesson complete</h2>
+        <h2>{lesson.kind === 'words' ? 'Practice complete' : 'Lesson complete'}</h2>
+        {wordResult && (
+          <p data-testid="word-score">
+            {wordResult.total - wordResult.missedWords.length} of {wordResult.total} words right the first time.
+          </p>
+        )}
         <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
         <div className="row">
           {next && (

@@ -23,17 +23,18 @@ Lessons come first on the home screen, in numbered sections:
 - **Section 0, Introduction (Start here!):** *Welcome*, a reading lesson.
 - **Section 1, Writing system:**
   - **1.1 Hebrew Writing System Overview:** coming soon.
-  - **1.2 Consonants:** the consonants without dagesh: א–ה, ו–י, כ–נ, ס–צ, ק–ת (with שׁ and שׂ as two letters), the five final forms, then a review of all 28 shapes.
+  - **1.2 Consonants:** the consonants without dagesh: א–ה, ו–י, כ–נ, ס–צ, ק–ת (with שׁ and שׂ as two letters), the five final forms, a review of all 28 shapes, then *Words from Genesis 1*, a word practice to come back to anytime.
   - **1.3 Diacritics:** coming soon.
 
 A section with no lessons yet shows "Coming soon". "Up next" marks the first unfinished lesson in the course.
 
-There are three kinds of lesson:
+There are four kinds of lesson:
 
 - A **reading** lesson is pages of text, optionally followed by a true/false quiz. Finishing the last page, or the quiz, completes it.
 - A **letters** lesson starts with an introduction, then one page per letter (shape, name, sound, Hebrew name with audio, and a tip for telling it from look-alikes). Each letter page is followed by a quick check: pick that letter by its name from four. Getting it wrong goes back to the letter's page; getting it right moves on. Then comes a summary of its letters.
 - **Practice** is multiple choice, both ways: name each letter, then pick each letter by its name. Wrong answers are mostly look-alikes (ד/ר, ה/ח/ת, ו/ז/ן…). A miss shows both letters side by side and comes back 3 questions later. The lesson is done when every question has been answered correctly.
 - A **review** lesson asks each letter taught earlier in its section once.
+- A **words** lesson is a practice to repeat as often as you like. Each round picks 10 words from a word bank (more common words more often) and shows them without vowels. You type each word's transliteration letter by letter (אלהים → `'lhym`), with buttons under the box for `'` (א ע) and `ẖ` (ח). Every answer shows the word letter by letter; a miss comes back 3 words later. Case, spaces, curly apostrophes and `ḥ` for `ẖ` are all accepted. A bare ש is read as Shin (`sh`). The first round completes the lesson; **Practice again** draws new words.
 - Finished lessons are marked on the home screen and saved (and synced) like card progress. **Keys:** `1`–`4` answer · `Enter` next/continue · `S` audio · `Esc` leave.
 
 ## Studying
@@ -85,6 +86,7 @@ src/content/         ← copy (Markdown): lesson text, card notes, interface sen
 src/data/            ← content: edit these to add words
   alphabet.ts          consonant and vowel cards (lessons use the consonants too)
   course.ts            the course outline (sections, lessons, their order), look-alike letters
+  genesis1.ts          word bank: every distinct word of Genesis 1, unpointed, with its count
   nouns.ts             noun cards
   verbs.ts             verbs (root + class + English)
   verbClasses.ts       paradigm templates per verb class
@@ -96,6 +98,7 @@ src/engine/          ← engine: no content in here
   forms.ts             paradigm / suffix generation
   decks.ts             content → decks and cards (homograph merging)
   lessons.ts           outline → numbered sections and lessons; practice questions and the retry queue
+  words.ts             word practice: transliterating unpointed words, answer checking, picking words
   srs.ts               Leitner scheduling and session queue
   storage.ts           localStorage
 src/engine/sync.ts     merge rules for cloud sync (newer card wins)
@@ -144,7 +147,7 @@ How to recognize כ…
 How to recognize ל…
 ```
 
-Then add `{ id: '<id>', kind: 'letters' }` to a section in `src/data/course.ts`, where it sets the lesson's place. The ID is saved when the lesson is finished, so don't rename it later. Each `##` letter must exist in `alphabet.ts`, which supplies its name, sound and audio. `kind: 'review'`, with a file that has no sections, makes a review of every letter taught earlier in the section. Add easily confused letters to `LOOK_ALIKES`; practice prefers them as wrong answers.
+Then add `{ id: '<id>', kind: 'letters' }` to a section in `src/data/course.ts`, where it sets the lesson's place. The ID is saved when the lesson is finished, so don't rename it later. Each `##` letter must exist in `alphabet.ts`, which supplies its name, sound and audio. `kind: 'review'`, with a file that has no sections, makes a review of every letter taught earlier in the section. Add easily confused letters to `LOOK_ALIKES`; practice prefers them as wrong answers. `kind: 'words'` with `words: <a word bank>` (like `GENESIS_1` in `src/data/genesis1.ts`, a list of `{ word, count }`), and a file with no sections, makes a word practice; every word must be bare letters, with no points.
 
 A **reading** lesson (`kind: 'reading'`) uses the same file format. The text after the title is the first page, and each `## Heading` starts another page. To give page 1 its own heading too, put no text before the first `##`: that section becomes page 1. A `## Quiz` section is not a page: it holds true/false questions, asked after the last page until every one is answered correctly.
 

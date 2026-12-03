@@ -49,6 +49,7 @@ export const UI_KEYS = [
   'quiz.name-prompt',
   'quiz.letter-prompt',
   'quiz.translit-prompt',
+  'quiz.word-prompt',
   'quiz.true-false-prompt',
   'deck.practice-note',
   'study.nothing-due',

@@ -29,7 +29,7 @@ describe('course', () => {
         0,
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
-          ['1.2', 'Consonants', 7, []],
+          ['1.2', 'Consonants', 8, []],
           ['1.3', 'Diacritics', 0, []],
         ],
       ],
@@ -60,6 +60,7 @@ describe('course', () => {
       'alphabet-5',
       'alphabet-6',
       'alphabet-review',
+      'genesis-1-words',
     ]);
   });
 });
@@ -74,8 +75,8 @@ describe('alphabet lessons', () => {
     expect(taught.some((t) => t.includes(DAGESH))).toBe(false);
   });
 
-  it('end with a review that practices everything and teaches nothing new', () => {
-    const review = alphabet.lessons.at(-1)!;
+  it('end with a review (then word practice) that practices everything and teaches nothing new', () => {
+    const review = lesson('alphabet-review');
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);
     expect(review.practiceItems).toHaveLength(28);
@@ -139,7 +140,7 @@ describe('practice', () => {
   });
 
   it('a review asks each letter once', () => {
-    const review = alphabet.lessons.at(-1)!;
+    const review = lesson('alphabet-review');
     const p = startPractice(review, LOOK_ALIKES, seeded(7));
     expect(p.queue.map((q) => q.item.id).sort()).toEqual(review.practiceItems.map((i) => i.id).sort());
   });

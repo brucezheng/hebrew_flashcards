@@ -67,7 +67,9 @@ function LessonTile({ lesson, done, next, onOpen }: { lesson: Lesson; done: bool
       <span className="lesson-text">
         <span className="deck-title">{lesson.title}</span>
         {lesson.items.length > 0 && <LetterList items={lesson.items} className="lesson-preview" />}
-        <span className="lesson-status">{done ? 'Done' : next ? 'Up next' : ''}</span>
+        <span className="lesson-status">
+          {done ? (lesson.kind === 'words' ? 'Done · practice anytime' : 'Done') : next ? 'Up next' : ''}
+        </span>
       </span>
     </button>
   );

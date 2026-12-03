@@ -38,6 +38,10 @@ Which letter is this?
 
 How is this letter transliterated?
 
+## quiz.word-prompt
+
+Type this word's transliteration.
+
 ## quiz.true-false-prompt
 
 True or false?

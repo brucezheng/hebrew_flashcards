@@ -1,6 +1,7 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { parseTrueFalse } from '../engine/quiz';
-import type { LessonDef, LessonKind, LessonQuiz, SectionDef } from '../engine/types';
+import type { LessonDef, LessonKind, LessonQuiz, SectionDef, WordBankEntry } from '../engine/types';
+import { GENESIS_1 } from './genesis1';
 
 // The course outline: which sections and lessons there are, and their order.
 // Section numbers (0, 1, 1.1…) come from this order. The text is in Markdown:
@@ -15,6 +16,8 @@ import type { LessonDef, LessonKind, LessonQuiz, SectionDef } from '../engine/ty
 //                                    'letters' lessons: one section per letter
 //                                      taught, headed by the letter, holding its tip
 //                                    'review' lessons: no sections
+//                                    'words' lessons: no sections; the words
+//                                      come from the outline's `words`
 //                                  Any lesson: "## Complete", shown on the
 //                                    "Lesson complete" screen (optional)
 //
@@ -24,6 +27,8 @@ interface LessonOrder {
   /** Completion is saved under this ID: don't rename it. Also the file name. */
   id: string;
   kind: LessonKind;
+  /** 'words' lessons: the word bank. */
+  words?: WordBankEntry[];
 }
 
 interface SectionOrder {
@@ -55,6 +60,7 @@ const OUTLINE: SectionOrder[] = [
           { id: 'alphabet-5', kind: 'letters' },
           { id: 'alphabet-6', kind: 'letters' },
           { id: 'alphabet-review', kind: 'review' },
+          { id: 'genesis-1-words', kind: 'words', words: GENESIS_1 },
         ],
       },
       { id: 'diacritics' },
@@ -73,13 +79,14 @@ function title(file: string): string {
   return title;
 }
 
-function lessonFromFile({ id, kind }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [] }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   const complete = all.find((s) => s.section === COMPLETE_SECTION) ?? { text: '', file, section: COMPLETE_SECTION };
   const sections = all.filter((s) => s.section !== COMPLETE_SECTION);
   if (kind === 'letters' && sections.length === 0) throw new Error(`src/content/${file}: a letters lesson needs a "## letter" section per letter`);
-  if (kind === 'review' && sections.length > 0) throw new Error(`src/content/${file}: a review lesson has no sections`);
+  if ((kind === 'review' || kind === 'words') && sections.length > 0) throw new Error(`src/content/${file}: a ${kind} lesson has no sections`);
+  if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
   const quizSection = kind === 'reading' ? sections.find((s) => s.section === QUIZ_SECTION) : undefined;
   let quiz: LessonQuiz | undefined;
   if (quizSection) {
@@ -107,6 +114,7 @@ function lessonFromFile({ id, kind }: LessonOrder): LessonDef {
     letters: kind === 'letters' ? sections.map((tip) => ({ letter: tip.section!, tip })) : [],
     pages,
     quiz,
+    words: kind === 'words' ? words : [],
     complete,
   };
 }
