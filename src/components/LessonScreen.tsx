@@ -192,7 +192,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       }
     };
     const swallowSpaceUp = (e: KeyboardEvent) => {
-      if (e.key === ' ' && !isTypingTarget(e.target)) e.preventDefault();
+      // The done screen leaves Space to whichever button has focus (see DoneActions).
+      if (e.key === ' ' && !isTypingTarget(e.target) && phase.name !== 'done') e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', swallowSpaceUp);
@@ -441,23 +442,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         <Confetti variant="fall" />
         <h2>Lesson complete</h2>
         <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
-        <div className="row">
-          {next && (
-            <button type="button" className="primary" onClick={() => onOpen(next.id)}>
-              Next: {next.title}
-            </button>
-          )}
-          <button
-            type="button"
-            className={next ? 'secondary' : ''}
-            onClick={reading ? () => setPhase({ name: 'intro' }) : beginPractice}
-          >
-            {reading ? 'Repeat lesson' : 'Practice again'}
-          </button>
-          <button type="button" className="secondary" onClick={onExit}>
-            Home
-          </button>
-        </div>
+        <DoneActions
+          next={next}
+          again={reading ? 'Repeat lesson' : 'Practice again'}
+          onAgain={reading ? () => setPhase({ name: 'intro' }) : beginPractice}
+          onOpen={onOpen}
+          onExit={onExit}
+        />
       </div>
     );
   }
@@ -680,20 +671,79 @@ function RoundDone({
           <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
         </>
       )}
+      <DoneActions
+        next={left <= 0 ? next : undefined}
+        again={left > 0 ? 'Next round' : 'Practice again'}
+        onAgain={onAgain}
+        onOpen={onOpen}
+        onExit={onExit}
+      />
+    </div>
+  );
+}
+
+/**
+ * The buttons at the end of a lesson or round, with keys: Enter takes the first
+ * (the next lesson if there is one, otherwise going again), R goes again, and
+ * Esc goes home (App handles Esc). Tab moves between the buttons as usual, and
+ * Enter or Space on a focused button presses that button.
+ */
+function DoneActions({
+  next,
+  again,
+  onAgain,
+  onOpen,
+  onExit,
+}: {
+  /** The lesson to offer next; none, and going again is the main button. */
+  next?: Lesson;
+  again: string;
+  onAgain: () => void;
+  onOpen: (lessonId: string) => void;
+  onExit: () => void;
+}) {
+  const primary = next ? () => onOpen(next.id) : onAgain;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // A held-down Enter from the last answer shouldn't skip past this screen.
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+      if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        primary();
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        onAgain();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  return (
+    <>
       <div className="row">
-        {left <= 0 && next && (
-          <button type="button" className="primary" onClick={() => onOpen(next.id)}>
-            Next: {next.title}
+        {next && (
+          <button type="button" className="primary" onClick={primary}>
+            Next: {next.title} <kbd>Enter</kbd>
           </button>
         )}
-        <button type="button" className={left <= 0 && next ? 'secondary' : 'primary'} onClick={onAgain}>
-          {left > 0 ? 'Next round' : 'Practice again'}
+        <button type="button" className={next ? 'secondary' : 'primary'} onClick={onAgain}>
+          {again} <kbd>{next ? 'R' : 'Enter'}</kbd>
         </button>
         <button type="button" className="secondary" onClick={onExit}>
-          Home
+          Home <kbd>Esc</kbd>
         </button>
       </div>
-    </div>
+      <p className="keys-hint">
+        <kbd>Enter</kbd> {next ? 'next lesson' : again.toLowerCase()}
+        {next && (
+          <>
+            {' '}
+            · <kbd>R</kbd> {again.toLowerCase()}
+          </>
+        )}{' '}
+        · <kbd>Esc</kbd> home
+      </p>
+    </>
   );
 }
 
