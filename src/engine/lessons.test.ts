@@ -60,7 +60,7 @@ describe('course', () => {
       'alphabet-5',
       'alphabet-6',
       'alphabet-review',
-      'genesis-1-words',
+      'transliteration',
     ]);
   });
 });

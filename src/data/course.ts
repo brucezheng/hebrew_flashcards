@@ -60,7 +60,7 @@ const OUTLINE: SectionOrder[] = [
           { id: 'alphabet-5', kind: 'letters' },
           { id: 'alphabet-6', kind: 'letters' },
           { id: 'alphabet-review', kind: 'review' },
-          { id: 'genesis-1-words', kind: 'words', words: GENESIS_1 },
+          { id: 'transliteration', kind: 'words', words: GENESIS_1 },
         ],
       },
       { id: 'diacritics' },

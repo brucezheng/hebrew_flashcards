@@ -33,7 +33,7 @@ function seeded(seed: number) {
 
 const table = letterTable(content.letters);
 const item = (word: string, count = 1) => wordItem({ word, count }, table);
-const words = lessonsIn(buildCourse(course, content.letters)).find((l) => l.id === 'genesis-1-words')!;
+const words = lessonsIn(buildCourse(course, content.letters)).find((l) => l.id === 'transliteration')!;
 
 describe('the Genesis 1 word bank', () => {
   it('has every distinct word of the chapter, unpointed', () => {
@@ -117,6 +117,17 @@ describe('word practice', () => {
     const avgOnce = once.reduce((n, w) => n + (seen.get(w.word) ?? 0), 0) / once.length;
     expect(seen.get('אלהים')!).toBeGreaterThan(3 * avgOnce);
     expect(once.filter((w) => seen.has(w.word)).length).toBeGreaterThan(once.length * 0.9);
+  });
+
+  it('starts with short, common words and works up to longer ones', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const { queue } = startWordPractice(words.words, seeded(seed));
+      for (let i = 1; i < queue.length; i++) {
+        const [a, b] = [queue[i - 1], queue[i]];
+        expect(a.letters.length).toBeLessThanOrEqual(b.letters.length);
+        if (a.letters.length === b.letters.length) expect(a.count).toBeGreaterThanOrEqual(b.count);
+      }
+    }
   });
 
   it('brings a missed word back a few words later, and ends when every word is right', () => {

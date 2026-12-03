@@ -23,7 +23,7 @@ Lessons come first on the home screen, in numbered sections:
 - **Section 0, Introduction (Start here!):** *Welcome*, a reading lesson.
 - **Section 1, Writing system:**
   - **1.1 Hebrew Writing System Overview:** coming soon.
-  - **1.2 Consonants:** the consonants without dagesh: א–ה, ו–י, כ–נ, ס–צ, ק–ת (with שׁ and שׂ as two letters), the five final forms, a review of all 28 shapes, then *Words from Genesis 1*, a word practice to come back to anytime.
+  - **1.2 Consonants:** the consonants without dagesh: א–ה, ו–י, כ–נ, ס–צ, ק–ת (with שׁ and שׂ as two letters), the five final forms, a review of all 28 shapes, then *Transliteration*, a practice with words from Genesis 1 to come back to anytime.
   - **1.3 Diacritics:** coming soon.
 
 A section with no lessons yet shows "Coming soon". "Up next" marks the first unfinished lesson in the course.
@@ -34,7 +34,7 @@ There are four kinds of lesson:
 - A **letters** lesson starts with an introduction, then one page per letter (shape, name, sound, Hebrew name with audio, and a tip for telling it from look-alikes). Each letter page is followed by a quick check: pick that letter by its name from four. Getting it wrong goes back to the letter's page; getting it right moves on. Then comes a summary of its letters.
 - **Practice** is multiple choice, both ways: name each letter, then pick each letter by its name. Wrong answers are mostly look-alikes (ד/ר, ה/ח/ת, ו/ז/ן…). A miss shows both letters side by side and comes back 3 questions later. The lesson is done when every question has been answered correctly.
 - A **review** lesson asks each letter taught earlier in its section once.
-- A **words** lesson is a practice to repeat as often as you like. Each round picks 10 words from a word bank (more common words more often) and shows them without vowels. You type each word's transliteration letter by letter (אלהים → `'lhym`), with buttons under the box for `'` (א ע) and `ẖ` (ח). Every answer shows the word letter by letter; a miss comes back 3 words later. Case, spaces, curly apostrophes and `ḥ` for `ẖ` are all accepted. A bare ש is read as Shin (`sh`). The first round completes the lesson; **Practice again** draws new words.
+- A **words** lesson is a practice to repeat as often as you like. Each round picks 10 words from a word bank (more common words more often) and shows them without vowels, shortest first and, at the same length, most common first. You type each word's transliteration letter by letter (אלהים → `'lhym`), with buttons under the box for `'` (א ע) and `ẖ` (ח). Every answer shows the word letter by letter; a miss comes back 3 words later. Case, spaces, curly apostrophes and `ḥ` for `ẖ` are all accepted. A bare ש is read as Shin (`sh`). The first round completes the lesson; **Practice again** draws new words.
 - Finished lessons are marked on the home screen and saved (and synced) like card progress. **Keys:** `1`–`4` answer · `Enter` next/continue · `S` audio · `Esc` leave.
 
 ## Studying

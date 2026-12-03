@@ -1,6 +1,6 @@
 // Word practice: words from a word bank, unpointed, and you type each one's
 // transliteration letter by letter (אלהים → 'lhym). Every session draws a fresh
-// set of words, more common words more often. Like letter practice, it lasts
+// set of words, more common words more often, and asks the short, common ones first. Like letter practice, it lasts
 // until every word has been answered correctly; a missed word comes back a few
 // words later.
 
@@ -127,8 +127,14 @@ export function pickWords(bank: WordItem[], count: number, random: Random = Math
     .map(({ item }) => item);
 }
 
+/** Easiest first: shorter words, then (at the same length) more common words. */
+export function easiestFirst(a: WordItem, b: WordItem): number {
+  return a.letters.length - b.letters.length || b.count - a.count;
+}
+
+/** A round of words, easiest first (see easiestFirst). */
 export function startWordPractice(bank: WordItem[], random: Random = Math.random, count = WORDS_PER_SESSION): WordPractice {
-  const queue = pickWords(bank, count, random);
+  const queue = pickWords(bank, count, random).sort(easiestFirst);
   return { queue, total: queue.length, correct: 0, missed: 0, missedWords: [] };
 }
 
