@@ -95,16 +95,13 @@ export interface WordBankEntry {
   count: number;
   /** Pointed words: its syllables, each in Hebrew and transliterated. */
   syllables?: { he: string; translit: string }[];
-  /** The lesson to finish before practice asks this word (it needs something taught there). */
-  after?: string;
 }
 
 /**
  * How a words lesson's answer is typed. 'letters': letter by letter, no vowels
  * (אלהים → 'lhym). 'syllables': syllable by syllable, with hyphens (e-lo-him).
- * 'word': the whole word (elohim).
  */
-export type WordAnswer = 'letters' | 'syllables' | 'word';
+export type WordAnswer = 'letters' | 'syllables';
 
 /**
  * What a letters lesson's practice asks. 'name': the sign is shown, choose its

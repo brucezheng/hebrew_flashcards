@@ -26,8 +26,6 @@ export interface WordItem {
   translit: string;
   /** What goes between the parts' transliterations: '-' between syllables, or nothing. */
   joiner: '' | '-';
-  /** The lesson to finish before practice asks this word. */
-  after?: string;
   /** What the first rounds make sure to cover (see plannedRounds): its letters, or for a pointed word its vowels. */
   covers: string[];
 }
@@ -69,10 +67,10 @@ export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>, a
   const word = nfc(entry.word);
   if (entry.syllables) {
     if (answer === 'letters') throw new Error(`Word ${word}: a pointed word can't be answered letter by letter`);
-    const joiner = answer === 'syllables' ? '-' : '';
+    const joiner = '-';
     const letters = entry.syllables.map((s) => ({ letter: nfc(s.he), name: '', translit: s.translit }));
     if (nfc(letters.map((l) => l.letter).join('')) !== word) throw new Error(`Word ${word}: its syllables don't spell it`);
-    return { word, count: entry.count, letters, joiner, after: entry.after, covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(joiner) };
+    return { word, count: entry.count, letters, joiner, covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(joiner) };
   }
   if (answer !== 'letters') throw new Error(`Word ${word}: answering ${answer} needs its syllables`);
   const letters = splitLetters(word).map((ch) => {
@@ -85,7 +83,6 @@ export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>, a
     count: entry.count,
     letters,
     joiner: '',
-    after: entry.after,
     covers: [...new Set(letters.map((l) => l.letter))],
     translit: letters.map((l) => l.translit).join(''),
   };

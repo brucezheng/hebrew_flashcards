@@ -1,4 +1,4 @@
-# Sight Reading 2
+# Practice: Sight Reading 2
 
 The same Sight Reading as before, with one difference: the words keep the dots you just learned.
 

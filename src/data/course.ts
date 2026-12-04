@@ -77,11 +77,11 @@ const byLetter = (...list: string[]) => letters.filter((l) => list.includes(nfc(
 const SYLLABLE_LETTERS = letters.filter((l) => !'ךםןףץ'.includes(l.letter));
 
 /** A row of src/data/pointedWords.ts as a word bank entry, read syllable by syllable. */
-function pointed([word, count, he, translit]: PointedRow, after?: string): WordBankEntry {
+function pointed([word, count, he, translit]: PointedRow): WordBankEntry {
   const parts = he.split('|');
   const sounds = translit.split('-');
   if (parts.length !== sounds.length) throw new Error(`pointedWords.ts: ${word} has ${parts.length} syllables but ${sounds.length} transliterated`);
-  return { word, count, after, syllables: parts.map((p, i) => ({ he: p, translit: sounds[i] })) };
+  return { word, count, syllables: parts.map((p, i) => ({ he: p, translit: sounds[i] })) };
 }
 const needs = (row: PointedRow) => row[4].split(' ').filter(Boolean);
 
@@ -95,16 +95,12 @@ const OPEN_WORDS = POINTED_WORDS.filter(([, , he, translit, tags]) => !he.includ
 }));
 
 /**
- * Syllable Sight Reading: words with a shewa that Lesson 14's rules settle
- * join after Lesson 14, and words with a doubling dot after Lesson 15. Words
- * with a furtive patah or qamets hatuf (taught in Lessons 16 and 17) wait for
- * Pointed Reading.
+ * Syllable Sight Reading 1: words that need nothing past the Syllables lesson's
+ * said Shewa (no silent Shewa, doubling dot, furtive patah or qamets hatuf).
+ * Syllable Sight Reading 2, at the end of the section, has every word.
  */
-const SYLLABLE_WORDS = POINTED_WORDS.filter((row) => !needs(row).some((n) => n === 'furtive' || n === 'hatuf')).map((row) => {
-  const n = needs(row);
-  return pointed(row, n.includes('doubling') || n.includes('mappiq') ? 'doubling' : n.includes('shewa') ? 'shewa-rules' : undefined);
-});
-const POINTED_READING_WORDS = POINTED_WORDS.map((row) => pointed(row));
+const SYLLABLE_WORDS = POINTED_WORDS.filter((row) => needs(row).length === 0).map(pointed);
+const ALL_SYLLABLE_WORDS = POINTED_WORDS.map(pointed);
 
 const OUTLINE: SectionOrder[] = [
   {
@@ -152,7 +148,7 @@ const OUTLINE: SectionOrder[] = [
           { id: 'doubling', kind: 'reading' },
           { id: 'gutturals', kind: 'reading' },
           { id: 'odds-and-ends', kind: 'reading' },
-          { id: 'pointed-reading', kind: 'words', answer: 'word', words: POINTED_READING_WORDS },
+          { id: 'syllable-sight-reading-2', kind: 'words', answer: 'syllables', words: ALL_SYLLABLE_WORDS },
         ],
       },
     ],

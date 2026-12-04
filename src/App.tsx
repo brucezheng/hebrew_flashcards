@@ -294,7 +294,6 @@ export function App() {
             onComplete={completeLesson}
             practice={practice[allLessons[lessonIndex].id]}
             completed={!!lessons[allLessons[lessonIndex].id]}
-            isDone={(id) => !!lessons[id]}
             onRound={finishRound}
             onOpen={openLesson}
             onExit={() => setView({ name: 'home' })}

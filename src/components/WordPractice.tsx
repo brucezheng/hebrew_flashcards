@@ -27,8 +27,6 @@ import { isTypingTarget } from './StudySession';
 
 interface Props {
   lesson: Lesson;
-  /** Whether a lesson has been finished: words that need a later lesson wait for it. */
-  isDone: (lessonId: string) => boolean;
   /** Words missed in earlier rounds; this round starts with them. */
   carried: string[];
   /** Rounds done before this one. The first ones are planned to cover every letter (see plannedRounds). */
@@ -44,10 +42,8 @@ interface Props {
  * then Enter again continues. There's no score: the bar shows how far through
  * the round you are, and a missed word is flagged and comes back next round.
  */
-export function WordPracticeSession({ lesson, isDone, carried, round, lookAlikes, onFinish, onExit }: Props) {
-  // The words this learner is ready for (a word can need a later lesson; see WordItem.after).
-  const [bank] = useState(() => lesson.words.filter((w) => !w.after || isDone(w.after)));
-  const [practice, setPractice] = useState(() => startWordPractice(bank, carried, Math.random, undefined, plannedRounds(bank)[round]));
+export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFinish, onExit }: Props) {
+  const [practice, setPractice] = useState(() => startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]));
   const byLetter = lesson.answer === 'letters';
   const [typed, setTyped] = useState('');
   /** The answer as submitted; null while still typing. */
@@ -60,7 +56,7 @@ export function WordPracticeSession({ lesson, isDone, carried, round, lookAlikes
   const input = useRef<HTMLInputElement>(null);
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
-  const specials = useMemo(() => specialCharacters(bank), [bank]);
+  const specials = useMemo(() => specialCharacters(lesson.words), [lesson.words]);
   // Every letter taught so far, for spotting look-alike mix-ups, and each one's tip.
   const known = useMemo(
     () => lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit })),
@@ -215,10 +211,9 @@ export function WordPracticeSession({ lesson, isDone, carried, round, lookAlikes
   );
 }
 
-/** What to ask for: letters, a syllable, syllables with hyphens, or a whole pointed word. */
+/** What to ask for: letters, a syllable, or syllables with hyphens. */
 function promptKey(lesson: Lesson, item: WordItem) {
   if (lesson.answer === 'letters') return 'quiz.word-prompt';
-  if (lesson.answer === 'word') return 'quiz.pointed-word-prompt';
   return item.letters.length === 1 ? 'quiz.syllable-prompt' : 'quiz.syllables-prompt';
 }
 

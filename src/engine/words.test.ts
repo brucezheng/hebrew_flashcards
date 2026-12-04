@@ -334,14 +334,11 @@ describe('syllables', () => {
     'syllables',
   );
 
-  it('expects the syllables joined by hyphens, or the whole word', () => {
+  it('expects the syllables joined by hyphens', () => {
     expect(elohim.translit).toBe('e-lo-him');
     expect(isRight(elohim, 'e-lo-him')).toBe(true);
     expect(isRight(elohim, 'E lo him')).toBe(true);
     expect(isRight(elohim, 'e–lo–him')).toBe(true);
-    const whole = wordItem({ word: 'אֱלֹהִים', count: 1, syllables: elohim.letters.map((l) => syllable(l.letter, l.translit)) }, table, 'word');
-    expect(whole.translit).toBe('elohim');
-    expect(isRight(whole, 'e-lo-him')).toBe(true);
   });
 
   it('asks again for the hyphens rather than checking a whole word', () => {
@@ -373,7 +370,7 @@ describe('pointed words', () => {
       expect(nfc(he.split('|').join('')), word).toBe(nfc(word));
       expect(translit.split('-'), word).toHaveLength(he.split('|').length);
       expect(count).toBeGreaterThan(0);
-      for (const n of needs ? needs.split(' ') : []) expect(['shewa', 'doubling', 'mappiq', 'furtive', 'hatuf'], word).toContain(n);
+      for (const n of needs ? needs.split(' ') : []) expect(['silent', 'shewa', 'doubling', 'mappiq', 'furtive', 'hatuf'], word).toContain(n);
     }
   });
 

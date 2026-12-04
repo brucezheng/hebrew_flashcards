@@ -1,4 +1,4 @@
-# Vowel Sight Reading 1
+# Practice: Vowel Sight Reading 1
 
 Now let's read some vowels! We'll start small: one letter plus one vowel, and the letter is always Alef (א) or Ayin (ע).
 

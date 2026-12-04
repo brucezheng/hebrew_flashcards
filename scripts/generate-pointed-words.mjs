@@ -1,6 +1,6 @@
 // Generate src/data/pointedWords.ts: every distinct pointed word of Genesis 1 and
 // Psalm 2, split into syllables and transliterated, for the Diacritics section's
-// later practices (Syllable Sight Reading, Pointed Reading) and Sight Reading 2.
+// later practices (Syllable Sight Reading 1 and 2) and Sight Reading 2.
 //
 //   npm pack morphhb && tar xzf morphhb-*.tgz        # the Open Scriptures Hebrew Bible
 //   node scripts/generate-pointed-words.mjs package/wlc
@@ -91,8 +91,9 @@ function clusters(word) {
 
 /**
  * A pointed word → syllables, each { he, translit }, and tags for what it needs:
- * 'shewa' (a shewa Lesson 14's rules settle), 'doubling' (a dagesh forte),
- * 'mappiq', 'furtive' (furtive patah), 'hatuf' (qamets hatuf).
+ * 'silent' (a silent shewa), 'shewa' (a shewa Lesson 14's rules settle),
+ * 'doubling' (a dagesh forte), 'mappiq', 'furtive' (furtive patah), 'hatuf'
+ * (qamets hatuf). Syllable Sight Reading 1 takes the words that need none of these.
  */
 export function syllabify(word, { maqaf = false } = {}) {
   const cl = clusters(word);
@@ -188,6 +189,7 @@ export function syllabify(word, { maqaf = false } = {}) {
         tags.add('shewa');
       } else said = false;
       if (last && units.length > 0) tags.add('shewa');
+      if (!said) tags.add('silent');
       u.said = said;
       c.saidShewa = said;
       if (said) u.vowel = 'e';
@@ -298,9 +300,9 @@ const out = `import type { WordBankEntry } from '../engine/types';
 
 /**
  * [pointed word, count, syllables in Hebrew (split by |), transliteration by
- * syllable (split by -), what it needs]. Needs: 'shewa' (a shewa Lesson 14's
- * rules settle), 'doubling' (dagesh forte), 'mappiq', 'furtive' (furtive
- * patah), 'hatuf' (qamets hatuf).
+ * syllable (split by -), what it needs]. Needs: 'silent' (a silent shewa),
+ * 'shewa' (a shewa Lesson 14's rules settle), 'doubling' (dagesh forte),
+ * 'mappiq', 'furtive' (furtive patah), 'hatuf' (qamets hatuf).
  */
 export type PointedRow = [word: string, count: number, he: string, translit: string, needs: string];
 

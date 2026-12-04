@@ -57,7 +57,6 @@ export const UI_KEYS = [
   'quiz.word-prompt',
   'quiz.syllable-prompt',
   'quiz.syllables-prompt',
-  'quiz.pointed-word-prompt',
   'quiz.word-hyphens',
   'quiz.word-split',
   'quiz.word-vowels',

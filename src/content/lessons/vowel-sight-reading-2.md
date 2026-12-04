@@ -1,4 +1,4 @@
-# Vowel Sight Reading 2
+# Practice: Vowel Sight Reading 2
 
 Same idea, now with any letter: one letter plus one vowel. Read the letter, then the vowel after it.
 

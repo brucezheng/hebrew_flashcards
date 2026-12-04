@@ -70,4 +70,4 @@ One last dot. A ה at the end of a word is usually silent, but with a dot in it,
 
 ## Complete
 
-That's every dot! Syllable Sight Reading now includes words with doubled letters.
+That's every dot! Two more short lessons, then Syllable Sight Reading 2 puts it all together.

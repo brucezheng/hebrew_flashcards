@@ -38,14 +38,13 @@ interface Props {
   /** Whether the lesson has been completed (now or before). */
   completed: boolean;
   /** Whether a lesson has been finished: a words lesson's later words wait for the lessons that teach what they need. */
-  isDone: (lessonId: string) => boolean;
   /** Words lessons: a round is over. Counting it (and completing the lesson) is up to the caller. */
   onRound: (lessonId: string, round: WordPractice) => void;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, isDone, onRound, onOpen, onExit }: Props) {
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onOpen, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>({ name: 'intro' });
   const [practice, setPractice] = useState<Practice | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -238,7 +237,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <WordPracticeSession
         key={phase.run}
         lesson={lesson}
-        isDone={isDone}
         carried={record?.missed ?? []}
         round={record?.rounds ?? 0}
         lookAlikes={lookAlikes}

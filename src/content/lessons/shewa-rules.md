@@ -66,4 +66,4 @@ A Shewa under a doubled letter is always said. That's coming up in the next less
 
 ## Complete
 
-That's every Shewa rule but one. Syllable Sight Reading now has more words for you.
+That's every Shewa rule but one: the last one comes with the doubling dot, next.
