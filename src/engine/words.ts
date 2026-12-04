@@ -136,25 +136,34 @@ function editDistance(a: string[], b: string[]): number {
 /**
  * An answer lined up with its word, letter by letter: what it has for each
  * letter, and whether that's the letter's transliteration. Of all the ways to
- * split the answer between the letters, takes the one that needs the fewest
- * characters changed: 'lkym for אלהים reads ה as k; lhym leaves out א. Extra
- * characters go with the letter beside them. An empty answer (I don't know)
- * reads none of them.
+ * split the answer between the letters, takes the one that misreads the
+ * fewest letters. A letter read right costs nothing. A letter read as another
+ * whole letter (any of `letters`' transliterations, like ts for ע) or left
+ * out costs 1. Anything else costs more, the more characters it is off by.
+ * So tsl for על reads ע as ts and ל right, not ע as t and ל as sl; lhym for
+ * אלהים leaves out א. Extra characters go with the letter beside them. An
+ * empty answer (I don't know) reads none of them.
  */
-export function readLetters(item: WordItem, answer: string): LetterReading[] {
+export function readLetters(item: WordItem, answer: string, letters: WordLetter[]): LetterReading[] {
   const typed = Array.from(normalizeAnswer(answer));
   const n = typed.length;
-  const letters = item.letters.map((l) => ({ letter: l, chars: Array.from(l.translit) }));
-  // cost[i][j]: fewest changes to read the first i letters as the first j characters; start[i][j]: where letter i-1's part began.
-  const cost = letters.map(() => new Array<number>(n + 1).fill(Infinity));
+  const wholeLetters = new Set(letters.map((l) => l.translit));
+  const misread = (part: string[], translit: string) => {
+    const text = part.join('');
+    if (text === translit) return 0;
+    if (text === '' || wholeLetters.has(text)) return 1;
+    return 1 + editDistance(part, Array.from(translit));
+  };
+  // cost[i][j]: least cost of reading the first i letters as the first j characters; start[i][j]: where letter i-1's part began.
+  const cost = item.letters.map(() => new Array<number>(n + 1).fill(Infinity));
   cost.push(new Array<number>(n + 1).fill(Infinity));
   const start = cost.map((row) => row.map(() => 0));
   cost[0][0] = 0;
-  letters.forEach(({ chars }, i) => {
+  item.letters.forEach(({ translit }, i) => {
     for (let j = 0; j <= n; j++) {
       if (cost[i][j] === Infinity) continue;
       for (let end = j; end <= n; end++) {
-        const c = cost[i][j] + editDistance(typed.slice(j, end), chars);
+        const c = cost[i][j] + misread(typed.slice(j, end), translit);
         if (c < cost[i + 1][end]) {
           cost[i + 1][end] = c;
           start[i + 1][end] = j;
@@ -164,10 +173,11 @@ export function readLetters(item: WordItem, answer: string): LetterReading[] {
   });
   const readings: LetterReading[] = [];
   let end = n;
-  for (let i = letters.length; i > 0; i--) {
+  for (let i = item.letters.length; i > 0; i--) {
     const j = start[i][end];
     const part = typed.slice(j, end).join('');
-    readings.unshift({ letter: letters[i - 1].letter, typed: part, right: part === letters[i - 1].letter.translit });
+    const letter = item.letters[i - 1];
+    readings.unshift({ letter, typed: part, right: part === letter.translit });
     end = j;
   }
   return readings;

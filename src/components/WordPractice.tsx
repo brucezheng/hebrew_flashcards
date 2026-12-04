@@ -57,6 +57,8 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
     () => lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit })),
     [lesson.known],
   );
+  // Every way a letter can be written, dotted forms too (b for בּ), for lining an answer up with the word's letters.
+  const readable = useMemo(() => [...known, ...[...lesson.dotted.values()].flat()], [known, lesson.dotted]);
   const item = practice.words[practice.answered];
   const answered = answer !== null;
   const right = answered && isRight(item, answer);
@@ -114,7 +116,9 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
           onContinue={proceed}
           onExit={onExit}
         />
-        {answered && <WordFeedback item={item} answer={answer} right={right} gaveUp={gaveUp} mixUp={mixUp} shapes={!!shapes} />}
+        {answered && (
+          <WordFeedback item={item} answer={answer} readable={readable} right={right} gaveUp={gaveUp} mixUp={mixUp} shapes={!!shapes} />
+        )}
       </div>
       <p className="keys-hint">
         <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
@@ -126,6 +130,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
 function WordFeedback({
   item,
   answer,
+  readable,
   right,
   gaveUp,
   mixUp,
@@ -133,6 +138,8 @@ function WordFeedback({
 }: {
   item: WordItem;
   answer: string;
+  /** Every letter the answer could have read a letter as (see readLetters). */
+  readable: WordLetter[];
   right: boolean;
   /** Answered with "I don't know": nothing typed, so no letter is marked, and every letter gets a card. */
   gaveUp: boolean;
@@ -140,7 +147,7 @@ function WordFeedback({
   /** Yod typed as an apostrophe. */
   shapes: boolean;
 }) {
-  const readings = readLetters(item, answer);
+  const readings = readLetters(item, answer, readable);
   // A card for each letter to look at again, once each, in reading order.
   const seen = new Set<string>();
   const toLearn = readings

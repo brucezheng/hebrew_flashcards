@@ -22,11 +22,12 @@ import {
   normalizeAnswer,
   pickWords,
   plannedRounds,
-  readLetters,
+  readLetters as readAnswer,
   specialCharacters,
   startWordPractice,
   stillMissed,
   wordItem,
+  type WordItem,
 } from './words';
 
 /**
@@ -205,6 +206,9 @@ describe('Yod typed as an apostrophe', () => {
 });
 
 describe('reading an answer letter by letter', () => {
+  // As the practice passes them: every letter, and the dotted forms (b for בּ).
+  const readable = [...table.values(), ...[...dottedVariants(content.letters).values()].flat()];
+  const readLetters = (word: WordItem, typed: string) => readAnswer(word, typed, readable);
   const read = (word: string, typed: string) => readLetters(item(word), typed).map((r) => [r.letter.letter, r.typed, r.right]);
   const missed = (word: string, typed: string) =>
     readLetters(item(word), typed)
@@ -227,6 +231,18 @@ describe('reading an answer letter by letter', () => {
     expect(missed('חיה', 'hyh')).toEqual(['ח']); // ẖ typed as h
     expect(missed('ושמים', 'vsmym')).toEqual(['ש']); // one of sh's two characters
     expect(missed('החשך', 'hẖshk')).toEqual(['ך']);
+  });
+
+  it('takes a letter read as another whole letter over letters read as nothing like one', () => {
+    expect(read('על', 'tsl')).toEqual([
+      ['ע', 'ts', false], // Ayin read as Tsade
+      ['ל', 'l', true], // not ע as t and ל as sl
+    ]);
+    expect(missed('עץ', 'tsts')).toEqual(['ע']);
+    expect(missed('ארץ', "'rt")).toEqual(['ץ']);
+    expect(missed('שמים', 'smym')).toEqual(['ש']); // read as Sin
+    expect(missed('בראשית', "br'shyt")).toEqual(['ב']); // read as בּ
+    expect(missed('אשר', "'ssr")).toEqual(['ש']); // ש as ss: one letter off, not two
   });
 
   it('finds a letter left out, with nothing typed for it', () => {
