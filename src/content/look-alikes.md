@@ -93,3 +93,19 @@ Tsade sits on a flat base.
 ## ך ן
 
 Final Kaf has a wider roof than Final Nun.
+
+## ב בּ
+
+Bet with a dot inside (בּ) is b. Without one, it's v.
+
+## כ כּ
+
+Kaf with a dot inside (כּ) is k. Without one, it's kh.
+
+## פ פּ
+
+Pe with a dot inside (פּ) is p. Without one, it's f.
+
+## שׁ שׂ
+
+The dot on the right (שׁ) is Shin, sh. On the left (שׂ), it's Sin, s.

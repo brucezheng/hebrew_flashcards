@@ -11,6 +11,8 @@ import {
   lookAlikeKey,
   isRight,
   isRoundOver,
+  missingBreaks,
+  wrongSplit,
   plannedRounds,
   specialCharacters,
   startWordPractice,
@@ -25,6 +27,8 @@ import { isTypingTarget } from './StudySession';
 
 interface Props {
   lesson: Lesson;
+  /** Whether a lesson has been finished: words that need a later lesson wait for it. */
+  isDone: (lessonId: string) => boolean;
   /** Words missed in earlier rounds; this round starts with them. */
   carried: string[];
   /** Rounds done before this one. The first ones are planned to cover every letter (see plannedRounds). */
@@ -40,10 +44,11 @@ interface Props {
  * then Enter again continues. There's no score: the bar shows how far through
  * the round you are, and a missed word is flagged and comes back next round.
  */
-export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFinish, onExit }: Props) {
-  const [practice, setPractice] = useState(() =>
-    startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]),
-  );
+export function WordPracticeSession({ lesson, isDone, carried, round, lookAlikes, onFinish, onExit }: Props) {
+  // The words this learner is ready for (a word can need a later lesson; see WordItem.after).
+  const [bank] = useState(() => lesson.words.filter((w) => !w.after || isDone(w.after)));
+  const [practice, setPractice] = useState(() => startWordPractice(bank, carried, Math.random, undefined, plannedRounds(bank)[round]));
+  const byLetter = lesson.answer === 'letters';
   const [typed, setTyped] = useState('');
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
@@ -51,11 +56,11 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
    * Why the last check was sent back instead of checked (vowels in it, or a
    * letter read as its dotted form): they try again, and it doesn't count.
    */
-  const [retry, setRetry] = useState<{ kind: 'vowels' } | { kind: 'dots'; readings: DotReading[] } | null>(null);
+  const [retry, setRetry] = useState<{ kind: 'vowels' } | { kind: 'hyphens' } | { kind: 'dots'; readings: DotReading[] } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
-  const specials = useMemo(() => specialCharacters(lesson.words), [lesson.words]);
+  const specials = useMemo(() => specialCharacters(bank), [bank]);
   // Every letter taught so far, for spotting look-alike mix-ups, and each one's tip.
   const known = useMemo(
     () => lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit })),
@@ -64,9 +69,10 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   const item = practice.words[practice.answered];
   const answered = answer !== null;
   const right = answered && isRight(item, answer);
-  const mixUp = answered && !right ? findMixUp(item, answer, known, lookAlikes) : null;
+  const mixUp = answered && !right && byLetter ? findMixUp(item, answer, known, lookAlikes) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
-  const shapes = answered && !right && !mixUp ? findShapeReadings(item, answer) : null;
+  const shapes = answered && !right && !mixUp && byLetter ? findShapeReadings(item, answer) : null;
+  const split = answered && !right && wrongSplit(item, answer);
 
   const proceed = () => {
     if (!answered) return;
@@ -88,7 +94,8 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
     e.preventDefault();
     if (answered) proceed();
     else if (!typed.trim()) return;
-    else if (hasVowels(typed)) sendBack({ kind: 'vowels' });
+    else if (byLetter && hasVowels(typed)) sendBack({ kind: 'vowels' });
+    else if (missingBreaks(item, typed)) sendBack({ kind: 'hyphens' });
     else {
       const readings = findDotReadings(item, typed, lesson.dotted);
       if (readings) sendBack({ kind: 'dots', readings });
@@ -142,7 +149,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
         <div style={{ width: `${(100 * practice.answered) / practice.words.length}%` }} />
       </div>
       <div className="card quiz-card word-card" data-answer={item.translit}>
-        <Markdown copy={ui('quiz.word-prompt')} className="quiz-prompt" />
+        <Markdown copy={ui(promptKey(lesson, item))} className="quiz-prompt" />
         <div className="card-front">
           <He className="quiz-word">{item.word}</He>
         </div>
@@ -193,14 +200,26 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
             <Markdown copy={ui('quiz.word-vowels')} />
           </div>
         )}
+        {retry?.kind === 'hyphens' && !answered && (
+          <div className="feedback hint" data-testid="word-hyphens" role="status">
+            <Markdown copy={ui('quiz.word-hyphens')} />
+          </div>
+        )}
         {retry?.kind === 'dots' && !answered && <DotsNote readings={retry.readings} />}
-        {answered && <WordFeedback item={item} answer={answer} right={right} mixUp={mixUp} shapes={!!shapes} />}
+        {answered && <WordFeedback item={item} answer={answer} right={right} mixUp={mixUp} shapes={!!shapes} split={split} byLetter={byLetter} />}
       </div>
       <p className="keys-hint">
         <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>
     </div>
   );
+}
+
+/** What to ask for: letters, a syllable, syllables with hyphens, or a whole pointed word. */
+function promptKey(lesson: Lesson, item: WordItem) {
+  if (lesson.answer === 'letters') return 'quiz.word-prompt';
+  if (lesson.answer === 'word') return 'quiz.pointed-word-prompt';
+  return item.letters.length === 1 ? 'quiz.syllable-prompt' : 'quiz.syllables-prompt';
 }
 
 /** The hint that tells a mix-up's two letters apart, from src/content/look-alikes.md. */
@@ -212,6 +231,8 @@ function WordFeedback({
   right,
   mixUp,
   shapes,
+  split,
+  byLetter,
 }: {
   item: WordItem;
   answer: string;
@@ -219,12 +240,17 @@ function WordFeedback({
   mixUp: MixUp | null;
   /** Yod typed as an apostrophe. */
   shapes: boolean;
+  /** The right sounds, split into syllables in the wrong places. */
+  split: boolean;
+  /** Read letter by letter (otherwise syllable by syllable). */
+  byLetter: boolean;
 }) {
   const hint = mixUp && mixUpHint(mixUp);
   return (
     <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{right ? 'Correct' : mixUp || shapes ? 'Close!' : 'Not quite'}</p>
+      <p className="feedback-head">{right ? 'Correct' : mixUp || shapes || split ? 'Close!' : 'Not quite'}</p>
       {shapes && <Markdown copy={ui('quiz.word-yod-apostrophe')} className="word-mixup-tip" />}
+      {split && <Markdown copy={ui('quiz.word-split')} className="word-mixup-tip" />}
       {mixUp && (
         <div className="word-mixup" data-testid="word-mixup">
           <p>
@@ -242,17 +268,19 @@ function WordFeedback({
           </span>
         )}
       </p>
-      {/* Letter by letter, right to left like the word. */}
-      <ol className="breakdown" dir="rtl" aria-label="Letter by letter">
-        {item.letters.map((l, i) => (
-          <li key={i} title={l.name}>
-            <He>{l.letter}</He>
-            <span className="breakdown-translit" dir="ltr">
-              {l.translit}
-            </span>
-          </li>
-        ))}
-      </ol>
+      {/* Letter by letter (or syllable by syllable), right to left like the word. */}
+      {(byLetter || item.letters.length > 1) && (
+        <ol className="breakdown" dir="rtl" aria-label={byLetter ? 'Letter by letter' : 'Syllable by syllable'}>
+          {item.letters.map((l, i) => (
+            <li key={i} title={l.name || undefined}>
+              <He>{l.letter}</He>
+              <span className="breakdown-translit" dir="ltr">
+                {l.translit}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }

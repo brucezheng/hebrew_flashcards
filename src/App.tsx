@@ -30,7 +30,7 @@ type View =
 
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
-  const sections = useMemo(() => buildCourse(course, content.letters), []);
+  const sections = useMemo(() => buildCourse(course, content.letters, content.vowels), []);
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
   const [saved, setSaved] = useState(loadState);
   const [view, setView] = useState<View>({ name: 'home' });
@@ -294,6 +294,7 @@ export function App() {
             onComplete={completeLesson}
             practice={practice[allLessons[lessonIndex].id]}
             completed={!!lessons[allLessons[lessonIndex].id]}
+            isDone={(id) => !!lessons[id]}
             onRound={finishRound}
             onOpen={openLesson}
             onExit={() => setView({ name: 'home' })}

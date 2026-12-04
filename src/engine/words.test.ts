@@ -4,7 +4,8 @@ import { content } from '../data';
 import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
 import { PSALM_2 } from '../data/psalm2';
-import { isMark } from './hebrew';
+import { DOTTED_WORDS, POINTED_WORDS } from '../data/pointedWords';
+import { isMark, nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import {
   WORDS_PER_SESSION,
@@ -19,6 +20,9 @@ import {
   isRoundOver,
   letterTable,
   mergeWordBanks,
+  missingBreaks,
+  syllableBank,
+  wrongSplit,
   normalizeAnswer,
   pickWords,
   plannedRounds,
@@ -44,7 +48,7 @@ function seeded(seed: number) {
 
 const table = letterTable(content.letters);
 const item = (word: string, count = 1) => wordItem({ word, count }, table);
-const words = lessonsIn(buildCourse(course, content.letters)).find((l) => l.id === 'transliteration')!;
+const words = lessonsIn(buildCourse(course, content.letters, content.vowels)).find((l) => l.id === 'transliteration')!;
 
 describe('the word banks', () => {
   it('has every distinct word of the chapter, unpointed', () => {
@@ -104,7 +108,7 @@ describe('transliterating a word', () => {
   });
 
   it('rejects anything that is not a bare letter', () => {
-    expect(() => item('אֱלֹהִים')).toThrow(/isn't a bare Hebrew letter/);
+    expect(() => item('אֱלֹהִים')).toThrow(/isn't a Hebrew letter/);
     expect(() => item('על־פני')).toThrow();
   });
 
@@ -319,5 +323,62 @@ describe('word practice', () => {
   it('ignores carried-over words that are no longer in the word bank', () => {
     const p = startWordPractice(words.words, ['זזזז'], seeded(1));
     expect(p.words).toHaveLength(WORDS_PER_SESSION);
+  });
+});
+
+describe('syllables', () => {
+  const syllable = (he: string, translit: string) => ({ he, translit });
+  const elohim = wordItem(
+    { word: 'אֱלֹהִים', count: 1, syllables: [syllable('אֱ', 'e'), syllable('לֹ', 'lo'), syllable('הִים', 'him')] },
+    table,
+    'syllables',
+  );
+
+  it('expects the syllables joined by hyphens, or the whole word', () => {
+    expect(elohim.translit).toBe('e-lo-him');
+    expect(isRight(elohim, 'e-lo-him')).toBe(true);
+    expect(isRight(elohim, 'E lo him')).toBe(true);
+    expect(isRight(elohim, 'e–lo–him')).toBe(true);
+    const whole = wordItem({ word: 'אֱלֹהִים', count: 1, syllables: elohim.letters.map((l) => syllable(l.letter, l.translit)) }, table, 'word');
+    expect(whole.translit).toBe('elohim');
+    expect(isRight(whole, 'e-lo-him')).toBe(true);
+  });
+
+  it('asks again for the hyphens rather than checking a whole word', () => {
+    expect(missingBreaks(elohim, 'elohim')).toBe(true);
+    expect(missingBreaks(elohim, 'e-lo-him')).toBe(false);
+  });
+
+  it('notices the right sounds split in the wrong places', () => {
+    expect(wrongSplit(elohim, 'el-o-him')).toBe(true);
+    expect(wrongSplit(elohim, 'e-lo-him')).toBe(false);
+    expect(wrongSplit(elohim, 'e-lo-hem')).toBe(false);
+  });
+
+  it("refuses syllables that don't spell the word", () => {
+    expect(() => wordItem({ word: 'אֱלֹהִים', count: 1, syllables: [syllable('אֱ', 'e')] }, table, 'syllables')).toThrow();
+  });
+
+  it('builds one-syllable words from letters and vowels, with no ’ at the start', () => {
+    const letter = (l: string) => content.letters.find((x) => nfc(x.letter) === nfc(l))!;
+    const vowel = (n: string) => content.vowels.find((v) => v.name === n)!;
+    const bank = syllableBank([letter('מ'), letter('א'), letter('ו')], [vowel('Qamets'), vowel('Shureq')]);
+    expect(bank.map((b) => b.syllables![0].translit)).toEqual(['ma', 'mu', 'a', 'u', 'va']);
+  });
+});
+
+describe('pointed words', () => {
+  it('each spell their word, with a transliteration for every syllable', () => {
+    for (const [word, count, he, translit, needs] of POINTED_WORDS) {
+      expect(nfc(he.split('|').join('')), word).toBe(nfc(word));
+      expect(translit.split('-'), word).toHaveLength(he.split('|').length);
+      expect(count).toBeGreaterThan(0);
+      for (const n of needs ? needs.split(' ') : []) expect(['shewa', 'doubling', 'mappiq', 'furtive', 'hatuf'], word).toContain(n);
+    }
+  });
+
+  it('keep only the dots that change a sound in the Sight Reading bank', () => {
+    const t = letterTable(content.letters);
+    for (const entry of DOTTED_WORDS) expect(() => wordItem(entry, t)).not.toThrow();
   });
 });

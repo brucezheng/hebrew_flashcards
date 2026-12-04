@@ -60,27 +60,27 @@ const GUTTURAL = 'א';
 
 const VOWELS: VowelEntry[] = [
   // The basic signs, by class
-  { sign: 'ָ', name: 'Qamets', translit: 'a', sound: 'a as in "father"', vowelClass: 'A', kind: 'long', example: { word: 'יָד', translit: 'yad', gloss: 'hand' } },
-  { sign: 'ַ', name: 'Patah', translit: 'a', sound: 'a as in "father"', vowelClass: 'A', kind: 'short', example: { word: 'בַּת', translit: 'bat', gloss: 'daughter' } },
-  { sign: 'ֵ', name: 'Tsere', translit: 'e', sound: 'e as in "they"', vowelClass: 'E', kind: 'long', example: { word: 'בֵּן', translit: 'ben', gloss: 'son' } },
-  { sign: 'ֶ', name: 'Segol', translit: 'e', sound: 'e as in "bed"', vowelClass: 'E', kind: 'short', example: { word: 'מֶלֶךְ', translit: 'melekh', gloss: 'king' } },
-  { sign: 'ִ', name: 'Hireq', translit: 'i', sound: 'i as in "sit"', vowelClass: 'I', kind: 'short', example: { word: 'מִשְׁפָּט', translit: 'mishpat', gloss: 'judgment' } },
-  { sign: 'ֹ', name: 'Holem', translit: 'o', sound: 'o as in "role"', vowelClass: 'O', kind: 'long', example: { word: 'כֹּהֵן', translit: 'kohen', gloss: 'priest' } },
-  { sign: 'ֻ', name: 'Qibbuts', translit: 'u', sound: 'u as in "rule"', vowelClass: 'U', kind: 'short', example: { word: 'שֻׁלְחָן', translit: 'shulẖan', gloss: 'table' } },
-  { sign: 'ְ', name: 'Shewa', translit: 'e', sound: 'a quick "uh", or silent', kind: 'reduced', example: { word: 'בְּרִית', translit: 'berit', gloss: 'covenant' } },
+  { sign: 'ָ', name: 'Qamets', hebrewName: 'קָמַץ', nameTranslit: 'kamats', translit: 'a', sound: 'a as in "father"', vowelClass: 'A', kind: 'long', example: { word: 'יָד', translit: 'yad', gloss: 'hand' } },
+  { sign: 'ַ', name: 'Patah', hebrewName: 'פַּתַח', nameTranslit: 'pataẖ', translit: 'a', sound: 'a as in "father"', vowelClass: 'A', kind: 'short', example: { word: 'בַּת', translit: 'bat', gloss: 'daughter' } },
+  { sign: 'ֵ', name: 'Tsere', hebrewName: 'צֵרֵי', nameTranslit: 'tsere', translit: 'e', sound: 'e as in "they"', vowelClass: 'E', kind: 'long', example: { word: 'בֵּן', translit: 'ben', gloss: 'son' } },
+  { sign: 'ֶ', name: 'Segol', hebrewName: 'סֶגּוֹל', nameTranslit: 'segol', translit: 'e', sound: 'e as in "bed"', vowelClass: 'E', kind: 'short', example: { word: 'מֶלֶךְ', translit: 'melekh', gloss: 'king' } },
+  { sign: 'ִ', name: 'Hireq', hebrewName: 'חִירִיק', nameTranslit: 'ẖirik', translit: 'i', sound: 'i as in "sit"', vowelClass: 'I', kind: 'short', example: { word: 'מִשְׁפָּט', translit: 'mishpat', gloss: 'judgment' } },
+  { sign: 'ֹ', name: 'Holem', hebrewName: 'חוֹלָם', nameTranslit: 'ẖolam', translit: 'o', sound: 'o as in "role"', vowelClass: 'O', kind: 'long', example: { word: 'כֹּהֵן', translit: 'kohen', gloss: 'priest' } },
+  { sign: 'ֻ', name: 'Qibbuts', hebrewName: 'קֻבּוּץ', nameTranslit: 'kubbuts', translit: 'u', sound: 'u as in "rule"', vowelClass: 'U', kind: 'short', example: { word: 'שֻׁלְחָן', translit: 'shulẖan', gloss: 'table' } },
+  { sign: 'ְ', name: 'Shewa', hebrewName: 'שְׁוָא', nameTranslit: 'sheva', translit: 'e', sound: 'a quick "uh", or silent', kind: 'reduced', example: { word: 'בְּרִית', translit: 'berit', gloss: 'covenant' } },
 
   // Long vowels written with a vowel letter (mater lectionis)
-  { sign: 'ִי', name: 'Hireq yod', translit: 'i', sound: 'i as in "machine"', vowelClass: 'I', kind: 'vowel letter', example: { word: 'אִישׁ', translit: 'ish', gloss: 'man' } },
-  { sign: 'ֵי', name: 'Tsere yod', translit: 'e', sound: 'e as in "they"', vowelClass: 'E', kind: 'vowel letter', example: { word: 'בֵּית', translit: 'bet', gloss: 'house of' } },
-  { sign: 'וֹ', name: 'Holem vav', translit: 'o', sound: 'o as in "role"', vowelClass: 'O', kind: 'vowel letter', example: { word: 'יוֹם', translit: 'yom', gloss: 'day' } },
-  { sign: 'וּ', name: 'Shureq', translit: 'u', sound: 'u as in "rule"', vowelClass: 'U', kind: 'vowel letter', example: { word: 'רוּחַ', translit: 'ruaẖ', gloss: 'wind, spirit' } },
-  { sign: 'ָה', name: 'Qamets he', translit: 'a', sound: 'a as in "father"', vowelClass: 'A', kind: 'vowel letter', example: { word: 'שָׁנָה', translit: 'shana', gloss: 'year' } },
-  { sign: 'ֶי', name: 'Segol yod', translit: 'e', sound: 'e as in "they"', vowelClass: 'E', kind: 'vowel letter', example: { word: 'סוּסֶיךָ', translit: 'susekha', gloss: 'your horses' } },
+  { sign: 'ִי', name: 'Hireq yod', hebrewName: 'חִירִיק מָלֵא', nameTranslit: 'ẖirik male', translit: 'i', sound: 'i as in "machine"', vowelClass: 'I', kind: 'vowel letter', example: { word: 'אִישׁ', translit: 'ish', gloss: 'man' } },
+  { sign: 'ֵי', name: 'Tsere yod', hebrewName: 'צֵרֵי מָלֵא', nameTranslit: 'tsere male', translit: 'e', sound: 'e as in "they"', vowelClass: 'E', kind: 'vowel letter', example: { word: 'בֵּית', translit: 'bet', gloss: 'house of' } },
+  { sign: 'וֹ', name: 'Holem vav', hebrewName: 'חוֹלָם מָלֵא', nameTranslit: 'ẖolam male', translit: 'o', sound: 'o as in "role"', vowelClass: 'O', kind: 'vowel letter', example: { word: 'יוֹם', translit: 'yom', gloss: 'day' } },
+  { sign: 'וּ', name: 'Shureq', hebrewName: 'שׁוּרוּק', nameTranslit: 'shuruk', translit: 'u', sound: 'u as in "rule"', vowelClass: 'U', kind: 'vowel letter', example: { word: 'רוּחַ', translit: 'ruaẖ', gloss: 'wind, spirit' } },
+  { sign: 'ָה', name: 'Qamets he', hebrewName: 'קָמַץ', nameTranslit: 'kamats', translit: 'ah', sound: 'a as in "father"', vowelClass: 'A', kind: 'vowel letter', example: { word: 'שָׁנָה', translit: 'shanah', gloss: 'year' } },
+  { sign: 'ֶי', name: 'Segol yod', hebrewName: 'סֶגּוֹל מָלֵא', nameTranslit: 'segol male', translit: 'e', sound: 'e as in "they"', vowelClass: 'E', kind: 'vowel letter', example: { word: 'סוּסֶיךָ', translit: 'susekha', gloss: 'your horses' } },
 
   // Hateph (reduced) vowels: shewa + a short vowel, under gutturals
-  { sign: 'ֲ', carrier: GUTTURAL, name: 'Hateph patah', translit: 'a', sound: 'a as in "father", said quickly', vowelClass: 'A', kind: 'reduced', example: { word: 'אֲנִי', translit: 'ani', gloss: 'I' } },
-  { sign: 'ֱ', carrier: GUTTURAL, name: 'Hateph segol', translit: 'e', sound: 'e as in "bed", said quickly', vowelClass: 'E', kind: 'reduced', example: { word: 'אֱלֹהִים', translit: 'elohim', gloss: 'God' } },
-  { sign: 'ֳ', carrier: GUTTURAL, name: 'Hateph qamets', translit: 'o', sound: 'o as in "role", said quickly', vowelClass: 'O', kind: 'reduced', example: { word: 'חֳדָשִׁים', translit: 'ẖodashim', gloss: 'months' } },
+  { sign: 'ֲ', carrier: GUTTURAL, name: 'Hateph patah', hebrewName: 'חֲטַף פַּתַח', nameTranslit: 'ẖataf pataẖ', translit: 'a', sound: 'a as in "father", said quickly', vowelClass: 'A', kind: 'reduced', example: { word: 'אֲנִי', translit: 'ani', gloss: 'I' } },
+  { sign: 'ֱ', carrier: GUTTURAL, name: 'Hateph segol', hebrewName: 'חֲטַף סֶגּוֹל', nameTranslit: 'ẖataf segol', translit: 'e', sound: 'e as in "bed", said quickly', vowelClass: 'E', kind: 'reduced', example: { word: 'אֱלֹהִים', translit: 'elohim', gloss: 'God' } },
+  { sign: 'ֳ', carrier: GUTTURAL, name: 'Hateph qamets', hebrewName: 'חֲטַף קָמַץ', nameTranslit: 'ẖataf kamats', translit: 'o', sound: 'o as in "role", said quickly', vowelClass: 'O', kind: 'reduced', example: { word: 'חֳדָשִׁים', translit: 'ẖodashim', gloss: 'months' } },
 ];
 
 export const vowels: VowelEntry[] = VOWELS.map((v) => ({ ...v, note: findCopy('notes/vowels.md', v.name) }));

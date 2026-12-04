@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../data';
 import { LOOK_ALIKES, course } from '../data/course';
 import { DAGESH, nfc } from './hebrew';
-import { OPTION_COUNT, RETRY_GAP, advance, buildCourse, chooseOptions, lessonsIn, progressThrough, startPractice } from './lessons';
+import { OPTION_COUNT, RETRY_GAP, advance, answerOf, buildCourse, chooseOptions, lessonsIn, progressThrough, startPractice } from './lessons';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -12,7 +12,7 @@ function seeded(seed: number) {
   };
 }
 
-const sections = buildCourse(course, content.letters);
+const sections = buildCourse(course, content.letters, content.vowels);
 const allLessons = lessonsIn(sections);
 const alphabet = sections[1].sections[1]; // 1.2 Letters
 const lesson = (id: string) => allLessons.find((l) => l.id === id)!;
@@ -30,7 +30,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
           ['1.2', 'Letters', 8, []],
-          ['1.3', 'Diacritics', 1, []],
+          ['1.3', 'Diacritics', 18, []],
         ],
       ],
     ]);
@@ -92,9 +92,9 @@ describe('alphabet lessons', () => {
   });
 
   // A letter's tip may be empty (its page then shows no tip); only the letters themselves are checked.
-  it('only use letters that exist', () => {
-    const letters = new Set(content.letters.map((l) => nfc(l.letter)));
-    for (const group of LOOK_ALIKES) for (const g of group) expect(letters.has(nfc(g))).toBe(true);
+  it('only use letters and vowels that exist', () => {
+    const known = new Set(allLessons.flatMap((l) => l.items.map((i) => nfc(i.id))));
+    for (const group of LOOK_ALIKES) for (const g of group) expect(known.has(nfc(g)), g).toBe(true);
   });
 });
 
@@ -191,5 +191,41 @@ describe('practice', () => {
     while (p.queue.length > 0 && steps++ < 100) p = advance(p, true, l, LOOK_ALIKES, random);
     expect(p.queue).toHaveLength(0);
     expect(p.correct).toBe(p.total);
+  });
+});
+
+describe('vowel lessons', () => {
+  it('teach each vowel on a carrier letter, with its sound and length', () => {
+    const [qamets, patah] = lesson('vowels-a').items;
+    expect([qamets.kind, qamets.id, qamets.translit, qamets.length]).toEqual(['vowel', nfc('מָ'), 'ma', 'long']);
+    expect([patah.id, patah.translit, patah.length]).toEqual([nfc('מַ'), 'ma', 'short']);
+    expect(lesson('shewa').items.find((i) => i.name === 'Hateph patah')!.id).toBe(nfc('חֲ'));
+    for (const item of lesson('vowel-letters').items) expect(item.length).toBe('long');
+  });
+
+  it('offer only vowels as answers to a vowel, each with a different name or sound', () => {
+    const l = lesson('vowels-a');
+    for (let seed = 1; seed <= 20; seed++) {
+      for (const item of l.practiceItems) {
+        for (const direction of ['name', 'letter', 'translit'] as const) {
+          const options = chooseOptions(item, l.known, LOOK_ALIKES, seeded(seed), direction, l.vowelPool);
+          expect(options).toContain(item);
+          for (const o of options) expect(o.kind).toBe('vowel');
+          const keys = options.map((o) => (direction === 'translit' ? o.translit : o.name));
+          expect(new Set(keys).size).toBe(options.length);
+        }
+      }
+    }
+  });
+
+  it('ask long or short in the length review, adding reduced once it has been taught', () => {
+    const l = lesson('vowel-length');
+    const practice = startPractice(l, LOOK_ALIKES, seeded(3));
+    for (const q of practice.queue) {
+      expect(q.direction).toBe('length');
+      expect(q.options).toEqual([]);
+      expect(q.lengths).toEqual(['long', 'short']);
+      expect(q.lengths).toContain(answerOf(q));
+    }
   });
 });

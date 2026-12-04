@@ -12,7 +12,7 @@ Source: the "2006" column of the comparison table in Wikipedia's [Romanization o
 | בּ / ב | b / v | |
 | גּ ג | g | Same with or without dagesh |
 | דּ ד | d | Same with or without dagesh |
-| ה | h | Not written when silent at the end of a word: שָׁנָה shana |
+| ה | h | Written at the end of a word too, even when silent: שָׁנָה shanah |
 | ו | v | When ו is the letter vav. As a vowel letter, see below |
 | ז | z | |
 | ח | ẖ | Kept apart from כ kh: חֶרֶב ẖerev |
@@ -35,7 +35,7 @@ Source: the "2006" column of the comparison table in Wikipedia's [Romanization o
 
 | Written | Vowels |
 |---|---|
-| a | patah, qamets, hateph patah, qamets he (ָה, the ה not written) |
+| a | patah, qamets, hateph patah, qamets he (ָה, written ah) |
 | e | segol, tsere, hateph segol, tsere yod (ֵי), segol yod (ֶי), vocal shewa |
 | i | hireq, hireq yod (ִי) |
 | o | holem, holem vav (וֹ), qamets hatuf, hateph qamets |
@@ -44,9 +44,10 @@ Source: the "2006" column of the comparison table in Wikipedia's [Romanization o
 
 ## Other rules
 
+- **A final ה is written h**, even where it's silent (חַיָּה ẖayyah), so a learner can see it's there. This is the one place we part from the 2006 rules, which leave a silent final ה out.
 - **Vowel length isn't marked.** On the vowel cards, the Type line (long, short, reduced) carries it.
 - **Vocal shewa is always e** (בְּרִית berit), even where everyday speech drops it.
-- **Doubled letters** (dagesh forte) are written twice: בָּתִּים battim. Two-letter spellings aren't doubled: אִשָּׁה isha.
+- **Doubled letters** (dagesh forte) are written twice: בָּתִּים battim. Two-letter spellings aren't doubled: אִשָּׁה ishah.
 - **Furtive patah** is written where it's said, before the final letter: רוּחַ ruaẖ.
 - **Letter names** use the same spelling: Vav, Samekh, Kof. Het keeps its usual English name; its Hebrew name is transliterated ẖet.
 

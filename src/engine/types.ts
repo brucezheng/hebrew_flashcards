@@ -53,6 +53,10 @@ export interface VowelEntry {
   /** Letter the card shows the sign on, if not the default carrier. */
   carrier?: string;
   name: string;
+  /** Pointed Hebrew name. The audio button speaks this. */
+  hebrewName: string;
+  /** Transliteration of the Hebrew name. */
+  nameTranslit: string;
   /** Transliteration of the vowel alone: 'a', 'e'. */
   translit: string;
   sound: string;
@@ -70,7 +74,7 @@ export interface VowelEntry {
 /** A reading lesson's true/false quiz: its "## Quiz" section, and the questions in it. */
 export interface LessonQuiz {
   source: Copy;
-  questions: import('./quiz').TrueFalse[];
+  questions: import('./quiz').QuizQuestion[];
 }
 
 /**
@@ -81,11 +85,33 @@ export interface LessonQuiz {
  */
 export type LessonKind = 'reading' | 'letters' | 'review' | 'words';
 
-/** A word in a word bank: unpointed letters, and how often it occurs in the text it comes from. */
+/**
+ * A word in a word bank, and how often it occurs in the text it comes from.
+ * Unpointed (or with only the dots in ב כ פ and ש) it's read letter by letter;
+ * with `syllables`, it's read syllable by syllable.
+ */
 export interface WordBankEntry {
   word: string;
   count: number;
+  /** Pointed words: its syllables, each in Hebrew and transliterated. */
+  syllables?: { he: string; translit: string }[];
+  /** The lesson to finish before practice asks this word (it needs something taught there). */
+  after?: string;
 }
+
+/**
+ * How a words lesson's answer is typed. 'letters': letter by letter, no vowels
+ * (אלהים → 'lhym). 'syllables': syllable by syllable, with hyphens (e-lo-him).
+ * 'word': the whole word (elohim).
+ */
+export type WordAnswer = 'letters' | 'syllables' | 'word';
+
+/**
+ * What a letters lesson's practice asks. 'name': the sign is shown, choose its
+ * name. 'letter': the name is given, choose the sign. 'translit': the sign is
+ * shown, choose its transliteration. 'length': a vowel is shown, long or short?
+ */
+export type Direction = 'name' | 'letter' | 'translit' | 'length';
 
 export interface LessonDef {
   /** Stable ID; completion is saved under it. */
@@ -96,7 +122,10 @@ export interface LessonDef {
   intro: Copy;
   /** Heading of the first page, when the file starts with a "##" section instead of intro text. */
   introHeading?: string;
-  /** 'letters' lessons: the letters taught, in order. `letter` matches an entry in `letters`. */
+  /**
+   * 'letters' lessons: the signs taught, in order. `letter` matches a letter in
+   * `letters`, or the name of a vowel in `vowels` (a lesson can teach either).
+   */
   letters: { letter: string; tip: Copy }[];
   /** 'reading' lessons: the pages after the first, one per `##` section of the file. */
   pages: Copy[];
@@ -104,6 +133,12 @@ export interface LessonDef {
   quiz?: LessonQuiz;
   /** 'words' lessons: the words practice draws from. */
   words: WordBankEntry[];
+  /** 'words' lessons: how the answer is typed. */
+  answer: WordAnswer;
+  /** 'letters' and 'review' lessons: what the practice asks, one round each (a review asks each sign once, one of these ways). */
+  directions?: Direction[];
+  /** 'review' lessons: the lessons whose signs it reviews (by default, every earlier lesson in its section). */
+  reviews?: string[];
   /** Shown on the "Lesson complete" screen, from a "## Complete" section; may be empty. */
   complete: Copy;
 }

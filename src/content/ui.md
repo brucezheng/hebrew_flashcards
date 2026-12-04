@@ -38,9 +38,49 @@ Which letter is this?
 
 How is this letter transliterated?
 
+## quiz.vowel-name-prompt
+
+What is this vowel called?
+
+## quiz.vowel-letter-prompt
+
+Which one is this vowel?
+
+## quiz.vowel-translit-prompt
+
+How is this syllable transliterated?
+
+## quiz.length-prompt
+
+Is this vowel long or short?
+
+## quiz.length-hint
+
+Transliteration doesn't show length, so this one's just memory. A rule of thumb: a vowel written with a vowel letter (וֹ, וּ, ִי, ֵי) is always long.
+
 ## quiz.word-prompt
 
 Type this word's transliteration.
+
+## quiz.syllable-prompt
+
+Type this syllable's transliteration.
+
+## quiz.syllables-prompt
+
+Type this word one syllable at a time, with a hyphen between syllables.
+
+## quiz.pointed-word-prompt
+
+Type this word's transliteration, vowels and all.
+
+## quiz.word-hyphens
+
+So close! Put a hyphen between the syllables and try again: אֱלֹהִים is `e-lo-him`.
+
+## quiz.word-split
+
+The sounds are all there; the syllables just break in different places. Each syllable starts with one consonant, and a doubled letter ends one syllable and starts the next.
 
 ## quiz.word-vowels
 
@@ -73,6 +113,10 @@ Doesn't י look a lot like an apostrophe? However, it's Yod (`y`)! The translite
 ## quiz.true-false-prompt
 
 True or false?
+
+## quiz.choose-prompt
+
+Pick one.
 
 ## deck.practice-note
 

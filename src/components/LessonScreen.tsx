@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
-import { advance, chooseOptions, progressThrough, startPractice, type Lesson, type LessonItem, type Practice, type Question } from '../engine/lessons';
+import { advance, answerOf, ask, progressThrough, startPractice, type Length, type Lesson, type LessonItem, type Practice, type Question } from '../engine/lessons';
 import { answerQuiz, startQuiz, type Quiz } from '../engine/quiz';
 import { ROUNDS_TO_COMPLETE, type WordPractice } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
@@ -37,19 +37,22 @@ interface Props {
   practice?: PracticeRecord;
   /** Whether the lesson has been completed (now or before). */
   completed: boolean;
+  /** Whether a lesson has been finished: a words lesson's later words wait for the lessons that teach what they need. */
+  isDone: (lessonId: string) => boolean;
   /** Words lessons: a round is over. Counting it (and completing the lesson) is up to the caller. */
   onRound: (lessonId: string, round: WordPractice) => void;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onOpen, onExit }: Props) {
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, isDone, onRound, onOpen, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>({ name: 'intro' });
   const [practice, setPractice] = useState<Practice | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   // Reading lessons' true/false quiz.
   const [quiz, setQuiz] = useState<Quiz | null>(null);
-  const [tfChosen, setTfChosen] = useState<boolean | null>(null);
+  /** The quiz option chosen, by index. */
+  const [tfChosen, setTfChosen] = useState<number | null>(null);
   const tfQuestion = phase.name === 'quiz' && quiz && lesson.quiz ? lesson.quiz.questions[quiz.queue[0]] : undefined;
   const [checkQuestion, setCheckQuestion] = useState<Question | null>(null);
   const [wordRuns, setWordRuns] = useState(0);
@@ -112,10 +115,10 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     else if (phase.name === 'ready') setPhase({ name: 'teach', index: lesson.items.length - 1 });
   };
 
-  /** Ask for the letter just taught, by its name; wrong answers prefer look-alikes. */
+  /** Ask for the letter (or vowel) just taught, by its name; wrong answers prefer look-alikes. */
   const beginCheck = (index: number) => {
     const item = lesson.items[index];
-    setCheckQuestion({ item, direction: 'letter', options: chooseOptions(item, lesson.known, lookAlikes) });
+    setCheckQuestion(ask(lesson, item, 'letter', lookAlikes));
     setChosen(null);
     setPhase({ name: 'check', index });
   };
@@ -123,7 +126,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** Right: on to the next letter (or the summary). Wrong: back to the letter's page. */
   const proceedCheck = () => {
     if (phase.name !== 'check' || !checkQuestion || !chosen) return;
-    const right = chosen === checkQuestion.item.id;
+    const right = chosen === answerOf(checkQuestion);
     const nextIndex = right ? phase.index + 1 : phase.index;
     setChosen(null);
     setCheckQuestion(null);
@@ -138,7 +141,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   const proceed = () => {
     if (!practice || !question || !chosen) return;
-    const after = advance(practice, chosen === question.item.id, lesson, lookAlikes);
+    const after = advance(practice, chosen === answerOf(question), lesson, lookAlikes);
     setPractice(after);
     setChosen(null);
     if (after.queue.length === 0) {
@@ -168,7 +171,15 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           speaker.speak(audio);
         }
       } else if (tfQuestion) {
-        const value = e.key === '1' || e.key === 't' ? true : e.key === '2' || e.key === 'f' ? false : null;
+        const n = Number(e.key);
+        const value =
+          n >= 1 && n <= tfQuestion.options.length
+            ? n - 1
+            : tfQuestion.trueFalse && e.key === 't'
+              ? 0
+              : tfQuestion.trueFalse && e.key === 'f'
+                ? 1
+                : null;
         if (tfChosen === null && value !== null) {
           e.preventDefault();
           setTfChosen(value);
@@ -178,9 +189,10 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         }
       } else if (question) {
         const n = Number(e.key);
-        if (!chosen && n >= 1 && n <= question.options.length) {
+        const ids = question.lengths ?? question.options.map((o) => o.id);
+        if (!chosen && n >= 1 && n <= ids.length) {
           e.preventDefault();
-          choose(question.options[n - 1].id);
+          choose(ids[n - 1]);
         } else if (chosen && go) {
           e.preventDefault(); // don't also "click" a focused button
           if (phase.name === 'check') proceedCheck();
@@ -226,6 +238,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <WordPracticeSession
         key={phase.run}
         lesson={lesson}
+        isDone={isDone}
         carried={record?.missed ?? []}
         round={record?.rounds ?? 0}
         lookAlikes={lookAlikes}
@@ -322,21 +335,15 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           </EditOnly>
         )}
         <div className="card quiz-card tf-card" data-answer={String(tfQuestion.answer)}>
-          <Markdown copy={ui('quiz.true-false-prompt')} className="quiz-prompt" />
+          <Markdown copy={ui(tfQuestion.trueFalse ? 'quiz.true-false-prompt' : 'quiz.choose-prompt')} className="quiz-prompt" />
           <RichText key={quiz.queue[0]} text={tfQuestion.statement} className="tf-statement" />
           <div className="options">
-            {[true, false].map((value, i) => {
-              const state = !answered ? '' : value === tfQuestion.answer ? 'right' : value === tfChosen ? 'wrong' : 'dim';
+            {tfQuestion.options.map((option, i) => {
+              const state = !answered ? '' : i === tfQuestion.answer ? 'right' : i === tfChosen ? 'wrong' : 'dim';
               return (
-                <button
-                  key={String(value)}
-                  type="button"
-                  className={`option ${state}`}
-                  disabled={answered}
-                  onClick={() => setTfChosen(value)}
-                >
+                <button key={i} type="button" className={`option ${state}`} disabled={answered} onClick={() => setTfChosen(i)}>
                   <kbd>{i + 1}</kbd>
-                  {value ? 'True' : 'False'}
+                  <RichText text={option} className="option-text" inline />
                 </button>
               );
             })}
@@ -344,7 +351,15 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           {answered && (
             <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
               <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
-              <p>It's {tfQuestion.answer ? 'true' : 'false'}.</p>
+              {tfQuestion.trueFalse ? (
+                <p>It's {tfQuestion.answer === 0 ? 'true' : 'false'}.</p>
+              ) : (
+                !right && (
+                  <p>
+                    The answer is <strong><RichText text={tfQuestion.options[tfQuestion.answer]} inline /></strong>.
+                  </p>
+                )
+              )}
               {tfQuestion.explanation && <RichText text={tfQuestion.explanation} className="note" />}
             </div>
           )}
@@ -357,26 +372,35 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           </div>
         )}
         <p className="keys-hint">
-          <kbd>1</kbd> true · <kbd>2</kbd> false · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
+          {tfQuestion.trueFalse ? (
+            <>
+              <kbd>1</kbd> true · <kbd>2</kbd> false
+            </>
+          ) : (
+            <>
+              <kbd>1</kbd>–<kbd>{tfQuestion.options.length}</kbd> answer
+            </>
+          )}{' '}
+          · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
         </p>
       </div>
     );
   }
 
   if (phase.name === 'check' && question) {
-    const right = chosen === question.item.id;
+    const right = chosen === answerOf(question);
     const last = phase.index === lesson.items.length - 1;
     return (
       <div className="lesson" data-testid="lesson-check">
         {heading}
         <p className="muted small">
-          Letter {phase.index + 1} of {lesson.items.length} · quick check
+          {itemNoun(lesson)} {phase.index + 1} of {lesson.items.length} · quick check
         </p>
         <QuestionCard key={question.options.map((o) => o.id).join()} question={question} chosen={chosen} onChoose={choose} />
         {chosen && (
           <div className="actions">
             <button type="button" className="primary wide" onClick={proceedCheck}>
-              {right ? (last ? 'See all the letters' : 'Next letter') : 'Look at it again'} <kbd>Enter</kbd>
+              {right ? (last ? `See all the ${itemNoun(lesson, true)}` : `Next ${itemNoun(lesson).toLowerCase()}`) : 'Look at it again'} <kbd>Enter</kbd>
             </button>
           </div>
         )}
@@ -393,7 +417,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <div className="lesson" data-testid="lesson-teach">
         {heading}
         <p className="muted small">
-          Letter {phase.index + 1} of {lesson.items.length}
+          {itemNoun(lesson)} {phase.index + 1} of {lesson.items.length}
         </p>
         <TeachCard key={item.id} item={item} autoPlay={autoPlay} />
         <div className="row lesson-nav">
@@ -415,7 +439,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     return (
       <div className="lesson" data-testid="lesson-ready">
         {heading}
-        <h2>Your letters</h2>
+        <h2>Your {itemNoun(lesson, true)}</h2>
         <Markdown copy={ui('lesson.letters-hint')} className="muted" />
         <LetterGrid items={lesson.items} />
         <Markdown copy={ui('lesson.practice-intro')} className="prose" />
@@ -478,6 +502,15 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   );
 }
 
+/** What a lesson's items are called: "Letter" or "Vowel" (plural: "letters", "vowels"). */
+function itemNoun(lesson: Lesson, plural = false): string {
+  const vowels = lesson.items.length > 0 && lesson.items.every((i) => i.kind === 'vowel');
+  if (plural) return vowels ? 'vowels' : 'letters';
+  return vowels ? 'Vowel' : 'Letter';
+}
+
+const LENGTH_LABEL: Record<Length, string> = { long: 'Long', short: 'Short', reduced: 'Reduced' };
+
 function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) {
   useEffect(() => {
     if (autoPlay) speaker.speak(item.hebrewName);
@@ -500,9 +533,24 @@ function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) 
           <div>
             <dt>Transliteration</dt>
             <dd>
-              <Translit text={item.translit} />
+              {item.vowelTranslit !== undefined ? (
+                <>
+                  <Translit text={item.vowelTranslit} />{' '}
+                  <span className="detail-gloss">
+                    (<He className="inline-he">{item.id}</He> is <Translit text={item.translit} />)
+                  </span>
+                </>
+              ) : (
+                <Translit text={item.translit} />
+              )}
             </dd>
           </div>
+          {item.length && (
+            <div>
+              <dt>Length</dt>
+              <dd>{LENGTH_LABEL[item.length]}</dd>
+            </div>
+          )}
           <div>
             <dt>Hebrew name</dt>
             <dd>
@@ -552,41 +600,60 @@ function LetterGrid({ items }: { items: LessonItem[] }) {
   );
 }
 
+/** The prompt above a question: what to answer, worded for a letter or a vowel. */
+function prompt(question: Question) {
+  const vowel = question.item.kind === 'vowel';
+  switch (question.direction) {
+    case 'name':
+      return ui(vowel ? 'quiz.vowel-name-prompt' : 'quiz.name-prompt');
+    case 'letter':
+      return ui(vowel ? 'quiz.vowel-letter-prompt' : 'quiz.letter-prompt');
+    case 'translit':
+      return ui(vowel ? 'quiz.vowel-translit-prompt' : 'quiz.translit-prompt');
+    case 'length':
+      return ui('quiz.length-prompt');
+  }
+}
+
 function QuestionCard({ question, chosen, onChoose }: { question: Question; chosen: string | null; onChoose: (id: string) => void }) {
   const { item, direction, options } = question;
+  const answer = answerOf(question);
+  // Each choice: its ID (what's chosen) and how it's shown.
+  const choices =
+    direction === 'length'
+      ? (question.lengths ?? []).map((l) => ({ id: l as string, label: <>{LENGTH_LABEL[l]}</> }))
+      : options.map((o) => ({
+          id: o.id,
+          label: direction === 'name' ? <>{o.name}</> : direction === 'translit' ? <Translit text={o.translit} /> : <He>{o.id}</He>,
+        }));
   return (
-    <div className="card quiz-card" data-answer={item.id} data-direction={direction}>
+    <div className="card quiz-card" data-answer={answer} data-direction={direction}>
+      <Markdown copy={prompt(question)} className="quiz-prompt" />
       {direction !== 'letter' ? (
-        <>
-          <Markdown copy={ui(direction === 'name' ? 'quiz.name-prompt' : 'quiz.translit-prompt')} className="quiz-prompt" />
-          <div className="card-front">
-            <He className="quiz-glyph">{item.id}</He>
-            {chosen && <PlayButton text={item.hebrewName} />}
-          </div>
-        </>
+        <div className="card-front">
+          <He className="quiz-glyph">{item.id}</He>
+          {chosen && <PlayButton text={item.hebrewName} />}
+        </div>
       ) : (
-        <>
-          <Markdown copy={ui('quiz.letter-prompt')} className="quiz-prompt" />
-          <div className="card-front">
-            <span className="quiz-name">{item.name}</span>
-            <PlayButton text={item.hebrewName} />
-          </div>
-        </>
+        <div className="card-front">
+          <span className="quiz-name">{item.name}</span>
+          <PlayButton text={item.hebrewName} />
+        </div>
       )}
       <div className={`options ${direction === 'letter' ? 'options-letters' : ''}`}>
-        {options.map((o, i) => {
-          const state = !chosen ? '' : o.id === item.id ? 'right' : o.id === chosen ? 'wrong' : 'dim';
+        {choices.map((c, i) => {
+          const state = !chosen ? '' : c.id === answer ? 'right' : c.id === chosen ? 'wrong' : 'dim';
           return (
             <button
-              key={o.id}
+              key={c.id}
               type="button"
               className={`option ${state}`}
-              data-item={o.id}
+              data-item={c.id}
               disabled={chosen !== null}
-              onClick={() => onChoose(o.id)}
+              onClick={() => onChoose(c.id)}
             >
               <kbd>{i + 1}</kbd>
-              {direction === 'name' ? o.name : direction === 'translit' ? <Translit text={o.translit} /> : <He>{o.id}</He>}
+              {c.label}
             </button>
           );
         })}
@@ -598,9 +665,20 @@ function QuestionCard({ question, chosen, onChoose }: { question: Question; chos
 
 function Feedback({ question, chosen }: { question: Question; chosen: string }) {
   const { item } = question;
-  const right = chosen === item.id;
+  const right = chosen === answerOf(question);
+  if (question.direction === 'length') {
+    return (
+      <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+        <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
+        <p>
+          <He className="inline-he">{item.id}</He> ({item.name}) is {LENGTH_LABEL[item.length!].toLowerCase()}.
+        </p>
+        {!right && <Markdown copy={ui('quiz.length-hint')} className="note" />}
+      </div>
+    );
+  }
   const picked = question.options.find((o) => o.id === chosen)!;
-  // On a transliteration question, show each letter's transliteration too.
+  // On a transliteration question, show each one's transliteration too.
   const caption = (o: LessonItem) => (question.direction === 'translit' ? `${o.name}, ${o.translit}` : o.name);
   return (
     <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
