@@ -19,6 +19,8 @@ interface Props {
    */
   sendBack: (typed: string) => ReactNode | null;
   onAnswer: (typed: string) => void;
+  /** If given, an "I don't know" button: answers with nothing, so the answer is shown. */
+  onGiveUp?: () => void;
   onContinue: () => void;
   onExit: () => void;
 }
@@ -27,7 +29,7 @@ interface Props {
  * A box to type a transliteration in. Enter checks, then Enter again
  * continues. Give it a new `key` for each question, so it starts empty.
  */
-export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, onContinue, onExit }: Props) {
+export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, onGiveUp, onContinue, onExit }: Props) {
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<ReactNode | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -47,6 +49,13 @@ export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, on
       setNote(null);
       onAnswer(typed);
     }
+  };
+
+  const giveUp = () => {
+    if (answered || !onGiveUp) return;
+    setNote(null);
+    onGiveUp();
+    input.current?.focus(); // so Enter continues
   };
 
   /** Type a character at the cursor, as if from the keyboard. */
@@ -88,7 +97,8 @@ export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, on
       <form className="word-form" onSubmit={submit}>
         <input
           ref={input}
-          className={`word-input ${answered ? (right ? 'right' : 'wrong') : ''}`}
+          // Nothing typed ("I don't know"): nothing to colour.
+          className={`word-input ${answered ? (right ? 'right' : answer ? 'wrong' : '') : ''}`}
           data-testid="word-input"
           type="text"
           dir="ltr"
@@ -100,7 +110,7 @@ export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, on
             if (e.key === 'Escape') onExit();
           }}
           aria-label="Transliteration"
-          placeholder="Transliteration"
+          placeholder={answered ? '' : 'Transliteration'}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
@@ -128,6 +138,11 @@ export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, on
         <button type="submit" className="primary wide" disabled={!answered && !typed.trim()}>
           {answered ? 'Continue' : 'Check'} <kbd>Enter</kbd>
         </button>
+        {onGiveUp && !answered && (
+          <button type="button" className="secondary wide" data-testid="give-up" onClick={giveUp}>
+            I don't know
+          </button>
+        )}
       </form>
       {note && !answered && (
         <div className="feedback hint" data-testid="answer-note" role="status">

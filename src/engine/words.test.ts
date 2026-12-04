@@ -22,6 +22,7 @@ import {
   normalizeAnswer,
   pickWords,
   plannedRounds,
+  readLetters,
   specialCharacters,
   startWordPractice,
   stillMissed,
@@ -101,6 +102,14 @@ describe('transliterating a word', () => {
       ['ו', 'Vav', 'v'],
       ['ב', 'Bet', 'v'],
     ]);
+  });
+
+  it("gives each letter the sound it has here and the name the lessons teach", () => {
+    const [bet, shin] = [table.get('ב')!, table.get('ש')!];
+    expect(bet.sound).toBe('v as in "vine"'); // read without a dot, as its v says
+    expect(bet.hebrewName).toBe('בֵּית'.normalize('NFC')); // but called Bet, as taught
+    expect(shin.sound).toMatch(/^sh /);
+    for (const l of table.values()) expect(l.sound && l.hebrewName).toBeTruthy();
   });
 
   it('rejects anything that is not a bare letter', () => {
@@ -192,6 +201,57 @@ describe('Yod typed as an apostrophe', () => {
     expect(shapes('ימים', "'mm")).toBeUndefined(); // and a letter missing
     expect(shapes('אלהים', "'lh'm")).toEqual([['י', "'"]]); // the real alef stays '
     expect(shapes('אלהים', 'lhym')).toBeUndefined(); // alef left out: not a Yod
+  });
+});
+
+describe('reading an answer letter by letter', () => {
+  const read = (word: string, typed: string) => readLetters(item(word), typed).map((r) => [r.letter.letter, r.typed, r.right]);
+  const missed = (word: string, typed: string) =>
+    readLetters(item(word), typed)
+      .filter((r) => !r.right)
+      .map((r) => r.letter.letter);
+
+  it('marks every letter right in a right answer', () => {
+    expect(read('אלהים', "'lhym")).toEqual([
+      ['א', "'", true],
+      ['ל', 'l', true],
+      ['ה', 'h', true],
+      ['י', 'y', true],
+      ['ם', 'm', true],
+    ]);
+    expect(missed('בראשית', "VR’SHYT")).toEqual([]); // compared the way isRight compares
+  });
+
+  it('finds the letter read as something else', () => {
+    expect(read('אלהים', "'lkym")[2]).toEqual(['ה', 'k', false]);
+    expect(missed('חיה', 'hyh')).toEqual(['ח']); // ẖ typed as h
+    expect(missed('ושמים', 'vsmym')).toEqual(['ש']); // one of sh's two characters
+    expect(missed('החשך', 'hẖshk')).toEqual(['ך']);
+  });
+
+  it('finds a letter left out, with nothing typed for it', () => {
+    expect(read('אלהים', 'lhym')[0]).toEqual(['א', '', false]);
+    expect(missed('שמים', 'shmm')).toEqual(['י']);
+    expect(missed('ויאמר', "v'mr")).toEqual(['י']);
+  });
+
+  it('puts extra characters with the letter beside them', () => {
+    expect(read('טוב', 'tvvx')[2]).toEqual(['ב', 'vx', false]);
+    expect(missed('טוב', 'xtvv')).toEqual(['ט']);
+  });
+
+  it('reads none of the letters in an empty answer', () => {
+    expect(readLetters(item('ארץ'), '').map((r) => [r.typed, r.right])).toEqual([
+      ['', false],
+      ['', false],
+      ['', false],
+    ]);
+  });
+
+  it('agrees with isRight', () => {
+    for (const [word, typed] of [['אלהים', "'lhym"], ['אלהים', 'lhym'], ['חיה', 'ẖyh'], ['עץ', "'tz"]]) {
+      expect(readLetters(item(word), typed).every((r) => r.right)).toBe(isRight(item(word), typed));
+    }
   });
 });
 

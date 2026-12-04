@@ -12,6 +12,10 @@ export interface WordLetter {
   letter: string;
   name: string;
   translit: string;
+  /** How to say it, as read without a dot ('v as in "vine"' for ב). Set by letterTable. */
+  sound?: string;
+  /** Pointed Hebrew name, as the lessons teach it, for audio. Set by letterTable. */
+  hebrewName?: string;
 }
 
 export interface WordItem {
@@ -35,14 +39,22 @@ export const BARE_SHIN = 'שׁ';
 /** Bare letter → how it's read: each letter card without a dagesh or dot, plus bare ש. */
 export function letterTable(letters: LetterEntry[]): Map<string, WordLetter> {
   const table = new Map<string, WordLetter>();
+  // The sound is the letter's own (ב: v), matching its transliteration here; the name is the one the lessons teach (Bet).
+  const read = (letter: string, l: LetterEntry): WordLetter => ({
+    letter,
+    name: l.name,
+    translit: l.translit,
+    sound: l.sound,
+    hebrewName: nfc(l.taught?.hebrewName ?? l.hebrewName),
+  });
   for (const l of letters) {
     const letter = nfc(l.letter);
     if (Array.from(letter).some(isMark)) continue;
-    table.set(letter, { letter, name: l.name, translit: l.translit });
+    table.set(letter, read(letter, l));
   }
   const shin = letters.find((l) => nfc(l.letter) === nfc(BARE_SHIN));
   if (!shin) throw new Error(`No letter ${BARE_SHIN} in the alphabet data`);
-  table.set('ש', { letter: 'ש', name: shin.name, translit: shin.translit });
+  table.set('ש', read('ש', shin));
   return table;
 }
 
@@ -98,6 +110,67 @@ export function isRight(item: WordItem, answer: string): boolean {
  */
 export function hasVowels(answer: string): boolean {
   return /[aeiou]/.test(normalizeAnswer(answer));
+}
+
+/** How an answer read one letter of a word. */
+export interface LetterReading {
+  letter: WordLetter;
+  /** What the answer has for it: '' when it left the letter out. */
+  typed: string;
+  right: boolean;
+}
+
+/** How many characters to add, drop or change to turn one string into another (Levenshtein). */
+function editDistance(a: string[], b: string[]): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    row = next;
+  }
+  return row[b.length];
+}
+
+/**
+ * An answer lined up with its word, letter by letter: what it has for each
+ * letter, and whether that's the letter's transliteration. Of all the ways to
+ * split the answer between the letters, takes the one that needs the fewest
+ * characters changed: 'lkym for אלהים reads ה as k; lhym leaves out א. Extra
+ * characters go with the letter beside them. An empty answer (I don't know)
+ * reads none of them.
+ */
+export function readLetters(item: WordItem, answer: string): LetterReading[] {
+  const typed = Array.from(normalizeAnswer(answer));
+  const n = typed.length;
+  const letters = item.letters.map((l) => ({ letter: l, chars: Array.from(l.translit) }));
+  // cost[i][j]: fewest changes to read the first i letters as the first j characters; start[i][j]: where letter i-1's part began.
+  const cost = letters.map(() => new Array<number>(n + 1).fill(Infinity));
+  cost.push(new Array<number>(n + 1).fill(Infinity));
+  const start = cost.map((row) => row.map(() => 0));
+  cost[0][0] = 0;
+  letters.forEach(({ chars }, i) => {
+    for (let j = 0; j <= n; j++) {
+      if (cost[i][j] === Infinity) continue;
+      for (let end = j; end <= n; end++) {
+        const c = cost[i][j] + editDistance(typed.slice(j, end), chars);
+        if (c < cost[i + 1][end]) {
+          cost[i + 1][end] = c;
+          start[i + 1][end] = j;
+        }
+      }
+    }
+  });
+  const readings: LetterReading[] = [];
+  let end = n;
+  for (let i = letters.length; i > 0; i--) {
+    const j = start[i][end];
+    const part = typed.slice(j, end).join('');
+    readings.unshift({ letter: letters[i - 1].letter, typed: part, right: part === letters[i - 1].letter.translit });
+    end = j;
+  }
+  return readings;
 }
 
 /** A wrong answer that is right except for one letter read as a look-alike. */
