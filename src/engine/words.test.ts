@@ -3,8 +3,12 @@ import { copySections } from '../copy/content';
 import { content } from '../data';
 import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
+import { GLOSSES } from '../data/glosses';
+import { SENTENCES } from '../data/passages';
+import { POINTED_WORDS } from '../data/pointedWords';
 import { PSALM_2 } from '../data/psalm2';
-import { isMark } from './hebrew';
+import { TRANSLATIONS } from '../data/translations';
+import { isMark, nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import {
   WORDS_PER_SESSION,
@@ -319,5 +323,66 @@ describe('word practice', () => {
   it('ignores carried-over words that are no longer in the word bank', () => {
     const p = startWordPractice(words.words, ['זזזז'], seeded(1));
     expect(p.words).toHaveLength(WORDS_PER_SESSION);
+  });
+});
+
+describe('pointed words', () => {
+  it('each spell their word, with a transliteration for every syllable', () => {
+    for (const [word, count, he, translit, needs] of POINTED_WORDS) {
+      expect(nfc(he.split('|').join('')), word).toBe(nfc(word));
+      expect(translit.split('-'), word).toHaveLength(he.split('|').length);
+      expect(count).toBeGreaterThan(0);
+      for (const n of needs ? needs.split(' ') : []) expect(['silent', 'shewa', 'doubling', 'mappiq', 'furtive', 'hatuf'], word).toContain(n);
+    }
+  });
+});
+
+describe('extended practice', () => {
+  const bank = (id: string) => lessonsIn(buildCourse(course, content.letters)).find((l) => l.id === id)!;
+
+  it('has a gloss for every pointed word, and a translation for every sentence', () => {
+    for (const [word] of POINTED_WORDS) expect(GLOSSES[word], word).toBeTruthy();
+    expect(Object.keys(GLOSSES).filter((w) => !POINTED_WORDS.some(([p]) => p === w))).toEqual([]);
+    for (const s of SENTENCES) expect(TRANSLATIONS[s.ref], s.ref).toBeTruthy();
+    expect(Object.keys(TRANSLATIONS).filter((r) => !SENTENCES.some((s) => s.ref === r))).toEqual([]);
+  });
+
+  it('splits phrases by length: up to 10 letters, then 11 to 20', () => {
+    const letters = (w: string) => Array.from(w).filter((c) => c >= 'א' && c <= 'ת').length;
+    const short = bank('reading-phrases-1').words;
+    const long = bank('reading-phrases-2').words;
+    expect(short.length).toBeGreaterThan(20);
+    expect(long.length).toBeGreaterThan(20);
+    for (const p of short) expect(letters(p.word), p.word).toBeLessThanOrEqual(10);
+    for (const p of long) expect(letters(p.word), p.word).toBeGreaterThan(10);
+    for (const p of [...short, ...long]) expect(p.letters.length, p.word).toBeGreaterThanOrEqual(2);
+  });
+
+  it('takes a phrase with or without spaces and hyphens, and glosses each word', () => {
+    const phrase = bank('reading-phrases-1').words.find((p) => p.word === nfc('עַל־פְּנֵי תְהוֹם'))!;
+    expect(phrase.translit).toBe('al-pene tehom');
+    for (const typed of ['al-pene tehom', 'al pene tehom', 'alpenetehom', ' Al-Pene  Tehom ']) expect(isRight(phrase, typed), typed).toBe(true);
+    expect(isRight(phrase, 'al pene tehim')).toBe(false);
+    expect(phrase.letters.map((l) => l.gloss)).toEqual(['upon the face of', 'the deep']);
+  });
+
+  it('shows a sentence with where it is from and its translation', () => {
+    const first = bank('reading-sentences').words.find((s) => s.ref === 'Genesis 1:1')!;
+    expect(first.translit).toBe("bereshit bara elohim et hashamayim ve'et ha'arets");
+    expect(first.translation).toMatch(/^In the beginning/);
+  });
+
+  it('reads whole pointed words in one go, with their meaning', () => {
+    const elohim = bank('reading-words').words.find((w) => w.word === nfc('אֱלֹהִים'))!;
+    expect([elohim.translit, elohim.gloss]).toEqual(['elohim', 'God']);
+    expect(isRight(elohim, 'elohim')).toBe(true);
+    expect(isRight(elohim, 'e-lo-him')).toBe(true);
+  });
+
+  it('checks a pointed word whole and an unpointed one letter by letter, never mixed up', () => {
+    const syllables = [{ he: 'אֱ', translit: 'e' }, { he: 'לֹ', translit: 'lo' }, { he: 'הִים', translit: 'him' }];
+    expect(() => wordItem({ word: 'אֱלֹהִים', count: 1, syllables }, table)).toThrow(/answered whole/);
+    expect(() => wordItem({ word: 'אלהים', count: 1 }, table, 'word')).toThrow(/needs its syllables/);
+    expect(() => wordItem({ word: 'אֱלֹהִים', count: 1, syllables: syllables.slice(1) }, table, 'word')).toThrow(/don't spell it/);
   });
 });

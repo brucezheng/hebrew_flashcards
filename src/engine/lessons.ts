@@ -4,7 +4,7 @@
 
 import { nfc } from './hebrew';
 import { shuffle } from './srs';
-import type { Copy, LessonKind, LessonQuiz, LetterEntry, SectionDef } from './types';
+import type { Copy, LessonKind, LessonQuiz, LetterEntry, SectionDef, WordAnswer } from './types';
 import { BARE_SHIN, dottedVariants, letterTable, wordItem, type WordItem, type WordLetter } from './words';
 
 export interface LessonItem {
@@ -48,6 +48,8 @@ export interface Lesson {
   known: LessonItem[];
   /** Words lessons: the word bank practice draws from. */
   words: WordItem[];
+  /** Words lessons: how the answer is typed. */
+  answer: WordAnswer;
   /** Words lessons: letters whose dotted form is written differently (see dottedVariants). */
   dotted: Map<string, WordLetter[]>;
 }
@@ -107,12 +109,14 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         known: [...known],
         words: lesson.words.map((w) => {
           try {
-            return wordItem(w, table);
+            return wordItem(w, table, lesson.answer);
           } catch (e) {
             throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
           }
         }),
-        dotted,
+        answer: lesson.answer,
+        // Only letter-by-letter practice can read a letter as its dotted form.
+        dotted: lesson.answer === 'letters' ? dotted : new Map(),
       };
     });
     const sections = def.sections.map((sub, i) => build(sub, `${number}.${i + 1}`));

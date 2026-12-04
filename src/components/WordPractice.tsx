@@ -44,6 +44,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   const [practice, setPractice] = useState(() =>
     startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]),
   );
+  const byLetter = lesson.answer === 'letters';
   const [typed, setTyped] = useState('');
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
@@ -64,9 +65,9 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   const item = practice.words[practice.answered];
   const answered = answer !== null;
   const right = answered && isRight(item, answer);
-  const mixUp = answered && !right ? findMixUp(item, answer, known, lookAlikes) : null;
+  const mixUp = answered && !right && byLetter ? findMixUp(item, answer, known, lookAlikes) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
-  const shapes = answered && !right && !mixUp ? findShapeReadings(item, answer) : null;
+  const shapes = answered && !right && !mixUp && byLetter ? findShapeReadings(item, answer) : null;
 
   const proceed = () => {
     if (!answered) return;
@@ -88,7 +89,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
     e.preventDefault();
     if (answered) proceed();
     else if (!typed.trim()) return;
-    else if (hasVowels(typed)) sendBack({ kind: 'vowels' });
+    else if (byLetter && hasVowels(typed)) sendBack({ kind: 'vowels' });
     else {
       const readings = findDotReadings(item, typed, lesson.dotted);
       if (readings) sendBack({ kind: 'dots', readings });
@@ -142,9 +143,15 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
         <div style={{ width: `${(100 * practice.answered) / practice.words.length}%` }} />
       </div>
       <div className="card quiz-card word-card" data-answer={item.translit}>
-        <Markdown copy={ui('quiz.word-prompt')} className="quiz-prompt" />
+        <Markdown copy={ui(promptKey(lesson, item))} className="quiz-prompt" />
         <div className="card-front">
-          <He className="quiz-word">{item.word}</He>
+          <He className={`quiz-word ${item.joiner === ' ' ? 'quiz-phrase' : ''}`}>{item.word}</He>
+          {item.ref && <p className="passage-ref">{item.ref}</p>}
+          {right && meaningOf(item) && (
+            <p className="card-meaning" data-testid="word-meaning" lang="en">
+              {meaningOf(item)}
+            </p>
+          )}
         </div>
         <form className="word-form" onSubmit={submit}>
           <input
@@ -194,13 +201,32 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
           </div>
         )}
         {retry?.kind === 'dots' && !answered && <DotsNote readings={retry.readings} />}
-        {answered && <WordFeedback item={item} answer={answer} right={right} mixUp={mixUp} shapes={!!shapes} />}
+        {answered && <WordFeedback item={item} answer={answer} right={right} mixUp={mixUp} shapes={!!shapes} byLetter={byLetter} />}
       </div>
       <p className="keys-hint">
         <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>
     </div>
   );
+}
+
+/**
+ * What a real word, phrase or sentence means, shown under it after a right
+ * answer: a word's gloss, a sentence's translation, or a phrase's word glosses
+ * in reading order.
+ */
+function meaningOf(item: WordItem): string | undefined {
+  if (item.translation) return item.translation;
+  if (item.gloss) return item.gloss;
+  const glosses = item.letters.map((l) => l.gloss).filter(Boolean);
+  return glosses.length ? glosses.join(' · ') : undefined;
+}
+
+/** What to ask for: letters, a whole word, a phrase or a sentence. */
+function promptKey(lesson: Lesson, item: WordItem) {
+  if (lesson.answer === 'word') return 'quiz.pointed-word-prompt';
+  if (lesson.answer === 'phrase') return item.translation ? 'quiz.sentence-prompt' : 'quiz.phrase-prompt';
+  return 'quiz.word-prompt';
 }
 
 /** The hint that tells a mix-up's two letters apart, from src/content/look-alikes.md. */
@@ -212,6 +238,7 @@ function WordFeedback({
   right,
   mixUp,
   shapes,
+  byLetter,
 }: {
   item: WordItem;
   answer: string;
@@ -219,8 +246,13 @@ function WordFeedback({
   mixUp: MixUp | null;
   /** Yod typed as an apostrophe. */
   shapes: boolean;
+  /** Read letter by letter (otherwise syllable by syllable, or word by word). */
+  byLetter: boolean;
 }) {
   const hint = mixUp && mixUpHint(mixUp);
+  const byWord = item.joiner === ' ';
+  // What each word means comes with a right answer: a little exposure each time, no drilling.
+  const glossed = right && byWord && item.letters.some((l) => l.gloss);
   return (
     <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
       <p className="feedback-head">{right ? 'Correct' : mixUp || shapes ? 'Close!' : 'Not quite'}</p>
@@ -242,17 +274,28 @@ function WordFeedback({
           </span>
         )}
       </p>
-      {/* Letter by letter, right to left like the word. */}
-      <ol className="breakdown" dir="rtl" aria-label="Letter by letter">
-        {item.letters.map((l, i) => (
-          <li key={i} title={l.name}>
-            <He>{l.letter}</He>
-            <span className="breakdown-translit" dir="ltr">
-              {l.translit}
-            </span>
-          </li>
-        ))}
-      </ol>
+      {/* Letter by letter (or syllable by syllable, or word by word), right to left like the word. */}
+      {(byLetter || item.letters.length > 1) && (
+        <ol
+          className={`breakdown ${byWord ? 'breakdown-words' : ''}`}
+          dir="rtl"
+          aria-label={byLetter ? 'Letter by letter' : byWord ? 'Word by word' : 'Syllable by syllable'}
+        >
+          {item.letters.map((l, i) => (
+            <li key={i} title={l.name || undefined}>
+              <He>{l.letter}</He>
+              <span className="breakdown-translit" dir="ltr">
+                {l.translit}
+              </span>
+              {glossed && l.gloss && (
+                <span className="breakdown-gloss" dir="ltr">
+                  {l.gloss}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }

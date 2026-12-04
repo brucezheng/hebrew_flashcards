@@ -32,7 +32,7 @@ Begadkefat letter (בגדכפת) without dagesh lene. Said and transliterated li
 
 ## ה
 
-Guttural. At the end of a word it is usually silent, a vowel letter: שָׁנָה shana. Compare ח, whose left leg joins the top.
+Guttural. At the end of a word it is usually silent, a vowel letter: שָׁנָה shanah, where the h is written but not said. Compare ח, whose left leg joins the top.
 
 ## ו
 

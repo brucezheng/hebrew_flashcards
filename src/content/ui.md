@@ -42,6 +42,18 @@ How is this letter transliterated?
 
 Type this word's transliteration.
 
+## quiz.pointed-word-prompt
+
+Type this word's transliteration.
+
+## quiz.phrase-prompt
+
+Type this phrase's transliteration.
+
+## quiz.sentence-prompt
+
+Type this verse's transliteration.
+
 ## quiz.word-vowels
 
 This practice is just for the letters, so leave the vowels out and try again. Type one letter at a time: אלהים is `'lhym`.

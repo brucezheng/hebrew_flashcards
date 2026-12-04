@@ -1,28 +1,40 @@
-// Word practice: words from a word bank, unpointed, and you type each one's
-// transliteration letter by letter (אלהים → 'lhym). It goes in rounds of a few
+// Word practice: words from a word bank, and you type each one's
+// transliteration: letter by letter for unpointed words (אלהים → 'lhym), or
+// whole for pointed words, phrases and sentences. It goes in rounds of a few
 // words, asked once each, short and common ones first. Each round draws fresh
 // words, more common words more often, after any missed in earlier rounds:
 // a missed word comes back at the start of the next round.
 
 import { isMark, nfc } from './hebrew';
-import type { LetterEntry, WordBankEntry } from './types';
+import type { LetterEntry, WordAnswer, WordBankEntry } from './types';
 
 export interface WordLetter {
   /** The letter as written in the word (no marks). */
   letter: string;
   name: string;
   translit: string;
+  /** Phrases: what the word means. */
+  gloss?: string;
 }
 
 export interface WordItem {
-  /** Unpointed, NFC. */
+  /** NFC: unpointed, or for a pointed word, phrase or sentence, fully pointed. */
   word: string;
   /** How often it occurs in the text the bank comes from. */
   count: number;
-  /** Its letters in reading order (right to left). */
+  /** Its letters in reading order (right to left); for a pointed word its syllables, for a phrase its words. */
   letters: WordLetter[];
-  /** The expected answer: the letters' transliterations, joined. */
+  /** The expected answer: the parts' transliterations, joined by `joiner`. */
   translit: string;
+  /** What goes between the parts' transliterations: ' ' between words, or nothing. */
+  joiner: '' | ' ';
+  /** Real words: what it means. */
+  gloss?: string;
+  /** Sentences: a translation, and where it's from. */
+  translation?: string;
+  ref?: string;
+  /** What the first rounds make sure to cover (see plannedRounds): its letters, or for a pointed word its vowels. */
+  covers: string[];
 }
 
 /**
@@ -46,14 +58,38 @@ export function letterTable(letters: LetterEntry[]): Map<string, WordLetter> {
   return table;
 }
 
-export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>): WordItem {
+/** The vowel signs in a pointed word (and the dagesh), for plannedRounds to cover. */
+const vowelMarks = (word: string) => [...new Set(Array.from(nfc(word).normalize('NFD')).filter(isMark))];
+
+export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>, answer: WordAnswer = 'letters'): WordItem {
   const word = nfc(entry.word);
+  const meaning = { gloss: entry.gloss, translation: entry.translation, ref: entry.ref };
+  if (entry.words) {
+    if (answer !== 'phrase') throw new Error(`Phrase ${word}: a phrase is answered word by word`);
+    const letters = entry.words.map((w) => ({ letter: nfc(w.he), name: '', translit: w.translit, gloss: w.gloss }));
+    if (letters.map((l) => l.letter).join(' ') !== word) throw new Error(`Phrase ${word}: its words don't spell it`);
+    return { word, count: entry.count, letters, joiner: ' ', covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(' '), ...meaning };
+  }
+  if (entry.syllables) {
+    if (answer !== 'word') throw new Error(`Word ${word}: a pointed word is answered whole`);
+    const letters = entry.syllables.map((s) => ({ letter: nfc(s.he), name: '', translit: s.translit }));
+    if (nfc(letters.map((l) => l.letter).join('')) !== word) throw new Error(`Word ${word}: its syllables don't spell it`);
+    return { word, count: entry.count, letters, joiner: '', covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(''), ...meaning };
+  }
+  if (answer !== 'letters') throw new Error(`Word ${word}: answering ${answer} needs its syllables or words`);
   const letters = Array.from(word).map((ch) => {
     const letter = table.get(ch);
     if (!letter) throw new Error(`Word ${word}: "${ch}" isn't a bare Hebrew letter`);
     return letter;
   });
-  return { word, count: entry.count, letters, translit: letters.map((l) => l.translit).join('') };
+  return {
+    word,
+    count: entry.count,
+    letters,
+    joiner: '',
+    covers: [...new Set(letters.map((l) => l.letter))],
+    translit: letters.map((l) => l.translit).join(''),
+  };
 }
 
 /**
@@ -66,7 +102,7 @@ export function specialCharacters(items: WordItem[]): { char: string; letters: s
   for (const item of items) {
     for (const l of item.letters) {
       for (const char of Array.from(l.translit)) {
-        if (/[a-z]/.test(char)) continue;
+        if (/[a-z\- ]/.test(char)) continue;
         if (!found.has(char)) found.set(char, new Set());
         found.get(char)!.add(l.letter);
       }
@@ -78,16 +114,19 @@ export function specialCharacters(items: WordItem[]): { char: string; letters: s
 /** Other ways of typing ' (curly quotes, modifier letters…) and ẖ (ḥ, the more common scholarly spelling). */
 const APOSTROPHE_LIKE = /[‘’‛ʼʾʿ`´′]/g;
 
-/** What an answer is compared as: trimmed, lower case, no spaces, look-alike characters unified. */
+/** Ways of typing a break between words or parts of a word: a space, a hyphen or dash, a dot. */
+const BREAK = /[\s\-‐‑‒–—·.]+/g;
+
+/** What an answer is compared as: lower case, no spaces or hyphens, look-alike characters unified. */
 export function normalizeAnswer(text: string): string {
   return nfc(nfc(text).toLowerCase())
     .replace(APOSTROPHE_LIKE, "'")
     .replace(/ḥ/g, 'ẖ') // ḥ → ẖ
-    .replace(/\s+/g, '');
+    .replace(BREAK, '');
 }
 
 export function isRight(item: WordItem, answer: string): boolean {
-  return normalizeAnswer(answer) === item.translit;
+  return normalizeAnswer(answer) === normalizeAnswer(item.translit);
 }
 
 /**
@@ -312,8 +351,8 @@ export interface PlannedRound {
  * easiest. The same for everyone; later rounds are drawn at random.
  */
 export function plannedRounds(bank: WordItem[], rounds = ROUNDS_TO_COMPLETE, count = WORDS_PER_SESSION): PlannedRound[] {
-  const has = (w: WordItem, letter: string) => w.letters.some((l) => l.letter === letter);
-  const letters = [...new Set(bank.flatMap((w) => w.letters.map((l) => l.letter)))];
+  const has = (w: WordItem, letter: string) => w.covers.includes(letter);
+  const letters = [...new Set(bank.flatMap((w) => w.covers))];
   const rarity = (letter: string) => bank.filter((w) => has(w, letter)).length;
   const commonest = (a: WordItem, b: WordItem) => b.count - a.count || a.letters.length - b.letters.length;
   const required: WordItem[] = [];
