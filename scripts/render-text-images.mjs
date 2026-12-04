@@ -14,15 +14,21 @@
 //
 // An image with `pairs` instead of `text` shows a word letter by letter: each
 // Hebrew letter (right to left) over its transliteration, then the whole
-// transliteration underneath.
+// transliteration underneath. A pair can have a third item, the index (or a list
+// of indexes) of its transliteration to colour red, and `marks: 'vowels'` colours
+// the vowel marks red (see below). The whole transliteration keeps the colours.
 //
 // An image with `words` shows words side by side (right to left), each with one
 // letter in red (`red`, a grapheme index, so a dagesh stays with its letter)
 // and its transliteration and meaning underneath. `translitRed` colours one
-// letter of the transliteration. `letterSounds` puts each letter's sound above
-// it, one per letter in reading order ('silent' for a letter with none).
+// letter of the transliteration, or each letter in a list of indexes.
+// `caption` replaces the meaning, without quote marks. `letterSounds` puts each
+// letter's sound above it, one per letter in reading order ('silent' for a
+// letter with none).
 // `marks: 'red'` on a word colours only its
-// dots (the dagesh), and the letters stay black. `base: true` colours only the
+// dots (the dagesh), and the letters stay black. `marks: 'vowels'` colours only
+// the vowel marks, and leaves the letters, the dagesh and the shin dot black.
+// `base: true` colours only the
 // letter itself, and leaves the marks on it in the ink colour.
 //
 // An image with `sounds` shows English words left to right, one letter in red
@@ -40,7 +46,8 @@
 // sets shown next to each other. `sans: true` draws them in Arial, where English
 // l and I really do look alike. `hebrew: true` reads right to left. `guides: true`
 // draws the top line and the baseline of the first character across the set, so
-// a difference in height shows. `caption` goes underneath. A group can also be
+// a difference in height shows. `marks` on an item colours its marks, as for
+// words. `caption` goes underneath. A group can also be
 // `{ label, items }`, with one label under the whole set. `size` sets the
 // characters' font size, for sets that need to fit more in.
 
@@ -273,6 +280,67 @@ const IMAGES = [
       },
     ],
   },
+  // The A vowels. A word as the scribes wrote it and with its vowel marks, then
+  // read letter by letter, with each vowel mark and the a it says in red.
+  {
+    file: 'adam-vowels.png',
+    words: [
+      { text: 'אדם', translit: "'dm", caption: 'as the scribes wrote it' },
+      { text: 'אָדָם', marks: 'vowels', translit: 'adam', translitRed: [0, 2], caption: 'with the vowel marks' },
+    ],
+  },
+  {
+    file: 'adam-breakdown.png',
+    marks: 'vowels',
+    pairs: [
+      ['אָ', 'a', 0],
+      ['דָ', 'da', 1],
+      ['ם', 'm'],
+    ],
+  },
+  // Two ways to write one sound: English c and k, then Qamets and Patah.
+  {
+    file: 'c-k-sounds.png',
+    sounds: [
+      { text: 'cat', red: 0, sound: 'k', article: 'a' },
+      { text: 'kit', red: 0, sound: 'k', article: 'a' },
+    ],
+  },
+  {
+    file: 'qamets-patah.png',
+    lookalikes: {
+      hebrew: true,
+      groups: [
+        [
+          { text: 'בָּ', marks: 'vowels', name: 'Qamets', sub: 'ba · long' },
+          { text: 'בַּ', marks: 'vowels', name: 'Patah', sub: 'ba · short' },
+        ],
+      ],
+    },
+  },
+  {
+    file: 'qamets-words.png',
+    words: [
+      { text: 'יָד', marks: 'vowels', translit: 'yad', translitRed: 1, gloss: 'hand' },
+      { text: 'בָּרָא', marks: 'vowels', translit: 'bara', translitRed: [1, 3], gloss: 'he created' },
+    ],
+  },
+  {
+    file: 'patah-words.png',
+    words: [
+      { text: 'בַּת', marks: 'vowels', translit: 'bat', translitRed: 1, gloss: 'daughter' },
+      { text: 'גַּם', marks: 'vowels', translit: 'gam', translitRed: 1, gloss: 'also' },
+    ],
+  },
+  {
+    file: 'amar-breakdown.png',
+    marks: 'vowels',
+    pairs: [
+      ['אָ', 'a', 0],
+      ['מַ', 'ma', 1],
+      ['ר', 'r'],
+    ],
+  },
 ];
 
 /** The chart's letters: name and sound, as on the lessons' letter pages (src/data/alphabet.ts). */
@@ -311,6 +379,20 @@ const out = (file) => fileURLToPath(new URL(`../public/images/ink/${file}`, impo
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Hebrew points, cantillation and dots (U+0591–U+05C7, minus maqaf, paseq and sof pasuq).
 const stripMarks = (s) => s.normalize('NFD').replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, '');
+// Vowel points only (U+05B0\u2013U+05BB and qamets qatan): the dagesh and the shin and sin dots stay.
+const stripVowels = (s) => s.normalize('NFD').replace(/[\u05B0-\u05BB\u05C7]/g, '');
+
+/**
+ * Hebrew with some of its marks in red: the pointed text in red, with the rest in
+ * black exactly on top. Marks have no width, so the letters line up and only the
+ * marks left out of the top layer show red. `marks` is 'red' (every mark) or
+ * 'vowels' (the vowel marks only); anything else is plain text.
+ */
+function redMarks(text, marks, className = '') {
+  const strip = marks === 'red' ? stripMarks : marks === 'vowels' ? stripVowels : null;
+  if (!strip) return `<div class="${className}" lang="he">${escape(text)}</div>`;
+  return `<div class="stack ${className}" lang="he"><div style="color:${RED}">${escape(text)}</div><div class="top">${escape(strip(text))}</div></div>`;
+}
 
 // The sun is a meaning ("sun", not pronounced). The mouth and arm are a sound, read ra.
 const SUN = '𓇳';
@@ -355,10 +437,11 @@ function egyptianCard() {
 /** One grapheme per item, so a letter and its dagesh stay together. */
 const graphemes = (s) => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].map((part) => part.segment);
 
-/** Colour one letter. `grapheme` keeps a dagesh with its letter. */
+/** Colour one letter, or each in a list of indexes. `grapheme` keeps a dagesh with its letter. */
 function paint(text, index, grapheme) {
   const parts = grapheme ? graphemes(text) : Array.from(text);
-  return parts.map((part, i) => (i === index ? `<span style="color:${RED}">${escape(part)}</span>` : escape(part))).join('');
+  const red = [index ?? []].flat();
+  return parts.map((part, i) => (red.includes(i) ? `<span style="color:${RED}">${escape(part)}</span>` : escape(part))).join('');
 }
 
 /** Colour the base letter of one grapheme, and leave its marks in the ink colour. */
@@ -382,8 +465,8 @@ function card({ text, hebrew, marks, pairs, words, sounds, chart, egyptian, look
         const { label, items } = Array.isArray(group) ? { items: group } : group;
         const cells = items
           .map(
-            ({ text, name, sub }) =>
-              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
+            ({ text, name, sub, marks }) =>
+              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${marks ? redMarks(text, marks) : escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
           )
           .join('');
         return label
@@ -417,7 +500,7 @@ function card({ text, hebrew, marks, pairs, words, sounds, chart, egyptian, look
   }
   if (words) {
     const cells = words
-      .map(({ text, red, translit, translitRed, gloss, marks: wordMarks, base, letterSounds }) => {
+      .map(({ text, red, translit, translitRed, gloss, caption, marks: wordMarks, base, letterSounds }) => {
         // Red marks: pointed text in red, bare letters in black on top, so only the dot shows red.
         const word = letterSounds
           ? `<div class="spelled" dir="rtl" lang="he">${graphemes(text)
@@ -426,20 +509,21 @@ function card({ text, hebrew, marks, pairs, words, sounds, chart, egyptian, look
                 return `<div class="spelt"><div class="above"${style}>${escape(letterSounds[i])}</div><div class="he"${style}>${escape(letter)}</div></div>`;
               })
               .join('')}</div>`
-          : wordMarks === 'red'
-            ? `<div class="stack he" lang="he"><div style="color:${RED}">${escape(text)}</div><div class="top">${escape(stripMarks(text))}</div></div>`
+          : wordMarks
+            ? redMarks(text, wordMarks, 'he')
             : `<div class="he" lang="he">${base ? paintBase(text, red) : paint(text, red, true)}</div>`;
-        return `<div class="cell">${word}<div class="lat">${paint(translit, translitRed)}</div><div class="gloss">"${escape(gloss)}"</div></div>`;
+        const under = caption ?? `"${gloss}"`;
+        return `<div class="cell">${word}<div class="lat" dir="ltr">${paint(translit, translitRed)}</div><div class="gloss">${escape(under)}</div></div>`;
       })
       .join('');
     return `<div class="card words"><div class="row" dir="rtl">${cells}</div></div>`;
   }
   if (pairs) {
     const cells = pairs
-      .map(([he, lat]) => `<div class="cell"><div class="he" lang="he">${escape(he)}</div><div class="lat">${escape(lat)}</div></div>`)
+      .map(([he, lat, red]) => `<div class="cell">${redMarks(he, marks, 'he')}<div class="lat" dir="ltr">${paint(lat, red)}</div></div>`)
       .join('');
-    const answer = pairs.map(([, lat]) => lat).join('');
-    return `<div class="card pairs"><div class="row" dir="rtl">${cells}</div><div class="arrow">↓</div><div class="answer">${escape(answer)}</div></div>`;
+    const answer = pairs.map(([, lat, red]) => paint(lat, red)).join('');
+    return `<div class="card pairs"><div class="row" dir="rtl">${cells}</div><div class="arrow">↓</div><div class="answer">${answer}</div></div>`;
   }
   const dir = hebrew ? 'rtl' : 'ltr';
   const size = hebrew ? 64 : 48;
@@ -508,6 +592,7 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .lookalikes .glyph { font-size: 140px; line-height: 1.25; position: relative; z-index: 1; }
       .lookalikes.sans .glyph { font-family: Arial, sans-serif; line-height: 1.1; }
       .lookalikes .base { display: inline-block; width: 0; height: 0; }
+      .lookalikes .glyph .stack { display: inline-grid; }
       .lookalikes .name { font-size: 26px; white-space: nowrap; }
       .lookalikes .sub { font-size: 24px; color: #6b665e; }
       .lookalikes .guide { position: absolute; left: 25%; right: 25%; border-top: 2px dashed #b3ada3; }
