@@ -277,9 +277,13 @@ const rows = [...entries.values()].map((e) => {
 // Words written the same (כָּל on its own and before a maqaf) but read differently stay apart.
 rows.sort((a, b) => b.count - a.count || a.word.length - b.word.length || a.word.localeCompare(b.word));
 
+/** Whether a word has a letter whose sound a dot decides: ב כ פ (not the final forms, always kh and f) or ש. */
+export const hasDotLetter = (word) => /[בכפש]/.test(word);
+
 const dots = new Map();
 for (const { word } of tokens) {
   const d = dotsOnly(word);
+  if (!hasDotLetter(d)) continue;
   dots.set(d, (dots.get(d) ?? 0) + 1);
 }
 const dotRows = [...dots].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length);
@@ -304,7 +308,7 @@ export const POINTED_WORDS: PointedRow[] = [
 ${rows.map((r) => `  [${q(r.word)}, ${r.count}, ${q(r.he)}, ${q(r.translit)}, ${q(r.tags.join(' '))}],`).join('\n')}
 ];
 
-/** Every word of Genesis 1 and Psalm 2 with no vowels, and only the dots in ב כ פ and ש. For Sight Reading 2. */
+/**\n * The words of Genesis 1 and Psalm 2 with a ב, כ, פ or ש, written with no vowels\n * and only the dots in those letters. For Sight Reading 2.\n */
 export const DOTTED_WORDS: WordBankEntry[] = [
 ${dotRows.map(([w, c]) => `  { word: ${q(w)}, count: ${c} },`).join('\n')}
 ];

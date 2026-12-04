@@ -381,4 +381,8 @@ describe('pointed words', () => {
     const t = letterTable(content.letters);
     for (const entry of DOTTED_WORDS) expect(() => wordItem(entry, t)).not.toThrow();
   });
+
+  it('only go into Sight Reading 2 with a letter whose sound a dot decides', () => {
+    for (const { word } of DOTTED_WORDS) expect(word, word).toMatch(/[בכפש]/);
+  });
 });
