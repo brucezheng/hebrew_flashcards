@@ -2,7 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../data';
 import { LOOK_ALIKES, course } from '../data/course';
 import { DAGESH, nfc } from './hebrew';
-import { OPTION_COUNT, RETRY_GAP, advance, buildCourse, chooseOptions, lessonsIn, progressThrough, startPractice } from './lessons';
+import {
+  OPTION_COUNT,
+  RETRY_GAP,
+  advance,
+  buildCourse,
+  chooseOptions,
+  lessonsIn,
+  letterWord,
+  progressThrough,
+  startPractice,
+  typedName,
+} from './lessons';
+import { findDotReadings, findMixUp, findShapeReadings, hasVowels, isRight } from './words';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -29,7 +41,7 @@ describe('course', () => {
         0,
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
-          ['1.2', 'Letters', 8, []],
+          ['1.2', 'Letters', 9, []],
           ['1.3', 'Diacritics', 1, []],
         ],
       ],
@@ -45,14 +57,16 @@ describe('course', () => {
     for (const page of first.pages) expect(page.section).toBeTruthy();
   });
 
-  it('ends the Welcome lesson with a true/false quiz, which is not a page', () => {
+  it('asks the Welcome lesson\'s true/false questions after the page they are about; they are not pages', () => {
     const [first] = allLessons;
-    expect(first.quiz?.questions.length).toBeGreaterThan(0);
-    expect(first.pages.map((p) => p.section)).not.toContain('Quiz');
+    expect(first.quizzes).toHaveLength(first.pages.length + 1);
+    expect(first.quizzes.every((q) => q && q.questions.length > 0)).toBe(true);
+    for (const page of first.pages) expect(page.section).not.toMatch(/^Quiz/);
   });
 
   it('keeps the alphabet lesson IDs, so finished lessons stay finished', () => {
     expect(alphabet.lessons.map((l) => l.id)).toEqual([
+      'letters-intro',
       'alphabet-1',
       'alphabet-2',
       'alphabet-3',
@@ -145,7 +159,7 @@ describe('progress through a practice', () => {
 });
 
 describe('practice', () => {
-  it('asks each letter three ways: name it, pick it by name, then match its transliteration', () => {
+  it('asks each letter three ways: name it, pick it by name, then type its transliteration', () => {
     const l = lesson('alphabet-1');
     for (let seed = 1; seed <= 20; seed++) {
       const p = startPractice(l, LOOK_ALIKES, seeded(seed));
@@ -158,16 +172,20 @@ describe('practice', () => {
     }
   });
 
-  it('gives transliteration questions four different transliterations, only one of them right', () => {
-    // Several letters share one (ב and ו are v; a final form matches its regular form).
+  it('gives name and letter questions four options, and transliteration questions none: they are typed', () => {
     for (const l of alphabet.lessons)
-      for (let seed = 1; seed <= 10; seed++)
-        for (const q of startPractice(l, LOOK_ALIKES, seeded(seed)).queue.filter((q) => q.direction === 'translit')) {
-          const translits = q.options.map((o) => o.translit);
-          expect(new Set(translits).size).toBe(translits.length);
-          expect(translits.length).toBe(OPTION_COUNT);
-          expect(q.options).toContain(q.item);
+      for (let seed = 1; seed <= 10; seed++) {
+        let p = startPractice(l, LOOK_ALIKES, seeded(seed));
+        // A missed question comes back the same way.
+        if (p.queue.length > 0) p = advance(p, false, l, LOOK_ALIKES, seeded(seed));
+        for (const q of p.queue) {
+          if (q.direction === 'translit') expect(q.options).toEqual([]);
+          else {
+            expect(q.options).toHaveLength(OPTION_COUNT);
+            expect(q.options).toContain(q.item);
+          }
         }
+      }
   });
 
   it('a review asks each letter once', () => {
@@ -191,5 +209,36 @@ describe('practice', () => {
     while (p.queue.length > 0 && steps++ < 100) p = advance(p, true, l, LOOK_ALIKES, random);
     expect(p.queue).toHaveLength(0);
     expect(p.correct).toBe(p.total);
+  });
+});
+
+describe('typed transliteration of a letter', () => {
+  const l = lesson('alphabet-2');
+  const known = l.known.map((k) => ({ letter: k.id, name: k.name, translit: k.translit }));
+  const item = (letter: string) => l.known.find((k) => k.id === letter)!;
+
+  it("is right when it's the letter's transliteration, whatever the case or the apostrophe", () => {
+    expect(isRight(letterWord(item('ב')), 'V')).toBe(true);
+    expect(isRight(letterWord(item('ו')), 'v')).toBe(true); // ב and ו are both v
+    expect(isRight(letterWord(item('א')), '’')).toBe(true);
+    expect(isRight(letterWord(item('ח')), 'ḥ')).toBe(true);
+    expect(isRight(letterWord(item('ג')), 'd')).toBe(false);
+  });
+
+  it("spots a letter's name typed instead, and vowels, so they can try again", () => {
+    expect(typedName('Bet', l.known)?.id).toBe('ב');
+    expect(typedName('alef', l.known)?.id).toBe('א');
+    expect(typedName('v', l.known)).toBeNull();
+    expect(hasVowels('a')).toBe(true);
+  });
+
+  it('spots b for an undotted ב: the dotted form, not a miss', () => {
+    expect(findDotReadings(letterWord(item('ב')), 'b', l.dotted)?.[0].readAs.translit).toBe('b');
+    expect(findDotReadings(letterWord(item('ב')), 'v', l.dotted)).toBeNull();
+  });
+
+  it('calls a look-alike a near miss, and Yod typed as an apostrophe', () => {
+    expect(findMixUp(letterWord(item('ח')), 'h', known, LOOK_ALIKES)?.readAs.letter).toBe('ה');
+    expect(findShapeReadings(letterWord(item('י')), "'")).not.toBeNull();
   });
 });

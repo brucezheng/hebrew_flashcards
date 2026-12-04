@@ -67,15 +67,16 @@ export interface VowelEntry {
 
 // ---------- Course ----------
 
-/** A reading lesson's true/false quiz: its "## Quiz" section, and the questions in it. */
+/** True/false questions on one page of a reading lesson: its "## Quiz" section, and the questions in it. */
 export interface LessonQuiz {
   source: Copy;
   questions: import('./quiz').TrueFalse[];
 }
 
 /**
- * 'reading': pages of text, no quiz. 'letters': teaches letters, then quizzes
- * them. 'review': quizzes every letter from the earlier lessons of its section.
+ * 'reading': pages of text, each optionally followed by true/false questions.
+ * 'letters': teaches letters, then quizzes them. 'review': quizzes every letter
+ * from the earlier lessons of its section.
  * 'words': type the transliteration of words drawn from a word bank; meant to
  * be repeated, with different words each time.
  */
@@ -100,8 +101,12 @@ export interface LessonDef {
   letters: { letter: string; tip: Copy }[];
   /** 'reading' lessons: the pages after the first, one per `##` section of the file. */
   pages: Copy[];
-  /** 'reading' lessons: true/false questions after the last page, from a "## Quiz" section. */
-  quiz?: LessonQuiz;
+  /**
+   * 'reading' lessons: each page's true/false questions, asked straight after
+   * that page, or null. Indexed by page: 0 is the first page (`intro`), 1 is
+   * `pages[0]` and so on. Empty for other kinds.
+   */
+  quizzes: (LessonQuiz | null)[];
   /** 'words' lessons: the words practice draws from. */
   words: WordBankEntry[];
   /** Shown on the "Lesson complete" screen, from a "## Complete" section; may be empty. */

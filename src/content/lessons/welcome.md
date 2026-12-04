@@ -15,7 +15,12 @@ Hi, I'm Bruce! I am a software engineer for BibleProject and was a bible nerd be
 This app has guided lessions, and also active practice. As you progress in language learning, the idea is that practice starts to become more central to the learning journey. Think of a video game where you have a structured tutorial, and then move on to more of an open world where it's more free form.
 
 ### What's next?
-Click the button "Next Page" to go to the next part of the lesson. Or click "Skip" to go straight to the home.
+Click the button "Start the quiz" to answer a quick question about this page, then go on to the next part of the lesson. Or click "Skip" to go straight to the home.
+
+## Quiz: Welcome
+
+- False: Bruce is a polyglot.
+  He's learned (at least a bit) of multiple languages, but he wouldn't call himself a polyglot. But he knows a fair amount about language learning and linguistics.
 
 ## The mindset to learning languages
 
@@ -43,10 +48,8 @@ Now, I find language learning to be a lot more enjoyable. One of the reasons I l
 
 We're going to take some quiz questions, then jump right into the Hebrew writing system!
 
-## Quiz
+## Quiz: The mindset to learning languages
 
-- False: Bruce is a polyglot.
-  He's learned (at least a bit) of multiple languages, but he wouldn't call himself a polyglot. But he knows a fair amount about language learning and linguistics.
 - False: With enough effort, you can skip the stage of being bad at a language.
   You can't shortcut around the "being incredibly bad" stage. Frequent failure is the best mode for your brain to learn as quickly as possible.
 - True: Forgetting something and then remembering it is how your brain learns a language.

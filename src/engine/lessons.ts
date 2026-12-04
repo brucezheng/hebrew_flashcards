@@ -1,11 +1,12 @@
 // The course: sections of lessons, built from the outline and its text. Letter
-// lessons end with practice: multiple choice that lasts until every question has
-// been answered correctly; a missed question comes back a few questions later.
+// lessons end with practice that lasts until every question has been answered
+// correctly; a missed question comes back a few questions later. Names and
+// letters are multiple choice; transliterations are typed.
 
 import { nfc } from './hebrew';
 import { shuffle } from './srs';
 import type { Copy, LessonKind, LessonQuiz, LetterEntry, SectionDef } from './types';
-import { BARE_SHIN, dottedVariants, letterTable, wordItem, type WordItem, type WordLetter } from './words';
+import { BARE_SHIN, dottedVariants, letterTable, normalizeAnswer, wordItem, type WordItem, type WordLetter } from './words';
 
 export interface LessonItem {
   /** The letter as written, NFC. Also the item's ID. */
@@ -35,8 +36,8 @@ export interface Lesson {
   introHeading?: string;
   /** Reading lessons: the pages after the first. */
   pages: Copy[];
-  /** Reading lessons: true/false questions after the last page. */
-  quiz?: LessonQuiz;
+  /** Reading lessons: each page's true/false questions, asked straight after it, or null. Index 0 is the first page (`intro`), 1 is `pages[0]`… */
+  quizzes: (LessonQuiz | null)[];
   /** Shown on the "Lesson complete" screen; may be empty. */
   complete: Copy;
   /** Letters taught on their own pages; empty except in letters lessons. */
@@ -99,7 +100,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         intro: lesson.intro,
         introHeading: lesson.introHeading,
         pages: lesson.pages,
-        quiz: lesson.quiz,
+        quizzes: lesson.quizzes,
         complete: lesson.complete,
         items,
         review,
@@ -131,7 +132,7 @@ export function lessonsIn(sections: Section[]): Lesson[] {
 
 /**
  * 'name': the letter is shown, choose its name. 'letter': the name is given,
- * choose the letter. 'translit': the letter is shown, choose its transliteration.
+ * choose the letter. 'translit': the letter is shown, type its transliteration.
  */
 export type Direction = 'name' | 'letter' | 'translit';
 
@@ -141,7 +142,7 @@ export const DIRECTIONS: Direction[] = ['name', 'letter', 'translit'];
 export interface Question {
   item: LessonItem;
   direction: Direction;
-  /** The answer plus wrong answers, in display order. */
+  /** The answer plus wrong answers, in display order. Empty for 'translit', which is typed. */
   options: LessonItem[];
 }
 
@@ -175,24 +176,8 @@ export const RETRY_GAP = 3;
 
 type Random = () => number;
 
-/**
- * The answer plus up to three wrong answers, preferring letters that look like
- * it. For a transliteration question the four options all have different
- * transliterations (several letters share one: ב and ו are both v), so only
- * the answer is right.
- */
-export function chooseOptions(
-  item: LessonItem,
-  known: LessonItem[],
-  lookAlikes: string[][],
-  random: Random = Math.random,
-  direction: Direction = 'name',
-): LessonItem[] {
-  if (direction === 'translit') {
-    const seen = new Set([item.translit]);
-    const wrong = shuffle(known, random).filter((k) => !seen.has(k.translit) && seen.add(k.translit));
-    return shuffle([item, ...wrong.slice(0, OPTION_COUNT - 1)], random);
-  }
+/** The answer plus up to three wrong answers, preferring letters that look like it. */
+export function chooseOptions(item: LessonItem, known: LessonItem[], lookAlikes: string[][], random: Random = Math.random): LessonItem[] {
   const similar = new Set(lookAlikes.filter((group) => group.some((g) => nfc(g) === item.id)).flat().map(nfc));
   const others = known.filter((k) => k.id !== item.id);
   const alike = shuffle(others.filter((o) => similar.has(o.id)), random).slice(0, MAX_LOOK_ALIKES);
@@ -201,16 +186,38 @@ export function chooseOptions(
   return shuffle([item, ...wrong], random);
 }
 
+/** A question's options: none for a transliteration, which is typed. */
+const optionsFor = (item: LessonItem, direction: Direction, known: LessonItem[], lookAlikes: string[][], random: Random) =>
+  direction === 'translit' ? [] : chooseOptions(item, known, lookAlikes, random);
+
+/**
+ * A letter as a one-letter word, so a typed transliteration can be checked
+ * like a word's: right if it's the letter's transliteration (ב and ו are both
+ * v, so v is right for either), and near misses spotted the same way.
+ */
+export function letterWord(item: LessonItem): WordItem {
+  return { word: item.id, count: 0, letters: [{ letter: item.id, name: item.name, translit: item.translit }], translit: item.translit };
+}
+
+/**
+ * The letter whose name an answer is (`bet` for ב), if it is one. A typed
+ * transliteration question wants the letter's transliteration, not its name.
+ */
+export function typedName(answer: string, known: LessonItem[]): LessonItem | null {
+  const typed = normalizeAnswer(answer);
+  return known.find((k) => normalizeAnswer(k.name) === typed || normalizeAnswer(k.nameTranslit) === typed) ?? null;
+}
+
 /**
  * A lesson asks about every letter three ways, one round each: name it, pick it
- * by its name, then match it to its transliteration. A review asks about each
+ * by its name, then type its transliteration. A review asks about each
  * letter once, in a random one of those ways.
  */
 export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Random = Math.random): Practice {
   const ask = (item: LessonItem, direction: Direction): Question => ({
     item,
     direction,
-    options: chooseOptions(item, lesson.known, lookAlikes, random, direction),
+    options: optionsFor(item, direction, lesson.known, lookAlikes, random),
   });
   let queue: Question[];
   if (lesson.review) {
@@ -236,7 +243,7 @@ export function advance(practice: Practice, wasCorrect: boolean, lesson: Lesson,
   if (wasCorrect) return { ...practice, queue: rest, correct: practice.correct + 1 };
   const retry: Question = {
     ...current,
-    options: chooseOptions(current.item, lesson.known, lookAlikes, random, current.direction),
+    options: optionsFor(current.item, current.direction, lesson.known, lookAlikes, random),
   };
   const at = Math.min(RETRY_GAP, rest.length);
   return { ...practice, queue: [...rest.slice(0, at), retry, ...rest.slice(at)], missed: practice.missed + 1 };

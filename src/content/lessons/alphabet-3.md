@@ -1,6 +1,6 @@
 # Kaf to Nun
 
-Four letters from the middle of the alphabet. Three of them (כ מ נ) take a different shape at the end of a word; those final forms are Lesson 6.
+Four letters from the middle of the alphabet. 
 
 ![The alphabet chart with this lesson's letters in red: כ Kaf, ל Lamed, מ Mem, נ Nun](images/ink/alphabet-chart-3.png)
 

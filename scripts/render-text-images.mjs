@@ -29,6 +29,9 @@
 // (`red`, its 0-based index) and the sound that letter makes underneath.
 // `caption` replaces the "sounds like…" line.
 //
+// An image with `filled` shows a short spelling (`short`), an arrow, and the
+// whole words (`full`) with every letter the short one left out in red.
+//
 // An image with `egyptian: true` is the Egyptian figure: a meaning sign, sound signs, and both in a name.
 //
 // An image with `chart` shows the 22 letters (CHART) right to left, eight to a
@@ -50,6 +53,8 @@ import { fileURLToPath } from 'node:url';
 const IMAGES = [
   // Egyptian: a meaning sign (the sun) and sound signs (mouth + arm), then both in Ra's name.
   { file: 'egyptian-ra.png', egyptian: true },
+  // English with the vowels left out, then filled back in.
+  { file: 'no-vowels-english.png', filled: { short: 'Lrg Drnk n Hmbrgr', full: 'Large Drink and Hamburger' } },
   { file: 'abjad-unpointed.png', text: 'אני אוהב לקרוא ספרים', hebrew: true },
   { file: 'abjad-letters.png', text: 'ʾny ʾvhb lqrwʾ sfrym' },
   { file: 'abjad-pronounced.png', text: 'ani ohev likro sfarim' },
@@ -108,6 +113,8 @@ const IMAGES = [
   { file: 'alphabet-chart-3.png', chart: 'כלמנ' },
   { file: 'alphabet-chart-4.png', chart: 'סעפצ' },
   { file: 'alphabet-chart-5.png', chart: 'קרשת' },
+  // Final forms: the five letters that have one.
+  { file: 'alphabet-chart-6.png', chart: 'כמנפצ' },
   // English characters that look alike, then the Hebrew pair everyone mixes up first.
   {
     file: 'english-look-alikes.png',
@@ -372,7 +379,22 @@ function paintBase(text, index) {
     .join('');
 }
 
-function card({ text, hebrew, marks, pairs, words, sounds, chart, egyptian, lookalikes }) {
+/** Colour every letter of `full` that `short` leaves out (matched in order, ignoring case). */
+function paintFilled(short, full) {
+  const kept = Array.from(short.toLowerCase());
+  let j = 0;
+  return Array.from(full)
+    .map((ch) => {
+      if (j < kept.length && ch.toLowerCase() === kept[j]) {
+        j += 1;
+        return escape(ch);
+      }
+      return `<span style="color:${RED}">${escape(ch)}</span>`;
+    })
+    .join('');
+}
+
+function card({ text, hebrew, marks, pairs, words, sounds, chart, egyptian, filled, lookalikes }) {
   if (egyptian) return egyptianCard();
   if (lookalikes) {
     const { groups, sans, hebrew: rtl, guides, caption, size } = lookalikes;
@@ -394,6 +416,9 @@ function card({ text, hebrew, marks, pairs, words, sounds, chart, egyptian, look
     const lines = guides ? '<div class="guide"></div><div class="guide"></div>' : '';
     const many = groups.length > 2 ? ' many' : '';
     return `<div class="card lookalikes${sans ? ' sans' : ''}${many}"><div class="sets" dir="${rtl ? 'rtl' : 'ltr'}">${sets}${lines}</div>${caption ? `<div class="caption">${escape(caption)}</div>` : ''}</div>`;
+  }
+  if (filled) {
+    return `<div class="card filled"><div class="short">${escape(filled.short)}</div><div class="arrow">↓</div><div class="full">${paintFilled(filled.short, filled.full)}</div></div>`;
   }
   if (chart) {
     const red = typeof chart === 'string' ? Array.from(chart) : [];
@@ -487,6 +512,8 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .letter .he { font-size: 60px; line-height: 1.4; }
       .letter .name { font-size: 20px; }
       .letter .sound { font-size: 18px; opacity: 0.7; }
+      .filled { line-height: 1.3; }
+      .filled .short, .filled .full { font-size: 48px; }
       .egy { line-height: 1.25; }
       .egy .kinds { display: flex; justify-content: center; align-items: center; gap: 48px; }
       .egy .kind { display: flex; flex-direction: column; align-items: center; }

@@ -36,7 +36,19 @@ Which letter is this?
 
 ## quiz.translit-prompt
 
-How is this letter transliterated?
+Type this letter's transliteration.
+
+## quiz.letter-name
+
+That's a letter's name. Here, type the letter's transliteration instead: what you'd write for it in a word, usually just one character.
+
+## quiz.letter-vowels
+
+Just the letter here, no vowels. Type what you'd write for it in a word and try again.
+
+## quiz.letter-dots
+
+This letter has no dot, so read it as it's written without one, and try again.
 
 ## quiz.word-prompt
 
