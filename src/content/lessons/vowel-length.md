@@ -6,11 +6,11 @@ Here's the whole picture: five sounds, each with long and short versions.
 
 | Sound | Long | Short |
 |---|---|---|
-| a | Qamets מָ | Patah מַ |
-| e | Tsere מֵ, Tsere yod מֵי | Segol מֶ |
-| i | Hireq yod מִי | Hireq מִ |
-| o | Holem מֹ, Holem vav מוֹ | Qamets hatuf (Lesson 17) |
-| u | Shureq מוּ | Qibbuts מֻ |
+| a | Qamets ◌ָ | Patah ◌ַ |
+| e | Tsere ◌ֵ, Tsere yod ◌ֵי | Segol ◌ֶ |
+| i | Hireq yod ◌ִי | Hireq ◌ִ |
+| o | Holem ◌ֹ, Holem vav ◌וֹ | Qamets hatuf (Lesson 17) |
+| u | Shureq ◌וּ | Qibbuts ◌ֻ |
 
 The rule of thumb: **a vowel letter makes it long.** After that, it's Qamets, Tsere and Holem that are long, and Patah, Segol, Hireq and Qibbuts that are short.
 

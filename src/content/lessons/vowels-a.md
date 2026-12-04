@@ -12,7 +12,7 @@ Put together: *a-dam*.
 
 ### How these lessons work
 
-Each vowel mark sits under (or over, or beside) a letter, and you say it **after** that letter. So we'll show every vowel on the same letter, Mem (מ), and read it as a syllable: מָ is *ma*.
+Each vowel mark sits under (or over, or beside) a letter, and you say it **after** that letter. On its own page, a vowel sits on a dotted circle, ◌, which just means "a letter goes here": ◌ָ is *a*, so מָ is *ma* and דָ is *da*.
 
 Each vowel's page has one more line than the letters had: its **length**. Hebrew vowels come in long and short versions. Today they sound the same, and transliteration doesn't show the difference, so we'll be honest: you won't need it for reading. But later lessons lean on it (it decides some of the trickier rules), so the practice will ask you about it too.
 

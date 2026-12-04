@@ -26,32 +26,27 @@ export interface LessonItem {
   sound: string;
   /** How to recognize it. */
   tip: Copy;
-  /** Vowels: the vowel's own transliteration ('a'); `translit` is the syllable's ('ma'). */
-  vowelTranslit?: string;
   /** Vowels: long, short or reduced. */
   length?: Length;
 }
 
-/** The letter vowels are shown on in lessons: מ, so the syllables read ma, me, mi… */
-export const LESSON_VOWEL_CARRIER = 'מ';
-/** Hateph vowels are shown on ח, the way they're mostly found: under a guttural. */
-export const HATEPH_CARRIER = 'ח';
+/**
+ * What lessons show a vowel on: a dotted circle, the usual stand-in for "a
+ * letter goes here", so the mark isn't read as part of a real letter.
+ */
+export const VOWEL_PLACEHOLDER = '\u25CC';
 
-/** A vowel as a lesson teaches it, on its carrier letter. */
-export function vowelItem(v: VowelEntry, letters: LetterEntry[], tip: Copy): LessonItem {
-  const carrier = v.kind === 'reduced' && v.name !== 'Shewa' ? HATEPH_CARRIER : LESSON_VOWEL_CARRIER;
-  const carrierTranslit = letters.find((l) => nfc(l.letter) === carrier)?.translit;
-  if (carrierTranslit === undefined) throw new Error(`No letter ${carrier} in the alphabet data`);
+/** A vowel as a lesson teaches it, on the placeholder (◌ָ). */
+export function vowelItem(v: VowelEntry, tip: Copy): LessonItem {
   return {
-    id: nfc(carrier + v.sign),
+    id: nfc(VOWEL_PLACEHOLDER + v.sign),
     kind: 'vowel',
     name: v.name,
     hebrewName: nfc(v.hebrewName),
     nameTranslit: v.nameTranslit,
-    translit: carrierTranslit + v.translit,
+    translit: v.translit,
     sound: v.sound,
     tip,
-    vowelTranslit: v.translit,
     length: v.kind === 'vowel letter' ? 'long' : v.kind,
   };
 }
@@ -109,7 +104,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
   const table = letterTable(letters);
   const dotted = dottedVariants(letters);
   const noTip = (v: VowelEntry): Copy => ({ text: '', file: 'notes/vowels.md', section: v.name });
-  const vowelPool = vowels.map((v) => vowelItem(v, letters, noTip(v)));
+  const vowelPool = vowels.map((v) => vowelItem(v, noTip(v)));
   const known: LessonItem[] = []; // in course order: a section's lessons, then its subsections
   const taughtIn = new Map<string, LessonItem[]>(); // lesson ID → its items
 
@@ -118,7 +113,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
     const lessons = def.lessons.map((lesson, i): Lesson => {
       const items = lesson.letters.map(({ letter, tip }): LessonItem => {
         const vowel = byVowel.get(letter);
-        if (vowel) return vowelItem(vowel, letters, tip);
+        if (vowel) return vowelItem(vowel, tip);
         // A bare ש is taught as one letter, from Shin's card (its `taught` adds Sin's sound).
         const entry = byLetter.get(nfc(letter)) ?? (nfc(letter) === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
         if (!entry) throw new Error(`Lesson ${lesson.id}: no letter or vowel ${letter} in the alphabet data`);

@@ -195,11 +195,11 @@ describe('practice', () => {
 });
 
 describe('vowel lessons', () => {
-  it('teach each vowel on a carrier letter, with its sound and length', () => {
+  it('teach each vowel on a placeholder, not a letter, with its sound and length', () => {
     const [qamets, patah] = lesson('vowels-a').items;
-    expect([qamets.kind, qamets.id, qamets.translit, qamets.length]).toEqual(['vowel', nfc('מָ'), 'ma', 'long']);
-    expect([patah.id, patah.translit, patah.length]).toEqual([nfc('מַ'), 'ma', 'short']);
-    expect(lesson('shewa').items.find((i) => i.name === 'Hateph patah')!.id).toBe(nfc('חֲ'));
+    expect([qamets.kind, qamets.id, qamets.translit, qamets.length]).toEqual(['vowel', nfc('◌ָ'), 'a', 'long']);
+    expect([patah.id, patah.translit, patah.length]).toEqual([nfc('◌ַ'), 'a', 'short']);
+    expect(lesson('shewa').items.find((i) => i.name === 'Hateph patah')!.id).toBe(nfc('◌ֲ'));
     for (const item of lesson('vowel-letters').items) expect(item.length).toBe('long');
   });
 

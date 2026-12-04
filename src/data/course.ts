@@ -1,5 +1,6 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { nfc } from '../engine/hebrew';
+import { VOWEL_PLACEHOLDER } from '../engine/lessons';
 import { parseQuiz } from '../engine/quiz';
 import type { Direction, LessonDef, LessonKind, LessonQuiz, SectionDef, VowelEntry, WordAnswer, WordBankEntry } from '../engine/types';
 import { mergeWordBanks, syllableBank } from '../engine/words';
@@ -68,9 +69,9 @@ const vowel = (name: string): VowelEntry => {
 };
 /** The vowels taught in Lessons 3–6: what the vowel Sight Reading levels put on a letter. */
 const MARKED_VOWELS = ['Qamets', 'Patah', 'Tsere', 'Segol', 'Hireq', 'Holem', 'Qibbuts', 'Holem vav', 'Shureq', 'Hireq yod', 'Tsere yod'].map(vowel);
-/** Vowels as lessons show them, on מ (see LESSON_VOWEL_CARRIER). */
+/** Vowels as lessons show them, on the placeholder ◌ (see VOWEL_PLACEHOLDER). */
 function onCarrier(...names: string[]): string[] {
-  return names.map((n) => nfc('מ' + vowel(n).sign));
+  return names.map((n) => nfc(VOWEL_PLACEHOLDER + vowel(n).sign));
 }
 const byLetter = (...list: string[]) => letters.filter((l) => list.includes(nfc(l.letter)));
 /** Every letter that can start a syllable: no final forms, and ש only with its dot. */

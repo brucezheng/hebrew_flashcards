@@ -48,7 +48,7 @@ Which one is this vowel?
 
 ## quiz.vowel-translit-prompt
 
-How is this syllable transliterated?
+How is this vowel transliterated?
 
 ## quiz.length-prompt
 

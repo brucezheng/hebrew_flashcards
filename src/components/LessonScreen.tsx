@@ -531,16 +531,7 @@ function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) 
           <div>
             <dt>Transliteration</dt>
             <dd>
-              {item.vowelTranslit !== undefined ? (
-                <>
-                  <Translit text={item.vowelTranslit} />{' '}
-                  <span className="detail-gloss">
-                    (<He className="inline-he">{item.id}</He> is <Translit text={item.translit} />)
-                  </span>
-                </>
-              ) : (
-                <Translit text={item.translit} />
-              )}
+              <Translit text={item.translit} />
             </dd>
           </div>
           {item.length && (
