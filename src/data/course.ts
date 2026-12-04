@@ -1,6 +1,6 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { parseTrueFalse } from '../engine/quiz';
-import type { LessonDef, LessonKind, LessonQuiz, SectionDef, WordBankEntry } from '../engine/types';
+import type { Copy, LessonDef, LessonKind, LessonQuiz, SectionDef, WordBankEntry } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
 import { PSALM_2 } from './psalm2';
@@ -13,8 +13,11 @@ import { PSALM_2 } from './psalm2';
 //                                    'reading' lessons: one more page per section
 //                                      (no text before the first "##": that
 //                                      section is page 1, with its heading),
-//                                      except "## Quiz": true/false questions at
-//                                      the end (format in src/engine/quiz.ts)
+//                                      except "## Quiz" sections: true/false
+//                                      questions on the page just before, asked
+//                                      before the next page (format in
+//                                      src/engine/quiz.ts). Headings must differ,
+//                                      so use "## Quiz: <page>" for several.
 //                                    'letters' lessons: one section per letter
 //                                      taught, headed by the letter, holding its tip
 //                                    'review' lessons: no sections
@@ -55,6 +58,7 @@ const OUTLINE: SectionOrder[] = [
       {
         id: 'letters',
         lessons: [
+          { id: 'letters-intro', kind: 'reading' },
           { id: 'alphabet-1', kind: 'letters' },
           { id: 'alphabet-2', kind: 'letters' },
           { id: 'alphabet-3', kind: 'letters' },
@@ -74,8 +78,8 @@ const OUTLINE: SectionOrder[] = [
   },
 ];
 
-/** In a reading lesson, the section holding its true/false questions. */
-const QUIZ_SECTION = 'Quiz';
+/** In a reading lesson, a section of true/false questions: "## Quiz", or "## Quiz: <anything>" to tell several apart. */
+const QUIZ_SECTION = /^Quiz(?::|$)/;
 /** In any lesson, the text on its "Lesson complete" screen. */
 const COMPLETE_SECTION = 'Complete';
 
@@ -85,41 +89,63 @@ function title(file: string): string {
   return title;
 }
 
+/**
+ * A reading lesson's pages and the questions on each. `intro` is the text before
+ * the first "##"; when it's empty, the first section is page 1. A quiz section
+ * belongs to the page just before it.
+ */
+export function readingPages(
+  file: string,
+  intro: Copy,
+  sections: Copy[],
+): { pages: Copy[]; introHeading?: string; quizzes: (LessonQuiz | null)[] } {
+  const pages: Copy[] = intro.text.trim() ? [intro] : [];
+  const quizzes: (LessonQuiz | null)[] = pages.map(() => null);
+  for (const section of sections) {
+    if (!QUIZ_SECTION.test(section.section ?? '')) {
+      pages.push(section);
+      quizzes.push(null);
+      continue;
+    }
+    const where = `src/content/${file}, ## ${section.section}`;
+    if (pages.length === 0) throw new Error(`${where}: a quiz goes after the page it asks about, and there's no page before it`);
+    if (quizzes.at(-1)) throw new Error(`${where}: the page before already has a quiz; put its questions in one section`);
+    let quiz: LessonQuiz;
+    try {
+      quiz = { source: section, questions: parseTrueFalse(section.text) };
+    } catch (e) {
+      throw new Error(`${where}: ${(e as Error).message}`);
+    }
+    if (quiz.questions.length === 0) throw new Error(`${where}: no questions`);
+    quizzes[quizzes.length - 1] = quiz;
+  }
+  if (pages.length === 0) return { pages: [intro], quizzes: [null] };
+  return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, quizzes };
+}
+
 function lessonFromFile({ id, kind, words = [] }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
+  // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
+  const headings = all.map((s) => s.section);
+  const repeated = headings.find((h, i) => headings.indexOf(h) !== i);
+  if (repeated) throw new Error(`src/content/${file}: two sections are headed "## ${repeated}"; give each its own heading`);
   const complete = all.find((s) => s.section === COMPLETE_SECTION) ?? { text: '', file, section: COMPLETE_SECTION };
   const sections = all.filter((s) => s.section !== COMPLETE_SECTION);
   if (kind === 'letters' && sections.length === 0) throw new Error(`src/content/${file}: a letters lesson needs a "## letter" section per letter`);
   if ((kind === 'review' || kind === 'words') && sections.length > 0) throw new Error(`src/content/${file}: a ${kind} lesson has no sections`);
   if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
-  const quizSection = kind === 'reading' ? sections.find((s) => s.section === QUIZ_SECTION) : undefined;
-  let quiz: LessonQuiz | undefined;
-  if (quizSection) {
-    try {
-      quiz = { source: quizSection, questions: parseTrueFalse(quizSection.text) };
-    } catch (e) {
-      throw new Error(`src/content/${file}, ## ${QUIZ_SECTION}: ${(e as Error).message}`);
-    }
-    if (quiz.questions.length === 0) throw new Error(`src/content/${file}: "## ${QUIZ_SECTION}" has no questions`);
-  }
-  let intro = copy(file, null);
-  let introHeading: string | undefined;
-  let pages = kind === 'reading' ? sections.filter((s) => s !== quizSection) : [];
-  // A reading lesson whose file goes straight into "## Heading": that's page 1.
-  if (kind === 'reading' && !intro.text.trim() && pages.length > 0) {
-    [intro, ...pages] = pages;
-    introHeading = intro.section!;
-  }
+  const intro = copy(file, null);
+  const reading = kind === 'reading' ? readingPages(file, intro, sections) : undefined;
   return {
     id,
     kind,
     title: title(file),
-    intro,
-    introHeading,
+    intro: reading ? reading.pages[0] : intro,
+    introHeading: reading?.introHeading,
     letters: kind === 'letters' ? sections.map((tip) => ({ letter: tip.section!, tip })) : [],
-    pages,
-    quiz,
+    pages: reading ? reading.pages.slice(1) : [],
+    quizzes: reading ? reading.quizzes : [],
     words: kind === 'words' ? words : [],
     complete,
   };

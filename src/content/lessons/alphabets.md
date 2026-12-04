@@ -8,15 +8,17 @@ Our first step in learning Biblical Hebrew is learning how to read it. You will 
 
 Before we do that, we'll do a little detour on history and linguistics.
 
-> In the beginning was the Word
+### Language and its written form
 
-The word for "Word" in Hebrew, *Davar* דָּבָר can also mean "thing". It's just a really general utility word.
+> In the beginning was the Word
 
 Language is something that happens wherever there are humans. There actually is a documented case where students at a deaf school in Nicaragua spontaneously developed a [robust sign language over a few years](https://en.wikipedia.org/wiki/Nicaraguan_Sign_Language).
 
 Written Language is a tool, invented through intentional effort and learned with intentional effort. It is imperfect and various writing systems have various tradeoffs.
 
 For example, English writing preserves linguistic heritage, but has ambiguity. We can tell that *Photograph* (because it uses "ph") we can tell is derived from Greek. However it is spelled exactly the same as "Fotograf" (if that was a word), which is ambiguous (two different words can sound the same). The ambiguity is so high with our language that we have competitions called "Spelling bees".
+
+### Letters that make sounds
 
 Written language was not developed to capture spoken language. It seems to have been developed in order to track debts, and then later humans started using it to record other things.
 
@@ -26,13 +28,24 @@ Written language eventually started capturing sounds. Egyptian shows how that we
 
 *\*These signs don't write the vowels, so we don't actually know if it's pronounced "rah", just an educated guess.*
 
-The sun is there for its meaning. It says "sun", and it isn't pronounced. The mouth and the arm are there for their sound, and together they say *ra*\*. Put all three together and that's Ra's name, with the sun still sitting there saying nothing.
+The sun is there for its meaning. It says "sun", and it isn't pronounced. The mouth and the arm are there for their sound, and together they say *ra*\*. Just the mouth and arm aren't Ra's name, it's all three, even though the sun character doesn't actually have a pronunciation.
 
-Then someone had a *huge* idea. What if we only had characters that made sounds, and then our entire writing system was that way? Enter the alphabet:
+Eventually though, someone had a *huge* idea. What if we only had characters that made sounds, and then our entire writing system was that way?
 
 ![The Phoenician alphabet: 22 letters, each with its name and sound](images/ink/phoenician-alphabet.svg)
 
 *The Phoenician alphabet. Image by Luca, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Phoenician_alphabet.svg)*
+
+## Quiz: Invention of the Alphabets
+
+- True: Languages have come into existence almost spontaneously.
+  Every human group has language. Deaf students in Nicaragua developed a full sign language in a few years, without being taught one.
+- True: Written language is invented.
+  Writing is a tool: it's developed with intentional effort, and has to be learned with intentional effort.
+- False: Writing was invented to record spoken language.
+  It seems to have been developed to track debts, and only later used to record other things.
+- True: Egyptian writing mixed characters for meaning with characters for sound.
+  The sun sign means "sun" and has no pronunciation, while a mouth and an arm stand for the sounds in *ra*.
 
 ## Abjads and Diacritics
 
@@ -40,17 +53,21 @@ Then someone had a *huge* idea. What if we only had characters that made sounds,
 
 *The Phoenician alphabet. Image by Luca, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Phoenician_alphabet.svg)*
 
-Lets look at this again though. Do you notice anything?
+This is the Phonecian alphabet, which is related to many alphabets you probably are familiar with, including the English alphabet. Here's something to notice about this alphabet though: There's no vowels written down. Oh, they said vowels for sure. They just didn't write them down. Why not? Probably because they didn't even think about it because it wasn't necessary.
 
-There's no vowels.
+What's this say?
 
-Yep, by default the first alphabets didn't have any markings for vowels. Technically, these are called "Abjads". Biblical Hebrew also uses an Abjad.
+![Lrg Drnk n Hmbrgr, then Large Drink and Hamburger with the letters you filled in, in red](images/ink/no-vowels-english.png)
 
-Why no vowels? Probably because the first users didn't need it.
+While the vowels are nice to have, you didn't actually need them to read the top line, right? That's basically what Hebrew is like to any native speaker.
 
-What's this say? "Lrg Drnk n Hmbrgr". Did you need the vowels written out?
+An alphabet system without letters for vowels is called an "Abjad".
 
-Writing down the vowels was a later big brained idea, and it was probably done because it was for a language like Greek where the vowels are more important to differentating words in the language itself. In modern Hebrew, the majority of written text still omits vowels. For example:
+Writing down the vowels explicitly was a later idea, and it was probably done because languages such as Greek worked differently, where vowels are important to know.
+
+### How "no vowels" this works in hebrew writing
+
+In modern Hebrew, the majority of written text still omits vowels. For example:
 
 ![אני אוהב לקרוא ספרים](images/ink/abjad-unpointed.png)
 
@@ -62,42 +79,34 @@ But is pronounced
 
 ![ani ohev likro sfarim](images/ink/abjad-pronounced.png)
 
-But if you take *lessons* to learn modern hebrew, you'll probably see something like
+### Diacritics: added stuff to help us non-native speakers
+
+For someone who isn't a native hebrew speaker, not having any hints on what the vowels are is really difficult though. So if you take lessons to learn modern hebrew, you'll get Hebrew with... extra stuff:
 
 ![אֲנִי אוֹהֵב לִקְרֹא סְפָרִים](images/ink/abjad-pointed.png)
 
-Do you see the dots?
+All this stuff in red has been added:
 
 ![אֲנִי אוֹהֵב לִקְרֹא סְפָרִים, with the vowel points and dots in red](images/ink/abjad-pointed-red.png)
 
-What are those dots? They are vowels.
+These dots are actually markings that indiciate what vowels are in the word.
 
-Wait wait wait don't leave!
-
-I didn't lie to you when I said that Hebrew doesn't have characters for vowels. Because in Jesus' time, there weren't any vowel markings:
+These dots are *not* a part of the original writing system. In Jesus' time, there were no marks:
 
 ![Four lines of Dead Sea Scroll 4Q162: Hebrew letters written in ink, with no vowel points](images/dead-sea-scroll-4q162.jpg)
 
 *Dead Sea Scroll 4Q162, at the Jordan Museum in Amman. Photo by Berthold Werner (cropped and brightened), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Amman_BW_13.JPG)*
 
-The vowel markings were added later (like, way later, between 6th and 10th century AD) by communities that wanted to preserve the "true" pronuncation of the words and prevent misinterpretation. But it's important to note that these markings are *NOT* part of the source text. Even to this day, texts used for certain religious/ritual purposes (like synagogue readings) can't have diacritics.
+The vowel markings were added much later between the 6th and 10th century AD by communities that were linguistically far removed from the hebrwe of the bible. So like us, they were people that basically didn't know hebrew very well (compared to a 1st century Rabbi) but wanted help with reading it.
 
 This explains another thing - why they are dots. These are annotative of the text, and prevent a level of tampering with the text itself that have made faith communities uncomfortable. They are also why they look so weird and are super difficult to read (my opinion).
 
-Oh, also, they added more stuff than just vowel marks. Generally speaking, this class of markings is called "Diacritics", and we'll have a dedicated section on them. For now, it's enough that you know that they exist and kind of... don't exist at the same time.
+Also, they added more stuff than just vowel marks. Generally speaking, this class of markings is called "Diacritics", and we'll have a dedicated section on them. For now, it's enough that you know that they exist and kind of... don't exist at the same time. Again, these markings are *NOT* part of the source text. Even today, texts used for certain religious/ritual purposes (like synagogue readings) can't have diacritics.
 
-Now we've given a primer on the hebrew writing system, we can dive in to learning some letters! After a short quiz.
+Time for another quiz! Then we are one step closer to actually learning letters.
 
-## Quiz
+## Quiz: Abjads and Diacritics
 
-- True: Languages have come into existence almost spontaneously.
-  Every human group has language. Deaf students in Nicaragua developed a full sign language in a few years, without being taught one.
-- True: Written language is invented.
-  Writing is a tool: it's developed with intentional effort, and has to be learned with intentional effort.
-- False: Writing was invented to record spoken language.
-  It seems to have been developed to track debts, and only later used to record other things.
-- True: Egyptian writing mixed characters for meaning with characters for sound.
-  The sun sign means "sun" and has no pronunciation, while a mouth and an arm stand for the sounds in *ra*.
 - True: An abjad is an alphabet with no letters for vowels.
   The first alphabets, like Phoenician, wrote the letters and left the vowels out. Biblical Hebrew uses an abjad too.
 - False: Most modern Hebrew text is written with vowel marks.

@@ -155,10 +155,10 @@ How to recognize ל…
 
 Then add `{ id: '<id>', kind: 'letters' }` to a section in `src/data/course.ts`, where it sets the lesson's place. The ID is saved when the lesson is finished, so don't rename it later. Each `##` letter must exist in `alphabet.ts`, which supplies its name, sound and audio. `kind: 'review'`, with a file that has no sections, makes a review of every letter taught earlier in the section. Add easily confused letters to `LOOK_ALIKES`; practice prefers them as wrong answers. `kind: 'words'` with `words: <a word bank>` (like `GENESIS_1` in `src/data/genesis1.ts`, a list of `{ word, count }`; `mergeWordBanks` combines several, adding up the counts of shared words), and a file with no sections, makes a word practice; every word must be bare letters, with no points.
 
-A **reading** lesson (`kind: 'reading'`) uses the same file format. The text after the title is the first page, and each `## Heading` starts another page. To give page 1 its own heading too, put no text before the first `##`: that section becomes page 1. A `## Quiz` section is not a page: it holds true/false questions, asked after the last page until every one is answered correctly.
+A **reading** lesson (`kind: 'reading'`) uses the same file format. The text after the title is the first page, and each `## Heading` starts another page. To give page 1 its own heading too, put no text before the first `##`: that section becomes page 1. A `## Quiz` section is not a page: it holds true/false questions about the page just before it, asked straight after that page (before the next one) until every one is answered correctly. A lesson can have one after each page. Section headings in a file must all differ, so give each one a name, like `## Quiz: Abjads and Diacritics`; anything after `Quiz:` is just a label.
 
 ```md
-## Quiz
+## Quiz: Reading direction
 
 - True: Hebrew is read from right to left.
 - False: Every Hebrew letter is a vowel.

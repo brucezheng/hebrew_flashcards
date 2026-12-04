@@ -446,7 +446,13 @@ while (!(await page.isVisible('[data-testid=lesson-done]')) && asked < 40) {
     await page.screenshot({ path: SHOTS + '14b-translit-question.png' });
     translitShot = true;
   }
-  await page.keyboard.press(String(q.options.indexOf(q.answer) + 1));
+  if (q.direction === 'translit') {
+    // Typed, like Sight Reading: Enter checks, Enter again continues.
+    await page.fill('[data-testid=word-input]', await page.getAttribute('.quiz-card', 'data-translit'));
+    await page.keyboard.press('Enter');
+  } else {
+    await page.keyboard.press(String(q.options.indexOf(q.answer) + 1));
+  }
   if (q.direction !== 'name' && !(await page.isVisible('.feedback.right'))) check(false, `right answer to ${q.answer} (${q.direction}) marked correct`);
   await page.keyboard.press('Enter');
 }

@@ -1,9 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
-import { advance, chooseOptions, progressThrough, startPractice, type Lesson, type LessonItem, type Practice, type Question } from '../engine/lessons';
+import {
+  advance,
+  chooseOptions,
+  letterWord,
+  progressThrough,
+  startPractice,
+  typedName,
+  type Lesson,
+  type LessonItem,
+  type Practice,
+  type Question,
+} from '../engine/lessons';
 import { answerQuiz, startQuiz, type Quiz } from '../engine/quiz';
-import { ROUNDS_TO_COMPLETE, type WordPractice } from '../engine/words';
+import {
+  findDotReadings,
+  findMixUp,
+  findShapeReadings,
+  hasVowels,
+  isRight,
+  ROUNDS_TO_COMPLETE,
+  specialCharacters,
+  type WordLetter,
+  type WordPractice,
+} from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
@@ -12,6 +33,7 @@ import { He, PlayButton, SpokenWord } from './Hebrew';
 import { Confetti } from './Confetti';
 import { isTypingTarget } from './StudySession';
 import { Translit } from './Translit';
+import { DotsNote, feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
 import { WordPracticeSession } from './WordPractice';
 
 type Phase =
@@ -24,7 +46,8 @@ type Phase =
   | { name: 'practice' }
   /** Words lessons: type words' transliterations. `run` gives each round fresh words. */
   | { name: 'words'; run: number }
-  | { name: 'quiz' }
+  /** Reading lessons: the true/false questions on a page, straight after it (0 is the first page). */
+  | { name: 'quiz'; page: number }
   | { name: 'done' };
 
 interface Props {
@@ -47,10 +70,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const [phase, setPhase] = useState<Phase>({ name: 'intro' });
   const [practice, setPractice] = useState<Practice | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
+  /** A typed transliteration, as submitted; null while still typing. */
+  const [typed, setTyped] = useState<string | null>(null);
   // Reading lessons' true/false quiz.
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [tfChosen, setTfChosen] = useState<boolean | null>(null);
-  const tfQuestion = phase.name === 'quiz' && quiz && lesson.quiz ? lesson.quiz.questions[quiz.queue[0]] : undefined;
+  const pageQuiz = phase.name === 'quiz' ? lesson.quizzes[phase.page] : null;
+  const tfQuestion = quiz && pageQuiz ? pageQuiz.questions[quiz.queue[0]] : undefined;
   const [checkQuestion, setCheckQuestion] = useState<Question | null>(null);
   const [wordRuns, setWordRuns] = useState(0);
   const question =
@@ -64,6 +90,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     }
     setPractice(startPractice(lesson, lookAlikes));
     setChosen(null);
+    setTyped(null);
     setPhase({ name: 'practice' });
   };
 
@@ -72,33 +99,33 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     setPhase({ name: 'done' });
   };
 
-  const beginQuiz = () => {
-    setQuiz(startQuiz(lesson.quiz?.questions.length ?? 0));
+  /** Reading lessons: the page after page `page` (0 is the first page), or the end of the lesson. */
+  const pageAfter = (page: number) => (page < lesson.pages.length ? setPhase({ name: 'page', index: page }) : finishReading());
+
+  /** Reading lessons: done reading page `page`. Its questions come next, if it has any. */
+  const finishPage = (page: number) => {
+    const questions = lesson.quizzes[page];
+    if (!questions) return pageAfter(page);
+    setQuiz(startQuiz(questions.questions.length));
     setTfChosen(null);
-    setPhase({ name: 'quiz' });
+    setPhase({ name: 'quiz', page });
   };
 
-  /** After the last page of a reading lesson: its quiz, if it has one. */
-  const afterReading = () => (lesson.quiz ? beginQuiz() : finishReading());
-
   const proceedQuiz = () => {
-    if (!quiz || !tfQuestion || tfChosen === null) return;
+    if (phase.name !== 'quiz' || !quiz || !tfQuestion || tfChosen === null) return;
     const after = answerQuiz(quiz, tfChosen === tfQuestion.answer);
     setQuiz(after);
     setTfChosen(null);
-    if (after.queue.length === 0) finishReading();
+    if (after.queue.length === 0) pageAfter(phase.page);
   };
 
   const forward = () => {
     if (phase.name === 'intro') {
-      if (lesson.kind === 'reading') {
-        if (lesson.pages.length > 0) setPhase({ name: 'page', index: 0 });
-        else afterReading();
-      } else if (lesson.items.length > 0) setPhase({ name: 'teach', index: 0 });
+      if (lesson.kind === 'reading') finishPage(0);
+      else if (lesson.items.length > 0) setPhase({ name: 'teach', index: 0 });
       else beginPractice();
     } else if (phase.name === 'page') {
-      if (phase.index + 1 < lesson.pages.length) setPhase({ name: 'page', index: phase.index + 1 });
-      else afterReading();
+      finishPage(phase.index + 1);
     } else if (phase.name === 'teach') {
       beginCheck(phase.index);
     } else if (phase.name === 'ready') {
@@ -136,11 +163,23 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     if (autoPlay) speaker.speak(question.item.hebrewName);
   };
 
+  const answerTyped = (answer: string) => {
+    if (!question || typed !== null) return;
+    setTyped(answer);
+    if (autoPlay) speaker.speak(question.item.hebrewName);
+  };
+
   const proceed = () => {
-    if (!practice || !question || !chosen) return;
-    const after = advance(practice, chosen === question.item.id, lesson, lookAlikes);
+    if (!practice || !question) return;
+    const right =
+      question.direction === 'translit'
+        ? typed !== null && isRight(letterWord(question.item), typed)
+        : chosen === question.item.id;
+    if (question.direction === 'translit' ? typed === null : !chosen) return;
+    const after = advance(practice, right, lesson, lookAlikes);
     setPractice(after);
     setChosen(null);
+    setTyped(null);
     if (after.queue.length === 0) {
       onComplete(lesson.id);
       setPhase({ name: 'done' });
@@ -151,7 +190,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const audio =
     phase.name === 'teach'
       ? lesson.items[phase.index].hebrewName
-      : question && (chosen || question.direction === 'letter')
+      : question && (chosen || typed !== null || question.direction === 'letter')
         ? question.item.hebrewName
         : null;
 
@@ -176,6 +215,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           e.preventDefault();
           proceedQuiz();
         }
+      } else if (question?.direction === 'translit') {
+        // The answer box handles its own keys.
       } else if (question) {
         const n = Number(e.key);
         if (!chosen && n >= 1 && n <= question.options.length) {
@@ -211,12 +252,12 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   );
   // Reading lessons: the intro is page 1, then one page per section of the file.
   const pageCount = lesson.pages.length + 1;
-  const lastPageLabel = lesson.quiz ? 'Start the quiz' : 'Finish lesson';
+  /** The button at the bottom of page `page` (0 is the first page). */
+  const pageButton = (page: number) =>
+    lesson.quizzes[page] ? 'Start the quiz' : page < lesson.pages.length ? 'Next page' : 'Finish lesson';
   const startLabel =
     lesson.kind === 'reading'
-      ? lesson.pages.length > 0
-        ? 'Next page'
-        : lastPageLabel
+      ? pageButton(0)
       : lesson.items.length > 0
         ? 'Start the lesson'
         : 'Start practice';
@@ -284,7 +325,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   if (phase.name === 'page') {
     const page = lesson.pages[phase.index];
-    const last = phase.index === lesson.pages.length - 1;
     return (
       <div className="lesson" data-testid="lesson-page">
         {heading}
@@ -298,27 +338,30 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
             Back
           </button>
           <button type="button" className="primary" onClick={forward}>
-            {last ? lastPageLabel : 'Next page'} <kbd>Enter</kbd>
+            {pageButton(phase.index + 1)} <kbd>Enter</kbd>
           </button>
         </div>
       </div>
     );
   }
 
-  if (phase.name === 'quiz' && quiz && tfQuestion && lesson.quiz) {
+  if (phase.name === 'quiz' && quiz && tfQuestion && pageQuiz) {
+    const pageTitle = phase.page === 0 ? (lesson.introHeading ?? lesson.title) : lesson.pages[phase.page - 1].section;
     const answered = tfChosen !== null;
     const right = tfChosen === tfQuestion.answer;
     return (
       <div className="session lesson">
         <div className="session-bar">
-          <span className="mode-badge">{lesson.title} · quiz</span>
+          <span className="mode-badge">{pageTitle} · quiz</span>
           <ProgressCount answered={quiz.correct + quiz.missed} left={quiz.queue.length} />
         </div>
         <ProgressBar answered={quiz.correct + quiz.missed} left={quiz.queue.length} />
         {import.meta.env.DEV && (
           <EditOnly>
-            <p className="copy-editor-label">All of this lesson's questions (src/content/{lesson.quiz.source.file} › ## Quiz)</p>
-            <Markdown copy={lesson.quiz.source} />
+            <p className="copy-editor-label">
+              All of this page's questions (src/content/{pageQuiz.source.file} › ## {pageQuiz.source.section})
+            </p>
+            <Markdown copy={pageQuiz.source} />
           </EditOnly>
         )}
         <div className="card quiz-card tf-card" data-answer={String(tfQuestion.answer)}>
@@ -463,7 +506,20 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         <ProgressCount answered={practice.correct + practice.missed} left={practice.queue.length} />
       </div>
       <ProgressBar answered={practice.correct + practice.missed} left={practice.queue.length} />
-      <QuestionCard key={`${practice.correct + practice.missed}`} question={question} chosen={chosen} onChoose={choose} />
+      {question.direction === 'translit' ? (
+        <TypedQuestionCard
+          key={`${practice.correct + practice.missed}`}
+          question={question}
+          answer={typed}
+          lesson={lesson}
+          lookAlikes={lookAlikes}
+          onAnswer={answerTyped}
+          onContinue={proceed}
+          onExit={onExit}
+        />
+      ) : (
+        <QuestionCard key={`${practice.correct + practice.missed}`} question={question} chosen={chosen} onChoose={choose} />
+      )}
       {chosen && (
         <div className="actions">
           <button type="button" className="primary wide" onClick={proceed}>
@@ -472,7 +528,15 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         </div>
       )}
       <p className="keys-hint">
-        <kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> continue · <kbd>S</kbd> audio · <kbd>Esc</kbd> leave
+        {question.direction === 'translit' ? (
+          <>
+            <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
+          </>
+        ) : (
+          <>
+            <kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> continue · <kbd>S</kbd> audio · <kbd>Esc</kbd> leave
+          </>
+        )}
       </p>
     </div>
   );
@@ -558,7 +622,7 @@ function QuestionCard({ question, chosen, onChoose }: { question: Question; chos
     <div className="card quiz-card" data-answer={item.id} data-direction={direction}>
       {direction !== 'letter' ? (
         <>
-          <Markdown copy={ui(direction === 'name' ? 'quiz.name-prompt' : 'quiz.translit-prompt')} className="quiz-prompt" />
+          <Markdown copy={ui('quiz.name-prompt')} className="quiz-prompt" />
           <div className="card-front">
             <He className="quiz-glyph">{item.id}</He>
             {chosen && <PlayButton text={item.hebrewName} />}
@@ -586,7 +650,7 @@ function QuestionCard({ question, chosen, onChoose }: { question: Question; chos
               onClick={() => onChoose(o.id)}
             >
               <kbd>{i + 1}</kbd>
-              {direction === 'name' ? o.name : direction === 'translit' ? <Translit text={o.translit} /> : <He>{o.id}</He>}
+              {direction === 'name' ? o.name : <He>{o.id}</He>}
             </button>
           );
         })}
@@ -600,15 +664,13 @@ function Feedback({ question, chosen }: { question: Question; chosen: string }) 
   const { item } = question;
   const right = chosen === item.id;
   const picked = question.options.find((o) => o.id === chosen)!;
-  // On a transliteration question, show each letter's transliteration too.
-  const caption = (o: LessonItem) => (question.direction === 'translit' ? `${o.name}, ${o.translit}` : o.name);
+  const caption = (o: LessonItem) => o.name;
   return (
     <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
       <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
       {right ? (
         <p>
-          <He className="inline-he">{item.id}</He> is {item.name}
-          {question.direction === 'translit' && <>, written {item.translit}</>}: {item.sound}.
+          <He className="inline-he">{item.id}</He> is {item.name}: {item.sound}.
         </p>
       ) : (
         <>
@@ -624,6 +686,87 @@ function Feedback({ question, chosen }: { question: Question; chosen: string }) 
           </div>
           <Markdown copy={item.tip} className="note" />
         </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A transliteration question: the letter is shown, and you type how it's
+ * transliterated, in the same box as Sight Reading. Typing a letter's name,
+ * vowels, or the dotted form's sound (b for ב) is misreading the task, not the
+ * letter: a note, and they try again.
+ */
+function TypedQuestionCard({
+  question,
+  answer,
+  lesson,
+  lookAlikes,
+  onAnswer,
+  onContinue,
+  onExit,
+}: {
+  question: Question;
+  answer: string | null;
+  lesson: Lesson;
+  lookAlikes: string[][];
+  onAnswer: (answer: string) => void;
+  onContinue: () => void;
+  onExit: () => void;
+}) {
+  const { item } = question;
+  const word = useMemo(() => letterWord(item), [item]);
+  const known = useMemo(
+    () => lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit })),
+    [lesson.known],
+  );
+  // Buttons for ' and ẖ, once a letter written with one has been taught.
+  const specials = useMemo(() => specialCharacters(lesson.known.map(letterWord)), [lesson.known]);
+  const answered = answer !== null;
+  const right = answered && isRight(word, answer);
+  const mixUp = answered && !right ? findMixUp(word, answer, known, lookAlikes) : null;
+  const shapes = answered && !right && !mixUp ? findShapeReadings(word, answer) : null;
+
+  const sendBack = (text: string) => {
+    if (isRight(word, text)) return null;
+    if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
+    if (hasVowels(text)) return <Markdown copy={ui('quiz.letter-vowels')} />;
+    const readings = findDotReadings(word, text, lesson.dotted);
+    return readings ? <DotsNote rule="quiz.letter-dots" readings={readings} /> : null;
+  };
+
+  return (
+    <div className="card quiz-card word-card" data-answer={item.id} data-direction="translit" data-translit={item.translit}>
+      <Markdown copy={ui('quiz.translit-prompt')} className="quiz-prompt" />
+      <div className="card-front">
+        <He className="quiz-glyph">{item.id}</He>
+        {answered && <PlayButton text={item.hebrewName} />}
+      </div>
+      <TranslitAnswer
+        answer={answer}
+        right={right}
+        specials={specials}
+        sendBack={sendBack}
+        onAnswer={onAnswer}
+        onContinue={onContinue}
+        onExit={onExit}
+      />
+      {answered && (
+        <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+          <p className="feedback-head">{feedbackHead(right, !!mixUp || !!shapes)}</p>
+          {shapes && <YodNote />}
+          {mixUp && <MixUpNote mixUp={mixUp} />}
+          <p>
+            <He className="inline-he">{item.id}</He> is {item.name}, written <Translit text={item.translit} />: {item.sound}.
+            {!right && (
+              <span className="muted">
+                {' '}
+                (you typed <span className="word-translit">{answer.trim()}</span>)
+              </span>
+            )}
+          </p>
+          {!right && <Markdown copy={item.tip} className="note" />}
+        </div>
       )}
     </div>
   );

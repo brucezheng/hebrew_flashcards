@@ -1,12 +1,14 @@
 # Final forms
 
-Five letters take a different shape when they come at the end of a word: Kaf, Mem, Nun, Pe and Tsade (כ מ נ פ צ). The name and the sound stay the same; only the shape changes.
+Five letters take a different shape when they come at the end of a word.
 
-Four of the five reach below the line: ך ן ף ץ. Final Mem (ם) stays on the line and closes into a box.
+![The alphabet chart with the five letters that have a final form in red: כ Kaf, מ Mem, נ Nun, פ Pe, צ Tsade](images/ink/alphabet-chart-6.png)
+
+The name and the sound stay the same; only the shape changes.
+
+A common theme is that most of the final forms go below the "baseline" for characters, similar to english p or g: ך ן ף ץ. Final Mem (ם) is the exception.
 
 ![Each of the five letters next to its final form, between a top line and a baseline: כ ך Kaf, מ ם Mem, נ ן Nun, פ ף Pe, צ ץ Tsade. Final Kaf, Nun, Pe and Tsade drop below the baseline; Final Mem sits on it.](images/ink/final-forms-baseline.png)
-
-On each letter's page there's a word that ends in it, next to a word where the same letter comes in the middle and keeps its usual shape.
 
 ## ך
 

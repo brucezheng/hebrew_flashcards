@@ -1,6 +1,6 @@
 # Samekh to Tsade
 
-Four more letters. Two of them (פ צ) also have final forms, which come in Lesson 6.
+Four more letters.
 
 ![The alphabet chart with this lesson's letters in red: ס Samekh, ע Ayin, פ Pe, צ Tsade](images/ink/alphabet-chart-4.png)
 

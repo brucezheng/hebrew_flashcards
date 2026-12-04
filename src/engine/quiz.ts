@@ -1,5 +1,6 @@
-// True/false quizzes at the end of reading lessons. The questions are written in
-// the lesson's Markdown file, in a "## Quiz" section, one list item each:
+// True/false quizzes in reading lessons, each asked straight after the page it's
+// about. The questions are written in the lesson's Markdown file, in a "## Quiz"
+// section (or "## Quiz: <page>") after that page, one list item each:
 //
 //   - True: Hebrew is read from right to left.
 //   - False: Every Hebrew letter is a vowel.
