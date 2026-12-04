@@ -34,6 +34,15 @@
 // An image with `chart` shows the 22 letters (CHART) right to left, eight to a
 // row, each over its name and sound. `chart: true` is the plain chart; a string
 // of letters, like 'אבגדה', shows the chart with those letters in red.
+//
+// An image with `lookalikes` shows characters that are easy to mix up, big and
+// side by side, each over its name (and `sub`, in grey). `groups` is a list of
+// sets shown next to each other. `sans: true` draws them in Arial, where English
+// l and I really do look alike. `hebrew: true` reads right to left. `guides: true`
+// draws the top line and the baseline of the first character across the set, so
+// a difference in height shows. `caption` goes underneath. A group can also be
+// `{ label, items }`, with one label under the whole set. `size` sets the
+// characters' font size, for sets that need to fit more in.
 
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
@@ -99,6 +108,119 @@ const IMAGES = [
   { file: 'alphabet-chart-3.png', chart: 'כלמנ' },
   { file: 'alphabet-chart-4.png', chart: 'סעפצ' },
   { file: 'alphabet-chart-5.png', chart: 'קרשת' },
+  // English characters that look alike, then the Hebrew pair everyone mixes up first.
+  {
+    file: 'english-look-alikes.png',
+    lookalikes: {
+      sans: true,
+      groups: [
+        [
+          { text: 'l', name: 'lowercase L' },
+          { text: 'I', name: 'capital i' },
+        ],
+        [
+          { text: 'O', name: 'the letter O' },
+          { text: '0', name: 'zero' },
+        ],
+      ],
+    },
+  },
+  {
+    file: 'vav-yod.png',
+    lookalikes: {
+      hebrew: true,
+      guides: true,
+      groups: [
+        [
+          { text: 'ו', name: 'Vav', sub: 'v' },
+          { text: 'י', name: 'Yod', sub: 'y' },
+        ],
+      ],
+    },
+  },
+  // Each final form next to its usual shape, between the top line and the baseline:
+  // all but Final Mem drop below the baseline.
+  {
+    file: 'final-kaf-baseline.png',
+    lookalikes: {
+      hebrew: true,
+      guides: true,
+      groups: [
+        [
+          { text: 'כ', name: 'Kaf' },
+          { text: 'ך', name: 'Final Kaf' },
+        ],
+      ],
+    },
+  },
+  {
+    file: 'final-mem-baseline.png',
+    lookalikes: {
+      hebrew: true,
+      guides: true,
+      groups: [
+        [
+          { text: 'מ', name: 'Mem' },
+          { text: 'ם', name: 'Final Mem' },
+        ],
+      ],
+    },
+  },
+  {
+    file: 'final-nun-baseline.png',
+    lookalikes: {
+      hebrew: true,
+      guides: true,
+      groups: [
+        [
+          { text: 'נ', name: 'Nun' },
+          { text: 'ן', name: 'Final Nun' },
+        ],
+      ],
+    },
+  },
+  {
+    file: 'final-pe-baseline.png',
+    lookalikes: {
+      hebrew: true,
+      guides: true,
+      groups: [
+        [
+          { text: 'פ', name: 'Pe' },
+          { text: 'ף', name: 'Final Pe' },
+        ],
+      ],
+    },
+  },
+  {
+    file: 'final-tsade-baseline.png',
+    lookalikes: {
+      hebrew: true,
+      guides: true,
+      groups: [
+        [
+          { text: 'צ', name: 'Tsade' },
+          { text: 'ץ', name: 'Final Tsade' },
+        ],
+      ],
+    },
+  },
+  // All five side by side, for the start of the final forms lesson.
+  {
+    file: 'final-forms-baseline.png',
+    lookalikes: {
+      hebrew: true,
+      guides: true,
+      size: 84,
+      groups: [
+        { label: 'Kaf', items: [{ text: 'כ' }, { text: 'ך' }] },
+        { label: 'Mem', items: [{ text: 'מ' }, { text: 'ם' }] },
+        { label: 'Nun', items: [{ text: 'נ' }, { text: 'ן' }] },
+        { label: 'Pe', items: [{ text: 'פ' }, { text: 'ף' }] },
+        { label: 'Tsade', items: [{ text: 'צ' }, { text: 'ץ' }] },
+      ],
+    },
+  },
   // One letter, two sounds. English s, then the same two Hebrew words with Bet's dot.
   {
     file: 's-sounds.png',
@@ -250,8 +372,29 @@ function paintBase(text, index) {
     .join('');
 }
 
-function card({ text, hebrew, marks, pairs, words, sounds, chart, egyptian }) {
+function card({ text, hebrew, marks, pairs, words, sounds, chart, egyptian, lookalikes }) {
   if (egyptian) return egyptianCard();
+  if (lookalikes) {
+    const { groups, sans, hebrew: rtl, guides, caption, size } = lookalikes;
+    const glyphStyle = size ? ` style="font-size:${size}px"` : '';
+    const sets = groups
+      .map((group) => {
+        const { label, items } = Array.isArray(group) ? { items: group } : group;
+        const cells = items
+          .map(
+            ({ text, name, sub }) =>
+              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
+          )
+          .join('');
+        return label
+          ? `<div class="labelled"><div class="set">${cells}</div><div class="name">${escape(label)}</div></div>`
+          : `<div class="set">${cells}</div>`;
+      })
+      .join('');
+    const lines = guides ? '<div class="guide"></div><div class="guide"></div>' : '';
+    const many = groups.length > 2 ? ' many' : '';
+    return `<div class="card lookalikes${sans ? ' sans' : ''}${many}"><div class="sets" dir="${rtl ? 'rtl' : 'ltr'}">${sets}${lines}</div>${caption ? `<div class="caption">${escape(caption)}</div>` : ''}</div>`;
+  }
   if (chart) {
     const red = typeof chart === 'string' ? Array.from(chart) : [];
     const cells = CHART.map(([he, name, sound]) => {
@@ -358,8 +501,41 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .egy .arrow { font-size: 34px; color: #6b665e; margin: 6px 0 2px; }
       .egy .name { display: flex; align-items: flex-start; gap: 40px; }
       .egy .cluster { display: flex; flex-direction: column; align-items: center; }
+      .lookalikes { line-height: 1.2; }
+      .lookalikes .sets { position: relative; display: flex; justify-content: center; gap: 120px; }
+      .lookalikes .set { display: flex; gap: 48px; }
+      .lookalikes .item { display: flex; flex-direction: column; align-items: center; min-width: 120px; }
+      .lookalikes .glyph { font-size: 140px; line-height: 1.25; position: relative; z-index: 1; }
+      .lookalikes.sans .glyph { font-family: Arial, sans-serif; line-height: 1.1; }
+      .lookalikes .base { display: inline-block; width: 0; height: 0; }
+      .lookalikes .name { font-size: 26px; white-space: nowrap; }
+      .lookalikes .sub { font-size: 24px; color: #6b665e; }
+      .lookalikes .guide { position: absolute; left: 25%; right: 25%; border-top: 2px dashed #b3ada3; }
+      .lookalikes .labelled { display: flex; flex-direction: column; align-items: center; }
+      .lookalikes.many { padding: 20px 8px; }
+      .lookalikes.many .sets { gap: 36px; }
+      .lookalikes.many .set { gap: 14px; }
+      .lookalikes.many .item { min-width: 0; }
+      .lookalikes.many .guide { left: 0; right: 0; }
+      .lookalikes .caption { font-size: 26px; color: #6b665e; font-style: italic; margin-top: 16px; }
     </style></head><body>${card(image)}</body></html>`);
   await page.evaluate(() => document.fonts.ready);
+  if (image.lookalikes?.guides) {
+    // Lines at the first character's top and at the baseline. An empty inline-block
+    // sits on the baseline; canvas gives how far the glyph reaches above it.
+    await page.evaluate(() => {
+      const sets = document.querySelector('.sets');
+      const glyph = document.querySelector('.glyph');
+      const style = getComputedStyle(glyph);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `${style.fontSize} ${style.fontFamily}`;
+      const ascent = ctx.measureText(glyph.textContent).actualBoundingBoxAscent;
+      const baseline = glyph.querySelector('.base').getBoundingClientRect().bottom - sets.getBoundingClientRect().top;
+      const [top, bottom] = document.querySelectorAll('.guide');
+      top.style.top = `${baseline - ascent - 1}px`;
+      bottom.style.top = `${baseline - 1}px`;
+    });
+  }
   await page.locator('.card').screenshot({ path: out(image.file), omitBackground: true });
   console.log(`wrote public/images/ink/${image.file}`);
 }
