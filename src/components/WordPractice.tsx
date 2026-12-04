@@ -7,6 +7,7 @@ import {
   findDotReadings,
   findMixUp,
   findShapeReadings,
+  findSlips,
   hasVowels,
   lookAlikeKey,
   isRight,
@@ -16,6 +17,7 @@ import {
   startWordPractice,
   type DotReading,
   type MixUp,
+  type Slip,
   type WordItem,
   type WordLetter,
   type WordPractice,
@@ -44,15 +46,15 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   const [practice, setPractice] = useState(() =>
     startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]),
   );
-  const byLetter = lesson.answer === 'letters';
   const [typed, setTyped] = useState('');
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
   /**
-   * Why the last check was sent back instead of checked (vowels in it, or a
-   * letter read as its dotted form): they try again, and it doesn't count.
+   * Why the last check was sent back instead of checked (vowels in it, a
+   * letter read as its dotted form, or a silent final ה left out the way the
+   * standard rules do): they try again, and it doesn't count.
    */
-  const [retry, setRetry] = useState<{ kind: 'vowels' } | { kind: 'dots'; readings: DotReading[] } | null>(null);
+  const [retry, setRetry] = useState<{ kind: 'vowels' } | { kind: 'dots'; readings: DotReading[] } | { kind: 'final-h' } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
@@ -63,11 +65,15 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
     [lesson.known],
   );
   const item = practice.words[practice.answered];
+  /** Read letter by letter; otherwise a pointed word, phrase or sentence read whole. */
+  const byLetter = item.answer === 'letters';
   const answered = answer !== null;
   const right = answered && isRight(item, answer);
   const mixUp = answered && !right && byLetter ? findMixUp(item, answer, known, lookAlikes) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
   const shapes = answered && !right && !mixUp && byLetter ? findShapeReadings(item, answer) : null;
+  // Read whole: right but for how a sound is written (ha'arets typed haarets).
+  const slips = answered && !right && !byLetter ? findSlips(item, answer) : null;
 
   const proceed = () => {
     if (!answered) return;
@@ -90,9 +96,14 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
     if (answered) proceed();
     else if (!typed.trim()) return;
     else if (byLetter && hasVowels(typed)) sendBack({ kind: 'vowels' });
-    else {
+    else if (byLetter) {
       const readings = findDotReadings(item, typed, lesson.dotted);
       if (readings) sendBack({ kind: 'dots', readings });
+      else setAnswer(typed);
+    } else {
+      // Only the final ה left out: that's the standard rules, not a misreading.
+      const only = findSlips(item, typed);
+      if (only?.length === 1 && only[0] === 'final-h') sendBack({ kind: 'final-h' });
       else setAnswer(typed);
     }
   };
@@ -143,9 +154,9 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
         <div style={{ width: `${(100 * practice.answered) / practice.words.length}%` }} />
       </div>
       <div className="card quiz-card word-card" data-answer={item.translit}>
-        <Markdown copy={ui(promptKey(lesson, item))} className="quiz-prompt" />
+        <Markdown copy={ui(promptKey(item))} className="quiz-prompt" />
         <div className="card-front">
-          <He className={`quiz-word ${item.joiner === ' ' ? 'quiz-phrase' : ''}`}>{item.word}</He>
+          <He className={`quiz-word ${item.answer === 'phrase' ? 'quiz-phrase' : ''}`}>{item.word}</He>
           {item.ref && <p className="passage-ref">{item.ref}</p>}
           {right && meaningOf(item) && (
             <p className="card-meaning" data-testid="word-meaning" lang="en">
@@ -201,7 +212,12 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
           </div>
         )}
         {retry?.kind === 'dots' && !answered && <DotsNote readings={retry.readings} />}
-        {answered && <WordFeedback item={item} answer={answer} right={right} mixUp={mixUp} shapes={!!shapes} byLetter={byLetter} />}
+        {retry?.kind === 'final-h' && !answered && (
+          <div className="feedback hint" data-testid="word-final-h" role="status">
+            <Markdown copy={ui('quiz.word-final-h')} />
+          </div>
+        )}
+        {answered && <WordFeedback item={item} answer={answer} right={right} mixUp={mixUp} shapes={!!shapes} slips={slips} />}
       </div>
       <p className="keys-hint">
         <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
@@ -223,11 +239,26 @@ function meaningOf(item: WordItem): string | undefined {
 }
 
 /** What to ask for: letters, a whole word, a phrase or a sentence. */
-function promptKey(lesson: Lesson, item: WordItem) {
-  if (lesson.answer === 'word') return 'quiz.pointed-word-prompt';
-  if (lesson.answer === 'phrase') return item.translation ? 'quiz.sentence-prompt' : 'quiz.phrase-prompt';
+function promptKey(item: WordItem) {
+  if (item.answer === 'word') return 'quiz.pointed-word-prompt';
+  if (item.answer === 'phrase') return item.ref ? 'quiz.sentence-prompt' : 'quiz.phrase-prompt';
   return 'quiz.word-prompt';
 }
+
+/** The note for each slip in how a whole word was written. */
+const SLIP_NOTE = {
+  apostrophe: 'quiz.slip-apostrophe',
+  'h-dot': 'quiz.slip-h-dot',
+  doubling: 'quiz.slip-doubling',
+  'final-h': 'quiz.slip-final-h',
+} as const satisfies Record<Slip, string>;
+
+/** How the breakdown under the answer is read, for screen readers. */
+const BREAKDOWN_LABEL = {
+  letters: 'quiz.breakdown-letters',
+  word: 'quiz.breakdown-syllables',
+  phrase: 'quiz.breakdown-words',
+} as const;
 
 /** The hint that tells a mix-up's two letters apart, from src/content/look-alikes.md. */
 const mixUpHint = ({ letter, readAs }: MixUp) => findCopy('look-alikes.md', lookAlikeKey(letter.letter, readAs.letter));
@@ -238,7 +269,7 @@ function WordFeedback({
   right,
   mixUp,
   shapes,
-  byLetter,
+  slips,
 }: {
   item: WordItem;
   answer: string;
@@ -246,16 +277,25 @@ function WordFeedback({
   mixUp: MixUp | null;
   /** Yod typed as an apostrophe. */
   shapes: boolean;
-  /** Read letter by letter (otherwise syllable by syllable, or word by word). */
-  byLetter: boolean;
+  /** Read whole: what was written differently, if that's all that was. */
+  slips: Slip[] | null;
 }) {
   const hint = mixUp && mixUpHint(mixUp);
-  const byWord = item.joiner === ' ';
+  const byLetter = item.answer === 'letters';
+  const byWord = item.answer === 'phrase';
   // What each word means comes with a right answer: a little exposure each time, no drilling.
   const glossed = right && byWord && item.letters.some((l) => l.gloss);
   return (
     <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{right ? 'Correct' : mixUp || shapes ? 'Close!' : 'Not quite'}</p>
+      <p className="feedback-head">{right ? 'Correct' : mixUp || shapes || slips ? 'Close!' : 'Not quite'}</p>
+      {slips && (
+        <div className="word-mixup" data-testid="word-slips">
+          <Markdown copy={ui('quiz.slip-lead')} />
+          {slips.map((slip) => (
+            <Markdown key={slip} copy={ui(SLIP_NOTE[slip])} className="word-mixup-tip" />
+          ))}
+        </div>
+      )}
       {shapes && <Markdown copy={ui('quiz.word-yod-apostrophe')} className="word-mixup-tip" />}
       {mixUp && (
         <div className="word-mixup" data-testid="word-mixup">
@@ -279,7 +319,7 @@ function WordFeedback({
         <ol
           className={`breakdown ${byWord ? 'breakdown-words' : ''}`}
           dir="rtl"
-          aria-label={byLetter ? 'Letter by letter' : byWord ? 'Word by word' : 'Syllable by syllable'}
+          aria-label={ui(BREAKDOWN_LABEL[item.answer]).text.trim()}
         >
           {item.letters.map((l, i) => (
             <li key={i} title={l.name || undefined}>

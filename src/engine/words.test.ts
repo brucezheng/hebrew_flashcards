@@ -17,6 +17,7 @@ import {
   findDotReadings,
   findMixUp,
   findShapeReadings,
+  findSlips,
   hasVowels,
   isRight,
   mixUpPairs,
@@ -343,8 +344,63 @@ describe('extended practice', () => {
   it('has a gloss for every pointed word, and a translation for every sentence', () => {
     for (const [word] of POINTED_WORDS) expect(GLOSSES[word], word).toBeTruthy();
     expect(Object.keys(GLOSSES).filter((w) => !POINTED_WORDS.some(([p]) => p === w))).toEqual([]);
-    for (const s of SENTENCES) expect(TRANSLATIONS[s.ref], s.ref).toBeTruthy();
     expect(Object.keys(TRANSLATIONS).filter((r) => !SENTENCES.some((s) => s.ref === r))).toEqual([]);
+    // Each translation is of the words under its ref: if the generator splits a verse differently, this fails.
+    for (const s of bank('reading-sentences').words) {
+      expect(TRANSLATIONS[s.ref!]?.he, s.ref).toBe(s.word);
+      expect(s.translation, s.ref).toBe(TRANSLATIONS[s.ref!].en);
+    }
+  });
+
+  it('has each sentence once, even where the same words come again', () => {
+    const seen = bank('reading-sentences').words.find((s) => s.word === nfc('וַיַּרְא אֱלֹהִים כִּי־טוֹב'))!;
+    expect([seen.ref, seen.count]).toEqual(['Genesis 1:10b', 2]);
+    expect(TRANSLATIONS['Genesis 1:18b']).toBeUndefined();
+  });
+
+  it("letters a verse's parts by where they fall, counting a part left out", () => {
+    // Psalm 2:7: a part too short to keep, then one with יְהוָה, then this one.
+    expect(SENTENCES.filter((s) => s.ref.startsWith('Psalm 2:7')).map((s) => s.ref)).toEqual(['Psalm 2:7c']);
+  });
+
+  it('never has a word twice in one bank', () => {
+    // Practice tells words apart by how they're written, so a word written twice would get mixed up.
+    const twice = (defs: typeof course): typeof course =>
+      defs.map((s) => ({
+        ...s,
+        sections: twice(s.sections),
+        lessons: s.lessons.map((l) => (l.id === 'reading-words' ? { ...l, words: [...l.words, l.words[0]] } : l)),
+      }));
+    expect(() => buildCourse(twice(course), content.letters)).toThrow(/reading-words: .* twice/);
+  });
+
+  it('plans its first rounds to cover every vowel sign', () => {
+    for (const id of ['reading-words', 'reading-phrases-1', 'reading-phrases-2', 'reading-sentences']) {
+      const words = bank(id).words;
+      const plan = plannedRounds(words);
+      const asked = plan.flatMap((r) => [...r.required, ...r.filler]);
+      expect(new Set(asked.flatMap((w) => w.covers)), id).toEqual(new Set(words.flatMap((w) => w.covers)));
+    }
+  });
+
+  it('calls a whole-word answer close when only how a sound is written is off', () => {
+    const word = (w: string) => bank('reading-words').words.find((x) => x.word === nfc(w))!;
+    expect(findSlips(word('הָאָרֶץ'), 'haarets')).toEqual(['apostrophe']);
+    expect(findSlips(word('וַיֹּאמֶר'), 'vayomer')).toEqual(['doubling']);
+    expect(findSlips(word('וְרוּחַ'), 'veruah')).toEqual(['h-dot']);
+    expect(findSlips(word('הָיְתָה'), 'hayeta')).toEqual(['final-h']);
+    expect(findSlips(word('הָיְתָה'), 'haieta')).toBeNull();
+    expect(findSlips(word('הָאָרֶץ'), "ha'arets")).toBeNull();
+    const phrase = bank('reading-phrases-1').words.find((p) => p.word === nfc('עַל־פְּנֵי תְהוֹם'))!;
+    expect(findSlips(phrase, 'al pene tehom')).toBeNull();
+    expect(findSlips(phrase, "'al pene tehom")).toEqual(['apostrophe']); // not written at the start of a word
+    // ש read as Sin is a misreading, even next to an h that ẖ became.
+    const nefesh = bank('reading-phrases-1').words.find((p) => p.translit === 'nefesh ẖayyah')!;
+    expect(findSlips(nefesh, 'nefes ẖayya')).toBeNull();
+    expect(findSlips(nefesh, 'nefesh haya')).toEqual(['final-h', 'h-dot', 'doubling']);
+    expect(findSlips(nefesh, 'nefesh ẖayya')).toEqual(['final-h']);
+    // Letter-by-letter practice has its own checks.
+    expect(findSlips(wordItem({ word: 'ארץ', count: 1 }, table), 'rts')).toBeNull();
   });
 
   it('splits phrases by length: up to 10 letters, then 11 to 20', () => {

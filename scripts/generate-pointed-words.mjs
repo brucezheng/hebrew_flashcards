@@ -34,7 +34,13 @@ const QAMETS_HATUF = new Set(['קָדְשִׁי', 'לְאָכְלָה'].map((w) 
 /** כָּל, "all": before a maqaf it's unstressed, and its qamets is a qamets hatuf (kol). */
 const isKol = (word) => /כ\u05B8ל$/.test(word.normalize('NFD').replace(/\u05BC/g, ''));
 
-/** Hand fixes: word → syllables as `translit` with hyphens. */
+/**
+ * A word's row in pointedWords.ts. Words written the same (כָּל on its own and
+ * before a maqaf) but read differently get a row each: "כָּל|" and "כָּל|maqaf".
+ */
+const rowKey = ({ word, maqaf }) => `${word}|${maqaf && isKol(word) ? 'maqaf' : ''}`;
+
+/** Hand fixes: rowKey → syllables as `translit` with hyphens, e.g. { 'כָּל|maqaf': 'kol' }. */
 const OVERRIDES = {};
 
 /** The divine name is read aloud as another word, so the practices leave it out. */
@@ -231,6 +237,7 @@ export function syllabify(word, { maqaf = false } = {}) {
       }
       let cons = u.cons;
       if (cons === "'" && last) cons = ''; // a final א or ע isn't written
+      // A final ה is written h, even when it's silent (the curriculum's rule, not the Academy's).
       s.translit += cons;
       s.clusters.push(u.c.i);
     }
@@ -240,12 +247,6 @@ export function syllabify(word, { maqaf = false } = {}) {
     if (c.role !== 'mater' && c.role !== 'silent') continue;
     const s = [...sylls].reverse().find((s) => Math.min(...s.clusters) < c.i) ?? sylls[0];
     s.clusters.push(c.i);
-  }
-  // A final ה is written h (the curriculum's rule, not the Academy's).
-  const lastC = cl[n - 1];
-  if (lastC.letter === 'ה' && !lastC.vowel && !lastC.dagesh) {
-    const unit = units.find((u) => u.c === lastC);
-    if (!unit) sylls.at(-1).translit += 'h';
   }
   const syllables = sylls.map((s) => ({
     he: s.clusters.sort((a, b) => a - b).map((i) => cl[i].text).join(''),
@@ -271,18 +272,18 @@ export function dotsOnly(word) {
 
 const tokens = [...words('Gen.xml', /^Gen\.1\.\d+$/), ...words('Ps.xml', /^Ps\.2\.\d+$/)];
 const entries = new Map();
-for (const { word, maqaf } of tokens) {
-  if (LEAVE_OUT.has(word)) continue;
-  const key = `${word}|${maqaf && isKol(word) ? 'maqaf' : ''}`;
-  const e = entries.get(key) ?? { word, maqaf, count: 0 };
+for (const t of tokens) {
+  if (LEAVE_OUT.has(t.word)) continue;
+  const key = rowKey(t);
+  const e = entries.get(key) ?? { word: t.word, maqaf: t.maqaf, count: 0 };
   e.count++;
   entries.set(key, e);
 }
 const rows = [...entries.values()].map((e) => {
   const { syllables, tags } = syllabify(e.word, { maqaf: e.maqaf });
-  const fixed = OVERRIDES[e.word];
+  const fixed = OVERRIDES[rowKey(e)];
   const translit = fixed ?? syllables.map((s) => s.translit).join('-');
-  if (fixed && fixed.split('-').length !== syllables.length) throw new Error(`Override for ${e.word} has a different number of syllables`);
+  if (fixed && fixed.split('-').length !== syllables.length) throw new Error(`Override for ${rowKey(e)} has a different number of syllables`);
   return { ...e, he: syllables.map((s) => s.he).join('|'), translit, tags };
 });
 // Words written the same (כָּל on its own and before a maqaf) but read differently stay apart.
@@ -344,8 +345,9 @@ const letterCount = (span) => span.reduce((n, t) => n + Array.from(t.word).filte
 /** Words joined by a maqaf count as one. */
 const groupCount = (span) => span.filter((t) => !t.maqaf).length;
 const leftOut = (span) => span.some((t) => LEAVE_OUT.has(t.word));
-const rowKey = (t) => `${t.word}|${t.maqaf && isKol(t.word) ? 'maqaf' : ''}`;
-const translitOf = new Map(rows.map((r) => [`${r.word}|${r.maqaf && isKol(r.word) ? 'maqaf' : ''}`, r.translit]));
+const translitOf = new Map(rows.map((r) => [rowKey(r), r.translit]));
+/** A passage as written, maqafs and all: how two passages are told apart. */
+const textOf = (span) => span.map((t) => t.word + (t.maqaf ? '־' : ' ')).join('').trim();
 
 /**
  * A verse as a tree of its accent divisions: each span splits after its words
@@ -379,7 +381,7 @@ for (const [id, span] of verses) {
   const walk = (node) => {
     const s = node.span;
     if (groupCount(s) >= 2 && letterCount(s) <= PHRASE_MAX && !leftOut(s)) {
-      const key = s.map((t) => t.word + (t.maqaf ? '־' : ' ')).join('').trim();
+      const key = textOf(s);
       const e = phraseCounts.get(key) ?? { span: s, ref, count: 0 };
       e.count++;
       phraseCounts.set(key, e);
@@ -421,12 +423,21 @@ for (const [id, span] of verses) {
   };
   for (const p of pieces) {
     if (p) run.push(p);
-    else flush();
+    else {
+      flush();
+      parts.push({ span: null, keep: false }); // left out, but it still takes a letter
+    }
   }
   flush();
   // Parts are lettered by where they fall in the verse, counting any left out.
   parts.forEach(({ span: p, keep }, i) => {
-    if (keep) sentences.push({ ref: p.length === span.length ? ref : `${ref}${'abcdefgh'[i]}`, span: p, whole: p.length === span.length });
+    if (!keep) return;
+    const whole = p.length === span.length;
+    const text = textOf(p);
+    // The same words again elsewhere (וַיַּרְא אֱלֹהִים כִּי־טוֹב) are one sentence, under the first ref.
+    const again = sentences.find((s) => textOf(s.span) === text);
+    if (again) again.count = (again.count ?? 1) + 1;
+    else sentences.push({ ref: whole ? ref : `${ref}${'abcdefgh'[i]}`, span: p, whole });
   });
 }
 
@@ -449,7 +460,7 @@ export type PassageWord = [word: string, translit: string, maqaf?: 1];
 export interface Passage {
   /** Where it's from: "Genesis 1:2", or "Genesis 1:7a" for part of a verse. */
   ref: string;
-  /** Phrases: how many times it occurs. */
+  /** How many times it occurs. Sentences: only given when the same words come again, under the first ref. */
   count?: number;
   /** Sentences: the whole verse. */
   whole?: true;

@@ -82,6 +82,42 @@ You can repeat this as much as you want. My recommendation is to keep practicing
 
 Doesn't י look a lot like an apostrophe? However, it's Yod (`y`)! The transliterated character `'` is used for Alef (א) and Ayin (ע).
 
+## quiz.word-final-h
+
+We write a final ה as `h`, even when it's silent, so you can see it's there: שָׁנָה is `shanah`. Add the `h` and try again.
+
+## quiz.slip-lead
+
+You read it right. It's just how it's written:
+
+## quiz.slip-apostrophe
+
+א and ע are written `'` inside a word, even where you don't hear them, but not at its start or end: הָאָרֶץ is `ha'arets`, עַל is `al`.
+
+## quiz.slip-h-dot
+
+ח is written `ẖ` (there's a button for it), to keep it apart from ה `h`.
+
+## quiz.slip-doubling
+
+A dot in a letter right after a vowel doubles it, so the letter is written twice: וַיֹּאמֶר is `vayyomer`.
+
+## quiz.slip-final-h
+
+A final ה is written `h`, even when it's silent: שָׁנָה is `shanah`.
+
+## quiz.breakdown-letters
+
+Letter by letter
+
+## quiz.breakdown-syllables
+
+Syllable by syllable
+
+## quiz.breakdown-words
+
+Word by word
+
 ## quiz.true-false-prompt
 
 True or false?

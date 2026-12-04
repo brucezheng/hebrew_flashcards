@@ -63,7 +63,7 @@ const SHORT_PHRASE = 10;
  * word by word. Words joined by a maqaf are one word here (עַל־פְּנֵי al-pene),
  * glossed together ("upon the face of").
  */
-function passage({ count = 1, words }: Passage, sentence?: { ref: string; translation: string }): WordBankEntry {
+function passage({ count = 1, words }: Passage): WordBankEntry {
   const groups: { he: string[]; translit: string[]; gloss: string[] }[] = [];
   let open = false;
   for (const [word, translit, maqaf] of words) {
@@ -75,11 +75,19 @@ function passage({ count = 1, words }: Passage, sentence?: { ref: string; transl
     open = !!maqaf;
   }
   const parts = groups.map((g) => ({ he: g.he.join('־'), translit: g.translit.join('-'), gloss: g.gloss.join(' ') }));
-  return { word: parts.map((p) => p.he).join(' '), count, words: parts, ...sentence };
+  return { word: parts.map((p) => p.he).join(' '), count, words: parts };
 }
-const SHORT_PHRASES = PHRASES.filter((p) => p.letters <= SHORT_PHRASE).map((p) => passage(p));
-const LONG_PHRASES = PHRASES.filter((p) => p.letters > SHORT_PHRASE).map((p) => passage(p));
-const SENTENCE_WORDS = SENTENCES.map((s) => passage(s, { ref: s.ref, translation: TRANSLATIONS[s.ref] }));
+
+/** A sentence, with where it's from and its translation, if the translation is still of these words. */
+function sentence(s: Passage): WordBankEntry {
+  const entry = passage(s);
+  const t = TRANSLATIONS[s.ref];
+  return { ...entry, ref: s.ref, translation: t?.he === entry.word ? t.en : undefined };
+}
+
+const SHORT_PHRASES = PHRASES.filter((p) => p.letters <= SHORT_PHRASE).map(passage);
+const LONG_PHRASES = PHRASES.filter((p) => p.letters > SHORT_PHRASE).map(passage);
+const SENTENCE_WORDS = SENTENCES.map(sentence);
 
 const OUTLINE: SectionOrder[] = [
   {

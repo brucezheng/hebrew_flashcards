@@ -64,6 +64,19 @@ export interface Section {
   sections: Section[];
 }
 
+/**
+ * A lesson's word bank, checked: practice tells words apart by how they're
+ * written (missed words come back by `word`), so no two may be written the same.
+ */
+function wordBank(lessonId: string, items: WordItem[]): WordItem[] {
+  const seen = new Set<string>();
+  for (const { word } of items) {
+    if (seen.has(word)) throw new Error(`Lesson ${lessonId}: ${word} is in its word bank twice`);
+    seen.add(word);
+  }
+  return items;
+}
+
 export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section[] {
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
   const table = letterTable(letters);
@@ -107,13 +120,13 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         review,
         practiceItems: review ? before : items,
         known: [...known],
-        words: lesson.words.map((w) => {
+        words: wordBank(lesson.id, lesson.words.map((w) => {
           try {
             return wordItem(w, table, lesson.answer);
           } catch (e) {
             throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
           }
-        }),
+        })),
         answer: lesson.answer,
         // Only letter-by-letter practice can read a letter as its dotted form.
         dotted: lesson.answer === 'letters' ? dotted : new Map(),

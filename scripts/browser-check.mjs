@@ -471,6 +471,72 @@ await page.getByRole('button', { name: 'Skip to practice' }).click();
 check(await page.isVisible('.quiz-card'), 'lesson intro: "Skip to practice" goes straight to the questions');
 await page.keyboard.press('Escape');
 
+// ---------- Extended practice: words, phrases and sentences read whole ----------
+const wordAnswer = () => page.getAttribute('.word-card', 'data-answer');
+const wordInput = page.locator('.word-form input');
+const wordFeedback = async () => (await page.textContent('[data-testid=lesson-feedback]')).replace(/\s+/g, ' ');
+
+await page.click('[data-lesson=reading-phrases-1]');
+await page.getByRole('button', { name: /Start practice/ }).click();
+await page.locator('.word-card').waitFor();
+check(await page.isVisible('.quiz-word.quiz-phrase'), 'Reading Phrases: the phrase is shown whole');
+await wordInput.fill(await wordAnswer());
+await page.keyboard.press('Enter');
+check(await page.isVisible('[data-testid=word-meaning]'), 'Reading Phrases: a right answer shows what the phrase means');
+check((await page.getAttribute('.breakdown', 'aria-label')) === 'Word by word', 'Reading Phrases: the answer is broken down word by word');
+await page.screenshot({ path: SHOTS + '20-reading-phrase-right.png' });
+await page.keyboard.press('Enter');
+await wordInput.fill('qqq');
+await page.keyboard.press('Enter');
+check(
+  /Not quite/.test(await wordFeedback()) && !(await page.isVisible('[data-testid=word-meaning]')),
+  'Reading Phrases: a miss shows the answer, not the meaning',
+);
+await page.keyboard.press('Escape');
+
+await page.click('[data-lesson=reading-sentences]');
+await page.getByRole('button', { name: /Start practice/ }).click();
+await page.locator('.word-card').waitFor();
+check(/^(Genesis|Psalm) \d+:\d+[a-h]?$/.test((await page.textContent('.passage-ref')).trim()), 'Reading Sentences: shows where the verse is from');
+await wordInput.fill(await wordAnswer());
+await page.keyboard.press('Enter');
+check(/^[A-Z"]/.test((await page.textContent('[data-testid=word-meaning]')).trim()), 'Reading Sentences: a right answer shows the verse in English');
+await page.screenshot({ path: SHOTS + '21-reading-sentence-right.png' });
+await page.keyboard.press('Escape');
+
+// Reading Words: right but for how a sound is written (an apostrophe left out) is "Close!".
+// The first two rounds are planned, so the same words come up every run: ha'arets is in the second.
+await page.click('[data-lesson=reading-words]');
+await page.getByRole('button', { name: /Start practice/ }).click();
+const nextRound = page.getByRole('button', { name: 'Next round' });
+let slipSeen = false;
+for (let k = 0; k < 20 && !slipSeen; k++) {
+  await page.locator('.word-card').or(nextRound).first().waitFor();
+  if (await nextRound.isVisible()) {
+    await nextRound.click();
+    await page.locator('.word-card').waitFor();
+  }
+  const ans = await wordAnswer();
+  if (/[^']'/.test(ans)) {
+    await wordInput.fill(ans.replace(/'/g, ''));
+    await page.keyboard.press('Enter');
+    slipSeen = true;
+    check(
+      /Close!/.test(await wordFeedback()) && (await page.isVisible('[data-testid=word-slips]')),
+      `Reading Words: ${ans.replace(/'/g, '')} for ${ans} is "Close!", with a note on the apostrophe`,
+    );
+    await page.screenshot({ path: SHOTS + '22-reading-word-slip.png' });
+  } else {
+    await wordInput.fill(ans);
+    await page.keyboard.press('Enter');
+  }
+  await page.keyboard.press('Enter');
+}
+check(slipSeen, 'Reading Words: the first two rounds have a word with an apostrophe to check');
+await page.keyboard.press('Escape');
+await page.goto(APP);
+await page.locator('.course').waitFor();
+
 // ---------- Copy editor: edit a lesson intro in the app, saved to its Markdown file ----------
 const copyEndpoint = await fetch(new URL('/__copy', APP)).then((r) => r.status, () => 0);
 if (copyEndpoint === 405) {

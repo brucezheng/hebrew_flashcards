@@ -22,12 +22,16 @@ export interface WordItem {
   word: string;
   /** How often it occurs in the text the bank comes from. */
   count: number;
-  /** Its letters in reading order (right to left); for a pointed word its syllables, for a phrase its words. */
+  /**
+   * How it's answered, and so what `letters` holds: 'letters', its letters;
+   * 'word', a pointed word's syllables (with no `name`); 'phrase', its words
+   * (with no `name`, and a `gloss`). Check this before anything letter by letter.
+   */
+  answer: WordAnswer;
+  /** Its parts in reading order (right to left): letters, syllables or words, as `answer` says. */
   letters: WordLetter[];
-  /** The expected answer: the parts' transliterations, joined by `joiner`. */
+  /** The expected answer: the parts' transliterations, joined (by a space between words). */
   translit: string;
-  /** What goes between the parts' transliterations: ' ' between words, or nothing. */
-  joiner: '' | ' ';
   /** Real words: what it means. */
   gloss?: string;
   /** Sentences: a translation, and where it's from. */
@@ -68,13 +72,13 @@ export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>, a
     if (answer !== 'phrase') throw new Error(`Phrase ${word}: a phrase is answered word by word`);
     const letters = entry.words.map((w) => ({ letter: nfc(w.he), name: '', translit: w.translit, gloss: w.gloss }));
     if (letters.map((l) => l.letter).join(' ') !== word) throw new Error(`Phrase ${word}: its words don't spell it`);
-    return { word, count: entry.count, letters, joiner: ' ', covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(' '), ...meaning };
+    return { word, count: entry.count, letters, answer, covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(' '), ...meaning };
   }
   if (entry.syllables) {
     if (answer !== 'word') throw new Error(`Word ${word}: a pointed word is answered whole`);
     const letters = entry.syllables.map((s) => ({ letter: nfc(s.he), name: '', translit: s.translit }));
     if (nfc(letters.map((l) => l.letter).join('')) !== word) throw new Error(`Word ${word}: its syllables don't spell it`);
-    return { word, count: entry.count, letters, joiner: '', covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(''), ...meaning };
+    return { word, count: entry.count, letters, answer, covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(''), ...meaning };
   }
   if (answer !== 'letters') throw new Error(`Word ${word}: answering ${answer} needs its syllables or words`);
   const letters = Array.from(word).map((ch) => {
@@ -86,7 +90,7 @@ export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>, a
     word,
     count: entry.count,
     letters,
-    joiner: '',
+    answer,
     covers: [...new Set(letters.map((l) => l.letter))],
     translit: letters.map((l) => l.translit).join(''),
   };
@@ -234,6 +238,70 @@ export function findShapeReadings(item: WordItem, answer: string): ShapeReading[
     ]),
   );
   return readAsOthers(item, answer, shapes)?.map(({ letter, readAs }) => ({ letter, typed: readAs.translit })) ?? null;
+}
+
+/**
+ * How a whole-word answer (a pointed word, phrase or sentence) can be right but
+ * for how a sound is written: 'apostrophe', an א or ע left out ('); 'h-dot',
+ * ח written h (not ẖ); 'doubling', a doubled letter written once (or a single
+ * one twice); 'final-h', a silent final ה left out (the 2006 rules leave it out;
+ * we write it).
+ */
+export type Slip = 'apostrophe' | 'h-dot' | 'doubling' | 'final-h';
+
+const SLIPS: Slip[] = ['final-h', 'apostrophe', 'h-dot', 'doubling'];
+/** Every set of slips, fewest first, so the simplest explanation wins. */
+const SLIP_SETS: Slip[][] = SLIPS.reduce<Slip[][]>((sets, slip) => [...sets, ...sets.map((set) => [...set, slip])], [[]])
+  .filter((set) => set.length > 0)
+  .sort((a, b) => a.length - b.length);
+
+/** A transliteration as the sounds it spells: sh, kh and ts are one sound each, so sh then h isn't a doubled h. */
+const sounds = (s: string) => s.match(/sh|kh|ts|./gu) ?? [];
+const CONSONANT = /^[b-df-hj-np-tv-zẖ]$/;
+
+const RELAX: Record<Exclude<Slip, 'final-h'>, (s: string) => string> = {
+  apostrophe: (s) => s.replace(/'/g, ''),
+  'h-dot': (s) => s.replace(/ẖ/g, 'h'),
+  doubling: (s) =>
+    sounds(s)
+      .filter((c, i, all) => !(c === all[i - 1] && CONSONANT.test(c)))
+      .join(''),
+};
+
+/** The transliteration with each silent final ה (no vowel, no mappiq) left out, or null if it has none. */
+function withoutFinalH(item: WordItem): string | null {
+  const hebrew = item.answer === 'word' ? [item.word] : item.word.split(/[ ־]/);
+  const latin = item.answer === 'word' ? [item.translit] : item.translit.split(/[ -]/);
+  if (hebrew.length !== latin.length) return null;
+  let any = false;
+  const out = latin.map((t, i) => {
+    // Bare at the end: nothing after the ה, not even a mappiq or a furtive patah.
+    const silent = hebrew[i].normalize('NFD').endsWith('ה') && t.endsWith('h');
+    if (silent) any = true;
+    return silent ? t.slice(0, -1) : t;
+  });
+  return any ? normalizeAnswer(out.join(' ')) : null;
+}
+
+/**
+ * The slips that explain a wrong whole-word answer, as few as will: ['apostrophe']
+ * for `haarets` (ha'arets), ['doubling'] for `vayomer` (vayyomer), ['final-h']
+ * for `shana` (shanah). Null when the answer is right, when it's wrong in some
+ * other way too, or for a word read letter by letter.
+ */
+export function findSlips(item: WordItem, answer: string): Slip[] | null {
+  if (item.answer === 'letters') return null;
+  const typed = normalizeAnswer(answer);
+  const expected = normalizeAnswer(item.translit);
+  if (typed === expected) return null;
+  const dropped = withoutFinalH(item);
+  for (const set of SLIP_SETS) {
+    const target = set.includes('final-h') ? dropped : expected;
+    if (target === null) continue;
+    const relax = (s: string) => set.reduce((r, slip) => (slip === 'final-h' ? r : RELAX[slip](r)), s);
+    if (relax(typed) === relax(target)) return set;
+  }
+  return null;
 }
 
 /**

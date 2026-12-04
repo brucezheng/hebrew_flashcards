@@ -10,7 +10,7 @@ export type PassageWord = [word: string, translit: string, maqaf?: 1];
 export interface Passage {
   /** Where it's from: "Genesis 1:2", or "Genesis 1:7a" for part of a verse. */
   ref: string;
-  /** Phrases: how many times it occurs. */
+  /** How many times it occurs. Sentences: only given when the same words come again, under the first ref. */
   count?: number;
   /** Sentences: the whole verse. */
   whole?: true;
@@ -209,7 +209,7 @@ export const SENTENCES: Passage[] = [
   { ref: 'Genesis 1:8', whole: true, letters: 39, words: [['וַיִּקְרָא', 'vay-yik-ra'], ['אֱלֹהִים', 'e-lo-him'], ['לָרָקִיעַ', 'la-ra-kia'], ['שָׁמָיִם', 'sha-ma-yim'], ['וַיְהִי', 'vay-hi', 1], ['עֶרֶב', 'e-rev'], ['וַיְהִי', 'vay-hi', 1], ['בֹקֶר', 'vo-ker'], ['יוֹם', 'yom'], ['שֵׁנִי', 'she-ni']] },
   { ref: 'Genesis 1:9', whole: true, letters: 52, words: [['וַיֹּאמֶר', 'vay-yo-mer'], ['אֱלֹהִים', 'e-lo-him'], ['יִקָּווּ', 'yik-ka-vu'], ['הַמַּיִם', 'ham-ma-yim'], ['מִתַּחַת', 'mit-ta-ẖat'], ['הַשָּׁמַיִם', 'ha-sha-ma-yim'], ['אֶל', 'el', 1], ['מָקוֹם', 'ma-kom'], ['אֶחָד', 'e-ẖad'], ['וְתֵרָאֶה', 've-te-ra-\'eh'], ['הַיַּבָּשָׁה', 'hay-yab-ba-shah'], ['וַיְהִי', 'vay-hi', 1], ['כֵן', 'khen']] },
   { ref: 'Genesis 1:10a', letters: 35, words: [['וַיִּקְרָא', 'vay-yik-ra'], ['אֱלֹהִים', 'e-lo-him'], ['לַיַּבָּשָׁה', 'lay-yab-ba-shah'], ['אֶרֶץ', 'e-rets'], ['וּלְמִקְוֵה', 'u-le-mik-veh'], ['הַמַּיִם', 'ham-ma-yim'], ['קָרָא', 'ka-ra'], ['יַמִּים', 'yam-mim']] },
-  { ref: 'Genesis 1:10b', letters: 14, words: [['וַיַּרְא', 'vay-yar'], ['אֱלֹהִים', 'e-lo-him'], ['כִּי', 'ki', 1], ['טוֹב', 'tov']] },
+  { ref: 'Genesis 1:10b', count: 2, letters: 14, words: [['וַיַּרְא', 'vay-yar'], ['אֱלֹהִים', 'e-lo-him'], ['כִּי', 'ki', 1], ['טוֹב', 'tov']] },
   { ref: 'Genesis 1:11a', letters: 32, words: [['וַיֹּאמֶר', 'vay-yo-mer'], ['אֱלֹהִים', 'e-lo-him'], ['תַּדְשֵׁא', 'tad-she'], ['הָאָרֶץ', 'ha-\'a-rets'], ['דֶּשֶׁא', 'de-she'], ['עֵשֶׂב', 'e-sev'], ['מַזְרִיעַ', 'maz-ria'], ['זֶרַע', 'ze-ra']] },
   { ref: 'Genesis 1:11b', letters: 37, words: [['עֵץ', 'ets'], ['פְּרִי', 'pe-ri'], ['עֹשֶׂה', 'o-seh'], ['פְּרִי', 'pe-ri'], ['לְמִינוֹ', 'le-mi-no'], ['אֲשֶׁר', 'a-sher'], ['זַרְעוֹ', 'zar-\'o', 1], ['בוֹ', 'vo'], ['עַל', 'al', 1], ['הָאָרֶץ', 'ha-\'a-rets'], ['וַיְהִי', 'vay-hi', 1], ['כֵן', 'khen']] },
   { ref: 'Genesis 1:12a', letters: 29, words: [['וַתּוֹצֵא', 'vat-to-tse'], ['הָאָרֶץ', 'ha-\'a-rets'], ['דֶּשֶׁא', 'de-she'], ['עֵשֶׂב', 'e-sev'], ['מַזְרִיעַ', 'maz-ria'], ['זֶרַע', 'ze-ra'], ['לְמִינֵהוּ', 'le-mi-ne-hu']] },
@@ -222,7 +222,6 @@ export const SENTENCES: Passage[] = [
   { ref: 'Genesis 1:16b', letters: 54, words: [['אֶת', 'et', 1], ['הַמָּאוֹר', 'ham-ma-\'or'], ['הַגָּדֹל', 'hag-ga-dol'], ['לְמֶמְשֶׁלֶת', 'le-mem-she-let'], ['הַיּוֹם', 'hay-yom'], ['וְאֶת', 've-\'et', 1], ['הַמָּאוֹר', 'ham-ma-\'or'], ['הַקָּטֹן', 'hak-ka-ton'], ['לְמֶמְשֶׁלֶת', 'le-mem-she-let'], ['הַלַּיְלָה', 'hal-lay-lah'], ['וְאֵת', 've-\'et'], ['הַכּוֹכָבִים', 'hak-ko-kha-vim']] },
   { ref: 'Genesis 1:17', whole: true, letters: 33, words: [['וַיִּתֵּן', 'vay-yit-ten'], ['אֹתָם', 'o-tam'], ['אֱלֹהִים', 'e-lo-him'], ['בִּרְקִיעַ', 'bir-kia'], ['הַשָּׁמָיִם', 'ha-sha-ma-yim'], ['לְהָאִיר', 'le-ha-\'ir'], ['עַל', 'al', 1], ['הָאָרֶץ', 'ha-\'a-rets']] },
   { ref: 'Genesis 1:18a', letters: 37, words: [['וְלִמְשֹׁל', 've-lim-shol'], ['בַּיּוֹם', 'bay-yom'], ['וּבַלַּיְלָה', 'u-val-lay-lah'], ['וּלֲהַבְדִּיל', 'u-la-hav-dil'], ['בֵּין', 'ben'], ['הָאוֹר', 'ha-\'or'], ['וּבֵין', 'u-ven'], ['הַחֹשֶׁךְ', 'ha-ẖo-shekh']] },
-  { ref: 'Genesis 1:18b', letters: 14, words: [['וַיַּרְא', 'vay-yar'], ['אֱלֹהִים', 'e-lo-him'], ['כִּי', 'ki', 1], ['טוֹב', 'tov']] },
   { ref: 'Genesis 1:19', whole: true, letters: 22, words: [['וַיְהִי', 'vay-hi', 1], ['עֶרֶב', 'e-rev'], ['וַיְהִי', 'vay-hi', 1], ['בֹקֶר', 'vo-ker'], ['יוֹם', 'yom'], ['רְבִיעִי', 're-vi-\'i']] },
   { ref: 'Genesis 1:20a', letters: 28, words: [['וַיֹּאמֶר', 'vay-yo-mer'], ['אֱלֹהִים', 'e-lo-him'], ['יִשְׁרְצוּ', 'yish-re-tsu'], ['הַמַּיִם', 'ham-ma-yim'], ['שֶׁרֶץ', 'she-rets'], ['נֶפֶשׁ', 'ne-fesh'], ['חַיָּה', 'ẖay-yah']] },
   { ref: 'Genesis 1:20b', letters: 29, words: [['וְעוֹף', 've-\'of'], ['יְעוֹפֵף', 'ye-\'o-fef'], ['עַל', 'al', 1], ['הָאָרֶץ', 'ha-\'a-rets'], ['עַל', 'al', 1], ['פְּנֵי', 'pe-ne'], ['רְקִיעַ', 're-kia'], ['הַשָּׁמָיִם', 'ha-sha-ma-yim']] },
@@ -254,7 +253,7 @@ export const SENTENCES: Passage[] = [
   { ref: 'Psalm 2:4', whole: true, letters: 24, words: [['יוֹשֵׁב', 'yo-shev'], ['בַּשָּׁמַיִם', 'ba-sha-ma-yim'], ['יִשְׂחָק', 'yis-ẖak'], ['אֲדֹנָי', 'a-do-nay'], ['יִלְעַג', 'yil-\'ag', 1], ['לָמוֹ', 'la-mo']] },
   { ref: 'Psalm 2:5', whole: true, letters: 28, words: [['אָז', 'az'], ['יְדַבֵּר', 'ye-dab-ber'], ['אֵלֵימוֹ', 'e-le-mo'], ['בְאַפּוֹ', 've-\'ap-po'], ['וּבַחֲרוֹנוֹ', 'u-va-ẖa-ro-no'], ['יְבַהֲלֵמוֹ', 'ye-va-ha-le-mo']] },
   { ref: 'Psalm 2:6', whole: true, letters: 25, words: [['וַאֲנִי', 'va-\'a-ni'], ['נָסַכְתִּי', 'na-sakh-ti'], ['מַלְכִּי', 'mal-ki'], ['עַל', 'al', 1], ['צִיּוֹן', 'tsiy-yon'], ['הַר', 'har', 1], ['קָדְשִׁי', 'kod-shi']] },
-  { ref: 'Psalm 2:7b', letters: 25, words: [['אָמַר', 'a-mar'], ['אֵלַי', 'e-lay'], ['בְּנִי', 'be-ni'], ['אַתָּה', 'at-tah'], ['אֲנִי', 'a-ni'], ['הַיּוֹם', 'hay-yom'], ['יְלִדְתִּיךָ', 'ye-lid-ti-kha']] },
+  { ref: 'Psalm 2:7c', letters: 25, words: [['אָמַר', 'a-mar'], ['אֵלַי', 'e-lay'], ['בְּנִי', 'be-ni'], ['אַתָּה', 'at-tah'], ['אֲנִי', 'a-ni'], ['הַיּוֹם', 'hay-yom'], ['יְלִדְתִּיךָ', 'ye-lid-ti-kha']] },
   { ref: 'Psalm 2:8', whole: true, letters: 34, words: [['שְׁאַל', 'she-\'al'], ['מִמֶּנִּי', 'mim-men-ni'], ['וְאֶתְּנָה', 've-\'et-te-nah'], ['גוֹיִם', 'go-yim'], ['נַחֲלָתֶךָ', 'na-ẖa-la-te-kha'], ['וַאֲחֻזָּתְךָ', 'va-\'a-ẖuz-za-te-kha'], ['אַפְסֵי', 'af-se', 1], ['אָרֶץ', 'a-rets']] },
   { ref: 'Psalm 2:9', whole: true, letters: 25, words: [['תְּרֹעֵם', 'te-ro-\'em'], ['בְּשֵׁבֶט', 'be-she-vet'], ['בַּרְזֶל', 'bar-zel'], ['כִּכְלִי', 'kikh-li'], ['יוֹצֵר', 'yo-tser'], ['תְּנַפְּצֵם', 'te-nap-pe-tsem']] },
   { ref: 'Psalm 2:10', whole: true, letters: 27, words: [['וְעַתָּה', 've-\'at-tah'], ['מְלָכִים', 'me-la-khim'], ['הַשְׂכִּילוּ', 'has-ki-lu'], ['הִוָּסְרוּ', 'hiv-va-se-ru'], ['שֹׁפְטֵי', 'sho-fe-te'], ['אָרֶץ', 'a-rets']] },
