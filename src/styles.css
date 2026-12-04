@@ -1416,11 +1416,6 @@ tbody th {
   font-size: 0.9rem;
 }
 
-.word-gloss {
-  margin: 0.35rem 0 0;
-  font-style: italic;
-}
-
 /* Word by word: tiles wrap onto more lines instead of shrinking. */
 .breakdown.breakdown-words {
   flex-wrap: wrap;
@@ -1439,7 +1434,27 @@ tbody th {
   max-width: 8rem;
 }
 
-.word-translation {
-  margin: 0.75rem 0 0;
-  font-style: italic;
+/* What it means, under the Hebrew once it's read right. */
+.card-meaning {
+  grid-column: 1 / -1;
+  margin: -0.5rem 0 0;
+  text-align: center;
+  font-size: clamp(1.25rem, 5vw, 1.6rem);
+  font-weight: 600;
+  color: var(--good);
+  text-wrap: balance;
+  animation: meaning-in 0.3s ease-out;
+}
+
+@keyframes meaning-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.3rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-meaning {
+    animation: none;
+  }
 }

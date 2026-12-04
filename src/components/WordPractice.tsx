@@ -149,6 +149,11 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
         <div className="card-front">
           <He className={`quiz-word ${item.joiner === ' ' ? 'quiz-phrase' : ''}`}>{item.word}</He>
           {item.ref && <p className="passage-ref">{item.ref}</p>}
+          {right && meaningOf(item) && (
+            <p className="card-meaning" data-testid="word-meaning" lang="en">
+              {meaningOf(item)}
+            </p>
+          )}
         </div>
         <form className="word-form" onSubmit={submit}>
           <input
@@ -212,6 +217,18 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   );
 }
 
+/**
+ * What a real word, phrase or sentence means, shown under it after a right
+ * answer: a word's gloss, a sentence's translation, or a phrase's word glosses
+ * in reading order. Made-up syllables have none.
+ */
+function meaningOf(item: WordItem): string | undefined {
+  if (item.translation) return item.translation;
+  if (item.gloss) return item.gloss;
+  const glosses = item.letters.map((l) => l.gloss).filter(Boolean);
+  return glosses.length ? glosses.join(' · ') : undefined;
+}
+
 /** What to ask for: letters, a syllable, syllables with hyphens, a whole word, a phrase or a sentence. */
 function promptKey(lesson: Lesson, item: WordItem) {
   if (lesson.answer === 'letters') return 'quiz.word-prompt';
@@ -269,11 +286,6 @@ function WordFeedback({
           </span>
         )}
       </p>
-      {right && item.gloss && (
-        <p className="word-gloss" data-testid="word-gloss">
-          {item.gloss}
-        </p>
-      )}
       {/* Letter by letter (or syllable by syllable, or word by word), right to left like the word. */}
       {(byLetter || item.letters.length > 1) && (
         <ol
@@ -295,11 +307,6 @@ function WordFeedback({
             </li>
           ))}
         </ol>
-      )}
-      {right && item.translation && (
-        <p className="word-translation" data-testid="word-translation">
-          {item.translation}
-        </p>
       )}
     </div>
   );
