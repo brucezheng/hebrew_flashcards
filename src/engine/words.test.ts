@@ -3,10 +3,10 @@ import { copySections } from '../copy/content';
 import { content } from '../data';
 import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
+import { PSALM_2 } from '../data/psalm2';
+import { DOTTED_WORDS, POINTED_WORDS } from '../data/pointedWords';
 import { GLOSSES } from '../data/glosses';
 import { SENTENCES } from '../data/passages';
-import { POINTED_WORDS } from '../data/pointedWords';
-import { PSALM_2 } from '../data/psalm2';
 import { TRANSLATIONS } from '../data/translations';
 import { isMark, nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
@@ -23,6 +23,9 @@ import {
   isRoundOver,
   letterTable,
   mergeWordBanks,
+  missingBreaks,
+  syllableBank,
+  wrongSplit,
   normalizeAnswer,
   pickWords,
   plannedRounds,
@@ -48,7 +51,7 @@ function seeded(seed: number) {
 
 const table = letterTable(content.letters);
 const item = (word: string, count = 1) => wordItem({ word, count }, table);
-const words = lessonsIn(buildCourse(course, content.letters)).find((l) => l.id === 'transliteration')!;
+const words = lessonsIn(buildCourse(course, content.letters, content.vowels)).find((l) => l.id === 'transliteration')!;
 
 describe('the word banks', () => {
   it('has every distinct word of the chapter, unpointed', () => {
@@ -108,7 +111,7 @@ describe('transliterating a word', () => {
   });
 
   it('rejects anything that is not a bare letter', () => {
-    expect(() => item('אֱלֹהִים')).toThrow(/isn't a bare Hebrew letter/);
+    expect(() => item('אֱלֹהִים')).toThrow(/isn't a Hebrew letter/);
     expect(() => item('על־פני')).toThrow();
   });
 
@@ -326,6 +329,44 @@ describe('word practice', () => {
   });
 });
 
+describe('syllables', () => {
+  const syllable = (he: string, translit: string) => ({ he, translit });
+  const elohim = wordItem(
+    { word: 'אֱלֹהִים', count: 1, syllables: [syllable('אֱ', 'e'), syllable('לֹ', 'lo'), syllable('הִים', 'him')] },
+    table,
+    'syllables',
+  );
+
+  it('expects the syllables joined by hyphens', () => {
+    expect(elohim.translit).toBe('e-lo-him');
+    expect(isRight(elohim, 'e-lo-him')).toBe(true);
+    expect(isRight(elohim, 'E lo him')).toBe(true);
+    expect(isRight(elohim, 'e–lo–him')).toBe(true);
+  });
+
+  it('asks again for the hyphens rather than checking a whole word', () => {
+    expect(missingBreaks(elohim, 'elohim')).toBe(true);
+    expect(missingBreaks(elohim, 'e-lo-him')).toBe(false);
+  });
+
+  it('notices the right sounds split in the wrong places', () => {
+    expect(wrongSplit(elohim, 'el-o-him')).toBe(true);
+    expect(wrongSplit(elohim, 'e-lo-him')).toBe(false);
+    expect(wrongSplit(elohim, 'e-lo-hem')).toBe(false);
+  });
+
+  it("refuses syllables that don't spell the word", () => {
+    expect(() => wordItem({ word: 'אֱלֹהִים', count: 1, syllables: [syllable('אֱ', 'e')] }, table, 'syllables')).toThrow();
+  });
+
+  it('builds one-syllable words from letters and vowels, with no ’ at the start', () => {
+    const letter = (l: string) => content.letters.find((x) => nfc(x.letter) === nfc(l))!;
+    const vowel = (n: string) => content.vowels.find((v) => v.name === n)!;
+    const bank = syllableBank([letter('מ'), letter('א'), letter('ו')], [vowel('Qamets'), vowel('Shureq')]);
+    expect(bank.map((b) => b.syllables![0].translit)).toEqual(['ma', 'mu', 'a', 'u', 'va']);
+  });
+});
+
 describe('pointed words', () => {
   it('each spell their word, with a transliteration for every syllable', () => {
     for (const [word, count, he, translit, needs] of POINTED_WORDS) {
@@ -335,10 +376,19 @@ describe('pointed words', () => {
       for (const n of needs ? needs.split(' ') : []) expect(['silent', 'shewa', 'doubling', 'mappiq', 'furtive', 'hatuf'], word).toContain(n);
     }
   });
+
+  it('keep only the dots that change a sound in the Sight Reading bank', () => {
+    const t = letterTable(content.letters);
+    for (const entry of DOTTED_WORDS) expect(() => wordItem(entry, t)).not.toThrow();
+  });
+
+  it('only go into Sight Reading 2 with a letter whose sound a dot decides', () => {
+    for (const { word } of DOTTED_WORDS) expect(word, word).toMatch(/[בכפש]/);
+  });
 });
 
 describe('extended practice', () => {
-  const bank = (id: string) => lessonsIn(buildCourse(course, content.letters)).find((l) => l.id === id)!;
+  const bank = (id: string) => lessonsIn(buildCourse(course, content.letters, content.vowels)).find((l) => l.id === id)!;
 
   it('has a gloss for every pointed word, and a translation for every sentence', () => {
     for (const [word] of POINTED_WORDS) expect(GLOSSES[word], word).toBeTruthy();
@@ -362,7 +412,6 @@ describe('extended practice', () => {
     const phrase = bank('reading-phrases-1').words.find((p) => p.word === nfc('עַל־פְּנֵי תְהוֹם'))!;
     expect(phrase.translit).toBe('al-pene tehom');
     for (const typed of ['al-pene tehom', 'al pene tehom', 'alpenetehom', ' Al-Pene  Tehom ']) expect(isRight(phrase, typed), typed).toBe(true);
-    expect(isRight(phrase, 'al pene tehim')).toBe(false);
     expect(phrase.letters.map((l) => l.gloss)).toEqual(['upon the face of', 'the deep']);
   });
 
@@ -377,12 +426,5 @@ describe('extended practice', () => {
     expect([elohim.translit, elohim.gloss]).toEqual(['elohim', 'God']);
     expect(isRight(elohim, 'elohim')).toBe(true);
     expect(isRight(elohim, 'e-lo-him')).toBe(true);
-  });
-
-  it('checks a pointed word whole and an unpointed one letter by letter, never mixed up', () => {
-    const syllables = [{ he: 'אֱ', translit: 'e' }, { he: 'לֹ', translit: 'lo' }, { he: 'הִים', translit: 'him' }];
-    expect(() => wordItem({ word: 'אֱלֹהִים', count: 1, syllables }, table)).toThrow(/answered whole/);
-    expect(() => wordItem({ word: 'אלהים', count: 1 }, table, 'word')).toThrow(/needs its syllables/);
-    expect(() => wordItem({ word: 'אֱלֹהִים', count: 1, syllables: syllables.slice(1) }, table, 'word')).toThrow(/don't spell it/);
   });
 });

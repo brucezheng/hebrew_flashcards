@@ -1,11 +1,14 @@
 import { copy, copyDoc, copySections } from '../copy/content';
-import { parseTrueFalse } from '../engine/quiz';
-import type { LessonDef, LessonKind, LessonQuiz, SectionDef, WordAnswer, WordBankEntry } from '../engine/types';
-import { mergeWordBanks } from '../engine/words';
+import { nfc } from '../engine/hebrew';
+import { VOWEL_PLACEHOLDER } from '../engine/lessons';
+import { parseQuiz } from '../engine/quiz';
+import type { Direction, LessonDef, LessonKind, LessonQuiz, SectionDef, VowelEntry, WordAnswer, WordBankEntry } from '../engine/types';
+import { mergeWordBanks, syllableBank } from '../engine/words';
+import { letters, vowels } from './alphabet';
 import { GENESIS_1 } from './genesis1';
 import { GLOSSES } from './glosses';
 import { PHRASES, SENTENCES, type Passage } from './passages';
-import { POINTED_WORDS, type PointedRow } from './pointedWords';
+import { DOTTED_WORDS, POINTED_WORDS, type PointedRow } from './pointedWords';
 import { PSALM_2 } from './psalm2';
 import { TRANSLATIONS } from './translations';
 
@@ -24,6 +27,11 @@ import { TRANSLATIONS } from './translations';
 //                                    'review' lessons: no sections
 //                                    'words' lessons: no sections; the words
 //                                      come from the outline's `words`
+//                                  A 'letters' lesson's section can also be headed
+//                                    by a vowel's name ("## Qamets", from
+//                                    src/data/alphabet.ts): it teaches that vowel
+//                                  A reading lesson's "## Quiz" can mix true/false
+//                                    and multiple-choice questions
 //                                  Any lesson: "## Complete", shown on the
 //                                    "Lesson complete" screen (optional)
 //
@@ -37,6 +45,10 @@ interface LessonOrder {
   words?: WordBankEntry[];
   /** 'words' lessons: how the answer is typed (default: letter by letter). */
   answer?: WordAnswer;
+  /** 'letters' and 'review' lessons: what the practice asks (default: name, letter, translit). */
+  directions?: Direction[];
+  /** 'review' lessons: the lessons it reviews (default: every earlier lesson in its section). */
+  reviews?: string[];
 }
 
 interface SectionOrder {
@@ -46,14 +58,53 @@ interface SectionOrder {
   sections?: SectionOrder[];
 }
 
-/** A row of src/data/pointedWords.ts as a word bank entry: a pointed word, with its syllables and meaning. */
+// ---------- Diacritics word banks ----------
+
+/** A vowel lesson asks each vowel four ways: name it, pick it by name, read it, and long or short? */
+const VOWEL_DIRECTIONS: Direction[] = ['name', 'letter', 'translit', 'length'];
+/** The lessons that teach the vowels with full marks (not shewa): what the two vowel reviews cover. */
+const VOWEL_LESSONS = ['vowels-a', 'vowels-e', 'vowels-iou', 'vowel-letters'];
+
+const vowel = (name: string): VowelEntry => {
+  const found = vowels.find((v) => v.name === name);
+  if (!found) throw new Error(`No vowel ${name} in the alphabet data`);
+  return found;
+};
+/** The vowels taught in Lessons 3–6: what the vowel Sight Reading levels put on a letter. */
+const MARKED_VOWELS = ['Qamets', 'Patah', 'Tsere', 'Segol', 'Hireq', 'Holem', 'Qibbuts', 'Holem vav', 'Shureq', 'Hireq yod', 'Tsere yod'].map(vowel);
+/** Vowels as lessons show them, on the placeholder ◌ (see VOWEL_PLACEHOLDER). */
+function onCarrier(...names: string[]): string[] {
+  return names.map((n) => nfc(VOWEL_PLACEHOLDER + vowel(n).sign));
+}
+const byLetter = (...list: string[]) => letters.filter((l) => list.includes(nfc(l.letter)));
+/** Every letter that can start a syllable: no final forms, and ש only with its dot. */
+const SYLLABLE_LETTERS = letters.filter((l) => !'ךםןףץ'.includes(l.letter));
+
+/** A row of src/data/pointedWords.ts as a word bank entry, read syllable by syllable. */
 function pointed([word, count, he, translit]: PointedRow): WordBankEntry {
   const parts = he.split('|');
   const sounds = translit.split('-');
   if (parts.length !== sounds.length) throw new Error(`pointedWords.ts: ${word} has ${parts.length} syllables but ${sounds.length} transliterated`);
   return { word, count, gloss: GLOSSES[word], syllables: parts.map((p, i) => ({ he: p, translit: sounds[i] })) };
 }
-const READING_WORDS = POINTED_WORDS.map(pointed);
+const needs = (row: PointedRow) => row[4].split(' ').filter(Boolean);
+
+/**
+ * Real words of one open syllable (כִּי ki, לֹא lo), mixed into Vowel Sight
+ * Reading 2. They come up more often than made-up syllables.
+ */
+const OPEN_WORDS = POINTED_WORDS.filter(([, , he, translit, tags]) => !he.includes('|') && /[aeiou]$/.test(translit) && !tags).map((row) => ({
+  ...pointed(row),
+  count: row[1] * 5,
+}));
+
+/**
+ * Syllable Sight Reading 1: words that need nothing past the Syllables lesson's
+ * said Shewa (no silent Shewa, doubling dot, furtive patah or qamets hatuf).
+ * Syllable Sight Reading 2, at the end of the section, has every word.
+ */
+const SYLLABLE_WORDS = POINTED_WORDS.filter((row) => needs(row).length === 0).map(pointed);
+const ALL_SYLLABLE_WORDS = POINTED_WORDS.map(pointed);
 
 /** Reading Phrases I takes phrases up to this many letters; Reading Phrases II, longer ones. */
 const SHORT_PHRASE = 10;
@@ -108,13 +159,32 @@ const OUTLINE: SectionOrder[] = [
       },
       {
         id: 'diacritics',
-        // Placeholder until the real lessons are written; keep the ID for the first one.
-        lessons: [{ id: 'diacritics-intro', kind: 'reading' }],
+        lessons: [
+          // Was a placeholder reading lesson; the ID stays so it stays finished.
+          { id: 'diacritics-intro', kind: 'letters', directions: ['name', 'translit'] },
+          { id: 'sight-reading-2', kind: 'words', words: DOTTED_WORDS },
+          { id: 'vowels-a', kind: 'letters', directions: VOWEL_DIRECTIONS },
+          { id: 'vowels-e', kind: 'letters', directions: VOWEL_DIRECTIONS },
+          { id: 'vowels-iou', kind: 'letters', directions: VOWEL_DIRECTIONS },
+          { id: 'vowel-letters', kind: 'letters', directions: VOWEL_DIRECTIONS },
+          { id: 'vowels-review', kind: 'review', reviews: VOWEL_LESSONS },
+          { id: 'vowel-length', kind: 'review', reviews: VOWEL_LESSONS, directions: ['length'] },
+          { id: 'vowel-sight-reading-1', kind: 'words', answer: 'syllables', words: syllableBank(byLetter('א', 'ע'), MARKED_VOWELS) },
+          { id: 'vowel-sight-reading-2', kind: 'words', answer: 'syllables', words: [...syllableBank(SYLLABLE_LETTERS, MARKED_VOWELS), ...OPEN_WORDS] },
+          { id: 'shewa', kind: 'letters', directions: VOWEL_DIRECTIONS },
+          { id: 'syllables', kind: 'reading' },
+          { id: 'syllable-sight-reading', kind: 'words', answer: 'syllables', words: SYLLABLE_WORDS },
+          { id: 'shewa-rules', kind: 'reading' },
+          { id: 'doubling', kind: 'reading' },
+          { id: 'gutturals', kind: 'reading' },
+          { id: 'odds-and-ends', kind: 'reading' },
+          { id: 'syllable-sight-reading-2', kind: 'words', answer: 'syllables', words: ALL_SYLLABLE_WORDS },
+        ],
       },
       {
         id: 'extended-practice',
         lessons: [
-          { id: 'reading-words', kind: 'words', answer: 'word', words: READING_WORDS },
+          { id: 'reading-words', kind: 'words', answer: 'word', words: ALL_SYLLABLE_WORDS },
           { id: 'reading-phrases-1', kind: 'words', answer: 'phrase', words: SHORT_PHRASES },
           { id: 'reading-phrases-2', kind: 'words', answer: 'phrase', words: LONG_PHRASES },
           { id: 'reading-sentences', kind: 'words', answer: 'phrase', words: SENTENCE_WORDS },
@@ -135,7 +205,7 @@ function title(file: string): string {
   return title;
 }
 
-function lessonFromFile({ id, kind, words = [], answer = 'letters' }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], answer = 'letters', directions, reviews }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   const complete = all.find((s) => s.section === COMPLETE_SECTION) ?? { text: '', file, section: COMPLETE_SECTION };
@@ -147,7 +217,7 @@ function lessonFromFile({ id, kind, words = [], answer = 'letters' }: LessonOrde
   let quiz: LessonQuiz | undefined;
   if (quizSection) {
     try {
-      quiz = { source: quizSection, questions: parseTrueFalse(quizSection.text) };
+      quiz = { source: quizSection, questions: parseQuiz(quizSection.text) };
     } catch (e) {
       throw new Error(`src/content/${file}, ## ${QUIZ_SECTION}: ${(e as Error).message}`);
     }
@@ -172,6 +242,8 @@ function lessonFromFile({ id, kind, words = [], answer = 'letters' }: LessonOrde
     quiz,
     words: kind === 'words' ? words : [],
     answer,
+    directions,
+    reviews,
     complete,
   };
 }
@@ -208,4 +280,14 @@ export const LOOK_ALIKES: string[][] = [
   ['נ', 'ן'],
   ['פ', 'ף'],
   ['צ', 'ץ'],
+  // A letter with and without the dot that changes its sound
+  ['ב', 'בּ'],
+  ['כ', 'כּ'],
+  ['פ', 'פּ'],
+  // Vowels (on their carrier letter, as lessons show them)
+  onCarrier('Tsere', 'Shewa'),
+  onCarrier('Segol', 'Qibbuts'),
+  onCarrier('Qamets', 'Patah'),
+  onCarrier('Shureq', 'Holem vav'),
+  onCarrier('Hireq', 'Hireq yod'),
 ];

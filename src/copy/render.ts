@@ -17,9 +17,12 @@ const marked = new Marked({
 // A run of Hebrew words: letters and points, with spaces or maqaf between them.
 const HEBREW_RUN = /[֑-״יִ-ﭏ]+(?:[ ־][֑-״יִ-ﭏ]+)*/g;
 
-/** Markdown → HTML. Hebrew in the text is set in the Hebrew font, right to left. */
-export function renderMarkdown(text: string): string {
-  const html = marked.parse(text) as string;
+/**
+ * Markdown → HTML. Hebrew in the text is set in the Hebrew font, right to left.
+ * `inline`: one line of text, with no paragraph around it.
+ */
+export function renderMarkdown(text: string, inline = false): string {
+  const html = (inline ? marked.parseInline(text) : marked.parse(text)) as string;
   // Odd parts are tags: wrap Hebrew only in the text between them.
   return html
     .split(/(<[^>]*>)/)

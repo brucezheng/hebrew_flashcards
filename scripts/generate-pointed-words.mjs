@@ -1,7 +1,7 @@
 // Generate src/data/pointedWords.ts: every distinct pointed word of Genesis 1 and
-// Psalm 2, split into syllables and transliterated, for the practices that read
-// pointed words (and, for Sight Reading 2, the words with only the dots in ב כ פ
-// and ש). Also src/data/passages.ts: the phrases and sentences for Extended Practice.
+// Psalm 2, split into syllables and transliterated, for the Diacritics section's
+// later practices (Syllable Sight Reading 1 and 2) and Sight Reading 2. Also
+// src/data/passages.ts: the phrases and sentences for Extended Practice.
 //
 // The glosses (src/data/glosses.ts) and sentence translations
 // (src/data/translations.ts) are written by hand; tests check they cover this

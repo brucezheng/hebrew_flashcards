@@ -14,8 +14,12 @@ export function Markdown({ copy, className = '' }: { copy: Copy; className?: str
   return import.meta.env.DEV ? <EditableCopy copy={copy}>{rendered}</EditableCopy> : rendered;
 }
 
-/** Markdown that is only part of a piece of copy (one quiz question), so it isn't editable in place. */
-export function RichText({ text, className = '' }: { text: string; className?: string }) {
-  const html = useMemo(() => renderMarkdown(text), [text]);
-  return <div className={`markdown ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />;
+/**
+ * Markdown that is only part of a piece of copy (one quiz question), so it
+ * isn't editable in place. `inline`: a phrase inside other text (a quiz choice).
+ */
+export function RichText({ text, className = '', inline = false }: { text: string; className?: string; inline?: boolean }) {
+  const html = useMemo(() => renderMarkdown(text, inline), [text, inline]);
+  const Tag = inline ? 'span' : 'div';
+  return <Tag className={`markdown ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />;
 }

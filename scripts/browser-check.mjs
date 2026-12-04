@@ -330,7 +330,7 @@ check(
     /^Section 1/.test(outline[1]) &&
     /^1\.1.*0 of 1 done$/.test(outline[2]) &&
     /^1\.2.*0 of 8 done$/.test(outline[3]) &&
-    /^1\.3.*0 of 1 done$/.test(outline[4]) &&
+    /^1\.3.*0 of 18 done$/.test(outline[4]) &&
     /^1\.4.*0 of 4 done$/.test(outline[5]),
   `home: course outline ${outline.join(' | ')}`,
 );

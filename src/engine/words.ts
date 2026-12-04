@@ -1,15 +1,15 @@
 // Word practice: words from a word bank, and you type each one's
 // transliteration: letter by letter for unpointed words (אלהים → 'lhym), or
-// whole for pointed words, phrases and sentences. It goes in rounds of a few
+// for pointed ones syllable by syllable (e-lo-him) or whole. It goes in rounds of a few
 // words, asked once each, short and common ones first. Each round draws fresh
 // words, more common words more often, after any missed in earlier rounds:
 // a missed word comes back at the start of the next round.
 
-import { isMark, nfc } from './hebrew';
-import type { LetterEntry, WordAnswer, WordBankEntry } from './types';
+import { isLetter, isMark, nfc } from './hebrew';
+import type { LetterEntry, VowelEntry, WordAnswer, WordBankEntry } from './types';
 
 export interface WordLetter {
-  /** The letter as written in the word (no marks). */
+  /** The letter as written in the word, with its dot if it keeps one (בּ); for a pointed word, a whole syllable. */
   letter: string;
   name: string;
   translit: string;
@@ -18,16 +18,16 @@ export interface WordLetter {
 }
 
 export interface WordItem {
-  /** NFC: unpointed, or for a pointed word, phrase or sentence, fully pointed. */
+  /** NFC: unpointed, with only the dots that change a sound, or fully pointed. */
   word: string;
   /** How often it occurs in the text the bank comes from. */
   count: number;
-  /** Its letters in reading order (right to left); for a pointed word its syllables, for a phrase its words. */
+  /** Its letters in reading order (right to left); for a pointed word, its syllables. */
   letters: WordLetter[];
   /** The expected answer: the parts' transliterations, joined by `joiner`. */
   translit: string;
-  /** What goes between the parts' transliterations: ' ' between words, or nothing. */
-  joiner: '' | ' ';
+  /** What goes between the parts' transliterations: '-' between syllables, ' ' between words, or nothing. */
+  joiner: '' | '-' | ' ';
   /** Real words: what it means. */
   gloss?: string;
   /** Sentences: a translation, and where it's from. */
@@ -37,6 +37,16 @@ export interface WordItem {
   covers: string[];
 }
 
+/** A word split into its letters, each with the marks written on it. */
+export function splitLetters(word: string): string[] {
+  const out: string[] = [];
+  for (const ch of nfc(word).normalize('NFD')) {
+    if (isLetter(ch) || out.length === 0) out.push(ch);
+    else out[out.length - 1] += ch;
+  }
+  return out.map(nfc);
+}
+
 /**
  * The letter a bare ש is read as. The lessons teach ש as Shin, sh or s, and an
  * unpointed word doesn't say which it is, so it's read as Shin (sh); s is taken
@@ -44,12 +54,11 @@ export interface WordItem {
  */
 export const BARE_SHIN = 'שׁ';
 
-/** Bare letter → how it's read: each letter card without a dagesh or dot, plus bare ש. */
+/** Letter as written → how it's read: each letter card, with or without its dot, plus bare ש. */
 export function letterTable(letters: LetterEntry[]): Map<string, WordLetter> {
   const table = new Map<string, WordLetter>();
   for (const l of letters) {
     const letter = nfc(l.letter);
-    if (Array.from(letter).some(isMark)) continue;
     table.set(letter, { letter, name: l.name, translit: l.translit });
   }
   const shin = letters.find((l) => nfc(l.letter) === nfc(BARE_SHIN));
@@ -71,15 +80,16 @@ export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>, a
     return { word, count: entry.count, letters, joiner: ' ', covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(' '), ...meaning };
   }
   if (entry.syllables) {
-    if (answer !== 'word') throw new Error(`Word ${word}: a pointed word is answered whole`);
+    if (answer !== 'syllables' && answer !== 'word') throw new Error(`Word ${word}: a pointed word is answered by syllable, or whole`);
+    const joiner = answer === 'syllables' ? '-' : '';
     const letters = entry.syllables.map((s) => ({ letter: nfc(s.he), name: '', translit: s.translit }));
     if (nfc(letters.map((l) => l.letter).join('')) !== word) throw new Error(`Word ${word}: its syllables don't spell it`);
-    return { word, count: entry.count, letters, joiner: '', covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(''), ...meaning };
+    return { word, count: entry.count, letters, joiner, covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(joiner), ...meaning };
   }
-  if (answer !== 'letters') throw new Error(`Word ${word}: answering ${answer} needs its syllables or words`);
-  const letters = Array.from(word).map((ch) => {
+  if (answer !== 'letters') throw new Error(`Word ${word}: answering ${answer} needs its syllables`);
+  const letters = splitLetters(word).map((ch) => {
     const letter = table.get(ch);
-    if (!letter) throw new Error(`Word ${word}: "${ch}" isn't a bare Hebrew letter`);
+    if (!letter) throw new Error(`Word ${word}: "${ch}" isn't a Hebrew letter`);
     return letter;
   });
   return {
@@ -90,6 +100,25 @@ export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>, a
     covers: [...new Set(letters.map((l) => l.letter))],
     translit: letters.map((l) => l.translit).join(''),
   };
+}
+
+/**
+ * Syllables of one letter plus one vowel, for the vowel Sight Reading levels:
+ * every one of `consonants` with every one of `vowels` (מָ ma, שֻׁ shu, בּוֹ bo).
+ * A syllable starting with א or ע is just its vowel: the ' isn't written at
+ * the start of a word. A vowel letter isn't put on ו or י (וּו, יִי).
+ */
+export function syllableBank(consonants: LetterEntry[], vowels: VowelEntry[]): WordBankEntry[] {
+  const out: WordBankEntry[] = [];
+  for (const c of consonants) {
+    for (const v of vowels) {
+      if (v.kind === 'vowel letter' && ['ו', 'י'].includes(c.letter)) continue;
+      const he = nfc(c.letter + v.sign);
+      const translit = (c.translit === "'" ? '' : c.translit) + v.translit;
+      out.push({ word: he, count: 1, syllables: [{ he, translit }] });
+    }
+  }
+  return out;
 }
 
 /**
@@ -114,19 +143,39 @@ export function specialCharacters(items: WordItem[]): { char: string; letters: s
 /** Other ways of typing ' (curly quotes, modifier letters…) and ẖ (ḥ, the more common scholarly spelling). */
 const APOSTROPHE_LIKE = /[‘’‛ʼʾʿ`´′]/g;
 
-/** Ways of typing a break between words or parts of a word: a space, a hyphen or dash, a dot. */
-const BREAK = /[\s\-‐‑‒–—·.]+/g;
+/** Ways of typing the break between syllables: a hyphen or dash, a space, a dot. */
+const SYLLABLE_BREAK = /[\s\-‐‑‒–—·.]+/g;
 
-/** What an answer is compared as: lower case, no spaces or hyphens, look-alike characters unified. */
-export function normalizeAnswer(text: string): string {
-  return nfc(nfc(text).toLowerCase())
+/**
+ * What an answer is compared as: trimmed, lower case, look-alike characters
+ * unified. With `joiner` '-' (syllable by syllable), any break between
+ * syllables becomes a hyphen; otherwise spaces and hyphens are dropped.
+ */
+export function normalizeAnswer(text: string, joiner: '' | '-' | ' ' = ''): string {
+  const t = nfc(nfc(text).toLowerCase())
     .replace(APOSTROPHE_LIKE, "'")
     .replace(/ḥ/g, 'ẖ') // ḥ → ẖ
-    .replace(BREAK, '');
+    .trim();
+  return joiner === '-' ? t.replace(SYLLABLE_BREAK, '-').replace(/^-|-$/g, '') : t.replace(SYLLABLE_BREAK, '');
 }
 
 export function isRight(item: WordItem, answer: string): boolean {
-  return normalizeAnswer(answer) === normalizeAnswer(item.translit);
+  return normalizeAnswer(answer, item.joiner) === normalizeAnswer(item.translit, item.joiner);
+}
+
+/**
+ * A syllable-by-syllable answer with no breaks in it, for a word of more than
+ * one syllable: they've typed the whole word. The practice asks again with
+ * the hyphens rather than checking it.
+ */
+export function missingBreaks(item: WordItem, answer: string): boolean {
+  return item.joiner === '-' && item.letters.length > 1 && !normalizeAnswer(answer, '-').includes('-');
+}
+
+/** A syllable-by-syllable answer with the right sounds split in the wrong places (el-o-him). */
+export function wrongSplit(item: WordItem, answer: string): boolean {
+  const typed = normalizeAnswer(answer, '-');
+  return item.joiner === '-' && typed !== item.translit && typed.replace(/-/g, '') === item.translit.replace(/-/g, '');
 }
 
 /**

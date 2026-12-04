@@ -30,7 +30,7 @@ type View =
 
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
-  const sections = useMemo(() => buildCourse(course, content.letters), []);
+  const sections = useMemo(() => buildCourse(course, content.letters, content.vowels), []);
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
   const [saved, setSaved] = useState(loadState);
   const [view, setView] = useState<View>({ name: 'home' });

@@ -11,6 +11,8 @@ import {
   lookAlikeKey,
   isRight,
   isRoundOver,
+  missingBreaks,
+  wrongSplit,
   plannedRounds,
   specialCharacters,
   startWordPractice,
@@ -41,9 +43,7 @@ interface Props {
  * the round you are, and a missed word is flagged and comes back next round.
  */
 export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFinish, onExit }: Props) {
-  const [practice, setPractice] = useState(() =>
-    startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]),
-  );
+  const [practice, setPractice] = useState(() => startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]));
   const byLetter = lesson.answer === 'letters';
   const [typed, setTyped] = useState('');
   /** The answer as submitted; null while still typing. */
@@ -52,7 +52,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
    * Why the last check was sent back instead of checked (vowels in it, or a
    * letter read as its dotted form): they try again, and it doesn't count.
    */
-  const [retry, setRetry] = useState<{ kind: 'vowels' } | { kind: 'dots'; readings: DotReading[] } | null>(null);
+  const [retry, setRetry] = useState<{ kind: 'vowels' } | { kind: 'hyphens' } | { kind: 'dots'; readings: DotReading[] } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
@@ -68,6 +68,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   const mixUp = answered && !right && byLetter ? findMixUp(item, answer, known, lookAlikes) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
   const shapes = answered && !right && !mixUp && byLetter ? findShapeReadings(item, answer) : null;
+  const split = answered && !right && wrongSplit(item, answer);
 
   const proceed = () => {
     if (!answered) return;
@@ -90,6 +91,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
     if (answered) proceed();
     else if (!typed.trim()) return;
     else if (byLetter && hasVowels(typed)) sendBack({ kind: 'vowels' });
+    else if (missingBreaks(item, typed)) sendBack({ kind: 'hyphens' });
     else {
       const readings = findDotReadings(item, typed, lesson.dotted);
       if (readings) sendBack({ kind: 'dots', readings });
@@ -200,8 +202,13 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
             <Markdown copy={ui('quiz.word-vowels')} />
           </div>
         )}
+        {retry?.kind === 'hyphens' && !answered && (
+          <div className="feedback hint" data-testid="word-hyphens" role="status">
+            <Markdown copy={ui('quiz.word-hyphens')} />
+          </div>
+        )}
         {retry?.kind === 'dots' && !answered && <DotsNote readings={retry.readings} />}
-        {answered && <WordFeedback item={item} answer={answer} right={right} mixUp={mixUp} shapes={!!shapes} byLetter={byLetter} />}
+        {answered && <WordFeedback item={item} answer={answer} right={right} mixUp={mixUp} shapes={!!shapes} split={split} byLetter={byLetter} />}
       </div>
       <p className="keys-hint">
         <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
@@ -213,7 +220,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
 /**
  * What a real word, phrase or sentence means, shown under it after a right
  * answer: a word's gloss, a sentence's translation, or a phrase's word glosses
- * in reading order.
+ * in reading order. Made-up syllables have none.
  */
 function meaningOf(item: WordItem): string | undefined {
   if (item.translation) return item.translation;
@@ -222,11 +229,12 @@ function meaningOf(item: WordItem): string | undefined {
   return glosses.length ? glosses.join(' · ') : undefined;
 }
 
-/** What to ask for: letters, a whole word, a phrase or a sentence. */
+/** What to ask for: letters, a syllable, syllables with hyphens, a whole word, a phrase or a sentence. */
 function promptKey(lesson: Lesson, item: WordItem) {
+  if (lesson.answer === 'letters') return 'quiz.word-prompt';
   if (lesson.answer === 'word') return 'quiz.pointed-word-prompt';
   if (lesson.answer === 'phrase') return item.translation ? 'quiz.sentence-prompt' : 'quiz.phrase-prompt';
-  return 'quiz.word-prompt';
+  return item.letters.length === 1 ? 'quiz.syllable-prompt' : 'quiz.syllables-prompt';
 }
 
 /** The hint that tells a mix-up's two letters apart, from src/content/look-alikes.md. */
@@ -238,6 +246,7 @@ function WordFeedback({
   right,
   mixUp,
   shapes,
+  split,
   byLetter,
 }: {
   item: WordItem;
@@ -246,17 +255,20 @@ function WordFeedback({
   mixUp: MixUp | null;
   /** Yod typed as an apostrophe. */
   shapes: boolean;
+  /** The right sounds, split into syllables in the wrong places. */
+  split: boolean;
   /** Read letter by letter (otherwise syllable by syllable, or word by word). */
   byLetter: boolean;
 }) {
   const hint = mixUp && mixUpHint(mixUp);
   const byWord = item.joiner === ' ';
-  // What each word means comes with a right answer: a little exposure each time, no drilling.
+  // What it means comes with a right answer: a little exposure each time, no drilling.
   const glossed = right && byWord && item.letters.some((l) => l.gloss);
   return (
     <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{right ? 'Correct' : mixUp || shapes ? 'Close!' : 'Not quite'}</p>
+      <p className="feedback-head">{right ? 'Correct' : mixUp || shapes || split ? 'Close!' : 'Not quite'}</p>
       {shapes && <Markdown copy={ui('quiz.word-yod-apostrophe')} className="word-mixup-tip" />}
+      {split && <Markdown copy={ui('quiz.word-split')} className="word-mixup-tip" />}
       {mixUp && (
         <div className="word-mixup" data-testid="word-mixup">
           <p>

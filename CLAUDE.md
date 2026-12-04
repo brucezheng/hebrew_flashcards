@@ -35,4 +35,10 @@ Learning a language means getting things wrong, a lot. The app should never make
 - Say plainly when something is expected to feel odd or hard ("The words won't sound right yet. Don't worry about that, this is just practice.").
 - Lesson copy is warm, casual and a little playful, written as one person talking to another. Keep that voice in new copy.
 
+**Show, don't just tell.**
+- Every new idea in a lesson gets a worked example: a real word, read letter by letter, ideally one the learner will meet in Genesis 1 or Psalm 2.
+- Lean on English to explain the strange parts (s in "sun" and "rose", the silent k in "know").
+- Put an image in wherever there's something to see: a mark, a letter that looks like another, a word broken down. Look at the alphabet lessons for how many. Make them with `node scripts/render-text-images.mjs` (its header lists the kinds, such as word breakdowns, words with one letter or mark in red, and look-alikes side by side), and add a new kind to the script when none fits. Write alt text that says what the image shows.
+- Don't repeat what the page already shows. A vowel's page lists its sound and length, so its notes don't need to.
+
 When you add a new kind of question, practice or screen, check it against these rules before it ships: what does someone see right after they get it wrong?
