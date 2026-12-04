@@ -74,7 +74,7 @@ const VOWELS: VowelEntry[] = [
   { sign: 'ֵי', name: 'Tsere yod', translit: 'e', sound: 'e as in "they"', vowelClass: 'E', kind: 'vowel letter', example: { word: 'בֵּית', translit: 'bet', gloss: 'house of' } },
   { sign: 'וֹ', name: 'Holem vav', translit: 'o', sound: 'o as in "role"', vowelClass: 'O', kind: 'vowel letter', example: { word: 'יוֹם', translit: 'yom', gloss: 'day' } },
   { sign: 'וּ', name: 'Shureq', translit: 'u', sound: 'u as in "rule"', vowelClass: 'U', kind: 'vowel letter', example: { word: 'רוּחַ', translit: 'ruaẖ', gloss: 'wind, spirit' } },
-  { sign: 'ָה', name: 'Qamets he', translit: 'a', sound: 'a as in "father"', vowelClass: 'A', kind: 'vowel letter', example: { word: 'שָׁנָה', translit: 'shana', gloss: 'year' } },
+  { sign: 'ָה', name: 'Qamets he', translit: 'ah', sound: 'a as in "father"', vowelClass: 'A', kind: 'vowel letter', example: { word: 'שָׁנָה', translit: 'shanah', gloss: 'year' } },
   { sign: 'ֶי', name: 'Segol yod', translit: 'e', sound: 'e as in "they"', vowelClass: 'E', kind: 'vowel letter', example: { word: 'סוּסֶיךָ', translit: 'susekha', gloss: 'your horses' } },
 
   // Hateph (reduced) vowels: shewa + a short vowel, under gutturals

@@ -1398,3 +1398,63 @@ tbody th {
   gap: 0.5rem;
   margin-top: 0.6rem;
 }
+
+/* ---------- Extended Practice: phrases, sentences and what they mean ---------- */
+
+.quiz-word.quiz-phrase {
+  display: block;
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.passage-ref {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin: -0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Word by word: tiles wrap onto more lines instead of shrinking. */
+.breakdown.breakdown-words {
+  flex-wrap: wrap;
+}
+
+.breakdown-words li {
+  flex: 0 1 auto;
+  padding: 0.15rem 0.5rem 0.3rem;
+}
+
+.breakdown-gloss {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: italic;
+  text-align: center;
+  max-width: 8rem;
+}
+
+/* What it means, under the Hebrew once it's read right. */
+.card-meaning {
+  grid-column: 1 / -1;
+  margin: -0.5rem 0 0;
+  text-align: center;
+  font-size: clamp(1.25rem, 5vw, 1.6rem);
+  font-weight: 600;
+  color: var(--good);
+  text-wrap: balance;
+  animation: meaning-in 0.3s ease-out;
+}
+
+@keyframes meaning-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.3rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-meaning {
+    animation: none;
+  }
+}

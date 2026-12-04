@@ -1,9 +1,13 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { parseTrueFalse } from '../engine/quiz';
-import type { LessonDef, LessonKind, LessonQuiz, SectionDef, WordBankEntry } from '../engine/types';
+import type { LessonDef, LessonKind, LessonQuiz, SectionDef, WordAnswer, WordBankEntry } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
+import { GLOSSES } from './glosses';
+import { PHRASES, SENTENCES, type Passage } from './passages';
+import { POINTED_WORDS, type PointedRow } from './pointedWords';
 import { PSALM_2 } from './psalm2';
+import { TRANSLATIONS } from './translations';
 
 // The course outline: which sections and lessons there are, and their order.
 // Section numbers (0, 1, 1.1…) come from this order. The text is in Markdown:
@@ -31,6 +35,8 @@ interface LessonOrder {
   kind: LessonKind;
   /** 'words' lessons: the word bank. */
   words?: WordBankEntry[];
+  /** 'words' lessons: how the answer is typed (default: letter by letter). */
+  answer?: WordAnswer;
 }
 
 interface SectionOrder {
@@ -39,6 +45,41 @@ interface SectionOrder {
   lessons?: LessonOrder[];
   sections?: SectionOrder[];
 }
+
+/** A row of src/data/pointedWords.ts as a word bank entry: a pointed word, with its syllables and meaning. */
+function pointed([word, count, he, translit]: PointedRow): WordBankEntry {
+  const parts = he.split('|');
+  const sounds = translit.split('-');
+  if (parts.length !== sounds.length) throw new Error(`pointedWords.ts: ${word} has ${parts.length} syllables but ${sounds.length} transliterated`);
+  return { word, count, gloss: GLOSSES[word], syllables: parts.map((p, i) => ({ he: p, translit: sounds[i] })) };
+}
+const READING_WORDS = POINTED_WORDS.map(pointed);
+
+/** Reading Phrases I takes phrases up to this many letters; Reading Phrases II, longer ones. */
+const SHORT_PHRASE = 10;
+
+/**
+ * A phrase or sentence from src/data/passages.ts as a word bank entry, read
+ * word by word. Words joined by a maqaf are one word here (עַל־פְּנֵי al-pene),
+ * glossed together ("upon the face of").
+ */
+function passage({ count = 1, words }: Passage, sentence?: { ref: string; translation: string }): WordBankEntry {
+  const groups: { he: string[]; translit: string[]; gloss: string[] }[] = [];
+  let open = false;
+  for (const [word, translit, maqaf] of words) {
+    if (!open) groups.push({ he: [], translit: [], gloss: [] });
+    const g = groups.at(-1)!;
+    g.he.push(word);
+    g.translit.push(translit.replace(/-/g, ''));
+    g.gloss.push(GLOSSES[word] ?? '');
+    open = !!maqaf;
+  }
+  const parts = groups.map((g) => ({ he: g.he.join('־'), translit: g.translit.join('-'), gloss: g.gloss.join(' ') }));
+  return { word: parts.map((p) => p.he).join(' '), count, words: parts, ...sentence };
+}
+const SHORT_PHRASES = PHRASES.filter((p) => p.letters <= SHORT_PHRASE).map((p) => passage(p));
+const LONG_PHRASES = PHRASES.filter((p) => p.letters > SHORT_PHRASE).map((p) => passage(p));
+const SENTENCE_WORDS = SENTENCES.map((s) => passage(s, { ref: s.ref, translation: TRANSLATIONS[s.ref] }));
 
 const OUTLINE: SectionOrder[] = [
   {
@@ -70,6 +111,15 @@ const OUTLINE: SectionOrder[] = [
         // Placeholder until the real lessons are written; keep the ID for the first one.
         lessons: [{ id: 'diacritics-intro', kind: 'reading' }],
       },
+      {
+        id: 'extended-practice',
+        lessons: [
+          { id: 'reading-words', kind: 'words', answer: 'word', words: READING_WORDS },
+          { id: 'reading-phrases-1', kind: 'words', answer: 'phrase', words: SHORT_PHRASES },
+          { id: 'reading-phrases-2', kind: 'words', answer: 'phrase', words: LONG_PHRASES },
+          { id: 'reading-sentences', kind: 'words', answer: 'phrase', words: SENTENCE_WORDS },
+        ],
+      },
     ],
   },
 ];
@@ -85,7 +135,7 @@ function title(file: string): string {
   return title;
 }
 
-function lessonFromFile({ id, kind, words = [] }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], answer = 'letters' }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   const complete = all.find((s) => s.section === COMPLETE_SECTION) ?? { text: '', file, section: COMPLETE_SECTION };
@@ -121,6 +171,7 @@ function lessonFromFile({ id, kind, words = [] }: LessonOrder): LessonDef {
     pages,
     quiz,
     words: kind === 'words' ? words : [],
+    answer,
     complete,
   };
 }

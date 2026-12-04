@@ -16,7 +16,7 @@ const NOUNS: NounEntry[] = [
   { lemma: 'אָדָם', gloss: 'man, humankind; Adam', translit: 'adam', gender: 'm' },
   { lemma: 'אָח', gloss: 'brother', translit: 'aẖ', gender: 'm', plural: 'אַחִים' },
   { lemma: 'אִישׁ', gloss: 'man, husband', translit: 'ish', gender: 'm', plural: 'אֲנָשִׁים' },
-  { lemma: 'אִשָּׁה', gloss: 'woman, wife', translit: 'isha', gender: 'f', plural: 'נָשִׁים' },
+  { lemma: 'אִשָּׁה', gloss: 'woman, wife', translit: 'ishah', gender: 'f', plural: 'נָשִׁים' },
   { lemma: 'אֶרֶץ', gloss: 'land, earth', translit: 'erets', gender: 'f', plural: 'אֲרָצוֹת' },
   { lemma: 'בַּיִת', gloss: 'house, household', translit: 'bayit', gender: 'm', plural: 'בָּתִּים' },
   { lemma: 'בֵּן', gloss: 'son', translit: 'ben', gender: 'm', plural: 'בָּנִים' },
@@ -48,7 +48,7 @@ const NOUNS: NounEntry[] = [
   { lemma: 'רוּחַ', gloss: 'wind, breath, spirit', translit: 'ruaẖ', gender: 'm/f', plural: 'רוּחוֹת' },
   { lemma: 'שֵׁם', gloss: 'name', translit: 'shem', gender: 'm', plural: 'שֵׁמוֹת' },
   { lemma: 'שָׁמַיִם', gloss: 'heaven(s), sky', translit: 'shamayim', gender: 'm' },
-  { lemma: 'שָׁנָה', gloss: 'year', translit: 'shana', gender: 'f', plural: 'שָׁנִים' },
+  { lemma: 'שָׁנָה', gloss: 'year', translit: 'shanah', gender: 'f', plural: 'שָׁנִים' },
 ];
 
 export const nouns: NounEntry[] = NOUNS.map((n) => ({ ...n, note: findCopy('notes/nouns.md', n.lemma) }));
