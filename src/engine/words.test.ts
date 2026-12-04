@@ -5,6 +5,9 @@ import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
 import { PSALM_2 } from '../data/psalm2';
 import { DOTTED_WORDS, POINTED_WORDS } from '../data/pointedWords';
+import { GLOSSES } from '../data/glosses';
+import { SENTENCES } from '../data/passages';
+import { TRANSLATIONS } from '../data/translations';
 import { isMark, nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import {
@@ -381,5 +384,47 @@ describe('pointed words', () => {
 
   it('only go into Sight Reading 2 with a letter whose sound a dot decides', () => {
     for (const { word } of DOTTED_WORDS) expect(word, word).toMatch(/[בכפש]/);
+  });
+});
+
+describe('extended practice', () => {
+  const bank = (id: string) => lessonsIn(buildCourse(course, content.letters, content.vowels)).find((l) => l.id === id)!;
+
+  it('has a gloss for every pointed word, and a translation for every sentence', () => {
+    for (const [word] of POINTED_WORDS) expect(GLOSSES[word], word).toBeTruthy();
+    expect(Object.keys(GLOSSES).filter((w) => !POINTED_WORDS.some(([p]) => p === w))).toEqual([]);
+    for (const s of SENTENCES) expect(TRANSLATIONS[s.ref], s.ref).toBeTruthy();
+    expect(Object.keys(TRANSLATIONS).filter((r) => !SENTENCES.some((s) => s.ref === r))).toEqual([]);
+  });
+
+  it('splits phrases by length: up to 10 letters, then 11 to 20', () => {
+    const letters = (w: string) => Array.from(w).filter((c) => c >= 'א' && c <= 'ת').length;
+    const short = bank('reading-phrases-1').words;
+    const long = bank('reading-phrases-2').words;
+    expect(short.length).toBeGreaterThan(20);
+    expect(long.length).toBeGreaterThan(20);
+    for (const p of short) expect(letters(p.word), p.word).toBeLessThanOrEqual(10);
+    for (const p of long) expect(letters(p.word), p.word).toBeGreaterThan(10);
+    for (const p of [...short, ...long]) expect(p.letters.length, p.word).toBeGreaterThanOrEqual(2);
+  });
+
+  it('takes a phrase with or without spaces and hyphens, and glosses each word', () => {
+    const phrase = bank('reading-phrases-1').words.find((p) => p.word === nfc('עַל־פְּנֵי תְהוֹם'))!;
+    expect(phrase.translit).toBe('al-pene tehom');
+    for (const typed of ['al-pene tehom', 'al pene tehom', 'alpenetehom', ' Al-Pene  Tehom ']) expect(isRight(phrase, typed), typed).toBe(true);
+    expect(phrase.letters.map((l) => l.gloss)).toEqual(['upon the face of', 'the deep']);
+  });
+
+  it('shows a sentence with where it is from and its translation', () => {
+    const first = bank('reading-sentences').words.find((s) => s.ref === 'Genesis 1:1')!;
+    expect(first.translit).toBe("bereshit bara elohim et hashamayim ve'et ha'arets");
+    expect(first.translation).toMatch(/^In the beginning/);
+  });
+
+  it('reads whole pointed words in one go, with their meaning', () => {
+    const elohim = bank('reading-words').words.find((w) => w.word === nfc('אֱלֹהִים'))!;
+    expect([elohim.translit, elohim.gloss]).toEqual(['elohim', 'God']);
+    expect(isRight(elohim, 'elohim')).toBe(true);
+    expect(isRight(elohim, 'e-lo-him')).toBe(true);
   });
 });

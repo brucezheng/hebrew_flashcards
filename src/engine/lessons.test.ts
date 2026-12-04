@@ -18,7 +18,7 @@ const alphabet = sections[1].sections[1]; // 1.2 Letters
 const lesson = (id: string) => allLessons.find((l) => l.id === id)!;
 
 describe('course', () => {
-  it('is numbered from its outline: Section 0, then Section 1 with 1.1–1.3', () => {
+  it('is numbered from its outline: Section 0, then Section 1 with 1.1–1.4', () => {
     const outline = (list: typeof sections): unknown[] =>
       list.map((s) => [s.number, s.title, s.lessons.length, outline(s.sections)]);
     expect(outline(sections)).toEqual([
@@ -31,6 +31,7 @@ describe('course', () => {
           ['1.1', 'Hebrew Writing System Overview', 1, []],
           ['1.2', 'Letters', 8, []],
           ['1.3', 'Diacritics', 18, []],
+          ['1.4', 'Extended practice', 4, []],
         ],
       ],
     ]);

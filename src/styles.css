@@ -1398,3 +1398,48 @@ tbody th {
   gap: 0.5rem;
   margin-top: 0.6rem;
 }
+
+/* ---------- Extended Practice: phrases, sentences and what they mean ---------- */
+
+.quiz-word.quiz-phrase {
+  display: block;
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.passage-ref {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin: -0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.word-gloss {
+  margin: 0.35rem 0 0;
+  font-style: italic;
+}
+
+/* Word by word: tiles wrap onto more lines instead of shrinking. */
+.breakdown.breakdown-words {
+  flex-wrap: wrap;
+}
+
+.breakdown-words li {
+  flex: 0 1 auto;
+  padding: 0.15rem 0.5rem 0.3rem;
+}
+
+.breakdown-gloss {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: italic;
+  text-align: center;
+  max-width: 8rem;
+}
+
+.word-translation {
+  margin: 0.75rem 0 0;
+  font-style: italic;
+}

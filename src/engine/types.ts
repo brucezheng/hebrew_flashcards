@@ -95,13 +95,23 @@ export interface WordBankEntry {
   count: number;
   /** Pointed words: its syllables, each in Hebrew and transliterated. */
   syllables?: { he: string; translit: string }[];
+  /** Phrases and sentences: its words (maqaf-joined words as one), each in Hebrew, transliterated and glossed. */
+  words?: { he: string; translit: string; gloss?: string }[];
+  /** Real words: what it means, shown after a right answer. */
+  gloss?: string;
+  /** Sentences: a translation, shown after a right answer. */
+  translation?: string;
+  /** Sentences: where it's from ("Genesis 1:2a"). */
+  ref?: string;
 }
 
 /**
  * How a words lesson's answer is typed. 'letters': letter by letter, no vowels
  * (אלהים → 'lhym). 'syllables': syllable by syllable, with hyphens (e-lo-him).
+ * 'word': a whole pointed word (elohim). 'phrase': a phrase or sentence, word
+ * by word (vayyomer elohim); spaces and hyphens don't matter.
  */
-export type WordAnswer = 'letters' | 'syllables';
+export type WordAnswer = 'letters' | 'syllables' | 'word' | 'phrase';
 
 /**
  * What a letters lesson's practice asks. 'name': the sign is shown, choose its

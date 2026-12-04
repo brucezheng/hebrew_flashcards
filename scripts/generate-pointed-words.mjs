@@ -1,6 +1,11 @@
 // Generate src/data/pointedWords.ts: every distinct pointed word of Genesis 1 and
 // Psalm 2, split into syllables and transliterated, for the Diacritics section's
-// later practices (Syllable Sight Reading 1 and 2) and Sight Reading 2.
+// later practices (Syllable Sight Reading 1 and 2) and Sight Reading 2. Also
+// src/data/passages.ts: the phrases and sentences for Extended Practice.
+//
+// The glosses (src/data/glosses.ts) and sentence translations
+// (src/data/translations.ts) are written by hand; tests check they cover this
+// output.
 //
 //   npm pack morphhb && tar xzf morphhb-*.tgz        # the Open Scriptures Hebrew Bible
 //   node scripts/generate-pointed-words.mjs package/wlc
@@ -44,18 +49,22 @@ const VOWELS = new Set([SHEWA, HATAF_SEGOL, HATAF_PATAH, HATAF_QAMATS, HIRIQ, TS
 const KEEP = new Set([...VOWELS, DAGESH, SHIN_DOT, SIN_DOT]);
 const isLetter = (c) => c >= 'א' && c <= 'ת';
 
-/** Each word (a <w>) of the verses whose osisID matches, without accents, and whether a maqaf follows it. */
+/**
+ * Each word (a <w>) of the verses whose osisID matches, without accents: its
+ * verse, whether a maqaf follows it, and its place in the verse's accent
+ * divisions (the OSHB's `n`, e.g. "1.0"; null for a word that doesn't end one).
+ */
 function words(file, verse) {
   const xml = readFileSync(join(dir, file), 'utf8');
   const out = [];
   for (const [, id, body] of xml.matchAll(/<verse osisID="([^"]+)">([\s\S]*?)<\/verse>/g)) {
     if (!verse.test(id)) continue;
-    for (const [, text, after] of body.matchAll(/<w [^>]*>([^<]*)<\/w>(\s*<seg type="x-maqqef">)?/g)) {
+    for (const [, attrs, text, after] of body.matchAll(/<w ([^>]*)>([^<]*)<\/w>(\s*<seg type="x-maqqef">)?/g)) {
       const word = Array.from(text.replace(/\//g, '').normalize('NFD'))
         .filter((c) => isLetter(c) || KEEP.has(c))
         .join('')
         .normalize('NFC');
-      if (word) out.push({ word, maqaf: !!after });
+      if (word) out.push({ word, maqaf: !!after, verse: id, n: attrs.match(/\bn="([^"]+)"/)?.[1] ?? null });
     }
   }
   return out;
@@ -317,3 +326,147 @@ ${dotRows.map(([w, c]) => `  { word: ${q(w)}, count: ${c} },`).join('\n')}
 `;
 writeFileSync(new URL('../src/data/pointedWords.ts', import.meta.url), out);
 console.log(`${rows.length} pointed words, ${dotRows.length} dotted words`);
+
+// ---------- src/data/passages.ts: phrases and sentences for Extended Practice ----------
+
+/**
+ * Longest a Reading Sentences passage should be, in letters. A longer verse is
+ * split at its accent divisions, then the pieces are joined back up to this
+ * length; a piece shorter than SENTENCE_MIN joins a neighbor anyway.
+ */
+const SENTENCE_MAX = 45;
+const SENTENCE_MIN = 12;
+/** Longest a phrase can be, in letters (Reading Phrases II). */
+const PHRASE_MAX = 20;
+
+const BOOK = { Gen: 'Genesis', Ps: 'Psalm' };
+const letterCount = (span) => span.reduce((n, t) => n + Array.from(t.word).filter(isLetter).length, 0);
+/** Words joined by a maqaf count as one. */
+const groupCount = (span) => span.filter((t) => !t.maqaf).length;
+const leftOut = (span) => span.some((t) => LEAVE_OUT.has(t.word));
+const rowKey = (t) => `${t.word}|${t.maqaf && isKol(t.word) ? 'maqaf' : ''}`;
+const translitOf = new Map(rows.map((r) => [`${r.word}|${r.maqaf && isKol(r.word) ? 'maqaf' : ''}`, r.translit]));
+
+/**
+ * A verse as a tree of its accent divisions: each span splits after its words
+ * with the shallowest `n` (not counting its last word, which ends the span).
+ */
+function divide(span) {
+  const depth = (t) => t.n.split('.').length;
+  const inner = span.slice(0, -1).filter((t) => t.n);
+  if (!inner.length) return { span, children: [] };
+  const top = Math.min(...inner.map(depth));
+  const children = [];
+  let start = 0;
+  span.forEach((t, i) => {
+    if (i === span.length - 1 || (t.n && depth(t) === top)) {
+      children.push(divide(span.slice(start, i + 1)));
+      start = i + 1;
+    }
+  });
+  return { span, children };
+}
+
+const verses = new Map();
+for (const t of tokens) verses.set(t.verse, [...(verses.get(t.verse) ?? []), t]);
+
+const phraseCounts = new Map();
+const sentences = [];
+for (const [id, span] of verses) {
+  const [book, chapter, verse] = id.split('.');
+  const ref = `${BOOK[book]} ${chapter}:${verse}`;
+  const root = divide(span);
+  const walk = (node) => {
+    const s = node.span;
+    if (groupCount(s) >= 2 && letterCount(s) <= PHRASE_MAX && !leftOut(s)) {
+      const key = s.map((t) => t.word + (t.maqaf ? '־' : ' ')).join('').trim();
+      const e = phraseCounts.get(key) ?? { span: s, ref, count: 0 };
+      e.count++;
+      phraseCounts.set(key, e);
+    }
+    node.children.forEach(walk);
+  };
+  walk(root);
+  // Whole verses where they're short enough. Otherwise the smallest divisions
+  // that are, or that have no divisions; null where one with יְהוָה was left out.
+  const pieces = [];
+  const cut = (node) => {
+    if (leftOut(node.span) && !node.children.length) pieces.push(null);
+    else if ((letterCount(node.span) <= SENTENCE_MAX && !leftOut(node.span)) || !node.children.length) pieces.push(node.span);
+    else node.children.forEach(cut);
+  };
+  cut(root);
+  // Join neighbors back up, never across a gap.
+  const parts = [];
+  let run = [];
+  const flush = () => {
+    const joined = [];
+    for (const p of run) {
+      const last = joined.at(-1);
+      if (last && letterCount(last) + letterCount(p) <= SENTENCE_MAX) joined[joined.length - 1] = [...last, ...p];
+      else joined.push(p);
+    }
+    // A piece too short to read as a sentence joins its shorter neighbor.
+    for (let i = 0; i < joined.length; i++) {
+      if (joined.length < 2 || letterCount(joined[i]) >= SENTENCE_MIN) continue;
+      const j = i === 0 ? 1 : i === joined.length - 1 ? i - 1 : letterCount(joined[i - 1]) <= letterCount(joined[i + 1]) ? i - 1 : i + 1;
+      const [a, b] = [Math.min(i, j), Math.max(i, j)];
+      joined.splice(a, 2, [...joined[a], ...joined[b]]);
+      i = -1;
+    }
+    // Left on its own by a gap and too short to join anything, it's a phrase, not a sentence (Reading Phrases has it).
+    const alone = pieces.includes(null) && joined.length === 1;
+    parts.push(...joined.map((p) => ({ span: p, keep: !alone || letterCount(p) >= SENTENCE_MIN })));
+    run = [];
+  };
+  for (const p of pieces) {
+    if (p) run.push(p);
+    else flush();
+  }
+  flush();
+  // Parts are lettered by where they fall in the verse, counting any left out.
+  parts.forEach(({ span: p, keep }, i) => {
+    if (keep) sentences.push({ ref: p.length === span.length ? ref : `${ref}${'abcdefgh'[i]}`, span: p, whole: p.length === span.length });
+  });
+}
+
+const tokenOut = (t) => `[${q(t.word)}, ${q(translitOf.get(rowKey(t)))}${t.maqaf ? ', 1' : ''}]`;
+const passage = ({ ref, span, count, whole }) =>
+  `  { ref: ${q(ref)}, ${count ? `count: ${count}, ` : ''}${whole ? 'whole: true, ' : ''}letters: ${letterCount(span)}, words: [${span.map(tokenOut).join(', ')}] },`;
+const phrases = [...phraseCounts.values()].sort((a, b) => letterCount(a.span) - letterCount(b.span) || b.count - a.count);
+
+writeFileSync(
+  new URL('../src/data/passages.ts', import.meta.url),
+  `// Generated by scripts/generate-pointed-words.mjs from the Westminster Leningrad
+// Codex (the \`morphhb\` npm package): phrases and sentences of Genesis 1 and
+// Psalm 2 for Extended Practice, split where the accents divide each verse.
+// Passages with יְהוָה are left out. Each word's transliteration is from
+// pointedWords.ts, by syllable.
+
+/** [pointed word, transliteration by syllable (split by -), 1 if a maqaf joins it to the next word]. */
+export type PassageWord = [word: string, translit: string, maqaf?: 1];
+
+export interface Passage {
+  /** Where it's from: "Genesis 1:2", or "Genesis 1:7a" for part of a verse. */
+  ref: string;
+  /** Phrases: how many times it occurs. */
+  count?: number;
+  /** Sentences: the whole verse. */
+  whole?: true;
+  /** Hebrew letters in it, not counting vowels and other marks. */
+  letters: number;
+  words: PassageWord[];
+}
+
+/** Every accent division of ${PHRASE_MAX} letters or fewer with at least two words (maqaf-joined words count as one). Shortest first. */
+export const PHRASES: Passage[] = [
+${phrases.map(passage).join('\n')}
+];
+
+/** Every verse, or where it's longer than ${SENTENCE_MAX} letters, its accent divisions. In order. */
+export const SENTENCES: Passage[] = [
+${sentences.map(passage).join('\n')}
+];
+`,
+);
+console.log(`${phrases.length} phrases (${phrases.filter((p) => letterCount(p.span) <= 10).length} of up to 10 letters), ${sentences.length} sentences`);

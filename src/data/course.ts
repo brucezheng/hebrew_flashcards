@@ -6,8 +6,11 @@ import type { Direction, LessonDef, LessonKind, LessonQuiz, SectionDef, VowelEnt
 import { mergeWordBanks, syllableBank } from '../engine/words';
 import { letters, vowels } from './alphabet';
 import { GENESIS_1 } from './genesis1';
+import { GLOSSES } from './glosses';
+import { PHRASES, SENTENCES, type Passage } from './passages';
 import { DOTTED_WORDS, POINTED_WORDS, type PointedRow } from './pointedWords';
 import { PSALM_2 } from './psalm2';
+import { TRANSLATIONS } from './translations';
 
 // The course outline: which sections and lessons there are, and their order.
 // Section numbers (0, 1, 1.1…) come from this order. The text is in Markdown:
@@ -82,7 +85,7 @@ function pointed([word, count, he, translit]: PointedRow): WordBankEntry {
   const parts = he.split('|');
   const sounds = translit.split('-');
   if (parts.length !== sounds.length) throw new Error(`pointedWords.ts: ${word} has ${parts.length} syllables but ${sounds.length} transliterated`);
-  return { word, count, syllables: parts.map((p, i) => ({ he: p, translit: sounds[i] })) };
+  return { word, count, gloss: GLOSSES[word], syllables: parts.map((p, i) => ({ he: p, translit: sounds[i] })) };
 }
 const needs = (row: PointedRow) => row[4].split(' ').filter(Boolean);
 
@@ -102,6 +105,32 @@ const OPEN_WORDS = POINTED_WORDS.filter(([, , he, translit, tags]) => !he.includ
  */
 const SYLLABLE_WORDS = POINTED_WORDS.filter((row) => needs(row).length === 0).map(pointed);
 const ALL_SYLLABLE_WORDS = POINTED_WORDS.map(pointed);
+
+/** Reading Phrases I takes phrases up to this many letters; Reading Phrases II, longer ones. */
+const SHORT_PHRASE = 10;
+
+/**
+ * A phrase or sentence from src/data/passages.ts as a word bank entry, read
+ * word by word. Words joined by a maqaf are one word here (עַל־פְּנֵי al-pene),
+ * glossed together ("upon the face of").
+ */
+function passage({ count = 1, words }: Passage, sentence?: { ref: string; translation: string }): WordBankEntry {
+  const groups: { he: string[]; translit: string[]; gloss: string[] }[] = [];
+  let open = false;
+  for (const [word, translit, maqaf] of words) {
+    if (!open) groups.push({ he: [], translit: [], gloss: [] });
+    const g = groups.at(-1)!;
+    g.he.push(word);
+    g.translit.push(translit.replace(/-/g, ''));
+    g.gloss.push(GLOSSES[word] ?? '');
+    open = !!maqaf;
+  }
+  const parts = groups.map((g) => ({ he: g.he.join('־'), translit: g.translit.join('-'), gloss: g.gloss.join(' ') }));
+  return { word: parts.map((p) => p.he).join(' '), count, words: parts, ...sentence };
+}
+const SHORT_PHRASES = PHRASES.filter((p) => p.letters <= SHORT_PHRASE).map((p) => passage(p));
+const LONG_PHRASES = PHRASES.filter((p) => p.letters > SHORT_PHRASE).map((p) => passage(p));
+const SENTENCE_WORDS = SENTENCES.map((s) => passage(s, { ref: s.ref, translation: TRANSLATIONS[s.ref] }));
 
 const OUTLINE: SectionOrder[] = [
   {
@@ -150,6 +179,15 @@ const OUTLINE: SectionOrder[] = [
           { id: 'gutturals', kind: 'reading' },
           { id: 'odds-and-ends', kind: 'reading' },
           { id: 'syllable-sight-reading-2', kind: 'words', answer: 'syllables', words: ALL_SYLLABLE_WORDS },
+        ],
+      },
+      {
+        id: 'extended-practice',
+        lessons: [
+          { id: 'reading-words', kind: 'words', answer: 'word', words: ALL_SYLLABLE_WORDS },
+          { id: 'reading-phrases-1', kind: 'words', answer: 'phrase', words: SHORT_PHRASES },
+          { id: 'reading-phrases-2', kind: 'words', answer: 'phrase', words: LONG_PHRASES },
+          { id: 'reading-sentences', kind: 'words', answer: 'phrase', words: SENTENCE_WORDS },
         ],
       },
     ],

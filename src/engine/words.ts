@@ -13,6 +13,8 @@ export interface WordLetter {
   letter: string;
   name: string;
   translit: string;
+  /** Phrases: what the word means. */
+  gloss?: string;
 }
 
 export interface WordItem {
@@ -24,8 +26,13 @@ export interface WordItem {
   letters: WordLetter[];
   /** The expected answer: the parts' transliterations, joined by `joiner`. */
   translit: string;
-  /** What goes between the parts' transliterations: '-' between syllables, or nothing. */
-  joiner: '' | '-';
+  /** What goes between the parts' transliterations: '-' between syllables, ' ' between words, or nothing. */
+  joiner: '' | '-' | ' ';
+  /** Real words: what it means. */
+  gloss?: string;
+  /** Sentences: a translation, and where it's from. */
+  translation?: string;
+  ref?: string;
   /** What the first rounds make sure to cover (see plannedRounds): its letters, or for a pointed word its vowels. */
   covers: string[];
 }
@@ -65,12 +72,19 @@ const vowelMarks = (word: string) => [...new Set(Array.from(nfc(word).normalize(
 
 export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>, answer: WordAnswer = 'letters'): WordItem {
   const word = nfc(entry.word);
+  const meaning = { gloss: entry.gloss, translation: entry.translation, ref: entry.ref };
+  if (entry.words) {
+    if (answer !== 'phrase') throw new Error(`Phrase ${word}: a phrase is answered word by word`);
+    const letters = entry.words.map((w) => ({ letter: nfc(w.he), name: '', translit: w.translit, gloss: w.gloss }));
+    if (letters.map((l) => l.letter).join(' ') !== word) throw new Error(`Phrase ${word}: its words don't spell it`);
+    return { word, count: entry.count, letters, joiner: ' ', covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(' '), ...meaning };
+  }
   if (entry.syllables) {
-    if (answer === 'letters') throw new Error(`Word ${word}: a pointed word can't be answered letter by letter`);
-    const joiner = '-';
+    if (answer !== 'syllables' && answer !== 'word') throw new Error(`Word ${word}: a pointed word is answered by syllable, or whole`);
+    const joiner = answer === 'syllables' ? '-' : '';
     const letters = entry.syllables.map((s) => ({ letter: nfc(s.he), name: '', translit: s.translit }));
     if (nfc(letters.map((l) => l.letter).join('')) !== word) throw new Error(`Word ${word}: its syllables don't spell it`);
-    return { word, count: entry.count, letters, joiner, covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(joiner) };
+    return { word, count: entry.count, letters, joiner, covers: vowelMarks(word), translit: letters.map((l) => l.translit).join(joiner), ...meaning };
   }
   if (answer !== 'letters') throw new Error(`Word ${word}: answering ${answer} needs its syllables`);
   const letters = splitLetters(word).map((ch) => {
@@ -117,7 +131,7 @@ export function specialCharacters(items: WordItem[]): { char: string; letters: s
   for (const item of items) {
     for (const l of item.letters) {
       for (const char of Array.from(l.translit)) {
-        if (/[a-z-]/.test(char)) continue;
+        if (/[a-z\- ]/.test(char)) continue;
         if (!found.has(char)) found.set(char, new Set());
         found.get(char)!.add(l.letter);
       }
@@ -137,7 +151,7 @@ const SYLLABLE_BREAK = /[\s\-‐‑‒–—·.]+/g;
  * unified. With `joiner` '-' (syllable by syllable), any break between
  * syllables becomes a hyphen; otherwise spaces and hyphens are dropped.
  */
-export function normalizeAnswer(text: string, joiner: '' | '-' = ''): string {
+export function normalizeAnswer(text: string, joiner: '' | '-' | ' ' = ''): string {
   const t = nfc(nfc(text).toLowerCase())
     .replace(APOSTROPHE_LIKE, "'")
     .replace(/ḥ/g, 'ẖ') // ḥ → ẖ
@@ -146,7 +160,7 @@ export function normalizeAnswer(text: string, joiner: '' | '-' = ''): string {
 }
 
 export function isRight(item: WordItem, answer: string): boolean {
-  return normalizeAnswer(answer, item.joiner) === item.translit;
+  return normalizeAnswer(answer, item.joiner) === normalizeAnswer(item.translit, item.joiner);
 }
 
 /**

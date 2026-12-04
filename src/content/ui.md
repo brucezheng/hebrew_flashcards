@@ -70,6 +70,18 @@ Type this syllable's transliteration.
 
 Type this word one syllable at a time, with a hyphen between syllables.
 
+## quiz.pointed-word-prompt
+
+Type this word's transliteration.
+
+## quiz.phrase-prompt
+
+Type this phrase's transliteration.
+
+## quiz.sentence-prompt
+
+Type this verse's transliteration.
+
 ## quiz.word-hyphens
 
 So close! Put a hyphen between the syllables and try again: אֱלֹהִים is `e-lo-him`.

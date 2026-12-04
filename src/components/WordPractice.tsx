@@ -147,7 +147,8 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
       <div className="card quiz-card word-card" data-answer={item.translit}>
         <Markdown copy={ui(promptKey(lesson, item))} className="quiz-prompt" />
         <div className="card-front">
-          <He className="quiz-word">{item.word}</He>
+          <He className={`quiz-word ${item.joiner === ' ' ? 'quiz-phrase' : ''}`}>{item.word}</He>
+          {item.ref && <p className="passage-ref">{item.ref}</p>}
         </div>
         <form className="word-form" onSubmit={submit}>
           <input
@@ -211,9 +212,11 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   );
 }
 
-/** What to ask for: letters, a syllable, or syllables with hyphens. */
+/** What to ask for: letters, a syllable, syllables with hyphens, a whole word, a phrase or a sentence. */
 function promptKey(lesson: Lesson, item: WordItem) {
   if (lesson.answer === 'letters') return 'quiz.word-prompt';
+  if (lesson.answer === 'word') return 'quiz.pointed-word-prompt';
+  if (lesson.answer === 'phrase') return item.translation ? 'quiz.sentence-prompt' : 'quiz.phrase-prompt';
   return item.letters.length === 1 ? 'quiz.syllable-prompt' : 'quiz.syllables-prompt';
 }
 
@@ -237,10 +240,13 @@ function WordFeedback({
   shapes: boolean;
   /** The right sounds, split into syllables in the wrong places. */
   split: boolean;
-  /** Read letter by letter (otherwise syllable by syllable). */
+  /** Read letter by letter (otherwise syllable by syllable, or word by word). */
   byLetter: boolean;
 }) {
   const hint = mixUp && mixUpHint(mixUp);
+  const byWord = item.joiner === ' ';
+  // What it means comes with a right answer: a little exposure each time, no drilling.
+  const glossed = right && byWord && item.letters.some((l) => l.gloss);
   return (
     <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
       <p className="feedback-head">{right ? 'Correct' : mixUp || shapes || split ? 'Close!' : 'Not quite'}</p>
@@ -263,18 +269,37 @@ function WordFeedback({
           </span>
         )}
       </p>
-      {/* Letter by letter (or syllable by syllable), right to left like the word. */}
+      {right && item.gloss && (
+        <p className="word-gloss" data-testid="word-gloss">
+          {item.gloss}
+        </p>
+      )}
+      {/* Letter by letter (or syllable by syllable, or word by word), right to left like the word. */}
       {(byLetter || item.letters.length > 1) && (
-        <ol className="breakdown" dir="rtl" aria-label={byLetter ? 'Letter by letter' : 'Syllable by syllable'}>
+        <ol
+          className={`breakdown ${byWord ? 'breakdown-words' : ''}`}
+          dir="rtl"
+          aria-label={byLetter ? 'Letter by letter' : byWord ? 'Word by word' : 'Syllable by syllable'}
+        >
           {item.letters.map((l, i) => (
             <li key={i} title={l.name || undefined}>
               <He>{l.letter}</He>
               <span className="breakdown-translit" dir="ltr">
                 {l.translit}
               </span>
+              {glossed && l.gloss && (
+                <span className="breakdown-gloss" dir="ltr">
+                  {l.gloss}
+                </span>
+              )}
             </li>
           ))}
         </ol>
+      )}
+      {right && item.translation && (
+        <p className="word-translation" data-testid="word-translation">
+          {item.translation}
+        </p>
       )}
     </div>
   );
