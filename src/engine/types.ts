@@ -33,16 +33,23 @@ export interface LetterEntry {
   nameTranslit: string;
   /** Transliteration: 'b', 'v', 'kh'. */
   translit: string;
+  /**
+   * Other transliterations that are just as right, for a letter with more than
+   * one sound: ['v'] for a bare ב taught as b or v. Only set through `taught`.
+   */
+  also?: string[];
   /** How to say it: 'b as in "boy"'. */
   sound: string;
   /** From src/content/notes/letters.md. */
   note?: Copy;
   /**
-   * How a lesson introduces the bare letter when it has more than one sound
-   * (ב v or b, פ f or p, ש sh or s, from Shin's card): both sounds, and the name
-   * people usually say. The flashcards keep each form's own sound and name.
+   * How the lessons and Sight Reading take the bare letter when it has more
+   * than one sound (ב b or v, כ k or kh, פ p or f, ש sh or s, from Shin's card):
+   * both transliterations (`translit` first, then `also`), both sounds, and the
+   * name people usually say. Either transliteration is right for the bare
+   * letter. The flashcards keep each form's own transliteration, sound and name.
    */
-  taught?: Partial<Pick<LetterEntry, 'sound' | 'hebrewName' | 'nameTranslit'>>;
+  taught?: Partial<Pick<LetterEntry, 'translit' | 'also' | 'sound' | 'hebrewName' | 'nameTranslit'>>;
 }
 
 export type VowelClass = 'A' | 'E' | 'I' | 'O' | 'U';

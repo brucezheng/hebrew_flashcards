@@ -50,9 +50,17 @@ That's a letter's name. Here, type the letter's transliteration instead: what yo
 
 Just the letter here, no vowels. Type what you'd write for it in a word and try again.
 
-## quiz.letter-dots
+## quiz.sound-one-prompt
 
-This letter has no dot, so read it as it's written without one, and try again.
+This letter has two sounds, so it has two transliterations. Type one of them. Either one is fine!
+
+## quiz.sound-other-prompt
+
+Now type the other one.
+
+## quiz.sound-same
+
+That's the one you already typed! This letter has a second transliteration too. What's the other one?
 
 ## quiz.word-prompt
 
@@ -65,10 +73,6 @@ The letters are all there! This practice is just for the letters, though, so lea
 ## quiz.word-reversed
 
 The letters are all there, just read left to right! Hebrew goes the other way, so start with the letter on the right and try again.
-
-## quiz.word-dots
-
-These words have no dots, so read each letter as it's written without one, and try again.
 
 ## practice.progress-new
 

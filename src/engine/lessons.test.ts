@@ -7,14 +7,18 @@ import {
   RETRY_GAP,
   advance,
   buildCourse,
+  checkSteps,
   chooseOptions,
+  isSameAsFirst,
   lessonsIn,
   letterWord,
+  nextCheckStep,
   progressThrough,
+  readingsLeft,
   startPractice,
   typedName,
 } from './lessons';
-import { findDotReadings, findMixUp, findShapeReadings, hasVowels, isRight } from './words';
+import { findMixUp, findShapeReadings, hasVowels, isRight } from './words';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -87,15 +91,33 @@ describe('alphabet lessons', () => {
     expect(taught.some((t) => t.includes(DAGESH))).toBe(false);
   });
 
-  it('introduce ב, פ and ש with both sounds and the name people usually say', () => {
+  it('introduce ב, כ, פ and ש with both sounds, both transliterations and the name people usually say', () => {
     const bet = lesson('alphabet-1').items.find((i) => i.id === 'ב');
-    expect(bet).toMatchObject({ sound: 'v as in "vine" or b as in "boy"', hebrewName: nfc('בֵּית'), nameTranslit: 'bet', translit: 'v' });
+    expect(bet).toMatchObject({
+      sound: 'b as in "boy" or v as in "vine"',
+      hebrewName: nfc('בֵּית'),
+      nameTranslit: 'bet',
+      translit: 'b',
+      also: ['v'],
+    });
+    const kaf = lesson('alphabet-3').items.find((i) => i.id === 'כ');
+    expect(kaf).toMatchObject({ hebrewName: nfc('כַּף'), nameTranslit: 'kaf', translit: 'k', also: ['kh'] });
     const pe = lesson('alphabet-4').items.find((i) => i.id === 'פ');
-    expect(pe).toMatchObject({ sound: 'f as in "fun" or p as in "pen"', hebrewName: nfc('פֵּא'), nameTranslit: 'pe', translit: 'f' });
+    expect(pe).toMatchObject({
+      sound: 'p as in "pen" or f as in "fun"',
+      hebrewName: nfc('פֵּא'),
+      nameTranslit: 'pe',
+      translit: 'p',
+      also: ['f'],
+    });
     const shin = lesson('alphabet-5').items.find((i) => i.id === 'ש');
-    expect(shin).toMatchObject({ name: 'Shin', sound: 'sh as in "shut" or s as in "sit"', nameTranslit: 'shin', translit: 'sh' });
-    // The flashcard keeps the bare form's own sound and name.
-    expect(content.letters.find((l) => l.letter === 'ב')).toMatchObject({ sound: 'v as in "vine"', nameTranslit: 'vet' });
+    expect(shin).toMatchObject({ name: 'Shin', sound: 'sh as in "shut" or s as in "sit"', nameTranslit: 'shin', translit: 'sh', also: ['s'] });
+    // A final form has one sound, but is called by the same name as its letter.
+    const finalKaf = lesson('alphabet-6').items.find((i) => i.id === 'ך');
+    expect(finalKaf).toMatchObject({ nameTranslit: 'kaf sofit', translit: 'kh', also: [] });
+    expect(lesson('alphabet-1').items.find((i) => i.id === 'ג')?.also).toEqual([]);
+    // The flashcard keeps the bare form's own transliteration, sound and name.
+    expect(content.letters.find((l) => l.letter === 'ב')).toMatchObject({ translit: 'v', sound: 'v as in "vine"', nameTranslit: 'vet' });
   });
 
   it('end with a review (then word practice) that practices everything and teaches nothing new', () => {
@@ -214,12 +236,14 @@ describe('practice', () => {
 
 describe('typed transliteration of a letter', () => {
   const l = lesson('alphabet-2');
-  const known = l.known.map((k) => ({ letter: k.id, name: k.name, translit: k.translit }));
+  const known = l.known.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
   const item = (letter: string) => l.known.find((k) => k.id === letter)!;
 
   it("is right when it's the letter's transliteration, whatever the case or the apostrophe", () => {
     expect(isRight(letterWord(item('ב')), 'V')).toBe(true);
+    expect(isRight(letterWord(item('ב')), 'b')).toBe(true); // ב is b or v
     expect(isRight(letterWord(item('ו')), 'v')).toBe(true); // ב and ו are both v
+    expect(isRight(letterWord(item('ו')), 'b')).toBe(false);
     expect(isRight(letterWord(item('א')), '’')).toBe(true);
     expect(isRight(letterWord(item('ח')), 'ḥ')).toBe(true);
     expect(isRight(letterWord(item('ג')), 'd')).toBe(false);
@@ -232,13 +256,41 @@ describe('typed transliteration of a letter', () => {
     expect(hasVowels('a')).toBe(true);
   });
 
-  it('spots b for an undotted ב: the dotted form, not a miss', () => {
-    expect(findDotReadings(letterWord(item('ב')), 'b', l.dotted)?.[0].readAs.translit).toBe('b');
-    expect(findDotReadings(letterWord(item('ב')), 'v', l.dotted)).toBeNull();
-  });
 
   it('calls a look-alike a near miss, and Yod typed as an apostrophe', () => {
     expect(findMixUp(letterWord(item('ח')), 'h', known, LOOK_ALIKES)?.readAs.letter).toBe('ה');
     expect(findShapeReadings(letterWord(item('י')), "'")).not.toBeNull();
+  });
+});
+
+describe('quick check after a letter page', () => {
+  const items = lesson('alphabet-1').items;
+  const item = (letter: string) => items.find((i) => i.id === letter)!;
+
+  it('asks for a letter by its name, then, if it has two transliterations, one and then the other', () => {
+    expect(checkSteps(item('ג'))).toEqual(['letter']);
+    expect(checkSteps(item('ב'))).toEqual(['letter', 'one', 'other']);
+    expect(nextCheckStep(item('ב'), 'letter')).toBe('one');
+    expect(nextCheckStep(item('ב'), 'one')).toBe('other');
+    expect(nextCheckStep(item('ב'), 'other')).toBeNull();
+    expect(nextCheckStep(item('ג'), 'letter')).toBeNull();
+  });
+
+  it('every letter with two sounds in the course gets the typed steps', () => {
+    const twoSounds = allLessons.flatMap((l) => l.items).filter((i) => checkSteps(i).length > 1);
+    expect(twoSounds.map((i) => i.id)).toEqual(['ב', 'כ', 'פ', 'ש']);
+  });
+
+  it('takes either transliteration first, then only the other', () => {
+    const bet = item('ב');
+    expect(readingsLeft(bet, 'one')).toEqual(['b', 'v']);
+    expect(readingsLeft(bet, 'other', 'v')).toEqual(['b']);
+    expect(readingsLeft(bet, 'other', 'B')).toEqual(['v']); // as typed, any case
+  });
+
+  it('spots the first one typed again, so they can try again', () => {
+    expect(isSameAsFirst(' V ', 'v')).toBe(true);
+    expect(isSameAsFirst('b', 'v')).toBe(false);
+    expect(isSameAsFirst('b', undefined)).toBe(false);
   });
 });

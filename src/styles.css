@@ -839,6 +839,12 @@ button.link.give-up {
   margin-top: 0.5rem;
 }
 
+/* A letter's other transliteration: the one already typed, above the box. */
+.sound-first {
+  text-align: center;
+  margin: 0;
+}
+
 .word-input {
   width: 100%;
   padding: 0.7rem 0.9rem;

@@ -10,7 +10,7 @@ const LETTERS: LetterEntry[] = [
   { letter: 'בּ', name: 'Bet', hebrewName: 'בֵּית', nameTranslit: 'bet', translit: 'b', sound: 'b as in "boy"' },
   {
     letter: 'ב', name: 'Bet', hebrewName: 'בֵית', nameTranslit: 'vet', translit: 'v', sound: 'v as in "vine"',
-    taught: { sound: 'v as in "vine" or b as in "boy"', hebrewName: 'בֵּית', nameTranslit: 'bet' },
+    taught: { translit: 'b', also: ['v'], sound: 'b as in "boy" or v as in "vine"', hebrewName: 'בֵּית', nameTranslit: 'bet' },
   },
   { letter: 'גּ', name: 'Gimel', hebrewName: 'גִּימֶל', nameTranslit: 'gimel', translit: 'g', sound: 'g as in "go"' },
   { letter: 'ג', name: 'Gimel', hebrewName: 'גִימֶל', nameTranslit: 'gimel', translit: 'g', sound: 'g as in "go"' },
@@ -23,8 +23,14 @@ const LETTERS: LetterEntry[] = [
   { letter: 'ט', name: 'Tet', hebrewName: 'טֵית', nameTranslit: 'tet', translit: 't', sound: 't as in "top"' },
   { letter: 'י', name: 'Yod', hebrewName: 'יוֹד', nameTranslit: 'yod', translit: 'y', sound: 'y as in "yes"' },
   { letter: 'כּ', name: 'Kaf', hebrewName: 'כַּף', nameTranslit: 'kaf', translit: 'k', sound: 'k as in "king"' },
-  { letter: 'כ', name: 'Kaf', hebrewName: 'כַף', nameTranslit: 'khaf', translit: 'kh', sound: 'ch as in Scottish "loch"' },
-  { letter: 'ך', name: 'Final Kaf', hebrewName: 'כַף סוֹפִית', nameTranslit: 'khaf sofit', translit: 'kh', sound: 'ch as in Scottish "loch"' },
+  {
+    letter: 'כ', name: 'Kaf', hebrewName: 'כַף', nameTranslit: 'khaf', translit: 'kh', sound: 'ch as in Scottish "loch"',
+    taught: { translit: 'k', also: ['kh'], sound: 'k as in "king" or ch as in Scottish "loch"', hebrewName: 'כַּף', nameTranslit: 'kaf' },
+  },
+  {
+    letter: 'ך', name: 'Final Kaf', hebrewName: 'כַף סוֹפִית', nameTranslit: 'khaf sofit', translit: 'kh', sound: 'ch as in Scottish "loch"',
+    taught: { hebrewName: 'כַּף סוֹפִית', nameTranslit: 'kaf sofit' },
+  },
   { letter: 'ל', name: 'Lamed', hebrewName: 'לָמֶד', nameTranslit: 'lamed', translit: 'l', sound: 'l as in "let"' },
   { letter: 'מ', name: 'Mem', hebrewName: 'מֵם', nameTranslit: 'mem', translit: 'm', sound: 'm as in "me"' },
   { letter: 'ם', name: 'Final Mem', hebrewName: 'מֵם סוֹפִית', nameTranslit: 'mem sofit', translit: 'm', sound: 'm as in "me"' },
@@ -35,9 +41,12 @@ const LETTERS: LetterEntry[] = [
   { letter: 'פּ', name: 'Pe', hebrewName: 'פֵּא', nameTranslit: 'pe', translit: 'p', sound: 'p as in "pen"' },
   {
     letter: 'פ', name: 'Pe', hebrewName: 'פֵא', nameTranslit: 'fe', translit: 'f', sound: 'f as in "fun"',
-    taught: { sound: 'f as in "fun" or p as in "pen"', hebrewName: 'פֵּא', nameTranslit: 'pe' },
+    taught: { translit: 'p', also: ['f'], sound: 'p as in "pen" or f as in "fun"', hebrewName: 'פֵּא', nameTranslit: 'pe' },
   },
-  { letter: 'ף', name: 'Final Pe', hebrewName: 'פֵא סוֹפִית', nameTranslit: 'fe sofit', translit: 'f', sound: 'f as in "fun"' },
+  {
+    letter: 'ף', name: 'Final Pe', hebrewName: 'פֵא סוֹפִית', nameTranslit: 'fe sofit', translit: 'f', sound: 'f as in "fun"',
+    taught: { hebrewName: 'פֵּא סוֹפִית', nameTranslit: 'pe sofit' },
+  },
   { letter: 'צ', name: 'Tsade', hebrewName: 'צָדֵי', nameTranslit: 'tsade', translit: 'ts', sound: 'ts as in "nets"' },
   { letter: 'ץ', name: 'Final Tsade', hebrewName: 'צָדֵי סוֹפִית', nameTranslit: 'tsade sofit', translit: 'ts', sound: 'ts as in "nets"' },
   { letter: 'ק', name: 'Kof', hebrewName: 'קוֹף', nameTranslit: 'kof', translit: 'k', sound: 'k as in "king"' },
@@ -45,7 +54,7 @@ const LETTERS: LetterEntry[] = [
   { letter: 'שׂ', name: 'Sin', hebrewName: 'שִׂין', nameTranslit: 'sin', translit: 's', sound: 's as in "sit"' },
   {
     letter: 'שׁ', name: 'Shin', hebrewName: 'שִׁין', nameTranslit: 'shin', translit: 'sh', sound: 'sh as in "shut"',
-    taught: { sound: 'sh as in "shut" or s as in "sit"' },
+    taught: { also: ['s'], sound: 'sh as in "shut" or s as in "sit"' },
   },
   { letter: 'תּ', name: 'Tav', hebrewName: 'תָּו', nameTranslit: 'tav', translit: 't', sound: 't as in "top"' },
   { letter: 'ת', name: 'Tav', hebrewName: 'תָו', nameTranslit: 'tav', translit: 't', sound: 't as in "top"' },

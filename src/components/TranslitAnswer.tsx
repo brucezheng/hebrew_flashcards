@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { findCopy, ui, type UiKey } from '../copy/content';
+import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
-import { lookAlikeKey, type DotReading, type MixUp, type WordLetter } from '../engine/words';
+import { lookAlikeKey, readingsOf, type MixUp, type WordLetter } from '../engine/words';
 import { He } from './Hebrew';
 import { isTypingTarget } from './StudySession';
 
@@ -22,6 +22,8 @@ interface Props {
   /** If given, an "I don't know" button: answers with nothing, so the answer is shown. */
   onGiveUp?: () => void;
   onContinue: () => void;
+  /** What the button says once answered; "Continue" if not given. */
+  continueLabel?: string;
   onExit: () => void;
 }
 
@@ -29,7 +31,7 @@ interface Props {
  * A box to type a transliteration in. Enter checks, then Enter again
  * continues. Give it a new `key` for each question, so it starts empty.
  */
-export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, onGiveUp, onContinue, onExit }: Props) {
+export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit }: Props) {
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<ReactNode | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -136,7 +138,7 @@ export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, on
           </div>
         )}
         <button type="submit" className="primary wide" disabled={!answered && !typed.trim()}>
-          {answered ? 'Continue' : 'Check'} <kbd>Enter</kbd>
+          {answered ? continueLabel : 'Check'} <kbd>Enter</kbd>
         </button>
         {onGiveUp && !answered && (
           <button type="button" className="link give-up" data-testid="give-up" onClick={giveUp}>
@@ -174,30 +176,11 @@ export function YodNote() {
   return <Markdown copy={ui('quiz.word-yod-apostrophe')} className="word-mixup-tip" />;
 }
 
-/** ח (Het ẖ) */
+/** ח (Het ẖ), ב (Bet b/v) */
 export function LetterRef({ letter }: { letter: WordLetter }) {
   return (
     <>
-      <He className="inline-he">{letter.letter}</He> ({letter.name} <span className="word-translit">{letter.translit}</span>)
+      <He className="inline-he">{letter.letter}</He> ({letter.name} <span className="word-translit">{readingsOf(letter).join('/')}</span>)
     </>
-  );
-}
-
-/** Letters read as their dotted forms: the no-dots rule (`rule`), then each letter. */
-export function DotsNote({ rule, readings }: { rule: UiKey; readings: DotReading[] }) {
-  // One line per letter, even if it comes up twice in the word.
-  const seen = new Set<string>();
-  const unique = readings.filter((r) => !seen.has(r.letter.letter) && seen.add(r.letter.letter));
-  return (
-    <div data-testid="word-dots">
-      <Markdown copy={ui(rule)} />
-      {unique.map(({ letter, readAs }) => (
-        <p key={letter.letter}>
-          <He className="inline-he">{letter.letter}</He> is <span className="word-translit">{letter.translit}</span> here.{' '}
-          <span className="word-translit">{readAs.translit}</span> is for <He className="inline-he">{readAs.letter}</He>
-          {readAs.name !== letter.name && ` (${readAs.name})`}, with a dot.
-        </p>
-      ))}
-    </div>
   );
 }

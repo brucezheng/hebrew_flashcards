@@ -14,7 +14,11 @@ Two arms meeting at the bottom, with a tail swinging down to the left. Like Alef
 
 ## פ
 
-Like כ, with a small hook hanging down inside it from the top. It makes an "f" sound, but sometimes a harder "p" sound when it has a dagesh (we'll learn what a dagesh is later).
+Like כ, with a small hook hanging down inside it from the top. Pe has two sounds: *p* as in "pen" and *f* as in "fun". So `p` and `f` are both right.
+
+That makes three letters with a hard sound and a soft one: Bet, Kaf and Pe. Here they are side by side. In texts with the dots, a dot inside the letter marks the hard sound:
+
+![בּ b next to ב v, כּ k next to כ kh, and פּ p next to פ f: each letter with a dot inside for its hard sound, then without the dot for its soft sound](images/ink/hard-soft-pairs.png)
 
 ## צ
 

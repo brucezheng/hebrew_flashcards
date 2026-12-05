@@ -12,9 +12,7 @@ Like we mentioned, for our intents and purposes, Alef doesn't *really* have a so
 
 Bet is *literally* the word for "house", and the letter itself is derived from the pictogram for house. Doesn't it look like a house to you? 
 
-This is first letters that has multiple sounds depending on context.
-
-Even though the letter is "Bet", we are having you transliterate as "v". That's because it more often makes a "v" sound. Sorry for the confusion!
+This is the first letter with two sounds: *b* as in "boy" and *v* as in "vine". So it has two transliterations, `b` and `v`, and either one is right. Right after this page, we'll ask you for both.
 
 ## ג
 

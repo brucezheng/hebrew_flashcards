@@ -228,6 +228,20 @@ const IMAGES = [
       ],
     },
   },
+  // The three letters with a hard and a soft sound: each with its dot (hard), then without it (soft).
+  {
+    file: 'hard-soft-pairs.png',
+    lookalikes: {
+      hebrew: true,
+      size: 96,
+      groups: [
+        { label: 'Bet', items: [{ text: 'בּ', name: 'b' }, { text: 'ב', name: 'v' }] },
+        { label: 'Kaf', items: [{ text: 'כּ', name: 'k' }, { text: 'כ', name: 'kh' }] },
+        { label: 'Pe', items: [{ text: 'פּ', name: 'p' }, { text: 'פ', name: 'f' }] },
+      ],
+      caption: 'With the dot: the hard sound. Without it: the soft sound.',
+    },
+  },
   // One letter, two sounds. English s, then the same two Hebrew words with Bet's dot.
   {
     file: 's-sounds.png',
@@ -285,7 +299,7 @@ const IMAGES = [
 /** The chart's letters: name and sound, as on the lessons' letter pages (src/data/alphabet.ts). */
 const CHART = [
   ['א', 'Alef', 'silent'],
-  ['ב', 'Bet', 'v/b'],
+  ['ב', 'Bet', 'b/v'],
   ['ג', 'Gimel', 'g'],
   ['ד', 'Dalet', 'd'],
   ['ה', 'He', 'h'],
@@ -294,13 +308,13 @@ const CHART = [
   ['ח', 'Het', 'ẖ'],
   ['ט', 'Tet', 't'],
   ['י', 'Yod', 'y'],
-  ['כ', 'Kaf', 'kh/k'],
+  ['כ', 'Kaf', 'k/kh'],
   ['ל', 'Lamed', 'l'],
   ['מ', 'Mem', 'm'],
   ['נ', 'Nun', 'n'],
   ['ס', 'Samekh', 's'],
   ['ע', 'Ayin', 'silent'],
-  ['פ', 'Pe', 'f/p'],
+  ['פ', 'Pe', 'p/f'],
   ['צ', 'Tsade', 'ts'],
   ['ק', 'Kof', 'k'],
   ['ר', 'Resh', 'r'],
