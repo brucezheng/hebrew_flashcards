@@ -35,11 +35,13 @@ import {
   type WordPractice,
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
+import type { StreakEvent } from '../engine/streak';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
 import { He, PlayButton, SpokenWord } from './Hebrew';
 import { Confetti } from './Confetti';
+import { StreakUp } from './Streak';
 import { isTypingTarget } from './StudySession';
 import { Translit, Translits } from './Translit';
 import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
@@ -79,12 +81,22 @@ interface Props {
   completed: boolean;
   /** Words lessons: a round is over. Counting it (and completing the lesson) is up to the caller. */
   onRound: (lessonId: string, round: WordPractice) => void;
+  /** A lesson or round was finished (the end screen is up). Returns how the streak changed just now, if it did. */
+  onPractice: () => StreakEvent | null;
+  /** The streak, in days, as the header shows it. */
+  streak: number;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onOpen, onExit }: Props) {
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>({ name: 'intro' });
+  /** How finishing just now changed the streak; the end screen shows it when it went up. */
+  const [streakUp, setStreakUp] = useState<StreakEvent | null>(null);
+  const showDone = (done: Extract<Phase, { name: 'done' }> = { name: 'done' }) => {
+    setStreakUp(onPractice());
+    setPhase(done);
+  };
   const [practice, setPractice] = useState<Practice | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   /** A typed transliteration, as submitted; null while still typing. */
@@ -122,7 +134,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   const finishReading = () => {
     onComplete(lesson.id);
-    setPhase({ name: 'done' });
+    showDone();
   };
 
   /** Reading lessons: the page after page `page` (0 is the first page), or the end of the lesson. */
@@ -232,7 +244,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     setTyped(null);
     if (after.queue.length === 0) {
       onComplete(lesson.id);
-      setPhase({ name: 'done' });
+      showDone();
     }
   };
 
@@ -326,7 +338,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           // Ranked against the rounds before it: `record` doesn't have this one yet.
           const rank = readingRank(record?.reading, round.reading);
           onRound(lesson.id, round);
-          setPhase({ name: 'done', reading: round.reading, rank });
+          showDone({ name: 'done', reading: round.reading, rank });
         }}
         onExit={onExit}
       />
@@ -566,6 +578,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         rank={phase.rank ?? null}
         totals={record?.reading}
         completed={completed}
+        streakUp={streakUp}
+        streak={streak}
         onAgain={beginPractice}
         onOpen={onOpen}
         onExit={onExit}
@@ -579,6 +593,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <div className="session-done" data-testid="lesson-done">
         <Confetti variant="fall" />
         <h2>Lesson complete</h2>
+        {streakUp && <StreakUp count={streak} event={streakUp} />}
         <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
         <DoneActions
           next={next}
@@ -974,6 +989,8 @@ function RoundDone({
   rank,
   totals,
   completed,
+  streakUp,
+  streak,
   onAgain,
   onOpen,
   onExit,
@@ -987,8 +1004,11 @@ function RoundDone({
   rank: number | null;
   /** All the reading done in this practice, this round included. */
   totals?: ReadingTotals;
-  /** Completed now or before (a lesson finished before it took two rounds counts). */
+  /** Completed now or before (a lesson finished when it took fewer rounds counts). */
   completed: boolean;
+  /** How this round changed the streak, if it went up. */
+  streakUp: StreakEvent | null;
+  streak: number;
   onAgain: () => void;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
@@ -1003,6 +1023,7 @@ function RoundDone({
       {left <= 0 && <Confetti variant="fall" />}
       {/* "Practice: Sight Reading" → Sight Reading Practice Done */}
       <h2>{justCompleted ? 'Lesson complete' : `${lesson.title.replace(/^Practice:\s*/, '')} Practice Done`}</h2>
+      {streakUp && <StreakUp count={streak} event={streakUp} />}
       {reading && rate !== null && (
         <div className="reading-stat" data-testid="reading-stat">
           <p>
@@ -1149,17 +1170,22 @@ function ProgressBar({ answered, left }: { answered: number; left: number }) {
 }
 
 /**
- * Above a words lesson's intro, once there's progress: how far along it is.
- * Nothing before the first round.
+ * Above a words lesson's intro: how far along it is. Before the first round it
+ * says up front that the practice is done more than once.
  */
 function PracticeProgress({ rounds, completed }: { rounds: number; completed: boolean }) {
-  if (rounds === 0 && !completed) return null;
+  const key = completed ? 'practice.progress-complete' : rounds === 0 ? 'practice.progress-new' : 'practice.progress-started';
   return (
     <div className="practice-progress" data-testid="practice-progress">
-      <Markdown copy={ui(completed ? 'practice.progress-complete' : 'practice.progress-started')} />
+      <Markdown copy={ui(key)} />
       {completed && rounds > 0 && (
         <p className="muted small">
           {rounds} round{rounds === 1 ? '' : 's'} done
+        </p>
+      )}
+      {!completed && rounds > 0 && (
+        <p className="muted small">
+          {rounds} of {ROUNDS_TO_COMPLETE} rounds done
         </p>
       )}
     </div>

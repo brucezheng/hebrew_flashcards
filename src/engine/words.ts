@@ -390,7 +390,9 @@ export function mergeWordBanks(...banks: WordBankEntry[][]): WordBankEntry[] {
 
 export const WORDS_PER_SESSION = 10;
 /** Rounds it takes to complete a words lesson. More rounds after that are extra practice. */
-export const ROUNDS_TO_COMPLETE = 2;
+export const ROUNDS_TO_COMPLETE = 5;
+/** The first rounds, planned so that between them they ask every letter (plannedRounds). Later ones are drawn at random. */
+export const PLANNED_ROUNDS = 2;
 
 /** One round: each word asked once. */
 export interface WordPractice {
@@ -518,14 +520,14 @@ export interface PlannedRound {
 }
 
 /**
- * The first ROUNDS_TO_COMPLETE rounds, chosen so that between them they ask
+ * The first PLANNED_ROUNDS rounds, chosen so that between them they ask
  * every letter and final form in the bank. Letters are taken rarest first; a
  * letter not yet covered brings in the most common (then shortest) word that
  * has it. Those are required. The most common other words fill the rounds
  * out, and all of them are split easiest first, so the first round is the
  * easiest. The same for everyone; later rounds are drawn at random.
  */
-export function plannedRounds(bank: WordItem[], rounds = ROUNDS_TO_COMPLETE, count = WORDS_PER_SESSION): PlannedRound[] {
+export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count = WORDS_PER_SESSION): PlannedRound[] {
   const has = (w: WordItem, letter: string) => w.letters.some((l) => l.letter === letter);
   const letters = [...new Set(bank.flatMap((w) => w.letters.map((l) => l.letter)))];
   const rarity = (letter: string) => bank.filter((w) => has(w, letter)).length;

@@ -44,6 +44,7 @@ export const UI_KEYS = [
   'sign-in.body',
   'sign-in.skip-note',
   'sync.signed-out',
+  'home.legacy-note',
   'lesson.letters-hint',
   'lesson.practice-intro',
   'quiz.name-prompt',
@@ -59,12 +60,20 @@ export const UI_KEYS = [
   'quiz.word-reversed',
   'quiz.word-yod-apostrophe',
   'quiz.true-false-prompt',
+  'practice.progress-new',
   'practice.progress-started',
   'practice.round-one-done',
   'practice.progress-complete',
   'deck.practice-note',
   'study.nothing-due',
   'reference.hint',
+  'streak.days',
+  'streak.none',
+  'streak.today',
+  'streak.not-today',
+  'streak.started',
+  'streak.back',
+  'streak.extended',
 ] as const;
 
 export type UiKey = (typeof UI_KEYS)[number];

@@ -1,4 +1,6 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { DEMOS } from '../components/demos';
 import type { Copy } from '../engine/types';
 import { EditableCopy } from './editor';
 import { renderMarkdown } from './render';
@@ -6,9 +8,15 @@ import { renderMarkdown } from './render';
 /** A piece of copy, rendered from Markdown. In `npm run dev` it can be edited in place. */
 export function Markdown({ copy, className = '' }: { copy: Copy; className?: string }) {
   const html = useMemo(() => renderMarkdown(copy.text), [copy.text]);
+  // A state, not a ref: the div is remade when the copy editor closes, and its demos must follow.
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const demos = useDemos(root, html);
   // Empty copy (e.g. a section with no description yet) takes no space.
   const rendered = copy.text.trim() ? (
-    <div className={`markdown ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />
+    <>
+      <div ref={setRoot} className={`markdown ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />
+      {demos}
+    </>
   ) : null;
   // DEV is false in production builds, so the editor is left out of them.
   return import.meta.env.DEV ? <EditableCopy copy={copy}>{rendered}</EditableCopy> : rendered;
@@ -18,4 +26,16 @@ export function Markdown({ copy, className = '' }: { copy: Copy; className?: str
 export function RichText({ text, className = '' }: { text: string; className?: string }) {
   const html = useMemo(() => renderMarkdown(text), [text]);
   return <div className={`markdown ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** The demos the copy asks for (`![…](demo:name)`), each drawn into its slot in the rendered HTML. */
+function useDemos(root: HTMLElement | null, html: string) {
+  const [slots, setSlots] = useState<HTMLElement[]>([]);
+  useLayoutEffect(() => {
+    setSlots(Array.from(root?.querySelectorAll<HTMLElement>('.md-demo') ?? []));
+  }, [root, html]);
+  return slots.map((slot, i) => {
+    const Demo = DEMOS[slot.dataset.demo ?? ''];
+    return Demo ? createPortal(<Demo alt={slot.dataset.alt ?? ''} />, slot, `${html.length}:${i}`) : null;
+  });
 }

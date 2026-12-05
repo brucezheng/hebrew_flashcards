@@ -11,6 +11,10 @@
   --good: #2f7a4b;
   --easy: #2f5d8a;
   --focus: #e0a526;
+  /* Red that marks a letter, as in the lesson images (scripts/render-text-images.mjs). */
+  --mark: #d22f2f;
+  --streak: #d9621c;
+  --streak-bg: #fbe7d8;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.05);
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-he: 'Noto Serif Hebrew', 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
@@ -28,8 +32,11 @@
     --accent: #7fb0e0;
     --accent-ink: #10161c;
     --again: #ec8a78;
+    --mark: #ff6b61;
     --good: #7cc796;
     --easy: #7fb0e0;
+    --streak: #f59a52;
+    --streak-bg: #3a2a1f;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }
@@ -1353,6 +1360,144 @@ button.link.give-up {
   justify-content: center;
 }
 
+/* ---------- Daily streak ---------- */
+
+.flame {
+  width: 1.1em;
+  height: 1.1em;
+  fill: currentColor;
+  flex: none;
+}
+
+.streak-badge-wrap {
+  position: relative;
+  display: inline-flex;
+  margin-inline-start: 0.6rem;
+}
+
+button.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  border: none;
+  padding: 0.15rem 0.55rem 0.15rem 0.4rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+button.streak-badge.lit {
+  color: var(--streak);
+  background: var(--streak-bg);
+}
+
+/* The badge's hint: on hover, keyboard focus, or a tap (.open). */
+.streak-hint {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 100;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+  white-space: normal;
+  text-align: start;
+}
+
+.streak-hint.open,
+.streak-badge:focus-visible + .streak-hint {
+  display: block;
+}
+
+@media (hover: hover) {
+  .streak-badge-wrap:hover .streak-hint {
+    display: block;
+  }
+}
+
+.streak-up {
+  position: relative;
+  z-index: 91; /* above the confetti */
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 30rem;
+  margin: 0.75rem auto 0.5rem;
+  padding: 1.05rem 1.15rem;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--streak) 28%, transparent);
+  background: linear-gradient(to right, var(--streak-bg), var(--bg)) 0 0 / 160% 100%;
+  text-align: start;
+}
+
+/* A big flame. Its box is cropped to the shape (see Flame's `tight`); it sits a
+   touch high because its weight is at the bottom, so centered it looks low. */
+.streak-medal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding-inline: 0.3rem;
+  color: var(--streak);
+}
+
+.streak-medal .flame {
+  width: auto;
+  height: 3.2rem;
+  margin-top: -0.15rem;
+}
+
+.streak-up-body {
+  min-width: 0;
+}
+
+.streak-up-head {
+  margin: 0;
+  color: var(--streak);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.streak-up-count {
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak-up-note {
+  margin: 0.25rem 0 0; /* no bottom margin from .markdown: it would push the text off center */
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.streak-up-note p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The tint drifts slowly back and forth. */
+  .streak-up {
+    animation: streak-drift 7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes streak-drift {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
 /* Sight Reading: how much was read this round, and how fast. */
 .reading-stat {
   max-width: 30rem;
@@ -1413,6 +1558,10 @@ button.link.give-up {
   color: var(--ink);
   border-bottom-color: var(--accent);
   font-weight: 600;
+}
+
+.home-tabs {
+  margin-top: 0;
 }
 
 .table-wrap {
@@ -1604,4 +1753,108 @@ tbody th {
   display: flex;
   gap: 0.5rem;
   margin-top: 0.6rem;
+}
+
+/* ---------- Demos in copy (components/demos.tsx) ---------- */
+
+/* The copy editor's preview draws no demos: say what goes there. */
+.copy-editor-preview .md-demo::before {
+  content: 'Animation: ' attr(data-alt);
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Sight Reading: אלהים read letter by letter and typed as 'lhym (SightReadingDemo.tsx). */
+.sr-demo {
+  margin: 1.5em 0;
+  text-align: center;
+}
+
+.sr-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0;
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+/* Not shown until it plays, so the finished picture doesn't flash first. */
+.sr-waiting {
+  visibility: hidden;
+}
+
+.sr-columns {
+  display: flex;
+  gap: clamp(1.25rem, 6vw, 3.5rem);
+}
+
+.sr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sr-letter,
+.sr-ghost {
+  font-size: clamp(2.6rem, 9vw, 4rem);
+  line-height: 1.3;
+}
+
+.sr-letter {
+  display: block;
+}
+
+/* The word as written, centred in the stage: where the letters start from. Measured, never seen. */
+.sr-ghost {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.sr-sound {
+  color: var(--muted);
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  line-height: 1.3;
+}
+
+.sr-arrow {
+  margin: 0.5rem 0;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.sr-out {
+  display: flex;
+  font-size: clamp(2.6rem, 9vw, 4rem);
+  line-height: 1.3;
+}
+
+.sr-out span {
+  display: inline-block;
+}
+
+.sr-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: 0.5rem;
+  padding: 0.3em 0.8em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.sr-replay:hover {
+  color: var(--ink);
+  border-color: var(--muted);
 }

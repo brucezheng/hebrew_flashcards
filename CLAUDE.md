@@ -22,7 +22,7 @@ Learning a language means getting things wrong, a lot. The app should never make
 - Never use "Wrong", "Incorrect", "Failed" or "Mistake" in feedback. A miss gets a gentle head like "Not quite", or "Close!" when it nearly was right.
 - Don't show scores: no "7 of 10 right", no counts of misses, no accuracy. Progress shows how far through a round or lesson someone is ("4 / 10"), never how many they got right. It moves forward with every answer, right or not. Where a missed question comes back, it adds one to the total; use `progressThrough` in `src/engine/lessons.ts`.
 - Don't announce what happens because of a miss ("This word will come back next round", "You'll have to redo this"). Repetition happens quietly in the background. The learner just keeps practicing.
-- Completion comes from showing up and putting in the reps (two rounds of Sight Reading), not from reaching an accuracy bar.
+- Completion comes from showing up and putting in the reps (five rounds of Sight Reading), not from reaching an accuracy bar.
 
 **Every miss teaches something.**
 - Show the right answer and why, such as the word broken down letter by letter.

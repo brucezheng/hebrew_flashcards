@@ -8,8 +8,11 @@ import { CourseOutline } from './components/CourseOutline';
 import { LessonScreen } from './components/LessonScreen';
 import { Reference } from './components/Reference';
 import { SignInScreen } from './components/SignInScreen';
+import { ui } from './copy/content';
 import { CopyEditToggle } from './copy/editor';
+import { Markdown } from './copy/Markdown';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
+import { StreakBadge } from './components/Streak';
 import { SyncPanel } from './components/SyncPanel';
 import { content } from './data';
 import { LOOK_ALIKES, course } from './data/course';
@@ -19,14 +22,25 @@ import { buildCourse, lessonsIn } from './engine/lessons';
 import { addReading, ROUNDS_TO_COMPLETE, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
+import { dayKey, extendStreak, practicedToday, streakEvent, streakLength, type StreakEvent } from './engine/streak';
 import { mergeRemote } from './engine/sync';
 
 type View =
   | { name: 'home' }
   | { name: 'deck'; deckId: string }
   | { name: 'session'; deckId: string; mode: StudyMode; queue: string[]; run: number }
-  | { name: 'lesson'; lessonId: string; run: number }
-  | { name: 'reference' };
+  | { name: 'lesson'; lessonId: string; run: number };
+
+/**
+ * The home screen's tabs. Legacy holds the flashcard decks from an earlier
+ * version of the app, and Settings until it gets a place in the header.
+ */
+type HomeTab = 'lessons' | 'reference' | 'legacy';
+const HOME_TABS: { id: HomeTab; label: string }[] = [
+  { id: 'lessons', label: 'Lessons' },
+  { id: 'reference', label: 'Reference' },
+  { id: 'legacy', label: 'Legacy' },
+];
 
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
@@ -34,13 +48,19 @@ export function App() {
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
   const [saved, setSaved] = useState(loadState);
   const [view, setView] = useState<View>({ name: 'home' });
+  // Kept here, not in the home screen, so coming back from a deck lands on the Legacy tab again.
+  const [homeTab, setHomeTab] = useState<HomeTab>('lessons');
   const [groups, setGroups] = useState<Record<string, string | null>>({});
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
   const [signInSkipped, setSignInSkipped] = useState(loadSignInSkipped);
   const signedIn = 'user' in cloudStatus;
   const { progress, settings, lessons, practice } = saved;
+  // Bumped at local midnight and on coming back to the tab, so "today" (the streak, cards due) is redrawn.
+  const [, setClock] = useState(0);
   const now = Date.now();
+  const today = dayKey(now);
+  const streak = streakLength(saved.streak, today);
 
   const savedRef = useRef(saved);
   savedRef.current = saved;
@@ -55,6 +75,20 @@ export function App() {
       applyRemote: (remote) => setSaved((s) => mergeRemote(s, remote)),
     });
   }, []);
+  useEffect(() => {
+    const tick = () => setClock((c) => c + 1);
+    const midnight = new Date();
+    midnight.setHours(24, 0, 1, 0);
+    const timer = setTimeout(tick, midnight.getTime() - Date.now());
+    const onVisible = () => document.visibilityState === 'visible' && tick();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', tick);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', tick);
+    };
+  }, [today]);
   useEffect(() => {
     speaker.rate = settings.speechRate;
   }, [settings.speechRate]);
@@ -125,6 +159,22 @@ export function App() {
       };
     });
 
+  /**
+   * A lesson or a round of practice was finished: today counts toward the streak.
+   * Returns how the streak changed just now (null if today already counted).
+   * The number to show comes from saved state, so the end screen and the header
+   * always agree.
+   */
+  const recordPractice = (): StreakEvent | null => {
+    const day = dayKey(Date.now());
+    const before = savedRef.current.streak;
+    const event = streakEvent(before, day);
+    if (!event) return null;
+    savedRef.current = { ...savedRef.current, streak: extendStreak(before, day) };
+    setSaved((s) => ({ ...s, streak: extendStreak(s.streak, day) }));
+    return event;
+  };
+
   const openLesson = (lessonId: string) =>
     setView((v) => ({ name: 'lesson', lessonId, run: v.name === 'lesson' ? v.run + 1 : 0 }));
 
@@ -184,11 +234,7 @@ export function App() {
               ← Back <kbd>Esc</kbd>
             </button>
           )}
-          {view.name !== 'reference' && (
-            <button type="button" className="link" onClick={() => setView({ name: 'reference' })}>
-              Reference
-            </button>
-          )}
+          <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
         </nav>
       </header>
 
@@ -201,69 +247,92 @@ export function App() {
         )}
         {view.name === 'home' && (
           <>
-            <section className="home-section">
-              <h2>Lessons</h2>
-              <CourseOutline
-                sections={sections}
-                done={lessons}
-                practice={practice}
-                upNext={allLessons.find((l) => !lessons[l.id])?.id}
-                onOpen={openLesson}
-              />
-            </section>
+            <div className="tabs home-tabs" role="tablist">
+              {HOME_TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={homeTab === t.id}
+                  className={`tab ${homeTab === t.id ? 'on' : ''}`}
+                  onClick={() => setHomeTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
 
-            <section className="home-section">
-              <h2>Flashcards</h2>
-              <ul className="deck-list">
-                {decks.map((d) => {
-                  const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
-                  const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
-                  return (
-                    <li key={d.id}>
-                      <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
-                        <span className="deck-title">{d.title}</span>
-                        <span className="muted small">{d.subtitle}</span>
-                        <span className="deck-counts">
-                          <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-
-            <section className="settings">
-              <h2>Settings</h2>
-              <SyncPanel />
-              <label>
-                New cards per session
-                <input
-                  type="number"
-                  min={0}
-                  max={200}
-                  value={settings.newPerSession}
-                  onChange={(e) => updateSettings({ newPerSession: Math.max(0, Number(e.target.value) || 0) })}
+            {homeTab === 'lessons' && (
+              <section className="home-section">
+                <CourseOutline
+                  sections={sections}
+                  done={lessons}
+                  practice={practice}
+                  upNext={allLessons.find((l) => !lessons[l.id])?.id}
+                  onOpen={openLesson}
                 />
-              </label>
-              <label>
-                Speech rate
-                <select value={settings.speechRate} onChange={(e) => updateSettings({ speechRate: Number(e.target.value) })}>
-                  <option value={0.6}>Slow</option>
-                  <option value={0.8}>Relaxed</option>
-                  <option value={1}>Normal</option>
-                </select>
-              </label>
-              <label className="check">
-                <input type="checkbox" checked={settings.autoPlay} onChange={(e) => updateSettings({ autoPlay: e.target.checked })} />
-                Play audio automatically when a card appears
-              </label>
-              <p className="muted small" data-testid="voice-status">
-                {speakerState.voiceName
-                  ? `Voice: ${speakerState.voiceName}`
-                  : 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content.'}
-              </p>
-            </section>
+              </section>
+            )}
+
+            {homeTab === 'reference' && <Reference />}
+
+            {homeTab === 'legacy' && (
+              <>
+                <section className="home-section">
+                  <h2>Flashcards</h2>
+                  <Markdown copy={ui('home.legacy-note')} className="muted small" />
+                  <ul className="deck-list">
+                    {decks.map((d) => {
+                      const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
+                      const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
+                      return (
+                        <li key={d.id}>
+                          <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
+                            <span className="deck-title">{d.title}</span>
+                            <span className="muted small">{d.subtitle}</span>
+                            <span className="deck-counts">
+                              <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+
+                <section className="settings">
+                  <h2>Settings</h2>
+                  <SyncPanel />
+                  <label>
+                    New cards per session
+                    <input
+                      type="number"
+                      min={0}
+                      max={200}
+                      value={settings.newPerSession}
+                      onChange={(e) => updateSettings({ newPerSession: Math.max(0, Number(e.target.value) || 0) })}
+                    />
+                  </label>
+                  <label>
+                    Speech rate
+                    <select value={settings.speechRate} onChange={(e) => updateSettings({ speechRate: Number(e.target.value) })}>
+                      <option value={0.6}>Slow</option>
+                      <option value={0.8}>Relaxed</option>
+                      <option value={1}>Normal</option>
+                    </select>
+                  </label>
+                  <label className="check">
+                    <input type="checkbox" checked={settings.autoPlay} onChange={(e) => updateSettings({ autoPlay: e.target.checked })} />
+                    Play audio automatically when a card appears
+                  </label>
+                  <p className="muted small" data-testid="voice-status">
+                    {speakerState.voiceName
+                      ? `Voice: ${speakerState.voiceName}`
+                      : 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content.'}
+                  </p>
+                </section>
+              </>
+            )}
           </>
         )}
 
@@ -303,12 +372,13 @@ export function App() {
             practice={practice[allLessons[lessonIndex].id]}
             completed={!!lessons[allLessons[lessonIndex].id]}
             onRound={finishRound}
+            onPractice={recordPractice}
+            streak={streak}
             onOpen={openLesson}
             onExit={() => setView({ name: 'home' })}
           />
         )}
 
-        {view.name === 'reference' && <Reference />}
       </main>
       {import.meta.env.DEV && <CopyEditToggle />}
     </div>

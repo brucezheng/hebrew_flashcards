@@ -18,6 +18,10 @@ Your progress will be saved on this device only. You can sign in later from Sett
 
 Sign in to sync your progress between devices. Without signing in, progress stays on this device.
 
+## home.legacy-note
+
+These flashcard decks are from an earlier version of the app. They still work and keep your progress, but the lessons are where the course lives now.
+
 ## lesson.letters-hint
 
 Click a letter to hear its name.
@@ -70,10 +74,22 @@ The letters are all there! This practice is just for the letters, though, so lea
 
 The letters are all there, just read left to right! Hebrew goes the other way, so start with the letter on the right and try again.
 
+## practice.progress-new
+
+**Welcome to your first practice module!**
+
+Practice modules are intended to be repeated a number of times; every time you complete this, the words you get tested on change.
+
+We require that you complete this module a minimum of **five times.** 
+
+However, you should keep doing this until you feel like it's easy, and you should even be open to returning to this as you've moved on.
+
+Remember that practice is more important than taking lessons. It's just like sports: a single lesson should be followed by lots of practice.
+
 ## practice.progress-started
 
-**You've completed this once.** 
-You need to finish this twice, but you can repeat it as much as you want.
+**Keep going!** 
+You need to finish this five times, but you can repeat it as much as you want.
 My recommendation is to move on once it feels easy.
 
 ## practice.round-one-done
@@ -105,3 +121,31 @@ Nothing to study right now: no cards are due and no new cards are left in this s
 ## reference.hint
 
 Click any Hebrew word to hear it.
+
+## streak.days
+
+day streak
+
+## streak.none
+
+Finish a lesson or a round of practice to start a streak.
+
+## streak.today
+
+Today counts!
+
+## streak.not-today
+
+Finish a lesson or a round of practice today to keep it going.
+
+## streak.started
+
+You started a streak! Come back tomorrow for any lesson or round of practice and watch it grow.
+
+## streak.back
+
+Welcome back! Getting started again is the hardest part, and you just did it. Come back tomorrow and watch your new streak grow.
+
+## streak.extended
+
+Another day of Hebrew. A little every day adds up fast.

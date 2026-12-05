@@ -22,7 +22,6 @@ export function Reference() {
   const [tab, setTab] = useState<Tab>('alphabet');
   return (
     <div className="reference">
-      <h2>Reference</h2>
       <Markdown copy={ui('reference.hint')} className="muted small" />
       <div className="tabs" role="tablist">
         {TABS.map((t) => (
