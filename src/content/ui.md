@@ -76,7 +76,7 @@ We require that you complete this module a minimum of **five times.**
 
 However, you should keep doing this until you feel like it's easy, and you should even be open to returning to this as you've moved on.
 
-Remember that practice is more important than taking lessons. It's just like sports: a single lesson should be followed by lots a practice.
+Remember that practice is more important than taking lessons. It's just like sports: a single lesson should be followed by lots of practice.
 
 ## practice.progress-started
 
