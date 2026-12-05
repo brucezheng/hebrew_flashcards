@@ -390,11 +390,16 @@ export const ROUNDS_TO_COMPLETE = 2;
 
 /** One round: each word asked once. */
 export interface WordPractice {
-  /** The round's words, in the order asked. */
+  /**
+   * The round's questions, in the order asked: its words, then letters to
+   * practise again (see answerWord), each on its own as a one-letter item.
+   */
   words: WordItem[];
+  /** How many of `words` are the round's words; those after are letters. */
+  wordCount: number;
   /** How many have been answered; words[answered] is the current one. */
   answered: number;
-  /** Words answered wrong this round. */
+  /** Words answered wrong this round (not letters: they're practised in the round). */
   missed: string[];
   /** How much reading the round has had (see answerWord). */
   reading: Reading;
@@ -560,28 +565,46 @@ export function startWordPractice(
   const chosen = [...required, ...again, ...filler].slice(0, count);
   const rest = bank.filter((item) => !chosen.includes(item));
   const words = [...chosen, ...pickWords(rest, count - chosen.length, random)].sort(easiestFirst);
-  return { words, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
+  return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
+}
+
+/** A letter asked on its own, as a one-letter item. */
+export function letterItem(letter: WordLetter): WordItem {
+  return { word: letter.letter, count: 0, letters: [letter], translit: letter.translit };
+}
+
+/** Whether the current question is a letter practised again, not one of the round's words. */
+export function isLetterQuestion(practice: WordPractice): boolean {
+  return practice.answered >= practice.wordCount;
 }
 
 /**
- * Move past the current word, noting it if it was missed. `readMs`, the time
- * from the word appearing to its answer, adds the word's letters to the
- * round's reading, right or not: it's the reading that counts. Leave it out
- * when nothing was read (I don't know).
+ * Move past the current question. A missed word is noted (it starts the next
+ * round), and its `missedLetters`, the letters it didn't read right, go to the
+ * end of the round to be practised on their own; so does a letter missed
+ * there. A letter already waiting isn't added twice. `readMs`, the time from
+ * the question appearing to its answer, adds to the round's reading, right or
+ * not: it's the reading that counts. A word adds a word and its letters; a
+ * letter on its own, just the letter. Leave `readMs` out when nothing was read
+ * (I don't know).
  */
-export function answerWord(practice: WordPractice, wasCorrect: boolean, readMs?: number): WordPractice {
+export function answerWord(practice: WordPractice, wasCorrect: boolean, readMs?: number, missedLetters: WordLetter[] = []): WordPractice {
   const current = practice.words[practice.answered];
   if (!current) return practice;
-  const missed = wasCorrect ? practice.missed : [...practice.missed, current.word];
+  const letter = isLetterQuestion(practice);
+  const missed = wasCorrect || letter ? practice.missed : [...practice.missed, current.word];
+  const again = wasCorrect ? [] : letter ? current.letters : missedLetters;
+  const waiting = new Set(practice.words.slice(Math.max(practice.answered + 1, practice.wordCount)).map((w) => w.word));
+  const added = again.filter((l) => !waiting.has(l.letter) && waiting.add(l.letter)).map(letterItem);
   const reading =
     readMs === undefined
       ? practice.reading
       : {
-          words: practice.reading.words + 1,
+          words: practice.reading.words + (letter ? 0 : 1),
           letters: practice.reading.letters + current.letters.length,
           ms: practice.reading.ms + Math.min(Math.max(readMs, 0), MAX_READING_MS),
         };
-  return { ...practice, answered: practice.answered + 1, missed, reading };
+  return { ...practice, words: [...practice.words, ...added], answered: practice.answered + 1, missed, reading };
 }
 
 export function isRoundOver(practice: WordPractice): boolean {
@@ -593,6 +616,6 @@ export function isRoundOver(practice: WordPractice): boolean {
  * before that didn't fit in it. A word answered right in it is dropped.
  */
 export function stillMissed(before: string[], round: WordPractice): string[] {
-  const asked = new Set(round.words.map((w) => w.word));
+  const asked = new Set(round.words.slice(0, round.wordCount).map((w) => w.word));
   return [...round.missed, ...before.filter((w) => !asked.has(w))];
 }

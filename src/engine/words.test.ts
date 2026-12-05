@@ -17,11 +17,13 @@ import {
   readingRank,
   type Reading,
   type ReadingTotals,
+  type WordPractice,
   dottedVariants,
   findDotReadings,
   findMixUp,
   findShapeReadings,
   hasVowels,
+  isLetterQuestion,
   isReadLeftToRight,
   isRight,
   isRightWithVowels,
@@ -413,6 +415,47 @@ describe('word practice', () => {
     expect(c.letters.length).toBeGreaterThan(0);
     p = answerWord(p, true, 60 * 60 * 1000); // left on screen for an hour
     expect(p.reading.ms).toBe(10000 + MAX_READING_MS);
+  });
+
+  describe('letters missed in a word', () => {
+    // A round of two words: אלהים, then טוב.
+    const start = () => ({ ...startWordPractice([], []), words: [item('אלהים'), item('טוב')], wordCount: 2 });
+    const letters = (p: WordPractice) => p.words.slice(p.wordCount).map((w) => w.word);
+    const [alef, , he] = item('אלהים').letters;
+
+    it('come back at the end of the round, each on its own', () => {
+      let p = answerWord(start(), false, 1000, [he, alef]);
+      expect(letters(p)).toEqual(['ה', 'א']);
+      expect(p.words.length).toBe(4); // the total grows by one for each
+      expect(p.words[2]).toEqual({ word: 'ה', count: 0, letters: [he], translit: 'h' });
+      expect(p.missed).toEqual(['אלהים']); // the word still starts the next round
+      p = answerWord(p, true, 1000); // טוב
+      expect(isLetterQuestion(p)).toBe(true);
+      expect(isRoundOver(p)).toBe(false);
+    });
+
+    it("aren't added twice while waiting, and a letter missed again comes back again", () => {
+      let p = answerWord(start(), false, 1000, [he, he]);
+      p = answerWord(p, false, 1000, [he, ...item('טוב').letters]); // ה already waiting
+      expect(letters(p)).toEqual(['ה', 'ט', 'ו', 'ב']);
+      p = answerWord(p, false, 1000); // ה on its own, missed again
+      expect(letters(p)).toEqual(['ה', 'ט', 'ו', 'ב', 'ה']);
+      expect(p.missed).toEqual(['אלהים', 'טוב']); // letters aren't carried to the next round
+      while (!isRoundOver(p)) p = answerWord(p, true, 1000);
+      expect(p.answered).toBe(7);
+    });
+
+    it('count towards the letters read, not the words', () => {
+      let p = answerWord(start(), false, 1000, [he]);
+      p = answerWord(p, true, 1000);
+      p = answerWord(p, true, 500); // ה
+      expect(p.reading).toEqual({ words: 2, letters: 5 + 3 + 1, ms: 2500 });
+    });
+
+    it("don't bring their letter back as a word next round", () => {
+      const p = answerWord(start(), false, 1000, [he]);
+      expect(stillMissed(['ה'], { ...p, missed: [] })).toEqual(['ה']); // ה wasn't one of the round's words
+    });
   });
 
   it('works out letters a minute', () => {

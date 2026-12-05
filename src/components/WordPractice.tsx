@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
-import type { Lesson } from '../engine/lessons';
+import { progressThrough, typedName, type Lesson } from '../engine/lessons';
 import {
   answerWord,
   findDotReadings,
   findMixUp,
   findShapeReadings,
   isReadLeftToRight,
+  isLetterQuestion,
   isRight,
   isRightWithVowels,
   isRoundOver,
@@ -71,26 +72,38 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   // Every way a letter can be written, dotted forms too (b for בּ), for lining an answer up with the word's letters.
   const readable = useMemo(() => [...known, ...[...lesson.dotted.values()].flat()], [known, lesson.dotted]);
   const item = practice.words[practice.answered];
+  /** A letter missed earlier in the round, asked again on its own. */
+  const letterOnly = isLetterQuestion(practice);
   const answered = answer !== null;
   const right = answered && isRight(item, answer);
   const mixUp = answered && !right && !gaveUp ? findMixUp(item, answer, known, lookAlikes) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
   const shapes = answered && !right && !mixUp && !gaveUp ? findShapeReadings(item, answer) : null;
+  // Which question this is, out of all asked plus those left: a letter coming back adds one to the total.
+  const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
 
   const proceed = () => {
     if (!answered) return;
-    const after = answerWord(practice, right, gaveUp ? undefined : readMs);
+    // The letters it didn't read (all of them, after I don't know) come back at the end of the round.
+    const missedLetters = right ? [] : gaveUp ? item.letters : readLetters(item, answer, readable).filter((r) => !r.right).map((r) => r.letter);
+    const after = answerWord(practice, right, gaveUp ? undefined : readMs, missedLetters);
     if (isRoundOver(after)) return onFinish(after);
     setPractice(after);
     setAnswer(null);
     setGaveUp(false);
   };
 
-  /** Right but for vowels, the order (left to right) or a letter read as its dotted form: say why, and they try again. */
+  /**
+   * Right but for vowels, the order (left to right) or a letter read as its
+   * dotted form, or (for a letter on its own) the letter's name typed: say
+   * why, and they try again.
+   */
   const sendBack = (typed: string) => {
+    const name = letterOnly ? typedName(typed, lesson.known) : null;
+    if (name) return <Markdown copy={ui('quiz.letter-name')} />;
     if (isRightWithVowels(item, typed, lesson.dotted)) return (
         <div data-testid="word-vowels">
-          <Markdown copy={ui('quiz.word-vowels')} />
+          <Markdown copy={ui(letterOnly ? 'quiz.letter-vowels' : 'quiz.word-vowels')} />
         </div>
       );
     if (isReadLeftToRight(item, typed, lesson.dotted)) return (
@@ -99,7 +112,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
         </div>
       );
     const readings = findDotReadings(item, typed, lesson.dotted);
-    return readings ? <DotsNote rule="quiz.word-dots" readings={readings} /> : null;
+    return readings ? <DotsNote rule={letterOnly ? 'quiz.letter-dots' : 'quiz.word-dots'} readings={readings} /> : null;
   };
 
   return (
@@ -107,14 +120,14 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
       <div className="session-bar">
         <span className="mode-badge">{lesson.title}</span>
         <span className="count" data-testid="progress">
-          {practice.answered + 1} / {practice.words.length}
+          {progress.current} / {progress.total}
         </span>
       </div>
       <div className="progress" aria-hidden="true">
-        <div style={{ width: `${(100 * practice.answered) / practice.words.length}%` }} />
+        <div style={{ width: `${100 * progress.fraction}%` }} />
       </div>
-      <div className="card quiz-card word-card" data-answer={item.translit}>
-        <Markdown copy={ui('quiz.word-prompt')} className="quiz-prompt" />
+      <div className="card quiz-card word-card" data-answer={item.translit} data-question={letterOnly ? 'letter' : 'word'}>
+        <Markdown copy={ui(letterOnly ? 'quiz.translit-prompt' : 'quiz.word-prompt')} className="quiz-prompt" />
         <div className="card-front">
           <He className="quiz-word">{item.word}</He>
         </div>
@@ -136,7 +149,16 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
           onExit={onExit}
         />
         {answered && (
-          <WordFeedback item={item} answer={answer} readable={readable} right={right} gaveUp={gaveUp} mixUp={mixUp} shapes={!!shapes} />
+          <WordFeedback
+            item={item}
+            answer={answer}
+            readable={readable}
+            right={right}
+            gaveUp={gaveUp}
+            letterOnly={letterOnly}
+            mixUp={mixUp}
+            shapes={!!shapes}
+          />
         )}
       </div>
       <p className="keys-hint">
@@ -152,6 +174,7 @@ function WordFeedback({
   readable,
   right,
   gaveUp,
+  letterOnly,
   mixUp,
   shapes,
 }: {
@@ -162,6 +185,8 @@ function WordFeedback({
   right: boolean;
   /** Answered with "I don't know": nothing typed, so no marked letters, just a note for every letter. */
   gaveUp: boolean;
+  /** A letter asked on its own: no letter-by-letter row, its note (if missed) says it all. */
+  letterOnly: boolean;
   mixUp: MixUp | null;
   /** Yod typed as an apostrophe. */
   shapes: boolean;
@@ -183,7 +208,7 @@ function WordFeedback({
         <He className="inline-he">{item.word}</He> is <strong className="word-translit">{item.translit}</strong>
       </p>
       {/* Letter by letter, right to left like the word, each marked. After "I don't know" the notes below have it all. */}
-      {!gaveUp && (
+      {!gaveUp && !letterOnly && (
         <ol className="breakdown" dir="rtl" aria-label="Letter by letter">
           {readings.map((r, i) => (
             <BreakdownLetter key={i} reading={r} />
