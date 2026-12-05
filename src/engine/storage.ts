@@ -3,6 +3,7 @@
 
 import type { Progress } from './srs';
 import { parseStreak, type StreakRecord } from './streak';
+import type { ReadingTotals } from './words';
 
 const KEY = 'hebrew-flashcards:v1';
 
@@ -28,6 +29,8 @@ export interface PracticeRecord {
   missed: string[];
   /** Epoch ms of the last round; the newer record wins when syncing. */
   updatedAt: number;
+  /** All the reading done in it, and the fastest rounds. Absent in records from before it was kept. */
+  reading?: ReadingTotals;
 }
 
 export type PracticeProgress = Record<string, PracticeRecord>;

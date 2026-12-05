@@ -7,14 +7,26 @@ import { PSALM_2 } from '../data/psalm2';
 import { isMark } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import {
+  MAX_READING_MS,
+  MIN_RANKED_LETTERS,
   WORDS_PER_SESSION,
+  addReading,
   answerWord,
+  lettersPerMinute,
+  parseReadingTotals,
+  readingRank,
+  type Reading,
+  type ReadingTotals,
+  type WordPractice,
   dottedVariants,
   findDotReadings,
   findMixUp,
   findShapeReadings,
   hasVowels,
+  isLetterQuestion,
+  isReadLeftToRight,
   isRight,
+  isRightWithVowels,
   mixUpPairs,
   isRoundOver,
   letterTable,
@@ -22,10 +34,12 @@ import {
   normalizeAnswer,
   pickWords,
   plannedRounds,
+  readLetters as readAnswer,
   specialCharacters,
   startWordPractice,
   stillMissed,
   wordItem,
+  type WordItem,
 } from './words';
 
 /**
@@ -103,6 +117,14 @@ describe('transliterating a word', () => {
     ]);
   });
 
+  it("gives each letter the sound it has here and the name the lessons teach", () => {
+    const [bet, shin] = [table.get('ב')!, table.get('ש')!];
+    expect(bet.sound).toBe('v as in "vine"'); // read without a dot, as its v says
+    expect(bet.hebrewName).toBe('בֵּית'.normalize('NFC')); // but called Bet, as taught
+    expect(shin.sound).toMatch(/^sh /);
+    for (const l of table.values()) expect(l.sound && l.hebrewName).toBeTruthy();
+  });
+
   it('rejects anything that is not a bare letter', () => {
     expect(() => item('אֱלֹהִים')).toThrow(/isn't a bare Hebrew letter/);
     expect(() => item('על־פני')).toThrow();
@@ -140,6 +162,45 @@ describe('checking an answer', () => {
     expect(hasVowels("'t")).toBe(false);
     expect(hasVowels('ẖshkh')).toBe(false);
     for (const w of words.words) expect(hasVowels(w.translit)).toBe(false);
+  });
+
+  it('spots a word read aloud: right apart from vowels', () => {
+    const dotted = dottedVariants(content.letters);
+    const aloud = (word: string, typed: string) => isRightWithVowels(item(word), typed, dotted);
+    expect(aloud('טוב', 'tov')).toBe(true); // ו read as o
+    expect(aloud('אלהים', 'Elohim')).toBe(true); // א silent, י read as i
+    expect(aloud('בראשית', 'bereshit')).toBe(true); // ב read as בּ, as the pointed word has it
+    expect(aloud('שמים', 'shamayim')).toBe(true);
+    expect(aloud('את', 'et')).toBe(true);
+    expect(aloud('ארץ', "'erets")).toBe(true);
+  });
+
+  it('spots a word read left to right', () => {
+    const dotted = dottedVariants(content.letters);
+    const backwards = (word: string, typed: string) => isReadLeftToRight(item(word), typed, dotted);
+    expect(backwards('אלהים', "myhl'")).toBe(true); // each letter as written, the order reversed
+    expect(backwards('בראשית', "tyhs'rv")).toBe(false); // characters reversed, not letters: sh is still sh
+    expect(backwards('בראשית', "tysh'rv")).toBe(true);
+    expect(backwards('בראשית', "tysh'rb")).toBe(true); // ב read as בּ too
+    expect(backwards('ארץ', "tsr'")).toBe(true);
+    expect(backwards('אלהים', "'lhym")).toBe(false); // right
+    expect(backwards('אלהים', "myh'")).toBe(false); // a letter left out too
+    expect(backwards('ו', 'v')).toBe(false); // one letter has no order
+  });
+
+  it('never takes a right answer as backwards, even when the word reads the same both ways', () => {
+    const dotted = dottedVariants(content.letters);
+    for (const w of words.words) expect(isReadLeftToRight(w, w.translit, dotted)).toBe(false);
+  });
+
+  it('checks an answer with vowels as usual when a letter is misread too', () => {
+    const dotted = dottedVariants(content.letters);
+    const aloud = (word: string, typed: string) => isRightWithVowels(item(word), typed, dotted);
+    expect(aloud('חיה', 'hayah')).toBe(false); // ח read as h
+    expect(aloud('טוב', 'tav')).toBe(false); // ו isn't a
+    expect(aloud('טוב', 'to')).toBe(false); // ב left out
+    expect(aloud('טוב', 'tvv')).toBe(false); // no vowels: just right
+    expect(aloud('טוב', 'tavv')).toBe(true); // a vowel added, every letter there
   });
 });
 
@@ -192,6 +253,80 @@ describe('Yod typed as an apostrophe', () => {
     expect(shapes('ימים', "'mm")).toBeUndefined(); // and a letter missing
     expect(shapes('אלהים', "'lh'm")).toEqual([['י', "'"]]); // the real alef stays '
     expect(shapes('אלהים', 'lhym')).toBeUndefined(); // alef left out: not a Yod
+  });
+});
+
+describe('reading an answer letter by letter', () => {
+  // As the practice passes them: every letter, and the dotted forms (b for בּ).
+  const readable = [...table.values(), ...[...dottedVariants(content.letters).values()].flat()];
+  const readLetters = (word: WordItem, typed: string) => readAnswer(word, typed, readable);
+  const read = (word: string, typed: string) => readLetters(item(word), typed).map((r) => [r.letter.letter, r.typed, r.right]);
+  const missed = (word: string, typed: string) =>
+    readLetters(item(word), typed)
+      .filter((r) => !r.right)
+      .map((r) => r.letter.letter);
+
+  it('marks every letter right in a right answer', () => {
+    expect(read('אלהים', "'lhym")).toEqual([
+      ['א', "'", true],
+      ['ל', 'l', true],
+      ['ה', 'h', true],
+      ['י', 'y', true],
+      ['ם', 'm', true],
+    ]);
+    expect(missed('בראשית', "VR’SHYT")).toEqual([]); // compared the way isRight compares
+  });
+
+  it('finds the letter read as something else', () => {
+    expect(read('אלהים', "'lkym")[2]).toEqual(['ה', 'k', false]);
+    expect(missed('חיה', 'hyh')).toEqual(['ח']); // ẖ typed as h
+    expect(missed('ושמים', 'vsmym')).toEqual(['ש']); // one of sh's two characters
+    expect(missed('החשך', 'hẖshk')).toEqual(['ך']);
+  });
+
+  it('takes a letter read as another whole letter over letters read as nothing like one', () => {
+    expect(read('על', 'tsl')).toEqual([
+      ['ע', 'ts', false], // Ayin read as Tsade
+      ['ל', 'l', true], // not ע as t and ל as sl
+    ]);
+    expect(missed('עץ', 'tsts')).toEqual(['ע']);
+    expect(missed('ארץ', "'rt")).toEqual(['ץ']);
+    expect(missed('שמים', 'smym')).toEqual(['ש']); // read as Sin
+    expect(missed('בראשית', "br'shyt")).toEqual(['ב']); // read as בּ
+    expect(missed('אשר', "'ssr")).toEqual(['ש']); // ש as ss: one letter off, not two
+  });
+
+  it('finds a letter left out, with nothing typed for it', () => {
+    expect(read('אלהים', 'lhym')[0]).toEqual(['א', '', false]);
+    expect(missed('שמים', 'shmm')).toEqual(['י']);
+    expect(missed('ויאמר', "v'mr")).toEqual(['י']);
+  });
+
+  it('puts extra characters with the letter beside them', () => {
+    expect(read('טוב', 'tvvx')[2]).toEqual(['ב', 'vx', false]);
+    expect(missed('טוב', 'xtvv')).toEqual(['ט']);
+  });
+
+  it('leaves vowels out, since no letter is written with one', () => {
+    expect(read('חיה', 'hayah')).toEqual([
+      ['ח', 'h', false],
+      ['י', 'y', true],
+      ['ה', 'h', true],
+    ]);
+  });
+
+  it('reads none of the letters in an empty answer', () => {
+    expect(readLetters(item('ארץ'), '').map((r) => [r.typed, r.right])).toEqual([
+      ['', false],
+      ['', false],
+      ['', false],
+    ]);
+  });
+
+  it('agrees with isRight', () => {
+    for (const [word, typed] of [['אלהים', "'lhym"], ['אלהים', 'lhym'], ['חיה', 'ẖyh'], ['עץ', "'tz"]]) {
+      expect(readLetters(item(word), typed).every((r) => r.right)).toBe(isRight(item(word), typed));
+    }
   });
 });
 
@@ -267,6 +402,121 @@ describe('word practice', () => {
     expect(p.answered).toBe(WORDS_PER_SESSION);
     expect(p.missed).toEqual([first.word]);
     expect(answerWord(p, false)).toBe(p); // nothing left to answer
+  });
+
+  it('adds up the words and letters read and the time spent reading them, right or not', () => {
+    let p = startWordPractice(words.words, [], seeded(5));
+    const [a, b, c] = p.words;
+    expect(p.reading).toEqual({ words: 0, letters: 0, ms: 0 });
+    p = answerWord(p, true, 4000);
+    p = answerWord(p, false, 6000); // a miss is still reading
+    p = answerWord(p, false); // I don't know: nothing read
+    expect(p.reading).toEqual({ words: 2, letters: a.letters.length + b.letters.length, ms: 10000 });
+    expect(c.letters.length).toBeGreaterThan(0);
+    p = answerWord(p, true, 60 * 60 * 1000); // left on screen for an hour
+    expect(p.reading.ms).toBe(10000 + MAX_READING_MS);
+  });
+
+  describe('letters missed in a word', () => {
+    // A round of two words: אלהים, then טוב.
+    const start = () => ({ ...startWordPractice([], []), words: [item('אלהים'), item('טוב')], wordCount: 2 });
+    const letters = (p: WordPractice) => p.words.slice(p.wordCount).map((w) => w.word);
+    const [alef, , he] = item('אלהים').letters;
+
+    it('come back at the end of the round, each on its own', () => {
+      let p = answerWord(start(), false, 1000, [he, alef]);
+      expect(letters(p)).toEqual(['ה', 'א']);
+      expect(p.words.length).toBe(4); // the total grows by one for each
+      expect(p.words[2]).toEqual({ word: 'ה', count: 0, letters: [he], translit: 'h' });
+      expect(p.missed).toEqual(['אלהים']); // the word still starts the next round
+      p = answerWord(p, true, 1000); // טוב
+      expect(isLetterQuestion(p)).toBe(true);
+      expect(isRoundOver(p)).toBe(false);
+    });
+
+    it("aren't added twice while waiting, and a letter missed again comes back again", () => {
+      let p = answerWord(start(), false, 1000, [he, he]);
+      p = answerWord(p, false, 1000, [he, ...item('טוב').letters]); // ה already waiting
+      expect(letters(p)).toEqual(['ה', 'ט', 'ו', 'ב']);
+      p = answerWord(p, false, 1000); // ה on its own, missed again
+      expect(letters(p)).toEqual(['ה', 'ט', 'ו', 'ב', 'ה']);
+      expect(p.missed).toEqual(['אלהים', 'טוב']); // letters aren't carried to the next round
+      while (!isRoundOver(p)) p = answerWord(p, true, 1000);
+      expect(p.answered).toBe(7);
+    });
+
+    it('count towards the letters read, not the words', () => {
+      let p = answerWord(start(), false, 1000, [he]);
+      p = answerWord(p, true, 1000);
+      p = answerWord(p, true, 500); // ה
+      expect(p.reading).toEqual({ words: 2, letters: 5 + 3 + 1, ms: 2500 });
+    });
+
+    it("don't bring their letter back as a word next round", () => {
+      const p = answerWord(start(), false, 1000, [he]);
+      expect(stillMissed(['ה'], { ...p, missed: [] })).toEqual(['ה']); // ה wasn't one of the round's words
+    });
+  });
+
+  it('works out letters a minute', () => {
+    expect(lettersPerMinute({ words: 10, letters: 35, ms: 20 * 60 * 1000 })).toBe(2);
+    expect(lettersPerMinute({ words: 10, letters: 30, ms: 90 * 1000 })).toBe(20);
+    expect(lettersPerMinute({ words: 0, letters: 0, ms: 0 })).toBeNull(); // every word was I don't know
+  });
+
+  describe('reading over many rounds', () => {
+    const minute = 60 * 1000;
+    // A round of 10 words read at `perMinute` letters a minute.
+    const round = (perMinute: number, letters = 30) => ({ words: 10, letters, ms: (letters / perMinute) * minute });
+    const after = (...rates: number[]) => rates.reduce<ReadingTotals | undefined>((t, r) => addReading(t, round(r)), undefined);
+
+    it('adds every round to the totals and keeps the three fastest', () => {
+      const totals = after(20, 35, 25, 40, 30);
+      expect(totals?.words).toBe(50);
+      expect(totals?.letters).toBe(150);
+      expect(totals?.best.map(Math.round)).toEqual([40, 35, 30]);
+    });
+
+    it('ranks a round among the fastest before it', () => {
+      const totals = after(20, 30, 40);
+      expect(readingRank(totals, round(45))).toBe(1); // best
+      expect(readingRank(totals, round(35))).toBe(2);
+      expect(readingRank(totals, round(25))).toBe(3);
+      expect(readingRank(totals, round(15))).toBeNull(); // not in the top three
+      expect(readingRank(totals, round(40))).toBe(1); // ties the best
+    });
+
+    it('needs an earlier round to compare with', () => {
+      expect(readingRank(undefined, round(30))).toBeNull(); // a first round isn't a best yet
+      expect(readingRank(after(20), round(30))).toBe(1);
+      expect(readingRank(after(20), round(10))).toBe(2); // 2nd of 2
+    });
+
+    it("doesn't rank a round too short to say much", () => {
+      const short = round(500, MIN_RANKED_LETTERS - 1); // one word, then I don't know
+      expect(readingRank(after(20), short)).toBeNull();
+      const totals = addReading(after(20), short);
+      expect(totals.best.map(Math.round)).toEqual([20]); // not kept among the fastest
+      expect(totals.letters).toBe(30 + MIN_RANKED_LETTERS - 1); // but still read
+    });
+
+    it('counts a count that went bad as 0, instead of spoiling the totals', () => {
+      // A round started under an older version had no word count; JSON saves NaN as null.
+      const old = { letters: 30, ms: minute } as Reading;
+      const spoiled = addReading(after(20), old);
+      expect(spoiled.words).toBe(10);
+      expect(spoiled.letters).toBe(60);
+      const fromStorage = { words: null, letters: 86, best: [83, null] } as unknown as ReadingTotals;
+      expect(addReading(fromStorage, round(30))).toEqual({ words: 10, letters: 116, best: [83, 30] });
+    });
+
+    it('reads totals back only if they make sense', () => {
+      expect(parseReadingTotals({ words: 3, letters: 9, best: [10, 30] })).toEqual({ words: 3, letters: 9, best: [30, 10] });
+      expect(parseReadingTotals({ words: 3, letters: 9, best: [1, 2, 3, 4] })?.best).toEqual([4, 3, 2]);
+      expect(parseReadingTotals({ words: '3', letters: 9, best: [] })).toBeUndefined();
+      expect(parseReadingTotals({ words: 3, letters: 9, best: [null] })).toBeUndefined();
+      expect(parseReadingTotals(null)).toBeUndefined();
+    });
   });
 
   it('brings missed words back in the next round, until they are answered right', () => {

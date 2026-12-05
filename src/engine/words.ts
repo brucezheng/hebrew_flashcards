@@ -12,6 +12,10 @@ export interface WordLetter {
   letter: string;
   name: string;
   translit: string;
+  /** How to say it, as read without a dot ('v as in "vine"' for ב). Set by letterTable. */
+  sound?: string;
+  /** Pointed Hebrew name, as the lessons teach it, for audio. Set by letterTable. */
+  hebrewName?: string;
 }
 
 export interface WordItem {
@@ -35,14 +39,22 @@ export const BARE_SHIN = 'שׁ';
 /** Bare letter → how it's read: each letter card without a dagesh or dot, plus bare ש. */
 export function letterTable(letters: LetterEntry[]): Map<string, WordLetter> {
   const table = new Map<string, WordLetter>();
+  // The sound is the letter's own (ב: v), matching its transliteration here; the name is the one the lessons teach (Bet).
+  const read = (letter: string, l: LetterEntry): WordLetter => ({
+    letter,
+    name: l.name,
+    translit: l.translit,
+    sound: l.sound,
+    hebrewName: nfc(l.taught?.hebrewName ?? l.hebrewName),
+  });
   for (const l of letters) {
     const letter = nfc(l.letter);
     if (Array.from(letter).some(isMark)) continue;
-    table.set(letter, { letter, name: l.name, translit: l.translit });
+    table.set(letter, read(letter, l));
   }
   const shin = letters.find((l) => nfc(l.letter) === nfc(BARE_SHIN));
   if (!shin) throw new Error(`No letter ${BARE_SHIN} in the alphabet data`);
-  table.set('ש', { letter: 'ש', name: shin.name, translit: shin.translit });
+  table.set('ש', read('ש', shin));
   return table;
 }
 
@@ -93,11 +105,126 @@ export function isRight(item: WordItem, answer: string): boolean {
 /**
  * Whether an answer has vowels in it (et for עת, instead of 't). No letter's
  * transliteration has a, e, i, o or u, so any of them means the learner is
- * sounding the word out rather than writing its letters. The practice doesn't
- * check such an answer: it asks for the letters again.
+ * sounding the word out rather than writing its letters.
  */
 export function hasVowels(answer: string): boolean {
   return /[aeiou]/.test(normalizeAnswer(answer));
+}
+
+/**
+ * The vowels a letter can stand for when a word is read aloud: א, ע and ה can
+ * be silent (a vowel beside them, or nothing), ו can be o or u, and י i or e.
+ */
+const VOWEL_READINGS: Record<string, string[]> = { א: [''], ע: [''], ה: [''], ו: ['o', 'u'], י: ['i', 'e'] };
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Whether an answer is the word read aloud: right apart from vowels. Vowels
+ * can go anywhere, a vowel letter can be read as its vowel (VOWEL_READINGS),
+ * and a letter can be read as its dotted form (`dotted`, as the pointed word
+ * might have it): tov for טוב, elohim for אלהים, bereshit for בראשית. The
+ * learner has read the word but typed more than its letters, so the practice
+ * doesn't check it: it asks for just the letters. An answer with vowels and a
+ * letter misread too (hayah for חיה) is checked as usual.
+ */
+export function isRightWithVowels(item: WordItem, answer: string, dotted: Map<string, WordLetter[]>): boolean {
+  const typed = normalizeAnswer(answer);
+  if (!hasVowels(typed)) return false;
+  const vowels = '[aeiou]*';
+  const letters = item.letters.map((l) => {
+    const readings = [l.translit, ...(dotted.get(l.letter) ?? []).map((d) => d.translit), ...(VOWEL_READINGS[l.letter] ?? [])];
+    return `(?:${readings.map(escapeRegExp).join('|')})`;
+  });
+  return new RegExp(`^${vowels}${letters.join(vowels)}${vowels}$`).test(typed);
+}
+
+/**
+ * Whether an answer has the word's letters read left to right: right, but
+ * for the order (myhl' for אלהים, 'lhym). A letter read as its dotted form
+ * there too (vtk for כתב) still counts. The learner has read every letter
+ * but started at the wrong end, so the practice doesn't check it: it reminds
+ * them Hebrew goes right to left. Never true of a right answer, so a word
+ * that reads the same both ways is just right.
+ */
+export function isReadLeftToRight(item: WordItem, answer: string, dotted: Map<string, WordLetter[]>): boolean {
+  if (item.letters.length < 2 || isRight(item, answer)) return false;
+  const letters = [...item.letters].reverse();
+  const backwards: WordItem = { ...item, letters, translit: letters.map((l) => l.translit).join('') };
+  return isRight(backwards, answer) || findDotReadings(backwards, answer, dotted) !== null;
+}
+
+/** How an answer read one letter of a word. */
+export interface LetterReading {
+  letter: WordLetter;
+  /** What the answer has for it: '' when it left the letter out. */
+  typed: string;
+  right: boolean;
+}
+
+/** How many characters to add, drop or change to turn one string into another (Levenshtein). */
+function editDistance(a: string[], b: string[]): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    row = next;
+  }
+  return row[b.length];
+}
+
+/**
+ * An answer lined up with its word, letter by letter: what it has for each
+ * letter, and whether that's the letter's transliteration. Of all the ways to
+ * split the answer between the letters, takes the one that misreads the
+ * fewest letters. A letter read right costs nothing. A letter read as another
+ * whole letter (any of `letters`' transliterations, like ts for ע) or left
+ * out costs 1. Anything else costs more, the more characters it is off by.
+ * So tsl for על reads ע as ts and ל right, not ע as t and ל as sl; lhym for
+ * אלהים leaves out א. Extra characters go with the letter beside them. Vowels
+ * are left out first, since no letter is written with one (hayah for חיה
+ * reads ח as h, and the rest right). An empty answer (I don't know) reads
+ * none of them.
+ */
+export function readLetters(item: WordItem, answer: string, letters: WordLetter[]): LetterReading[] {
+  const typed = Array.from(normalizeAnswer(answer).replace(/[aeiou]/g, ''));
+  const n = typed.length;
+  const wholeLetters = new Set(letters.map((l) => l.translit));
+  const misread = (part: string[], translit: string) => {
+    const text = part.join('');
+    if (text === translit) return 0;
+    if (text === '' || wholeLetters.has(text)) return 1;
+    return 1 + editDistance(part, Array.from(translit));
+  };
+  // cost[i][j]: least cost of reading the first i letters as the first j characters; start[i][j]: where letter i-1's part began.
+  const cost = item.letters.map(() => new Array<number>(n + 1).fill(Infinity));
+  cost.push(new Array<number>(n + 1).fill(Infinity));
+  const start = cost.map((row) => row.map(() => 0));
+  cost[0][0] = 0;
+  item.letters.forEach(({ translit }, i) => {
+    for (let j = 0; j <= n; j++) {
+      if (cost[i][j] === Infinity) continue;
+      for (let end = j; end <= n; end++) {
+        const c = cost[i][j] + misread(typed.slice(j, end), translit);
+        if (c < cost[i + 1][end]) {
+          cost[i + 1][end] = c;
+          start[i + 1][end] = j;
+        }
+      }
+    }
+  });
+  const readings: LetterReading[] = [];
+  let end = n;
+  for (let i = item.letters.length; i > 0; i--) {
+    const j = start[i][end];
+    const part = typed.slice(j, end).join('');
+    const letter = item.letters[i - 1];
+    readings.unshift({ letter, typed: part, right: part === letter.translit });
+    end = j;
+  }
+  return readings;
 }
 
 /** A wrong answer that is right except for one letter read as a look-alike. */
@@ -263,12 +390,95 @@ export const ROUNDS_TO_COMPLETE = 2;
 
 /** One round: each word asked once. */
 export interface WordPractice {
-  /** The round's words, in the order asked. */
+  /**
+   * The round's questions, in the order asked: its words, then letters to
+   * practise again (see answerWord), each on its own as a one-letter item.
+   */
   words: WordItem[];
+  /** How many of `words` are the round's words; those after are letters. */
+  wordCount: number;
   /** How many have been answered; words[answered] is the current one. */
   answered: number;
-  /** Words answered wrong this round. */
+  /** Words answered wrong this round (not letters: they're practised in the round). */
   missed: string[];
+  /** How much reading the round has had (see answerWord). */
+  reading: Reading;
+}
+
+/** Words and letters sight read, and the time spent reading them. */
+export interface Reading {
+  words: number;
+  letters: number;
+  ms: number;
+}
+
+/**
+ * The longest a word's reading counts for. Someone who stepped away with a
+ * word on screen hasn't been reading it all that time.
+ */
+export const MAX_READING_MS = 2 * 60 * 1000;
+
+const rate = (reading: Reading) => reading.letters / (reading.ms / 60000);
+
+/** Letters read a minute, rounded; null if there's too little to go on. */
+export function lettersPerMinute(reading: Reading): number | null {
+  if (reading.letters === 0 || reading.ms <= 0) return null;
+  return Math.round(rate(reading));
+}
+
+/** All the reading a learner has done in a practice, kept with its record and synced with it. */
+export interface ReadingTotals {
+  words: number;
+  letters: number;
+  /** The fastest rounds' letters a minute, fastest first, at most BEST_KEPT of them. */
+  best: number[];
+}
+
+/** How many of the fastest rounds are kept, and so how far down a round can rank (3rd best). */
+export const BEST_KEPT = 3;
+
+/**
+ * The fewest letters a round needs to count towards the fastest rounds: a
+ * round of mostly "I don't know" says little about reading speed.
+ */
+export const MIN_RANKED_LETTERS = 10;
+
+const ranked = (round: Reading) => round.letters >= MIN_RANKED_LETTERS && round.ms > 0;
+
+/** The totals with a round added. */
+export function addReading(totals: ReadingTotals | undefined, round: Reading): ReadingTotals {
+  // A count that isn't one (missing, NaN, as saved by an older version) counts as 0 rather than spoiling the totals.
+  const count = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : 0);
+  const thisRound = { words: count(round.words), letters: count(round.letters), ms: count(round.ms) };
+  const before = (Array.isArray(totals?.best) ? totals.best : []).filter((b) => count(b) > 0);
+  const best = ranked(thisRound) ? [...before, rate(thisRound)].sort((a, b) => b - a).slice(0, BEST_KEPT) : before;
+  return {
+    words: count(totals?.words) + thisRound.words,
+    letters: count(totals?.letters) + thisRound.letters,
+    best,
+  };
+}
+
+/**
+ * Where a round's speed ranks among the fastest earlier rounds (`totals`, from
+ * before it): 1 for the fastest yet, 2 for 2nd fastest, up to BEST_KEPT. Null
+ * when it ranks lower, when it's too short to rank, or when there's no earlier
+ * round to compare it with (a first round isn't a best yet).
+ */
+export function readingRank(totals: ReadingTotals | undefined, round: Reading): number | null {
+  const best = totals?.best ?? [];
+  if (!ranked(round) || best.length === 0) return null;
+  const rank = 1 + best.filter((b) => b > rate(round)).length;
+  return rank <= BEST_KEPT ? rank : null;
+}
+
+/** Totals as read back from storage or the cloud, or undefined if they aren't valid. */
+export function parseReadingTotals(v: unknown): ReadingTotals | undefined {
+  const t = v as ReadingTotals;
+  const count = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  if (typeof t !== 'object' || t === null || !count(t.words) || !count(t.letters) || !Array.isArray(t.best)) return undefined;
+  if (!t.best.every(count)) return undefined;
+  return { words: t.words, letters: t.letters, best: [...t.best].sort((a, b) => b - a).slice(0, BEST_KEPT) };
 }
 
 type Random = () => number;
@@ -355,15 +565,46 @@ export function startWordPractice(
   const chosen = [...required, ...again, ...filler].slice(0, count);
   const rest = bank.filter((item) => !chosen.includes(item));
   const words = [...chosen, ...pickWords(rest, count - chosen.length, random)].sort(easiestFirst);
-  return { words, answered: 0, missed: [] };
+  return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
 }
 
-/** Move past the current word, noting it if it was missed. */
-export function answerWord(practice: WordPractice, wasCorrect: boolean): WordPractice {
+/** A letter asked on its own, as a one-letter item. */
+export function letterItem(letter: WordLetter): WordItem {
+  return { word: letter.letter, count: 0, letters: [letter], translit: letter.translit };
+}
+
+/** Whether the current question is a letter practised again, not one of the round's words. */
+export function isLetterQuestion(practice: WordPractice): boolean {
+  return practice.answered >= practice.wordCount;
+}
+
+/**
+ * Move past the current question. A missed word is noted (it starts the next
+ * round), and its `missedLetters`, the letters it didn't read right, go to the
+ * end of the round to be practised on their own; so does a letter missed
+ * there. A letter already waiting isn't added twice. `readMs`, the time from
+ * the question appearing to its answer, adds to the round's reading, right or
+ * not: it's the reading that counts. A word adds a word and its letters; a
+ * letter on its own, just the letter. Leave `readMs` out when nothing was read
+ * (I don't know).
+ */
+export function answerWord(practice: WordPractice, wasCorrect: boolean, readMs?: number, missedLetters: WordLetter[] = []): WordPractice {
   const current = practice.words[practice.answered];
   if (!current) return practice;
-  const missed = wasCorrect ? practice.missed : [...practice.missed, current.word];
-  return { ...practice, answered: practice.answered + 1, missed };
+  const letter = isLetterQuestion(practice);
+  const missed = wasCorrect || letter ? practice.missed : [...practice.missed, current.word];
+  const again = wasCorrect ? [] : letter ? current.letters : missedLetters;
+  const waiting = new Set(practice.words.slice(Math.max(practice.answered + 1, practice.wordCount)).map((w) => w.word));
+  const added = again.filter((l) => !waiting.has(l.letter) && waiting.add(l.letter)).map(letterItem);
+  const reading =
+    readMs === undefined
+      ? practice.reading
+      : {
+          words: practice.reading.words + (letter ? 0 : 1),
+          letters: practice.reading.letters + current.letters.length,
+          ms: practice.reading.ms + Math.min(Math.max(readMs, 0), MAX_READING_MS),
+        };
+  return { ...practice, words: [...practice.words, ...added], answered: practice.answered + 1, missed, reading };
 }
 
 export function isRoundOver(practice: WordPractice): boolean {
@@ -375,6 +616,6 @@ export function isRoundOver(practice: WordPractice): boolean {
  * before that didn't fit in it. A word answered right in it is dropped.
  */
 export function stillMissed(before: string[], round: WordPractice): string[] {
-  const asked = new Set(round.words.map((w) => w.word));
+  const asked = new Set(round.words.slice(0, round.wordCount).map((w) => w.word));
   return [...round.missed, ...before.filter((w) => !asked.has(w))];
 }

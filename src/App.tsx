@@ -17,7 +17,7 @@ import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
 import { buildCourse, lessonsIn } from './engine/lessons';
-import { ROUNDS_TO_COMPLETE, stillMissed, type WordPractice } from './engine/words';
+import { addReading, ROUNDS_TO_COMPLETE, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
 import { dayKey, extendStreak, practicedToday, streakEvent, streakLength, type StreakEvent } from './engine/streak';
@@ -122,13 +122,21 @@ export function App() {
   const completeLesson = (lessonId: string) =>
     setSaved((s) => (s.lessons[lessonId] ? s : { ...s, lessons: { ...s.lessons, [lessonId]: { completedAt: Date.now() } } }));
 
-  /** A round of a words lesson is over: count it, keep its missed words, and complete the lesson at ROUNDS_TO_COMPLETE. */
+  /**
+   * A round of a words lesson is over: count it, keep its missed words, add its
+   * reading to the totals, and complete the lesson at ROUNDS_TO_COMPLETE.
+   */
   const finishRound = (lessonId: string, round: WordPractice) =>
     setSaved((s) => {
       const now = Date.now();
       const before = s.practice[lessonId];
       const rounds = (before?.rounds ?? 0) + 1;
-      const record = { rounds, missed: stillMissed(before?.missed ?? [], round), updatedAt: now };
+      const record = {
+        rounds,
+        missed: stillMissed(before?.missed ?? [], round),
+        updatedAt: now,
+        reading: addReading(before?.reading, round.reading),
+      };
       const complete = rounds >= ROUNDS_TO_COMPLETE && !s.lessons[lessonId];
       return {
         ...s,

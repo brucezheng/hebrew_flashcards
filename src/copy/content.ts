@@ -54,6 +54,7 @@ export const UI_KEYS = [
   'quiz.letter-dots',
   'quiz.word-prompt',
   'quiz.word-vowels',
+  'quiz.word-reversed',
   'quiz.word-dots',
   'quiz.word-yod-apostrophe',
   'quiz.true-false-prompt',

@@ -757,9 +757,32 @@ h4.section-title {
   margin: 0.15rem 0;
 }
 
-/* Word practice: an answer with vowels, sent back to try again. */
+/* An answer sent back to try again (vowels, dots, a letter's name): why, big enough to read at a glance. */
 .feedback.hint {
-  color: var(--muted);
+  margin-top: 0.9rem;
+  padding: 0.75rem 1rem;
+  border-top: none;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.feedback.hint .he {
+  font-size: 1.4em;
+}
+
+.feedback.hint code {
+  font-size: 1.05em;
+}
+
+/* "I don't know": there when needed, without competing with Check. */
+button.link.give-up {
+  align-self: center;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* Word practice: a letter read as its look-alike, and the hint telling them apart. */
@@ -872,7 +895,7 @@ h4.section-title {
 
 /* One row: tiles shrink to fit long words on a phone. */
 .breakdown li {
-  flex: 0 1 2.8rem;
+  flex: 0 1 3.6rem;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -884,13 +907,162 @@ h4.section-title {
 }
 
 .breakdown .he {
-  font-size: 1.7rem;
-  line-height: 1.4;
+  font-size: clamp(1.8rem, 8vw, 2.5rem);
+  line-height: 1.35;
 }
 
 .breakdown-translit {
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   font-weight: 600;
+}
+
+/* Word practice: the word and how it's transliterated, above the letters. */
+.feedback .word-answer {
+  font-size: 1.45rem;
+}
+
+.word-answer .inline-he {
+  font-size: 1.4em;
+}
+
+.word-answer .word-translit {
+  font-size: 1.05em;
+}
+
+/* After an answer: letters read right get a check, the others what was typed for them. */
+.breakdown li.right {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 10%, var(--surface));
+}
+
+.breakdown li.missed {
+  border-color: var(--again);
+  background: color-mix(in srgb, var(--again) 10%, var(--surface));
+}
+
+.breakdown-mark,
+.breakdown-typed {
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.breakdown-mark {
+  color: var(--good);
+}
+
+.breakdown-typed {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--again) 60%, transparent);
+}
+
+/* A note for each letter to look at again, in reading order (right to left): two to a row at most. */
+.letter-notes {
+  list-style: none;
+  padding: 0;
+  margin: 0.9rem auto 0;
+  max-width: 32rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.5rem;
+}
+
+.letter-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: start;
+}
+
+.letter-note-glyph {
+  font-size: 3.4rem;
+  line-height: 1.1;
+  min-width: 3rem;
+  text-align: center;
+}
+
+.letter-note-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.feedback .letter-note-name {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-weight: 700;
+}
+
+.letter-note-name .play {
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0;
+}
+
+.letter-note-name .play svg {
+  width: 15px;
+  height: 15px;
+}
+
+.feedback .letter-note-sound {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.letter-note-sound .translit-symbol {
+  font-size: 1rem;
+  padding: 0 0.3rem;
+  margin-inline-end: 0.2rem;
+  color: var(--ink);
+}
+
+/* Why it was a near miss: the look-alike it was read as, and how to tell them apart. */
+.letter-note-why {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.feedback .letter-note-why p,
+.letter-note-why .markdown {
+  margin: 0 0 0.2rem;
+}
+
+/* The letter and its look-alike, big and side by side. */
+.letter-note-why .compare {
+  gap: 2rem;
+  margin: 0.3rem 0 0.4rem;
+}
+
+.letter-note-why .compare .he {
+  font-size: 3.6rem;
+  line-height: 1.25;
+}
+
+.letter-note-why .compare figcaption {
+  font-size: 0.9rem;
+}
+
+.letter-note-why .compare .word-translit {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* The Yod note is boxed on its own; inside a letter note it needn't be. */
+.letter-note-why .word-mixup-tip {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none;
 }
 
 @media (hover: none) {
@@ -1289,6 +1461,35 @@ button.streak-badge.lit {
     transform: scale(1);
     opacity: 1;
   }
+}
+
+/* Sight Reading: how much was read this round, and how fast. */
+.reading-stat {
+  max-width: 30rem;
+  margin: 0.5rem auto 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.reading-stat p {
+  margin: 0;
+}
+
+.reading-stat .reading-best {
+  margin-top: 0.35rem;
+  font-weight: 700;
+  color: var(--good);
+}
+
+.reading-stat .reading-totals {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+  color: var(--muted);
 }
 
 @media (hover: none) {

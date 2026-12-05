@@ -1,25 +1,34 @@
-import { useMemo, useState } from 'react';
-import { ui } from '../copy/content';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
-import type { Lesson } from '../engine/lessons';
+import { progressThrough, typedName, type Lesson } from '../engine/lessons';
 import {
   answerWord,
   findDotReadings,
   findMixUp,
   findShapeReadings,
-  hasVowels,
+  isReadLeftToRight,
+  isLetterQuestion,
   isRight,
+  isRightWithVowels,
   isRoundOver,
+  lookAlikeKey,
   plannedRounds,
+  readLetters,
   specialCharacters,
   startWordPractice,
+  type LetterReading,
   type MixUp,
   type WordItem,
   type WordLetter,
   type WordPractice,
 } from '../engine/words';
-import { He } from './Hebrew';
+import { He, PlayButton } from './Hebrew';
+import { Translit } from './Translit';
 import { DotsNote, feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
+
+/** The letter typed as an apostrophe (SHAPE_ALIKES); its note goes with it. */
+const YOD = 'י';
 
 interface Props {
   lesson: Lesson;
@@ -35,8 +44,10 @@ interface Props {
 
 /**
  * One round of a words lesson: type each word's transliteration. Enter checks,
- * then Enter again continues. There's no score: the bar shows how far through
- * the round you are, and a missed word is flagged and comes back next round.
+ * then Enter again continues; "I don't know" shows the answer straight away.
+ * There's no score: the bar shows how far through the round you are, and a
+ * missed word comes back next round. After each answer, the word letter by
+ * letter shows which letters were read right, with a small card for each of the others.
  */
 export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFinish, onExit }: Props) {
   const [practice, setPractice] = useState(() =>
@@ -44,36 +55,64 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   );
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
+  /** Answered with "I don't know". */
+  const [gaveUp, setGaveUp] = useState(false);
+  /** When the current word appeared, and how long it took to answer: the time spent reading it. */
+  const shownAt = useRef(performance.now());
+  const [readMs, setReadMs] = useState(0);
+  useEffect(() => {
+    shownAt.current = performance.now();
+  }, [practice.answered]);
   const specials = useMemo(() => specialCharacters(lesson.words), [lesson.words]);
   // Every letter taught so far, for spotting look-alike mix-ups, and each one's tip.
   const known = useMemo(
     () => lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit })),
     [lesson.known],
   );
+  // Every way a letter can be written, dotted forms too (b for בּ), for lining an answer up with the word's letters.
+  const readable = useMemo(() => [...known, ...[...lesson.dotted.values()].flat()], [known, lesson.dotted]);
   const item = practice.words[practice.answered];
+  /** A letter missed earlier in the round, asked again on its own. */
+  const letterOnly = isLetterQuestion(practice);
   const answered = answer !== null;
   const right = answered && isRight(item, answer);
-  const mixUp = answered && !right ? findMixUp(item, answer, known, lookAlikes) : null;
+  const mixUp = answered && !right && !gaveUp ? findMixUp(item, answer, known, lookAlikes) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
-  const shapes = answered && !right && !mixUp ? findShapeReadings(item, answer) : null;
+  const shapes = answered && !right && !mixUp && !gaveUp ? findShapeReadings(item, answer) : null;
+  // Which question this is, out of all asked plus those left: a letter coming back adds one to the total.
+  const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
 
   const proceed = () => {
     if (!answered) return;
-    const after = answerWord(practice, right);
+    // The letters it didn't read (all of them, after I don't know) come back at the end of the round.
+    const missedLetters = right ? [] : gaveUp ? item.letters : readLetters(item, answer, readable).filter((r) => !r.right).map((r) => r.letter);
+    const after = answerWord(practice, right, gaveUp ? undefined : readMs, missedLetters);
     if (isRoundOver(after)) return onFinish(after);
     setPractice(after);
     setAnswer(null);
+    setGaveUp(false);
   };
 
-  /** Vowels in it, or a letter read as its dotted form: say why, and they try again. */
+  /**
+   * Right but for vowels, the order (left to right) or a letter read as its
+   * dotted form, or (for a letter on its own) the letter's name typed: say
+   * why, and they try again.
+   */
   const sendBack = (typed: string) => {
-    if (hasVowels(typed)) return (
+    const name = letterOnly ? typedName(typed, lesson.known) : null;
+    if (name) return <Markdown copy={ui('quiz.letter-name')} />;
+    if (isRightWithVowels(item, typed, lesson.dotted)) return (
         <div data-testid="word-vowels">
-          <Markdown copy={ui('quiz.word-vowels')} />
+          <Markdown copy={ui(letterOnly ? 'quiz.letter-vowels' : 'quiz.word-vowels')} />
+        </div>
+      );
+    if (isReadLeftToRight(item, typed, lesson.dotted)) return (
+        <div data-testid="word-reversed">
+          <Markdown copy={ui('quiz.word-reversed')} />
         </div>
       );
     const readings = findDotReadings(item, typed, lesson.dotted);
-    return readings ? <DotsNote rule="quiz.word-dots" readings={readings} /> : null;
+    return readings ? <DotsNote rule={letterOnly ? 'quiz.letter-dots' : 'quiz.word-dots'} readings={readings} /> : null;
   };
 
   return (
@@ -81,14 +120,14 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
       <div className="session-bar">
         <span className="mode-badge">{lesson.title}</span>
         <span className="count" data-testid="progress">
-          {practice.answered + 1} / {practice.words.length}
+          {progress.current} / {progress.total}
         </span>
       </div>
       <div className="progress" aria-hidden="true">
-        <div style={{ width: `${(100 * practice.answered) / practice.words.length}%` }} />
+        <div style={{ width: `${100 * progress.fraction}%` }} />
       </div>
-      <div className="card quiz-card word-card" data-answer={item.translit}>
-        <Markdown copy={ui('quiz.word-prompt')} className="quiz-prompt" />
+      <div className="card quiz-card word-card" data-answer={item.translit} data-question={letterOnly ? 'letter' : 'word'}>
+        <Markdown copy={ui(letterOnly ? 'quiz.translit-prompt' : 'quiz.word-prompt')} className="quiz-prompt" />
         <div className="card-front">
           <He className="quiz-word">{item.word}</He>
         </div>
@@ -98,11 +137,29 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
           right={right}
           specials={specials}
           sendBack={sendBack}
-          onAnswer={setAnswer}
+          onAnswer={(typed) => {
+            setReadMs(performance.now() - shownAt.current);
+            setAnswer(typed);
+          }}
+          onGiveUp={() => {
+            setGaveUp(true);
+            setAnswer('');
+          }}
           onContinue={proceed}
           onExit={onExit}
         />
-        {answered && <WordFeedback item={item} answer={answer} right={right} mixUp={mixUp} shapes={!!shapes} />}
+        {answered && (
+          <WordFeedback
+            item={item}
+            answer={answer}
+            readable={readable}
+            right={right}
+            gaveUp={gaveUp}
+            letterOnly={letterOnly}
+            mixUp={mixUp}
+            shapes={!!shapes}
+          />
+        )}
       </div>
       <p className="keys-hint">
         <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
@@ -114,42 +171,137 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
 function WordFeedback({
   item,
   answer,
+  readable,
   right,
+  gaveUp,
+  letterOnly,
   mixUp,
   shapes,
 }: {
   item: WordItem;
   answer: string;
+  /** Every letter the answer could have read a letter as (see readLetters). */
+  readable: WordLetter[];
   right: boolean;
+  /** Answered with "I don't know": nothing typed, so no marked letters, just a note for every letter. */
+  gaveUp: boolean;
+  /** A letter asked on its own: no letter-by-letter row, its note (if missed) says it all. */
+  letterOnly: boolean;
   mixUp: MixUp | null;
   /** Yod typed as an apostrophe. */
   shapes: boolean;
 }) {
+  const readings = readLetters(item, answer, readable);
+  // A note for each letter to look at again, once each, in reading order.
+  const seen = new Set<string>();
+  const toLearn = readings
+    .filter((r) => gaveUp || !r.right)
+    .map((r) => r.letter)
+    .filter((l) => !seen.has(l.letter) && seen.add(l.letter));
+  // A near miss is explained in its letter's note (or on its own, should that letter have lined up as read right).
+  const mixUpNoted = !!mixUp && seen.has(mixUp.letter.letter);
+  const yodNoted = shapes && seen.has(YOD);
   return (
-    <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{feedbackHead(right, !!mixUp || shapes)}</p>
-      {shapes && <YodNote />}
-      {mixUp && <MixUpNote mixUp={mixUp} />}
-      <p>
+    <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+      <p className="feedback-head">{gaveUp ? "Here's how it reads" : feedbackHead(right, !!mixUp || shapes)}</p>
+      <p className="word-answer">
         <He className="inline-he">{item.word}</He> is <strong className="word-translit">{item.translit}</strong>
-        {!right && (
-          <span className="muted">
-            {' '}
-            (you typed <span className="word-translit">{answer.trim()}</span>)
-          </span>
-        )}
       </p>
-      {/* Letter by letter, right to left like the word. */}
-      <ol className="breakdown" dir="rtl" aria-label="Letter by letter">
-        {item.letters.map((l, i) => (
-          <li key={i} title={l.name}>
-            <He>{l.letter}</He>
-            <span className="breakdown-translit" dir="ltr">
-              {l.translit}
-            </span>
-          </li>
-        ))}
-      </ol>
+      {/* Letter by letter, right to left like the word, each marked. After "I don't know" the notes below have it all. */}
+      {!gaveUp && !letterOnly && (
+        <ol className="breakdown" dir="rtl" aria-label="Letter by letter">
+          {readings.map((r, i) => (
+            <BreakdownLetter key={i} reading={r} />
+          ))}
+        </ol>
+      )}
+      {mixUp && !mixUpNoted && <MixUpNote mixUp={mixUp} />}
+      {shapes && !yodNoted && <YodNote />}
+      {toLearn.length > 0 && (
+        <ul className="letter-notes" dir="rtl" aria-label="Letters to look at again" data-testid="letter-notes">
+          {toLearn.map((l) => (
+            <li key={l.letter}>
+              <LetterNote letter={l} mixUp={mixUp?.letter.letter === l.letter ? mixUp : null} yod={shapes && l.letter === YOD} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** One letter of the breakdown: read right (a check), or not, with what was typed for it underneath. */
+function BreakdownLetter({ reading }: { reading: LetterReading }) {
+  const { letter, typed, right } = reading;
+  const state = right ? 'right' : 'missed';
+  const label = right
+    ? `${letter.name}, ${letter.translit}: read right`
+    : `${letter.name}, ${letter.translit}: you typed ${typed || 'nothing'}`;
+  return (
+    <li className={state} data-state={state} title={letter.name} aria-label={label}>
+      <He>{letter.letter}</He>
+      <span className="breakdown-translit" dir="ltr">
+        {letter.translit}
+      </span>
+      {state === 'right' && (
+        <span className="breakdown-mark" aria-hidden="true">
+          ✓
+        </span>
+      )}
+      {state === 'missed' && (
+        <span className="breakdown-typed" dir="ltr" aria-hidden="true">
+          {typed || '–'}
+        </span>
+      )}
+    </li>
+  );
+}
+
+/**
+ * A letter to look at again: its name (to hear), its transliteration and how
+ * to say it, then why it was a near miss, if it was: read as its look-alike
+ * (and the hint telling them apart), or Yod typed as an apostrophe.
+ */
+function LetterNote({ letter, mixUp, yod }: { letter: WordLetter; mixUp: MixUp | null; yod: boolean }) {
+  const hint = mixUp && findCopy('look-alikes.md', lookAlikeKey(mixUp.letter.letter, mixUp.readAs.letter));
+  return (
+    <div className="letter-note" dir="ltr" data-letter={letter.letter}>
+      <He className="letter-note-glyph">{letter.letter}</He>
+      <div className="letter-note-body">
+        <p className="letter-note-name">
+          {letter.name}
+          {letter.hebrewName && <PlayButton text={letter.hebrewName} label={`Say ${letter.name}`} />}
+        </p>
+        <p className="letter-note-sound">
+          <Translit text={letter.translit} /> {letter.sound}
+        </p>
+        {mixUp && (
+          <div className="letter-note-why" data-testid="word-mixup">
+            <p>You read it as {mixUp.readAs.name}:</p>
+            {/* The two side by side, the same size, so the difference shows. */}
+            <div className="compare">
+              <figure>
+                <He>{letter.letter}</He>
+                <figcaption>
+                  {letter.name} <span className="word-translit">{letter.translit}</span>
+                </figcaption>
+              </figure>
+              <figure className="yours">
+                <He>{mixUp.readAs.letter}</He>
+                <figcaption>
+                  {mixUp.readAs.name} <span className="word-translit">{mixUp.readAs.translit}</span>
+                </figcaption>
+              </figure>
+            </div>
+            {hint && <Markdown copy={hint} />}
+          </div>
+        )}
+        {yod && (
+          <div className="letter-note-why">
+            <YodNote />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
