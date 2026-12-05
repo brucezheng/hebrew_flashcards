@@ -273,6 +273,18 @@ h3 {
   margin: 0 0 1rem;
 }
 
+.notice .markdown {
+  margin: 0;
+}
+
+.notice .markdown > :first-child {
+  margin-top: 0;
+}
+
+.notice .markdown > :last-child {
+  margin-bottom: 0;
+}
+
 /* ---------- Home ---------- */
 
 .deck-list {
