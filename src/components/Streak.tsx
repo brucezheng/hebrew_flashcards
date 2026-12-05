@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
+import type { StreakEvent } from '../engine/streak';
 
 /** A one-line piece of copy, as plain text (for labels). */
 const line = (key: UiKey) => ui(key).text.trim();
@@ -60,8 +61,13 @@ export function StreakBadge({ count, today }: { count: number; today: boolean })
   );
 }
 
-/** On the end-of-lesson screen, the day the streak goes up. */
-export function StreakUp({ count }: { count: number }) {
+/**
+ * On the end-of-lesson screen, the day the streak goes up. Coming back after a
+ * break gets a welcome back; it never mentions the streak that ended.
+ */
+export function StreakUp({ count, event }: { count: number; event: StreakEvent }) {
+  // The count is from saved state, which may have merged another device's streak.
+  const note: UiKey = count > 1 ? 'streak.extended' : event === 'back' ? 'streak.back' : 'streak.started';
   return (
     <div className="streak-up" data-testid="streak-up">
       <p className="streak-up-head">
@@ -69,7 +75,7 @@ export function StreakUp({ count }: { count: number }) {
         <span className="streak-up-count">{count}</span>
         <span className="streak-up-label">{line('streak.days')}</span>
       </p>
-      <Markdown copy={ui(count === 1 ? 'streak.started' : 'streak.extended')} className="muted" />
+      <Markdown copy={ui(note)} className="muted" />
     </div>
   );
 }

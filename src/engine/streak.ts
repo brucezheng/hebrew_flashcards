@@ -62,6 +62,19 @@ export function extendStreak(streak: StreakRecord | null, today: string): Streak
   return { start: today, last: today };
 }
 
+/**
+ * What practicing today does to the streak: starts the first one ever, starts
+ * one again after a break, adds a day, or nothing (today already counted).
+ */
+export type StreakEvent = 'first' | 'back' | 'extended';
+
+export function streakEvent(before: StreakRecord | null, today: string): StreakEvent | null {
+  const after = extendStreak(before, today);
+  if (after === before) return null;
+  if (!before) return 'first';
+  return after.start === before.start ? 'extended' : 'back';
+}
+
 /** Two devices' records: runs that overlap or touch join; otherwise the more recent run wins. */
 export function mergeStreak(a: StreakRecord | null, b: StreakRecord | null): StreakRecord | null {
   if (!a || !b) return a ?? b;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayKey, daysBetween, extendStreak, mergeStreak, parseStreak, practicedToday, streakLength } from './streak';
+import { dayKey, daysBetween, extendStreak, mergeStreak, parseStreak, practicedToday, streakEvent, streakLength } from './streak';
 
 describe('dayKey', () => {
   it('is the local calendar day', () => {
@@ -51,6 +51,18 @@ describe('streakLength', () => {
   it('is 0 after a day off, or with no streak', () => {
     expect(streakLength(s, '2026-12-05')).toBe(0);
     expect(streakLength(null, '2026-12-05')).toBe(0);
+  });
+});
+
+describe('streakEvent', () => {
+  it('tells a first streak, a day added, and a restart after a break apart', () => {
+    expect(streakEvent(null, '2026-12-04')).toBe('first');
+    expect(streakEvent({ start: '2026-12-01', last: '2026-12-03' }, '2026-12-04')).toBe('extended');
+    expect(streakEvent({ start: '2026-11-01', last: '2026-11-20' }, '2026-12-04')).toBe('back');
+  });
+
+  it('is null when today already counted', () => {
+    expect(streakEvent({ start: '2026-12-01', last: '2026-12-04' }, '2026-12-04')).toBeNull();
   });
 });
 

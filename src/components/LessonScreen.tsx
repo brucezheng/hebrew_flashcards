@@ -26,6 +26,7 @@ import {
   type WordPractice,
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
+import type { StreakEvent } from '../engine/streak';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
@@ -63,8 +64,8 @@ interface Props {
   completed: boolean;
   /** Words lessons: a round is over. Counting it (and completing the lesson) is up to the caller. */
   onRound: (lessonId: string, round: WordPractice) => void;
-  /** A lesson or round was finished (the end screen is up). Returns whether the streak went up just now. */
-  onPractice: () => boolean;
+  /** A lesson or round was finished (the end screen is up). Returns how the streak changed just now, if it did. */
+  onPractice: () => StreakEvent | null;
   /** The streak, in days, as the header shows it. */
   streak: number;
   onOpen: (lessonId: string) => void;
@@ -73,8 +74,8 @@ interface Props {
 
 export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>({ name: 'intro' });
-  /** Whether finishing just now made the streak go up; the end screen shows it then. */
-  const [streakUp, setStreakUp] = useState(false);
+  /** How finishing just now changed the streak; the end screen shows it when it went up. */
+  const [streakUp, setStreakUp] = useState<StreakEvent | null>(null);
   const showDone = () => {
     setStreakUp(onPractice());
     setPhase({ name: 'done' });
@@ -492,7 +493,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         next={next}
         rounds={record?.rounds ?? 0}
         completed={completed}
-        streakUp={streakUp ? streak : null}
+        streakUp={streakUp}
+        streak={streak}
         onAgain={beginPractice}
         onOpen={onOpen}
         onExit={onExit}
@@ -506,7 +508,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <div className="session-done" data-testid="lesson-done">
         <Confetti variant="fall" />
         <h2>Lesson complete</h2>
-        {streakUp && <StreakUp count={streak} />}
+        {streakUp && <StreakUp count={streak} event={streakUp} />}
         <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
         <DoneActions
           next={next}
@@ -805,6 +807,7 @@ function RoundDone({
   rounds,
   completed,
   streakUp,
+  streak,
   onAgain,
   onOpen,
   onExit,
@@ -814,8 +817,9 @@ function RoundDone({
   rounds: number;
   /** Completed now or before (a lesson finished before it took two rounds counts). */
   completed: boolean;
-  /** The streak, when this round made it go up. */
-  streakUp: number | null;
+  /** How this round changed the streak, if it went up. */
+  streakUp: StreakEvent | null;
+  streak: number;
   onAgain: () => void;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
@@ -826,7 +830,7 @@ function RoundDone({
     <div className="session-done" data-testid="lesson-done" data-rounds={rounds}>
       {left <= 0 && <Confetti variant="fall" />}
       <h2>{justCompleted ? 'Lesson complete' : `Round ${rounds} done`}</h2>
-      {streakUp !== null && <StreakUp count={streakUp} />}
+      {streakUp && <StreakUp count={streak} event={streakUp} />}
       {left === 1 ? (
         <Markdown copy={ui('practice.round-one-done')} className="prose lesson-complete-text" />
       ) : left > 1 ? (

@@ -68,6 +68,7 @@ export const UI_KEYS = [
   'streak.today',
   'streak.not-today',
   'streak.started',
+  'streak.back',
   'streak.extended',
 ] as const;
 

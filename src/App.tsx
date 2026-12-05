@@ -20,7 +20,7 @@ import { buildCourse, lessonsIn } from './engine/lessons';
 import { ROUNDS_TO_COMPLETE, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
-import { dayKey, extendStreak, practicedToday, streakLength } from './engine/streak';
+import { dayKey, extendStreak, practicedToday, streakEvent, streakLength, type StreakEvent } from './engine/streak';
 import { mergeRemote } from './engine/sync';
 
 type View =
@@ -139,17 +139,18 @@ export function App() {
 
   /**
    * A lesson or a round of practice was finished: today counts toward the streak.
-   * Returns whether the streak went up just now. The number to show comes from
-   * saved state, so the end screen and the header always agree.
+   * Returns how the streak changed just now (null if today already counted).
+   * The number to show comes from saved state, so the end screen and the header
+   * always agree.
    */
-  const recordPractice = (): boolean => {
+  const recordPractice = (): StreakEvent | null => {
     const day = dayKey(Date.now());
     const before = savedRef.current.streak;
-    const after = extendStreak(before, day);
-    if (after === before) return false;
-    savedRef.current = { ...savedRef.current, streak: after };
+    const event = streakEvent(before, day);
+    if (!event) return null;
+    savedRef.current = { ...savedRef.current, streak: extendStreak(before, day) };
     setSaved((s) => ({ ...s, streak: extendStreak(s.streak, day) }));
-    return true;
+    return event;
   };
 
   const openLesson = (lessonId: string) =>
