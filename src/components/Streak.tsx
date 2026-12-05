@@ -70,12 +70,15 @@ export function StreakUp({ count, event }: { count: number; event: StreakEvent }
   const note: UiKey = count > 1 ? 'streak.extended' : event === 'back' ? 'streak.back' : 'streak.started';
   return (
     <div className="streak-up" data-testid="streak-up">
-      <p className="streak-up-head">
+      <span className="streak-medal">
         <Flame />
-        <span className="streak-up-count">{count}</span>
-        <span className="streak-up-label">{line('streak.days')}</span>
-      </p>
-      <Markdown copy={ui(note)} className="muted" />
+      </span>
+      <div className="streak-up-body">
+        <p className="streak-up-head">
+          <span className="streak-up-count">{count}</span> <span className="streak-up-label">{line('streak.days')}</span>
+        </p>
+        <Markdown copy={ui(note)} className="streak-up-note" />
+      </div>
     </div>
   );
 }
