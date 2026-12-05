@@ -13,7 +13,6 @@
   --focus: #e0a526;
   --streak: #d9621c;
   --streak-bg: #fbe7d8;
-  --streak-medal: #d4561a;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.05);
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-he: 'Noto Serif Hebrew', 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
@@ -1430,21 +1429,18 @@ button.streak-badge.lit {
   text-align: start;
 }
 
-/* The flame in a plain circle. */
+/* A big flame that flickers gently. */
 .streak-medal {
   display: grid;
   place-items: center;
   flex: none;
-  width: 3.2rem;
-  height: 3.2rem;
-  border-radius: 50%;
-  background: var(--streak-medal);
-  color: #fff;
+  color: var(--streak);
 }
 
 .streak-medal .flame {
-  width: 1.8rem;
-  height: 1.8rem;
+  width: 3.8rem;
+  height: 3.8rem;
+  transform-origin: 50% 90%;
 }
 
 .streak-up-body {
@@ -1478,6 +1474,26 @@ button.streak-badge.lit {
 @media (prefers-reduced-motion: no-preference) {
   .streak-medal {
     animation: streak-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+
+  .streak-medal .flame {
+    animation: streak-flicker 2.6s ease-in-out 0.6s infinite;
+  }
+}
+
+@keyframes streak-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  25% {
+    transform: scale(0.97, 1.05) skewX(-2deg);
+  }
+  50% {
+    transform: scale(1.02, 0.97) skewX(1deg);
+  }
+  75% {
+    transform: scale(0.98, 1.04) skewX(2deg);
   }
 }
 
