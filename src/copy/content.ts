@@ -64,6 +64,13 @@ export const UI_KEYS = [
   'deck.practice-note',
   'study.nothing-due',
   'reference.hint',
+  'streak.days',
+  'streak.none',
+  'streak.today',
+  'streak.not-today',
+  'streak.started',
+  'streak.back',
+  'streak.extended',
 ] as const;
 
 export type UiKey = (typeof UI_KEYS)[number];

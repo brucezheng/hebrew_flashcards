@@ -101,3 +101,31 @@ Nothing to study right now: no cards are due and no new cards are left in this s
 ## reference.hint
 
 Click any Hebrew word to hear it.
+
+## streak.days
+
+day streak
+
+## streak.none
+
+Finish a lesson or a round of practice to start a streak.
+
+## streak.today
+
+Today counts!
+
+## streak.not-today
+
+Finish a lesson or a round of practice today to keep it going.
+
+## streak.started
+
+You started a streak! Come back tomorrow for any lesson or round of practice and watch it grow.
+
+## streak.back
+
+Welcome back! Getting started again is the hardest part, and you just did it. Come back tomorrow and watch your new streak grow.
+
+## streak.extended
+
+Another day of Hebrew. A little every day adds up fast.

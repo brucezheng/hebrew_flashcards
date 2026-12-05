@@ -186,6 +186,7 @@ export class Cloud {
     if (changes.lessons) this.remote.lessons = { ...this.remote.lessons, ...changes.lessons };
     if (changes.practice) this.remote.practice = { ...this.remote.practice, ...changes.practice };
     if (changes.onboarding) this.remote.onboarding = changes.onboarding;
+    if (changes.streak) this.remote.streak = changes.streak;
     if (changes.settings) Object.assign(this.remote, { settings: changes.settings, settingsUpdatedAt: changes.settingsUpdatedAt });
     this.inFlight++;
     this.setStatus({ state: 'pending', user, lastSynced: this.lastSynced });

@@ -11,6 +11,35 @@ const state = (progress: SavedState['progress'], settingsUpdatedAt = 0, lessons:
   onboarding: null,
   settings: { ...DEFAULT_SETTINGS },
   settingsUpdatedAt,
+  streak: null,
+});
+
+describe('streak sync', () => {
+  const run = { start: '2026-12-01', last: '2026-12-03' };
+  const local = { ...state({}), streak: run };
+
+  it('joins runs that touch, and keeps the more recent run otherwise', () => {
+    expect(mergeRemote(local, { progress: {}, streak: { start: '2026-11-28', last: '2026-11-30' } }).streak).toEqual({
+      start: '2026-11-28',
+      last: '2026-12-03',
+    });
+    expect(mergeRemote(local, { progress: {}, streak: { start: '2026-11-20', last: '2026-11-25' } })).toBe(local);
+    expect(mergeRemote(local, { progress: {}, streak: { start: '2026-12-04', last: '2026-12-04' } }).streak).toEqual({
+      start: '2026-12-01',
+      last: '2026-12-04',
+    });
+  });
+
+  it('pushes a streak the remote lacks, and nothing once it has it', () => {
+    expect(localChanges(local, { progress: {} })?.streak).toEqual(run);
+    expect(localChanges(local, { progress: {}, streak: { ...run } })).toBeNull();
+  });
+
+  it('drops a malformed streak', () => {
+    expect(parseRemote({ streak: run }).streak).toEqual(run);
+    expect(parseRemote({ streak: { start: 'yesterday', last: '2026-12-03' } }).streak).toBeUndefined();
+    expect(parseRemote({ streak: { start: '2026-12-05', last: '2026-12-03' } }).streak).toBeUndefined();
+  });
 });
 
 describe('mergeRemote', () => {
