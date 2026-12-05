@@ -139,6 +139,21 @@ export function isRightWithVowels(item: WordItem, answer: string, dotted: Map<st
   return new RegExp(`^${vowels}${letters.join(vowels)}${vowels}$`).test(typed);
 }
 
+/**
+ * Whether an answer has the word's letters read left to right: right, but
+ * for the order (myhl' for אלהים, 'lhym). A letter read as its dotted form
+ * there too (vtk for כתב) still counts. The learner has read every letter
+ * but started at the wrong end, so the practice doesn't check it: it reminds
+ * them Hebrew goes right to left. Never true of a right answer, so a word
+ * that reads the same both ways is just right.
+ */
+export function isReadLeftToRight(item: WordItem, answer: string, dotted: Map<string, WordLetter[]>): boolean {
+  if (item.letters.length < 2 || isRight(item, answer)) return false;
+  const letters = [...item.letters].reverse();
+  const backwards: WordItem = { ...item, letters, translit: letters.map((l) => l.translit).join('') };
+  return isRight(backwards, answer) || findDotReadings(backwards, answer, dotted) !== null;
+}
+
 /** How an answer read one letter of a word. */
 export interface LetterReading {
   letter: WordLetter;

@@ -58,6 +58,10 @@ Type this word's transliteration.
 
 The letters are all there! This practice is just for the letters, though, so leave the vowels out and try again.
 
+## quiz.word-reversed
+
+The letters are all there, just read left to right! Hebrew goes the other way, so start with the letter on the right and try again.
+
 ## quiz.word-dots
 
 These words have no dots, so read each letter as it's written without one, and try again.

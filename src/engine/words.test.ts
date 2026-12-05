@@ -22,6 +22,7 @@ import {
   findMixUp,
   findShapeReadings,
   hasVowels,
+  isReadLeftToRight,
   isRight,
   isRightWithVowels,
   mixUpPairs,
@@ -170,6 +171,24 @@ describe('checking an answer', () => {
     expect(aloud('שמים', 'shamayim')).toBe(true);
     expect(aloud('את', 'et')).toBe(true);
     expect(aloud('ארץ', "'erets")).toBe(true);
+  });
+
+  it('spots a word read left to right', () => {
+    const dotted = dottedVariants(content.letters);
+    const backwards = (word: string, typed: string) => isReadLeftToRight(item(word), typed, dotted);
+    expect(backwards('אלהים', "myhl'")).toBe(true); // each letter as written, the order reversed
+    expect(backwards('בראשית', "tyhs'rv")).toBe(false); // characters reversed, not letters: sh is still sh
+    expect(backwards('בראשית', "tysh'rv")).toBe(true);
+    expect(backwards('בראשית', "tysh'rb")).toBe(true); // ב read as בּ too
+    expect(backwards('ארץ', "tsr'")).toBe(true);
+    expect(backwards('אלהים', "'lhym")).toBe(false); // right
+    expect(backwards('אלהים', "myh'")).toBe(false); // a letter left out too
+    expect(backwards('ו', 'v')).toBe(false); // one letter has no order
+  });
+
+  it('never takes a right answer as backwards, even when the word reads the same both ways', () => {
+    const dotted = dottedVariants(content.letters);
+    for (const w of words.words) expect(isReadLeftToRight(w, w.translit, dotted)).toBe(false);
   });
 
   it('checks an answer with vowels as usual when a letter is misread too', () => {

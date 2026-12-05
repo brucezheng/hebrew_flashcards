@@ -7,6 +7,7 @@ import {
   findDotReadings,
   findMixUp,
   findShapeReadings,
+  isReadLeftToRight,
   isRight,
   isRightWithVowels,
   isRoundOver,
@@ -85,11 +86,16 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
     setGaveUp(false);
   };
 
-  /** Right but for vowels, or for a letter read as its dotted form: say why, and they try again. */
+  /** Right but for vowels, the order (left to right) or a letter read as its dotted form: say why, and they try again. */
   const sendBack = (typed: string) => {
     if (isRightWithVowels(item, typed, lesson.dotted)) return (
         <div data-testid="word-vowels">
           <Markdown copy={ui('quiz.word-vowels')} />
+        </div>
+      );
+    if (isReadLeftToRight(item, typed, lesson.dotted)) return (
+        <div data-testid="word-reversed">
+          <Markdown copy={ui('quiz.word-reversed')} />
         </div>
       );
     const readings = findDotReadings(item, typed, lesson.dotted);
