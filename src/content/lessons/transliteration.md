@@ -4,7 +4,7 @@ This practice module is one where you can really solidify your reading skills. W
 
 Type each word's transliteration, one letter at a time. For example:
 
-![אלהים, letter by letter from the right: א ' · ל l · ה h · י y · ם m, typed as 'lhym](images/ink/transliteration-example.png)
+![אלהים, letter by letter from the right: א ' · ל l · ה h · י y · ם m, typed as 'lhym](demo:sight-reading)
 
 Did we mention that Hebrew is a right to left language?
 

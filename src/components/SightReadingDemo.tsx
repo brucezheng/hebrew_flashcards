@@ -1,0 +1,210 @@
+// The Sight Reading intro's example, animated: אלהים appears as a word, rises to
+// the top and spreads out letter by letter, each letter turns into its
+// transliteration (right to left, the way it's read), and the sounds then come
+// together below as the typed answer, 'lhym. It plays once when it comes into
+// view and stops on the finished picture, which is also the page's own layout:
+// every animation only plays from a starting state back to it. With reduced
+// motion it is that picture from the start and nothing moves.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { letters as alphabet } from '../data/alphabet';
+import { letterTable, wordItem } from '../engine/words';
+
+const WORD = 'אלהים';
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const canAnimate = () => typeof Element !== 'undefined' && 'animate' in Element.prototype && !reducedMotion();
+
+// Timings, in ms from the start.
+const HOLD = 700; // the word, whole, in the middle
+const RISE = 700; // up to the top
+const SPREAD = 600; // apart into one letter per column
+const SOUND_START = HOLD + RISE + SPREAD + 250;
+const SOUND_STEP = 450; // one letter's sound after another, right to left
+const SOUND = 400;
+const FLY = 800; // each sound down into the typed word
+const FLY_STEP = 180; // one after another, in reading order
+const EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+const box = (el: Element): Box => {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+};
+
+export function SightReadingDemo({ alt }: { alt: string }) {
+  const item = useMemo(() => wordItem({ word: WORD, count: 0 }, letterTable(alphabet)), []);
+  const stage = useRef<HTMLDivElement>(null);
+  // Waiting to play: the stage is hidden so the finished picture doesn't flash first.
+  const [waiting, setWaiting] = useState(canAnimate);
+  // Off with reduced motion: the picture stays still, so there's nothing to replay.
+  const [motion, setMotion] = useState(canAnimate);
+  const animations = useRef<Animation[]>([]);
+
+  const play = useCallback(() => {
+    const root = stage.current;
+    if (!root || !canAnimate()) {
+      setWaiting(false);
+      return;
+    }
+    for (const a of animations.current) a.cancel();
+    const all = <T extends Element>(selector: string) => Array.from(root.querySelectorAll<T>(selector));
+    const letterEls = all('.sr-letter');
+    const ghostEls = all('.sr-ghost span');
+    const soundEls = all('.sr-sound');
+    const outEls = all('.sr-out span');
+    const arrow = root.querySelector('.sr-arrow');
+    // Where things end up is where they are now; measure before anything moves.
+    const letterBoxes = letterEls.map(box);
+    const ghostBoxes = ghostEls.map(box);
+    const soundBoxes = soundEls.map(box);
+    const outBoxes = outEls.map(box);
+
+    const css = getComputedStyle(root);
+    const ink = css.color;
+    const accent = css.getPropertyValue('--accent').trim() || ink;
+
+    const run: Animation[] = [];
+    // The easing goes on each step, not the whole animation, so the steps keep their timing.
+    const add = (el: Element | null, keyframes: Keyframe[], delay: number, duration: number) => {
+      const eased = keyframes.map((k) => ({ easing: EASE, ...k }));
+      if (el) run.push(el.animate(eased, { delay, duration, fill: 'backwards' }));
+    };
+
+    // The word, whole, in the middle; it rises to the top, then spreads into columns.
+    letterEls.forEach((el, i) => {
+      const dx = ghostBoxes[i].x - letterBoxes[i].x;
+      const dy = ghostBoxes[i].y - letterBoxes[i].y;
+      const whole = HOLD + RISE;
+      const total = whole + SPREAD;
+      add(
+        el,
+        [
+          { transform: `translate(${dx}px, ${dy}px)`, opacity: 0, offset: 0 },
+          { transform: `translate(${dx}px, ${dy}px)`, opacity: 1, offset: 250 / total },
+          { transform: `translate(${dx}px, ${dy}px)`, offset: HOLD / total },
+          { transform: `translate(${dx}px, 0)`, offset: whole / total },
+          { transform: 'none', offset: 1 },
+        ],
+        0,
+        total,
+      );
+    });
+
+    // Each letter, from the right, lights up as its sound appears under it.
+    letterEls.forEach((el, i) => {
+      const at = SOUND_START + i * SOUND_STEP;
+      add(el, [{ color: ink }, { color: accent }, { color: ink }], at, SOUND * 2);
+      add(soundEls[i], [{ opacity: 0, transform: 'translateY(-0.6em)' }, { opacity: 1, transform: 'none' }], at, SOUND);
+    });
+
+    // The sounds come together below, in reading order: ' first, though it started on the right.
+    // The arrow joins them once they've landed, so nothing flies across it.
+    const joinStart = SOUND_START + item.letters.length * SOUND_STEP + 300;
+    outEls.forEach((el, i) => {
+      const from = soundBoxes[i];
+      const to = outBoxes[i];
+      const scale = from.h / to.h;
+      const start = `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${scale})`;
+      add(
+        el,
+        [
+          { transform: start, opacity: 0, offset: 0 },
+          { transform: start, opacity: 1, offset: 0.05 },
+          { transform: 'none', opacity: 1, offset: 1 },
+        ],
+        joinStart + i * FLY_STEP,
+        FLY,
+      );
+    });
+    const landed = joinStart + (outEls.length - 1) * FLY_STEP + FLY;
+    add(arrow, [{ opacity: 0, transform: 'translateY(-0.5em)' }, { opacity: 1, transform: 'none' }], landed - 200, 400);
+
+    animations.current = run;
+    setWaiting(false);
+  }, [item]);
+
+  // Play once, when at least half of it is in view and the Hebrew font has loaded (positions depend on it).
+  useEffect(() => {
+    const root = stage.current;
+    if (!root || !canAnimate()) return setWaiting(false);
+    let cancelled = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        document.fonts.ready.then(() => !cancelled && play());
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(root);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      for (const a of animations.current) a.cancel();
+    };
+  }, [play]);
+
+  // Reduced motion switched on part way through: jump to the finished picture.
+  useEffect(() => {
+    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!query) return;
+    const onChange = () => {
+      setMotion(canAnimate());
+      if (!query.matches) return;
+      for (const a of animations.current) a.finish();
+      setWaiting(false);
+    };
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  return (
+    <figure className="sr-demo">
+      <div ref={stage} className={`sr-stage${waiting ? ' sr-waiting' : ''}`} role="img" aria-label={alt}>
+        {/* The word as written, where it starts: only measured, never seen. */}
+        <div className="sr-ghost he" dir="rtl" aria-hidden="true">
+          {item.letters.map((l, i) => (
+            <span key={i}>{l.letter}</span>
+          ))}
+        </div>
+        <div className="sr-columns" dir="rtl" aria-hidden="true">
+          {item.letters.map((l, i) => (
+            <div key={i} className="sr-col">
+              <span className="sr-letter he">{l.letter}</span>
+              <span className="sr-sound">{l.translit}</span>
+            </div>
+          ))}
+        </div>
+        <div className="sr-arrow" aria-hidden="true">
+          ↓
+        </div>
+        <div className="sr-out" dir="ltr" aria-hidden="true">
+          {item.letters.map((l, i) => (
+            <span key={i}>{l.translit}</span>
+          ))}
+        </div>
+      </div>
+      {motion && (
+        <button type="button" className="sr-replay" onClick={play}>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Replay
+        </button>
+      )}
+    </figure>
+  );
+}

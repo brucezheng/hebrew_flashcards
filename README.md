@@ -78,6 +78,7 @@ Rules for the files:
 - The code finds a section by its heading. Change the text under a heading, not the heading itself (except to rename a lesson's letter on purpose). `npm test` catches a note heading that doesn't match any card.
 - Raw HTML isn't rendered; it shows as text.
 - Images go in `public/images/` and are linked as `![alt text](images/name.png)`. Put line art on a transparent background (diagrams, text) in `public/images/ink/` instead; the app flips those to light ink in dark mode. Large text images for lessons, including the red-diacritics kind, are made by `node scripts/render-text-images.mjs` (the texts are listed at the top of the script). Annotated screenshots of the app (the numbered letter page in Alef to He) are made by `node scripts/render-lesson-screenshots.mjs` with `npm run dev` running.
+- An animated demo goes in a paragraph of its own as `![what it shows](demo:name)`, with the alt text describing it for screen readers. The demos are listed in `src/components/demos.tsx` (`sight-reading` is the Sight Reading intro's אלהים → `'lhym`). Each plays once when it comes into view, has a Replay button, and stays still with reduced motion.
 
 Short data stays in `src/data/*.ts`: letter names, sounds, transliterations and example words. So do button labels and headings, which are in the components.
 
