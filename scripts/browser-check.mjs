@@ -5,7 +5,7 @@
 // multi-card study session with audio on every card, a practice
 // session, the alphabet decks (audio held back until the answer is shown), a
 // lesson from start to finish, the in-app copy editor (dev server only), the
-// Reference view, phone width and dark mode. Screenshots go to
+// Reference tab, phone width and dark mode. Screenshots go to
 // scripts/screenshots/.
 
 import { chromium } from 'playwright';
@@ -143,6 +143,10 @@ const shownAgain = (await skipButton.isVisible()) || (await onboardingLesson.isV
 check(shownAgain, 'raising the onboarding version shows onboarding again');
 await enterApp(page);
 
+await page.screenshot({ path: SHOTS + '01-home.png' });
+
+// The flashcard decks and Settings live on the home screen's Legacy tab.
+await page.getByRole('tab', { name: 'Legacy' }).click();
 await page.waitForFunction(() => window.__speaker?.hasVoice, null, { timeout: 8000 }).catch(() => {});
 const voice = await page.textContent('[data-testid=voice-status]');
 check(/he[-_]IL/i.test(voice ?? ''), `Hebrew voice detected: ${voice}`);
@@ -151,11 +155,8 @@ const fontOk = await page.evaluate(async () => {
   return [...document.fonts].some((f) => f.family.includes('Noto Serif Hebrew') && f.status === 'loaded');
 });
 check(fontOk, 'Noto Serif Hebrew font loaded');
-await page.screenshot({ path: SHOTS + '01-home.png' });
 
 // ---------- Study session: Qal imperfect, all verbs ----------
-// The flashcard decks live on the home screen's Legacy tab.
-await page.getByRole('tab', { name: 'Legacy' }).click();
 await page.getByRole('button', { name: /Qal imperfect/ }).click();
 const chips = await page.locator('.chip').allTextContents();
 check(chips.length === 5, `verb filter chips: ${chips.join(' | ')}`);
@@ -531,7 +532,8 @@ if (copyEndpoint === 405) {
 }
 
 // ---------- Reference ----------
-await page.getByRole('button', { name: 'Reference' }).click();
+await page.goto(APP);
+await page.getByRole('tab', { name: 'Reference' }).click();
 for (const tab of ['Alphabet', 'Nouns', 'Verbs', 'Possessive suffixes', 'Object suffixes']) {
   await page.getByRole('tab', { name: tab }).click();
   const words = page.locator('main button.spoken');
@@ -577,7 +579,9 @@ await p2.getByRole('button', { name: /^Study/ }).click();
 await p2.getByRole('button', { name: /Show answer/ }).click();
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on a card');
 await p2.screenshot({ path: SHOTS + '07-phone-dark-card.png' });
-await p2.getByRole('button', { name: 'Reference' }).click();
+await p2.keyboard.press('Escape');
+await p2.keyboard.press('Escape');
+await p2.getByRole('tab', { name: 'Reference' }).click();
 await p2.getByRole('tab', { name: 'Possessive suffixes' }).click();
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on Reference (tables scroll inside their box)');
 await p2.screenshot({ path: SHOTS + '08-phone-dark-reference.png' });

@@ -29,13 +29,16 @@ type View =
   | { name: 'home' }
   | { name: 'deck'; deckId: string }
   | { name: 'session'; deckId: string; mode: StudyMode; queue: string[]; run: number }
-  | { name: 'lesson'; lessonId: string; run: number }
-  | { name: 'reference' };
+  | { name: 'lesson'; lessonId: string; run: number };
 
-/** The home screen's tabs. Legacy holds the flashcard decks from an earlier version of the app. */
-type HomeTab = 'lessons' | 'legacy';
+/**
+ * The home screen's tabs. Legacy holds the flashcard decks from an earlier
+ * version of the app, and Settings until it gets a place in the header.
+ */
+type HomeTab = 'lessons' | 'reference' | 'legacy';
 const HOME_TABS: { id: HomeTab; label: string }[] = [
   { id: 'lessons', label: 'Lessons' },
+  { id: 'reference', label: 'Reference' },
   { id: 'legacy', label: 'Legacy' },
 ];
 
@@ -231,11 +234,6 @@ export function App() {
               ← Back <kbd>Esc</kbd>
             </button>
           )}
-          {view.name !== 'reference' && (
-            <button type="button" className="link" onClick={() => setView({ name: 'reference' })}>
-              Reference
-            </button>
-          )}
           <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
         </nav>
       </header>
@@ -276,28 +274,35 @@ export function App() {
               </section>
             )}
 
+            {homeTab === 'reference' && <Reference />}
+
             {homeTab === 'legacy' && (
-              <section className="home-section">
-                <h2>Flashcards</h2>
-                <Markdown copy={ui('home.legacy-note')} className="muted small" />
-                <ul className="deck-list">
-                  {decks.map((d) => {
-                    const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
-                    const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
-                    return (
-                      <li key={d.id}>
-                        <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
-                          <span className="deck-title">{d.title}</span>
-                          <span className="muted small">{d.subtitle}</span>
-                          <span className="deck-counts">
-                            <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="settings-fields">
+              <>
+                <section className="home-section">
+                  <h2>Flashcards</h2>
+                  <Markdown copy={ui('home.legacy-note')} className="muted small" />
+                  <ul className="deck-list">
+                    {decks.map((d) => {
+                      const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
+                      const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
+                      return (
+                        <li key={d.id}>
+                          <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
+                            <span className="deck-title">{d.title}</span>
+                            <span className="muted small">{d.subtitle}</span>
+                            <span className="deck-counts">
+                              <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+
+                <section className="settings">
+                  <h2>Settings</h2>
+                  <SyncPanel />
                   <label>
                     New cards per session
                     <input
@@ -308,31 +313,26 @@ export function App() {
                       onChange={(e) => updateSettings({ newPerSession: Math.max(0, Number(e.target.value) || 0) })}
                     />
                   </label>
-                </div>
-              </section>
+                  <label>
+                    Speech rate
+                    <select value={settings.speechRate} onChange={(e) => updateSettings({ speechRate: Number(e.target.value) })}>
+                      <option value={0.6}>Slow</option>
+                      <option value={0.8}>Relaxed</option>
+                      <option value={1}>Normal</option>
+                    </select>
+                  </label>
+                  <label className="check">
+                    <input type="checkbox" checked={settings.autoPlay} onChange={(e) => updateSettings({ autoPlay: e.target.checked })} />
+                    Play audio automatically when a card appears
+                  </label>
+                  <p className="muted small" data-testid="voice-status">
+                    {speakerState.voiceName
+                      ? `Voice: ${speakerState.voiceName}`
+                      : 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content.'}
+                  </p>
+                </section>
+              </>
             )}
-
-            <section className="settings">
-              <h2>Settings</h2>
-              <SyncPanel />
-              <label>
-                Speech rate
-                <select value={settings.speechRate} onChange={(e) => updateSettings({ speechRate: Number(e.target.value) })}>
-                  <option value={0.6}>Slow</option>
-                  <option value={0.8}>Relaxed</option>
-                  <option value={1}>Normal</option>
-                </select>
-              </label>
-              <label className="check">
-                <input type="checkbox" checked={settings.autoPlay} onChange={(e) => updateSettings({ autoPlay: e.target.checked })} />
-                Play audio automatically when a card appears
-              </label>
-              <p className="muted small" data-testid="voice-status">
-                {speakerState.voiceName
-                  ? `Voice: ${speakerState.voiceName}`
-                  : 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content.'}
-              </p>
-            </section>
           </>
         )}
 
@@ -379,7 +379,6 @@ export function App() {
           />
         )}
 
-        {view.name === 'reference' && <Reference />}
       </main>
       {import.meta.env.DEV && <CopyEditToggle />}
     </div>
