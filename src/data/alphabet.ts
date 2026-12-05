@@ -17,7 +17,7 @@ const LETTERS: LetterEntry[] = [
   { letter: 'דּ', name: 'Dalet', hebrewName: 'דָּלֶת', nameTranslit: 'dalet', translit: 'd', sound: 'd as in "do"' },
   { letter: 'ד', name: 'Dalet', hebrewName: 'דָלֶת', nameTranslit: 'dalet', translit: 'd', sound: 'd as in "do"' },
   { letter: 'ה', name: 'He', hebrewName: 'הֵא', nameTranslit: 'he', translit: 'h', sound: 'h as in "hat"' },
-  { letter: 'ו', name: 'Vav', hebrewName: 'וָו', nameTranslit: 'vav', translit: 'v', sound: 'v as in "vine" (originally w)' },
+  { letter: 'ו', name: 'Vav', hebrewName: 'וָו', nameTranslit: 'vav', translit: 'v', sound: 'v as in "vine"' },
   { letter: 'ז', name: 'Zayin', hebrewName: 'זַיִן', nameTranslit: 'zayin', translit: 'z', sound: 'z as in "zoo"' },
   { letter: 'ח', name: 'Het', hebrewName: 'חֵית', nameTranslit: 'ẖet', translit: 'ẖ', sound: 'ch as in Scottish "loch"' },
   { letter: 'ט', name: 'Tet', hebrewName: 'טֵית', nameTranslit: 'tet', translit: 't', sound: 't as in "top"' },

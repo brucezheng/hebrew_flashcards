@@ -7,14 +7,22 @@ import { PSALM_2 } from '../data/psalm2';
 import { isMark } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import {
+  MAX_READING_MS,
+  MIN_RANKED_LETTERS,
   WORDS_PER_SESSION,
+  addReading,
   answerWord,
+  lettersPerMinute,
+  parseReadingTotals,
+  readingRank,
+  type ReadingTotals,
   dottedVariants,
   findDotReadings,
   findMixUp,
   findShapeReadings,
   hasVowels,
   isRight,
+  isRightWithVowels,
   mixUpPairs,
   isRoundOver,
   letterTable,
@@ -151,6 +159,27 @@ describe('checking an answer', () => {
     expect(hasVowels('ẖshkh')).toBe(false);
     for (const w of words.words) expect(hasVowels(w.translit)).toBe(false);
   });
+
+  it('spots a word read aloud: right apart from vowels', () => {
+    const dotted = dottedVariants(content.letters);
+    const aloud = (word: string, typed: string) => isRightWithVowels(item(word), typed, dotted);
+    expect(aloud('טוב', 'tov')).toBe(true); // ו read as o
+    expect(aloud('אלהים', 'Elohim')).toBe(true); // א silent, י read as i
+    expect(aloud('בראשית', 'bereshit')).toBe(true); // ב read as בּ, as the pointed word has it
+    expect(aloud('שמים', 'shamayim')).toBe(true);
+    expect(aloud('את', 'et')).toBe(true);
+    expect(aloud('ארץ', "'erets")).toBe(true);
+  });
+
+  it('checks an answer with vowels as usual when a letter is misread too', () => {
+    const dotted = dottedVariants(content.letters);
+    const aloud = (word: string, typed: string) => isRightWithVowels(item(word), typed, dotted);
+    expect(aloud('חיה', 'hayah')).toBe(false); // ח read as h
+    expect(aloud('טוב', 'tav')).toBe(false); // ו isn't a
+    expect(aloud('טוב', 'to')).toBe(false); // ב left out
+    expect(aloud('טוב', 'tvv')).toBe(false); // no vowels: just right
+    expect(aloud('טוב', 'tavv')).toBe(true); // a vowel added, every letter there
+  });
 });
 
 describe('letters read as their dotted forms', () => {
@@ -256,6 +285,14 @@ describe('reading an answer letter by letter', () => {
     expect(missed('טוב', 'xtvv')).toEqual(['ט']);
   });
 
+  it('leaves vowels out, since no letter is written with one', () => {
+    expect(read('חיה', 'hayah')).toEqual([
+      ['ח', 'h', false],
+      ['י', 'y', true],
+      ['ה', 'h', true],
+    ]);
+  });
+
   it('reads none of the letters in an empty answer', () => {
     expect(readLetters(item('ארץ'), '').map((r) => [r.typed, r.right])).toEqual([
       ['', false],
@@ -343,6 +380,70 @@ describe('word practice', () => {
     expect(p.answered).toBe(WORDS_PER_SESSION);
     expect(p.missed).toEqual([first.word]);
     expect(answerWord(p, false)).toBe(p); // nothing left to answer
+  });
+
+  it('adds up the words and letters read and the time spent reading them, right or not', () => {
+    let p = startWordPractice(words.words, [], seeded(5));
+    const [a, b, c] = p.words;
+    expect(p.reading).toEqual({ words: 0, letters: 0, ms: 0 });
+    p = answerWord(p, true, 4000);
+    p = answerWord(p, false, 6000); // a miss is still reading
+    p = answerWord(p, false); // I don't know: nothing read
+    expect(p.reading).toEqual({ words: 2, letters: a.letters.length + b.letters.length, ms: 10000 });
+    expect(c.letters.length).toBeGreaterThan(0);
+    p = answerWord(p, true, 60 * 60 * 1000); // left on screen for an hour
+    expect(p.reading.ms).toBe(10000 + MAX_READING_MS);
+  });
+
+  it('works out letters a minute', () => {
+    expect(lettersPerMinute({ words: 10, letters: 35, ms: 20 * 60 * 1000 })).toBe(2);
+    expect(lettersPerMinute({ words: 10, letters: 30, ms: 90 * 1000 })).toBe(20);
+    expect(lettersPerMinute({ words: 0, letters: 0, ms: 0 })).toBeNull(); // every word was I don't know
+  });
+
+  describe('reading over many rounds', () => {
+    const minute = 60 * 1000;
+    // A round of 10 words read at `perMinute` letters a minute.
+    const round = (perMinute: number, letters = 30) => ({ words: 10, letters, ms: (letters / perMinute) * minute });
+    const after = (...rates: number[]) => rates.reduce<ReadingTotals | undefined>((t, r) => addReading(t, round(r)), undefined);
+
+    it('adds every round to the totals and keeps the three fastest', () => {
+      const totals = after(20, 35, 25, 40, 30);
+      expect(totals?.words).toBe(50);
+      expect(totals?.letters).toBe(150);
+      expect(totals?.best.map(Math.round)).toEqual([40, 35, 30]);
+    });
+
+    it('ranks a round among the fastest before it', () => {
+      const totals = after(20, 30, 40);
+      expect(readingRank(totals, round(45))).toBe(1); // best
+      expect(readingRank(totals, round(35))).toBe(2);
+      expect(readingRank(totals, round(25))).toBe(3);
+      expect(readingRank(totals, round(15))).toBeNull(); // not in the top three
+      expect(readingRank(totals, round(40))).toBe(1); // ties the best
+    });
+
+    it('needs an earlier round to compare with', () => {
+      expect(readingRank(undefined, round(30))).toBeNull(); // a first round isn't a best yet
+      expect(readingRank(after(20), round(30))).toBe(1);
+      expect(readingRank(after(20), round(10))).toBe(2); // 2nd of 2
+    });
+
+    it("doesn't rank a round too short to say much", () => {
+      const short = round(500, MIN_RANKED_LETTERS - 1); // one word, then I don't know
+      expect(readingRank(after(20), short)).toBeNull();
+      const totals = addReading(after(20), short);
+      expect(totals.best.map(Math.round)).toEqual([20]); // not kept among the fastest
+      expect(totals.letters).toBe(30 + MIN_RANKED_LETTERS - 1); // but still read
+    });
+
+    it('reads totals back only if they make sense', () => {
+      expect(parseReadingTotals({ words: 3, letters: 9, best: [10, 30] })).toEqual({ words: 3, letters: 9, best: [30, 10] });
+      expect(parseReadingTotals({ words: 3, letters: 9, best: [1, 2, 3, 4] })?.best).toEqual([4, 3, 2]);
+      expect(parseReadingTotals({ words: '3', letters: 9, best: [] })).toBeUndefined();
+      expect(parseReadingTotals({ words: 3, letters: 9, best: [null] })).toBeUndefined();
+      expect(parseReadingTotals(null)).toBeUndefined();
+    });
   });
 
   it('brings missed words back in the next round, until they are answered right', () => {

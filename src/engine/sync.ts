@@ -1,6 +1,7 @@
 // Merging progress between devices. Pure functions; the Firebase wiring is in
 // src/cloud/. Each card (and the settings object) carries an updatedAt
-// timestamp, and for each one the newer side wins; so does each practice record.
+// timestamp, and for each one the newer side wins; so does each practice record
+// (with its reading totals: the newer record has every round the older one has).
 // A lesson finished on either side counts as finished, and the higher onboarding
 // version wins.
 
@@ -14,6 +15,7 @@ import {
   type SavedState,
   type Settings,
 } from './storage';
+import { parseReadingTotals } from './words';
 
 /** What is stored in the cloud: the same shape as SavedState, possibly partial. */
 export interface RemoteState {
@@ -149,7 +151,13 @@ export function parseRemote(data: unknown): RemoteState {
   }
   if (typeof d.practice === 'object' && d.practice !== null) {
     const practice: PracticeProgress = {};
-    for (const [id, v] of Object.entries(d.practice)) if (isPracticeRecord(v)) practice[id] = v;
+    for (const [id, v] of Object.entries(d.practice)) {
+      if (!isPracticeRecord(v)) continue;
+      // Reading totals are extra: malformed ones are dropped, the rest of the record kept.
+      const { reading, ...record } = v;
+      const totals = reading === undefined ? undefined : parseReadingTotals(reading);
+      practice[id] = totals ? { ...record, reading: totals } : record;
+    }
     out.practice = practice;
   }
   const o = d.onboarding as Partial<OnboardingRecord> | undefined;

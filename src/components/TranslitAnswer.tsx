@@ -139,7 +139,7 @@ export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, on
           {answered ? 'Continue' : 'Check'} <kbd>Enter</kbd>
         </button>
         {onGiveUp && !answered && (
-          <button type="button" className="secondary wide" data-testid="give-up" onClick={giveUp}>
+          <button type="button" className="link give-up" data-testid="give-up" onClick={giveUp}>
             I don't know
           </button>
         )}

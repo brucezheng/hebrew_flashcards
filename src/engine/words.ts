@@ -105,11 +105,38 @@ export function isRight(item: WordItem, answer: string): boolean {
 /**
  * Whether an answer has vowels in it (et for עת, instead of 't). No letter's
  * transliteration has a, e, i, o or u, so any of them means the learner is
- * sounding the word out rather than writing its letters. The practice doesn't
- * check such an answer: it asks for the letters again.
+ * sounding the word out rather than writing its letters.
  */
 export function hasVowels(answer: string): boolean {
   return /[aeiou]/.test(normalizeAnswer(answer));
+}
+
+/**
+ * The vowels a letter can stand for when a word is read aloud: א, ע and ה can
+ * be silent (a vowel beside them, or nothing), ו can be o or u, and י i or e.
+ */
+const VOWEL_READINGS: Record<string, string[]> = { א: [''], ע: [''], ה: [''], ו: ['o', 'u'], י: ['i', 'e'] };
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Whether an answer is the word read aloud: right apart from vowels. Vowels
+ * can go anywhere, a vowel letter can be read as its vowel (VOWEL_READINGS),
+ * and a letter can be read as its dotted form (`dotted`, as the pointed word
+ * might have it): tov for טוב, elohim for אלהים, bereshit for בראשית. The
+ * learner has read the word but typed more than its letters, so the practice
+ * doesn't check it: it asks for just the letters. An answer with vowels and a
+ * letter misread too (hayah for חיה) is checked as usual.
+ */
+export function isRightWithVowels(item: WordItem, answer: string, dotted: Map<string, WordLetter[]>): boolean {
+  const typed = normalizeAnswer(answer);
+  if (!hasVowels(typed)) return false;
+  const vowels = '[aeiou]*';
+  const letters = item.letters.map((l) => {
+    const readings = [l.translit, ...(dotted.get(l.letter) ?? []).map((d) => d.translit), ...(VOWEL_READINGS[l.letter] ?? [])];
+    return `(?:${readings.map(escapeRegExp).join('|')})`;
+  });
+  return new RegExp(`^${vowels}${letters.join(vowels)}${vowels}$`).test(typed);
 }
 
 /** How an answer read one letter of a word. */
@@ -141,11 +168,13 @@ function editDistance(a: string[], b: string[]): number {
  * whole letter (any of `letters`' transliterations, like ts for ע) or left
  * out costs 1. Anything else costs more, the more characters it is off by.
  * So tsl for על reads ע as ts and ל right, not ע as t and ל as sl; lhym for
- * אלהים leaves out א. Extra characters go with the letter beside them. An
- * empty answer (I don't know) reads none of them.
+ * אלהים leaves out א. Extra characters go with the letter beside them. Vowels
+ * are left out first, since no letter is written with one (hayah for חיה
+ * reads ח as h, and the rest right). An empty answer (I don't know) reads
+ * none of them.
  */
 export function readLetters(item: WordItem, answer: string, letters: WordLetter[]): LetterReading[] {
-  const typed = Array.from(normalizeAnswer(answer));
+  const typed = Array.from(normalizeAnswer(answer).replace(/[aeiou]/g, ''));
   const n = typed.length;
   const wholeLetters = new Set(letters.map((l) => l.translit));
   const misread = (part: string[], translit: string) => {
@@ -352,6 +381,77 @@ export interface WordPractice {
   answered: number;
   /** Words answered wrong this round. */
   missed: string[];
+  /** How much reading the round has had (see answerWord). */
+  reading: Reading;
+}
+
+/** Words and letters sight read, and the time spent reading them. */
+export interface Reading {
+  words: number;
+  letters: number;
+  ms: number;
+}
+
+/**
+ * The longest a word's reading counts for. Someone who stepped away with a
+ * word on screen hasn't been reading it all that time.
+ */
+export const MAX_READING_MS = 2 * 60 * 1000;
+
+const rate = (reading: Reading) => reading.letters / (reading.ms / 60000);
+
+/** Letters read a minute, rounded; null if there's too little to go on. */
+export function lettersPerMinute(reading: Reading): number | null {
+  if (reading.letters === 0 || reading.ms <= 0) return null;
+  return Math.round(rate(reading));
+}
+
+/** All the reading a learner has done in a practice, kept with its record and synced with it. */
+export interface ReadingTotals {
+  words: number;
+  letters: number;
+  /** The fastest rounds' letters a minute, fastest first, at most BEST_KEPT of them. */
+  best: number[];
+}
+
+/** How many of the fastest rounds are kept, and so how far down a round can rank (3rd best). */
+export const BEST_KEPT = 3;
+
+/**
+ * The fewest letters a round needs to count towards the fastest rounds: a
+ * round of mostly "I don't know" says little about reading speed.
+ */
+export const MIN_RANKED_LETTERS = 10;
+
+const ranked = (round: Reading) => round.letters >= MIN_RANKED_LETTERS && round.ms > 0;
+
+/** The totals with a round added. */
+export function addReading(totals: ReadingTotals | undefined, round: Reading): ReadingTotals {
+  const before = totals ?? { words: 0, letters: 0, best: [] };
+  const best = ranked(round) ? [...before.best, rate(round)].sort((a, b) => b - a).slice(0, BEST_KEPT) : before.best;
+  return { words: before.words + round.words, letters: before.letters + round.letters, best };
+}
+
+/**
+ * Where a round's speed ranks among the fastest earlier rounds (`totals`, from
+ * before it): 1 for the fastest yet, 2 for 2nd fastest, up to BEST_KEPT. Null
+ * when it ranks lower, when it's too short to rank, or when there's no earlier
+ * round to compare it with (a first round isn't a best yet).
+ */
+export function readingRank(totals: ReadingTotals | undefined, round: Reading): number | null {
+  const best = totals?.best ?? [];
+  if (!ranked(round) || best.length === 0) return null;
+  const rank = 1 + best.filter((b) => b > rate(round)).length;
+  return rank <= BEST_KEPT ? rank : null;
+}
+
+/** Totals as read back from storage or the cloud, or undefined if they aren't valid. */
+export function parseReadingTotals(v: unknown): ReadingTotals | undefined {
+  const t = v as ReadingTotals;
+  const count = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  if (typeof t !== 'object' || t === null || !count(t.words) || !count(t.letters) || !Array.isArray(t.best)) return undefined;
+  if (!t.best.every(count)) return undefined;
+  return { words: t.words, letters: t.letters, best: [...t.best].sort((a, b) => b - a).slice(0, BEST_KEPT) };
 }
 
 type Random = () => number;
@@ -438,15 +538,28 @@ export function startWordPractice(
   const chosen = [...required, ...again, ...filler].slice(0, count);
   const rest = bank.filter((item) => !chosen.includes(item));
   const words = [...chosen, ...pickWords(rest, count - chosen.length, random)].sort(easiestFirst);
-  return { words, answered: 0, missed: [] };
+  return { words, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
 }
 
-/** Move past the current word, noting it if it was missed. */
-export function answerWord(practice: WordPractice, wasCorrect: boolean): WordPractice {
+/**
+ * Move past the current word, noting it if it was missed. `readMs`, the time
+ * from the word appearing to its answer, adds the word's letters to the
+ * round's reading, right or not: it's the reading that counts. Leave it out
+ * when nothing was read (I don't know).
+ */
+export function answerWord(practice: WordPractice, wasCorrect: boolean, readMs?: number): WordPractice {
   const current = practice.words[practice.answered];
   if (!current) return practice;
   const missed = wasCorrect ? practice.missed : [...practice.missed, current.word];
-  return { ...practice, answered: practice.answered + 1, missed };
+  const reading =
+    readMs === undefined
+      ? practice.reading
+      : {
+          words: practice.reading.words + 1,
+          letters: practice.reading.letters + current.letters.length,
+          ms: practice.reading.ms + Math.min(Math.max(readMs, 0), MAX_READING_MS),
+        };
+  return { ...practice, answered: practice.answered + 1, missed, reading };
 }
 
 export function isRoundOver(practice: WordPractice): boolean {
