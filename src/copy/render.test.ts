@@ -26,4 +26,14 @@ describe('renderMarkdown', () => {
     expect(html).not.toContain('<b>');
     expect(html).toContain('&lt;script&gt;');
   });
+
+  it('leaves a slot for a demo, with its description', () => {
+    expect(renderMarkdown('Before\n\n![The word, read "A & B"](demo:sight-reading)\n\nAfter')).toBe(
+      '<p>Before</p>\n<div class="md-demo" data-demo="sight-reading" data-alt="The word, read &quot;A &amp; B&quot;"></div>\n<p>After</p>\n',
+    );
+  });
+
+  it('keeps a demo link inside a sentence as an ordinary image', () => {
+    expect(renderMarkdown('See ![x](demo:sight-reading) here')).toContain('<img src="demo:sight-reading"');
+  });
 });

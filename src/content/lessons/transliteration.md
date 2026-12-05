@@ -1,10 +1,10 @@
 # Practice: Sight Reading
 
-This practice module is one where you can really solidify your reading skills. We will ask you to transliterate entire words.
+In this practice module, we are putting together what you've learned about letters, by asking you to transliterate entire words.
 
-Type each word's transliteration, one letter at a time. For example:
+For each word, type its transliteration, one letter at a time. For example:
 
-![אלהים, letter by letter from the right: א ' · ל l · ה h · י y · ם m, typed as 'lhym](images/ink/transliteration-example.png)
+![אלהים, letter by letter from the right: א ' · ל l · ה h · י y · ם m, typed as 'lhym](demo:sight-reading)
 
 Did we mention that Hebrew is a right to left language?
 

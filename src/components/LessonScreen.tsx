@@ -834,7 +834,7 @@ function RoundDone({
   rank: number | null;
   /** All the reading done in this practice, this round included. */
   totals?: ReadingTotals;
-  /** Completed now or before (a lesson finished before it took two rounds counts). */
+  /** Completed now or before (a lesson finished when it took fewer rounds counts). */
   completed: boolean;
   /** How this round changed the streak, if it went up. */
   streakUp: StreakEvent | null;
@@ -1000,17 +1000,22 @@ function ProgressBar({ answered, left }: { answered: number; left: number }) {
 }
 
 /**
- * Above a words lesson's intro, once there's progress: how far along it is.
- * Nothing before the first round.
+ * Above a words lesson's intro: how far along it is. Before the first round it
+ * says up front that the practice is done more than once.
  */
 function PracticeProgress({ rounds, completed }: { rounds: number; completed: boolean }) {
-  if (rounds === 0 && !completed) return null;
+  const key = completed ? 'practice.progress-complete' : rounds === 0 ? 'practice.progress-new' : 'practice.progress-started';
   return (
     <div className="practice-progress" data-testid="practice-progress">
-      <Markdown copy={ui(completed ? 'practice.progress-complete' : 'practice.progress-started')} />
+      <Markdown copy={ui(key)} />
       {completed && rounds > 0 && (
         <p className="muted small">
           {rounds} round{rounds === 1 ? '' : 's'} done
+        </p>
+      )}
+      {!completed && rounds > 0 && (
+        <p className="muted small">
+          {rounds} of {ROUNDS_TO_COMPLETE} rounds done
         </p>
       )}
     </div>
