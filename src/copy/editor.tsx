@@ -48,7 +48,7 @@ export function CopyEditToggle() {
   return (
     <button
       type="button"
-      className={`copy-toggle ${on ? 'on' : ''}`}
+      className={`dev-chip copy-toggle ${on ? 'on' : ''}`}
       aria-pressed={on}
       title="Dev only: edit the app's text in place"
       onClick={() => setEditMode(!on)}

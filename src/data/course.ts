@@ -34,6 +34,8 @@ interface LessonOrder {
   kind: LessonKind;
   /** 'words' lessons: the word bank. */
   words?: WordBankEntry[];
+  /** An earlier lesson that has to be complete before this one opens (locked until then). */
+  requires?: string;
 }
 
 interface SectionOrder {
@@ -72,7 +74,8 @@ const OUTLINE: SectionOrder[] = [
       {
         id: 'diacritics',
         // Placeholder until the real lessons are written; keep the ID for the first one.
-        lessons: [{ id: 'diacritics-intro', kind: 'reading' }],
+        // Opens once Sight Reading is complete: the letters come first.
+        lessons: [{ id: 'diacritics-intro', kind: 'reading', requires: 'transliteration' }],
       },
     ],
   },
@@ -123,7 +126,7 @@ export function readingPages(
   return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, quizzes };
 }
 
-function lessonFromFile({ id, kind, words = [] }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -148,6 +151,7 @@ function lessonFromFile({ id, kind, words = [] }: LessonOrder): LessonDef {
     quizzes: reading ? reading.quizzes : [],
     words: kind === 'words' ? words : [],
     complete,
+    requires,
   };
 }
 
