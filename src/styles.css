@@ -1422,7 +1422,7 @@ button.streak-badge.lit {
   gap: 1rem;
   max-width: 30rem;
   margin: 0.75rem auto 0.5rem;
-  padding: 0.9rem 1.15rem;
+  padding: 1.05rem 1.15rem;
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--streak) 28%, transparent);
   background: linear-gradient(to right, var(--streak-bg), var(--bg)) 0 0 / 160% 100%;
@@ -1463,7 +1463,7 @@ button.streak-badge.lit {
 }
 
 .streak-up-note {
-  margin-top: 0.25rem;
+  margin: 0.25rem 0 0; /* no bottom margin from .markdown: it would push the text off center */
   color: var(--muted);
   font-size: 0.95rem;
   line-height: 1.4;
