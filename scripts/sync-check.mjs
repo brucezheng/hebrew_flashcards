@@ -45,8 +45,23 @@ async function device(name, viewport, { skipSignIn = true } = {}) {
   return { name, context, page };
 }
 
-/** Sign in through the emulator's Google popup. `landing` is what to wait for afterwards. */
+/** Open Settings (sign-in, sync status and the settings themselves) from the header's gear. */
+async function openSettings(page) {
+  if (!(await page.getByTestId('settings').isVisible())) await page.getByRole('button', { name: 'Settings' }).click();
+}
+
+/** Close Settings if open, and go back to the home screen's Legacy tab (the flashcard decks). */
+async function openDecks(page) {
+  if (await page.getByTestId('settings').isVisible()) await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: 'Legacy' }).click();
+}
+
+/**
+ * Sign in through the emulator's Google popup. `landing` is what to wait for afterwards.
+ * Signs in from the sign-in screen if it's showing, otherwise from Settings.
+ */
 async function signIn({ page }, { email = EMAIL, landing = page.getByText(/Synced at/) } = {}) {
+  if (!(await page.getByTestId('sign-in-screen').isVisible())) await openSettings(page);
   await page.getByRole('button', { name: 'Sign in with Google' }).click({ timeout: 15000 });
   const popup = await page.waitForEvent('popup');
   await popup.waitForLoadState();
@@ -66,6 +81,7 @@ const progressOf = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('hebrew-flashcards:v1') ?? '{"progress":{}}').progress);
 
 async function gradeCards({ page }, deck, n) {
+  await openDecks(page);
   await page.getByRole('button', { name: new RegExp(deck) }).click();
   await page.getByRole('button', { name: /^Study/ }).click();
   for (let i = 0; i < n; i++) {
@@ -138,6 +154,8 @@ check(/Welcome/.test(await newcomer.page.textContent('h2')), 'a new account sign
 await newcomer.context.close();
 
 // Settings sync live.
+await openSettings(phone.page);
+await openSettings(laptop.page);
 await phone.page.getByLabel('New cards per session').fill('7');
 check(
   await waitFor(async () => (await laptop.page.getByLabel('New cards per session').inputValue()) === '7'),
@@ -145,6 +163,8 @@ check(
 );
 
 // A lesson finished on the laptop shows as done on the phone.
+await laptop.page.keyboard.press('Escape');
+await phone.page.keyboard.press('Escape');
 await finishLesson(laptop, 'alphabet-1');
 check(
   await waitFor(() => phone.page.locator('.lesson-tile.done[data-lesson=alphabet-1]').isVisible()),
@@ -155,12 +175,14 @@ check(
 await laptop.context.setOffline(true);
 await gradeCards(laptop, 'Qal imperfect', 2);
 // The app waits ~0.8 s after the last change before writing, so give it a moment.
+await openSettings(laptop.page);
 const offlineMsg = await waitFor(() => laptop.page.getByText(/Offline: progress is saved/).isVisible(), 5000);
 check(offlineMsg, 'laptop shows the offline message after studying offline');
 await laptop.page.close();
 await laptop.context.setOffline(false);
 const reopened = await laptop.context.newPage();
 await reopened.goto(APP);
+await openSettings(reopened);
 await reopened.getByText(/Synced at/).waitFor({ timeout: 15000 });
 check(true, 'laptop reopened: still signed in, synced');
 check(
@@ -171,6 +193,7 @@ check(
 // Newer grade wins: phone re-grades a card the laptop already graded.
 const [someId] = laptopIds;
 const before = (await progressOf(reopened))[someId];
+await openDecks(phone.page);
 await phone.page.getByRole('button', { name: /Qal perfect/ }).click();
 await phone.page.getByRole('button', { name: /^Practice all/ }).click();
 // Practice mode doesn't change the schedule, so nothing should sync.
@@ -185,6 +208,7 @@ check(
 );
 
 // Sign out keeps local progress.
+await openSettings(phone.page);
 await phone.page.getByRole('button', { name: 'Sign out' }).click();
 await phone.page.getByRole('button', { name: 'Sign in with Google' }).waitFor();
 check(Object.keys(await progressOf(phone.page)).length === 7, 'signing out keeps progress on the device');
