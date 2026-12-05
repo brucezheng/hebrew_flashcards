@@ -8,7 +8,9 @@ import { CourseOutline } from './components/CourseOutline';
 import { LessonScreen } from './components/LessonScreen';
 import { Reference } from './components/Reference';
 import { SignInScreen } from './components/SignInScreen';
+import { ui } from './copy/content';
 import { CopyEditToggle } from './copy/editor';
+import { Markdown } from './copy/Markdown';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { StreakBadge } from './components/Streak';
 import { SyncPanel } from './components/SyncPanel';
@@ -30,12 +32,21 @@ type View =
   | { name: 'lesson'; lessonId: string; run: number }
   | { name: 'reference' };
 
+/** The home screen's tabs. Legacy holds the flashcard decks from an earlier version of the app. */
+type HomeTab = 'lessons' | 'legacy';
+const HOME_TABS: { id: HomeTab; label: string }[] = [
+  { id: 'lessons', label: 'Lessons' },
+  { id: 'legacy', label: 'Legacy' },
+];
+
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
   const sections = useMemo(() => buildCourse(course, content.letters), []);
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
   const [saved, setSaved] = useState(loadState);
   const [view, setView] = useState<View>({ name: 'home' });
+  // Kept here, not in the home screen, so coming back from a deck lands on the Legacy tab again.
+  const [homeTab, setHomeTab] = useState<HomeTab>('lessons');
   const [groups, setGroups] = useState<Record<string, string | null>>({});
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
@@ -238,51 +249,72 @@ export function App() {
         )}
         {view.name === 'home' && (
           <>
-            <section className="home-section">
-              <h2>Lessons</h2>
-              <CourseOutline
-                sections={sections}
-                done={lessons}
-                practice={practice}
-                upNext={allLessons.find((l) => !lessons[l.id])?.id}
-                onOpen={openLesson}
-              />
-            </section>
+            <div className="tabs home-tabs" role="tablist">
+              {HOME_TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={homeTab === t.id}
+                  className={`tab ${homeTab === t.id ? 'on' : ''}`}
+                  onClick={() => setHomeTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
 
-            <section className="home-section">
-              <h2>Flashcards</h2>
-              <ul className="deck-list">
-                {decks.map((d) => {
-                  const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
-                  const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
-                  return (
-                    <li key={d.id}>
-                      <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
-                        <span className="deck-title">{d.title}</span>
-                        <span className="muted small">{d.subtitle}</span>
-                        <span className="deck-counts">
-                          <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+            {homeTab === 'lessons' && (
+              <section className="home-section">
+                <CourseOutline
+                  sections={sections}
+                  done={lessons}
+                  practice={practice}
+                  upNext={allLessons.find((l) => !lessons[l.id])?.id}
+                  onOpen={openLesson}
+                />
+              </section>
+            )}
+
+            {homeTab === 'legacy' && (
+              <section className="home-section">
+                <h2>Flashcards</h2>
+                <Markdown copy={ui('home.legacy-note')} className="muted small" />
+                <ul className="deck-list">
+                  {decks.map((d) => {
+                    const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
+                    const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
+                    return (
+                      <li key={d.id}>
+                        <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
+                          <span className="deck-title">{d.title}</span>
+                          <span className="muted small">{d.subtitle}</span>
+                          <span className="deck-counts">
+                            <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="settings-fields">
+                  <label>
+                    New cards per session
+                    <input
+                      type="number"
+                      min={0}
+                      max={200}
+                      value={settings.newPerSession}
+                      onChange={(e) => updateSettings({ newPerSession: Math.max(0, Number(e.target.value) || 0) })}
+                    />
+                  </label>
+                </div>
+              </section>
+            )}
 
             <section className="settings">
               <h2>Settings</h2>
               <SyncPanel />
-              <label>
-                New cards per session
-                <input
-                  type="number"
-                  min={0}
-                  max={200}
-                  value={settings.newPerSession}
-                  onChange={(e) => updateSettings({ newPerSession: Math.max(0, Number(e.target.value) || 0) })}
-                />
-              </label>
               <label>
                 Speech rate
                 <select value={settings.speechRate} onChange={(e) => updateSettings({ speechRate: Number(e.target.value) })}>

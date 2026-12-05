@@ -18,6 +18,10 @@ Your progress will be saved on this device only. You can sign in later from Sett
 
 Sign in to sync your progress between devices. Without signing in, progress stays on this device.
 
+## home.legacy-note
+
+These flashcard decks are from an earlier version of the app. They still work and keep your progress, but the lessons are where the course lives now.
+
 ## lesson.letters-hint
 
 Click a letter to hear its name.

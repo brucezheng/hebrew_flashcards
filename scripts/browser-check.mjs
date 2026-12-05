@@ -154,6 +154,8 @@ check(fontOk, 'Noto Serif Hebrew font loaded');
 await page.screenshot({ path: SHOTS + '01-home.png' });
 
 // ---------- Study session: Qal imperfect, all verbs ----------
+// The flashcard decks live on the home screen's Legacy tab.
+await page.getByRole('tab', { name: 'Legacy' }).click();
 await page.getByRole('button', { name: /Qal imperfect/ }).click();
 const chips = await page.locator('.chip').allTextContents();
 check(chips.length === 5, `verb filter chips: ${chips.join(' | ')}`);
@@ -322,6 +324,7 @@ await page.keyboard.press('Escape');
 await autoPlay.uncheck();
 
 // ---------- Course outline, and the Welcome reading lesson ----------
+await page.getByRole('tab', { name: 'Lessons' }).click();
 const outline = await page.locator('.course .section-title').allTextContents();
 check(
   // Structure only (numbers and lesson counts), so renaming a section doesn't break this.
@@ -568,6 +571,7 @@ check((await overflow()) <= 0, 'phone width: no horizontal page scroll on home')
 const bg = await p2.evaluate(() => getComputedStyle(document.body).backgroundColor);
 check(bg === 'rgb(21, 23, 26)', `dark mode background applied (${bg})`);
 await p2.screenshot({ path: SHOTS + '06-phone-dark-home.png' });
+await p2.getByRole('tab', { name: 'Legacy' }).click();
 await p2.getByRole('button', { name: /Qal perfect/ }).click();
 await p2.getByRole('button', { name: /^Study/ }).click();
 await p2.getByRole('button', { name: /Show answer/ }).click();
@@ -598,6 +602,7 @@ if (!AUDIO) await light.addInitScript(FAKE_SPEECH);
 const p3 = await light.newPage();
 await p3.goto(APP);
 await enterApp(p3);
+await p3.getByRole('tab', { name: 'Legacy' }).click();
 await p3.getByRole('button', { name: /Basic nouns/ }).click();
 await p3.getByRole('button', { name: /^Study/ }).click();
 await p3.keyboard.press(' ');

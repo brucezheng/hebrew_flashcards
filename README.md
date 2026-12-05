@@ -22,7 +22,7 @@ The first time someone opens the app, it shows the sign-in screen (when cloud sy
 
 ## Lessons
 
-Lessons come first on the home screen, in numbered sections:
+The home screen has two tabs. **Lessons**, the one it opens on, holds the course. **Legacy** holds the flashcard decks (below) from an earlier version of the app, with the *New cards per session* setting; Settings sits under both. Lessons come in numbered sections:
 
 - **Section 0, Introduction (Start here!):** *Welcome*, a reading lesson.
 - **Section 1, Writing system:**
@@ -44,7 +44,7 @@ There are four kinds of lesson:
 ## Studying
 
 - **Decks:** Letters, Vowels, Basic nouns, one deck per conjugation (Qal perfect, Qal imperfect), Possessive suffixes, Object suffixes. Verb and suffix decks have filter chips to drill a single word.
-- **Study** = cards due now plus up to *N* new cards (N is set on the home screen). Grades: **Again** (back to box 0; the card returns 3 cards later in the same session), **Good** (+1 box), **Easy** (+2 boxes). Boxes 1–5 are due after 1, 3, 7, 14 and 30 days.
+- **Study** = cards due now plus up to *N* new cards (N is set on the home screen's Legacy tab). Grades: **Again** (back to box 0; the card returns 3 cards later in the same session), **Good** (+1 box), **Easy** (+2 boxes). Boxes 1–5 are due after 1, 3, 7, 14 and 30 days.
 - **Practice all** goes through every card in the selection and never changes the schedule.
 - Forms with the same spelling (תִּקְטֹל = 3fs and 2ms) are one card listing every parsing.
 - **Alphabet decks:** Letters has one card per letter shape: the 22 letters, the 5 final forms, שׁ and שׂ, and each begadkefat letter with and without dagesh lene. Vowels shows each vowel point (and vowel letter: ִי ֵי ֶי וֹ וּ ָה) on בּ, so it reads as a syllable (בַּ ba); hateph vowels are shown under א. On these cards the audio is the answer (the letter's Hebrew name, the vowel's syllable), so the play button, `S` and auto-play wait until the answer is shown.
