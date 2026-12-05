@@ -313,15 +313,84 @@ h3 {
   font-weight: 600;
 }
 
+/* ---------- Settings: the header's gear and its dialog ---------- */
+
+.top nav {
+  align-items: center;
+}
+
+button.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+button.icon-button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+button.settings-button {
+  margin-inline-start: 0.4rem;
+}
+
+.gear {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  /* It sits inside the header's nav in the page, so undo the nav's one-line layout. */
+  white-space: normal;
+  text-align: start;
+}
+
+.settings-dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  .settings-dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+}
+
 .settings {
-  margin-top: 2rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -0.25rem -0.5rem 0.5rem 0;
 }
 
 .settings h2 {
-  font-size: 1.05rem;
-  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
+  margin: 0;
 }
 
 .settings label {

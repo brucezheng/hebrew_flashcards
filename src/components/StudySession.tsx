@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from '../audio/speaker';
 import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
@@ -45,9 +45,13 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
     setRevealed(false);
   };
 
+  // Read through a ref: turning auto-play on in Settings applies from the next
+  // card, rather than speaking the card already showing.
+  const autoPlayRef = useRef(autoPlay);
+  autoPlayRef.current = autoPlay;
   useEffect(() => {
-    if (audio !== null && autoPlay) speaker.speak(audio);
-  }, [audio, card, showing, autoPlay]);
+    if (audio !== null && autoPlayRef.current) speaker.speak(audio);
+  }, [audio, card, showing]);
 
   useEffect(() => () => void speaker.stop(), []);
 
