@@ -31,6 +31,7 @@ import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
 import { He, PlayButton, SpokenWord } from './Hebrew';
 import { Confetti } from './Confetti';
+import { StreakUp } from './Streak';
 import { isTypingTarget } from './StudySession';
 import { Translit } from './Translit';
 import { DotsNote, feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
@@ -62,12 +63,20 @@ interface Props {
   completed: boolean;
   /** Words lessons: a round is over. Counting it (and completing the lesson) is up to the caller. */
   onRound: (lessonId: string, round: WordPractice) => void;
+  /** A lesson or round was finished (the end screen is up). Returns the streak's new length if it went up just now. */
+  onPractice: () => number | null;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onOpen, onExit }: Props) {
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, onOpen, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>({ name: 'intro' });
+  /** The streak, on the end screen, when finishing just now made it go up. */
+  const [streakUp, setStreakUp] = useState<number | null>(null);
+  const showDone = () => {
+    setStreakUp(onPractice());
+    setPhase({ name: 'done' });
+  };
   const [practice, setPractice] = useState<Practice | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   /** A typed transliteration, as submitted; null while still typing. */
@@ -96,7 +105,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   const finishReading = () => {
     onComplete(lesson.id);
-    setPhase({ name: 'done' });
+    showDone();
   };
 
   /** Reading lessons: the page after page `page` (0 is the first page), or the end of the lesson. */
@@ -182,7 +191,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     setTyped(null);
     if (after.queue.length === 0) {
       onComplete(lesson.id);
-      setPhase({ name: 'done' });
+      showDone();
     }
   };
 
@@ -272,7 +281,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         lookAlikes={lookAlikes}
         onFinish={(round) => {
           onRound(lesson.id, round);
-          setPhase({ name: 'done' });
+          showDone();
         }}
         onExit={onExit}
       />
@@ -475,7 +484,18 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   }
 
   if (phase.name === 'done' && lesson.kind === 'words') {
-    return <RoundDone lesson={lesson} next={next} rounds={record?.rounds ?? 0} completed={completed} onAgain={beginPractice} onOpen={onOpen} onExit={onExit} />;
+    return (
+      <RoundDone
+        lesson={lesson}
+        next={next}
+        rounds={record?.rounds ?? 0}
+        completed={completed}
+        streakUp={streakUp}
+        onAgain={beginPractice}
+        onOpen={onOpen}
+        onExit={onExit}
+      />
+    );
   }
 
   if (phase.name === 'done') {
@@ -484,6 +504,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <div className="session-done" data-testid="lesson-done">
         <Confetti variant="fall" />
         <h2>Lesson complete</h2>
+        {streakUp !== null && <StreakUp count={streakUp} />}
         <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
         <DoneActions
           next={next}
@@ -781,6 +802,7 @@ function RoundDone({
   next,
   rounds,
   completed,
+  streakUp,
   onAgain,
   onOpen,
   onExit,
@@ -790,6 +812,8 @@ function RoundDone({
   rounds: number;
   /** Completed now or before (a lesson finished before it took two rounds counts). */
   completed: boolean;
+  /** The streak, when this round made it go up. */
+  streakUp: number | null;
   onAgain: () => void;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
@@ -800,6 +824,7 @@ function RoundDone({
     <div className="session-done" data-testid="lesson-done" data-rounds={rounds}>
       {left <= 0 && <Confetti variant="fall" />}
       <h2>{justCompleted ? 'Lesson complete' : `Round ${rounds} done`}</h2>
+      {streakUp !== null && <StreakUp count={streakUp} />}
       {left === 1 ? (
         <Markdown copy={ui('practice.round-one-done')} className="prose lesson-complete-text" />
       ) : left > 1 ? (

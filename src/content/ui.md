@@ -97,3 +97,11 @@ Nothing to study right now: no cards are due and no new cards are left in this s
 ## reference.hint
 
 Click any Hebrew word to hear it.
+
+## streak.started
+
+You started a streak! Come back tomorrow for any lesson or round of practice and watch it grow.
+
+## streak.extended
+
+Another day of Hebrew. A little every day adds up fast.

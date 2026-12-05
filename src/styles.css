@@ -11,6 +11,8 @@
   --good: #2f7a4b;
   --easy: #2f5d8a;
   --focus: #e0a526;
+  --streak: #d9621c;
+  --streak-bg: #fbe7d8;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.05);
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-he: 'Noto Serif Hebrew', 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
@@ -30,6 +32,8 @@
     --again: #ec8a78;
     --good: #7cc796;
     --easy: #7fb0e0;
+    --streak: #f59a52;
+    --streak-bg: #3a2a1f;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }
@@ -1173,6 +1177,83 @@ h4.section-title {
 
 .session-done .row {
   justify-content: center;
+}
+
+/* ---------- Daily streak ---------- */
+
+.flame {
+  width: 1.1em;
+  height: 1.1em;
+  fill: currentColor;
+  flex: none;
+}
+
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-inline-start: 0.6rem;
+  padding: 0.15rem 0.55rem 0.15rem 0.4rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+.streak-badge.lit {
+  color: var(--streak);
+  background: var(--streak-bg);
+}
+
+.streak-up {
+  position: relative;
+  z-index: 91; /* above the confetti */
+  margin: 1rem auto 0.5rem;
+  max-width: 28rem;
+}
+
+.streak-up-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.25rem;
+  color: var(--streak);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.streak-up-head .flame {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.streak-up-count {
+  font-size: 2.2rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak-up p:last-child {
+  margin-top: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .streak-up-head {
+    animation: streak-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+}
+
+@keyframes streak-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 @media (hover: none) {

@@ -10,6 +10,7 @@ import { Reference } from './components/Reference';
 import { SignInScreen } from './components/SignInScreen';
 import { CopyEditToggle } from './copy/editor';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
+import { StreakBadge } from './components/Streak';
 import { SyncPanel } from './components/SyncPanel';
 import { content } from './data';
 import { LOOK_ALIKES, course } from './data/course';
@@ -19,6 +20,7 @@ import { buildCourse, lessonsIn } from './engine/lessons';
 import { ROUNDS_TO_COMPLETE, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
+import { dayKey, extendStreak, practicedToday, streakLength } from './engine/streak';
 import { mergeRemote } from './engine/sync';
 
 type View =
@@ -117,6 +119,20 @@ export function App() {
       };
     });
 
+  /**
+   * A lesson or a round of practice was finished: today counts toward the streak.
+   * Returns the streak's new length if it went up just now, otherwise null.
+   */
+  const recordPractice = (): number | null => {
+    const today = dayKey(Date.now());
+    const before = savedRef.current.streak;
+    const after = extendStreak(before, today);
+    if (after === before) return null;
+    savedRef.current = { ...savedRef.current, streak: after };
+    setSaved((s) => ({ ...s, streak: extendStreak(s.streak, today) }));
+    return streakLength(after, today);
+  };
+
   const openLesson = (lessonId: string) =>
     setView((v) => ({ name: 'lesson', lessonId, run: v.name === 'lesson' ? v.run + 1 : 0 }));
 
@@ -181,6 +197,7 @@ export function App() {
               Reference
             </button>
           )}
+          <StreakBadge count={streakLength(saved.streak, dayKey(now))} today={practicedToday(saved.streak, dayKey(now))} />
         </nav>
       </header>
 
@@ -295,6 +312,7 @@ export function App() {
             practice={practice[allLessons[lessonIndex].id]}
             completed={!!lessons[allLessons[lessonIndex].id]}
             onRound={finishRound}
+            onPractice={recordPractice}
             onOpen={openLesson}
             onExit={() => setView({ name: 'home' })}
           />

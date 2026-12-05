@@ -2,6 +2,7 @@
 // unavailable (private mode, blocked site data) and the app must still work.
 
 import type { Progress } from './srs';
+import type { StreakRecord } from './streak';
 
 const KEY = 'hebrew-flashcards:v1';
 
@@ -51,6 +52,8 @@ export interface SavedState {
   settings: Settings;
   /** Epoch ms of the last settings change (0 = never changed). */
   settingsUpdatedAt: number;
+  /** The daily streak (see src/engine/streak.ts); null until the first finished lesson or round. */
+  streak: StreakRecord | null;
 }
 
 export function loadState(): SavedState {
@@ -65,12 +68,13 @@ export function loadState(): SavedState {
         onboarding: parsed.onboarding ?? null,
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
+        streak: parsed.streak ?? null,
       };
     }
   } catch {
     // fall through to defaults
   }
-  return { progress: {}, lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0 };
+  return { progress: {}, lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, streak: null };
 }
 
 export function saveState(state: SavedState): void {

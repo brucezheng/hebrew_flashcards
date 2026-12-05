@@ -1,8 +1,8 @@
 // Merging progress between devices. Pure functions; the Firebase wiring is in
 // src/cloud/. Each card (and the settings object) carries an updatedAt
 // timestamp, and for each one the newer side wins; so does each practice record.
-// A lesson finished on either side counts as finished, and the higher onboarding
-// version wins.
+// A lesson finished on either side counts as finished, the higher onboarding
+// version wins, and the two sides' streaks merge (see mergeStreak).
 
 import type { CardState, Progress } from './srs';
 import {
@@ -14,6 +14,7 @@ import {
   type SavedState,
   type Settings,
 } from './storage';
+import { isDay, mergeStreak, sameStreak, type StreakRecord } from './streak';
 
 /** What is stored in the cloud: the same shape as SavedState, possibly partial. */
 export interface RemoteState {
@@ -26,6 +27,8 @@ export interface RemoteState {
   onboarding?: OnboardingRecord;
   settings?: Settings;
   settingsUpdatedAt?: number;
+  /** Absent until a streak has been synced. */
+  streak?: StreakRecord;
 }
 
 const stamp = (s: CardState | PracticeRecord | undefined) => s?.updatedAt ?? 0;
@@ -59,7 +62,9 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
   }
   const remoteOnboardingNewer = !!remote.onboarding && remote.onboarding.version > (local.onboarding?.version ?? 0);
   const remoteSettingsNewer = !!remote.settings && (remote.settingsUpdatedAt ?? 0) > local.settingsUpdatedAt;
-  if (!progress && !lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer) return local;
+  const streak = mergeStreak(local.streak, remote.streak ?? null);
+  const streakChanged = !sameStreak(streak, local.streak);
+  if (!progress && !lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer && !streakChanged) return local;
   return {
     onboarding: remoteOnboardingNewer ? remote.onboarding! : local.onboarding,
     progress: progress ?? local.progress,
@@ -67,6 +72,7 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
     practice: practice ?? local.practice,
     settings: remoteSettingsNewer ? { ...DEFAULT_SETTINGS, ...remote.settings } : local.settings,
     settingsUpdatedAt: remoteSettingsNewer ? remote.settingsUpdatedAt! : local.settingsUpdatedAt,
+    streak: streakChanged ? streak : local.streak,
   };
 }
 
@@ -99,12 +105,15 @@ export function localChanges(local: SavedState, remote: RemoteState): RemoteStat
   }
   const onboardingNewer = !!local.onboarding && local.onboarding.version > (remote.onboarding?.version ?? 0);
   const settingsNewer = local.settingsUpdatedAt > (remote.settingsUpdatedAt ?? 0);
-  if (!any && !anyLessons && !anyPractice && !onboardingNewer && !settingsNewer) return null;
+  const streak = mergeStreak(local.streak, remote.streak ?? null);
+  const streakNewer = !sameStreak(streak, remote.streak);
+  if (!any && !anyLessons && !anyPractice && !onboardingNewer && !settingsNewer && !streakNewer) return null;
   const changes: RemoteState = { progress };
   if (anyLessons) changes.lessons = lessons;
   if (anyPractice) changes.practice = practice;
   if (onboardingNewer) changes.onboarding = local.onboarding!;
   if (settingsNewer) Object.assign(changes, { settings: local.settings, settingsUpdatedAt: local.settingsUpdatedAt });
+  if (streakNewer && streak) changes.streak = streak;
   return changes;
 }
 
@@ -158,5 +167,7 @@ export function parseRemote(data: unknown): RemoteState {
     out.settings = d.settings as Settings;
     out.settingsUpdatedAt = d.settingsUpdatedAt;
   }
+  const st = d.streak as Partial<StreakRecord> | undefined;
+  if (isDay(st?.start) && isDay(st.last) && st.start <= st.last) out.streak = { start: st.start, last: st.last };
   return out;
 }
