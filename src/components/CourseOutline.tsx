@@ -12,6 +12,8 @@ interface Props {
   practice: PracticeProgress;
   /** The first unfinished lesson in the course. */
   upNext?: string;
+  /** The lesson to complete before this one opens, if it's locked. */
+  lockOf: (lesson: Lesson) => Lesson | undefined;
   onOpen: (lessonId: string) => void;
 }
 
@@ -26,7 +28,7 @@ export function CourseOutline(props: Props) {
   );
 }
 
-function SectionView({ section, depth, done, practice, upNext, onOpen }: Props & { section: Section; depth: number }) {
+function SectionView({ section, depth, done, practice, upNext, lockOf, onOpen }: Props & { section: Section; depth: number }) {
   const all = lessonsIn([section]);
   const finished = all.filter((l) => done[l.id]).length;
   const Heading = depth === 0 ? 'h3' : 'h4';
@@ -49,6 +51,7 @@ function SectionView({ section, depth, done, practice, upNext, onOpen }: Props &
                 done={!!done[l.id]}
                 rounds={practice[l.id]?.rounds ?? 0}
                 next={l.id === upNext}
+                locked={!!lockOf(l)}
                 onOpen={onOpen}
               />
             </li>
@@ -56,7 +59,17 @@ function SectionView({ section, depth, done, practice, upNext, onOpen }: Props &
         </ol>
       )}
       {section.sections.map((s) => (
-        <SectionView key={s.id} section={s} depth={depth + 1} done={done} practice={practice} upNext={upNext} onOpen={onOpen} sections={[]} />
+        <SectionView
+          key={s.id}
+          section={s}
+          depth={depth + 1}
+          done={done}
+          practice={practice}
+          upNext={upNext}
+          lockOf={lockOf}
+          onOpen={onOpen}
+          sections={[]}
+        />
       ))}
     </section>
   );
@@ -67,6 +80,7 @@ function LessonTile({
   done,
   rounds,
   next,
+  locked,
   onOpen,
 }: {
   lesson: Lesson;
@@ -74,11 +88,14 @@ function LessonTile({
   /** Words lessons: rounds done. */
   rounds: number;
   next: boolean;
+  /** Opens once an earlier lesson is complete. It can still be opened, to see what that is. */
+  locked: boolean;
   onOpen: (id: string) => void;
 }) {
   const plural = (n: number) => `${n} round${n === 1 ? '' : 's'}`;
-  const status =
-    lesson.kind === 'words'
+  const status = locked
+    ? 'Locked'
+    : lesson.kind === 'words'
       ? done
         ? rounds > 0
           ? `Done · ${plural(rounds)}`
@@ -96,12 +113,12 @@ function LessonTile({
   return (
     <button
       type="button"
-      className={`lesson-tile ${done ? 'done' : next ? 'next' : ''}`}
+      className={`lesson-tile ${locked ? 'locked' : done ? 'done' : next ? 'next' : ''}`}
       data-lesson={lesson.id}
       onClick={() => onOpen(lesson.id)}
     >
       <span className="lesson-number" aria-hidden="true">
-        {done ? '✓' : lesson.number}
+        {locked ? <LockIcon /> : done ? '✓' : lesson.number}
       </span>
       <span className="lesson-text">
         <span className="deck-title">{lesson.title}</span>
@@ -109,5 +126,14 @@ function LessonTile({
         <span className="lesson-status">{status}</span>
       </span>
     </button>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14">
+      <rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2.5" />
+    </svg>
   );
 }

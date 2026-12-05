@@ -47,6 +47,7 @@ export const UI_KEYS = [
   'home.legacy-note',
   'lesson.letters-hint',
   'lesson.practice-intro',
+  'lesson.locked',
   'quiz.name-prompt',
   'quiz.letter-prompt',
   'quiz.translit-prompt',
