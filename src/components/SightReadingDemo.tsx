@@ -77,6 +77,8 @@ export function SightReadingDemo({ alt }: { alt: string }) {
     };
 
     // The word, whole, in the middle; it rises to the top, then spreads into columns.
+    // Every keyframe gives every property: Safari fills a missing one in differently
+    // (the opacity faded back out), so nothing is left for a browser to fill in.
     letterEls.forEach((el, i) => {
       const dx = ghostBoxes[i].x - letterBoxes[i].x;
       const dy = ghostBoxes[i].y - letterBoxes[i].y;
@@ -87,9 +89,9 @@ export function SightReadingDemo({ alt }: { alt: string }) {
         [
           { transform: `translate(${dx}px, ${dy}px)`, opacity: 0, offset: 0 },
           { transform: `translate(${dx}px, ${dy}px)`, opacity: 1, offset: 250 / total },
-          { transform: `translate(${dx}px, ${dy}px)`, offset: HOLD / total },
-          { transform: `translate(${dx}px, 0)`, offset: whole / total },
-          { transform: 'none', offset: 1 },
+          { transform: `translate(${dx}px, ${dy}px)`, opacity: 1, offset: HOLD / total },
+          { transform: `translate(${dx}px, 0)`, opacity: 1, offset: whole / total },
+          { transform: 'none', opacity: 1, offset: 1 },
         ],
         0,
         total,
