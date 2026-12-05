@@ -67,7 +67,7 @@ export function SightReadingDemo({ alt }: { alt: string }) {
 
     const css = getComputedStyle(root);
     const ink = css.color;
-    const accent = css.getPropertyValue('--accent').trim() || ink;
+    const mark = css.getPropertyValue('--mark').trim() || ink;
 
     const run: Animation[] = [];
     // The easing goes on each step, not the whole animation, so the steps keep their timing.
@@ -98,10 +98,20 @@ export function SightReadingDemo({ alt }: { alt: string }) {
       );
     });
 
-    // Each letter, from the right, lights up as its sound appears under it.
+    // Each letter, from the right, turns red while its sound appears under it.
     letterEls.forEach((el, i) => {
       const at = SOUND_START + i * SOUND_STEP;
-      add(el, [{ color: ink }, { color: accent }, { color: ink }], at, SOUND * 2);
+      add(
+        el,
+        [
+          { color: ink, offset: 0 },
+          { color: mark, offset: 0.2 },
+          { color: mark, offset: 0.65 },
+          { color: ink, offset: 1 },
+        ],
+        at,
+        SOUND * 2,
+      );
       add(soundEls[i], [{ opacity: 0, transform: 'translateY(-0.6em)' }, { opacity: 1, transform: 'none' }], at, SOUND);
     });
 
