@@ -66,6 +66,12 @@ The letters are all there, just read left to right! Hebrew goes the other way, s
 
 These words have no dots, so read each letter as it's written without one, and try again.
 
+## practice.progress-new
+
+**This is a practice you'll do at least twice.**
+
+Each round has a fresh set of words. After two it counts as done, but you can repeat it as much as you want.
+
 ## practice.progress-started
 
 **You've completed this once.** 

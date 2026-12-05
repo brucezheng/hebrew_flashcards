@@ -58,6 +58,7 @@ export const UI_KEYS = [
   'quiz.word-dots',
   'quiz.word-yod-apostrophe',
   'quiz.true-false-prompt',
+  'practice.progress-new',
   'practice.progress-started',
   'practice.round-one-done',
   'practice.progress-complete',

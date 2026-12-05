@@ -1000,14 +1000,14 @@ function ProgressBar({ answered, left }: { answered: number; left: number }) {
 }
 
 /**
- * Above a words lesson's intro, once there's progress: how far along it is.
- * Nothing before the first round.
+ * Above a words lesson's intro: how far along it is. Before the first round it
+ * says up front that the practice is done more than once.
  */
 function PracticeProgress({ rounds, completed }: { rounds: number; completed: boolean }) {
-  if (rounds === 0 && !completed) return null;
+  const key = completed ? 'practice.progress-complete' : rounds === 0 ? 'practice.progress-new' : 'practice.progress-started';
   return (
     <div className="practice-progress" data-testid="practice-progress">
-      <Markdown copy={ui(completed ? 'practice.progress-complete' : 'practice.progress-started')} />
+      <Markdown copy={ui(key)} />
       {completed && rounds > 0 && (
         <p className="muted small">
           {rounds} round{rounds === 1 ? '' : 's'} done
