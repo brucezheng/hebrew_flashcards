@@ -247,6 +247,12 @@ export function App() {
         )}
         {view.name === 'home' && (
           <>
+            {/* Above the tabs, so it's seen from Lessons too, where most of the audio is. */}
+            {speakerState.noVoice && (
+              <div className="notice" role="status" data-testid="no-voice">
+                <Markdown copy={ui('speech.no-voice')} />
+              </div>
+            )}
             <div className="tabs home-tabs" role="tablist">
               {HOME_TABS.map((t) => (
                 <button
@@ -328,7 +334,9 @@ export function App() {
                   <p className="muted small" data-testid="voice-status">
                     {speakerState.voiceName
                       ? `Voice: ${speakerState.voiceName}`
-                      : 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content.'}
+                      : speakerState.noVoice
+                        ? 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files.'
+                        : 'Looking for a Hebrew speech voice…'}
                   </p>
                 </section>
               </>

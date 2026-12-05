@@ -553,7 +553,8 @@ if (copyEndpoint === 405) {
 }
 
 // ---------- Reference ----------
-await page.goto(APP);
+// Back on the home screen (Esc above); no reload, so the voice found earlier is still loaded.
+await page.locator('.home-tabs').waitFor();
 await page.getByRole('tab', { name: 'Reference' }).click();
 for (const tab of ['Alphabet', 'Nouns', 'Verbs', 'Possessive suffixes', 'Object suffixes']) {
   await page.getByRole('tab', { name: tab }).click();

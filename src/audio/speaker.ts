@@ -47,6 +47,7 @@ export class Speaker {
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private generation = 0;
   private version = 0;
+  private searching = true;
 
   init(): void {
     if (this.synth) {
@@ -56,10 +57,12 @@ export class Speaker {
       // Some browsers never fire voiceschanged; poll for a few seconds.
       let polls = 0;
       const poll = setInterval(() => {
-        if (this.voice || ++polls > VOICE_POLL_LIMIT) clearInterval(poll);
-        else this.loadVoices();
+        if (this.voice || ++polls > VOICE_POLL_LIMIT) {
+          clearInterval(poll);
+          this.doneSearching();
+        } else this.loadVoices();
       }, VOICE_POLL_MS);
-    }
+    } else this.doneSearching();
     fetch(`${import.meta.env.BASE_URL}audio/manifest.json`)
       .then((r) => (r.ok ? r.json() : {}))
       .then((json: Record<string, string>) => {
@@ -85,6 +88,11 @@ export class Speaker {
 
   get hasVoice(): boolean {
     return this.voice !== null;
+  }
+
+  /** True once voice loading has finished without finding a Hebrew voice (not while it is still looking). */
+  get noVoice(): boolean {
+    return !this.searching && this.voice === null;
   }
 
   hasFile(text: string): boolean {
@@ -199,6 +207,12 @@ export class Speaker {
       this.voice = best;
       this.notify();
     }
+  }
+
+  private doneSearching(): void {
+    if (!this.searching) return;
+    this.searching = false;
+    this.notify();
   }
 
   private setStalled(stalled: boolean): void {
