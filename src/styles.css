@@ -1188,23 +1188,58 @@ h4.section-title {
   flex: none;
 }
 
-.streak-badge {
+.streak-badge-wrap {
+  position: relative;
+  display: inline-flex;
+  margin-inline-start: 0.6rem;
+}
+
+button.streak-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  margin-inline-start: 0.6rem;
+  border: none;
   padding: 0.15rem 0.55rem 0.15rem 0.4rem;
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--muted);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  cursor: default;
 }
 
-.streak-badge.lit {
+button.streak-badge.lit {
   color: var(--streak);
   background: var(--streak-bg);
+}
+
+/* The badge's hint: on hover, keyboard focus, or a tap (.open). */
+.streak-hint {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 100;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+  white-space: normal;
+  text-align: start;
+}
+
+.streak-hint.open,
+.streak-badge:focus-visible + .streak-hint {
+  display: block;
+}
+
+@media (hover: hover) {
+  .streak-badge-wrap:hover .streak-hint {
+    display: block;
+  }
 }
 
 .streak-up {

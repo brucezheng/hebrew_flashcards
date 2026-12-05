@@ -2,7 +2,7 @@
 // unavailable (private mode, blocked site data) and the app must still work.
 
 import type { Progress } from './srs';
-import type { StreakRecord } from './streak';
+import { parseStreak, type StreakRecord } from './streak';
 
 const KEY = 'hebrew-flashcards:v1';
 
@@ -68,7 +68,7 @@ export function loadState(): SavedState {
         onboarding: parsed.onboarding ?? null,
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
-        streak: parsed.streak ?? null,
+        streak: parseStreak(parsed.streak),
       };
     }
   } catch {

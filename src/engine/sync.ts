@@ -14,7 +14,7 @@ import {
   type SavedState,
   type Settings,
 } from './storage';
-import { isDay, mergeStreak, sameStreak, type StreakRecord } from './streak';
+import { mergeStreak, parseStreak, sameStreak, type StreakRecord } from './streak';
 
 /** What is stored in the cloud: the same shape as SavedState, possibly partial. */
 export interface RemoteState {
@@ -167,7 +167,7 @@ export function parseRemote(data: unknown): RemoteState {
     out.settings = d.settings as Settings;
     out.settingsUpdatedAt = d.settingsUpdatedAt;
   }
-  const st = d.streak as Partial<StreakRecord> | undefined;
-  if (isDay(st?.start) && isDay(st.last) && st.start <= st.last) out.streak = { start: st.start, last: st.last };
+  const streak = parseStreak(d.streak);
+  if (streak) out.streak = streak;
   return out;
 }

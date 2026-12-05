@@ -63,6 +63,10 @@ export const UI_KEYS = [
   'deck.practice-note',
   'study.nothing-due',
   'reference.hint',
+  'streak.days',
+  'streak.none',
+  'streak.today',
+  'streak.not-today',
   'streak.started',
   'streak.extended',
 ] as const;

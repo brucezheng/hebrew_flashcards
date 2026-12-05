@@ -39,7 +39,16 @@ export function streakLength(streak: StreakRecord | null, today: string): number
   return daysBetween(streak.start, streak.last) + 1;
 }
 
-export const practicedToday = (streak: StreakRecord | null, today: string) => streak?.last === today;
+/** Whether today already counts. Same rule as extendStreak: a last day after today (the clock went back) counts too. */
+export const practicedToday = (streak: StreakRecord | null, today: string) => !!streak && daysBetween(streak.last, today) <= 0;
+
+/** A stored record (local or from the cloud), or null if it is missing or malformed. */
+export function parseStreak(v: unknown): StreakRecord | null {
+  const s = v as Partial<StreakRecord> | null | undefined;
+  if (!isDay(s?.start) || !isDay(s.last) || s.start > s.last) return null;
+  if (Number.isNaN(daysBetween(s.start, s.last))) return null;
+  return { start: s.start, last: s.last };
+}
 
 /**
  * Practice finished today. Returns `streak` itself when today already counted,

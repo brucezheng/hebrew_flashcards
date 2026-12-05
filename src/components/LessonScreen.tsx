@@ -63,16 +63,18 @@ interface Props {
   completed: boolean;
   /** Words lessons: a round is over. Counting it (and completing the lesson) is up to the caller. */
   onRound: (lessonId: string, round: WordPractice) => void;
-  /** A lesson or round was finished (the end screen is up). Returns the streak's new length if it went up just now. */
-  onPractice: () => number | null;
+  /** A lesson or round was finished (the end screen is up). Returns whether the streak went up just now. */
+  onPractice: () => boolean;
+  /** The streak, in days, as the header shows it. */
+  streak: number;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, onOpen, onExit }: Props) {
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>({ name: 'intro' });
-  /** The streak, on the end screen, when finishing just now made it go up. */
-  const [streakUp, setStreakUp] = useState<number | null>(null);
+  /** Whether finishing just now made the streak go up; the end screen shows it then. */
+  const [streakUp, setStreakUp] = useState(false);
   const showDone = () => {
     setStreakUp(onPractice());
     setPhase({ name: 'done' });
@@ -490,7 +492,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         next={next}
         rounds={record?.rounds ?? 0}
         completed={completed}
-        streakUp={streakUp}
+        streakUp={streakUp ? streak : null}
         onAgain={beginPractice}
         onOpen={onOpen}
         onExit={onExit}
@@ -504,7 +506,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <div className="session-done" data-testid="lesson-done">
         <Confetti variant="fall" />
         <h2>Lesson complete</h2>
-        {streakUp !== null && <StreakUp count={streakUp} />}
+        {streakUp && <StreakUp count={streak} />}
         <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
         <DoneActions
           next={next}

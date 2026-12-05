@@ -42,7 +42,11 @@ export function App() {
   const [signInSkipped, setSignInSkipped] = useState(loadSignInSkipped);
   const signedIn = 'user' in cloudStatus;
   const { progress, settings, lessons, practice } = saved;
+  // Bumped at local midnight and on coming back to the tab, so "today" (the streak, cards due) is redrawn.
+  const [, setClock] = useState(0);
   const now = Date.now();
+  const today = dayKey(now);
+  const streak = streakLength(saved.streak, today);
 
   const savedRef = useRef(saved);
   savedRef.current = saved;
@@ -57,6 +61,20 @@ export function App() {
       applyRemote: (remote) => setSaved((s) => mergeRemote(s, remote)),
     });
   }, []);
+  useEffect(() => {
+    const tick = () => setClock((c) => c + 1);
+    const midnight = new Date();
+    midnight.setHours(24, 0, 1, 0);
+    const timer = setTimeout(tick, midnight.getTime() - Date.now());
+    const onVisible = () => document.visibilityState === 'visible' && tick();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', tick);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', tick);
+    };
+  }, [today]);
   useEffect(() => {
     speaker.rate = settings.speechRate;
   }, [settings.speechRate]);
@@ -121,16 +139,17 @@ export function App() {
 
   /**
    * A lesson or a round of practice was finished: today counts toward the streak.
-   * Returns the streak's new length if it went up just now, otherwise null.
+   * Returns whether the streak went up just now. The number to show comes from
+   * saved state, so the end screen and the header always agree.
    */
-  const recordPractice = (): number | null => {
-    const today = dayKey(Date.now());
+  const recordPractice = (): boolean => {
+    const day = dayKey(Date.now());
     const before = savedRef.current.streak;
-    const after = extendStreak(before, today);
-    if (after === before) return null;
+    const after = extendStreak(before, day);
+    if (after === before) return false;
     savedRef.current = { ...savedRef.current, streak: after };
-    setSaved((s) => ({ ...s, streak: extendStreak(s.streak, today) }));
-    return streakLength(after, today);
+    setSaved((s) => ({ ...s, streak: extendStreak(s.streak, day) }));
+    return true;
   };
 
   const openLesson = (lessonId: string) =>
@@ -197,7 +216,7 @@ export function App() {
               Reference
             </button>
           )}
-          <StreakBadge count={streakLength(saved.streak, dayKey(now))} today={practicedToday(saved.streak, dayKey(now))} />
+          <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
         </nav>
       </header>
 
@@ -313,6 +332,7 @@ export function App() {
             completed={!!lessons[allLessons[lessonIndex].id]}
             onRound={finishRound}
             onPractice={recordPractice}
+            streak={streak}
             onOpen={openLesson}
             onExit={() => setView({ name: 'home' })}
           />

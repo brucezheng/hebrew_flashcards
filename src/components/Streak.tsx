@@ -1,8 +1,12 @@
 // The daily streak: a flame and a count in the header, and a bigger one on the
 // screen at the end of a lesson or round when the streak has just gone up.
 
+import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown } from '../copy/Markdown';
-import { ui } from '../copy/content';
+import { ui, type UiKey } from '../copy/content';
+
+/** A one-line piece of copy, as plain text (for labels). */
+const line = (key: UiKey) => ui(key).text.trim();
 
 function Flame() {
   return (
@@ -12,20 +16,46 @@ function Flame() {
   );
 }
 
-const days = (n: number) => `${n}-day streak`;
-
-/** The header's streak: lit once today counts, dim until then. */
+/**
+ * The header's streak: lit once today counts, dim until then. A button, so the
+ * hint can be opened by tap or keyboard as well as hover.
+ */
 export function StreakBadge({ count, today }: { count: number; today: boolean }) {
-  const hint =
-    count === 0
-      ? 'Finish a lesson or a round of practice to start a streak.'
-      : today
-        ? `${days(count)}. Today counts!`
-        : `${days(count)}. Finish a lesson or a round of practice today to keep it going.`;
+  const [open, setOpen] = useState(false);
+  const hintId = useId();
+  const wrap = useRef<HTMLSpanElement>(null);
+  // An open hint closes on a tap or click anywhere else.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [open]);
+  const label = `${count} ${line('streak.days')}`;
+  const hint = count === 0 ? line('streak.none') : today ? line('streak.today') : line('streak.not-today');
   return (
-    <span className={`streak-badge${today ? ' lit' : ''}`} title={hint} aria-label={hint} data-testid="streak-badge">
-      <Flame />
-      <span className="streak-count">{count}</span>
+    <span className="streak-badge-wrap" ref={wrap}>
+      <button
+        type="button"
+        className={`streak-badge${today ? ' lit' : ''}`}
+        aria-label={label}
+        aria-describedby={hintId}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        // Keyboard focus moving on closes it (a click elsewhere is handled above).
+        onBlur={(e) => e.relatedTarget && setOpen(false)}
+        data-testid="streak-badge"
+      >
+        <Flame />
+        <span className="streak-count" aria-hidden="true">
+          {count}
+        </span>
+      </button>
+      <span id={hintId} className={`streak-hint${open ? ' open' : ''}`} role="tooltip">
+        {hint}
+      </span>
     </span>
   );
 }
@@ -33,11 +63,11 @@ export function StreakBadge({ count, today }: { count: number; today: boolean })
 /** On the end-of-lesson screen, the day the streak goes up. */
 export function StreakUp({ count }: { count: number }) {
   return (
-    <div className="streak-up" role="status" data-testid="streak-up">
+    <div className="streak-up" data-testid="streak-up">
       <p className="streak-up-head">
         <Flame />
         <span className="streak-up-count">{count}</span>
-        <span className="streak-up-label">day streak</span>
+        <span className="streak-up-label">{line('streak.days')}</span>
       </p>
       <Markdown copy={ui(count === 1 ? 'streak.started' : 'streak.extended')} className="muted" />
     </div>

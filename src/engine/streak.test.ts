@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayKey, daysBetween, extendStreak, mergeStreak, practicedToday, streakLength } from './streak';
+import { dayKey, daysBetween, extendStreak, mergeStreak, parseStreak, practicedToday, streakLength } from './streak';
 
 describe('dayKey', () => {
   it('is the local calendar day', () => {
@@ -43,9 +43,24 @@ describe('streakLength', () => {
     expect(practicedToday(s, '2026-12-04')).toBe(false);
   });
 
+  it('counts today as done when the clock went back past the last day, as extendStreak does', () => {
+    expect(practicedToday(s, '2026-12-02')).toBe(true);
+    expect(extendStreak(s, '2026-12-02')).toBe(s);
+  });
+
   it('is 0 after a day off, or with no streak', () => {
     expect(streakLength(s, '2026-12-05')).toBe(0);
     expect(streakLength(null, '2026-12-05')).toBe(0);
+  });
+});
+
+describe('parseStreak', () => {
+  it('keeps a well-formed record and drops anything else', () => {
+    expect(parseStreak({ start: '2026-12-01', last: '2026-12-03', extra: 1 })).toEqual({ start: '2026-12-01', last: '2026-12-03' });
+    expect(parseStreak({ start: '2026-12-01' })).toBeNull();
+    expect(parseStreak({ start: '2026-12-05', last: '2026-12-03' })).toBeNull();
+    expect(parseStreak('2026-12-01')).toBeNull();
+    expect(parseStreak(undefined)).toBeNull();
   });
 });
 
