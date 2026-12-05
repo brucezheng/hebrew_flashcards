@@ -57,11 +57,15 @@ async function openDecks(page) {
 }
 
 /**
- * Sign in through the emulator's Google popup. `landing` is what to wait for afterwards.
- * Signs in from the sign-in screen if it's showing, otherwise from Settings.
+ * Sign in through the emulator's Google popup, from the sign-in screen if it's
+ * showing, otherwise from Settings. `landing` is what to wait for afterwards;
+ * by default, "Synced at" in Settings.
  */
-async function signIn({ page }, { email = EMAIL, landing = page.getByText(/Synced at/) } = {}) {
-  if (!(await page.getByTestId('sign-in-screen').isVisible())) await openSettings(page);
+async function signIn({ page }, { email = EMAIL, landing } = {}) {
+  // Wait for the first render: the sign-in screen, or the app with its gear.
+  const signInScreen = page.getByTestId('sign-in-screen');
+  await signInScreen.or(page.getByTestId('settings-button')).first().waitFor({ timeout: 15000 });
+  if (!(await signInScreen.isVisible())) await openSettings(page);
   await page.getByRole('button', { name: 'Sign in with Google' }).click({ timeout: 15000 });
   const popup = await page.waitForEvent('popup');
   await popup.waitForLoadState();
@@ -74,7 +78,11 @@ async function signIn({ page }, { email = EMAIL, landing = page.getByText(/Synce
     await popup.locator('#display-name-input').fill('Learner');
     await popup.locator('#sign-in').click();
   }
-  await landing.waitFor({ timeout: 15000 });
+  if (landing) return landing.waitFor({ timeout: 15000 });
+  // From the sign-in screen, signing in opens the app with Settings closed.
+  await page.getByTestId('settings-button').waitFor({ timeout: 15000 });
+  await openSettings(page);
+  await page.getByText(/Synced at/).waitFor({ timeout: 15000 });
 }
 
 const progressOf = (page) =>

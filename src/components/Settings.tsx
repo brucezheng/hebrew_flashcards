@@ -1,7 +1,9 @@
 // Settings: a gear in the header that opens them in a dialog over whatever is
 // on screen, so checking a setting mid-lesson doesn't lose your place.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { ui } from '../copy/content';
+import { Markdown } from '../copy/Markdown';
 import type { Settings as SettingsValues } from '../engine/storage';
 import { SyncPanel } from './SyncPanel';
 
@@ -25,6 +27,11 @@ function Gear() {
 export function SettingsMenu({ settings, onChange, voiceName }: Props) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const gear = useRef<HTMLButtonElement>(null);
+  // Where focus was before the gear was clicked (an answer box, say), to put it back on close.
+  const returnFocus = useRef<HTMLElement | null>(null);
+  // Whether the press now ending started on the backdrop, so a drag out of the box doesn't close it.
+  const pressOnBackdrop = useRef(false);
 
   useEffect(() => {
     const el = dialog.current;
@@ -34,27 +41,59 @@ export function SettingsMenu({ settings, onChange, voiceName }: Props) {
   }, [open]);
 
   // While the dialog is open, keys belong to it: the screen underneath (a lesson,
-  // a study session) and the app's Esc = back don't see them. Esc still closes
-  // the dialog, since that's the browser's own handling of a modal dialog.
-  // It reads the dialog itself, not `open`, so the key right after Esc goes
-  // through even before React has caught up.
+  // a study session) and the app's Esc = back don't see them, pressed or
+  // released (a session cancels Space's release, which would stop Space pressing
+  // a button here). Esc still closes the dialog, since that's the browser's own
+  // handling of a modal dialog. It reads the dialog itself, not `open`, so the
+  // key right after Esc goes through even before React has caught up.
   useEffect(() => {
     const hold = (e: KeyboardEvent) => {
       if (dialog.current?.open) e.stopPropagation();
     };
     window.addEventListener('keydown', hold, true);
-    return () => window.removeEventListener('keydown', hold, true);
+    window.addEventListener('keyup', hold, true);
+    return () => {
+      window.removeEventListener('keydown', hold, true);
+      window.removeEventListener('keyup', hold, true);
+    };
   }, []);
+
+  // Close the dialog (Esc, ×, the backdrop). Closing puts focus on the gear;
+  // put it back where it was, so typing goes into the answer box again and
+  // Enter doesn't reopen Settings. With nowhere to go back to, leave the gear
+  // too. All at once, so a key pressed right after already goes to the right place.
+  const close = () => {
+    if (dialog.current?.open) dialog.current.close();
+    setOpen(false);
+    const back = returnFocus.current;
+    returnFocus.current = null;
+    if (back && back !== gear.current && back.isConnected) back.focus({ preventScroll: true });
+    else if (document.activeElement === gear.current) gear.current?.blur();
+  };
+
+  /** True if a pointer event is outside the dialog's box, on the backdrop. */
+  const onBackdrop = (e: MouseEvent<HTMLDialogElement>) => {
+    if (e.target !== e.currentTarget) return false;
+    const box = e.currentTarget.getBoundingClientRect();
+    return e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom;
+  };
 
   return (
     <>
       <button
+        ref={gear}
         type="button"
         className="icon-button settings-button"
         aria-label="Settings"
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen(true)}
+        // Before the click moves focus to the gear.
+        onPointerDown={() => (returnFocus.current = document.activeElement as HTMLElement | null)}
+        onClick={() => {
+          // Opened from the keyboard, focus was already on the gear.
+          if (!returnFocus.current) returnFocus.current = document.activeElement as HTMLElement | null;
+          setOpen(true);
+        }}
         data-testid="settings-button"
       >
         <Gear />
@@ -63,16 +102,26 @@ export function SettingsMenu({ settings, onChange, voiceName }: Props) {
         ref={dialog}
         className="settings-dialog"
         aria-labelledby="settings-title"
+        // Esc: close it here, so focus goes back at once.
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
         onClose={() => setOpen(false)}
-        // A click on the backdrop (the dialog element itself, outside its box) closes it.
-        onClick={(e) => e.target === e.currentTarget && setOpen(false)}
+        // A click on the backdrop closes it: pressed and released outside the box.
+        // A click on the dialog's own scrollbar is inside the box, so it doesn't.
+        onPointerDown={(e) => (pressOnBackdrop.current = onBackdrop(e))}
+        onClick={(e) => {
+          if (pressOnBackdrop.current && onBackdrop(e)) close();
+          pressOnBackdrop.current = false;
+        }}
         data-testid="settings"
       >
         {open && (
           <div className="settings">
             <div className="settings-head">
               <h2 id="settings-title">Settings</h2>
-              <button type="button" className="icon-button" aria-label="Close" onClick={() => setOpen(false)}>
+              <button type="button" className="icon-button" aria-label="Close" onClick={close}>
                 ×
               </button>
             </div>
@@ -99,11 +148,15 @@ export function SettingsMenu({ settings, onChange, voiceName }: Props) {
               <input type="checkbox" checked={settings.autoPlay} onChange={(e) => onChange({ autoPlay: e.target.checked })} />
               Play audio automatically when a card appears
             </label>
-            <p className="muted small" data-testid="voice-status">
-              {voiceName
-                ? `Voice: ${voiceName}`
-                : 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content.'}
-            </p>
+            {voiceName ? (
+              <p className="muted small" data-testid="voice-status">
+                Voice: {voiceName}
+              </p>
+            ) : (
+              <div data-testid="voice-status">
+                <Markdown copy={ui('settings.no-voice')} className="muted small" />
+              </div>
+            )}
           </div>
         )}
       </dialog>
