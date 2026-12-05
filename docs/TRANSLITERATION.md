@@ -50,6 +50,10 @@ Source: the "2006" column of the comparison table in Wikipedia's [Romanization o
 - **Furtive patah** is written where it's said, before the final letter: רוּחַ ruaẖ.
 - **Letter names** use the same spelling: Vav, Samekh, Kof. Het keeps its usual English name; its Hebrew name is transliterated ẖet.
 
+## Letters with two sounds in the lessons and practice
+
+The table above is for pointed text, where the dot says which sound a letter makes. The lessons and Sight Reading show letters without dots, so a bare ב, כ, פ or ש could be either sound. There, either transliteration is right: ב `b` or `v`, כ `k` or `kh`, פ `p` or `f`, ש `sh` or `s`. The first one is shown first (it matches the letter's name). This is set by each letter's `taught` in `src/data/alphabet.ts`. The final forms ך and ף have one sound, `kh` and `f`. The flashcards keep one transliteration per form (ב `v`, בּ `b`).
+
 ## When adding content
 
 Every `translit` and `nameTranslit` in `src/data/` follows these rules, and so does any transliteration inside a note or tip.

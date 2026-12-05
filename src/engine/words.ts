@@ -11,8 +11,11 @@ export interface WordLetter {
   /** The letter as written in the word (no marks). */
   letter: string;
   name: string;
+  /** Its transliteration, as shown. */
   translit: string;
-  /** How to say it, as read without a dot ('v as in "vine"' for ב). Set by letterTable. */
+  /** Other transliterations that are just as right: ['v'] for ב (b or v). */
+  also?: string[];
+  /** How to say it, as the lessons teach it ('b as in "boy" or v as in "vine"' for ב). Set by letterTable. */
   sound?: string;
   /** Pointed Hebrew name, as the lessons teach it, for audio. Set by letterTable. */
   hebrewName?: string;
@@ -25,28 +28,39 @@ export interface WordItem {
   count: number;
   /** Its letters in reading order (right to left). */
   letters: WordLetter[];
-  /** The expected answer: the letters' transliterations, joined. */
+  /** The answer as shown: each letter's (first) transliteration, joined. Either reading of a letter is right (see isRight). */
   translit: string;
 }
 
+/** Every way a letter is rightly written: its transliteration, then any others (ב: b, v). */
+export function readingsOf(letter: Pick<WordLetter, 'translit' | 'also'>): string[] {
+  return [letter.translit, ...(letter.also ?? [])];
+}
+
 /**
- * The letter a bare ש is read as. The lessons teach ש as Shin, sh or s, and an
- * unpointed word doesn't say which it is, so it's read as Shin (sh); s is taken
- * as a dot reading (Sin, שׂ).
+ * The letter a bare ש is read as: Shin, which the lessons teach as sh or s
+ * (Shin's `taught`), so either is right.
  */
 export const BARE_SHIN = 'שׁ';
 
-/** Bare letter → how it's read: each letter card without a dagesh or dot, plus bare ש. */
+/**
+ * Bare letter → how it's read: each letter card without a dagesh or dot, plus
+ * bare ש, as the lessons teach it (`taught`): a letter with two sounds can be
+ * written either way (ב b or v).
+ */
 export function letterTable(letters: LetterEntry[]): Map<string, WordLetter> {
   const table = new Map<string, WordLetter>();
-  // The sound is the letter's own (ב: v), matching its transliteration here; the name is the one the lessons teach (Bet).
-  const read = (letter: string, l: LetterEntry): WordLetter => ({
-    letter,
-    name: l.name,
-    translit: l.translit,
-    sound: l.sound,
-    hebrewName: nfc(l.taught?.hebrewName ?? l.hebrewName),
-  });
+  const read = (letter: string, l: LetterEntry): WordLetter => {
+    const taught = { ...l, ...l.taught };
+    return {
+      letter,
+      name: l.name,
+      translit: taught.translit,
+      ...(taught.also?.length ? { also: taught.also } : {}),
+      sound: taught.sound,
+      hebrewName: nfc(taught.hebrewName),
+    };
+  };
   for (const l of letters) {
     const letter = nfc(l.letter);
     if (Array.from(letter).some(isMark)) continue;
@@ -77,7 +91,7 @@ export function specialCharacters(items: WordItem[]): { char: string; letters: s
   const found = new Map<string, Set<string>>();
   for (const item of items) {
     for (const l of item.letters) {
-      for (const char of Array.from(l.translit)) {
+      for (const char of Array.from(readingsOf(l).join(''))) {
         if (/[a-z]/.test(char)) continue;
         if (!found.has(char)) found.set(char, new Set());
         found.get(char)!.add(l.letter);
@@ -98,8 +112,14 @@ export function normalizeAnswer(text: string): string {
     .replace(/\s+/g, '');
 }
 
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** A regular expression part matching any of `readings`. */
+const anyOf = (readings: string[]) => `(?:${readings.map(escapeRegExp).join('|')})`;
+
+/** Right: each letter written as one of its readings (b or v for ב), in order. */
 export function isRight(item: WordItem, answer: string): boolean {
-  return normalizeAnswer(answer) === item.translit;
+  return new RegExp(`^${item.letters.map((l) => anyOf(readingsOf(l))).join('')}$`).test(normalizeAnswer(answer));
 }
 
 /**
@@ -117,41 +137,32 @@ export function hasVowels(answer: string): boolean {
  */
 const VOWEL_READINGS: Record<string, string[]> = { א: [''], ע: [''], ה: [''], ו: ['o', 'u'], י: ['i', 'e'] };
 
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 /**
  * Whether an answer is the word read aloud: right apart from vowels. Vowels
- * can go anywhere, a vowel letter can be read as its vowel (VOWEL_READINGS),
- * and a letter can be read as its dotted form (`dotted`, as the pointed word
- * might have it): tov for טוב, elohim for אלהים, bereshit for בראשית. The
+ * can go anywhere, and a vowel letter can be read as its vowel
+ * (VOWEL_READINGS): tov for טוב, elohim for אלהים, bereshit for בראשית. The
  * learner has read the word but typed more than its letters, so the practice
  * doesn't check it: it asks for just the letters. An answer with vowels and a
  * letter misread too (hayah for חיה) is checked as usual.
  */
-export function isRightWithVowels(item: WordItem, answer: string, dotted: Map<string, WordLetter[]>): boolean {
+export function isRightWithVowels(item: WordItem, answer: string): boolean {
   const typed = normalizeAnswer(answer);
   if (!hasVowels(typed)) return false;
   const vowels = '[aeiou]*';
-  const letters = item.letters.map((l) => {
-    const readings = [l.translit, ...(dotted.get(l.letter) ?? []).map((d) => d.translit), ...(VOWEL_READINGS[l.letter] ?? [])];
-    return `(?:${readings.map(escapeRegExp).join('|')})`;
-  });
+  const letters = item.letters.map((l) => anyOf([...readingsOf(l), ...(VOWEL_READINGS[l.letter] ?? [])]));
   return new RegExp(`^${vowels}${letters.join(vowels)}${vowels}$`).test(typed);
 }
 
 /**
  * Whether an answer has the word's letters read left to right: right, but
- * for the order (myhl' for אלהים, 'lhym). A letter read as its dotted form
- * there too (vtk for כתב) still counts. The learner has read every letter
+ * for the order (myhl' for אלהים, 'lhym). The learner has read every letter
  * but started at the wrong end, so the practice doesn't check it: it reminds
  * them Hebrew goes right to left. Never true of a right answer, so a word
  * that reads the same both ways is just right.
  */
-export function isReadLeftToRight(item: WordItem, answer: string, dotted: Map<string, WordLetter[]>): boolean {
+export function isReadLeftToRight(item: WordItem, answer: string): boolean {
   if (item.letters.length < 2 || isRight(item, answer)) return false;
-  const letters = [...item.letters].reverse();
-  const backwards: WordItem = { ...item, letters, translit: letters.map((l) => l.translit).join('') };
-  return isRight(backwards, answer) || findDotReadings(backwards, answer, dotted) !== null;
+  return isRight({ ...item, letters: [...item.letters].reverse() }, answer);
 }
 
 /** How an answer read one letter of a word. */
@@ -177,7 +188,7 @@ function editDistance(a: string[], b: string[]): number {
 
 /**
  * An answer lined up with its word, letter by letter: what it has for each
- * letter, and whether that's the letter's transliteration. Of all the ways to
+ * letter, and whether that's one of the letter's readings. Of all the ways to
  * split the answer between the letters, takes the one that misreads the
  * fewest letters. A letter read right costs nothing. A letter read as another
  * whole letter (any of `letters`' transliterations, like ts for ע) or left
@@ -191,23 +202,24 @@ function editDistance(a: string[], b: string[]): number {
 export function readLetters(item: WordItem, answer: string, letters: WordLetter[]): LetterReading[] {
   const typed = Array.from(normalizeAnswer(answer).replace(/[aeiou]/g, ''));
   const n = typed.length;
-  const wholeLetters = new Set(letters.map((l) => l.translit));
-  const misread = (part: string[], translit: string) => {
+  const wholeLetters = new Set(letters.flatMap(readingsOf));
+  const misread = (part: string[], readings: string[]) => {
     const text = part.join('');
-    if (text === translit) return 0;
+    if (readings.includes(text)) return 0;
     if (text === '' || wholeLetters.has(text)) return 1;
-    return 1 + editDistance(part, Array.from(translit));
+    return 1 + Math.min(...readings.map((r) => editDistance(part, Array.from(r))));
   };
   // cost[i][j]: least cost of reading the first i letters as the first j characters; start[i][j]: where letter i-1's part began.
   const cost = item.letters.map(() => new Array<number>(n + 1).fill(Infinity));
   cost.push(new Array<number>(n + 1).fill(Infinity));
   const start = cost.map((row) => row.map(() => 0));
   cost[0][0] = 0;
-  item.letters.forEach(({ translit }, i) => {
+  item.letters.forEach((letter, i) => {
+    const readings = readingsOf(letter);
     for (let j = 0; j <= n; j++) {
       if (cost[i][j] === Infinity) continue;
       for (let end = j; end <= n; end++) {
-        const c = cost[i][j] + misread(typed.slice(j, end), translit);
+        const c = cost[i][j] + misread(typed.slice(j, end), readings);
         if (c < cost[i + 1][end]) {
           cost[i + 1][end] = c;
           start[i + 1][end] = j;
@@ -221,10 +233,19 @@ export function readLetters(item: WordItem, answer: string, letters: WordLetter[
     const j = start[i][end];
     const part = typed.slice(j, end).join('');
     const letter = item.letters[i - 1];
-    readings.unshift({ letter, typed: part, right: part === letter.translit });
+    readings.unshift({ letter, typed: part, right: readingsOf(letter).includes(part) });
     end = j;
   }
   return readings;
+}
+
+/**
+ * The word's transliteration as an answer read it: what it typed for each
+ * letter it read right (v for ב), and the letter's own transliteration for
+ * the rest. So a right answer is shown just as typed.
+ */
+export function asRead(readings: LetterReading[]): string {
+  return readings.map((r) => (r.right ? r.typed : r.letter.translit)).join('');
 }
 
 /** A wrong answer that is right except for one letter read as a look-alike. */
@@ -236,65 +257,37 @@ export interface MixUp {
 }
 
 /**
+ * The readings of `readAs` an answer could only mean as a misreading of
+ * `letter`: those that aren't also one of `letter`'s own (ב and ו are both v,
+ * so v for ב is just right, not ו).
+ */
+const misreadingsAs = (letter: WordLetter, readAs: WordLetter) => {
+  const own = readingsOf(letter);
+  return readingsOf(readAs).filter((r) => !own.includes(r));
+};
+
+/**
  * The look-alike mix-up that explains a wrong answer, if one does: the answer
- * is exactly the word's transliteration with one letter swapped for a letter
- * in the same `lookAlikes` group (ח read as ה: 'lhym for אלחים). Look-alikes
- * written the same way (ט and ת are both t) can't be told apart by the answer,
- * so they never count.
+ * is right except for one letter read as a letter in the same `lookAlikes`
+ * group (ח read as ה: 'lhym for אלחים). Look-alikes written the same way (ט and
+ * ת are both t) can't be told apart by the answer, so they never count.
  */
 export function findMixUp(item: WordItem, answer: string, letters: WordLetter[], lookAlikes: string[][]): MixUp | null {
   const typed = normalizeAnswer(answer);
-  if (typed === item.translit) return null;
+  if (isRight(item, typed)) return null;
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
   for (let i = 0; i < item.letters.length; i++) {
     const letter = item.letters[i];
     const similar = new Set(lookAlikes.filter((g) => g.some((x) => nfc(x) === letter.letter)).flat().map(nfc));
     for (const other of similar) {
       const readAs = byLetter.get(other);
-      if (!readAs || readAs.translit === letter.translit) continue;
-      const misread = item.letters.map((l, j) => (j === i ? readAs.translit : l.translit)).join('');
-      if (misread === typed) return { letter, readAs };
+      const misread = readAs ? misreadingsAs(letter, readAs) : [];
+      if (!readAs || misread.length === 0) continue;
+      const pattern = item.letters.map((l, j) => anyOf(j === i ? misread : readingsOf(l))).join('');
+      if (new RegExp(`^${pattern}$`).test(typed)) return { letter, readAs };
     }
   }
   return null;
-}
-
-/**
- * Letters whose dotted form is written differently: bare letter → its dotted
- * forms (ב → בּ b, כ → כּ k, פ → פּ p, ש → שׂ s). Words in the practice have no
- * dots, so each letter is read without one; a dotted form that is written the
- * same (גּ g, תּ t, שׁ sh) is left out, since an answer can't show it.
- */
-export function dottedVariants(letters: LetterEntry[]): Map<string, WordLetter[]> {
-  const table = letterTable(letters);
-  const variants = new Map<string, WordLetter[]>();
-  for (const l of letters) {
-    const letter = nfc(l.letter);
-    const bare = Array.from(letter).filter((c) => !isMark(c)).join('');
-    const plain = table.get(bare);
-    if (bare === letter || !plain || plain.translit === l.translit) continue;
-    variants.set(bare, [...(variants.get(bare) ?? []), { letter, name: l.name, translit: l.translit }]);
-  }
-  return variants;
-}
-
-/** A letter read as its dotted form: פ typed as p (פּ). */
-export interface DotReading {
-  /** The letter in the word. */
-  letter: WordLetter;
-  /** Its dotted form, which the answer used. */
-  readAs: WordLetter;
-}
-
-/**
- * The letters an answer read as their dotted forms, if that is the only thing
- * keeping it from being right: br'shyt for בראשית (ב as בּ), smym for שמים (ש as
- * שׂ). Null when the answer is right, or wrong in some other way too. The
- * practice doesn't count such an answer: the reading is often right for the
- * real, pointed word, so it explains the no-dots rule and asks again.
- */
-export function findDotReadings(item: WordItem, answer: string, dotted: Map<string, WordLetter[]>): DotReading[] | null {
-  return readAsOthers(item, answer, dotted);
 }
 
 /**
@@ -324,22 +317,32 @@ export function findShapeReadings(item: WordItem, answer: string): ShapeReading[
   return readAsOthers(item, answer, shapes)?.map(({ letter, readAs }) => ({ letter, typed: readAs.translit })) ?? null;
 }
 
+/** A letter of a word, and another letter (or a character) an answer read it as. */
+interface ReadAs {
+  letter: WordLetter;
+  readAs: WordLetter;
+}
+
 /**
- * Whether an answer is the word's transliteration with some letters (one or
- * more) written as one of their `others` instead, and nothing else different.
- * Returns the letters that were, or null (also when the answer is right).
+ * Whether an answer is right but for some letters (one or more) written as one
+ * of their `others` instead, and nothing else different. Returns the letters
+ * that were, or null (also when the answer is right).
  */
-function readAsOthers(item: WordItem, answer: string, others: Map<string, WordLetter[]>): DotReading[] | null {
+function readAsOthers(item: WordItem, answer: string, others: Map<string, WordLetter[]>): ReadAs[] | null {
   const typed = normalizeAnswer(answer);
-  if (typed === item.translit) return null;
-  const memo = new Map<string, DotReading[] | null>();
-  // Match the answer letter by letter, each as written or as one of its others.
-  const from = (i: number, at: number): DotReading[] | null => {
+  if (isRight(item, typed)) return null;
+  const memo = new Map<string, ReadAs[] | null>();
+  // Match the answer letter by letter, each as one of its readings or as one of its others.
+  const from = (i: number, at: number): ReadAs[] | null => {
     if (i === item.letters.length) return at === typed.length ? [] : null;
     const key = `${i}:${at}`;
     if (memo.has(key)) return memo.get(key)!;
     const letter = item.letters[i];
-    let found = typed.startsWith(letter.translit, at) ? from(i + 1, at + letter.translit.length) : null;
+    let found: ReadAs[] | null = null;
+    for (const reading of readingsOf(letter)) {
+      if (found) break;
+      found = typed.startsWith(reading, at) ? from(i + 1, at + reading.length) : null;
+    }
     for (const readAs of others.get(letter.letter) ?? []) {
       if (found) break;
       const rest = typed.startsWith(readAs.translit, at) ? from(i + 1, at + readAs.translit.length) : null;
@@ -359,7 +362,8 @@ export function lookAlikeKey(a: string, b: string): string {
 
 /**
  * Every pair of look-alikes that findMixUp can report: in the same group, both
- * among `letters`, and written differently. Each needs a hint. Keyed by lookAlikeKey.
+ * among `letters`, and written differently (one has a reading the other
+ * doesn't). Each needs a hint. Keyed by lookAlikeKey.
  */
 export function mixUpPairs(letters: WordLetter[], lookAlikes: string[][]): string[] {
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
@@ -368,7 +372,7 @@ export function mixUpPairs(letters: WordLetter[], lookAlikes: string[][]): strin
     for (const a of group) {
       for (const b of group) {
         const [la, lb] = [byLetter.get(nfc(a)), byLetter.get(nfc(b))];
-        if (la && lb && la.translit !== lb.translit) keys.add(lookAlikeKey(a, b));
+        if (la && lb && misreadingsAs(la, lb).length > 0) keys.add(lookAlikeKey(a, b));
       }
     }
   }

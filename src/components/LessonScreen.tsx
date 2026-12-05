@@ -4,10 +4,14 @@ import { useSpeaker } from '../audio/useSpeaker';
 import {
   advance,
   chooseOptions,
+  isSameAsFirst,
   letterWord,
+  nextCheckStep,
   progressThrough,
+  readingsLeft,
   startPractice,
   typedName,
+  type CheckStep,
   type Lesson,
   type LessonItem,
   type Practice,
@@ -15,13 +19,14 @@ import {
 } from '../engine/lessons';
 import { answerQuiz, startQuiz, type Quiz } from '../engine/quiz';
 import {
-  findDotReadings,
   findMixUp,
   findShapeReadings,
   hasVowels,
   isRight,
   lettersPerMinute,
+  normalizeAnswer,
   readingRank,
+  readingsOf,
   ROUNDS_TO_COMPLETE,
   specialCharacters,
   type Reading,
@@ -36,16 +41,23 @@ import { Markdown, RichText } from '../copy/Markdown';
 import { He, PlayButton, SpokenWord } from './Hebrew';
 import { Confetti } from './Confetti';
 import { isTypingTarget } from './StudySession';
-import { Translit } from './Translit';
-import { DotsNote, feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
+import { Translit, Translits } from './Translit';
+import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
 import { WordPracticeSession } from './WordPractice';
+
+/** Where a letter's quick check is: its step, and at 'other', the transliteration typed at 'one'. */
+interface CheckAt {
+  step: CheckStep;
+  first?: string;
+}
 
 type Phase =
   | { name: 'intro' }
   | { name: 'page'; index: number }
-  | { name: 'teach'; index: number }
-  /** Straight after a letter's page: pick that letter by its name. */
-  | { name: 'check'; index: number }
+  /** A letter's page. `resume`: back here after a miss in its quick check, which picks up where it was. */
+  | { name: 'teach'; index: number; resume?: CheckAt }
+  /** Straight after a letter's page: pick that letter by its name, then type its transliterations if it has two (see checkSteps). */
+  | ({ name: 'check'; index: number } & CheckAt)
   | { name: 'ready' }
   | { name: 'practice' }
   /** Words lessons: type words' transliterations. `run` gives each round fresh words. */
@@ -85,7 +97,16 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const [checkQuestion, setCheckQuestion] = useState<Question | null>(null);
   const [wordRuns, setWordRuns] = useState(0);
   const question =
-    phase.name === 'practice' ? practice?.queue[0] : phase.name === 'check' ? (checkQuestion ?? undefined) : undefined;
+    phase.name === 'practice'
+      ? practice?.queue[0]
+      : phase.name === 'check' && phase.step === 'letter'
+        ? (checkQuestion ?? undefined)
+        : undefined;
+  /** A quick check's typed step: one of a letter's two transliterations, or the other. */
+  const soundCheck =
+    phase.name === 'check' && phase.step !== 'letter'
+      ? { index: phase.index, step: phase.step as 'one' | 'other', first: phase.first }
+      : null;
 
   const beginPractice = () => {
     if (lesson.kind === 'words') {
@@ -132,7 +153,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     } else if (phase.name === 'page') {
       finishPage(phase.index + 1);
     } else if (phase.name === 'teach') {
-      beginCheck(phase.index);
+      beginCheck(phase.index, phase.resume);
     } else if (phase.name === 'ready') {
       beginPractice();
     }
@@ -144,22 +165,45 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     else if (phase.name === 'ready') setPhase({ name: 'teach', index: lesson.items.length - 1 });
   };
 
-  /** Ask for the letter just taught, by its name; wrong answers prefer look-alikes. */
-  const beginCheck = (index: number) => {
+  /**
+   * A step of the quick check on the letter just taught: first ask for it by
+   * its name (wrong answers prefer look-alikes), then, for a letter with two
+   * transliterations, have them typed.
+   */
+  const beginCheck = (index: number, at: CheckAt = { step: 'letter' }) => {
     const item = lesson.items[index];
-    setCheckQuestion({ item, direction: 'letter', options: chooseOptions(item, lesson.known, lookAlikes) });
+    setCheckQuestion(at.step === 'letter' ? { item, direction: 'letter', options: chooseOptions(item, lesson.known, lookAlikes) } : null);
     setChosen(null);
-    setPhase({ name: 'check', index });
+    setTyped(null);
+    setPhase({ name: 'check', index, ...at });
   };
 
-  /** Right: on to the next letter (or the summary). Wrong: back to the letter's page. */
+  /**
+   * After a quick check step. Right: its next step, or the next letter (or the
+   * summary). Wrong: back to the letter's page, and from there back to this step.
+   */
+  const finishCheckStep = (right: boolean) => {
+    if (phase.name !== 'check') return;
+    const item = lesson.items[phase.index];
+    const at: CheckAt = { step: phase.step, first: phase.first };
+    if (!right) return setPhase({ name: 'teach', index: phase.index, resume: at });
+    const step = nextCheckStep(item, phase.step);
+    if (step) return beginCheck(phase.index, { step, first: phase.step === 'one' && typed !== null ? normalizeAnswer(typed) : phase.first });
+    setChosen(null);
+    setTyped(null);
+    setCheckQuestion(null);
+    setPhase(phase.index + 1 < lesson.items.length ? { name: 'teach', index: phase.index + 1 } : { name: 'ready' });
+  };
+
   const proceedCheck = () => {
     if (phase.name !== 'check' || !checkQuestion || !chosen) return;
-    const right = chosen === checkQuestion.item.id;
-    const nextIndex = right ? phase.index + 1 : phase.index;
-    setChosen(null);
-    setCheckQuestion(null);
-    setPhase(nextIndex < lesson.items.length ? { name: 'teach', index: nextIndex } : { name: 'ready' });
+    finishCheckStep(chosen === checkQuestion.item.id);
+  };
+
+  const proceedSoundCheck = () => {
+    if (!soundCheck || typed === null) return;
+    const item = lesson.items[soundCheck.index];
+    finishCheckStep(readingsLeft(item, soundCheck.step, soundCheck.first).includes(normalizeAnswer(typed)));
   };
 
   const choose = (id: string) => {
@@ -169,9 +213,10 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   };
 
   const answerTyped = (answer: string) => {
-    if (!question || typed !== null) return;
+    const item = question?.item ?? (soundCheck ? lesson.items[soundCheck.index] : undefined);
+    if (!item || typed !== null) return;
     setTyped(answer);
-    if (autoPlay) speaker.speak(question.item.hebrewName);
+    if (autoPlay) speaker.speak(item.hebrewName);
   };
 
   const proceed = () => {
@@ -195,7 +240,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const audio =
     phase.name === 'teach'
       ? lesson.items[phase.index].hebrewName
-      : question && (chosen || typed !== null || question.direction === 'letter')
+      : soundCheck
+        ? lesson.items[soundCheck.index].hebrewName
+        : question && (chosen || typed !== null || question.direction === 'letter')
         ? question.item.hebrewName
         : null;
 
@@ -220,7 +267,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           e.preventDefault();
           proceedQuiz();
         }
-      } else if (question?.direction === 'translit') {
+      } else if (question?.direction === 'translit' || soundCheck) {
         // The answer box handles its own keys.
       } else if (question) {
         const n = Number(e.key);
@@ -437,6 +484,34 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     );
   }
 
+  if (soundCheck) {
+    const item = lesson.items[soundCheck.index];
+    return (
+      <div className="lesson" data-testid="lesson-check">
+        {heading}
+        <p className="muted small">
+          Letter {soundCheck.index + 1} of {lesson.items.length} · quick check
+        </p>
+        <SoundCheckCard
+          key={`${soundCheck.index}-${soundCheck.step}`}
+          item={item}
+          step={soundCheck.step}
+          first={soundCheck.first}
+          last={soundCheck.index === lesson.items.length - 1}
+          answer={typed}
+          lesson={lesson}
+          lookAlikes={lookAlikes}
+          onAnswer={answerTyped}
+          onContinue={proceedSoundCheck}
+          onExit={onExit}
+        />
+        <p className="keys-hint">
+          <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
+        </p>
+      </div>
+    );
+  }
+
   if (phase.name === 'teach') {
     const item = lesson.items[phase.index];
     return (
@@ -584,7 +659,7 @@ function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) 
           <div>
             <dt>Transliteration</dt>
             <dd>
-              <Translit text={item.translit} />
+              <Translits readings={readingsOf(item)} />
             </dd>
           </div>
           <div>
@@ -711,11 +786,15 @@ function Feedback({ question, chosen }: { question: Question; chosen: string }) 
   );
 }
 
+/** Every letter taught so far, as Sight Reading reads them: for spotting look-alike mix-ups. */
+const knownLetters = (lesson: Lesson) =>
+  lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
+
 /**
  * A transliteration question: the letter is shown, and you type how it's
- * transliterated, in the same box as Sight Reading. Typing a letter's name,
- * vowels, or the dotted form's sound (b for ב) is misreading the task, not the
- * letter: a note, and they try again.
+ * transliterated, in the same box as Sight Reading. Either transliteration of
+ * a letter with two is right (b or v for ב). Typing a letter's name or vowels
+ * is misreading the task, not the letter: a note, and they try again.
  */
 function TypedQuestionCard({
   question,
@@ -736,10 +815,7 @@ function TypedQuestionCard({
 }) {
   const { item } = question;
   const word = useMemo(() => letterWord(item), [item]);
-  const known = useMemo(
-    () => lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit })),
-    [lesson.known],
-  );
+  const known = useMemo(() => knownLetters(lesson), [lesson]);
   // Buttons for ' and ẖ, once a letter written with one has been taught.
   const specials = useMemo(() => specialCharacters(lesson.known.map(letterWord)), [lesson.known]);
   const answered = answer !== null;
@@ -751,8 +827,7 @@ function TypedQuestionCard({
     if (isRight(word, text)) return null;
     if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
     if (hasVowels(text)) return <Markdown copy={ui('quiz.letter-vowels')} />;
-    const readings = findDotReadings(word, text, lesson.dotted);
-    return readings ? <DotsNote rule="quiz.letter-dots" readings={readings} /> : null;
+    return null;
   };
 
   return (
@@ -777,7 +852,7 @@ function TypedQuestionCard({
           {shapes && <YodNote />}
           {mixUp && <MixUpNote mixUp={mixUp} />}
           <p>
-            <He className="inline-he">{item.id}</He> is {item.name}, written <Translit text={item.translit} />: {item.sound}.
+            <He className="inline-he">{item.id}</He> is {item.name}, written <Translits readings={readingsOf(item)} />: {item.sound}.
             {!right && (
               <span className="muted">
                 {' '}
@@ -786,6 +861,101 @@ function TypedQuestionCard({
             )}
           </p>
           {!right && <Markdown copy={item.tip} className="note" />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A quick check's typed step, for a letter with two transliterations (ב b or
+ * v): at 'one', type either; at 'other', the one not typed yet. Typing the
+ * letter's name, vowels, or at 'other' the one already typed, is misreading
+ * the question: a note, and they try again.
+ */
+function SoundCheckCard({
+  item,
+  step,
+  first,
+  last,
+  answer,
+  lesson,
+  lookAlikes,
+  onAnswer,
+  onContinue,
+  onExit,
+}: {
+  item: LessonItem;
+  step: 'one' | 'other';
+  /** At 'other': what was typed at 'one'. */
+  first?: string;
+  /** The lesson's last letter: after it comes the summary. */
+  last: boolean;
+  answer: string | null;
+  lesson: Lesson;
+  lookAlikes: string[][];
+  onAnswer: (answer: string) => void;
+  onContinue: () => void;
+  onExit: () => void;
+}) {
+  const word = useMemo(() => letterWord(item), [item]);
+  const known = useMemo(() => knownLetters(lesson), [lesson]);
+  const specials = useMemo(() => specialCharacters(lesson.known.map(letterWord)), [lesson.known]);
+  const left = readingsLeft(item, step, first);
+  const answered = answer !== null;
+  const right = answered && left.includes(normalizeAnswer(answer));
+  const mixUp = answered && !right ? findMixUp(word, answer, known, lookAlikes) : null;
+
+  const sendBack = (text: string) => {
+    if (step === 'other' && isSameAsFirst(text, first)) return <Markdown copy={ui('quiz.sound-same')} />;
+    if (left.includes(normalizeAnswer(text))) return null;
+    if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
+    if (hasVowels(text)) return <Markdown copy={ui('quiz.letter-vowels')} />;
+    return null;
+  };
+
+  const continueLabel = !right ? 'Look at it again' : step === 'one' ? 'Next' : last ? 'See all the letters' : 'Next letter';
+  return (
+    <div className="card quiz-card word-card" data-answer={item.id} data-direction="sounds" data-step={step}>
+      <Markdown copy={ui(step === 'one' ? 'quiz.sound-one-prompt' : 'quiz.sound-other-prompt')} className="quiz-prompt" />
+      <div className="card-front">
+        <He className="quiz-glyph">{item.id}</He>
+        <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
+      </div>
+      {step === 'other' && first !== undefined && (
+        <p className="muted sound-first" data-testid="sound-first">
+          {item.name} has two transliterations. One is <Translit text={first} />.
+        </p>
+      )}
+      <TranslitAnswer
+        answer={answer}
+        right={right}
+        specials={specials}
+        sendBack={sendBack}
+        onAnswer={onAnswer}
+        onContinue={onContinue}
+        continueLabel={continueLabel}
+        onExit={onExit}
+      />
+      {answered && (
+        <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+          <p className="feedback-head">{feedbackHead(right, !!mixUp)}</p>
+          {mixUp && <MixUpNote mixUp={mixUp} />}
+          {right && step === 'one' ? (
+            <p>
+              <Translit text={normalizeAnswer(answer)} /> is one of them. Now for the other one!
+            </p>
+          ) : (
+            <p>
+              <He className="inline-he">{item.id}</He> is {item.name}, written <Translits readings={readingsOf(item)} />: {item.sound}.
+              {!right && (
+                <span className="muted">
+                  {' '}
+                  (you typed <span className="word-translit">{answer.trim()}</span>)
+                </span>
+              )}
+            </p>
+          )}
         </div>
       )}
     </div>

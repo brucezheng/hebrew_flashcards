@@ -93,3 +93,11 @@ Tsade sits on a flat base.
 ## ך ן
 
 Final Kaf has a wider roof than Final Nun.
+
+## ך כ
+
+At the end of a word, Kaf almost always has its soft sound, so Final Kaf is just `kh`.
+
+## ף פ
+
+At the end of a word, Pe always has its soft sound, so Final Pe is just `f`.

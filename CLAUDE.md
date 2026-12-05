@@ -29,7 +29,8 @@ Learning a language means getting things wrong, a lot. The app should never make
 - When a miss is a near miss, say so and teach the difference. For example, one letter read as a look-alike gets "Close! You read י (Yod `y`) as ו (Vav `v`)." plus a one-line hint, "Yod is shorter than Vav." (from `src/content/look-alikes.md`).
 
 **Misunderstanding the task isn't a miss.**
-- If an answer shows that the learner misread the instructions rather than the Hebrew, explain and let them try again without counting it. For example, someone typing vowels in a letters-only practice gets a note and a retry, and so does someone typing `b` for an unpointed ב (that's בּ, with a dot): the practice reads every letter without its dot, but in the real, pointed word they may well be right.
+- If an answer shows that the learner misread the instructions rather than the Hebrew, explain and let them try again without counting it. For example, someone typing vowels in a letters-only practice gets a note and a retry, and so does someone asked for a letter's other transliteration who types the one they already gave.
+- Don't count an answer that's right for the real word as a miss. A letter with two sounds (ב b or v, כ k or kh, פ p or f, ש sh or s) is right either way in unpointed words, since nothing on the page says which sound it is.
 
 **Reassure, especially early on.**
 - Say plainly when something is expected to feel odd or hard ("The words won't sound right yet. Don't worry about that, this is just practice.").

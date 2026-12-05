@@ -4,7 +4,7 @@ import { Markdown } from '../copy/Markdown';
 import { progressThrough, typedName, type Lesson } from '../engine/lessons';
 import {
   answerWord,
-  findDotReadings,
+  asRead,
   findMixUp,
   findShapeReadings,
   isReadLeftToRight,
@@ -14,6 +14,7 @@ import {
   isRoundOver,
   lookAlikeKey,
   plannedRounds,
+  readingsOf,
   readLetters,
   specialCharacters,
   startWordPractice,
@@ -24,8 +25,8 @@ import {
   type WordPractice,
 } from '../engine/words';
 import { He, PlayButton } from './Hebrew';
-import { Translit } from './Translit';
-import { DotsNote, feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
+import { Translits } from './Translit';
+import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
 
 /** The letter typed as an apostrophe (SHAPE_ALIKES); its note goes with it. */
 const YOD = 'י';
@@ -64,13 +65,11 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
     shownAt.current = performance.now();
   }, [practice.answered]);
   const specials = useMemo(() => specialCharacters(lesson.words), [lesson.words]);
-  // Every letter taught so far, for spotting look-alike mix-ups, and each one's tip.
+  // Every letter taught so far, for spotting look-alike mix-ups and lining an answer up with the word's letters.
   const known = useMemo(
-    () => lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit })),
+    () => lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also })),
     [lesson.known],
   );
-  // Every way a letter can be written, dotted forms too (b for בּ), for lining an answer up with the word's letters.
-  const readable = useMemo(() => [...known, ...[...lesson.dotted.values()].flat()], [known, lesson.dotted]);
   const item = practice.words[practice.answered];
   /** A letter missed earlier in the round, asked again on its own. */
   const letterOnly = isLetterQuestion(practice);
@@ -85,7 +84,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   const proceed = () => {
     if (!answered) return;
     // The letters it didn't read (all of them, after I don't know) come back at the end of the round.
-    const missedLetters = right ? [] : gaveUp ? item.letters : readLetters(item, answer, readable).filter((r) => !r.right).map((r) => r.letter);
+    const missedLetters = right ? [] : gaveUp ? item.letters : readLetters(item, answer, known).filter((r) => !r.right).map((r) => r.letter);
     const after = answerWord(practice, right, gaveUp ? undefined : readMs, missedLetters);
     if (isRoundOver(after)) return onFinish(after);
     setPractice(after);
@@ -94,25 +93,23 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   };
 
   /**
-   * Right but for vowels, the order (left to right) or a letter read as its
-   * dotted form, or (for a letter on its own) the letter's name typed: say
-   * why, and they try again.
+   * Right but for vowels or the order (left to right), or (for a letter on
+   * its own) the letter's name typed: say why, and they try again.
    */
   const sendBack = (typed: string) => {
     const name = letterOnly ? typedName(typed, lesson.known) : null;
     if (name) return <Markdown copy={ui('quiz.letter-name')} />;
-    if (isRightWithVowels(item, typed, lesson.dotted)) return (
+    if (isRightWithVowels(item, typed)) return (
         <div data-testid="word-vowels">
           <Markdown copy={ui(letterOnly ? 'quiz.letter-vowels' : 'quiz.word-vowels')} />
         </div>
       );
-    if (isReadLeftToRight(item, typed, lesson.dotted)) return (
+    if (isReadLeftToRight(item, typed)) return (
         <div data-testid="word-reversed">
           <Markdown copy={ui('quiz.word-reversed')} />
         </div>
       );
-    const readings = findDotReadings(item, typed, lesson.dotted);
-    return readings ? <DotsNote rule={letterOnly ? 'quiz.letter-dots' : 'quiz.word-dots'} readings={readings} /> : null;
+    return null;
   };
 
   return (
@@ -152,7 +149,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
           <WordFeedback
             item={item}
             answer={answer}
-            readable={readable}
+            readable={known}
             right={right}
             gaveUp={gaveUp}
             letterOnly={letterOnly}
@@ -192,6 +189,8 @@ function WordFeedback({
   shapes: boolean;
 }) {
   const readings = readLetters(item, answer, readable);
+  // As the answer read it (v for ב, if that's what was typed); a letter on its own shows every reading.
+  const shown = letterOnly ? readingsOf(item.letters[0]).join(' or ') : asRead(readings);
   // A note for each letter to look at again, once each, in reading order.
   const seen = new Set<string>();
   const toLearn = readings
@@ -205,7 +204,7 @@ function WordFeedback({
     <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
       <p className="feedback-head">{gaveUp ? "Here's how it reads" : feedbackHead(right, !!mixUp || shapes)}</p>
       <p className="word-answer">
-        <He className="inline-he">{item.word}</He> is <strong className="word-translit">{item.translit}</strong>
+        <He className="inline-he">{item.word}</He> is <strong className="word-translit">{shown}</strong>
       </p>
       {/* Letter by letter, right to left like the word, each marked. After "I don't know" the notes below have it all. */}
       {!gaveUp && !letterOnly && (
@@ -230,18 +229,21 @@ function WordFeedback({
   );
 }
 
-/** One letter of the breakdown: read right (a check), or not, with what was typed for it underneath. */
+/**
+ * One letter of the breakdown: read right (a check), or not, with what was
+ * typed for it underneath. Over that, how it's written: as typed, if right,
+ * otherwise every way (b/v for ב).
+ */
 function BreakdownLetter({ reading }: { reading: LetterReading }) {
   const { letter, typed, right } = reading;
   const state = right ? 'right' : 'missed';
-  const label = right
-    ? `${letter.name}, ${letter.translit}: read right`
-    : `${letter.name}, ${letter.translit}: you typed ${typed || 'nothing'}`;
+  const written = right ? typed : readingsOf(letter).join('/');
+  const label = right ? `${letter.name}, ${written}: read right` : `${letter.name}, ${written}: you typed ${typed || 'nothing'}`;
   return (
     <li className={state} data-state={state} title={letter.name} aria-label={label}>
       <He>{letter.letter}</He>
       <span className="breakdown-translit" dir="ltr">
-        {letter.translit}
+        {written}
       </span>
       {state === 'right' && (
         <span className="breakdown-mark" aria-hidden="true">
@@ -273,7 +275,7 @@ function LetterNote({ letter, mixUp, yod }: { letter: WordLetter; mixUp: MixUp |
           {letter.hebrewName && <PlayButton text={letter.hebrewName} label={`Say ${letter.name}`} />}
         </p>
         <p className="letter-note-sound">
-          <Translit text={letter.translit} /> {letter.sound}
+          <Translits readings={readingsOf(letter)} /> {letter.sound}
         </p>
         {mixUp && (
           <div className="letter-note-why" data-testid="word-mixup">
@@ -283,13 +285,13 @@ function LetterNote({ letter, mixUp, yod }: { letter: WordLetter; mixUp: MixUp |
               <figure>
                 <He>{letter.letter}</He>
                 <figcaption>
-                  {letter.name} <span className="word-translit">{letter.translit}</span>
+                  {letter.name} <span className="word-translit">{readingsOf(letter).join('/')}</span>
                 </figcaption>
               </figure>
               <figure className="yours">
                 <He>{mixUp.readAs.letter}</He>
                 <figcaption>
-                  {mixUp.readAs.name} <span className="word-translit">{mixUp.readAs.translit}</span>
+                  {mixUp.readAs.name} <span className="word-translit">{readingsOf(mixUp.readAs).join('/')}</span>
                 </figcaption>
               </figure>
             </div>
