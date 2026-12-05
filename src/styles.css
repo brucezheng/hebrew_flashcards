@@ -1425,22 +1425,24 @@ button.streak-badge.lit {
   padding: 0.9rem 1.15rem;
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--streak) 28%, transparent);
-  background: linear-gradient(to right, var(--streak-bg), var(--bg));
+  background: linear-gradient(to right, var(--streak-bg), var(--bg)) 0 0 / 160% 100%;
   text-align: start;
 }
 
-/* A big flame that flickers gently. */
+/* A big flame. Its box is cropped to the shape (see Flame's `tight`); it sits a
+   touch high because its weight is at the bottom, so centered it looks low. */
 .streak-medal {
   display: grid;
   place-items: center;
   flex: none;
+  padding-inline: 0.3rem;
   color: var(--streak);
 }
 
 .streak-medal .flame {
-  width: 3.8rem;
-  height: 3.8rem;
-  transform-origin: 50% 90%;
+  width: auto;
+  height: 3.2rem;
+  margin-top: -0.15rem;
 }
 
 .streak-up-body {
@@ -1472,39 +1474,18 @@ button.streak-badge.lit {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .streak-medal {
-    animation: streak-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-  }
-
-  .streak-medal .flame {
-    animation: streak-flicker 2.6s ease-in-out 0.6s infinite;
+  /* The tint drifts slowly back and forth. */
+  .streak-up {
+    animation: streak-drift 7s ease-in-out infinite alternate;
   }
 }
 
-@keyframes streak-flicker {
-  0%,
-  100% {
-    transform: scale(1, 1) skewX(0deg);
-  }
-  25% {
-    transform: scale(0.97, 1.05) skewX(-2deg);
-  }
-  50% {
-    transform: scale(1.02, 0.97) skewX(1deg);
-  }
-  75% {
-    transform: scale(0.98, 1.04) skewX(2deg);
-  }
-}
-
-@keyframes streak-pop {
+@keyframes streak-drift {
   from {
-    transform: scale(0.4);
-    opacity: 0;
+    background-position: 0% 0;
   }
   to {
-    transform: scale(1);
-    opacity: 1;
+    background-position: 100% 0;
   }
 }
 

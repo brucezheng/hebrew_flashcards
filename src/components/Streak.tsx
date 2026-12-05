@@ -9,9 +9,10 @@ import type { StreakEvent } from '../engine/streak';
 /** A one-line piece of copy, as plain text (for labels). */
 const line = (key: UiKey) => ui(key).text.trim();
 
-function Flame() {
+/** `tight` crops the box to the flame's own shape, so it centers by what you see. */
+function Flame({ tight = false }: { tight?: boolean }) {
   return (
-    <svg className="flame" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg className="flame" viewBox={tight ? '5.5 1.5 13 21' : '0 0 24 24'} aria-hidden="true" focusable="false">
       <path d="M12 1.5c.9 3.4-.4 5.6-2.2 7.6C8 11.1 5.5 13.2 5.5 16.6c0 3.4 2.9 5.9 6.5 5.9s6.5-2.5 6.5-6c0-2.9-1.5-5-3-6.6-.2 1.7-1 3-2.3 3.6.7-4.4-.1-8.6-1.2-12Z" />
     </svg>
   );
@@ -71,7 +72,7 @@ export function StreakUp({ count, event }: { count: number; event: StreakEvent }
   return (
     <div className="streak-up" data-testid="streak-up">
       <span className="streak-medal">
-        <Flame />
+        <Flame tight />
       </span>
       <div className="streak-up-body">
         <p className="streak-up-head">
