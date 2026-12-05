@@ -834,7 +834,7 @@ function RoundDone({
   rank: number | null;
   /** All the reading done in this practice, this round included. */
   totals?: ReadingTotals;
-  /** Completed now or before (a lesson finished before it took two rounds counts). */
+  /** Completed now or before (a lesson finished when it took fewer rounds counts). */
   completed: boolean;
   /** How this round changed the streak, if it went up. */
   streakUp: StreakEvent | null;
@@ -1011,6 +1011,11 @@ function PracticeProgress({ rounds, completed }: { rounds: number; completed: bo
       {completed && rounds > 0 && (
         <p className="muted small">
           {rounds} round{rounds === 1 ? '' : 's'} done
+        </p>
+      )}
+      {!completed && rounds > 0 && (
+        <p className="muted small">
+          {rounds} of {ROUNDS_TO_COMPLETE} rounds done
         </p>
       )}
     </div>

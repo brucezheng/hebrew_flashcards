@@ -68,14 +68,14 @@ These words have no dots, so read each letter as it's written without one, and t
 
 ## practice.progress-new
 
-**This is a practice you'll do at least twice.**
+**This is a practice you'll do at least five times.**
 
-Each round has a fresh set of words. After two it counts as done, but you can repeat it as much as you want.
+Each round has a fresh set of words. After five it counts as done, but you can repeat it as much as you want.
 
 ## practice.progress-started
 
-**You've completed this once.** 
-You need to finish this twice, but you can repeat it as much as you want.
+**Keep going!** 
+You need to finish this five times, but you can repeat it as much as you want.
 My recommendation is to move on once it feels easy.
 
 ## practice.round-one-done
