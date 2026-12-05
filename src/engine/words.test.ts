@@ -15,6 +15,7 @@ import {
   lettersPerMinute,
   parseReadingTotals,
   readingRank,
+  type Reading,
   type ReadingTotals,
   dottedVariants,
   findDotReadings,
@@ -435,6 +436,16 @@ describe('word practice', () => {
       const totals = addReading(after(20), short);
       expect(totals.best.map(Math.round)).toEqual([20]); // not kept among the fastest
       expect(totals.letters).toBe(30 + MIN_RANKED_LETTERS - 1); // but still read
+    });
+
+    it('counts a count that went bad as 0, instead of spoiling the totals', () => {
+      // A round started under an older version had no word count; JSON saves NaN as null.
+      const old = { letters: 30, ms: minute } as Reading;
+      const spoiled = addReading(after(20), old);
+      expect(spoiled.words).toBe(10);
+      expect(spoiled.letters).toBe(60);
+      const fromStorage = { words: null, letters: 86, best: [83, null] } as unknown as ReadingTotals;
+      expect(addReading(fromStorage, round(30))).toEqual({ words: 10, letters: 116, best: [83, 30] });
     });
 
     it('reads totals back only if they make sense', () => {

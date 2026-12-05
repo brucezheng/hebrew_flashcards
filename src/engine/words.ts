@@ -427,9 +427,16 @@ const ranked = (round: Reading) => round.letters >= MIN_RANKED_LETTERS && round.
 
 /** The totals with a round added. */
 export function addReading(totals: ReadingTotals | undefined, round: Reading): ReadingTotals {
-  const before = totals ?? { words: 0, letters: 0, best: [] };
-  const best = ranked(round) ? [...before.best, rate(round)].sort((a, b) => b - a).slice(0, BEST_KEPT) : before.best;
-  return { words: before.words + round.words, letters: before.letters + round.letters, best };
+  // A count that isn't one (missing, NaN, as saved by an older version) counts as 0 rather than spoiling the totals.
+  const count = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : 0);
+  const thisRound = { words: count(round.words), letters: count(round.letters), ms: count(round.ms) };
+  const before = (Array.isArray(totals?.best) ? totals.best : []).filter((b) => count(b) > 0);
+  const best = ranked(thisRound) ? [...before, rate(thisRound)].sort((a, b) => b - a).slice(0, BEST_KEPT) : before;
+  return {
+    words: count(totals?.words) + thisRound.words,
+    letters: count(totals?.letters) + thisRound.letters,
+    best,
+  };
 }
 
 /**

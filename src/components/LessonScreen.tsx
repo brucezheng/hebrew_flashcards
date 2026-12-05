@@ -826,6 +826,8 @@ function RoundDone({
   const left = completed ? 0 : ROUNDS_TO_COMPLETE - rounds;
   const justCompleted = rounds === ROUNDS_TO_COMPLETE;
   const rate = reading ? lettersPerMinute(reading) : null;
+  /** The fastest round's letters a minute, this one included. */
+  const best = totals?.best[0];
   return (
     <div className="session-done" data-testid="lesson-done" data-rounds={rounds}>
       {left <= 0 && <Confetti variant="fall" />}
@@ -856,8 +858,14 @@ function RoundDone({
       ) : (
         <>
           {!justCompleted && (
-            <p>
+            <p className="rounds-done">
               You've done {rounds} round{rounds === 1 ? '' : 's'}.
+              {best !== undefined && (
+                <>
+                  <br />
+                  Your best performance is {plural(Math.round(best), 'letter')} a minute.
+                </>
+              )}
             </p>
           )}
           <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
