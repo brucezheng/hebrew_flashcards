@@ -231,13 +231,14 @@ function WordFeedback({
 
 /**
  * One letter of the breakdown: read right (a check), or not, with what was
- * typed for it underneath. Over that, how it's written: as typed, if right,
- * otherwise every way (b/v for ב).
+ * typed for it underneath. Over that, every way it's written (b/v for ב),
+ * the one typed first when it's right (s/sh for ש typed s).
  */
 function BreakdownLetter({ reading }: { reading: LetterReading }) {
   const { letter, typed, right } = reading;
   const state = right ? 'right' : 'missed';
-  const written = right ? typed : readingsOf(letter).join('/');
+  const readings = readingsOf(letter);
+  const written = (right ? [typed, ...readings.filter((r) => r !== typed)] : readings).join('/');
   const label = right ? `${letter.name}, ${written}: read right` : `${letter.name}, ${written}: you typed ${typed || 'nothing'}`;
   return (
     <li className={state} data-state={state} title={letter.name} aria-label={label}>
