@@ -121,6 +121,18 @@ describe('practice rounds', () => {
       }).practice,
     ).toEqual({ a: rounds(1, 5, ['טוב']) });
   });
+
+  it('keeps reading totals with their record, dropping malformed ones but not the record', () => {
+    const reading = { words: 20, letters: 70, best: [40, 30] };
+    const parsed = parseRemote({
+      progress: {},
+      practice: { a: { ...rounds(2, 5), reading }, b: { ...rounds(1, 5), reading: { words: 'many' } } },
+    }).practice;
+    expect(parsed).toEqual({ a: { ...rounds(2, 5), reading }, b: rounds(1, 5) });
+    // The newer record brings its totals with it.
+    const local = practicing(rounds(1, 100));
+    expect(mergeRemote(local, { progress: {}, practice: { transliteration: { ...rounds(2, 200), reading } } }).practice.transliteration.reading).toEqual(reading);
+  });
 });
 
 describe('onboarding', () => {

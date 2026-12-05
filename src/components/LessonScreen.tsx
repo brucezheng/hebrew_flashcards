@@ -20,8 +20,12 @@ import {
   findShapeReadings,
   hasVowels,
   isRight,
+  lettersPerMinute,
+  readingRank,
   ROUNDS_TO_COMPLETE,
   specialCharacters,
+  type Reading,
+  type ReadingTotals,
   type WordLetter,
   type WordPractice,
 } from '../engine/words';
@@ -48,7 +52,8 @@ type Phase =
   | { name: 'words'; run: number }
   /** Reading lessons: the true/false questions on a page, straight after it (0 is the first page). */
   | { name: 'quiz'; page: number }
-  | { name: 'done' };
+  /** Words lessons: the reading the round just done had, and where its speed ranks (see readingRank). */
+  | { name: 'done'; reading?: Reading; rank?: number | null };
 
 interface Props {
   lesson: Lesson;
@@ -271,8 +276,10 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         round={record?.rounds ?? 0}
         lookAlikes={lookAlikes}
         onFinish={(round) => {
+          // Ranked against the rounds before it: `record` doesn't have this one yet.
+          const rank = readingRank(record?.reading, round.reading);
           onRound(lesson.id, round);
-          setPhase({ name: 'done' });
+          setPhase({ name: 'done', reading: round.reading, rank });
         }}
         onExit={onExit}
       />
@@ -475,7 +482,20 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   }
 
   if (phase.name === 'done' && lesson.kind === 'words') {
-    return <RoundDone lesson={lesson} next={next} rounds={record?.rounds ?? 0} completed={completed} onAgain={beginPractice} onOpen={onOpen} onExit={onExit} />;
+    return (
+      <RoundDone
+        lesson={lesson}
+        next={next}
+        rounds={record?.rounds ?? 0}
+        reading={phase.reading}
+        rank={phase.rank ?? null}
+        totals={record?.reading}
+        completed={completed}
+        onAgain={beginPractice}
+        onOpen={onOpen}
+        onExit={onExit}
+      />
+    );
   }
 
   if (phase.name === 'done') {
@@ -780,6 +800,9 @@ function RoundDone({
   lesson,
   next,
   rounds,
+  reading,
+  rank,
+  totals,
   completed,
   onAgain,
   onOpen,
@@ -788,6 +811,12 @@ function RoundDone({
   lesson: Lesson;
   next?: Lesson;
   rounds: number;
+  /** The round's reading, for how fast it went. */
+  reading?: Reading;
+  /** Where its speed ranks among earlier rounds: 1 for the fastest yet, up to 3; null otherwise. */
+  rank: number | null;
+  /** All the reading done in this practice, this round included. */
+  totals?: ReadingTotals;
   /** Completed now or before (a lesson finished before it took two rounds counts). */
   completed: boolean;
   onAgain: () => void;
@@ -796,10 +825,32 @@ function RoundDone({
 }) {
   const left = completed ? 0 : ROUNDS_TO_COMPLETE - rounds;
   const justCompleted = rounds === ROUNDS_TO_COMPLETE;
+  const rate = reading ? lettersPerMinute(reading) : null;
+  /** The fastest round's letters a minute, this one included. */
+  const best = totals?.best[0];
   return (
     <div className="session-done" data-testid="lesson-done" data-rounds={rounds}>
       {left <= 0 && <Confetti variant="fall" />}
-      <h2>{justCompleted ? 'Lesson complete' : `Round ${rounds} done`}</h2>
+      {/* "Practice: Sight Reading" → Sight Reading Practice Done */}
+      <h2>{justCompleted ? 'Lesson complete' : `${lesson.title.replace(/^Practice:\s*/, '')} Practice Done`}</h2>
+      {reading && rate !== null && (
+        <div className="reading-stat" data-testid="reading-stat">
+          <p>
+            You sight read <strong>{plural(reading.letters, 'letter')}</strong> in {duration(reading.ms)}. That's a rate of{' '}
+            <strong>{plural(rate, 'letter')} a minute</strong>!
+          </p>
+          {rank !== null && (
+            <p className="reading-best" data-testid="reading-best">
+              That's your {rank === 1 ? 'best' : `${ordinal(rank)} best`} performance!
+            </p>
+          )}
+          {totals && (
+            <p className="reading-totals" data-testid="reading-totals">
+              You have sight read {plural(totals.words, 'word')} and {plural(totals.letters, 'letter')}.
+            </p>
+          )}
+        </div>
+      )}
       {left === 1 ? (
         <Markdown copy={ui('practice.round-one-done')} className="prose lesson-complete-text" />
       ) : left > 1 ? (
@@ -807,8 +858,14 @@ function RoundDone({
       ) : (
         <>
           {!justCompleted && (
-            <p>
+            <p className="rounds-done">
               You've done {rounds} round{rounds === 1 ? '' : 's'}.
+              {best !== undefined && (
+                <>
+                  <br />
+                  Your best performance is {plural(Math.round(best), 'letter')} a minute.
+                </>
+              )}
             </p>
           )}
           <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
@@ -823,6 +880,19 @@ function RoundDone({
       />
     </div>
   );
+}
+
+const plural = (n: number, word: string) => `${n.toLocaleString('en')} ${word}${n === 1 ? '' : 's'}`;
+
+/** 2nd, 3rd (ranks go up to BEST_KEPT). */
+const ordinal = (n: number) => `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n] ?? 'th'}`;
+
+/** 45 seconds, 1 minute, 2 minutes 10 seconds. */
+function duration(ms: number): string {
+  const total = Math.max(1, Math.round(ms / 1000));
+  const [minutes, seconds] = [Math.floor(total / 60), total % 60];
+  if (minutes === 0) return plural(seconds, 'second');
+  return seconds === 0 ? plural(minutes, 'minute') : `${plural(minutes, 'minute')} ${plural(seconds, 'second')}`;
 }
 
 /**

@@ -56,7 +56,11 @@ Type this word's transliteration.
 
 ## quiz.word-vowels
 
-This practice is just for the letters, so leave the vowels out and try again. Type one letter at a time: אלהים is `'lhym`.
+The letters are all there! This practice is just for the letters, though, so leave the vowels out and try again.
+
+## quiz.word-reversed
+
+The letters are all there, just read left to right! Hebrew goes the other way, so start with the letter on the right and try again.
 
 ## quiz.word-dots
 

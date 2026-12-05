@@ -11,5 +11,3 @@ Did we mention that Hebrew is a right to left language?
 Note that the transliteration without vowels will not parse as a real word (since it's missing vowels). Don't worry about that, this is just practice for you to get reading super fast.
 
 ## Complete
-
-Come back anytime for a new set of words.
