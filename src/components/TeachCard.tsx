@@ -1,0 +1,63 @@
+import { useEffect } from 'react';
+import { speaker } from '../audio/speaker';
+import { Markdown } from '../copy/Markdown';
+import { isMark } from '../engine/hebrew';
+import type { LessonItem } from '../engine/lessons';
+import { readingsOf } from '../engine/words';
+import { He, PlayButton } from './Hebrew';
+import type { CardPart } from './cardParts';
+import { Translits } from './Translit';
+
+/** A word's first letter, with its points, and the rest of it. */
+function splitFirst(word: string): [string, string] {
+  let end = 1;
+  while (end < word.length && isMark(word[end])) end++;
+  return [word.slice(0, end), word.slice(end)];
+}
+
+/**
+ * A letter's page in a lesson: its name (in Hebrew, starting with the letter
+ * itself in red, then in English), the letter, how it sounds and is written, and
+ * a tip. With `focus`, the other parts are dimmed.
+ */
+export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPlay: boolean; focus?: CardPart }) {
+  useEffect(() => {
+    if (autoPlay) speaker.speak(item.hebrewName);
+  }, [item, autoPlay]);
+  const part = (name: CardPart) => ({ 'data-part': name, 'data-dim': focus && focus !== name ? '' : undefined });
+  const [first, rest] = splitFirst(item.hebrewName);
+  return (
+    <div className="card teach-card">
+      <div className="card-front teach-name" {...part('name')}>
+        <p className="gloss">
+          <He className="teach-hebrew-name">
+            <span className="teach-name-first">{first}</span>
+            {rest}
+          </He>{' '}
+          {item.name}
+        </p>
+        <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
+      </div>
+      <div className="teach-front" {...part('letter')}>
+        <He className="teach-glyph">{item.id}</He>
+      </div>
+      <div className="card-back">
+        <dl className="details">
+          <div {...part('sound')}>
+            <dt>Pronunciation</dt>
+            <dd>{item.sound}</dd>
+          </div>
+          <div {...part('translit')}>
+            <dt>Transliteration</dt>
+            <dd>
+              <Translits readings={readingsOf(item)} />
+            </dd>
+          </div>
+        </dl>
+        <div {...part('tip')}>
+          <Markdown copy={item.tip} className="teach-tip" />
+        </div>
+      </div>
+    </div>
+  );
+}

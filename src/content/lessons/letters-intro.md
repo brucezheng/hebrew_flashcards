@@ -6,18 +6,17 @@ Here's the whole 22 letters of the Hebrew alphabet. Over the next few lessons we
 
 ### How we will learn each letter
 
-We'll present each letter and then ask you to practice memorizing them. Each letter has a card like so:
+We'll present each letter and then ask you to practice memorizing them. Each letter has a card like this one.
 
-![Bet's page in a lesson, with its parts numbered 1 to 6](images/letter-card-bet.png)
+![Bet's card, as a lesson shows it, with each of its five parts explained in turn](demo:letter-card)
 
-1. **Its name**, the way we say it in English. **Play** says the letter's name out loud. You can also press S.
-2. **The letter**, the way you'll see it written.
-3. **Pronunciation**: the sound the letter makes.
-4. **Transliteration**: how we convert the letter to a latin based letter.
-5. **Hebrew name**: the letter's name written in Hebrew, and how to say it.
+1. This is the card for the letter Bet. Use the arrows to go through it one part at a time.
+2. **Its name**, written in Hebrew and then in English. Every letter's Hebrew name starts with the letter itself, shown in red. **Play** says the name out loud. You can also press S.
+3. This is what the letter actually looks like.
+4. **Pronunciation**: the sound the letter makes.
+5. **Transliteration**: how we write the letter with English (Latin) letters.
 6. **Notes**: a little about the letter and a trick or two for remembering it.
-
-Don't try to memorize every field at once. The letter and its sound are what matter most; the rest will stick as you go.
+7. Don't try to memorize every field at once. The letter and its sound are what matter most; the rest will stick as you go.
 
 ### A note on patience 
 

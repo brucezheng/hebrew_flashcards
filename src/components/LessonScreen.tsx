@@ -39,9 +39,10 @@ import type { StreakEvent } from '../engine/streak';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
-import { He, PlayButton, SpokenWord } from './Hebrew';
+import { He, PlayButton } from './Hebrew';
 import { Confetti } from './Confetti';
 import { StreakUp } from './Streak';
+import { TeachCard } from './TeachCard';
 import { isTypingTarget } from './StudySession';
 import { Translit, Translits } from './Translit';
 import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
@@ -648,44 +649,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           </>
         )}
       </p>
-    </div>
-  );
-}
-
-function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) {
-  useEffect(() => {
-    if (autoPlay) speaker.speak(item.hebrewName);
-  }, [item, autoPlay]);
-  return (
-    <div className="card teach-card">
-      <div className="card-front teach-name">
-        <p className="gloss">{item.name}</p>
-        <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
-      </div>
-      <div className="teach-front">
-        <He className="teach-glyph">{item.id}</He>
-      </div>
-      <div className="card-back">
-        <dl className="details">
-          <div>
-            <dt>Pronunciation</dt>
-            <dd>{item.sound}</dd>
-          </div>
-          <div>
-            <dt>Transliteration</dt>
-            <dd>
-              <Translits readings={readingsOf(item)} />
-            </dd>
-          </div>
-          <div>
-            <dt>Hebrew name</dt>
-            <dd>
-              <SpokenWord text={item.hebrewName} /> <span className="detail-gloss">({item.nameTranslit})</span>
-            </dd>
-          </div>
-        </dl>
-        <Markdown copy={item.tip} className="teach-tip" />
-      </div>
     </div>
   );
 }

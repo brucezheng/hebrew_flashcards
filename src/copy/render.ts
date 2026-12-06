@@ -1,4 +1,4 @@
-import { Marked } from 'marked';
+import { Marked, type Token, type Tokens } from 'marked';
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESCAPES[c]);
@@ -6,9 +6,36 @@ const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESCAPES[c]);
 /** An image linked as `demo:name` is an animated demo, drawn by the app (see components/demos.tsx). */
 const DEMO = /^demo:([a-z0-9-]+)$/;
 
+/** A demo's paragraph, with the numbered list written straight after it, if there is one. */
+type DemoParagraph = Tokens.Paragraph & { steps?: Tokens.List };
+
+const demoName = (token: Token | undefined): string | undefined => {
+  if (token?.type !== 'paragraph') return undefined;
+  const [image, ...rest] = (token as Tokens.Paragraph).tokens;
+  return image?.type === 'image' && rest.length === 0 ? DEMO.exec((image as Tokens.Image).href)?.[1] : undefined;
+};
+
 const marked = new Marked({
   gfm: true,
   async: false,
+  hooks: {
+    // A numbered list straight after a demo is the demo's steps (the card tour's
+    // explanations): it goes inside the demo's slot instead of after it.
+    processAllTokens(tokens) {
+      const out: Token[] = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i];
+        out.push(token);
+        const gap = tokens[i + 1]?.type === 'space' ? 1 : 0;
+        const list = tokens[i + 1 + gap];
+        if (demoName(token) && list?.type === 'list' && (list as Tokens.List).ordered) {
+          (token as DemoParagraph).steps = list as Tokens.List;
+          i += 1 + gap;
+        }
+      }
+      return out;
+    },
+  },
   renderer: {
     // Copy is Markdown only: raw HTML in it is shown as text, never inserted into the page.
     html({ text }) {
@@ -16,11 +43,13 @@ const marked = new Marked({
     },
     // A paragraph that is only `![What it shows](demo:name)` becomes an empty slot
     // the app fills with that demo; its alt text describes it for screen readers.
-    paragraph({ tokens }) {
-      const image = tokens.length === 1 && tokens[0].type === 'image' ? tokens[0] : undefined;
-      const name = image && DEMO.exec(image.href)?.[1];
-      if (!image || !name) return false;
-      return `<div class="md-demo" data-demo="${name}" data-alt="${escapeHtml(image.text)}"></div>\n`;
+    // Its steps, if it has any, are a list inside the slot (hidden once the demo is drawn).
+    paragraph(token: DemoParagraph) {
+      const name = demoName(token);
+      if (!name) return false;
+      const alt = escapeHtml((token.tokens[0] as Tokens.Image).text);
+      const steps = token.steps ? this.list(token.steps).replace(/^<ol/, '<ol class="md-demo-steps"') : '';
+      return `<div class="md-demo" data-demo="${name}" data-alt="${alt}">${steps}</div>\n`;
     },
   },
 });

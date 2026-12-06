@@ -33,6 +33,16 @@ describe('renderMarkdown', () => {
     );
   });
 
+  it("puts the numbered list straight after a demo inside its slot, as the demo's steps", () => {
+    const html = renderMarkdown('![A card](demo:letter-card)\n\n1. **Its name**\n2. The letter, בית\n\nAfter\n\n1. Not a step');
+    expect(html).toMatch(/^<div class="md-demo" data-demo="letter-card" data-alt="A card"><ol class="md-demo-steps">\n<li><strong>Its name<\/strong><\/li>\n<li>The letter, <span lang="he"[^>]*>בית<\/span><\/li>\n<\/ol>\n<\/div>\n<p>After<\/p>\n<ol>/);
+  });
+
+  it("doesn't take a bulleted list, or one after other text, as a demo's steps", () => {
+    expect(renderMarkdown('![A card](demo:letter-card)\n\n- A bullet')).toContain('data-alt="A card"></div>\n<ul>');
+    expect(renderMarkdown('![A card](demo:letter-card)\n\nText\n\n1. One')).toContain('data-alt="A card"></div>\n<p>Text</p>');
+  });
+
   it('keeps a demo link inside a sentence as an ordinary image', () => {
     expect(renderMarkdown('See ![x](demo:sight-reading) here')).toContain('<img src="demo:sight-reading"');
   });
