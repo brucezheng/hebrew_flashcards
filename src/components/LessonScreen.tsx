@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
 import {
@@ -653,9 +653,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 }
 
 function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) {
+  // Read through a ref: turning auto-play on in Settings applies from the next
+  // card, rather than speaking the card already showing.
+  const autoPlayRef = useRef(autoPlay);
+  autoPlayRef.current = autoPlay;
   useEffect(() => {
-    if (autoPlay) speaker.speak(item.hebrewName);
-  }, [item, autoPlay]);
+    if (autoPlayRef.current) speaker.speak(item.hebrewName);
+  }, [item]);
   return (
     <div className="card teach-card">
       <div className="card-front teach-name">

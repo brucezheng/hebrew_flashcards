@@ -12,7 +12,7 @@ Sign in to save your progress to your account and pick up where you left off on 
 
 ## sign-in.skip-note
 
-Your progress will be saved on this device only. You can sign in later from Settings, on the home screen's Legacy tab.
+Your progress will be saved on this device only. You can sign in later from Settings, under the gear at the top of the screen.
 
 ## sync.signed-out
 

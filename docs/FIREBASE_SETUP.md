@@ -4,7 +4,7 @@ Sign in with Google on each device, and your progress (card schedules and settin
 
 - **Offline first.** Progress is always saved in the browser first, so the app works offline and while signed out. Changes upload when you're back online, even if you closed the tab in the meantime.
 - **Optional.** Without the Firebase settings described below, the app runs local-only: no sign-in screen and no sign-in button.
-- **Sign-in screen.** With sync set up, a signed-out device opens on a fullscreen sign-in screen. **Continue without signing in** skips it and is remembered on that device; sign-in is then under Settings on the home screen.
+- **Sign-in screen.** With sync set up, a signed-out device opens on a fullscreen sign-in screen. **Continue without signing in** skips it and is remembered on that device; sign-in is then under Settings (the gear in the top bar).
 - **Free.** The no-cost Spark plan is far more than one learner needs, and you don't need a credit card.
 
 Setup takes about 15 minutes. You'll create a Firebase project, put four values in `.env.local`, and deploy with one command.
@@ -88,7 +88,7 @@ npx firebase-tools deploy --only firestore:rules,hosting
 - `firestore:rules` uploads [`firestore.rules`](../firestore.rules), which lets each signed-in user read and write only their own document. Until this is deployed, sync fails with `permission-denied`.
 - `hosting` uploads `dist/` and prints your URL, e.g. `https://hebrew-flashcards-1a2b3.web.app`.
 
-You can test before deploying hosting: with the rules deployed, `npm run dev`, open <http://localhost:5173>, and click **Sign in with Google** on the sign-in screen. You should land on the home screen with "Synced at …" under Settings.
+You can test before deploying hosting: with the rules deployed, `npm run dev`, open <http://localhost:5173>, and click **Sign in with Google** on the sign-in screen. You should land on the home screen, and Settings (the gear in the top bar) should show "Synced at …".
 
 To publish later changes, run `npm run build && npx firebase-tools deploy --only hosting`. If you change `firestore.rules`, deploy `firestore:rules` as well.
 
@@ -97,7 +97,7 @@ To publish later changes, run `npm run build && npx firebase-tools deploy --only
 ## 7. Use it on your phone
 
 1. Open the `https://<project-id>.web.app` URL on your phone.
-2. Tap **Sign in with Google** (on the sign-in screen, or under Settings if you skipped it) and use the same Google account as on your laptop.
+2. Tap **Sign in with Google** (on the sign-in screen, or in Settings, under the gear in the top bar, if you skipped it) and use the same Google account as on your laptop.
 3. Optional: **Share → Add to Home Screen** (iOS) or **⋮ → Add to Home screen** (Android) gives it an app icon.
 
 Progress you made before signing in on a device is merged in, not thrown away.

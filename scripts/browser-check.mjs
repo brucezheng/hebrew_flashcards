@@ -145,11 +145,17 @@ await enterApp(page);
 
 await page.screenshot({ path: SHOTS + '01-home.png' });
 
-// The flashcard decks and Settings live on the home screen's Legacy tab.
-await page.getByRole('tab', { name: 'Legacy' }).click();
+// Settings open in a dialog from the gear in the header.
 await page.waitForFunction(() => window.__speaker?.hasVoice, null, { timeout: 8000 }).catch(() => {});
+await page.getByRole('button', { name: 'Settings' }).click();
 const voice = await page.textContent('[data-testid=voice-status]');
 check(/he[-_]IL/i.test(voice ?? ''), `Hebrew voice detected: ${voice}`);
+await page.screenshot({ path: SHOTS + '01b-settings.png' });
+await page.keyboard.press('Escape');
+check(!(await page.getByTestId('voice-status').isVisible()), 'Esc closes the settings dialog');
+
+// The flashcard decks live on the home screen's Legacy tab.
+await page.getByRole('tab', { name: 'Legacy' }).click();
 const fontOk = await page.evaluate(async () => {
   await document.fonts.ready;
   return [...document.fonts].some((f) => f.family.includes('Noto Serif Hebrew') && f.status === 'loaded');
