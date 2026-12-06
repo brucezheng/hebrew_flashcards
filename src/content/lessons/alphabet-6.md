@@ -2,7 +2,7 @@
 
 Five letters take a different shape when they come at the end of a word.
 
-![The alphabet chart with the five letters that have a final form in red: כ Kaf, מ Mem, נ Nun, פ Pe, צ Tsade](images/ink/alphabet-chart-6.png)
+![The alphabet chart with the five letters that have a final form in red: כ Kaf, מ Mem, נ Nun, פ Pe, צ Tsade](demo:alphabet-chart?letters=כמנפצ)
 
 The name and the sound stay the same; only the shape changes.
 

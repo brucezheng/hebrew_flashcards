@@ -2,7 +2,7 @@
 
 Here are this lesson's letters:
 
-![The alphabet chart with this lesson's letters in red: ו Vav, ז Zayin, ח Het, ט Tet, י Yod](images/ink/alphabet-chart-2.png)
+![The alphabet chart with this lesson's letters in red: ו Vav, ז Zayin, ח Het, ט Tet, י Yod](demo:alphabet-chart?letters=וזחטי)
 
 You'll start to notice, some of these look really similar to each other:
 

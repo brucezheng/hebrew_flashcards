@@ -4,7 +4,7 @@
 
 Our first step in learning Biblical Hebrew is learning how to read it. You will start by learning how to read this.
 
-![The alphabet chart](images/ink/alphabet-chart.png)
+![The alphabet chart](demo:alphabet-chart)
 
 Before we do that, we'll do a little detour on history and linguistics.
 

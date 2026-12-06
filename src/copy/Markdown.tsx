@@ -28,7 +28,7 @@ export function RichText({ text, className = '' }: { text: string; className?: s
   return <div className={`markdown ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/** The demos the copy asks for (`![…](demo:name)`), each drawn into its slot in the rendered HTML. */
+/** The demos the copy asks for (`![…](demo:name?params)`), each drawn into its slot in the rendered HTML. */
 function useDemos(root: HTMLElement | null, html: string) {
   const [slots, setSlots] = useState<HTMLElement[]>([]);
   useLayoutEffect(() => {
@@ -36,6 +36,7 @@ function useDemos(root: HTMLElement | null, html: string) {
   }, [root, html]);
   return slots.map((slot, i) => {
     const Demo = DEMOS[slot.dataset.demo ?? ''];
-    return Demo ? createPortal(<Demo alt={slot.dataset.alt ?? ''} />, slot, `${html.length}:${i}`) : null;
+    const params = Object.fromEntries(new URLSearchParams(slot.dataset.params ?? ''));
+    return Demo ? createPortal(<Demo alt={slot.dataset.alt ?? ''} params={params} />, slot, `${html.length}:${i}`) : null;
   });
 }

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { letters, vowels } from '../data/alphabet';
 import { nouns } from '../data/nouns';
 import { suffixedNouns } from '../data/suffixes';
+import { chartMarks } from '../engine/chart';
 import { UI_KEYS, copyDoc, ui } from './content';
 
 const nfc = (s: string) => s.normalize('NFC');
+const contentFiles = Object.keys(import.meta.glob('../content/**/*.md')).map((p) => p.replace('../content/', ''));
 
 describe('content files', () => {
   it('have every sentence the interface asks for', () => {
@@ -28,5 +30,15 @@ describe('content files', () => {
       expect(l.note?.file).toBe('notes/letters.md');
       expect(l.note?.section).toBe(nfc(l.letter));
     }
+  });
+
+  it('mark only letters of the alphabet on alphabet charts', () => {
+    const charts = contentFiles.flatMap((file) => {
+      const doc = copyDoc(file);
+      const text = [doc.intro, ...doc.sections.map((sec) => sec.body)].join('\n');
+      return [...text.matchAll(/\(demo:alphabet-chart(?:\?letters=([^)]*))?\)/g)].map((m) => ({ file, letters: m[1] }));
+    });
+    expect(charts.length).toBeGreaterThan(0);
+    for (const { file, letters: marked } of charts) expect(() => chartMarks(marked), `src/content/${file}`).not.toThrow();
   });
 });

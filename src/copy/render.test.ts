@@ -33,6 +33,12 @@ describe('renderMarkdown', () => {
     );
   });
 
+  it("passes a demo its parameters, Hebrew and all", () => {
+    expect(renderMarkdown('![The chart](demo:alphabet-chart?letters=כלמנ)')).toBe(
+      '<div class="md-demo" data-demo="alphabet-chart" data-params="letters=כלמנ" data-alt="The chart"></div>\n',
+    );
+  });
+
   it('keeps a demo link inside a sentence as an ordinary image', () => {
     expect(renderMarkdown('See ![x](demo:sight-reading) here')).toContain('<img src="demo:sight-reading"');
   });

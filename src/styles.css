@@ -11,7 +11,7 @@
   --good: #2f7a4b;
   --easy: #2f5d8a;
   --focus: #e0a526;
-  /* Red that marks a letter, as in the lesson images (scripts/render-text-images.mjs). */
+  /* Red that marks a letter, as in the lesson images (scripts/render-text-images.mjs) and the alphabet chart. */
   --mark: #d22f2f;
   --streak: #d9621c;
   --streak-bg: #fbe7d8;
@@ -637,15 +637,6 @@ h4.section-title {
   line-height: 1;
 }
 
-.letter-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6em;
-  font-size: 2.6rem;
-  line-height: 1.5;
-  margin: 0.5rem 0;
-}
-
 .lesson-nav {
   justify-content: space-between;
 }
@@ -678,13 +669,38 @@ h4.section-title {
   margin: 0.9rem auto 0;
 }
 
-.letter-grid {
+/* Letters as tiles, right to left (LetterChart.tsx): a lesson's letters on
+   "Your letters", or the whole alphabet on a lesson page. */
+.letter-chart {
+  margin: 1rem 0;
+  container-type: inline-size;
+}
+
+.letter-chart-bar {
+  display: flex;
+  margin-bottom: 0.6rem;
+}
+
+.letter-chart-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem;
+  color: var(--accent);
+}
+
+.letter-chart-play svg {
+  fill: currentColor;
+}
+
+.letter-chart-grid {
   list-style: none;
   padding: 0;
-  margin: 1rem 0;
+  margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
   gap: 0.6rem;
+  direction: rtl;
 }
 
 .letter-tile {
@@ -694,6 +710,10 @@ h4.section-title {
   align-items: center;
   padding: 0.4rem 0.5rem 0.6rem;
   box-shadow: var(--shadow);
+  direction: ltr;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 }
 
 .letter-tile:disabled {
@@ -709,6 +729,73 @@ h4.section-title {
 .letter-tile-name {
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+.letter-tile-sound {
+  font-size: 0.8rem;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+/* The whole alphabet reads like a printed chart: eight to a row, no cards. */
+.letter-chart.alphabet .letter-chart-grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.letter-chart.alphabet .letter-tile {
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+  padding: 0.2rem 0.1rem 0.45rem;
+}
+
+.letter-chart.alphabet .letter-tile:not(:disabled):hover {
+  background: var(--surface-2);
+}
+
+.letter-chart.alphabet .letter-tile .he {
+  font-size: 2.3rem;
+}
+
+.letter-chart.alphabet .letter-tile-name {
+  color: var(--ink);
+}
+
+@container (max-width: 520px) {
+  .letter-chart.alphabet .letter-chart-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 340px) {
+  .letter-chart.alphabet .letter-chart-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* A lesson's letters on the alphabet chart: red, as in the lesson images, on a light tint. */
+.letter-tile.marked,
+.letter-tile.marked .letter-tile-name,
+.letter-tile.marked .letter-tile-sound {
+  color: var(--mark);
+}
+
+.letter-chart.alphabet .letter-tile.marked {
+  background: color-mix(in srgb, var(--mark) 7%, transparent);
+}
+
+/* The letter being said. */
+.letter-chart .letter-tile.playing {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-tile {
+    transition: none;
+  }
 }
 
 .quiz-prompt {
@@ -1840,7 +1927,7 @@ tbody th {
 
 /* The copy editor's preview draws no demos: say what goes there. */
 .copy-editor-preview .md-demo::before {
-  content: 'Animation: ' attr(data-alt);
+  content: 'Demo: ' attr(data-alt);
   color: var(--muted);
   font-style: italic;
 }

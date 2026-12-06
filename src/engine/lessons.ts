@@ -63,6 +63,29 @@ export interface Section {
   sections: Section[];
 }
 
+/** A letter as the lessons teach it: everything on its lesson page but the tip. */
+export type TaughtLetter = Omit<LessonItem, 'tip'>;
+
+/**
+ * A letter as the lessons teach it, from its card in the alphabet data (keyed by
+ * NFC letter), with the card's `taught` laid over it. A bare ש is taught as one
+ * letter, from Shin's card (its `taught` adds Sin's s).
+ */
+export function taughtLetter(letter: string, byLetter: Map<string, LetterEntry>): TaughtLetter | undefined {
+  const entry = byLetter.get(nfc(letter)) ?? (nfc(letter) === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
+  if (!entry) return undefined;
+  const taught = { ...entry, ...entry.taught };
+  return {
+    id: nfc(letter),
+    name: entry.name,
+    hebrewName: nfc(taught.hebrewName),
+    nameTranslit: taught.nameTranslit,
+    translit: taught.translit,
+    also: taught.also ?? [],
+    sound: taught.sound,
+  };
+}
+
 export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section[] {
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
   const table = letterTable(letters);
@@ -72,20 +95,9 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
     const taughtHere: LessonItem[] = [];
     const lessons = def.lessons.map((lesson, i): Lesson => {
       const items = lesson.letters.map(({ letter, tip }): LessonItem => {
-        // A bare ש is taught as one letter, from Shin's card (its `taught` adds Sin's s).
-        const entry = byLetter.get(nfc(letter)) ?? (nfc(letter) === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
-        if (!entry) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
-        const taught = { ...entry, ...entry.taught };
-        return {
-          id: nfc(letter),
-          name: entry.name,
-          hebrewName: nfc(taught.hebrewName),
-          nameTranslit: taught.nameTranslit,
-          translit: taught.translit,
-          also: taught.also ?? [],
-          sound: taught.sound,
-          tip,
-        };
+        const taught = taughtLetter(letter, byLetter);
+        if (!taught) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
+        return { ...taught, tip };
       });
       const before = [...taughtHere];
       taughtHere.push(...items);
