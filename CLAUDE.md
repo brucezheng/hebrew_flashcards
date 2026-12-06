@@ -1,4 +1,4 @@
-# Biblical Hebrew Flashcards
+# Learn Biblical Hebrew
 
 A learning app for Biblical Hebrew: lessons, practice and flashcards. See [README.md](README.md) for how it works, [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md) for letters and diacritics, and [docs/TRANSLITERATION.md](docs/TRANSLITERATION.md) for the transliteration rules every `translit` follows.
 

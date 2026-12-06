@@ -223,7 +223,7 @@ export function App() {
           <span lang="he" dir="rtl" className="he">
             עִבְרִית
           </span>{' '}
-          <span className="brand-text">Biblical Hebrew</span>
+          <span className="brand-text">Learn Biblical Hebrew</span>
         </button>
         <nav>
           {view.name !== 'home' && (
