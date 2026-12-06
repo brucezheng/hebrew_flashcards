@@ -44,7 +44,7 @@ export const UI_KEYS = [
   'sign-in.body',
   'sign-in.skip-note',
   'sync.signed-out',
-  'settings.no-voice',
+  'speech.no-voice',
   'home.legacy-note',
   'lesson.letters-hint',
   'lesson.practice-intro',

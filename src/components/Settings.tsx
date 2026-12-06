@@ -2,8 +2,6 @@
 // on screen, so checking a setting mid-lesson doesn't lose your place.
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { ui } from '../copy/content';
-import { Markdown } from '../copy/Markdown';
 import type { Settings as SettingsValues } from '../engine/storage';
 import { SyncPanel } from './SyncPanel';
 
@@ -12,6 +10,8 @@ interface Props {
   onChange: (patch: Partial<SettingsValues>) => void;
   /** The Hebrew speech voice in use, or null if there is none. */
   voiceName: string | null;
+  /** True once the search for a Hebrew voice is over and found none. */
+  noVoice: boolean;
 }
 
 function Gear() {
@@ -24,7 +24,7 @@ function Gear() {
 }
 
 /** The header's gear button and the settings dialog it opens. */
-export function SettingsMenu({ settings, onChange, voiceName }: Props) {
+export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const gear = useRef<HTMLButtonElement>(null);
@@ -148,15 +148,14 @@ export function SettingsMenu({ settings, onChange, voiceName }: Props) {
               <input type="checkbox" checked={settings.autoPlay} onChange={(e) => onChange({ autoPlay: e.target.checked })} />
               Play audio automatically when a card appears
             </label>
-            {voiceName ? (
-              <p className="muted small" data-testid="voice-status">
-                Voice: {voiceName}
-              </p>
-            ) : (
-              <div data-testid="voice-status">
-                <Markdown copy={ui('settings.no-voice')} className="muted small" />
-              </div>
-            )}
+            {/* A short status line: how to add a voice is in the notice on the home screen (speech.no-voice). */}
+            <p className="muted small" data-testid="voice-status">
+              {voiceName
+                ? `Voice: ${voiceName}`
+                : noVoice
+                  ? 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files.'
+                  : 'Looking for a Hebrew speech voice…'}
+            </p>
           </div>
         )}
       </dialog>

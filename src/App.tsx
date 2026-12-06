@@ -232,7 +232,7 @@ export function App() {
             </button>
           )}
           <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
-          <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} />
+          <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
         </nav>
       </header>
 
@@ -245,6 +245,12 @@ export function App() {
         )}
         {view.name === 'home' && (
           <>
+            {/* Above the tabs, so it's seen from Lessons too, where most of the audio is. */}
+            {speakerState.noVoice && (
+              <div className="notice" role="status" data-testid="no-voice">
+                <Markdown copy={ui('speech.no-voice')} />
+              </div>
+            )}
             <div className="tabs home-tabs" role="tablist">
               {HOME_TABS.map((t) => (
                 <button

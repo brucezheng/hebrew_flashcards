@@ -12,15 +12,15 @@ Sign in to save your progress to your account and pick up where you left off on 
 
 ## sign-in.skip-note
 
-Your progress will be saved on this device only. You can sign in later from Settings.
+Your progress will be saved on this device only. You can sign in later from Settings, under the gear at the top of the screen.
 
 ## sync.signed-out
 
 Sign in to sync your progress between devices. Without signing in, progress stays on this device.
 
-## settings.no-voice
+## speech.no-voice
 
-No Hebrew speech voice found. Audio buttons are disabled except for recorded files. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content.
+There's no Hebrew voice on this device, so most audio buttons won't play yet. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content, then reload the page.
 
 ## home.legacy-note
 
