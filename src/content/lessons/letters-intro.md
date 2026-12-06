@@ -10,21 +10,15 @@ We'll present each letter and then ask you to practice memorizing them. Each let
 
 ![Bet's card, as a lesson shows it, with each of its five parts explained in turn](demo:letter-card)
 
-1. This is the card for the letter Bet. Use the arrows to go through it one part at a time.
-2. **Its name**, written in Hebrew and then in English. Every letter's Hebrew name starts with the letter itself, shown in red. **Play** says the name out loud. You can also press S.
+1. This is the card for the letter Bet. Use the arrows to explore the different parts of the card.
+2. **Its name**, written in Hebrew and then in English. Note that the letter's **name** is not the same thing as the sound that the letter makes (in English, this is true for the letter named "double-u").
 3. This is what the letter actually looks like.
 4. **Pronunciation**: the sound the letter makes.
 5. **Transliteration**: how we write the letter with English (Latin) letters.
 6. **Notes**: a little about the letter and a trick or two for remembering it.
 7. Don't try to memorize every field at once. The letter and its sound are what matter most; the rest will stick as you go.
 
-### A note on patience 
-
-Learning a writing system is a lot of brute force: don't stress if you get something wrong, and just keep practicing. You will remember it eventually! I know this to be true, because you are reading this and therefore have demonstrated your ability to learn a writing system. You can do it again!
-
-### Next: Some quirks about what sounds letters make
-
-Before we start, we'll explore some quirks about what sounds are associated with each letter.
+Before we get started, there are a few more things we want to talk about to clear up any confusion.
 
 ## Quiz: Introducing Letters
 

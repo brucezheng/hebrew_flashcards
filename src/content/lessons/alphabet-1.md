@@ -4,6 +4,10 @@ Alright! We're gonna start actually learning letters of the alphabet, starting w
 
 ![The alphabet chart with this lesson's letters in red: א Alef, ב Bet, ג Gimel, ד Dalet, ה He](demo:alphabet-chart?letters=אבגדה)
 
+### A note on patience 
+
+Learning a writing system is a lot of brute force: don't stress if you get something wrong, and just keep practicing. You will remember it eventually! I know this to be true, because you are reading this and therefore have demonstrated your ability to learn a writing system. You can do it again!
+
 ## א
 
 Like we mentioned, for our intents and purposes, Alef doesn't *really* have a sound.
