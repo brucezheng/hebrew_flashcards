@@ -9,6 +9,13 @@ const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESCAPES[c]);
  */
 const DEMO = /^demo:([a-z0-9-]+)(?:\?(.*))?$/;
 
+/**
+ * The demos that take steps: a numbered list written straight after one of these
+ * goes inside its slot, and the demo shows it. After any other demo, a numbered
+ * list stays an ordinary list, since that demo wouldn't show it.
+ */
+export const DEMOS_WITH_STEPS: ReadonlySet<string> = new Set(['letter-card']);
+
 /** A demo's paragraph, with the numbered list written straight after it, if there is one. */
 type DemoParagraph = Tokens.Paragraph & { steps?: Tokens.List };
 
@@ -22,8 +29,8 @@ const marked = new Marked({
   gfm: true,
   async: false,
   hooks: {
-    // A numbered list straight after a demo is the demo's steps (the card tour's
-    // explanations): it goes inside the demo's slot instead of after it.
+    // A numbered list straight after a demo that takes steps is its steps (the card
+    // tour's explanations): it goes inside the demo's slot instead of after it.
     processAllTokens(tokens) {
       const out: Token[] = [];
       for (let i = 0; i < tokens.length; i++) {
@@ -31,7 +38,7 @@ const marked = new Marked({
         out.push(token);
         const gap = tokens[i + 1]?.type === 'space' ? 1 : 0;
         const list = tokens[i + 1 + gap];
-        if (demoName(token) && list?.type === 'list' && (list as Tokens.List).ordered) {
+        if (DEMOS_WITH_STEPS.has(demoName(token) ?? '') && list?.type === 'list' && (list as Tokens.List).ordered) {
           (token as DemoParagraph).steps = list as Tokens.List;
           i += 1 + gap;
         }

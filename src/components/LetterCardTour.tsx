@@ -173,13 +173,26 @@ export function LetterCardTour({ alt, steps }: { alt: string; steps: string[] })
       e.stopPropagation();
     }
   };
+  // Space presses a button when it comes back up, and the lesson swallows Space's
+  // keyup (so it doesn't press whatever has focus as the page turns): keep it here.
+  const onKeyUp = (e: KeyboardEvent) => {
+    if (e.key === ' ' && e.target instanceof HTMLButtonElement) e.stopPropagation();
+  };
 
   // The tooltip's insides: the explanation, then the buttons to step through.
   const body = (
     <>
       <div className="card-tour-text markdown" aria-live="polite" dangerouslySetInnerHTML={{ __html: text }} />
       <div className="card-tour-nav">
-        <button type="button" className="card-tour-arrow" aria-label="Back" title="Back (←)" onClick={() => move(-1)} disabled={step === 0}>
+        {/* aria-disabled, not disabled: a disabled button loses focus, and with it the arrow keys. */}
+        <button
+          type="button"
+          className="card-tour-arrow"
+          aria-label="Back"
+          title="Back (←)"
+          onClick={() => move(-1)}
+          aria-disabled={step === 0}
+        >
           <Icon d="M15 5l-7 7 7 7" />
         </button>
         <span className="card-tour-dots">
@@ -209,7 +222,8 @@ export function LetterCardTour({ alt, steps }: { alt: string; steps: string[] })
   );
 
   return (
-    <figure className="card-tour" aria-label={alt} onKeyDown={onKeyDown}>
+    // Focusable, so ← and → work once the tour is clicked or tabbed to, not only from its buttons.
+    <figure className="card-tour" aria-label={alt} tabIndex={0} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
       <div ref={stage} className="card-tour-stage">
         <TeachCard item={item} autoPlay={false} focus={part} />
         {ring && <div className={`card-tour-ring${part ? '' : ' card-tour-ring-off'}`} style={ring} aria-hidden="true" />}

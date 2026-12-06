@@ -2043,6 +2043,17 @@ tbody th {
    part at a time and a tooltip beside it explaining that part. */
 .card-tour {
   margin: 1.5em 0;
+  border-radius: 12px;
+}
+
+/* It takes focus so ← and → work; outlined only when tabbed to, not when clicked. */
+.card-tour:focus {
+  outline: none;
+}
+
+.card-tour:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .card-tour-stage {
@@ -2190,11 +2201,12 @@ tbody th {
   background: transparent;
 }
 
-.card-tour-arrow:hover:not(:disabled) {
+.card-tour-arrow:hover:not([aria-disabled='true']) {
   background: color-mix(in srgb, var(--accent-ink) 18%, transparent);
 }
 
-.card-tour-arrow:disabled {
+.card-tour-arrow[aria-disabled='true'] {
+  cursor: default;
   opacity: 0.35;
 }
 

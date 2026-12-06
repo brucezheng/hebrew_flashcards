@@ -81,7 +81,7 @@ Rules for the files:
 - A demo drawn by the app goes in a paragraph of its own as `![what it shows](demo:name)`, with the alt text describing it for screen readers. The demos are listed in `src/components/demos.tsx`:
   - `sight-reading` is the Sight Reading intro's אלהים → `'lhym`. It plays once when it comes into view, has a Replay button, and stays still with reduced motion.
   - `alphabet-chart` is the 22 letters with their names and sounds. Click a letter to hear its name; Play says them all in order. `demo:alphabet-chart?letters=כלמנ` puts a lesson's letters in red, and Play then says only those. The "Your letters" screen at the end of a letters lesson uses the same tiles.
-  - `letter-card` is a tour of Bet's card, as the lessons show it. The numbered list written straight after it is the tour's steps, seven of them: an opening step, then one for each part of the card in order (name, letter, pronunciation, transliteration, notes), then a closing step. The opening and closing steps show in the card's top-left corner; the others point at their part.
+  - `letter-card` is a tour of Bet's card, as the lessons show it. The numbered list written straight after it is the tour's steps, seven of them: an opening step, then one for each part of the card in order (name, letter, pronunciation, transliteration, notes), then a closing step. The opening and closing steps show in the card's top-left corner; the others point at their part. Only demos listed in `DEMOS_WITH_STEPS` (`src/copy/render.ts`) take a list this way; after any other demo, a numbered list is an ordinary list.
 
 Short data stays in `src/data/*.ts`: letter names, sounds, transliterations and example words. So do button labels and headings, which are in the components.
 

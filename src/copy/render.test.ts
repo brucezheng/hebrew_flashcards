@@ -43,6 +43,12 @@ describe('renderMarkdown', () => {
     expect(renderMarkdown('![A card](demo:letter-card)\n\nText\n\n1. One')).toContain('data-alt="A card"></div>\n<p>Text</p>');
   });
 
+  it("leaves a numbered list after a demo that doesn't take steps on the page", () => {
+    expect(renderMarkdown('![The chart](demo:alphabet-chart)\n\n1. Click a letter')).toBe(
+      '<div class="md-demo" data-demo="alphabet-chart" data-alt="The chart"></div>\n<ol>\n<li>Click a letter</li>\n</ol>\n',
+    );
+  });
+
   it("passes a demo its parameters, Hebrew and all", () => {
     expect(renderMarkdown('![The chart](demo:alphabet-chart?letters=כלמנ)')).toBe(
       '<div class="md-demo" data-demo="alphabet-chart" data-params="letters=כלמנ" data-alt="The chart"></div>\n',

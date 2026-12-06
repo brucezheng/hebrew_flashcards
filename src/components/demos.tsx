@@ -1,9 +1,10 @@
 // Demos that copy can put on a page: a paragraph that is only
 // `![What it shows](demo:name)` is drawn as the demo of that name, with the alt
 // text as its description for screen readers. `demo:name?key=value` passes the
-// demo parameters, like the letters an alphabet chart puts in red. A numbered
-// list written straight after it is the demo's steps, each item's HTML in order
-// (the card tour shows them as its explanations). Demos ignore what they don't use.
+// demo parameters, like the letters an alphabet chart puts in red. For a demo in
+// DEMOS_WITH_STEPS (render.ts), a numbered list written straight after it is its
+// steps, each item's HTML in order (the card tour shows them as its explanations).
+// Demos ignore what they don't use.
 
 import type { ComponentType } from 'react';
 import { LetterCardTour } from './LetterCardTour';
