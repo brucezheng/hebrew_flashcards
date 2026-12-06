@@ -2,7 +2,7 @@
 
 Four more letters.
 
-![The alphabet chart with this lesson's letters in red: ס Samekh, ע Ayin, פ Pe, צ Tsade](images/ink/alphabet-chart-4.png)
+![The alphabet chart with this lesson's letters in red: ס Samekh, ע Ayin, פ Pe, צ Tsade](demo:alphabet-chart?letters=סעפצ)
 
 ## ס
 

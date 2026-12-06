@@ -2,7 +2,7 @@
 
 Here's the whole 22 letters of the Hebrew alphabet. Over the next few lessons we'll take them a handful at a time.
 
-![The alphabet chart](images/ink/alphabet-chart.png)
+![The alphabet chart](demo:alphabet-chart)
 
 ### How we will learn each letter
 
