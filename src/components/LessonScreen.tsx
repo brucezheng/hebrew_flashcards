@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { speaker } from '../audio/speaker';
-import { useSpeaker } from '../audio/useSpeaker';
 import {
   advance,
   chooseOptions,
@@ -40,6 +39,7 @@ import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
 import { He, PlayButton } from './Hebrew';
+import { LetterChart } from './LetterChart';
 import { Confetti } from './Confetti';
 import { StreakUp } from './Streak';
 import { TeachCard } from './TeachCard';
@@ -266,6 +266,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
       if (phase.name === 'words') return; // the word practice handles its own keys
       const go = e.key === 'Enter' || e.key === ' ';
+      if (go && isChartButton(e.target)) return; // Play, or a letter: the button's own click
       if (e.key === 's' || e.key === 'S') {
         if (audio && speaker.canPlay(audio)) {
           e.preventDefault();
@@ -299,7 +300,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     };
     const swallowSpaceUp = (e: KeyboardEvent) => {
       // The done screen leaves Space to whichever button has focus (see DoneActions).
-      if (e.key === ' ' && !isTypingTarget(e.target) && phase.name !== 'done') e.preventDefault();
+      if (e.key === ' ' && !isTypingTarget(e.target) && !isChartButton(e.target) && phase.name !== 'done') e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', swallowSpaceUp);
@@ -357,7 +358,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         {lesson.kind === 'reading' && pageCount > 1 && <p className="muted small">Page 1 of {pageCount}</p>}
         {lesson.kind === 'words' && <PracticeProgress rounds={record?.rounds ?? 0} completed={completed} />}
         <Markdown copy={lesson.intro} className="prose" />
-        {lesson.items.length > 0 && <LetterList items={lesson.items} className="letter-strip" />}
         <div className="row">
           <button type="button" className="primary" onClick={forward}>
             {startLabel} <kbd>Enter</kbd>
@@ -555,7 +555,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         {heading}
         <h2>Your letters</h2>
         <Markdown copy={ui('lesson.letters-hint')} className="muted" />
-        <LetterGrid items={lesson.items} />
+        <LetterChart items={lesson.items} />
         <Markdown copy={ui('lesson.practice-intro')} className="prose" />
         <div className="row">
           <button type="button" className="secondary" onClick={back}>
@@ -654,6 +654,14 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 }
 
 /**
+ * A letter chart's button (Play, or a letter) reached with the keyboard: Enter and
+ * Space press it rather than move the lesson on. After a mouse click the button keeps
+ * focus but isn't :focus-visible, so Enter still does what the lesson's hint says.
+ */
+const isChartButton = (target: EventTarget | null) =>
+  target instanceof Element && target.closest('.letter-chart button') !== null && target.matches(':focus-visible');
+
+/**
  * A lesson's letters as a list, left to right in alphabetical order. Each letter
  * is set on its own; the list itself is not Hebrew text, so it isn't right to left.
  */
@@ -664,28 +672,6 @@ export function LetterList({ items, className }: { items: LessonItem[]; classNam
         <He key={i.id}>{i.id}</He>
       ))}
     </span>
-  );
-}
-
-function LetterGrid({ items }: { items: LessonItem[] }) {
-  const sp = useSpeaker();
-  return (
-    <ul className="letter-grid">
-      {items.map((item) => (
-        <li key={item.id}>
-          <button
-            type="button"
-            className="letter-tile"
-            disabled={!sp.canPlay(item.hebrewName)}
-            title={`Hear "${item.name}"`}
-            onClick={() => sp.speak(item.hebrewName)}
-          >
-            <He>{item.id}</He>
-            <span className="letter-tile-name">{item.name}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 

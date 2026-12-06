@@ -2,7 +2,7 @@
 
 Alright! We're gonna start actually learning letters of the alphabet, starting with the first five. You already know two, because the word alphabet comes from the first two letters of the hebrew alphabet, alef + bet!
 
-![The alphabet chart with this lesson's letters in red: א Alef, ב Bet, ג Gimel, ד Dalet, ה He](images/ink/alphabet-chart-1.png)
+![The alphabet chart with this lesson's letters in red: א Alef, ב Bet, ג Gimel, ד Dalet, ה He](demo:alphabet-chart?letters=אבגדה)
 
 ## א
 

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { speaker } from '../audio/speaker';
 import { Markdown } from '../copy/Markdown';
 import { isMark } from '../engine/hebrew';
@@ -21,9 +21,13 @@ function splitFirst(word: string): [string, string] {
  * a tip. With `focus`, the other parts are dimmed.
  */
 export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPlay: boolean; focus?: CardPart }) {
+  // Read through a ref: turning auto-play on in Settings applies from the next
+  // card, rather than speaking the card already showing.
+  const autoPlayRef = useRef(autoPlay);
+  autoPlayRef.current = autoPlay;
   useEffect(() => {
-    if (autoPlay) speaker.speak(item.hebrewName);
-  }, [item, autoPlay]);
+    if (autoPlayRef.current) speaker.speak(item.hebrewName);
+  }, [item]);
   const part = (name: CardPart) => ({ 'data-part': name, 'data-dim': focus && focus !== name ? '' : undefined });
   const [first, rest] = splitFirst(item.hebrewName);
   return (

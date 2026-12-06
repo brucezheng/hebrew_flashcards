@@ -1,14 +1,23 @@
 // Demos that copy can put on a page: a paragraph that is only
 // `![What it shows](demo:name)` is drawn as the demo of that name, with the alt
-// text as its description for screen readers. A numbered list written straight
-// after it is the demo's steps, each item's HTML in order (the card tour shows
-// them as its explanations); demos that don't take steps ignore them.
+// text as its description for screen readers. `demo:name?key=value` passes the
+// demo parameters, like the letters an alphabet chart puts in red. A numbered
+// list written straight after it is the demo's steps, each item's HTML in order
+// (the card tour shows them as its explanations). Demos ignore what they don't use.
 
 import type { ComponentType } from 'react';
 import { LetterCardTour } from './LetterCardTour';
+import { AlphabetChart } from './LetterChart';
 import { SightReadingDemo } from './SightReadingDemo';
 
-export const DEMOS: Record<string, ComponentType<{ alt: string; steps: string[] }>> = {
+export interface DemoProps {
+  alt: string;
+  params: Record<string, string>;
+  steps: string[];
+}
+
+export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'sight-reading': SightReadingDemo,
+  'alphabet-chart': AlphabetChart,
   'letter-card': LetterCardTour,
 };

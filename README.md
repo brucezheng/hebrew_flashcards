@@ -22,7 +22,7 @@ The first time someone opens the app, it shows the sign-in screen (when cloud sy
 
 ## Lessons
 
-The home screen has three tabs. **Lessons**, the one it opens on, holds the course. **Reference** holds the paradigm tables. **Legacy** holds the flashcard decks (below) from an earlier version of the app, and Settings for now. Lessons come in numbered sections:
+The home screen has three tabs. **Lessons**, the one it opens on, holds the course. **Reference** holds the paradigm tables. **Legacy** holds the flashcard decks (below) from an earlier version of the app. Settings open from the gear in the top bar, over whatever screen you're on. Lessons come in numbered sections:
 
 - **Section 0, Introduction (Start here!):** *Welcome*, a reading lesson.
 - **Section 1, Writing system:**
@@ -44,7 +44,7 @@ There are four kinds of lesson:
 ## Studying
 
 - **Decks:** Letters, Vowels, Basic nouns, one deck per conjugation (Qal perfect, Qal imperfect), Possessive suffixes, Object suffixes. Verb and suffix decks have filter chips to drill a single word.
-- **Study** = cards due now plus up to *N* new cards (N is set in Settings, on the home screen's Legacy tab). Grades: **Again** (back to box 0; the card returns 3 cards later in the same session), **Good** (+1 box), **Easy** (+2 boxes). Boxes 1–5 are due after 1, 3, 7, 14 and 30 days.
+- **Study** = cards due now plus up to *N* new cards (N is set in Settings, under the gear in the top bar). Grades: **Again** (back to box 0; the card returns 3 cards later in the same session), **Good** (+1 box), **Easy** (+2 boxes). Boxes 1–5 are due after 1, 3, 7, 14 and 30 days.
 - **Practice all** goes through every card in the selection and never changes the schedule.
 - Forms with the same spelling (תִּקְטֹל = 3fs and 2ms) are one card listing every parsing.
 - **Alphabet decks:** Letters has one card per letter shape: the 22 letters, the 5 final forms, שׁ and שׂ, and each begadkefat letter with and without dagesh lene. Vowels shows each vowel point (and vowel letter: ִי ֵי ֶי וֹ וּ ָה) on בּ, so it reads as a syllable (בַּ ba); hateph vowels are shown under א. On these cards the audio is the answer (the letter's Hebrew name, the vowel's syllable), so the play button, `S` and auto-play wait until the answer is shown.
@@ -78,8 +78,9 @@ Rules for the files:
 - The code finds a section by its heading. Change the text under a heading, not the heading itself (except to rename a lesson's letter on purpose). `npm test` catches a note heading that doesn't match any card.
 - Raw HTML isn't rendered; it shows as text.
 - Images go in `public/images/` and are linked as `![alt text](images/name.png)`. Put line art on a transparent background (diagrams, text) in `public/images/ink/` instead; the app flips those to light ink in dark mode. Large text images for lessons, including the red-diacritics kind, are made by `node scripts/render-text-images.mjs` (the texts are listed at the top of the script).
-- A demo goes in a paragraph of its own as `![what it shows](demo:name)`, with the alt text describing it for screen readers. The demos are listed in `src/components/demos.tsx`:
+- A demo drawn by the app goes in a paragraph of its own as `![what it shows](demo:name)`, with the alt text describing it for screen readers. The demos are listed in `src/components/demos.tsx`:
   - `sight-reading` is the Sight Reading intro's אלהים → `'lhym`. It plays once when it comes into view, has a Replay button, and stays still with reduced motion.
+  - `alphabet-chart` is the 22 letters with their names and sounds. Click a letter to hear its name; Play says them all in order. `demo:alphabet-chart?letters=כלמנ` puts a lesson's letters in red, and Play then says only those. The "Your letters" screen at the end of a letters lesson uses the same tiles.
   - `letter-card` is a tour of Bet's card, as the lessons show it. The numbered list written straight after it is the tour's steps, seven of them: an opening step, then one for each part of the card in order (name, letter, pronunciation, transliteration, notes), then a closing step. The opening and closing steps show in the card's top-left corner; the others point at their part.
 
 Short data stays in `src/data/*.ts`: letter names, sounds, transliterations and example words. So do button labels and headings, which are in the components.

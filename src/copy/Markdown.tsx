@@ -29,9 +29,9 @@ export function RichText({ text, className = '' }: { text: string; className?: s
 }
 
 /**
- * The demos the copy asks for (`![…](demo:name)`), each drawn into its slot in the
- * rendered HTML. A demo's steps are the numbered list written straight after it,
- * which render.ts puts in the slot: one step per item, as HTML.
+ * The demos the copy asks for (`![…](demo:name?params)`), each drawn into its slot
+ * in the rendered HTML. A demo's steps are the numbered list written straight after
+ * it, which render.ts puts in the slot: one step per item, as HTML.
  */
 function useDemos(root: HTMLElement | null, html: string) {
   const [slots, setSlots] = useState<{ slot: HTMLElement; steps: string[] }[]>([]);
@@ -46,6 +46,7 @@ function useDemos(root: HTMLElement | null, html: string) {
   }, [root, html]);
   return slots.map(({ slot, steps }, i) => {
     const Demo = DEMOS[slot.dataset.demo ?? ''];
-    return Demo ? createPortal(<Demo alt={slot.dataset.alt ?? ''} steps={steps} />, slot, `${html.length}:${i}`) : null;
+    const params = Object.fromEntries(new URLSearchParams(slot.dataset.params ?? ''));
+    return Demo ? createPortal(<Demo alt={slot.dataset.alt ?? ''} params={params} steps={steps} />, slot, `${html.length}:${i}`) : null;
   });
 }

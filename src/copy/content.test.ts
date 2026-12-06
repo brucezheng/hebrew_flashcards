@@ -3,10 +3,12 @@ import { letters, vowels } from '../data/alphabet';
 import { nouns } from '../data/nouns';
 import { suffixedNouns } from '../data/suffixes';
 import { TOUR_STOPS } from '../components/LetterCardTour';
+import { chartMarks } from '../engine/chart';
 import { UI_KEYS, copyDoc, ui } from './content';
 import { renderMarkdown } from './render';
 
 const nfc = (s: string) => s.normalize('NFC');
+const contentFiles = Object.keys(import.meta.glob('../content/**/*.md')).map((p) => p.replace('../content/', ''));
 
 describe('content files', () => {
   it('have every sentence the interface asks for', () => {
@@ -41,6 +43,23 @@ describe('content files', () => {
     for (const l of letters) {
       expect(l.note?.file).toBe('notes/letters.md');
       expect(l.note?.section).toBe(nfc(l.letter));
+    }
+  });
+
+  it('give alphabet charts only a `letters` parameter, of letters on the chart', () => {
+    const charts = contentFiles.flatMap((file) => {
+      const doc = copyDoc(file);
+      const text = [doc.intro, ...doc.sections.map((sec) => sec.body)].join('\n');
+      return [...text.matchAll(/\(demo:alphabet-chart\b([^)]*)\)/g)].map((m) => ({ file, rest: m[1] }));
+    });
+    expect(charts.length).toBeGreaterThan(0);
+    for (const { file, rest } of charts) {
+      const where = `src/content/${file}: demo:alphabet-chart${rest}`;
+      // Nothing, or a query: `demo:alphabet-charts` or `demo:alphabet-chart/…` would draw nothing.
+      expect(rest === '' || rest.startsWith('?'), where).toBe(true);
+      const params = new URLSearchParams(rest.slice(1));
+      expect([...params.keys()].filter((k) => k !== 'letters'), where).toEqual([]);
+      expect(() => chartMarks(params.get('letters') ?? undefined), where).not.toThrow();
     }
   });
 });

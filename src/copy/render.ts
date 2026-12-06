@@ -3,8 +3,11 @@ import { Marked, type Token, type Tokens } from 'marked';
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
-/** An image linked as `demo:name` is an animated demo, drawn by the app (see components/demos.tsx). */
-const DEMO = /^demo:([a-z0-9-]+)$/;
+/**
+ * An image linked as `demo:name` is a demo drawn by the app (see components/demos.tsx).
+ * `demo:name?key=value` passes it parameters, like `demo:alphabet-chart?letters=כלמנ`.
+ */
+const DEMO = /^demo:([a-z0-9-]+)(?:\?(.*))?$/;
 
 /** A demo's paragraph, with the numbered list written straight after it, if there is one. */
 type DemoParagraph = Tokens.Paragraph & { steps?: Tokens.List };
@@ -43,13 +46,16 @@ const marked = new Marked({
     },
     // A paragraph that is only `![What it shows](demo:name)` becomes an empty slot
     // the app fills with that demo; its alt text describes it for screen readers.
-    // Its steps, if it has any, are a list inside the slot (hidden once the demo is drawn).
+    // Its parameters (`demo:name?key=value`) go on the slot too, and its steps, if
+    // it has any, are a list inside it (hidden once the demo is drawn).
     paragraph(token: DemoParagraph) {
       const name = demoName(token);
       if (!name) return false;
-      const alt = escapeHtml((token.tokens[0] as Tokens.Image).text);
+      const image = token.tokens[0] as Tokens.Image;
+      const params = DEMO.exec(image.href)?.[2];
+      const data = params ? ` data-params="${escapeHtml(params)}"` : '';
       const steps = token.steps ? this.list(token.steps).replace(/^<ol/, '<ol class="md-demo-steps"') : '';
-      return `<div class="md-demo" data-demo="${name}" data-alt="${alt}">${steps}</div>\n`;
+      return `<div class="md-demo" data-demo="${name}"${data} data-alt="${escapeHtml(image.text)}">${steps}</div>\n`;
     },
   },
 });
