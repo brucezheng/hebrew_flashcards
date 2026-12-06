@@ -1,4 +1,4 @@
-# Biblical Hebrew Flashcards
+# Learn Biblical Hebrew
 
 A personal app for learning Biblical Hebrew. Lessons teach the alphabet step by step. Flashcards cover the alphabet (letters and vowels), nouns, Qal perfect and imperfect, and pronominal suffixes (possessive on nouns, object on verbs), with Hebrew → English, Leitner-box spaced repetition, audio, and reference paradigm tables. There is no backend; progress is saved in `localStorage`. Alef, Bet, and the rest are letters; vowel points and dagesh are diacritics. That split is written down in **[docs/TERMINOLOGY.md](docs/TERMINOLOGY.md)**.
 

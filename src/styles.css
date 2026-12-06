@@ -1824,7 +1824,7 @@ tbody th {
   text-align: center;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 520px) {
   .brand .brand-text {
     display: none;
   }

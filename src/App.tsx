@@ -219,11 +219,11 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <button type="button" className="brand" onClick={() => setView({ name: 'home' })}>
+        <button type="button" className="brand" aria-label={ui('app.name').text.trim()} onClick={() => setView({ name: 'home' })}>
           <span lang="he" dir="rtl" className="he">
             עִבְרִית
           </span>{' '}
-          <span className="brand-text">Biblical Hebrew</span>
+          <span className="brand-text">{ui('app.name').text.trim()}</span>
         </button>
         <nav>
           {view.name !== 'home' && (

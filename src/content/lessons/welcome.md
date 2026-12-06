@@ -1,6 +1,6 @@
 # Welcome
 
-Welcome to my Biblical Hebrew app!
+Welcome to Learn Biblical Hebrew, my app for learning the language of the Hebrew Bible!
 
 ![A man waving from the cockpit of a BT-13 airplane](/images/welcome-wave.jpg)
 

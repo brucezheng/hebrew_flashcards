@@ -33,7 +33,7 @@ export function SignInScreen({ checking, error, onSkip }: Props) {
         <p lang="he" dir="rtl" className="he signin-brand">
           עִבְרִית
         </p>
-        <h1>Biblical Hebrew</h1>
+        <h1>{ui('app.name').text.trim()}</h1>
         {(!checking || slow) && (
           <>
             <Markdown copy={ui('sign-in.lede')} className="signin-lede" />
