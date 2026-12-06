@@ -2,9 +2,13 @@
 
 Sentences shown around the app. The code looks each one up by its `##` heading, so change the text under a heading, not the heading. Button labels and headings are still in the code.
 
+## app.name
+
+Learn Biblical Hebrew
+
 ## sign-in.lede
 
-Learn to read the Hebrew Bible, starting with the alphabet.
+Read the Hebrew Bible for yourself, starting with the alphabet.
 
 ## sign-in.body
 

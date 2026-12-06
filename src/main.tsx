@@ -5,6 +5,9 @@ import '@fontsource/noto-serif-hebrew/hebrew-600.css';
 import './styles.css';
 import { App } from './App';
 import { speaker } from './audio/speaker';
+import { ui } from './copy/content';
+
+document.title = ui('app.name').text.trim();
 
 speaker.init();
 if (import.meta.env.DEV) (window as unknown as { __speaker: typeof speaker }).__speaker = speaker;

@@ -40,6 +40,7 @@ export function copySections(file: string): Copy[] {
 
 /** The sentences in src/content/ui.md, by their `##` heading. */
 export const UI_KEYS = [
+  'app.name',
   'sign-in.lede',
   'sign-in.body',
   'sign-in.skip-note',
