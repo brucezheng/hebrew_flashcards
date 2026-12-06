@@ -59,20 +59,6 @@ export function LetterChart({ items, marked = [], alphabet = false, label }: Pro
 
   return (
     <div className={`letter-chart${alphabet ? ' alphabet' : ''}`}>
-      <div className="letter-chart-bar">
-        <button
-          type="button"
-          className="secondary letter-chart-play"
-          disabled={!playable}
-          title={playable ? undefined : 'No Hebrew voice available'}
-          onClick={() => (playingAll ? sp.stop() : play(toPlay, true))}
-        >
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            {playingAll ? <rect x="3" y="3" width="10" height="10" rx="1.5" /> : <path d="M4 2.5v11l9.5-5.5z" />}
-          </svg>
-          {playingAll ? 'Stop' : marked.length ? "Play this lesson's letters" : 'Play all'}
-        </button>
-      </div>
       <ul className="letter-chart-grid" aria-label={label}>
         {items.map((item) => {
           const classes = ['letter-tile', marked.includes(item.id) && 'marked', current === item.id && 'playing'];
@@ -94,6 +80,20 @@ export function LetterChart({ items, marked = [], alphabet = false, label }: Pro
           );
         })}
       </ul>
+      <div className="letter-chart-bar">
+        <button
+          type="button"
+          className="secondary letter-chart-play"
+          disabled={!playable}
+          title={playable ? undefined : 'No Hebrew voice available'}
+          onClick={() => (playingAll ? sp.stop() : play(toPlay, true))}
+        >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            {playingAll ? <rect x="3" y="3" width="10" height="10" rx="1.5" /> : <path d="M4 2.5v11l9.5-5.5z" />}
+          </svg>
+          {playingAll ? 'Stop' : marked.length ? "Play this lesson's letters" : 'Play all'}
+        </button>
+      </div>
     </div>
   );
 }
