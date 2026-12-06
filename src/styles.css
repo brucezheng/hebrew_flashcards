@@ -636,8 +636,13 @@ h4.section-title {
 }
 
 .locked-body {
-  position: relative;
+  display: grid;
   min-height: 18rem;
+}
+
+/* The card sits over the preview in the same grid cell, so the box is as tall as whichever is taller. */
+.locked-body > * {
+  grid-area: 1 / 1;
 }
 
 /* The lesson behind the card: there, but out of reach. */
@@ -649,11 +654,12 @@ h4.section-title {
 }
 
 .locked-card {
-  position: absolute;
-  top: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
+  align-self: start;
+  justify-self: center;
+  margin-top: 1rem;
   width: min(26rem, 100%);
+  /* Positioned, so it paints over the blurred preview (the filter makes that a layer of its own). */
+  position: relative;
   padding: 1.25rem 1.5rem;
   border: 1px solid var(--line);
   border-radius: 12px;

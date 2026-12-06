@@ -25,6 +25,7 @@ export function LockedLesson({
     <div className="lesson locked-lesson" data-testid="lesson-locked">
       <p className="lesson-kicker">
         {lesson.sectionTitle} · Lesson {lesson.number}
+        {lesson.introHeading && ` · ${lesson.title}`}
       </p>
       <h2>{lesson.introHeading ?? lesson.title}</h2>
       <div className="locked-body">
@@ -38,6 +39,7 @@ export function LockedLesson({
             <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2" />
           </svg>
           <h3>Opens after {title}</h3>
+          {/* TODO: this copy is about Sight Reading. When another lesson gets `requires`, give each lock its own text. */}
           <Markdown copy={ui('lesson.locked')} />
           {required.kind === 'words' && (
             <p className="muted small">
