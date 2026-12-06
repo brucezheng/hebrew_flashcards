@@ -32,13 +32,20 @@ describe('content files', () => {
     }
   });
 
-  it('mark only letters of the alphabet on alphabet charts', () => {
+  it('give alphabet charts only a `letters` parameter, of letters on the chart', () => {
     const charts = contentFiles.flatMap((file) => {
       const doc = copyDoc(file);
       const text = [doc.intro, ...doc.sections.map((sec) => sec.body)].join('\n');
-      return [...text.matchAll(/\(demo:alphabet-chart(?:\?letters=([^)]*))?\)/g)].map((m) => ({ file, letters: m[1] }));
+      return [...text.matchAll(/\(demo:alphabet-chart\b([^)]*)\)/g)].map((m) => ({ file, rest: m[1] }));
     });
     expect(charts.length).toBeGreaterThan(0);
-    for (const { file, letters: marked } of charts) expect(() => chartMarks(marked), `src/content/${file}`).not.toThrow();
+    for (const { file, rest } of charts) {
+      const where = `src/content/${file}: demo:alphabet-chart${rest}`;
+      // Nothing, or a query: `demo:alphabet-charts` or `demo:alphabet-chart/…` would draw nothing.
+      expect(rest === '' || rest.startsWith('?'), where).toBe(true);
+      const params = new URLSearchParams(rest.slice(1));
+      expect([...params.keys()].filter((k) => k !== 'letters'), where).toEqual([]);
+      expect(() => chartMarks(params.get('letters') ?? undefined), where).not.toThrow();
+    }
   });
 });

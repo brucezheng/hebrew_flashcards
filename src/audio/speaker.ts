@@ -188,8 +188,11 @@ export class Speaker {
     this.record('file', text, file);
     const audio = new Audio(`${import.meta.env.BASE_URL}audio/${file}`);
     this.audio = audio;
+    let fellBack = false;
+    // A file that fails can report it twice (its error event and play()'s rejection): fall back once.
     const fallback = (why: string) => {
-      if (gen !== this.generation) return;
+      if (fellBack || gen !== this.generation) return;
+      fellBack = true;
       this.record('error', text, `audio file failed (${why}); using speech synthesis`);
       this.audio = null;
       this.speakTts(text, gen, wasBusy, 0, finish);

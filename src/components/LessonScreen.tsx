@@ -652,8 +652,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   );
 }
 
-/** A button in a letter chart (Play, or a letter), where Enter and Space are the button's, not the lesson's. */
-const isChartButton = (target: EventTarget | null) => target instanceof Element && target.closest('.letter-chart button') !== null;
+/**
+ * A letter chart's button (Play, or a letter) reached with the keyboard: Enter and
+ * Space press it rather than move the lesson on. After a mouse click the button keeps
+ * focus but isn't :focus-visible, so Enter still does what the lesson's hint says.
+ */
+const isChartButton = (target: EventTarget | null) =>
+  target instanceof Element && target.closest('.letter-chart button') !== null && target.matches(':focus-visible');
 
 function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) {
   // Read through a ref: turning auto-play on in Settings applies from the next

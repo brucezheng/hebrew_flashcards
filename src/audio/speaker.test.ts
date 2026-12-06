@@ -111,4 +111,24 @@ describe('Speaker.speakEach', () => {
     await vi.runAllTimersAsync();
     expect(steps).toEqual([0, 1, null]);
   });
+
+  it('falls back to speech once when an audio file fails both ways', async () => {
+    /** An audio file that won't load: its error event fires and play() rejects. */
+    class BrokenAudio extends EventTarget {
+      pause() {}
+      play() {
+        setTimeout(() => this.dispatchEvent(new Event('error')), 0);
+        return Promise.reject(new Error('NotSupportedError'));
+      }
+    }
+    vi.stubGlobal('Audio', BrokenAudio);
+    const synth = new FakeSynth();
+    const sp = speakerWith(synth);
+    (sp as unknown as { manifest: Map<string, string> }).manifest.set('א', 'alef.mp3');
+    const steps: (number | null)[] = [];
+    sp.speakEach(['א', 'ב'], (i) => steps.push(i));
+    await vi.runAllTimersAsync();
+    expect(synth.said).toEqual(['א', 'ב']);
+    expect(steps).toEqual([0, 1, null]);
+  });
 });
