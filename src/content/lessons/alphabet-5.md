@@ -2,7 +2,7 @@
 
 The last letters of the alphabet.
 
-![The alphabet chart with this lesson's letters in red: ק Kof, ר Resh, ש Shin, ת Tav](images/ink/alphabet-chart-5.png)
+![The alphabet chart with this lesson's letters in red: ק Kof, ר Resh, ש Shin, ת Tav](demo:alphabet-chart?letters=קרשת)
 
 ## ק
 
@@ -14,7 +14,7 @@ A rounded corner with one leg. Compare ד, whose roof pokes out at a sharp corne
 
 ## ש
 
-Three arms rising from a base, like a crown. The vast majority of the time it makes "sh" sound, but sometimes an "s" sound.
+Three arms rising from a base, like a crown. Most of the time it makes an "sh" sound, but sometimes an "s" sound. So `sh` and `s` are both right.
 
 ## ת
 

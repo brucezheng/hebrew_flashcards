@@ -22,6 +22,8 @@ export interface SpeechLogEntry {
 }
 
 const AFTER_CANCEL_DELAY_MS = 150;
+/** The pause between one text and the next in speakEach. */
+const SEQUENCE_GAP_MS = 350;
 const WATCHDOG_MS = 2500;
 const VOICE_POLL_MS = 250;
 const VOICE_POLL_LIMIT = 20;
@@ -46,7 +48,10 @@ export class Speaker {
   private audio: HTMLAudioElement | null = null;
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private generation = 0;
+  /** Ends the speakEach run that is playing, if there is one. */
+  private sequenceEnd: (() => void) | null = null;
   private version = 0;
+  private searching = true;
 
   init(): void {
     if (this.synth) {
@@ -56,10 +61,12 @@ export class Speaker {
       // Some browsers never fire voiceschanged; poll for a few seconds.
       let polls = 0;
       const poll = setInterval(() => {
-        if (this.voice || ++polls > VOICE_POLL_LIMIT) clearInterval(poll);
-        else this.loadVoices();
+        if (this.voice || ++polls > VOICE_POLL_LIMIT) {
+          clearInterval(poll);
+          this.doneSearching();
+        } else this.loadVoices();
       }, VOICE_POLL_MS);
-    }
+    } else this.doneSearching();
     fetch(`${import.meta.env.BASE_URL}audio/manifest.json`)
       .then((r) => (r.ok ? r.json() : {}))
       .then((json: Record<string, string>) => {
@@ -87,6 +94,11 @@ export class Speaker {
     return this.voice !== null;
   }
 
+  /** True once voice loading has finished without finding a Hebrew voice (not while it is still looking). */
+  get noVoice(): boolean {
+    return !this.searching && this.voice === null;
+  }
+
   hasFile(text: string): boolean {
     return this.manifest.has(nfc(text));
   }
@@ -96,17 +108,66 @@ export class Speaker {
   }
 
   speak(text: string): void {
-    const key = nfc(text);
-    const wasBusy = this.stop();
-    const gen = this.generation;
-    this.record('request', key);
-    const file = this.manifest.get(key);
-    if (file) this.playFile(file, key, gen, wasBusy);
-    else this.speakTts(key, gen, wasBusy, 0);
+    this.endSequence();
+    this.say(text);
+  }
+
+  /**
+   * Say each text in turn, with a short pause between. `onStep` gets the index of
+   * the one being said, then null once the last has ended, or as soon as anything
+   * else is spoken or stop() is called.
+   */
+  speakEach(texts: string[], onStep: (index: number | null) => void): void {
+    this.endSequence();
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      if (this.sequenceEnd === end) this.sequenceEnd = null;
+      onStep(null);
+    };
+    this.sequenceEnd = end;
+    const step = (i: number) => {
+      if (ended) return;
+      if (i >= texts.length) return end();
+      onStep(i);
+      // If speech stalled (see speakTts), the rest would only stall too.
+      this.say(texts[i], () => this.later(SEQUENCE_GAP_MS, () => (this.stalled ? end() : step(i + 1))));
+    };
+    step(0);
   }
 
   /** Stop whatever is playing. Returns true if something was cancelled. */
   stop(): boolean {
+    this.endSequence();
+    return this.halt();
+  }
+
+  private endSequence(): void {
+    const end = this.sequenceEnd;
+    this.sequenceEnd = null;
+    end?.();
+  }
+
+  /** Say one text, cancelling whatever was playing. `onEnd` runs once when it has ended, failed or couldn't play, unless something else was played first. */
+  private say(text: string, onEnd?: () => void): void {
+    const key = nfc(text);
+    const wasBusy = this.halt();
+    const gen = this.generation;
+    let finished = false;
+    const finish = () => {
+      if (finished || gen !== this.generation) return;
+      finished = true;
+      onEnd?.();
+    };
+    this.record('request', key);
+    const file = this.manifest.get(key);
+    if (file) this.playFile(file, key, gen, wasBusy, finish);
+    else this.speakTts(key, gen, wasBusy, 0, finish);
+  }
+
+  /** Cancel the audio or speech that is playing. Returns true if something was. */
+  private halt(): boolean {
     this.generation++;
     for (const t of this.timers) clearTimeout(t);
     this.timers.clear();
@@ -123,27 +184,35 @@ export class Speaker {
     return busy;
   }
 
-  private playFile(file: string, text: string, gen: number, wasBusy: boolean): void {
+  private playFile(file: string, text: string, gen: number, wasBusy: boolean, finish: () => void): void {
     this.record('file', text, file);
     const audio = new Audio(`${import.meta.env.BASE_URL}audio/${file}`);
     this.audio = audio;
+    let fellBack = false;
+    // A file that fails can report it twice (its error event and play()'s rejection): fall back once.
     const fallback = (why: string) => {
-      if (gen !== this.generation) return;
+      if (fellBack || gen !== this.generation) return;
+      fellBack = true;
       this.record('error', text, `audio file failed (${why}); using speech synthesis`);
       this.audio = null;
-      this.speakTts(text, gen, wasBusy, 0);
+      this.speakTts(text, gen, wasBusy, 0, finish);
     };
     audio.addEventListener('playing', () => this.record('start', text, file));
-    audio.addEventListener('ended', () => this.record('end', text, file));
+    audio.addEventListener('ended', () => {
+      this.record('end', text, file);
+      if (this.audio === audio) this.audio = null;
+      finish();
+    });
     audio.addEventListener('error', () => fallback('load error'));
     audio.play().catch((e: unknown) => fallback(String(e)));
   }
 
-  private speakTts(text: string, gen: number, afterCancel: boolean, attempt: number): void {
+  private speakTts(text: string, gen: number, afterCancel: boolean, attempt: number, finish: () => void): void {
     const synth = this.synth;
     const voice = this.voice;
     if (!synth || !voice) {
       this.record('unavailable', text, 'no Hebrew voice');
+      finish();
       return;
     }
     const go = () => {
@@ -154,13 +223,19 @@ export class Speaker {
       u.rate = this.rate;
       this.live.add(u);
       let started = false;
+      /** Given up on by the watchdog: its cancel's error event isn't this text failing. */
+      let abandoned = false;
       const watchdog = this.later(WATCHDOG_MS, () => {
         if (started || gen !== this.generation) return;
         this.record('watchdog', text, `no start after ${WATCHDOG_MS}ms (attempt ${attempt + 1})`);
+        abandoned = true;
         this.live.delete(u);
         synth.cancel();
-        if (attempt < 1) this.speakTts(text, gen, true, attempt + 1);
-        else this.setStalled(true);
+        if (attempt < 1) this.speakTts(text, gen, true, attempt + 1, finish);
+        else {
+          this.setStalled(true);
+          finish();
+        }
       });
       u.onstart = () => {
         started = true;
@@ -171,11 +246,13 @@ export class Speaker {
         this.live.delete(u);
         this.clear(watchdog);
         this.record('end', text);
+        if (!abandoned) finish();
       };
       u.onerror = (e) => {
         this.live.delete(u);
         this.clear(watchdog);
         this.record('error', text, e.error);
+        if (!abandoned) finish();
       };
       if (synth.paused) synth.resume();
       this.record('tts', text, attempt ? `retry ${attempt}` : undefined);
@@ -199,6 +276,12 @@ export class Speaker {
       this.voice = best;
       this.notify();
     }
+  }
+
+  private doneSearching(): void {
+    if (!this.searching) return;
+    this.searching = false;
+    this.notify();
   }
 
   private setStalled(stalled: boolean): void {

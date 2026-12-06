@@ -145,11 +145,17 @@ await enterApp(page);
 
 await page.screenshot({ path: SHOTS + '01-home.png' });
 
-// The flashcard decks and Settings live on the home screen's Legacy tab.
-await page.getByRole('tab', { name: 'Legacy' }).click();
+// Settings open in a dialog from the gear in the header.
 await page.waitForFunction(() => window.__speaker?.hasVoice, null, { timeout: 8000 }).catch(() => {});
+await page.getByRole('button', { name: 'Settings' }).click();
 const voice = await page.textContent('[data-testid=voice-status]');
 check(/he[-_]IL/i.test(voice ?? ''), `Hebrew voice detected: ${voice}`);
+await page.screenshot({ path: SHOTS + '01b-settings.png' });
+await page.keyboard.press('Escape');
+check(!(await page.getByTestId('voice-status').isVisible()), 'Esc closes the settings dialog');
+
+// The flashcard decks live on the home screen's Legacy tab.
+await page.getByRole('tab', { name: 'Legacy' }).click();
 const fontOk = await page.evaluate(async () => {
   await document.fonts.ready;
   return [...document.fonts].some((f) => f.family.includes('Noto Serif Hebrew') && f.status === 'loaded');
@@ -386,9 +392,11 @@ check(await page.isVisible('[data-testid=lesson-intro]'), 'Lesson 1 opens on its
 await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
 await page.keyboard.press('Enter');
 // Each letter page is followed by a quick check: pick that letter by its name.
+// Bet, which has two sounds, then has both its transliterations typed: one, then the other.
 const taught = [];
 let checksAsked = 0;
 let wentBack = false;
+const soundChecks = [];
 for (let i = 0; i < 10 && (await page.isVisible('[data-testid=lesson-teach]')); i++) {
   const glyph = (await page.textContent('.teach-glyph')).trim();
   taught.push(glyph);
@@ -416,10 +424,29 @@ for (let i = 0; i < 10 && (await page.isVisible('[data-testid=lesson-teach]')); 
   const again = await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item));
   await page.keyboard.press(String(again.indexOf(await page.getAttribute('.quiz-card', 'data-answer')) + 1));
   await page.keyboard.press('Enter');
+  if (await page.isVisible('.quiz-card[data-direction=sounds]')) {
+    soundChecks.push(glyph);
+    // Either one first: v.
+    await page.fill('[data-testid=word-input]', 'v');
+    await page.keyboard.press('Enter');
+    check(await page.isVisible('.feedback.right'), `${glyph}: v is one of its transliterations`);
+    await page.keyboard.press('Enter');
+    await page.locator('.quiz-card[data-step=other]').waitFor();
+    // The same one again is sent back with a note, not counted; then the other one.
+    await page.fill('[data-testid=word-input]', 'v');
+    await page.keyboard.press('Enter');
+    check(await page.isVisible('[data-testid=answer-note]'), `${glyph}: typing v again asks for the other one`);
+    await page.screenshot({ path: SHOTS + '13a-lesson-sound-other.png' });
+    await page.fill('[data-testid=word-input]', 'b');
+    await page.keyboard.press('Enter');
+    check(await page.isVisible('.feedback.right'), `${glyph}: b is the other one`);
+    await page.keyboard.press('Enter');
+  }
 }
 check(taught.join(' ') === 'א ב ג ד ה', `Lesson 1 teaches one letter per page: ${taught.join(' ')}`);
 check(checksAsked === 5, `a quick check follows each of the ${checksAsked} letters`);
 check(wentBack, 'a missed quick check goes back to that letter\'s page');
+check(soundChecks.join(' ') === 'ב', `only Bet has its two transliterations typed: ${soundChecks.join(' ')}`);
 check((await page.locator('.letter-tile').count()) === 5, 'summary page shows the 5 letters');
 await page.screenshot({ path: SHOTS + '13b-lesson-ready.png' });
 await page.keyboard.press('Enter');
@@ -532,7 +559,8 @@ if (copyEndpoint === 405) {
 }
 
 // ---------- Reference ----------
-await page.goto(APP);
+// Back on the home screen (Esc above); no reload, so the voice found earlier is still loaded.
+await page.locator('.home-tabs').waitFor();
 await page.getByRole('tab', { name: 'Reference' }).click();
 for (const tab of ['Alphabet', 'Nouns', 'Verbs', 'Possessive suffixes', 'Object suffixes']) {
   await page.getByRole('tab', { name: tab }).click();

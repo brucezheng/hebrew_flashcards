@@ -3,8 +3,11 @@ import { Marked } from 'marked';
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
-/** An image linked as `demo:name` is an animated demo, drawn by the app (see components/demos.tsx). */
-const DEMO = /^demo:([a-z0-9-]+)$/;
+/**
+ * An image linked as `demo:name` is a demo drawn by the app (see components/demos.tsx).
+ * `demo:name?key=value` passes it parameters, like `demo:alphabet-chart?letters=כלמנ`.
+ */
+const DEMO = /^demo:([a-z0-9-]+)(?:\?(.*))?$/;
 
 const marked = new Marked({
   gfm: true,
@@ -18,9 +21,10 @@ const marked = new Marked({
     // the app fills with that demo; its alt text describes it for screen readers.
     paragraph({ tokens }) {
       const image = tokens.length === 1 && tokens[0].type === 'image' ? tokens[0] : undefined;
-      const name = image && DEMO.exec(image.href)?.[1];
+      const [, name, params] = (image && DEMO.exec(image.href)) || [];
       if (!image || !name) return false;
-      return `<div class="md-demo" data-demo="${name}" data-alt="${escapeHtml(image.text)}"></div>\n`;
+      const data = params ? ` data-params="${escapeHtml(params)}"` : '';
+      return `<div class="md-demo" data-demo="${name}"${data} data-alt="${escapeHtml(image.text)}"></div>\n`;
     },
   },
 });

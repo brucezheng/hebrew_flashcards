@@ -6,7 +6,7 @@
 import { nfc } from './hebrew';
 import { shuffle } from './srs';
 import type { Copy, LessonKind, LessonQuiz, LetterEntry, SectionDef } from './types';
-import { BARE_SHIN, dottedVariants, letterTable, normalizeAnswer, wordItem, type WordItem, type WordLetter } from './words';
+import { BARE_SHIN, letterTable, normalizeAnswer, readingsOf, wordItem, type WordItem } from './words';
 
 export interface LessonItem {
   /** The letter as written, NFC. Also the item's ID. */
@@ -16,7 +16,9 @@ export interface LessonItem {
   hebrewName: string;
   /** Transliteration of the Hebrew name. */
   nameTranslit: string;
+  /** Its transliteration; `also` holds any others that are just as right (ב: b, also v). */
   translit: string;
+  also: string[];
   sound: string;
   /** How to recognize it. */
   tip: Copy;
@@ -49,8 +51,6 @@ export interface Lesson {
   known: LessonItem[];
   /** Words lessons: the word bank practice draws from. */
   words: WordItem[];
-  /** Words lessons: letters whose dotted form is written differently (see dottedVariants). */
-  dotted: Map<string, WordLetter[]>;
   /** ID of an earlier lesson that has to be complete before this one opens. */
   requires?: string;
 }
@@ -65,29 +65,41 @@ export interface Section {
   sections: Section[];
 }
 
+/** A letter as the lessons teach it: everything on its lesson page but the tip. */
+export type TaughtLetter = Omit<LessonItem, 'tip'>;
+
+/**
+ * A letter as the lessons teach it, from its card in the alphabet data (keyed by
+ * NFC letter), with the card's `taught` laid over it. A bare ש is taught as one
+ * letter, from Shin's card (its `taught` adds Sin's s).
+ */
+export function taughtLetter(letter: string, byLetter: Map<string, LetterEntry>): TaughtLetter | undefined {
+  const entry = byLetter.get(nfc(letter)) ?? (nfc(letter) === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
+  if (!entry) return undefined;
+  const taught = { ...entry, ...entry.taught };
+  return {
+    id: nfc(letter),
+    name: entry.name,
+    hebrewName: nfc(taught.hebrewName),
+    nameTranslit: taught.nameTranslit,
+    translit: taught.translit,
+    also: taught.also ?? [],
+    sound: taught.sound,
+  };
+}
+
 export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section[] {
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
   const table = letterTable(letters);
-  const dotted = dottedVariants(letters);
   const known: LessonItem[] = []; // in course order: a section's lessons, then its subsections
 
   const build = (def: SectionDef, number: string): Section => {
     const taughtHere: LessonItem[] = [];
     const lessons = def.lessons.map((lesson, i): Lesson => {
       const items = lesson.letters.map(({ letter, tip }): LessonItem => {
-        // A bare ש is taught as one letter, from Shin's card (its `taught` adds Sin's sound).
-        const entry = byLetter.get(nfc(letter)) ?? (nfc(letter) === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
-        if (!entry) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
-        const taught = { ...entry, ...entry.taught };
-        return {
-          id: nfc(letter),
-          name: entry.name,
-          hebrewName: nfc(taught.hebrewName),
-          nameTranslit: taught.nameTranslit,
-          translit: entry.translit,
-          sound: taught.sound,
-          tip,
-        };
+        const taught = taughtLetter(letter, byLetter);
+        if (!taught) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
+        return { ...taught, tip };
       });
       const before = [...taughtHere];
       taughtHere.push(...items);
@@ -115,7 +127,6 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
             throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
           }
         }),
-        dotted,
         requires: lesson.requires,
       };
     });
@@ -213,11 +224,50 @@ const optionsFor = (item: LessonItem, direction: Direction, known: LessonItem[],
 
 /**
  * A letter as a one-letter word, so a typed transliteration can be checked
- * like a word's: right if it's the letter's transliteration (ב and ו are both
- * v, so v is right for either), and near misses spotted the same way.
+ * like a word's: right if it's one of the letter's transliterations (ב is b or
+ * v, and ו is v, so v is right for either), and near misses spotted the same way.
  */
 export function letterWord(item: LessonItem): WordItem {
-  return { word: item.id, count: 0, letters: [{ letter: item.id, name: item.name, translit: item.translit }], translit: item.translit };
+  const letter = { letter: item.id, name: item.name, translit: item.translit, also: item.also };
+  return { word: item.id, count: 0, letters: [letter], translit: item.translit };
+}
+
+// ---------- Quick check ----------
+
+/**
+ * The quick check straight after a letter's page. 'letter': pick it by its
+ * name. Then, for a letter with two transliterations (ב b or v), 'one': type
+ * either of them, and 'other': type the one not typed yet.
+ */
+export type CheckStep = 'letter' | 'one' | 'other';
+
+/** The steps of a letter's quick check, in order. */
+export function checkSteps(item: LessonItem): CheckStep[] {
+  return item.also.length > 0 ? ['letter', 'one', 'other'] : ['letter'];
+}
+
+/** The step after `step` in a letter's quick check, or null when it's done. */
+export function nextCheckStep(item: LessonItem, step: CheckStep): CheckStep | null {
+  const steps = checkSteps(item);
+  return steps[steps.indexOf(step) + 1] ?? null;
+}
+
+/**
+ * The transliterations still right at a typed step: any of the letter's for
+ * 'one', and for 'other' those besides `first`, the one typed at 'one'.
+ */
+export function readingsLeft(item: LessonItem, step: 'one' | 'other', first?: string): string[] {
+  const all = readingsOf(item);
+  return step === 'one' || first === undefined ? all : all.filter((r) => r !== normalizeAnswer(first));
+}
+
+/**
+ * Whether an answer at 'other' is the one already typed at 'one' (`first`).
+ * That's misreading the question, not the letter: they're asked for the
+ * other one again, and it doesn't count.
+ */
+export function isSameAsFirst(answer: string, first: string | undefined): boolean {
+  return first !== undefined && normalizeAnswer(answer) === normalizeAnswer(first);
 }
 
 /**

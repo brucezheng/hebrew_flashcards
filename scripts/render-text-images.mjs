@@ -34,10 +34,6 @@
 //
 // An image with `egyptian: true` is the Egyptian figure: a meaning sign, sound signs, and both in a name.
 //
-// An image with `chart` shows the 22 letters (CHART) right to left, eight to a
-// row, each over its name and sound. `chart: true` is the plain chart; a string
-// of letters, like 'אבגדה', shows the chart with those letters in red.
-//
 // An image with `lookalikes` shows characters that are easy to mix up, big and
 // side by side, each over its name (and `sub`, in grey). `groups` is a list of
 // sets shown next to each other. `sans: true` draws them in Arial, where English
@@ -106,15 +102,6 @@ const IMAGES = [
       { text: 'ארצות', red: 2, translit: 'aratsot', gloss: 'lands' },
     ],
   },
-  // The alphabet chart, then one per letters lesson with that lesson's letters in red.
-  { file: 'alphabet-chart.png', chart: true },
-  { file: 'alphabet-chart-1.png', chart: 'אבגדה' },
-  { file: 'alphabet-chart-2.png', chart: 'וזחטי' },
-  { file: 'alphabet-chart-3.png', chart: 'כלמנ' },
-  { file: 'alphabet-chart-4.png', chart: 'סעפצ' },
-  { file: 'alphabet-chart-5.png', chart: 'קרשת' },
-  // Final forms: the five letters that have one.
-  { file: 'alphabet-chart-6.png', chart: 'כמנפצ' },
   // English characters that look alike, then the Hebrew pair everyone mixes up first.
   {
     file: 'english-look-alikes.png',
@@ -228,6 +215,20 @@ const IMAGES = [
       ],
     },
   },
+  // The three letters with a hard and a soft sound: each with its dot (hard), then without it (soft).
+  {
+    file: 'hard-soft-pairs.png',
+    lookalikes: {
+      hebrew: true,
+      size: 96,
+      groups: [
+        { label: 'Bet', items: [{ text: 'בּ', name: 'b' }, { text: 'ב', name: 'v' }] },
+        { label: 'Kaf', items: [{ text: 'כּ', name: 'k' }, { text: 'כ', name: 'kh' }] },
+        { label: 'Pe', items: [{ text: 'פּ', name: 'p' }, { text: 'פ', name: 'f' }] },
+      ],
+      caption: 'With the dot: the hard sound. Without it: the soft sound.',
+    },
+  },
   // One letter, two sounds. English s, then the same two Hebrew words with Bet's dot.
   {
     file: 's-sounds.png',
@@ -280,32 +281,6 @@ const IMAGES = [
       },
     ],
   },
-];
-
-/** The chart's letters: name and sound, as on the lessons' letter pages (src/data/alphabet.ts). */
-const CHART = [
-  ['א', 'Alef', 'silent'],
-  ['ב', 'Bet', 'v/b'],
-  ['ג', 'Gimel', 'g'],
-  ['ד', 'Dalet', 'd'],
-  ['ה', 'He', 'h'],
-  ['ו', 'Vav', 'v'],
-  ['ז', 'Zayin', 'z'],
-  ['ח', 'Het', 'ẖ'],
-  ['ט', 'Tet', 't'],
-  ['י', 'Yod', 'y'],
-  ['כ', 'Kaf', 'kh/k'],
-  ['ל', 'Lamed', 'l'],
-  ['מ', 'Mem', 'm'],
-  ['נ', 'Nun', 'n'],
-  ['ס', 'Samekh', 's'],
-  ['ע', 'Ayin', 'silent'],
-  ['פ', 'Pe', 'f/p'],
-  ['צ', 'Tsade', 'ts'],
-  ['ק', 'Kof', 'k'],
-  ['ר', 'Resh', 'r'],
-  ['ש', 'Shin', 'sh/s'],
-  ['ת', 'Tav', 't'],
 ];
 
 /** Same width for every image, so text shows at the same size in all of them. */
@@ -394,7 +369,7 @@ function paintFilled(short, full) {
     .join('');
 }
 
-function card({ text, hebrew, marks, pairs, words, sounds, chart, egyptian, filled, lookalikes }) {
+function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes }) {
   if (egyptian) return egyptianCard();
   if (lookalikes) {
     const { groups, sans, hebrew: rtl, guides, caption, size } = lookalikes;
@@ -419,14 +394,6 @@ function card({ text, hebrew, marks, pairs, words, sounds, chart, egyptian, fill
   }
   if (filled) {
     return `<div class="card filled"><div class="short">${escape(filled.short)}</div><div class="arrow">↓</div><div class="full">${paintFilled(filled.short, filled.full)}</div></div>`;
-  }
-  if (chart) {
-    const red = typeof chart === 'string' ? Array.from(chart) : [];
-    const cells = CHART.map(([he, name, sound]) => {
-      const style = red.includes(he) ? ` style="color:${RED}"` : '';
-      return `<div class="letter"${style}><div class="he" lang="he">${escape(he)}</div><div class="name">${escape(name)}</div><div class="sound">${escape(sound)}</div></div>`;
-    }).join('');
-    return `<div class="card chart"><div class="grid" dir="rtl">${cells}</div></div>`;
   }
   if (sounds) {
     const cells = sounds
@@ -507,11 +474,6 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .spelt { display: flex; flex-direction: column; align-items: center; width: 68px; }
       .above { font-size: 22px; color: #6b665e; line-height: 1.2; }
       .gloss { font-size: 28px; color: #6b665e; font-style: italic; }
-      .chart { padding: 12px 8px; }
-      .grid { display: grid; grid-template-columns: repeat(8, 1fr); row-gap: 20px; line-height: 1.2; }
-      .letter .he { font-size: 60px; line-height: 1.4; }
-      .letter .name { font-size: 20px; }
-      .letter .sound { font-size: 18px; opacity: 0.7; }
       .filled { line-height: 1.3; }
       .filled .short, .filled .full { font-size: 48px; }
       .egy { line-height: 1.25; }

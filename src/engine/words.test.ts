@@ -18,8 +18,7 @@ import {
   type Reading,
   type ReadingTotals,
   type WordPractice,
-  dottedVariants,
-  findDotReadings,
+  asRead,
   findMixUp,
   findShapeReadings,
   hasVowels,
@@ -34,6 +33,7 @@ import {
   normalizeAnswer,
   pickWords,
   plannedRounds,
+  readingsOf,
   readLetters as readAnswer,
   specialCharacters,
   startWordPractice,
@@ -101,27 +101,39 @@ describe('the word banks', () => {
 describe('transliterating a word', () => {
   it('reads each bare letter the way the lessons teach it', () => {
     expect(item('אלהים').translit).toBe("'lhym");
-    expect(item('בראשית').translit).toBe("vr'shyt"); // ב without dagesh is v; bare ש is shin
-    expect(item('החשך').translit).toBe('hẖshkh');
-    expect(item('ערב').translit).toBe("'rv");
+    expect(item('בראשית').translit).toBe("br'shyt"); // shown with each letter's first reading: ב b, bare ש sh
+    expect(item('החשך').translit).toBe('hẖshkh'); // Final Kaf has one sound, kh
+    expect(item('ערב').translit).toBe("'rb");
     expect(item('עץ').translit).toBe("'ts");
     expect(item('עוף').translit).toBe("'vf");
-    expect(item('בקר').translit).toBe('vkr');
+    expect(item('בקר').translit).toBe('bkr');
   });
 
   it('keeps the letters in reading order, with their names', () => {
-    expect(item('טוב').letters.map((l) => [l.letter, l.name, l.translit])).toEqual([
-      ['ט', 'Tet', 't'],
-      ['ו', 'Vav', 'v'],
-      ['ב', 'Bet', 'v'],
+    expect(item('טוב').letters.map((l) => [l.letter, l.name, readingsOf(l)])).toEqual([
+      ['ט', 'Tet', ['t']],
+      ['ו', 'Vav', ['v']],
+      ['ב', 'Bet', ['b', 'v']],
     ]);
   });
 
-  it("gives each letter the sound it has here and the name the lessons teach", () => {
-    const [bet, shin] = [table.get('ב')!, table.get('ש')!];
-    expect(bet.sound).toBe('v as in "vine"'); // read without a dot, as its v says
-    expect(bet.hebrewName).toBe('בֵּית'.normalize('NFC')); // but called Bet, as taught
-    expect(shin.sound).toMatch(/^sh /);
+  it('takes a letter with two sounds either way, as the lessons teach it', () => {
+    const readings = (letter: string) => readingsOf(table.get(letter)!);
+    expect(readings('ב')).toEqual(['b', 'v']);
+    expect(readings('כ')).toEqual(['k', 'kh']);
+    expect(readings('פ')).toEqual(['p', 'f']);
+    expect(readings('ש')).toEqual(['sh', 's']);
+    expect(readings('ך')).toEqual(['kh']); // the final forms have one sound
+    expect(readings('ף')).toEqual(['f']);
+    expect(readings('ג')).toEqual(['g']);
+  });
+
+  it('gives each letter the sound and the name the lessons teach', () => {
+    const [bet, kaf, shin] = [table.get('ב')!, table.get('כ')!, table.get('ש')!];
+    expect(bet.sound).toBe('b as in "boy" or v as in "vine"');
+    expect(bet.hebrewName).toBe('בֵּית'.normalize('NFC'));
+    expect(kaf.hebrewName).toBe('כַּף'.normalize('NFC')); // Kaf, not Khaf
+    expect(shin.sound).toMatch(/^sh .* or s /);
     for (const l of table.values()) expect(l.sound && l.hebrewName).toBeTruthy();
   });
 
@@ -152,8 +164,17 @@ describe('checking an answer', () => {
   it('is strict about the letters', () => {
     expect(isRight(item('אלהים'), 'lhym')).toBe(false); // missing alef
     expect(isRight(item('חיה'), 'hyh')).toBe(false); // ח is ẖ, not h
-    expect(isRight(item('בראשית'), "br'shyt")).toBe(false);
+    expect(isRight(item('בראשית'), "pr'shyt")).toBe(false);
     expect(normalizeAnswer('ḤYH')).toBe('ẖyh');
+  });
+
+  it('takes either reading of a letter with two sounds', () => {
+    for (const typed of ["br'shyt", "vr'shyt", "br'syt", "vr'syt"]) expect(isRight(item('בראשית'), typed)).toBe(true);
+    for (const typed of ['ky', 'khy']) expect(isRight(item('כי'), typed)).toBe(true);
+    for (const typed of ['pny', 'fny']) expect(isRight(item('פני'), typed)).toBe(true);
+    for (const typed of ['bbt', 'bvt', 'vbt', 'vvt']) expect(isRight(item('בבת'), typed)).toBe(true); // each ב on its own
+    expect(isRight(item('החשך'), 'hẖshk')).toBe(false); // Final Kaf is kh
+    expect(isRight(item('עוף'), "'vp")).toBe(false); // Final Pe is f
   });
 
   it('notices vowels, which no letter is written with', () => {
@@ -165,23 +186,22 @@ describe('checking an answer', () => {
   });
 
   it('spots a word read aloud: right apart from vowels', () => {
-    const dotted = dottedVariants(content.letters);
-    const aloud = (word: string, typed: string) => isRightWithVowels(item(word), typed, dotted);
+    const aloud = (word: string, typed: string) => isRightWithVowels(item(word), typed);
     expect(aloud('טוב', 'tov')).toBe(true); // ו read as o
     expect(aloud('אלהים', 'Elohim')).toBe(true); // א silent, י read as i
-    expect(aloud('בראשית', 'bereshit')).toBe(true); // ב read as בּ, as the pointed word has it
+    expect(aloud('בראשית', 'bereshit')).toBe(true);
+    expect(aloud('בראשית', 'vereshit')).toBe(true);
     expect(aloud('שמים', 'shamayim')).toBe(true);
     expect(aloud('את', 'et')).toBe(true);
     expect(aloud('ארץ', "'erets")).toBe(true);
   });
 
   it('spots a word read left to right', () => {
-    const dotted = dottedVariants(content.letters);
-    const backwards = (word: string, typed: string) => isReadLeftToRight(item(word), typed, dotted);
+    const backwards = (word: string, typed: string) => isReadLeftToRight(item(word), typed);
     expect(backwards('אלהים', "myhl'")).toBe(true); // each letter as written, the order reversed
     expect(backwards('בראשית', "tyhs'rv")).toBe(false); // characters reversed, not letters: sh is still sh
     expect(backwards('בראשית', "tysh'rv")).toBe(true);
-    expect(backwards('בראשית', "tysh'rb")).toBe(true); // ב read as בּ too
+    expect(backwards('בראשית', "tysh'rb")).toBe(true); // ב either way
     expect(backwards('ארץ', "tsr'")).toBe(true);
     expect(backwards('אלהים', "'lhym")).toBe(false); // right
     expect(backwards('אלהים', "myh'")).toBe(false); // a letter left out too
@@ -189,50 +209,16 @@ describe('checking an answer', () => {
   });
 
   it('never takes a right answer as backwards, even when the word reads the same both ways', () => {
-    const dotted = dottedVariants(content.letters);
-    for (const w of words.words) expect(isReadLeftToRight(w, w.translit, dotted)).toBe(false);
+    for (const w of words.words) expect(isReadLeftToRight(w, w.translit)).toBe(false);
   });
 
   it('checks an answer with vowels as usual when a letter is misread too', () => {
-    const dotted = dottedVariants(content.letters);
-    const aloud = (word: string, typed: string) => isRightWithVowels(item(word), typed, dotted);
+    const aloud = (word: string, typed: string) => isRightWithVowels(item(word), typed);
     expect(aloud('חיה', 'hayah')).toBe(false); // ח read as h
     expect(aloud('טוב', 'tav')).toBe(false); // ו isn't a
     expect(aloud('טוב', 'to')).toBe(false); // ב left out
     expect(aloud('טוב', 'tvv')).toBe(false); // no vowels: just right
     expect(aloud('טוב', 'tavv')).toBe(true); // a vowel added, every letter there
-  });
-});
-
-describe('letters read as their dotted forms', () => {
-  const dotted = dottedVariants(content.letters);
-  const readings = (word: string, typed: string) =>
-    findDotReadings(item(word), typed, dotted)?.map((r) => [r.letter.letter, r.readAs.translit]);
-
-  it('knows which letters a dot changes', () => {
-    expect(Object.fromEntries([...dotted].map(([bare, vs]) => [bare, vs.map((v) => v.translit)]))).toEqual({
-      ב: ['b'],
-      כ: ['k'],
-      פ: ['p'],
-      ש: ['s'],
-    });
-  });
-
-  it('spots b, k, p and s for ב, כ, פ and ש', () => {
-    expect(readings('בראשית', "br'shyt")).toEqual([['ב', 'b']]);
-    expect(readings('שמים', 'smym')).toEqual([['ש', 's']]);
-    expect(readings('פני', 'pny')).toEqual([['פ', 'p']]);
-    expect(readings('כי', 'ky')).toEqual([['כ', 'k']]);
-    expect(readings('בראשית', "br'syt")).toEqual([
-      ['ב', 'b'],
-      ['ש', 's'],
-    ]);
-  });
-
-  it('needs everything else to be right', () => {
-    expect(readings('בראשית', "vr'shyt")).toBeUndefined(); // right
-    expect(readings('בראשית', 'brshyt')).toBeUndefined(); // b, and the alef is missing
-    expect(readings('חיה', 'hyh')).toBeUndefined(); // a look-alike, not a dot
   });
 });
 
@@ -257,8 +243,8 @@ describe('Yod typed as an apostrophe', () => {
 });
 
 describe('reading an answer letter by letter', () => {
-  // As the practice passes them: every letter, and the dotted forms (b for בּ).
-  const readable = [...table.values(), ...[...dottedVariants(content.letters).values()].flat()];
+  // As the practice passes them: every letter, each with all its readings.
+  const readable = [...table.values()];
   const readLetters = (word: WordItem, typed: string) => readAnswer(word, typed, readable);
   const read = (word: string, typed: string) => readLetters(item(word), typed).map((r) => [r.letter.letter, r.typed, r.right]);
   const missed = (word: string, typed: string) =>
@@ -275,12 +261,20 @@ describe('reading an answer letter by letter', () => {
       ['ם', 'm', true],
     ]);
     expect(missed('בראשית', "VR’SHYT")).toEqual([]); // compared the way isRight compares
+    expect(missed('בראשית', "br'syt")).toEqual([]); // ב as b, ש as s: both right
+  });
+
+  it('shows the word as the answer read it', () => {
+    const shown = (word: string, typed: string) => asRead(readLetters(item(word), typed));
+    expect(shown('בראשית', "vr'syt")).toBe("vr'syt"); // right: just as typed
+    expect(shown('בראשית', 'vrshyt')).toBe("vr'shyt"); // the letters read right as typed, the alef filled in
+    expect(shown('טוב', '')).toBe('tvb'); // nothing typed: each letter's first reading
   });
 
   it('finds the letter read as something else', () => {
     expect(read('אלהים', "'lkym")[2]).toEqual(['ה', 'k', false]);
     expect(missed('חיה', 'hyh')).toEqual(['ח']); // ẖ typed as h
-    expect(missed('ושמים', 'vsmym')).toEqual(['ש']); // one of sh's two characters
+    expect(missed('ושמים', 'vchmym')).toEqual(['ש']); // one of sh's two characters
     expect(missed('החשך', 'hẖshk')).toEqual(['ך']);
   });
 
@@ -291,9 +285,7 @@ describe('reading an answer letter by letter', () => {
     ]);
     expect(missed('עץ', 'tsts')).toEqual(['ע']);
     expect(missed('ארץ', "'rt")).toEqual(['ץ']);
-    expect(missed('שמים', 'smym')).toEqual(['ש']); // read as Sin
-    expect(missed('בראשית', "br'shyt")).toEqual(['ב']); // read as בּ
-    expect(missed('אשר', "'ssr")).toEqual(['ש']); // ש as ss: one letter off, not two
+    expect(missed('בראשית', "pr'shyt")).toEqual(['ב']); // read as Pe
   });
 
   it('finds a letter left out, with nothing typed for it', () => {
@@ -343,6 +335,9 @@ describe('look-alike mix-ups', () => {
     expect(mixUp('ארץ', "'dts")).toEqual(['ר', 'ד']);
     expect(mixUp('ויאמר', "vn'mr")).toEqual(['י', 'ן']); // a short stroke read as a long one
     expect(mixUp('ויאמר', "vl'mr")).toBeNull(); // י read as ל: not look-alikes
+    expect(mixUp('ברא', "kr'")).toEqual(['ב', 'כ']); // either reading of the look-alike
+    expect(mixUp('ברא', "khr'")).toEqual(['ב', 'כ']);
+    expect(mixUp('טוב', 'tvk')).toEqual(['ב', 'כ']);
   });
 
   it('needs everything else to be right', () => {
@@ -362,6 +357,7 @@ describe('look-alike mix-ups', () => {
   it("can't see look-alikes written the same way", () => {
     expect(mixUp('טוב', 'tvv')).toBeNull(); // right
     expect(mixUp('ושמים', 'vshmym')).toBeNull(); // right: ם and מ are both m
+    expect(mixUp('כי', 'ky')).toBeNull(); // right: k is Kaf's as well as Kof's
   });
 });
 

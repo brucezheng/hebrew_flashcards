@@ -9,12 +9,12 @@ import { DevChips, useUnlockAll } from './components/DevChips';
 import { LessonScreen } from './components/LessonScreen';
 import { LockedLesson } from './components/LockedLesson';
 import { Reference } from './components/Reference';
+import { SettingsMenu } from './components/Settings';
 import { SignInScreen } from './components/SignInScreen';
 import { ui } from './copy/content';
 import { Markdown } from './copy/Markdown';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { StreakBadge } from './components/Streak';
-import { SyncPanel } from './components/SyncPanel';
 import { content } from './data';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
@@ -32,10 +32,7 @@ type View =
   | { name: 'session'; deckId: string; mode: StudyMode; queue: string[]; run: number }
   | { name: 'lesson'; lessonId: string; run: number };
 
-/**
- * The home screen's tabs. Legacy holds the flashcard decks from an earlier
- * version of the app, and Settings until it gets a place in the header.
- */
+/** The home screen's tabs. Legacy holds the flashcard decks from an earlier version of the app. */
 type HomeTab = 'lessons' | 'reference' | 'legacy';
 const HOME_TABS: { id: HomeTab; label: string }[] = [
   { id: 'lessons', label: 'Lessons' },
@@ -241,6 +238,7 @@ export function App() {
             </button>
           )}
           <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
+          <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
         </nav>
       </header>
 
@@ -253,6 +251,12 @@ export function App() {
         )}
         {view.name === 'home' && (
           <>
+            {/* Above the tabs, so it's seen from Lessons too, where most of the audio is. */}
+            {speakerState.noVoice && (
+              <div className="notice" role="status" data-testid="no-voice">
+                <Markdown copy={ui('speech.no-voice')} />
+              </div>
+            )}
             <div className="tabs home-tabs" role="tablist">
               {HOME_TABS.map((t) => (
                 <button
@@ -284,61 +288,27 @@ export function App() {
             {homeTab === 'reference' && <Reference />}
 
             {homeTab === 'legacy' && (
-              <>
-                <section className="home-section">
-                  <h2>Flashcards</h2>
-                  <Markdown copy={ui('home.legacy-note')} className="muted small" />
-                  <ul className="deck-list">
-                    {decks.map((d) => {
-                      const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
-                      const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
-                      return (
-                        <li key={d.id}>
-                          <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
-                            <span className="deck-title">{d.title}</span>
-                            <span className="muted small">{d.subtitle}</span>
-                            <span className="deck-counts">
-                              <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-
-                <section className="settings">
-                  <h2>Settings</h2>
-                  <SyncPanel />
-                  <label>
-                    New cards per session
-                    <input
-                      type="number"
-                      min={0}
-                      max={200}
-                      value={settings.newPerSession}
-                      onChange={(e) => updateSettings({ newPerSession: Math.max(0, Number(e.target.value) || 0) })}
-                    />
-                  </label>
-                  <label>
-                    Speech rate
-                    <select value={settings.speechRate} onChange={(e) => updateSettings({ speechRate: Number(e.target.value) })}>
-                      <option value={0.6}>Slow</option>
-                      <option value={0.8}>Relaxed</option>
-                      <option value={1}>Normal</option>
-                    </select>
-                  </label>
-                  <label className="check">
-                    <input type="checkbox" checked={settings.autoPlay} onChange={(e) => updateSettings({ autoPlay: e.target.checked })} />
-                    Play audio automatically when a card appears
-                  </label>
-                  <p className="muted small" data-testid="voice-status">
-                    {speakerState.voiceName
-                      ? `Voice: ${speakerState.voiceName}`
-                      : 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content.'}
-                  </p>
-                </section>
-              </>
+              <section className="home-section">
+                <h2>Flashcards</h2>
+                <Markdown copy={ui('home.legacy-note')} className="muted small" />
+                <ul className="deck-list">
+                  {decks.map((d) => {
+                    const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
+                    const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
+                    return (
+                      <li key={d.id}>
+                        <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
+                          <span className="deck-title">{d.title}</span>
+                          <span className="muted small">{d.subtitle}</span>
+                          <span className="deck-counts">
+                            <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
             )}
           </>
         )}
