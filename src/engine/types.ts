@@ -118,6 +118,8 @@ export interface LessonDef {
   words: WordBankEntry[];
   /** Shown on the "Lesson complete" screen, from a "## Complete" section; may be empty. */
   complete: Copy;
+  /** ID of an earlier lesson that has to be complete before this one opens. */
+  requires?: string;
 }
 
 /** A section of the course: its own lessons, then its subsections. */

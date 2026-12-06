@@ -620,6 +620,70 @@ h4.section-title {
   color: var(--good);
 }
 
+/* Opens once an earlier lesson is complete (LockedLesson.tsx). */
+.lesson-tile.locked {
+  box-shadow: none;
+  background: transparent;
+  border-style: dashed;
+}
+
+.lesson-tile.locked .deck-title {
+  color: var(--muted);
+}
+
+.lesson-tile.locked .lesson-number {
+  color: var(--muted);
+}
+
+.locked-body {
+  display: grid;
+  min-height: 18rem;
+}
+
+/* The card sits over the preview in the same grid cell, so the box is as tall as whichever is taller. */
+.locked-body > * {
+  grid-area: 1 / 1;
+}
+
+/* The lesson behind the card: there, but out of reach. */
+.locked-preview {
+  filter: blur(5px);
+  opacity: 0.55;
+  user-select: none;
+  pointer-events: none;
+}
+
+.locked-card {
+  align-self: start;
+  justify-self: center;
+  margin-top: 1rem;
+  width: min(26rem, 100%);
+  /* Positioned, so it paints over the blurred preview (the filter makes that a layer of its own). */
+  position: relative;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.locked-card h3 {
+  margin: 0.35rem 0 0.25rem;
+}
+
+.locked-card .markdown {
+  margin: 0.5rem 0;
+}
+
+.locked-card .primary {
+  margin-top: 0.5rem;
+}
+
+.locked-icon {
+  color: var(--muted);
+}
+
 .lesson-kicker {
   font-size: 0.85rem;
   color: var(--muted);
@@ -1832,18 +1896,26 @@ tbody th {
 
 /* ---------- Copy editor (npm run dev only) ---------- */
 
-.copy-toggle {
+/* Dev controls, bottom right (components/DevChips.tsx): Unlock all lessons, Edit copy. */
+.dev-chips {
   position: fixed;
   right: 12px;
   bottom: 12px;
   z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.dev-chip {
   font-size: 0.8rem;
   padding: 0.35rem 0.8rem;
   border-radius: 999px;
   box-shadow: var(--shadow);
 }
 
-.copy-toggle.on {
+.dev-chip.on {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);

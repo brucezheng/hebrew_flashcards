@@ -51,6 +51,8 @@ export interface Lesson {
   known: LessonItem[];
   /** Words lessons: the word bank practice draws from. */
   words: WordItem[];
+  /** ID of an earlier lesson that has to be complete before this one opens. */
+  requires?: string;
 }
 
 export interface Section {
@@ -125,13 +127,32 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
             throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
           }
         }),
+        requires: lesson.requires,
       };
     });
     const sections = def.sections.map((sub, i) => build(sub, `${number}.${i + 1}`));
     return { id: def.id, number, title: def.title, intro: def.intro, lessons, sections };
   };
 
-  return defs.map((def, i) => build(def, String(i)));
+  const course = defs.map((def, i) => build(def, String(i)));
+  // A lesson can only wait for one that comes before it, or it could never open.
+  const all = lessonsIn(course);
+  all.forEach((lesson, i) => {
+    if (lesson.requires === undefined) return;
+    const at = all.findIndex((l) => l.id === lesson.requires);
+    if (at < 0) throw new Error(`Lesson ${lesson.id} requires ${lesson.requires}, which isn't in the course`);
+    if (at >= i) throw new Error(`Lesson ${lesson.id} requires ${lesson.requires}, which comes after it`);
+  });
+  return course;
+}
+
+/**
+ * The lesson that has to be completed before this one opens, while it isn't
+ * complete yet; undefined when the lesson is open.
+ */
+export function lockedBy(lesson: Lesson, completed: Record<string, unknown>, all: Lesson[]): Lesson | undefined {
+  if (lesson.requires === undefined || completed[lesson.requires]) return undefined;
+  return all.find((l) => l.id === lesson.requires);
 }
 
 /** Every lesson in a list of sections, in course order. */

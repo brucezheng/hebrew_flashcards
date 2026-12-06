@@ -12,12 +12,14 @@ import {
   isSameAsFirst,
   lessonsIn,
   letterWord,
+  lockedBy,
   nextCheckStep,
   progressThrough,
   readingsLeft,
   startPractice,
   typedName,
 } from './lessons';
+import type { SectionDef } from './types';
 import { findMixUp, findShapeReadings, hasVowels, isRight } from './words';
 
 /** Deterministic random numbers, so failures reproduce. */
@@ -80,6 +82,29 @@ describe('course', () => {
       'alphabet-review',
       'transliteration',
     ]);
+  });
+});
+
+describe('locked lessons', () => {
+  it('keeps Diacritics locked until Sight Reading is complete', () => {
+    const diacritics = lesson('diacritics-intro');
+    expect(lockedBy(diacritics, {}, allLessons)?.id).toBe('transliteration');
+    expect(lockedBy(diacritics, { 'alphabet-review': { completedAt: 1 } }, allLessons)?.id).toBe('transliteration');
+    expect(lockedBy(diacritics, { transliteration: { completedAt: 1 } }, allLessons)).toBeUndefined();
+  });
+
+  it('leaves lessons without a requirement open', () => {
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['diacritics-intro']);
+  });
+
+  it('refuses a requirement that is missing or comes later', () => {
+    const requiring = (id: string, requires: string) => {
+      const set = (defs: SectionDef[]): SectionDef[] =>
+        defs.map((d) => ({ ...d, lessons: d.lessons.map((l) => (l.id === id ? { ...l, requires } : l)), sections: set(d.sections) }));
+      return set(course);
+    };
+    expect(() => buildCourse(requiring('diacritics-intro', 'nope'), content.letters)).toThrow(/isn't in the course/);
+    expect(() => buildCourse(requiring('welcome', 'transliteration'), content.letters)).toThrow(/comes after it/);
   });
 });
 

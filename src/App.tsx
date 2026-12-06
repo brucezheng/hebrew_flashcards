@@ -5,12 +5,13 @@ import { cloud } from './cloud/cloud';
 import { useCloudStatus } from './cloud/useCloud';
 import { cardsInGroup, DeckScreen } from './components/DeckScreen';
 import { CourseOutline } from './components/CourseOutline';
+import { DevChips, useUnlockAll } from './components/DevChips';
 import { LessonScreen } from './components/LessonScreen';
+import { LockedLesson } from './components/LockedLesson';
 import { Reference } from './components/Reference';
 import { SettingsMenu } from './components/Settings';
 import { SignInScreen } from './components/SignInScreen';
 import { ui } from './copy/content';
-import { CopyEditToggle } from './copy/editor';
 import { Markdown } from './copy/Markdown';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { StreakBadge } from './components/Streak';
@@ -18,7 +19,7 @@ import { content } from './data';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
-import { buildCourse, lessonsIn } from './engine/lessons';
+import { buildCourse, lessonsIn, lockedBy, type Lesson } from './engine/lessons';
 import { addReading, ROUNDS_TO_COMPLETE, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
@@ -53,6 +54,8 @@ export function App() {
   const [signInSkipped, setSignInSkipped] = useState(loadSignInSkipped);
   const signedIn = 'user' in cloudStatus;
   const { progress, settings, lessons, practice } = saved;
+  // Dev tools only: every lesson open, for testing.
+  const unlockAll = useUnlockAll();
   // Bumped at local midnight and on coming back to the tab, so "today" (the streak, cards due) is redrawn.
   const [, setClock] = useState(0);
   const now = Date.now();
@@ -192,6 +195,9 @@ export function App() {
 
   const deck = 'deckId' in view ? decks.find((d) => d.id === view.deckId) : undefined;
   const lessonIndex = view.name === 'lesson' ? allLessons.findIndex((l) => l.id === view.lessonId) : -1;
+  /** The lesson to complete before this one opens; none while dev tools unlock everything. */
+  const lockOf = (lesson: Lesson) => (unlockAll ? undefined : lockedBy(lesson, lessons, allLessons));
+  const lockedLesson = lessonIndex >= 0 ? lockOf(allLessons[lessonIndex]) : undefined;
 
   // The sign-in screen: for signed-out visitors who haven't chosen to continue
   // without signing in, and for everyone signed out who hasn't onboarded at the
@@ -211,7 +217,7 @@ export function App() {
             if (onboardingPending) startOnboarding();
           }}
         />
-        {import.meta.env.DEV && <CopyEditToggle />}
+        <DevChips />
       </>
     );
   }
@@ -273,6 +279,7 @@ export function App() {
                   done={lessons}
                   practice={practice}
                   upNext={allLessons.find((l) => !lessons[l.id])?.id}
+                  lockOf={lockOf}
                   onOpen={openLesson}
                 />
               </section>
@@ -331,7 +338,16 @@ export function App() {
           />
         )}
 
-        {view.name === 'lesson' && lessonIndex >= 0 && (
+        {view.name === 'lesson' && lessonIndex >= 0 && lockedLesson && (
+          <LockedLesson
+            lesson={allLessons[lessonIndex]}
+            required={lockedLesson}
+            rounds={practice[lockedLesson.id]?.rounds ?? 0}
+            onOpen={openLesson}
+          />
+        )}
+
+        {view.name === 'lesson' && lessonIndex >= 0 && !lockedLesson && (
           <LessonScreen
             key={`${view.lessonId}#${view.run}`}
             lesson={allLessons[lessonIndex]}
@@ -350,7 +366,7 @@ export function App() {
         )}
 
       </main>
-      {import.meta.env.DEV && <CopyEditToggle />}
+      <DevChips />
     </div>
   );
 }

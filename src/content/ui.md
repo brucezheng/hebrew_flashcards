@@ -38,6 +38,10 @@ Click a letter to hear its name.
 
 Now it's time to practice! Take your time and don't beat yourself up if you don't get it right away.
 
+## lesson.locked
+
+Reading the letters quickly makes everything here a lot easier, so this one opens once you've finished that practice. Come back when it's done!
+
 ## quiz.name-prompt
 
 What is this letter called?

@@ -32,6 +32,8 @@ The home screen has three tabs. **Lessons**, the one it opens on, holds the cour
 
 A section with no lessons yet shows "Coming soon". "Up next" marks the first unfinished lesson in the course.
 
+A lesson can wait for an earlier one: `requires: '<lesson id>'` in the outline (`src/data/course.ts`) keeps it locked until that lesson is complete. Diacritics requires Sight Reading. A locked lesson shows a lock and "Locked" on the home screen. Opening it shows its first page blurred behind a card ("Opens after Sight Reading", with the rounds done and a button to go there; copy in `lesson.locked`). For testing, **Unlock all lessons** (bottom right, beside Edit copy) opens every lesson in this browser without changing any progress. It shows in `npm run dev` and in the PR previews, which build with `VITE_DEV_TOOLS=true`; production builds leave it out.
+
 There are four kinds of lesson:
 
 - A **reading** lesson is pages of text, optionally followed by a true/false quiz. Finishing the last page, or the quiz, completes it.
