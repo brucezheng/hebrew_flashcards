@@ -4,7 +4,7 @@ Welcome to my Biblical Hebrew app!
 
 ![White stone letters spelling "ברוכים הבאים" on a garden wall at the entrance to Jerusalem](images/welcome-jerusalem.jpg)
 
-*That says ברוכים הבאים (brukhim haba'im), "welcome"! It greets you at the entrance to Jerusalem. Image: "Jerusalem entrance hello sign" by Djampa, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jerusalem_entrance_hello_sign.jpg)*
+*That says ברוכים הבאים (berukhim haba'im), "welcome"! It greets you at the entrance to Jerusalem. Image: "Jerusalem entrance hello sign" by Djampa, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jerusalem_entrance_hello_sign.jpg)*
 
 My goal with this app is to help you learn Hebrew with as much fun and as little friction as possible!
 
@@ -12,7 +12,7 @@ My goal with this app is to help you learn Hebrew with as much fun and as little
 Hi, I'm Bruce! I am a software engineer for BibleProject and was a bible nerd before that. I grew up in a bilingual household and also spent some years as an adult traveling the world to learn various languages. I am not a polyglot, but I do have a decent amount of linguistics and language acquisition under my belt.
 
 ### What's next?
-Every lesson contains some kind of quiz, so we'll quiz you before moving on.
+Some pages end with a quick quiz, just to help things sink in. No pressure!
 
 Click the button "Start the quiz" to answer a quick question about this page, then go on to the next part of the lesson. Or click "Skip" to go straight to the home.
 
@@ -40,9 +40,9 @@ Now, I find language learning to be a lot more enjoyable. One of the reasons I l
 1. Embrace discomfort and failure as a part of learning. School teaches us that it's possible to get a 90/100 on every assignment, but in real life there are many things where you can't shortcut around the "being incredibly bad" stage, language learning being one of these things. Frequent failure is the optimal mode for our brain to be in to learn as quickly as possible. 
 2. Don't have a scarcity mindset towards memory. You will forget things all the time. Forgetting something and then remembering it is HOW our brains learn language.
 3. You should not stress about consciously understanding everything in a language. Languages are very complicated and fully understanding every nuance of a language is never necessary for using it. You probably do not understand that much about your legs (what muscles are there, how do the muscle strands coordinate, what muscles are active at which moment in your running motion), but you can use them. The necessary changes that were made to your brain to learn how to run never surfaced to the conscious part of your brain.
-4. A very specific application of (3), you should not stress about memorizing grammatical rules. Did you memorize a rule to know that it's "I go" but "He go**es**"? Language rules aren't really learned until they are internalized, and when they are internalized they aren't explicit, they just feel "right" or "wrong" to us. I think explicitly learning grammar can be a step to that outcome, but it's not even necessary.
+4. As a specific application of (3): you should not stress about memorizing grammatical rules. Did you memorize a rule to know that it's "I go" but "He go**es**"? Language rules aren't really learned until they are internalized, and when they are internalized they aren't explicit, they just feel "right" or "wrong" to us. I think explicitly learning grammar can be a step to that outcome, but it's not even necessary.
 5. Consistent, repeated exposure over time is the main driver of language learning. It just takes a lot of time. You cannot expect it to happen quickly and while you can speed it up by studying more, it will still take a super long time.
-6. The benefit of learning a language does not come all at once when you know it fluently. You can get a lot out of learning a language even if it's just a bit, and this is especially true for biblical hebrew! Even if 10% of church goers knew how to read just the hebrew alphabet (which takes less than a week to know), I feel like that would make a signifiant impact on how we read and relate to the bible.
+6. The benefit of learning a language does not come all at once when you know it fluently. You can get a lot out of learning a language even if it's just a bit, and this is especially true for Biblical Hebrew! Even if 10% of church goers knew how to read just the Hebrew alphabet (which takes less than a week to know), I feel like that would make a significant impact on how we read and relate to the Bible.
 
 ### What's next?
 
