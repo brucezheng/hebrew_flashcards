@@ -33,7 +33,7 @@ export const GLOSSES: Record<string, string> = {
   'כי': 'that',
   'כן': 'so',
   'בקר': 'morning',
-  'זרע': 'seed; yielding',
+  'זרע': 'seed; yielding seed',
   'ערב': 'evening',
   'בין': 'between',
   'בו': 'in it',
