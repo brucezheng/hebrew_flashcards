@@ -10,6 +10,7 @@ import { buildCourse, lessonsIn } from './lessons';
 import {
   MAX_READING_MS,
   MIN_RANKED_LETTERS,
+  PLANNED_ROUNDS,
   WORDS_PER_SESSION,
   addReading,
   answerWord,
@@ -40,6 +41,7 @@ import {
   startLetterPractice,
   startWordPractice,
   stillMissed,
+  wordsInRound,
   wordItem,
   type WordItem,
 } from './words';
@@ -611,5 +613,30 @@ describe('letters practice (Sight Reading Letters)', () => {
     while (!isRoundOver(p)) p = answerWord(p, true, 1000);
     expect(p.reading).toMatchObject({ words: 0, letters: 28 });
     expect(stillMissed([], p)).toEqual([]);
+  });
+});
+
+describe('round sizes', () => {
+  it('start at 10 words, then 15 after 2 rounds, 20 after 5 and 25 after 10', () => {
+    const sizes = Array.from({ length: 13 }, (_, done) => wordsInRound(done));
+    expect(sizes).toEqual([10, 10, 15, 15, 15, 20, 20, 20, 20, 20, 25, 25, 25]);
+    expect(wordsInRound(100)).toBe(25);
+  });
+
+  it('start a normal first round from a saved count that is not a count (NaN, below 0)', () => {
+    for (const bad of [NaN, -1, -Infinity]) expect(wordsInRound(bad)).toBe(WORDS_PER_SESSION);
+    expect(wordsInRound(Infinity)).toBe(WORDS_PER_SESSION);
+  });
+
+  it('keep the planned rounds at their planned size', () => {
+    for (let done = 0; done < PLANNED_ROUNDS; done++) expect(wordsInRound(done)).toBe(WORDS_PER_SESSION);
+  });
+
+  it('give a bigger round that many words, missed words first', () => {
+    const missed = words.words.slice(0, 3).map((w) => w.word);
+    const p = startWordPractice(words.words, missed, seeded(4), wordsInRound(10));
+    expect(p.words).toHaveLength(25);
+    expect(new Set(p.words.map((w) => w.word)).size).toBe(25);
+    for (const w of missed) expect(p.words.map((x) => x.word)).toContain(w);
   });
 });
