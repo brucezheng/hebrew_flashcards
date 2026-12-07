@@ -623,6 +623,11 @@ describe('round sizes', () => {
     expect(wordsInRound(100)).toBe(25);
   });
 
+  it('start a normal first round from a saved count that is not a count (NaN, below 0)', () => {
+    for (const bad of [NaN, -1, -Infinity]) expect(wordsInRound(bad)).toBe(WORDS_PER_SESSION);
+    expect(wordsInRound(Infinity)).toBe(WORDS_PER_SESSION);
+  });
+
   it('keep the planned rounds at their planned size', () => {
     for (let done = 0; done < PLANNED_ROUNDS; done++) expect(wordsInRound(done)).toBe(WORDS_PER_SESSION);
   });

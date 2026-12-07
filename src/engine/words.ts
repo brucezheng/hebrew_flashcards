@@ -395,18 +395,29 @@ export function mergeWordBanks(...banks: WordBankEntry[][]): WordBankEntry[] {
 export const WORDS_PER_SESSION = 10;
 /**
  * More reps as the practice goes on: from the round after `after` rounds, a
- * round has `words` words. The latest step that applies wins.
+ * round has `words` words. Of the steps that apply, the one with the highest
+ * `after` wins, whatever their order here.
  */
-export const ROUND_SIZES: { after: number; words: number }[] = [
+export const ROUND_SIZES: readonly { readonly after: number; readonly words: number }[] = [
   { after: 0, words: WORDS_PER_SESSION },
   { after: 2, words: 15 },
   { after: 5, words: 20 },
   { after: 10, words: 25 },
 ];
 
-/** How many words a round has, given how many rounds were done before it (0 for the first). */
+/**
+ * How many words a round has, given how many rounds were done before it (0
+ * for the first). A count that isn't one (NaN or below 0, from bad saved data)
+ * counts as 0, so the round still starts.
+ */
 export function wordsInRound(roundsDone: number): number {
-  return ROUND_SIZES.filter((step) => roundsDone >= step.after).at(-1)!.words;
+  const done = Number.isFinite(roundsDone) && roundsDone > 0 ? roundsDone : 0;
+  let size = WORDS_PER_SESSION;
+  let at = -1;
+  for (const step of ROUND_SIZES) {
+    if (done >= step.after && step.after > at) [size, at] = [step.words, step.after];
+  }
+  return size;
 }
 
 /** Rounds it takes to complete a words lesson. More rounds after that are extra practice. */
