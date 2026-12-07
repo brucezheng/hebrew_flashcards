@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { speaker } from '../audio/speaker';
 import {
   advance,
@@ -38,10 +38,11 @@ import type { StreakEvent } from '../engine/streak';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
-import { He, PlayButton, SpokenWord } from './Hebrew';
+import { He, PlayButton } from './Hebrew';
 import { LetterChart } from './LetterChart';
 import { Confetti } from './Confetti';
 import { StreakUp } from './Streak';
+import { TeachCard } from './TeachCard';
 import { isTypingTarget } from './StudySession';
 import { Translit, Translits } from './Translit';
 import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
@@ -659,48 +660,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
  */
 const isChartButton = (target: EventTarget | null) =>
   target instanceof Element && target.closest('.letter-chart button') !== null && target.matches(':focus-visible');
-
-function TeachCard({ item, autoPlay }: { item: LessonItem; autoPlay: boolean }) {
-  // Read through a ref: turning auto-play on in Settings applies from the next
-  // card, rather than speaking the card already showing.
-  const autoPlayRef = useRef(autoPlay);
-  autoPlayRef.current = autoPlay;
-  useEffect(() => {
-    if (autoPlayRef.current) speaker.speak(item.hebrewName);
-  }, [item]);
-  return (
-    <div className="card teach-card">
-      <div className="card-front teach-name">
-        <p className="gloss">{item.name}</p>
-        <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
-      </div>
-      <div className="teach-front">
-        <He className="teach-glyph">{item.id}</He>
-      </div>
-      <div className="card-back">
-        <dl className="details">
-          <div>
-            <dt>Pronunciation</dt>
-            <dd>{item.sound}</dd>
-          </div>
-          <div>
-            <dt>Transliteration</dt>
-            <dd>
-              <Translits readings={readingsOf(item)} />
-            </dd>
-          </div>
-          <div>
-            <dt>Hebrew name</dt>
-            <dd>
-              <SpokenWord text={item.hebrewName} /> <span className="detail-gloss">({item.nameTranslit})</span>
-            </dd>
-          </div>
-        </dl>
-        <Markdown copy={item.tip} className="teach-tip" />
-      </div>
-    </div>
-  );
-}
 
 /**
  * A lesson's letters as a list, left to right in alphabetical order. Each letter

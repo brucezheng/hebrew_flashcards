@@ -6,26 +6,19 @@ Here's the whole 22 letters of the Hebrew alphabet. Over the next few lessons we
 
 ### How we will learn each letter
 
-We'll present each letter and then ask you to practice memorizing them. Each letter has a card like so:
+We'll present each letter and then ask you to practice memorizing them. Each letter has a card like this one.
 
-![Bet's page in a lesson, with its parts numbered 1 to 6](images/letter-card-bet.png)
+![Bet's card, as a lesson shows it, with each of its five parts explained in turn](demo:letter-card)
 
-1. **Its name**, the way we say it in English. **Play** says the letter's name out loud. You can also press S.
-2. **The letter**, the way you'll see it written.
-3. **Pronunciation**: the sound the letter makes.
-4. **Transliteration**: how we convert the letter to a latin based letter.
-5. **Hebrew name**: the letter's name written in Hebrew, and how to say it.
+1. This is the card for the letter Bet. Use the arrows to explore the different parts of the card.
+2. **Its name**, written in Hebrew and then in English. Note that the letter's **name** is not the same thing as the sound that the letter makes (in English, this is true for the letter named "double-u").
+3. This is what the letter actually looks like.
+4. **Pronunciation**: the sound the letter makes.
+5. **Transliteration**: how we write the letter with English (Latin) letters.
 6. **Notes**: a little about the letter and a trick or two for remembering it.
+7. Don't try to memorize every field at once. The letter and its sound are what matter most; the rest will stick as you go.
 
-Don't try to memorize every field at once. The letter and its sound are what matter most; the rest will stick as you go.
-
-### A note on patience 
-
-Learning a writing system is a lot of brute force: don't stress if you get something wrong, and just keep practicing. You will remember it eventually! I know this to be true, because you are reading this and therefore have demonstrated your ability to learn a writing system. You can do it again!
-
-### Next: Some quirks about what sounds letters make
-
-Before we start, we'll explore some quirks about what sounds are associated with each letter.
+Before we get started, there are a few more things we want to talk about to clear up any confusion.
 
 ## Quiz: Introducing Letters
 

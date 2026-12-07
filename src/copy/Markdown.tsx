@@ -28,15 +28,25 @@ export function RichText({ text, className = '' }: { text: string; className?: s
   return <div className={`markdown ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/** The demos the copy asks for (`![…](demo:name?params)`), each drawn into its slot in the rendered HTML. */
+/**
+ * The demos the copy asks for (`![…](demo:name?params)`), each drawn into its slot
+ * in the rendered HTML. A demo's steps are the numbered list written straight after
+ * it, which render.ts puts in the slot: one step per item, as HTML.
+ */
 function useDemos(root: HTMLElement | null, html: string) {
-  const [slots, setSlots] = useState<HTMLElement[]>([]);
+  const [slots, setSlots] = useState<{ slot: HTMLElement; steps: string[] }[]>([]);
   useLayoutEffect(() => {
-    setSlots(Array.from(root?.querySelectorAll<HTMLElement>('.md-demo') ?? []));
+    const found = Array.from(root?.querySelectorAll<HTMLElement>('.md-demo') ?? []);
+    setSlots(
+      found.map((slot) => ({
+        slot,
+        steps: Array.from(slot.querySelectorAll(':scope > .md-demo-steps > li'), (li) => li.innerHTML),
+      })),
+    );
   }, [root, html]);
-  return slots.map((slot, i) => {
+  return slots.map(({ slot, steps }, i) => {
     const Demo = DEMOS[slot.dataset.demo ?? ''];
     const params = Object.fromEntries(new URLSearchParams(slot.dataset.params ?? ''));
-    return Demo ? createPortal(<Demo alt={slot.dataset.alt ?? ''} params={params} />, slot, `${html.length}:${i}`) : null;
+    return Demo ? createPortal(<Demo alt={slot.dataset.alt ?? ''} params={params} steps={steps} />, slot, `${html.length}:${i}`) : null;
   });
 }

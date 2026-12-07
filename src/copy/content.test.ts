@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { letters, vowels } from '../data/alphabet';
 import { nouns } from '../data/nouns';
 import { suffixedNouns } from '../data/suffixes';
+import { TOUR_STOPS } from '../components/LetterCardTour';
 import { chartMarks } from '../engine/chart';
 import { UI_KEYS, copyDoc, ui } from './content';
+import { renderMarkdown } from './render';
 
 const nfc = (s: string) => s.normalize('NFC');
 const contentFiles = Object.keys(import.meta.glob('../content/**/*.md')).map((p) => p.replace('../content/', ''));
@@ -23,6 +25,18 @@ describe('content files', () => {
     check('notes/vowels.md', vowels.map((v) => v.name));
     check('notes/nouns.md', nouns.map((n) => n.lemma));
     check('notes/possessive.md', suffixedNouns.map((n) => n.lemma));
+  });
+
+  it('give every letter card tour one step for each of its stops (start, each part of the card, end), in a numbered list straight after it', () => {
+    const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
+    let tours = 0;
+    for (const [file, text] of Object.entries(files)) {
+      for (const [, steps = ''] of renderMarkdown(text).matchAll(/data-demo="letter-card"[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
+        tours++;
+        expect(steps.match(/<li>/g)?.length ?? 0, file).toBe(TOUR_STOPS.length);
+      }
+    }
+    expect(tours).toBeGreaterThan(0);
   });
 
   it('give every letter a note, with a link back to its file and section', () => {
