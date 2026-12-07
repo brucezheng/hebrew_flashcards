@@ -20,6 +20,7 @@ import {
   specialCharacters,
   startLetterPractice,
   startWordPractice,
+  wordsInRound,
   type LetterReading,
   type MixUp,
   type WordItem,
@@ -56,7 +57,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   const [practice, setPractice] = useState(() =>
     lesson.rounds?.lettersOnly
       ? startLetterPractice(lesson.words)
-      : startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]),
+      : startWordPractice(lesson.words, carried, Math.random, wordsInRound(round), plannedRounds(lesson.words)[round]),
   );
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);

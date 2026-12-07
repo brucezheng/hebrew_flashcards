@@ -391,7 +391,24 @@ export function mergeWordBanks(...banks: WordBankEntry[][]): WordBankEntry[] {
 
 // ---------- Practice ----------
 
+/** Words in each of the first rounds, the planned ones included. Later rounds have more (see wordsInRound). */
 export const WORDS_PER_SESSION = 10;
+/**
+ * More reps as the practice goes on: from the round after `after` rounds, a
+ * round has `words` words. The latest step that applies wins.
+ */
+export const ROUND_SIZES: { after: number; words: number }[] = [
+  { after: 0, words: WORDS_PER_SESSION },
+  { after: 2, words: 15 },
+  { after: 5, words: 20 },
+  { after: 10, words: 25 },
+];
+
+/** How many words a round has, given how many rounds were done before it (0 for the first). */
+export function wordsInRound(roundsDone: number): number {
+  return ROUND_SIZES.filter((step) => roundsDone >= step.after).at(-1)!.words;
+}
+
 /** Rounds it takes to complete a words lesson. More rounds after that are extra practice. */
 export const ROUNDS_TO_COMPLETE = 5;
 /** The first rounds, planned so that between them they ask every letter (plannedRounds). Later ones are drawn at random. */
