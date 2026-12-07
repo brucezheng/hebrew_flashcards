@@ -12,6 +12,8 @@ My goal with this app is to help you learn Hebrew with as much fun and as little
 Hi, I'm Bruce! I am a software engineer for BibleProject and was a bible nerd before that. I grew up in a bilingual household and also spent some years as an adult traveling the world to learn various languages. I am not a polyglot, but I do have a decent amount of linguistics and language acquisition under my belt.
 
 ### What's next?
+Every lesson contains some kind of quiz, so we'll quiz you before moving on.
+
 Click the button "Start the quiz" to answer a quick question about this page, then go on to the next part of the lesson. Or click "Skip" to go straight to the home.
 
 ## Quiz: Welcome
@@ -37,14 +39,14 @@ Now, I find language learning to be a lot more enjoyable. One of the reasons I l
 
 1. Embrace discomfort and failure as a part of learning. School teaches us that it's possible to get a 90/100 on every assignment, but in real life there are many things where you can't shortcut around the "being incredibly bad" stage, language learning being one of these things. Frequent failure is the optimal mode for our brain to be in to learn as quickly as possible. 
 2. Don't have a scarcity mindset towards memory. You will forget things all the time. Forgetting something and then remembering it is HOW our brains learn language.
-3. Speaking of memorization, memorizing rules shouldn't be an emphasis. Being able to remember a specific rule may be a way to feel smart, but it's not how our brains actually do language. Did you memorize a rule to know that it's "I go" but "He go**es**"? Language rules aren't really learned until they are internalized, and when they are internalized they aren't explicit, they just feel "right" or "wrong" to us. I think explicitly learning grammar can be a step to that outcome, but it's not even necessary.
-4. Consistent, repeated exposure over time is the main driver of language learning. It just takes a lot of time. You cannot expect it to happen quickly and while you can speed it up by studying more, it will still take a super long time.
-5. You don't need to understand everything you read. Sounding out a verse before you know what it means is still progress, and understanding comes with repeated exposure.
+3. You should not stress about consciously understanding everything in a language. Languages are very complicated and fully understanding every nuance of a language is never necessary for using it. You probably do not understand that much about your legs (what muscles are there, how do the muscle strands coordinate, what muscles are active at which moment in your running motion), but you can use them. The necessary changes that were made to your brain to learn how to run never surfaced to the conscious part of your brain.
+4. A very specific application of (3), you should not stress about memorizing grammatical rules. Did you memorize a rule to know that it's "I go" but "He go**es**"? Language rules aren't really learned until they are internalized, and when they are internalized they aren't explicit, they just feel "right" or "wrong" to us. I think explicitly learning grammar can be a step to that outcome, but it's not even necessary.
+5. Consistent, repeated exposure over time is the main driver of language learning. It just takes a lot of time. You cannot expect it to happen quickly and while you can speed it up by studying more, it will still take a super long time.
 6. The benefit of learning a language does not come all at once when you know it fluently. You can get a lot out of learning a language even if it's just a bit, and this is especially true for biblical hebrew! Even if 10% of church goers knew how to read just the hebrew alphabet (which takes less than a week to know), I feel like that would make a signifiant impact on how we read and relate to the bible.
 
 ### What's next?
 
-We're going to take some quiz questions, then I'll tell you how this app works.
+We'll explore how I am applying my language learning mindset to the app.
 
 ## Quiz: The mindset to learning languages
 
@@ -52,12 +54,12 @@ We're going to take some quiz questions, then I'll tell you how this app works.
   You can't shortcut around the "being incredibly bad" stage. Frequent failure is the best mode for your brain to learn as quickly as possible.
 - True: Forgetting something and then remembering it is how your brain learns a language.
   You will forget things all the time, and that's part of how it works.
+- False: To use a language, you need to consciously understand how it all works.
+  You can run without knowing which muscles fire when. A lot of language learning happens the same way, below the surface.
 - False: To use a language well, you first need to memorize its grammar rules.
   Rules aren't really learned until they're internalized, and then they just feel "right" or "wrong". Did you memorize a rule to know it's "I go" but "he go**es**"?
 - True: Consistent, repeated exposure over time is the main driver of language learning.
   Studying more can speed it up, but it still takes a long time.
-- True: Sounding out a verse before you know what it means is still progress.
-  You don't need to understand everything you read. Understanding comes with repeated exposure.
 - False: Learning a language only pays off once you're fluent.
   Even a little goes a long way, especially with Biblical Hebrew: just knowing the alphabet changes how you read the Bible.
 
