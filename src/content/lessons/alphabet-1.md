@@ -1,8 +1,8 @@
-# Alef to He
+# Alef to Dalet
 
-Alright! We're gonna start actually learning letters of the alphabet, starting with the first five. You already know two, because the word alphabet comes from the first two letters of the hebrew alphabet, alef + bet!
+Alright! We're gonna start actually learning letters of the alphabet, starting with the first four. You already know two, because the word alphabet comes from the first two letters of the hebrew alphabet, alef + bet!
 
-![The alphabet chart with this lesson's letters in red: א Alef, ב Bet, ג Gimel, ד Dalet, ה He](demo:alphabet-chart?letters=אבגדה)
+![The alphabet chart with this lesson's letters in red: א Alef, ב Bet, ג Gimel, ד Dalet](demo:alphabet-chart?letters=אבגד)
 
 ### A note on patience 
 
@@ -26,10 +26,6 @@ Something that distinguishes this letter is that it has two "feet".
 
 It kind of looks like a door to me, and that's how I personally remember it's a "d".
 
-## ה
-
-Like Dalet (ד), with a second, shorter leg on the left that does not touch the roof. At the end of a word ה is often silent.
-
 ## Complete
 
-You're already 22% done with learning the alphabet!
+You're already 18% done with learning the alphabet!

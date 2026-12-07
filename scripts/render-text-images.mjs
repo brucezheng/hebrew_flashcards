@@ -120,6 +120,18 @@ const IMAGES = [
     },
   },
   {
+    file: 'he-het.png',
+    lookalikes: {
+      hebrew: true,
+      groups: [
+        [
+          { text: 'ה', name: 'He', sub: 'h' },
+          { text: 'ח', name: 'Het', sub: 'ẖ' },
+        ],
+      ],
+    },
+  },
+  {
     file: 'vav-yod.png',
     lookalikes: {
       hebrew: true,
