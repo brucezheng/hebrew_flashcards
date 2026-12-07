@@ -8,9 +8,7 @@ You'll start to notice, some of these look really similar to each other:
 
 ![ה He (h) next to ח Het (ẖ). Both have a roof and two legs. He's left leg is shorter and doesn't touch the roof; Het's reaches all the way up.](images/ink/he-het.png)
 
-First of all, they used to look *even* more similar to each other written by hand in Jesus' time.
-
-Second of all, this happens in english too: 
+This happens in English too:
 
 ![Lowercase l and capital I, then the letter O and the numeral 0, in a plain font where each pair looks almost the same](images/ink/english-look-alikes.png)
 
