@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parentOf, resolveRoute, routePath, type Known, type Route } from './routes';
 
 const known: Known = {
-  isLesson: (id) => ['welcome', 'alphabet-1', 'sight-reading-letters'].includes(id),
+  lessonPages: (id) => ({ welcome: 4, 'alphabet-1': 6, 'sight-reading-letters': 1 })[id],
   deckGroups: (id) => ({ letters: [], 'verbs:qal.perf': ['קטל', 'שמר'], nouns: [] })[id],
 };
 
@@ -22,7 +22,9 @@ describe('routePath and resolveRoute', () => {
     { name: 'deck', deckId: 'verbs:qal.perf', group: 'קטל' },
     { name: 'session', deckId: 'nouns', mode: 'study', group: null },
     { name: 'session', deckId: 'verbs:qal.perf', mode: 'practice', group: 'שמר' },
-    { name: 'lesson', lessonId: 'welcome' },
+    { name: 'lesson', lessonId: 'welcome', page: 1 },
+    { name: 'lesson', lessonId: 'welcome', page: 3 },
+    { name: 'lesson', lessonId: 'alphabet-1', page: 6 },
   ];
 
   it('round-trips every kind of screen', () => {
@@ -40,6 +42,8 @@ describe('routePath and resolveRoute', () => {
       '/legacy/nouns/study',
       `/legacy/verbs:qal.perf/practice?group=${encodeURIComponent('שמר')}`,
       '/lessons/welcome',
+      '/lessons/welcome/3',
+      '/lessons/alphabet-1/6',
     ]);
   });
 });
@@ -50,8 +54,18 @@ describe('resolveRoute: addresses that name nothing real', () => {
     expect(at('/lessons')).toEqual({ name: 'lessons' });
   });
 
-  it('keeps the lesson when the rest of the path is extra', () => {
-    expect(at('/lessons/alphabet-1/3')).toEqual({ name: 'lesson', lessonId: 'alphabet-1' });
+  it('sends a page the lesson does not have to its intro', () => {
+    const intro = { name: 'lesson', lessonId: 'alphabet-1', page: 1 };
+    expect(at('/lessons/alphabet-1/7')).toEqual(intro);
+    expect(at('/lessons/alphabet-1/0')).toEqual(intro);
+    expect(at('/lessons/alphabet-1/bet')).toEqual(intro);
+    expect(at('/lessons/alphabet-1/3/extra')).toEqual(intro);
+    expect(at('/lessons/sight-reading-letters/2')).toEqual({ name: 'lesson', lessonId: 'sight-reading-letters', page: 1 });
+  });
+
+  it('writes page 1 as the bare lesson address, and drops leading zeros', () => {
+    expect(routePath(at('/lessons/welcome/1'))).toBe('/lessons/welcome');
+    expect(routePath(at('/lessons/welcome/02'))).toBe('/lessons/welcome/2');
   });
 
   it('sends an unknown reference table to the alphabet', () => {
@@ -84,6 +98,7 @@ describe('resolveRoute: addresses that name nothing real', () => {
     expect(routePath(at('/legacy/'))).toBe('/legacy');
     expect(routePath(at('/index.html'))).toBe('/');
     expect(routePath(at('/lessons/welcome/'))).toBe('/lessons/welcome');
+    expect(routePath(at('/lessons/welcome/3/'))).toBe('/lessons/welcome/3');
   });
 
   it('survives a malformed escape', () => {
@@ -95,7 +110,7 @@ describe('parentOf', () => {
   it('goes up one level', () => {
     expect(parentOf({ name: 'lessons' })).toBeNull();
     expect(parentOf({ name: 'reference', tab: 'nouns' })).toBeNull();
-    expect(parentOf({ name: 'lesson', lessonId: 'welcome' })).toEqual({ name: 'lessons' });
+    expect(parentOf({ name: 'lesson', lessonId: 'welcome', page: 3 })).toEqual({ name: 'lessons' });
     expect(parentOf({ name: 'legacy' })).toEqual({ name: 'lessons' });
     expect(parentOf({ name: 'deck', deckId: 'letters', group: null })).toEqual({ name: 'legacy' });
   });

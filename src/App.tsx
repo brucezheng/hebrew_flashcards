@@ -16,13 +16,13 @@ import { ui } from './copy/content';
 import { Markdown } from './copy/Markdown';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { StreakBadge } from './components/Streak';
-import { Link, RouterProvider, useRouter } from './router/router';
-import type { Known, Route } from './router/routes';
+import { entryState, goBack, Link, RouterProvider, useRouter } from './router/router';
+import { routePath, type Known, type Route } from './router/routes';
 import { content } from './data';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
-import { buildCourse, lessonsIn, lockedBy, type Lesson } from './engine/lessons';
+import { buildCourse, lessonPageCount, lessonsIn, lockedBy, type Lesson } from './engine/lessons';
 import { addReading, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
@@ -44,9 +44,9 @@ export function App() {
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
   const [saved, setSaved] = useState(loadState);
   const known = useMemo<Known>(() => {
-    const lessonIds = new Set(allLessons.map((l) => l.id));
+    const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
     const deckGroups = new Map(decks.map((d) => [d.id, d.groups.map((g) => g.key)]));
-    return { isLesson: (id) => lessonIds.has(id), deckGroups: (id) => deckGroups.get(id) };
+    return { lessonPages: (id) => lessonPages.get(id), deckGroups: (id) => deckGroups.get(id) };
   }, [allLessons, decks]);
   const router = useRouter(known);
   const { route, navigate, up } = router;
@@ -123,7 +123,7 @@ export function App() {
   const startOnboarding = () => {
     setSaved((s) => ({ ...s, onboarding: { version: ONBOARDING.version, at: Date.now() } }));
     // In place of the address it opened on, so Back doesn't land somewhere that sends it here again.
-    navigate({ name: 'lesson', lessonId: ONBOARDING.lessonId }, { replace: true });
+    navigate({ name: 'lesson', lessonId: ONBOARDING.lessonId, page: 1 }, { replace: true });
   };
   // Signed in (or no cloud sync): open the lesson. After signing in, wait for the
   // synced state first: an account that already went through onboarding skips it.
@@ -196,7 +196,19 @@ export function App() {
   /** Open a lesson. Opening the one that's showing starts it again from its intro. */
   const openLesson = (lessonId: string) => {
     const again = route.name === 'lesson' && route.lessonId === lessonId;
-    navigate({ name: 'lesson', lessonId }, { state: { run: again ? run + 1 : 0 } });
+    navigate({ name: 'lesson', lessonId, page: 1 }, { state: { run: again ? run + 1 : 0 } });
+  };
+
+  /**
+   * The lesson on screen moved to another of its pages. Back to the page this
+   * one was opened from goes back in history, so its own Back button and the
+   * browser's agree; any other page is a new entry.
+   */
+  const openPage = (page: number) => {
+    if (route.name !== 'lesson') return;
+    const to: Route = { ...route, page };
+    if (entryState().from === routePath(to)) goBack();
+    else navigate(to, { state: { run } });
   };
 
   const onGrade = (cardId: string, grade: Grade) =>
@@ -397,6 +409,8 @@ export function App() {
               streak={streak}
               onOpen={openLesson}
               onExit={up}
+              page={route.page}
+              onPage={openPage}
             />
           )}
 

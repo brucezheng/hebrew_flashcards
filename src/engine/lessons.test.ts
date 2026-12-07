@@ -11,6 +11,7 @@ import {
   checkSteps,
   chooseOptions,
   isSameAsFirst,
+  lessonPageCount,
   lessonsIn,
   letterWord,
   lockedBy,
@@ -86,6 +87,25 @@ describe('course', () => {
       'sight-reading-letters',
       'transliteration',
     ]);
+  });
+});
+
+describe('lesson pages', () => {
+  it('counts the intro as page 1, then each reading page', () => {
+    const welcome = lesson('welcome');
+    expect(welcome.pages.length).toBeGreaterThan(0);
+    expect(lessonPageCount(welcome)).toBe(welcome.pages.length + 1);
+  });
+
+  it('gives a letters lesson a page per letter and the summary', () => {
+    const first = lesson('alphabet-1');
+    expect(first.items.map((i) => i.name)).toEqual(['Alef', 'Bet', 'Gimel', 'Dalet']);
+    expect(lessonPageCount(first)).toBe(6);
+  });
+
+  it('gives review and words lessons the intro alone', () => {
+    expect(lessonPageCount(lesson('alphabet-review'))).toBe(1);
+    expect(lessonPageCount(lesson('transliteration'))).toBe(1);
   });
 });
 

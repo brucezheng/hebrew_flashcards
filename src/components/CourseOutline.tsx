@@ -107,7 +107,7 @@ function LessonTile({
           : '';
   return (
     <Link
-      to={{ name: 'lesson', lessonId: lesson.id }}
+      to={{ name: 'lesson', lessonId: lesson.id, page: 1 }}
       className={`lesson-tile ${locked ? 'locked' : done ? 'done' : next ? 'next' : ''}`}
       data-lesson={lesson.id}
     >

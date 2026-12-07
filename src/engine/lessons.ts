@@ -187,6 +187,18 @@ export function lockedBy(lesson: Lesson, completed: Record<string, unknown>, all
   return all.find((l) => l.id === lesson.requires);
 }
 
+/**
+ * How many pages a lesson has, as its address counts them (/lessons/<id>/<page>):
+ * the intro is page 1. A reading lesson then has a page per section of its
+ * file; a letters lesson a page per letter, then the summary. A review or words
+ * lesson is the intro alone. Quizzes, quick checks and practice aren't pages:
+ * they belong to the page they follow.
+ */
+export function lessonPageCount(lesson: Lesson): number {
+  if (lesson.kind === 'reading') return lesson.pages.length + 1;
+  return lesson.items.length > 0 ? lesson.items.length + 2 : 1;
+}
+
 /** Every lesson in a list of sections, in course order. */
 export function lessonsIn(sections: Section[]): Lesson[] {
   return sections.flatMap((s) => [...s.lessons, ...lessonsIn(s.sections)]);
