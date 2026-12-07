@@ -12,6 +12,6 @@ The letters with two sounds can be written either way: Bet (ב) as `b` or `v`, K
 
 Note that the transliteration without vowels will not parse as a real word (since it's missing vowels). Don't worry about that, this is just practice for you to get reading super fast.
 
-Do this one at least **five times** to move on.
+Each round brings a new set of words. Do this one at least **five times** to move on.
 
 ## Complete

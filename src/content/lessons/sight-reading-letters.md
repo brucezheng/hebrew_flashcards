@@ -1,6 +1,6 @@
 # Practice: Sight Reading Letters
 
-Before we read whole words, let's get quick at reading the letters on their own. Each letter shows up by itself, with no answers to pick from: just type its transliteration.
+Before we read whole words, let's get quick at reading the letters on their own. Every round has every letter, each one by itself, with no answers to pick from: just type its transliteration.
 
 Alef (א) and Ayin (ע) are both `'`, and Het (ח) is `ẖ`. There are buttons for those under the box.
 

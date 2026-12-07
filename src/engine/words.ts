@@ -5,6 +5,7 @@
 // a missed word comes back at the start of the next round.
 
 import { isMark, nfc } from './hebrew';
+import { shuffle } from './srs';
 import type { LetterEntry, WordBankEntry } from './types';
 
 export interface WordLetter {
@@ -558,8 +559,6 @@ export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count =
  * A round of words, easiest first (see easiestFirst). With a plan: its
  * required words, then words missed earlier (as many as fit), then its filler.
  * Without one: the missed words, then fresh ones picked from the bank.
- * `lettersOnly`: a letters practice, whose bank is single letters; each is
- * asked as a letter on its own (see isLetterQuestion).
  */
 export function startWordPractice(
   bank: WordItem[],
@@ -567,7 +566,6 @@ export function startWordPractice(
   random: Random = Math.random,
   count = WORDS_PER_SESSION,
   plan?: PlannedRound,
-  lettersOnly = false,
 ): WordPractice {
   const byWord = new Map(bank.map((item) => [item.word, item]));
   const required = plan?.required ?? [];
@@ -579,7 +577,15 @@ export function startWordPractice(
   const chosen = [...required, ...again, ...filler].slice(0, count);
   const rest = bank.filter((item) => !chosen.includes(item));
   const words = [...chosen, ...pickWords(rest, count - chosen.length, random)].sort(easiestFirst);
-  return { words, wordCount: lettersOnly ? 0 : words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
+  return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
+}
+
+/**
+ * A round of a letters practice: every letter in the bank (single letters),
+ * in a random order, each asked as a letter on its own (see isLetterQuestion).
+ */
+export function startLetterPractice(bank: WordItem[], random: Random = Math.random): WordPractice {
+  return { words: shuffle(bank, random), wordCount: 0, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
 }
 
 /** A letter asked on its own, as a one-letter item. */

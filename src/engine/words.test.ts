@@ -37,6 +37,7 @@ import {
   readingsOf,
   readLetters as readAnswer,
   specialCharacters,
+  startLetterPractice,
   startWordPractice,
   stillMissed,
   wordItem,
@@ -589,31 +590,26 @@ describe('word practice', () => {
 
 describe('letters practice (Sight Reading Letters)', () => {
   const letters = lessonsIn(buildCourse(course, content.letters)).find((l) => l.id === 'sight-reading-letters')!;
-  const { size, lettersOnly } = letters.rounds!;
 
-  it('counts each letter by how often the Sight Reading words have it', () => {
-    const count = (letter: string) => letters.words.find((w) => w.word === letter)!.count;
-    expect(count('א')).toBeGreaterThan(count('ס'));
-    expect(count('ס')).toBeGreaterThan(0); // only in Psalm 2
-  });
-
-  it('asks every letter and final form between its two planned rounds, the commonest first', () => {
-    const [first, second] = plannedRounds(letters.words, undefined, size);
-    const asked = [...first.required, ...first.filler, ...second.required, ...second.filler].map((w) => w.word);
-    expect(asked.sort()).toEqual(letters.words.map((w) => w.word).sort());
-    expect(Math.min(...first.required.map((w) => w.count))).toBeGreaterThanOrEqual(Math.max(...second.required.map((w) => w.count)));
+  it('asks every letter and final form each round, in a different order', () => {
+    const all = letters.words.map((w) => w.word).sort();
+    expect(all).toHaveLength(27);
+    const first = startLetterPractice(letters.words, seeded(1));
+    const second = startLetterPractice(letters.words, seeded(2));
+    expect(first.words.map((w) => w.word).sort()).toEqual(all);
+    expect(second.words.map((w) => w.word).sort()).toEqual(all);
+    expect(first.words.map((w) => w.word)).not.toEqual(second.words.map((w) => w.word));
   });
 
   it('asks each one as a letter on its own, and reads no words', () => {
-    let p = startWordPractice(letters.words, [], seeded(1), size, plannedRounds(letters.words, undefined, size)[0], lettersOnly);
-    expect(p.words).toHaveLength(size);
+    let p = startLetterPractice(letters.words, seeded(1));
     expect(isLetterQuestion(p)).toBe(true);
     const missed = p.words[0];
     p = answerWord(p, false, 1000);
     // A missed letter comes back at the end of the round, and isn't carried into the next.
     expect(p.words.at(-1)?.word).toBe(missed.word);
     while (!isRoundOver(p)) p = answerWord(p, true, 1000);
-    expect(p.reading).toMatchObject({ words: 0, letters: size + 1 });
+    expect(p.reading).toMatchObject({ words: 0, letters: 28 });
     expect(stillMissed([], p)).toEqual([]);
   });
 });

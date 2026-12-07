@@ -6,7 +6,7 @@
 import { nfc } from './hebrew';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LessonQuiz, LetterEntry, SectionDef } from './types';
-import { BARE_SHIN, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, WORDS_PER_SESSION, type WordItem } from './words';
+import { BARE_SHIN, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type WordItem } from './words';
 
 export type { Direction } from './types';
 
@@ -75,9 +75,7 @@ export interface Section {
 export interface Rounds {
   /** Rounds it takes to complete the lesson; any after that are extra practice. */
   toComplete: number;
-  /** Questions in a round, not counting missed letters asked again. */
-  size: number;
-  /** A letters practice: its bank is single letters, each read on its own (no words). */
+  /** A letters practice: its bank is single letters, and every round asks each of them on its own (no words). */
   lettersOnly: boolean;
 }
 
@@ -158,7 +156,6 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
           lesson.kind === 'words'
             ? {
                 toComplete: lesson.roundsToComplete ?? ROUNDS_TO_COMPLETE,
-                size: lesson.roundSize ?? WORDS_PER_SESSION,
                 lettersOnly: words.every((w) => w.letters.length === 1),
               }
             : undefined,

@@ -18,6 +18,7 @@ import {
   readingsOf,
   readLetters,
   specialCharacters,
+  startLetterPractice,
   startWordPractice,
   type LetterReading,
   type MixUp,
@@ -52,10 +53,11 @@ interface Props {
  * letter shows which letters were read right, with a small card for each of the others.
  */
 export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFinish, onExit }: Props) {
-  const [practice, setPractice] = useState(() => {
-    const { size, lettersOnly } = lesson.rounds!;
-    return startWordPractice(lesson.words, carried, Math.random, size, plannedRounds(lesson.words, undefined, size)[round], lettersOnly);
-  });
+  const [practice, setPractice] = useState(() =>
+    lesson.rounds?.lettersOnly
+      ? startLetterPractice(lesson.words)
+      : startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]),
+  );
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
   /** Answered with "I don't know". */

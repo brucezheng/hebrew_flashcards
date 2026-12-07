@@ -1,6 +1,5 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { parseTrueFalse } from '../engine/quiz';
-import { nfc } from '../engine/hebrew';
 import type { Copy, Direction, LessonDef, LessonKind, LessonQuiz, SectionDef, WordBankEntry } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
@@ -41,8 +40,6 @@ interface LessonOrder {
   words?: WordBankEntry[];
   /** 'words' lessons: rounds to complete it (default ROUNDS_TO_COMPLETE). */
   roundsToComplete?: number;
-  /** 'words' lessons: questions in a round (default WORDS_PER_SESSION). */
-  roundSize?: number;
   /** An earlier lesson that has to be complete before this one opens (locked until then). */
   requires?: string;
   /** 'review' lessons: the earlier lesson in its section the review starts from (default: the section's first). */
@@ -87,8 +84,8 @@ const OUTLINE: SectionOrder[] = [
           { id: 'alphabet-6', kind: 'letters' },
           // Typing transliterations is left to Sight Reading Letters, straight after.
           { id: 'alphabet-review', kind: 'review', asks: ['name', 'letter'] },
-          // Every letter on its own, the commonest first: two rounds of 14 cover all 27 (see plannedRounds).
-          { id: 'sight-reading-letters', kind: 'words', words: letterBank(SIGHT_READING), roundsToComplete: 2, roundSize: 14 },
+          // Every letter and final form on its own, all of them each round.
+          { id: 'sight-reading-letters', kind: 'words', words: letterBank('אבגדהוזחטיכךלמםנןסעפףצץקרשת'), roundsToComplete: 2 },
           // Sight Reading Words. Its ID is from when it was the only Sight Reading.
           { id: 'transliteration', kind: 'words', words: glossed(SIGHT_READING), requires: 'sight-reading-letters' },
         ],
@@ -103,11 +100,9 @@ const OUTLINE: SectionOrder[] = [
   },
 ];
 
-/** Every letter in a word bank, as a one-letter word, counted by how often it occurs there. */
-export function letterBank(bank: WordBankEntry[]): WordBankEntry[] {
-  const counts = new Map<string, number>();
-  for (const { word, count } of bank) for (const letter of nfc(word)) counts.set(letter, (counts.get(letter) ?? 0) + count);
-  return [...counts].map(([word, count]) => ({ word, count }));
+/** Letters as a bank of one-letter words, for a letters practice. */
+function letterBank(letters: string): WordBankEntry[] {
+  return [...letters].map((word) => ({ word, count: 0 }));
 }
 
 /** A word bank with each word's meaning from src/data/glosses.ts. */
@@ -160,7 +155,7 @@ export function readingPages(
   return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, quizzes };
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -174,8 +169,8 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
   if ((reviewFrom || asks) && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`reviewFrom\` or \`asks\``);
   if (asks?.length === 0) throw new Error(`Lesson ${id}: \`asks\` needs at least one way to ask`);
-  if ((roundsToComplete !== undefined || roundSize !== undefined) && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has rounds`);
-  for (const n of [roundsToComplete, roundSize]) if (n !== undefined && !(Number.isInteger(n) && n > 0)) throw new Error(`Lesson ${id}: rounds need a whole number above 0, not ${n}`);
+  if (roundsToComplete !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundsToComplete\``);
+  if (roundsToComplete !== undefined && !(Number.isInteger(roundsToComplete) && roundsToComplete > 0)) throw new Error(`Lesson ${id}: \`roundsToComplete\` needs a whole number above 0, not ${roundsToComplete}`);
   const intro = copy(file, null);
   const reading = kind === 'reading' ? readingPages(file, intro, sections) : undefined;
   return {
@@ -193,7 +188,6 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
     reviewFrom,
     asks,
     roundsToComplete,
-    roundSize,
   };
 }
 

@@ -90,7 +90,7 @@ The letters are all there, just read left to right! Hebrew goes the other way, s
 
 **Welcome to a new practice module!**
 
-Practice modules are intended to be repeated a number of times; every round, what you get tested on changes.
+Practice modules are intended to be repeated a number of times.
 
 Keep doing this until you feel like it's easy, and you should even be open to returning to this as you've moved on.
 
@@ -104,7 +104,7 @@ My recommendation is to move on once it feels easy.
 
 ## practice.round-one-done
 
-Nice work! Do one more round to complete the lesson. Each round brings a new set to read.
+Nice work! Do one more round to complete the lesson.
 
 ## practice.progress-complete
 

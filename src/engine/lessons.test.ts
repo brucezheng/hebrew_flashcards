@@ -183,12 +183,12 @@ describe('alphabet lessons', () => {
   it('end with two Sight Reading practices: letters on their own (two rounds), then words (five)', () => {
     const letters = lesson('sight-reading-letters');
     expect(letters.title).toBe('Practice: Sight Reading Letters');
-    expect(letters.rounds).toEqual({ toComplete: 2, size: 14, lettersOnly: true });
+    expect(letters.rounds).toEqual({ toComplete: 2, lettersOnly: true });
     // Every letter and final form, each on its own.
     expect(letters.words.map((w) => w.word).sort()).toEqual(lesson('alphabet-review').practiceItems.map((i) => i.id).sort());
     const words = lesson('transliteration');
     expect(words.title).toBe('Practice: Sight Reading Words');
-    expect(words.rounds).toEqual({ toComplete: 5, size: 10, lettersOnly: false });
+    expect(words.rounds).toEqual({ toComplete: 5, lettersOnly: false });
     expect(lesson('alphabet-1').rounds).toBeUndefined();
   });
 
