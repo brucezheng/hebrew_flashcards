@@ -127,6 +127,12 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
         <Markdown copy={ui(letterOnly ? 'quiz.translit-prompt' : 'quiz.word-prompt')} className="quiz-prompt" />
         <div className="card-front">
           <He className="quiz-word">{item.word}</He>
+          {/* What it means comes with a right answer: a little exposure each time, no drilling. */}
+          {right && item.gloss && (
+            <p className="card-meaning" data-testid="word-meaning" lang="en">
+              {item.gloss}
+            </p>
+          )}
         </div>
         <TranslitAnswer
           key={practice.answered}

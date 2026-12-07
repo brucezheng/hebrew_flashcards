@@ -93,6 +93,8 @@ export type LessonKind = 'reading' | 'letters' | 'review' | 'words';
 export interface WordBankEntry {
   word: string;
   count: number;
+  /** What it means, shown after a right answer (see src/data/glosses.ts). */
+  gloss?: string;
 }
 
 export interface LessonDef {

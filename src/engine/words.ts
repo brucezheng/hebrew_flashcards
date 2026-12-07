@@ -30,6 +30,8 @@ export interface WordItem {
   letters: WordLetter[];
   /** The answer as shown: each letter's (first) transliteration, joined. Either reading of a letter is right (see isRight). */
   translit: string;
+  /** What it means, shown under it after a right answer. A letter asked on its own has none. */
+  gloss?: string;
 }
 
 /** Every way a letter is rightly written: its transliteration, then any others (ב: b, v). */
@@ -79,7 +81,7 @@ export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>): 
     if (!letter) throw new Error(`Word ${word}: "${ch}" isn't a bare Hebrew letter`);
     return letter;
   });
-  return { word, count: entry.count, letters, translit: letters.map((l) => l.translit).join('') };
+  return { word, count: entry.count, letters, translit: letters.map((l) => l.translit).join(''), gloss: entry.gloss };
 }
 
 /**
