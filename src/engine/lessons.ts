@@ -5,8 +5,10 @@
 
 import { nfc } from './hebrew';
 import { shuffle } from './srs';
-import type { Copy, LessonKind, LessonQuiz, LetterEntry, SectionDef } from './types';
-import { BARE_SHIN, letterTable, normalizeAnswer, readingsOf, wordItem, type WordItem } from './words';
+import type { Copy, Direction, LessonKind, LessonQuiz, LetterEntry, SectionDef } from './types';
+import { BARE_SHIN, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, WORDS_PER_SESSION, type WordItem } from './words';
+
+export type { Direction } from './types';
 
 export interface LessonItem {
   /** The letter as written, NFC. Also the item's ID. */
@@ -49,8 +51,12 @@ export interface Lesson {
   practiceItems: LessonItem[];
   /** Every letter taught so far in the course, this lesson included. Wrong answers come from here. */
   known: LessonItem[];
+  /** Review lessons: the ways a question can ask about a letter; each question picks one at random. */
+  asks: Direction[];
   /** Words lessons: the word bank practice draws from. */
   words: WordItem[];
+  /** Words lessons: how its rounds go. */
+  rounds?: Rounds;
   /** ID of an earlier lesson that has to be complete before this one opens. */
   requires?: string;
 }
@@ -63,6 +69,16 @@ export interface Section {
   intro: Copy;
   lessons: Lesson[];
   sections: Section[];
+}
+
+/** A words lesson's rounds. */
+export interface Rounds {
+  /** Rounds it takes to complete the lesson; any after that are extra practice. */
+  toComplete: number;
+  /** Questions in a round, not counting missed letters asked again. */
+  size: number;
+  /** A letters practice: its bank is single letters, each read on its own (no words). */
+  lettersOnly: boolean;
 }
 
 /** A letter as the lessons teach it: everything on its lesson page but the tip. */
@@ -114,6 +130,13 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         if (start === undefined) throw new Error(`Lesson ${lesson.id}: reviewFrom ${lesson.reviewFrom} isn't an earlier lesson in its section`);
         reviewed = before.slice(start);
       }
+      const words = lesson.words.map((w) => {
+        try {
+          return wordItem(w, table);
+        } catch (e) {
+          throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
+        }
+      });
       return {
         id: lesson.id,
         kind: lesson.kind,
@@ -129,13 +152,16 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         review,
         practiceItems: review ? reviewed : items,
         known: [...known],
-        words: lesson.words.map((w) => {
-          try {
-            return wordItem(w, table);
-          } catch (e) {
-            throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
-          }
-        }),
+        asks: review ? (lesson.asks ?? DIRECTIONS) : [],
+        words,
+        rounds:
+          lesson.kind === 'words'
+            ? {
+                toComplete: lesson.roundsToComplete ?? ROUNDS_TO_COMPLETE,
+                size: lesson.roundSize ?? WORDS_PER_SESSION,
+                lettersOnly: words.every((w) => w.letters.length === 1),
+              }
+            : undefined,
         requires: lesson.requires,
       };
     });
@@ -170,12 +196,6 @@ export function lessonsIn(sections: Section[]): Lesson[] {
 }
 
 // ---------- Practice ----------
-
-/**
- * 'name': the letter is shown, choose its name. 'letter': the name is given,
- * choose the letter. 'translit': the letter is shown, type its transliteration.
- */
-export type Direction = 'name' | 'letter' | 'translit';
 
 /** Practice rounds in a letters lesson, in order. */
 export const DIRECTIONS: Direction[] = ['name', 'letter', 'translit'];
@@ -291,7 +311,7 @@ export function typedName(answer: string, known: LessonItem[]): LessonItem | nul
 /**
  * A lesson asks about every letter three ways, one round each: name it, pick it
  * by its name, then type its transliteration. A review asks about each
- * letter once, in a random one of those ways.
+ * letter once, in a random one of the ways it asks (`asks`).
  */
 export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Random = Math.random): Practice {
   const ask = (item: LessonItem, direction: Direction): Question => ({
@@ -302,7 +322,7 @@ export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Ra
   let queue: Question[];
   if (lesson.review) {
     queue = shuffle(lesson.practiceItems, random).map((item) =>
-      ask(item, DIRECTIONS[Math.floor(random() * DIRECTIONS.length)]),
+      ask(item, lesson.asks[Math.floor(random() * lesson.asks.length)]),
     );
   } else {
     queue = [];

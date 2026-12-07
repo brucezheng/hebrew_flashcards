@@ -403,7 +403,10 @@ export interface WordPractice {
    * practise again (see answerWord), each on its own as a one-letter item.
    */
   words: WordItem[];
-  /** How many of `words` are the round's words; those after are letters. */
+  /**
+   * How many of `words` are the round's words; those after are letters. 0 in
+   * a letters practice, where every question is a letter on its own.
+   */
   wordCount: number;
   /** How many have been answered; words[answered] is the current one. */
   answered: number;
@@ -555,6 +558,8 @@ export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count =
  * A round of words, easiest first (see easiestFirst). With a plan: its
  * required words, then words missed earlier (as many as fit), then its filler.
  * Without one: the missed words, then fresh ones picked from the bank.
+ * `lettersOnly`: a letters practice, whose bank is single letters; each is
+ * asked as a letter on its own (see isLetterQuestion).
  */
 export function startWordPractice(
   bank: WordItem[],
@@ -562,6 +567,7 @@ export function startWordPractice(
   random: Random = Math.random,
   count = WORDS_PER_SESSION,
   plan?: PlannedRound,
+  lettersOnly = false,
 ): WordPractice {
   const byWord = new Map(bank.map((item) => [item.word, item]));
   const required = plan?.required ?? [];
@@ -573,7 +579,7 @@ export function startWordPractice(
   const chosen = [...required, ...again, ...filler].slice(0, count);
   const rest = bank.filter((item) => !chosen.includes(item));
   const words = [...chosen, ...pickWords(rest, count - chosen.length, random)].sort(easiestFirst);
-  return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
+  return { words, wordCount: lettersOnly ? 0 : words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
 }
 
 /** A letter asked on its own, as a one-letter item. */

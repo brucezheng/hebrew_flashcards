@@ -1,7 +1,6 @@
 import { Markdown } from '../copy/Markdown';
 import { lessonsIn, type Lesson, type Section } from '../engine/lessons';
 import type { LessonProgress, PracticeProgress } from '../engine/storage';
-import { ROUNDS_TO_COMPLETE } from '../engine/words';
 import { LetterList } from './LessonScreen';
 
 interface Props {
@@ -101,7 +100,7 @@ function LessonTile({
           ? `Done · ${plural(rounds)}`
           : 'Done'
         : rounds > 0
-          ? `${rounds} of ${ROUNDS_TO_COMPLETE} rounds`
+          ? `${rounds} of ${lesson.rounds?.toComplete} rounds`
           : next
             ? 'Up next'
             : ''

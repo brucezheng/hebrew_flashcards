@@ -3,6 +3,7 @@ import { content } from '../data';
 import { LOOK_ALIKES, course } from '../data/course';
 import { DAGESH, nfc } from './hebrew';
 import {
+  DIRECTIONS,
   OPTION_COUNT,
   RETRY_GAP,
   advance,
@@ -47,7 +48,7 @@ describe('course', () => {
         0,
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
-          ['1.2', 'Letters', 11, []],
+          ['1.2', 'Letters', 12, []],
           ['1.3', 'Diacritics', 1, []],
         ],
       ],
@@ -82,6 +83,7 @@ describe('course', () => {
       'alphabet-5',
       'alphabet-6',
       'alphabet-review',
+      'sight-reading-letters',
       'transliteration',
     ]);
   });
@@ -95,8 +97,14 @@ describe('locked lessons', () => {
     expect(lockedBy(diacritics, { transliteration: { completedAt: 1 } }, allLessons)).toBeUndefined();
   });
 
+  it('keeps Sight Reading Words locked until Sight Reading Letters is complete', () => {
+    const words = lesson('transliteration');
+    expect(lockedBy(words, {}, allLessons)?.id).toBe('sight-reading-letters');
+    expect(lockedBy(words, { 'sight-reading-letters': { completedAt: 1 } }, allLessons)).toBeUndefined();
+  });
+
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['diacritics-intro']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'diacritics-intro']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -153,11 +161,35 @@ describe('alphabet lessons', () => {
     expect(content.letters.find((l) => l.letter === 'ב')).toMatchObject({ translit: 'v', sound: 'v as in "vine"', nameTranslit: 'vet' });
   });
 
-  it('end with a review (then word practice) that practices everything and teaches nothing new', () => {
+  it('end with a review (then the Sight Reading practices) that practices everything and teaches nothing new', () => {
     const review = lesson('alphabet-review');
+    expect(review.title).toBe('Review: Alef to Tav');
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);
     expect(review.practiceItems).toHaveLength(27);
+  });
+
+  it('leave typing transliterations out of the last review: Sight Reading Letters, straight after, does that', () => {
+    expect(lesson('alphabet-review').asks).toEqual(['name', 'letter']);
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const p = startPractice(lesson('alphabet-review'), LOOK_ALIKES, seeded(seed));
+      expect(p.queue.every((q) => q.direction !== 'translit' && q.options.length === OPTION_COUNT)).toBe(true);
+    }
+    // The shorter reviews still ask all three ways.
+    expect(lesson('alphabet-review-alef-het').asks).toEqual(DIRECTIONS);
+    expect(lesson('alphabet-review-tet-pe').asks).toEqual(DIRECTIONS);
+  });
+
+  it('end with two Sight Reading practices: letters on their own (two rounds), then words (five)', () => {
+    const letters = lesson('sight-reading-letters');
+    expect(letters.title).toBe('Practice: Sight Reading Letters');
+    expect(letters.rounds).toEqual({ toComplete: 2, size: 14, lettersOnly: true });
+    // Every letter and final form, each on its own.
+    expect(letters.words.map((w) => w.word).sort()).toEqual(lesson('alphabet-review').practiceItems.map((i) => i.id).sort());
+    const words = lesson('transliteration');
+    expect(words.title).toBe('Practice: Sight Reading Words');
+    expect(words.rounds).toEqual({ toComplete: 5, size: 10, lettersOnly: false });
+    expect(lesson('alphabet-1').rounds).toBeUndefined();
   });
 
   it('have shorter reviews along the way: Alef to Het, then Tet to Pe', () => {

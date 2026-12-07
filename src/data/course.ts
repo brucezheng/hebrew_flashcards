@@ -1,6 +1,7 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { parseTrueFalse } from '../engine/quiz';
-import type { Copy, LessonDef, LessonKind, LessonQuiz, SectionDef, WordBankEntry } from '../engine/types';
+import { nfc } from '../engine/hebrew';
+import type { Copy, Direction, LessonDef, LessonKind, LessonQuiz, SectionDef, WordBankEntry } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
 import { GLOSSES } from './glosses';
@@ -25,7 +26,8 @@ import { PSALM_2 } from './psalm2';
 //                                      section's earlier letters, or those from
 //                                      the outline's `reviewFrom` on
 //                                    'words' lessons: no sections; the words
-//                                      come from the outline's `words`
+//                                      come from the outline's `words` (single
+//                                      letters, for a letters practice)
 //                                  Any lesson: "## Complete", shown on the
 //                                    "Lesson complete" screen (optional)
 //
@@ -35,12 +37,18 @@ interface LessonOrder {
   /** Completion is saved under this ID, so renaming it loses that lesson's progress (fine in alpha; see CLAUDE.md). Also the file name. */
   id: string;
   kind: LessonKind;
-  /** 'words' lessons: the word bank. */
+  /** 'words' lessons: the word bank, or single letters for a letters practice. */
   words?: WordBankEntry[];
+  /** 'words' lessons: rounds to complete it (default ROUNDS_TO_COMPLETE). */
+  roundsToComplete?: number;
+  /** 'words' lessons: questions in a round (default WORDS_PER_SESSION). */
+  roundSize?: number;
   /** An earlier lesson that has to be complete before this one opens (locked until then). */
   requires?: string;
   /** 'review' lessons: the earlier lesson in its section the review starts from (default: the section's first). */
   reviewFrom?: string;
+  /** 'review' lessons: the ways it asks about a letter (default: all three, see Direction). */
+  asks?: Direction[];
 }
 
 interface SectionOrder {
@@ -49,6 +57,9 @@ interface SectionOrder {
   lessons?: LessonOrder[];
   sections?: SectionOrder[];
 }
+
+/** The words Sight Reading reads: Genesis 1 and Psalm 2 (Genesis 1 alone has no ס). */
+const SIGHT_READING = mergeWordBanks(GENESIS_1, PSALM_2);
 
 const OUTLINE: SectionOrder[] = [
   {
@@ -74,8 +85,12 @@ const OUTLINE: SectionOrder[] = [
           { id: 'alphabet-review-tet-pe', kind: 'review', reviewFrom: 'alphabet-3' },
           { id: 'alphabet-5', kind: 'letters' },
           { id: 'alphabet-6', kind: 'letters' },
-          { id: 'alphabet-review', kind: 'review' },
-          { id: 'transliteration', kind: 'words', words: glossed(mergeWordBanks(GENESIS_1, PSALM_2)) },
+          // Typing transliterations is left to Sight Reading Letters, straight after.
+          { id: 'alphabet-review', kind: 'review', asks: ['name', 'letter'] },
+          // Every letter on its own, the commonest first: two rounds of 14 cover all 27 (see plannedRounds).
+          { id: 'sight-reading-letters', kind: 'words', words: letterBank(SIGHT_READING), roundsToComplete: 2, roundSize: 14 },
+          // Sight Reading Words. Its ID is from when it was the only Sight Reading.
+          { id: 'transliteration', kind: 'words', words: glossed(SIGHT_READING), requires: 'sight-reading-letters' },
         ],
       },
       {
@@ -87,6 +102,13 @@ const OUTLINE: SectionOrder[] = [
     ],
   },
 ];
+
+/** Every letter in a word bank, as a one-letter word, counted by how often it occurs there. */
+export function letterBank(bank: WordBankEntry[]): WordBankEntry[] {
+  const counts = new Map<string, number>();
+  for (const { word, count } of bank) for (const letter of nfc(word)) counts.set(letter, (counts.get(letter) ?? 0) + count);
+  return [...counts].map(([word, count]) => ({ word, count }));
+}
 
 /** A word bank with each word's meaning from src/data/glosses.ts. */
 function glossed(bank: WordBankEntry[]): WordBankEntry[] {
@@ -138,7 +160,7 @@ export function readingPages(
   return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, quizzes };
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -150,7 +172,10 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom }: LessonOr
   if (kind === 'letters' && sections.length === 0) throw new Error(`src/content/${file}: a letters lesson needs a "## letter" section per letter`);
   if ((kind === 'review' || kind === 'words') && sections.length > 0) throw new Error(`src/content/${file}: a ${kind} lesson has no sections`);
   if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
-  if (reviewFrom && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`reviewFrom\``);
+  if ((reviewFrom || asks) && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`reviewFrom\` or \`asks\``);
+  if (asks?.length === 0) throw new Error(`Lesson ${id}: \`asks\` needs at least one way to ask`);
+  if ((roundsToComplete !== undefined || roundSize !== undefined) && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has rounds`);
+  for (const n of [roundsToComplete, roundSize]) if (n !== undefined && !(Number.isInteger(n) && n > 0)) throw new Error(`Lesson ${id}: rounds need a whole number above 0, not ${n}`);
   const intro = copy(file, null);
   const reading = kind === 'reading' ? readingPages(file, intro, sections) : undefined;
   return {
@@ -166,6 +191,9 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom }: LessonOr
     complete,
     requires,
     reviewFrom,
+    asks,
+    roundsToComplete,
+    roundSize,
   };
 }
 

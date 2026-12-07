@@ -85,9 +85,17 @@ export interface LessonQuiz {
  * 'letters': teaches letters, then quizzes them. 'review': quizzes every letter
  * from the earlier lessons of its section, or from `reviewFrom` on.
  * 'words': type the transliteration of words drawn from a word bank; meant to
- * be repeated, with different words each time.
+ * be repeated, in rounds, with different words each time. A bank of single
+ * letters makes it a letters practice: each letter read on its own.
  */
 export type LessonKind = 'reading' | 'letters' | 'review' | 'words';
+
+/**
+ * How a practice question asks about a letter. 'name': the letter is shown,
+ * choose its name. 'letter': the name is given, choose the letter. 'translit':
+ * the letter is shown, type its transliteration.
+ */
+export type Direction = 'name' | 'letter' | 'translit';
 
 /** A word in a word bank: unpointed letters, and how often it occurs in the text it comes from. */
 export interface WordBankEntry {
@@ -128,6 +136,12 @@ export interface LessonDef {
    * Without it, every letter taught earlier in the section.
    */
   reviewFrom?: string;
+  /** 'review' lessons: the ways it asks about a letter, one picked at random for each (default: all three). */
+  asks?: Direction[];
+  /** 'words' lessons: rounds it takes to complete the lesson (default ROUNDS_TO_COMPLETE). */
+  roundsToComplete?: number;
+  /** 'words' lessons: questions in a round, not counting missed letters asked again (default WORDS_PER_SESSION). */
+  roundSize?: number;
 }
 
 /** A section of the course: its own lessons, then its subsections. */
