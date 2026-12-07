@@ -107,6 +107,14 @@ describe('the word banks', () => {
     const bank = new Set(words.words.map((w) => w.word));
     expect(Object.keys(GLOSSES).filter((w) => !bank.has(w))).toEqual([]);
   });
+
+  it('has notes on meanings only for words in the bank', () => {
+    const bank = new Set(words.words.map((w) => w.word));
+    const notes = copySections('word-notes.md');
+    expect(notes.map((n) => n.section).filter((w) => !bank.has(w!))).toEqual([]);
+    for (const n of notes) expect(n.text.trim()).not.toBe('');
+    expect(notes.map((n) => n.section)).toContain('את');
+  });
 });
 
 describe('transliterating a word', () => {

@@ -78,6 +78,8 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   const mixUp = answered && !right && !gaveUp ? findMixUp(item, answer, known, lookAlikes) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
   const shapes = answered && !right && !mixUp && !gaveUp ? findShapeReadings(item, answer) : null;
+  // More about what the word means, for the few that need it, shown under the meaning.
+  const wordNote = findCopy('word-notes.md', item.word);
   // Which question this is, out of all asked plus those left: a letter coming back adds one to the total.
   const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
 
@@ -129,9 +131,11 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
           <He className="quiz-word">{item.word}</He>
           {/* What it means comes with a right answer: a little exposure each time, no drilling. */}
           {right && item.gloss && (
-            <p className="card-meaning" data-testid="word-meaning" lang="en">
-              {item.gloss}
-            </p>
+            <div className="card-meaning" data-testid="word-meaning" lang="en">
+              <p>{item.gloss}</p>
+              {/* A word whose meaning needs a little more said (src/content/word-notes.md). */}
+              {wordNote && <Markdown copy={wordNote} className="card-meaning-note" />}
+            </div>
           )}
         </div>
         <TranslitAnswer
