@@ -123,7 +123,6 @@ const IMAGES = [
     file: 'he-het.png',
     lookalikes: {
       hebrew: true,
-      guides: true,
       groups: [
         [
           { text: 'ה', name: 'He', sub: 'h' },
