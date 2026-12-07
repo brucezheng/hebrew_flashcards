@@ -1,5 +1,6 @@
-// The alphabet chart: the 22 letters, each with its name and sound, read right
-// to left. Lessons put it on a page with `![…](demo:alphabet-chart)`, and can
+// The alphabet chart: the 22 letters, each with its name and sound, laid out
+// left to right (the same order as the family tree). Lessons put it on a page
+// with `![…](demo:alphabet-chart)`, and can
 // mark some letters in red with `?letters=כלמנ`; Play then says only those.
 
 import { nfc } from './hebrew';

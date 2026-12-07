@@ -1,0 +1,113 @@
+# Letter history
+
+Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing system lesson). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first five are the alphabets, shown above their letters. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
+
+## egyptian
+
+Egyptian writing had hundreds of pictures. Around 1900–1700 BCE, people in Egypt and Sinai who spoke a language close to Hebrew borrowed a few of them to write their own words. Each picture stood for the first sound of its name in their language: an ox head, *ʾalp*, wrote the sound at the start of *ʾalp*.
+
+Some of these matches are best guesses (they have a dashed border), and for three letters, no one knows the picture.
+
+## phoenician
+
+The Phoenician alphabet: 22 letters, all consonants, written right to left. Each letter's name is a word, and the letter started out as a picture of it. Greek, Latin, Hebrew, Arabic and many more alphabets come from these 22 letters.
+
+## greek
+
+The Greeks borrowed the Phoenician letters around 800 BCE. Greek had no use for some of the throat sounds, so those letters became vowels: Alep became *A*, and Ayin became *O*. Greek soon settled on writing left to right, and the letters turned to face the other way.
+
+The faded letters (Digamma, San, Qoppa) were dropped later on.
+
+## english
+
+Greek settlers brought their letters to Italy, where the Etruscans borrowed them, and the Romans got them from the Etruscans. English is written with the Roman (Latin) letters, plus J, U and W, which were added much later.
+
+## hebrew
+
+During and after the exile in Babylon, the Jewish people picked up Aramaic and its alphabet, which was the Phoenician alphabet as the Arameans wrote it. Over the next few centuries it became the square script you're learning. It still has the same 22 letters, in the same order!
+
+Before the exile, Hebrew was written in Paleo-Hebrew, a close cousin of Phoenician.
+
+## א
+
+Turn *A* upside down and you can still see the ox: its head and two horns. Greek had no use for Alep's catch in the throat, so it became the vowel *A*.
+
+## ב
+
+Bet means "house", and so does Hebrew בַּיִת (*bayit*). It became Greek Beta and then *B*.
+
+## ג
+
+The Etruscans had no *g* sound, so they said Gamma as *k*. The Romans wrote it as *C* for both sounds, then added a bar to make *G*, around 230 BCE. So *C* and *G* are twins, and both are Gimel's.
+
+## ד
+
+Phoenician Dalet was a triangle, and Greek Delta still is: Δ. *D* is Delta with one side rounded.
+
+## ה
+
+He became Greek Epsilon, and that's *E*. English *H* doesn't come from He at all, but from Het.
+
+## ו
+
+One Phoenician letter, five English ones! Greek turned Waw into two letters: Digamma (Ϝ), which became *F*, and Upsilon (Υ), which became *V* and, borrowed again later, *Y*. *U* and *W* came from *V* much later: *W* from writing two of them together, and *U* from a rounded way of writing *V*.
+
+## ז
+
+The Romans dropped *Z* early on and gave its place to *G*. When they borrowed it back from Greek, in the first century BCE, its spot was taken, so it went to the end.
+
+## ח
+
+Het became Greek Eta (Η). In most of Greece it ended up as a vowel, a long *e*. But the Greek that went to Italy still said it as *h*, and that's English *H*.
+
+## ט
+
+Tet became Greek Theta (Θ). The Romans didn't need it, so no English letter comes from Tet.
+
+## י
+
+Yod means "arm" or "hand". It became Greek Iota and then *I*. *J* started out as a way of writing *I*, and only became a letter of its own around 500 years ago.
+
+## כ
+
+Kap means "palm of the hand". It became Greek Kappa and then *K*.
+
+## מ
+
+Mem means "water", and its zigzag is the waves. *M* still has them.
+
+## ס
+
+Samek became Greek Xi (Ξ), a *ks* sound. Xi didn't make it into English: *X* comes from a different Greek letter.
+
+## ע
+
+Ayin means "eye", and *O* is still a round eye. Greek had no use for Ayin's sound deep in the throat, so it became the vowel *O*. Later, Greek made a second O for a long *o* sound: Omega (Ω).
+
+## פ
+
+Pe means "mouth". It became Greek Pi (Π), and the Romans curled its side over to make *P*.
+
+## צ
+
+Sade became the Greek letter San (Ϻ), which Greek dropped early on. No English letter comes from it.
+
+## ק
+
+Qop became Greek Qoppa (Ϙ). Greek dropped it later, but not before the Romans had borrowed it as *Q*.
+
+## ר
+
+Resh means "head". It became Greek Rho (Ρ), which looks like an English *P*. The Romans gave it a leg to make *R*.
+
+## ש
+
+Shin means "tooth", and you can still see the teeth in ש. Greek turned it on its side to make Sigma (Σ), and that's *S*.
+
+## ת
+
+Taw means "mark", and it was just that: a cross, like an X or a +. It became Greek Tau and then *T*.
+
+## Χ
+
+Chi was one of the letters Greek added. In the Greek that went to Italy, it was said *ks*, and it became *X*.

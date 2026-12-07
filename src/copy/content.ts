@@ -78,6 +78,11 @@ export const UI_KEYS = [
   'streak.started',
   'streak.back',
   'streak.extended',
+  'family.hint',
+  'family.unknown',
+  'family.debated',
+  'family.dropped',
+  'family.added',
 ] as const;
 
 export type UiKey = (typeof UI_KEYS)[number];

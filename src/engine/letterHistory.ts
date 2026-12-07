@@ -1,0 +1,103 @@
+// Families of letters across alphabets (src/data/letterHistory.ts): which
+// letters a letter came from, which came from it, and which letter in another
+// alphabet is its closest relative. The alphabet family tree uses the closest
+// relative to move each letter to what it became when you switch alphabets.
+
+import { HISTORY_LETTERS, SCRIPTS, type HistoryLetter, type ScriptId } from '../data/letterHistory';
+import { alphabetChart, soundLabel } from './chart';
+import type { LetterEntry } from './types';
+
+export interface LetterHistory {
+  /** Every alphabet's letters, in order. */
+  scripts: Record<ScriptId, HistoryLetter[]>;
+  byId: Map<string, HistoryLetter>;
+}
+
+/** The letters of every alphabet, with Hebrew's names and sounds as the lessons teach them. */
+export function letterHistory(letters: LetterEntry[]): LetterHistory {
+  const taught = new Map(alphabetChart(letters).map((l) => [l.id, l]));
+  const hebrew = HISTORY_LETTERS.hebrew.map((l) => {
+    const t = taught.get(l.glyph ?? '');
+    if (!t) throw new Error(`No letter ${l.glyph} in the alphabet data`);
+    return { ...l, name: t.name, sound: soundLabel(t) };
+  });
+  const scripts = { ...HISTORY_LETTERS, hebrew };
+  const byId = new Map(SCRIPTS.flatMap((s) => scripts[s.id]).map((l) => [l.id, l]));
+  return { scripts, byId };
+}
+
+/** The letter and the ones it came from, nearest first. */
+export function ancestry(letter: HistoryLetter, byId: Map<string, HistoryLetter>): HistoryLetter[] {
+  const chain = [letter];
+  for (let l = letter; l.from; ) {
+    const parent = byId.get(l.from);
+    if (!parent) throw new Error(`${l.id} comes from ${l.from}, which isn't a letter`);
+    if (chain.includes(parent)) throw new Error(`${l.id} comes from itself`);
+    chain.push(parent);
+    l = parent;
+  }
+  return chain;
+}
+
+/**
+ * How closely two letters are related: the fewest steps from each up to an
+ * ancestor they share (0 for the same letter, 1 for parent and child, 2 for
+ * grandparent or siblings…), or null when they aren't family.
+ */
+export function kinship(a: HistoryLetter, b: HistoryLetter, byId: Map<string, HistoryLetter>): number | null {
+  const up = ancestry(a, byId);
+  const other = ancestry(b, byId);
+  let best: number | null = null;
+  up.forEach((l, i) => {
+    const j = other.indexOf(l);
+    if (j >= 0 && (best === null || i + j < best)) best = i + j;
+  });
+  return best;
+}
+
+/** The closest relative of `letter` among `candidates`; the earliest one when several are as close. */
+export function closest(
+  letter: HistoryLetter,
+  candidates: HistoryLetter[],
+  byId: Map<string, HistoryLetter>,
+): HistoryLetter | undefined {
+  let best: { l: HistoryLetter; k: number } | undefined;
+  for (const l of candidates) {
+    const k = kinship(letter, l, byId);
+    if (k !== null && (!best || k < best.k)) best = { l, k };
+  }
+  return best?.l;
+}
+
+/** Whether one letter came from the other, however far back. */
+export function inLine(a: HistoryLetter, b: HistoryLetter, byId: Map<string, HistoryLetter>): boolean {
+  return ancestry(a, byId).includes(b) || ancestry(b, byId).includes(a);
+}
+
+export interface Relative {
+  letter: HistoryLetter;
+  /** It came from the letter, or the letter came from it. Otherwise it's a cousin. */
+  direct: boolean;
+}
+
+/** A letter's family in each alphabet, in that alphabet's order: the letters it shares an ancestor with. */
+export function family(letter: HistoryLetter, history: LetterHistory): Record<ScriptId, Relative[]> {
+  const { scripts, byId } = history;
+  const result = {} as Record<ScriptId, Relative[]>;
+  for (const s of SCRIPTS) {
+    result[s.id] = scripts[s.id]
+      .filter((l) => kinship(letter, l, byId) !== null)
+      .map((l) => ({ letter: l, direct: inLine(letter, l, byId) }));
+  }
+  return result;
+}
+
+/**
+ * The family a letter belongs to, for its story in src/content/letter-history.md:
+ * the Hebrew letter that came from the same Phoenician letter (א for Alpha and A),
+ * or, for a letter Greek added (Chi, and X after it), that Greek letter.
+ */
+export function familyKey(letter: HistoryLetter, byId: Map<string, HistoryLetter>): string {
+  const root = ancestry(letter, byId).at(-1)!;
+  return root.id.slice(root.id.indexOf(':') + 1);
+}

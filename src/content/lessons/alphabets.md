@@ -47,6 +47,21 @@ Eventually though, someone had a *huge* idea. What if we only had characters tha
 - True: Egyptian writing mixed characters for meaning with characters for sound.
   The sun sign means "sun" and has no pronunciation, while a mouth and an arm stand for the sounds in *ra*.
 
+## Hebrew and English Are Cousins
+
+Here's some good news before we start: if you can read English, you already know more about the Hebrew letters than you might think. They don't look much alike, but they're family.
+
+Remember the Egyptian pictures? A few of them (an ox head, a house, water...) became the Phoenician letters. Then the family split:
+
+- The **Greeks** borrowed the letters, and passed them on to the Romans, whose letters we use for English.
+- The **Arameans** used them too, and the Jewish people picked up the Aramaic version around the time of the exile in Babylon. That's the Hebrew you're about to learn.
+
+So Alef and A started out as the same letter: a picture of an ox head, nearly 4,000 years ago. Have a look around:
+
+![The alphabet family tree: Egyptian pictures, then Phoenician, which split into Greek and English on one side and Hebrew on the other. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
+
+Don't worry about remembering any of this. It's just nice to know that the letters you're about to learn aren't strangers.
+
 ## Abjads and Diacritics
 
 ![The Phoenician alphabet: 22 letters, each with its name and sound](images/ink/phoenician-alphabet.svg)

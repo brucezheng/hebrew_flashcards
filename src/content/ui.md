@@ -163,3 +163,23 @@ Welcome back! Getting started again is the hardest part, and you just did it. Co
 ## streak.extended
 
 Another day of Hebrew. A little every day adds up fast.
+
+## family.hint
+
+Pick an alphabet in the tree to watch its letters turn into what they became. Pick a letter to see its family.
+
+## family.unknown
+
+No one knows which picture this letter came from.
+
+## family.debated
+
+This one is a best guess. Scholars don't all agree on it.
+
+## family.dropped
+
+Greek later stopped using this letter.
+
+## family.added
+
+Greek added this letter. It doesn't come from a Phoenician one.

@@ -745,8 +745,8 @@ h4.section-title {
   margin: 0.9rem auto 0;
 }
 
-/* Letters as tiles, right to left (LetterChart.tsx): a lesson's letters on
-   "Your letters", or the whole alphabet on a lesson page. */
+/* Letters as tiles (LetterChart.tsx). "Your letters" reads right to left.
+   The whole alphabet on a lesson page reads left to right, like the family tree. */
 .letter-chart {
   margin: 1rem 0;
   container-type: inline-size;
@@ -813,10 +813,12 @@ h4.section-title {
   opacity: 0.8;
 }
 
-/* The whole alphabet reads like a printed chart: eight to a row, no cards. */
+/* The whole alphabet reads like a printed chart, left to right: eight to a row, no cards.
+   Left to right lines these letters up with the family tree, so Alef sits where A does. */
 .letter-chart.alphabet .letter-chart-grid {
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 0.25rem;
+  direction: ltr;
 }
 
 .letter-chart.alphabet .letter-tile {
@@ -871,6 +873,441 @@ h4.section-title {
 @media (prefers-reduced-motion: reduce) {
   .letter-tile {
     transition: none;
+  }
+}
+
+/* The alphabet family tree (AlphabetFamily.tsx): a tree of alphabets on the
+   left, the picked alphabet's letters on the right, and the picked letter's
+   family under them. On a narrow page the tree goes on top. */
+.family {
+  margin: 1.25rem 0;
+  container-type: inline-size;
+}
+
+.family-hint {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-bottom: 0.75rem;
+}
+
+.family-body {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.family-tree {
+  position: sticky;
+  top: 1rem;
+}
+
+.family-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.family-tree li {
+  position: relative;
+  /* Holds the node's margin in, so the trunk line runs into the next branch
+     instead of stopping a hair short of Hebrew. */
+  display: flow-root;
+}
+
+.family-tree ul ul {
+  margin-left: 0.7rem;
+  padding-left: 0.85rem;
+}
+
+/* The branch into each child: down from the parent, then across to the node. */
+.family-tree ul ul > li::before {
+  content: '';
+  position: absolute;
+  left: -0.85rem;
+  top: 0;
+  width: 0.7rem;
+  height: 1.45rem;
+  border-left: 1.5px solid var(--line);
+  border-bottom: 1.5px solid var(--line);
+  border-bottom-left-radius: 6px;
+}
+
+/* The trunk carries on past a child to its younger siblings, and a pixel into
+   the next branch so the join doesn't show a gap. */
+.family-tree ul ul > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: -0.85rem;
+  top: 1.4rem;
+  bottom: -1px;
+  border-left: 1.5px solid var(--line);
+}
+
+.family-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 2.6rem;
+  margin: 0 0 0.15rem;
+  padding: 0.3rem 0.55rem;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  line-height: 1.2;
+}
+
+.family-node:hover {
+  background: var(--surface-2);
+}
+
+.family-node[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: var(--accent);
+}
+
+.family-node-name {
+  font-weight: 600;
+}
+
+.family-node[aria-pressed='true'] .family-node-name {
+  color: var(--accent);
+}
+
+.family-node-date {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.family-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.family-heading-name {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.family-heading-date {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.family-about {
+  font-size: 0.92rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.family-about p {
+  margin: 0.4rem 0;
+}
+
+/* The letters, and the copies of the last alphabet's letters flying over them. */
+.family-stage {
+  position: relative;
+}
+
+/* Always left to right, including the alphabets that were written the other way,
+   so a letter stays near what it became when the alphabet changes. */
+.family-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  direction: ltr;
+  grid-template-columns: repeat(auto-fill, minmax(4.3rem, 1fr));
+  gap: 0.35rem;
+}
+
+.family-ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.family-ghosts > * {
+  position: absolute;
+  margin: 0;
+}
+
+.family-tile {
+  width: 100%;
+  height: 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.15rem;
+  padding: 0.35rem 0.2rem;
+  background: var(--surface);
+  direction: ltr;
+}
+
+/* English letters are the letter itself, so there's no name under them. */
+.family-tile.nameless {
+  justify-content: center;
+}
+
+.family-tile:hover {
+  background: var(--surface-2);
+}
+
+.family-tile.picked {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* A best guess (an Egyptian picture), or no picture known at all. */
+.family-tile.debated,
+.family-tile.unknown {
+  border-style: dashed;
+}
+
+.family-tile.unknown .family-glyph {
+  color: var(--muted);
+}
+
+/* Greek letters that were dropped later. */
+.family-tile.dropped {
+  opacity: 0.5;
+}
+
+.family-tile-name {
+  font-size: 0.72rem;
+  line-height: 1.15;
+  color: var(--muted);
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.family-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.6rem;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+svg.family-glyph {
+  width: 2.6rem;
+  fill: currentColor;
+}
+
+.script-egyptian .family-glyph {
+  font-family: 'Noto Sans Egyptian Hieroglyphs', sans-serif;
+}
+
+.script-greek .family-glyph,
+.script-english .family-glyph {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.script-hebrew .family-glyph {
+  font-family: var(--font-he);
+  font-size: 2.2rem;
+}
+
+/* The picked letter. */
+.family-detail {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.family-detail-head {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.family-detail-glyph {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.family-detail-glyph .family-glyph {
+  height: auto;
+  font-size: 2.8rem;
+}
+
+.family-detail-glyph svg.family-glyph {
+  width: 3.4rem;
+  height: 3.4rem;
+}
+
+.family-detail-facts {
+  font-size: 0.92rem;
+  min-width: 0;
+}
+
+.family-detail-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.family-detail-script,
+.family-detail-code {
+  font-weight: normal;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.family-detail-note {
+  color: var(--muted);
+}
+
+.family-detail-note p {
+  margin: 0.25rem 0 0;
+}
+
+/* The letter's family across the panel: Egyptian → Phoenician → Greek → English,
+   and Hebrew under Greek. The letter columns stay as wide as their letters; the
+   arrows grow to fill the space between them. On a narrow page the letters wrap. */
+.family-line {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;
+  grid-template-areas:
+    'eg a1 ph a2 gr a3 en'
+    '. . . a4 he . .';
+  column-gap: 0.45rem;
+  row-gap: 0.35rem;
+  margin: 0.85rem 0 0.35rem;
+  align-items: start;
+}
+
+.family-line-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.family-line-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.family-line-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.family-line-none {
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 0.4rem 0;
+}
+
+/* A drawn arrow, lined up with the letters. The shaft grows; the head does not. */
+.family-line-arrow {
+  display: flex;
+  align-items: center;
+  height: 2.2rem;
+  margin-top: 1.28rem;
+  color: var(--muted);
+}
+
+.family-line-arrow svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.family-arrow-shaft {
+  flex: 1;
+  height: 8px;
+  min-width: 0.35rem;
+  /* Runs under the head, ending at the tip rather than at the back of the chevron. */
+  margin-right: -0.5rem;
+  stroke-linecap: butt;
+}
+
+.family-arrow-head {
+  width: 0.62rem;
+  height: 0.8rem;
+  flex: none;
+}
+
+/* The branch down to Hebrew is a longer diagonal, its tip still beside the letter. */
+.family-line-arrow.branch {
+  justify-content: flex-end;
+}
+
+.family-arrow-branch {
+  width: min(2.05rem, 100%);
+  height: 2.05rem;
+}
+
+.family-chip {
+  min-width: 2.3rem;
+  padding: 0.15rem 0.3rem;
+  background: var(--surface);
+}
+
+.family-chip .family-glyph {
+  height: 1.9rem;
+  font-size: 1.4rem;
+}
+
+.family-chip svg.family-glyph {
+  width: 1.8rem;
+}
+
+.family-chip.script-hebrew .family-glyph {
+  font-size: 1.6rem;
+}
+
+.family-chip.cousin {
+  opacity: 0.5;
+}
+
+.family-chip.current {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.family-story {
+  font-size: 0.95rem;
+}
+
+@container (max-width: 560px) {
+  .family-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .family-tree {
+    position: static;
+  }
+
+  .family-tree > ul {
+    max-width: 16rem;
+  }
+
+  .family-grid {
+    grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
   }
 }
 

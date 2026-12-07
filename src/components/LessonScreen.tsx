@@ -656,12 +656,15 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 }
 
 /**
- * A letter chart's button (Play, or a letter) reached with the keyboard: Enter and
- * Space press it rather than move the lesson on. After a mouse click the button keeps
- * focus but isn't :focus-visible, so Enter still does what the lesson's hint says.
+ * A button in a letter chart (Play, or a letter) or the alphabet family tree (an
+ * alphabet, or a letter) reached with the keyboard: Enter and Space press it rather
+ * than move the lesson on. After a mouse click the button keeps focus but isn't
+ * :focus-visible, so Enter still does what the lesson's hint says.
  */
 const isChartButton = (target: EventTarget | null) =>
-  target instanceof Element && target.closest('.letter-chart button') !== null && target.matches(':focus-visible');
+  target instanceof Element &&
+  target.closest('.letter-chart button, .family button') !== null &&
+  target.matches(':focus-visible');
 
 /**
  * A lesson's letters as a list, left to right in alphabetical order. Each letter
