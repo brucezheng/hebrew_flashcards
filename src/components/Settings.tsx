@@ -1,8 +1,11 @@
 // Settings: a gear in the header that opens them in a dialog over whatever is
-// on screen, so checking a setting mid-lesson doesn't lose your place.
+// on screen, so checking a setting mid-lesson doesn't lose your place. Opening
+// it adds a history entry at the same address, so Back closes it, as it
+// closes what's on top on a phone.
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { Settings as SettingsValues } from '../engine/storage';
+import { entryState, goBack, type EntryState } from '../router/router';
 import { SyncPanel } from './SyncPanel';
 
 interface Props {
@@ -40,6 +43,17 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
     if (!open && el.open) el.close();
   }, [open]);
 
+  // Back closes the dialog: leaving its history entry closes it, however that
+  // happened. An entry left open by a reload is just the screen again.
+  useEffect(() => {
+    if (entryState().settings) window.history.replaceState({ ...entryState(), settings: undefined } satisfies EntryState, '');
+    const onPop = () => {
+      if (dialog.current?.open && !entryState().settings) close();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   // While the dialog is open, keys belong to it: the screen underneath (a lesson,
   // a study session) and the app's Esc = back don't see them, pressed or
   // released (a session cancels Space's release, which would stop Space pressing
@@ -65,6 +79,8 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
   const close = () => {
     if (dialog.current?.open) dialog.current.close();
     setOpen(false);
+    // Closed from the dialog (Esc, ×, the backdrop): take its history entry away too.
+    if (entryState().settings) goBack();
     const back = returnFocus.current;
     returnFocus.current = null;
     if (back && back !== gear.current && back.isConnected) back.focus({ preventScroll: true });
@@ -92,6 +108,7 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
         onClick={() => {
           // Opened from the keyboard, focus was already on the gear.
           if (!returnFocus.current) returnFocus.current = document.activeElement as HTMLElement | null;
+          if (!entryState().settings) window.history.pushState({ ...entryState(), settings: true } satisfies EntryState, '');
           setOpen(true);
         }}
         data-testid="settings-button"

@@ -154,8 +154,10 @@ await page.screenshot({ path: SHOTS + '01b-settings.png' });
 await page.keyboard.press('Escape');
 check(!(await page.getByTestId('voice-status').isVisible()), 'Esc closes the settings dialog');
 
-// The flashcard decks live on the home screen's Legacy tab.
-await page.getByRole('tab', { name: 'Legacy' }).click();
+// The flashcard decks from an earlier version are at /legacy, out of the tab bar.
+check((await page.locator('.home-tabs [role=tab]').allTextContents()).join('|') === 'Lessons|Reference', 'home tabs: Lessons and Reference only');
+await page.goto(new URL('/legacy', APP).href);
+await page.locator('.deck-list').waitFor();
 const fontOk = await page.evaluate(async () => {
   await document.fonts.ready;
   return [...document.fonts].some((f) => f.family.includes('Noto Serif Hebrew') && f.status === 'loaded');
@@ -163,7 +165,7 @@ const fontOk = await page.evaluate(async () => {
 check(fontOk, 'Noto Serif Hebrew font loaded');
 
 // ---------- Study session: Qal imperfect, all verbs ----------
-await page.getByRole('button', { name: /Qal imperfect/ }).click();
+await page.getByRole('link', { name: /Qal imperfect/ }).click();
 const chips = await page.locator('.chip').allTextContents();
 check(chips.length === 5, `verb filter chips: ${chips.join(' | ')}`);
 await page.getByRole('button', { name: /^Study/ }).click();
@@ -225,10 +227,10 @@ check(merged >= 8, `progress saved to localStorage for ${merged} cards`);
 await page.keyboard.press('Escape');
 check(await page.isVisible('.deck-screen'), 'Esc leaves the session to the deck screen');
 await page.keyboard.press('Escape');
-check(await page.isVisible('.deck-list'), 'Esc again returns home');
+check(await page.isVisible('.deck-list'), 'Esc again returns to the deck list');
 
 // ---------- Merged homograph card ----------
-await page.getByRole('button', { name: /Qal imperfect/ }).click();
+await page.getByRole('link', { name: /Qal imperfect/ }).click();
 await page.locator('.chip', { hasText: 'קָטַל' }).click();
 await page.getByRole('button', { name: /^Practice all/ }).click();
 let foundMerged = false;
@@ -250,7 +252,7 @@ check(await page.isVisible('[data-testid=session-done]'), 'practice session over
 const before = await page.evaluate(() => localStorage.getItem('hebrew-flashcards:v1'));
 await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
-await page.getByRole('button', { name: /Possessive suffixes/ }).click();
+await page.getByRole('link', { name: /Possessive suffixes/ }).click();
 await page.locator('.chip', { hasText: 'סוּס' }).click();
 await page.getByRole('button', { name: /^Practice all/ }).click();
 for (let i = 0; i < 4; i++) {
@@ -269,7 +271,7 @@ await page.screenshot({ path: SHOTS + '04-practice-possessive.png' });
 // ---------- Object suffix deck renders ----------
 await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
-await page.getByRole('button', { name: /Object suffixes/ }).click();
+await page.getByRole('link', { name: /Object suffixes/ }).click();
 await page.getByRole('button', { name: /^Study/ }).click();
 await page.keyboard.press(' ');
 const objBack = (await page.textContent('[data-testid=card-back]')).replace(/\s+/g, ' ');
@@ -285,7 +287,7 @@ const offCenter = () =>
     const card = document.querySelector('.card').getBoundingClientRect();
     return Math.round(word.left + word.width / 2 - (card.left + card.width / 2));
   });
-await page.getByRole('button', { name: /Letters/ }).click();
+await page.getByRole('link', { name: /Letters/ }).click();
 await page.getByRole('button', { name: /^Practice all/ }).click();
 for (let i = 0; i < 3; i++) {
   const front = (await page.textContent('.card-hebrew')).trim();
@@ -311,9 +313,15 @@ for (let i = 0; i < 3; i++) {
 await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
 
+// Auto-play is in the settings dialog.
 const autoPlay = page.getByLabel(/Play audio automatically/);
-await autoPlay.check();
-await page.getByRole('button', { name: /Vowels/ }).click();
+const setAutoPlay = async (on) => {
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await autoPlay.setChecked(on);
+  await page.keyboard.press('Escape');
+};
+await setAutoPlay(true);
+await page.getByRole('link', { name: /Vowels/ }).click();
 await page.getByRole('button', { name: /^Practice all/ }).click();
 for (let i = 0; i < 3; i++) {
   const front = (await page.textContent('.card-hebrew')).trim();
@@ -328,10 +336,13 @@ for (let i = 0; i < 3; i++) {
 }
 await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
-await autoPlay.uncheck();
+await setAutoPlay(false);
 
 // ---------- Course outline, and the Welcome reading lesson ----------
-await page.getByRole('tab', { name: 'Lessons' }).click();
+// Up from the deck list: home.
+await page.keyboard.press('Escape');
+await page.locator('.course').waitFor();
+check(new URL(page.url()).pathname === '/', 'Esc from the deck list goes home');
 const outline = await page.locator('.course .section-title').allTextContents();
 check(
   // Structure only (numbers and lesson counts), so renaming a section doesn't break this.
@@ -601,8 +612,8 @@ check((await overflow()) <= 0, 'phone width: no horizontal page scroll on home')
 const bg = await p2.evaluate(() => getComputedStyle(document.body).backgroundColor);
 check(bg === 'rgb(21, 23, 26)', `dark mode background applied (${bg})`);
 await p2.screenshot({ path: SHOTS + '06-phone-dark-home.png' });
-await p2.getByRole('tab', { name: 'Legacy' }).click();
-await p2.getByRole('button', { name: /Qal perfect/ }).click();
+await p2.goto(new URL('/legacy', APP).href);
+await p2.getByRole('link', { name: /Qal perfect/ }).click();
 await p2.getByRole('button', { name: /^Study/ }).click();
 await p2.getByRole('button', { name: /Show answer/ }).click();
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on a card');
@@ -634,8 +645,8 @@ if (!AUDIO) await light.addInitScript(FAKE_SPEECH);
 const p3 = await light.newPage();
 await p3.goto(APP);
 await enterApp(p3);
-await p3.getByRole('tab', { name: 'Legacy' }).click();
-await p3.getByRole('button', { name: /Basic nouns/ }).click();
+await p3.goto(new URL('/legacy', APP).href);
+await p3.getByRole('link', { name: /Basic nouns/ }).click();
 await p3.getByRole('button', { name: /^Study/ }).click();
 await p3.keyboard.press(' ');
 await p3.screenshot({ path: SHOTS + '09-phone-light-noun.png' });

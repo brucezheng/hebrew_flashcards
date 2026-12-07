@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { content } from '../data';
@@ -6,11 +6,12 @@ import { lexicalFormOf, vowelKindLabel, vowelOnCarrier } from '../engine/decks';
 import { SUFFIX_PGNS, conjugate, englishVerb, objectSuffixForms, suffixedNounForms } from '../engine/forms';
 import type { GeneratedForm } from '../engine/forms';
 import type { PGN, SuffixPGN, VowelEntry } from '../engine/types';
+import { Link } from '../router/router';
+import type { ReferenceTab } from '../router/routes';
 import { He, SpokenWord } from './Hebrew';
 import { Translit } from './Translit';
 
-type Tab = 'alphabet' | 'nouns' | 'verbs' | 'possessive' | 'object';
-const TABS: { id: Tab; label: string }[] = [
+const TABS: { id: ReferenceTab; label: string }[] = [
   { id: 'alphabet', label: 'Alphabet' },
   { id: 'nouns', label: 'Nouns' },
   { id: 'verbs', label: 'Verbs' },
@@ -18,23 +19,16 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'object', label: 'Object suffixes' },
 ];
 
-export function Reference() {
-  const [tab, setTab] = useState<Tab>('alphabet');
+/** The Reference tab, on one of its tables. Each table has its own address (/reference/verbs). */
+export function Reference({ tab }: { tab: ReferenceTab }) {
   return (
     <div className="reference">
       <Markdown copy={ui('reference.hint')} className="muted small" />
       <div className="tabs" role="tablist">
         {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            className={`tab ${tab === t.id ? 'on' : ''}`}
-            onClick={() => setTab(t.id)}
-          >
+          <Link key={t.id} to={{ name: 'reference', tab: t.id }} role="tab" aria-selected={tab === t.id} className={`tab ${tab === t.id ? 'on' : ''}`}>
             {t.label}
-          </button>
+          </Link>
         ))}
       </div>
       {tab === 'alphabet' && <AlphabetTables />}
