@@ -1,8 +1,12 @@
-# Kof to Tav
+# Tsade to Tav
 
 The last letters of the alphabet.
 
-![The alphabet chart with this lesson's letters in red: ק Kof, ר Resh, ש Shin, ת Tav](demo:alphabet-chart?letters=קרשת)
+![The alphabet chart with this lesson's letters in red: צ Tsade, ק Kof, ר Resh, ש Shin, ת Tav](demo:alphabet-chart?letters=צקרשת)
+
+## צ
+
+A slanted stroke with a small arm on its right, sitting on a flat base. It sounds ts, as in "nets".
 
 ## ק
 

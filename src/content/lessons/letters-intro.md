@@ -103,4 +103,4 @@ When you transliterate, you'll write them as `'`, which means "there's a letter 
 
 ## Complete
 
-That's the tour! Next up, your first five letters.
+That's the tour! Next up, your first four letters.

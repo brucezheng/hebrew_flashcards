@@ -109,6 +109,12 @@ describe('locked lessons', () => {
 });
 
 describe('alphabet lessons', () => {
+  it('start small: four letters a lesson, then five, then the final forms', () => {
+    const letterLessons = alphabet.lessons.filter((l) => l.kind === 'letters');
+    expect(letterLessons.map((l) => l.items.length)).toEqual([4, 4, 4, 5, 5, 5]);
+    expect(letterLessons.map((l) => l.items.map((i) => i.id).join(''))).toEqual(['אבגד', 'הוזח', 'טיכל', 'מנסעפ', 'צקרשת', 'ךםןףץ']);
+  });
+
   it('teach every letter shape once, without dagesh, before the review', () => {
     const taught = alphabet.lessons.flatMap((l) => l.items.map((i) => i.id));
     const shapes = Array.from({ length: 0x05ea - 0x05d0 + 1 }, (_, i) => String.fromCodePoint(0x05d0 + i));
@@ -210,12 +216,12 @@ describe('practice', () => {
     const l = lesson('alphabet-1');
     for (let seed = 1; seed <= 20; seed++) {
       const p = startPractice(l, LOOK_ALIKES, seeded(seed));
-      expect(p.total).toBe(15);
-      expect(p.queue.slice(0, 5).every((q) => q.direction === 'name')).toBe(true);
-      expect(p.queue.slice(5, 10).every((q) => q.direction === 'letter')).toBe(true);
-      expect(p.queue.slice(10).every((q) => q.direction === 'translit')).toBe(true);
-      expect(p.queue[5].item).not.toBe(p.queue[4].item);
-      expect(p.queue[10].item).not.toBe(p.queue[9].item);
+      expect(p.total).toBe(12); // four letters, three ways each
+      expect(p.queue.slice(0, 4).every((q) => q.direction === 'name')).toBe(true);
+      expect(p.queue.slice(4, 8).every((q) => q.direction === 'letter')).toBe(true);
+      expect(p.queue.slice(8).every((q) => q.direction === 'translit')).toBe(true);
+      expect(p.queue[4].item).not.toBe(p.queue[3].item);
+      expect(p.queue[8].item).not.toBe(p.queue[7].item);
     }
   });
 
@@ -260,7 +266,7 @@ describe('practice', () => {
 });
 
 describe('typed transliteration of a letter', () => {
-  const l = lesson('alphabet-2');
+  const l = lesson('alphabet-3'); // knows ב, ו, ח and י, all checked here
   const known = l.known.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
   const item = (letter: string) => l.known.find((k) => k.id === letter)!;
 

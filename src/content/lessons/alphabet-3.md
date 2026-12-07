@@ -1,8 +1,27 @@
-# Kaf to Nun
+# Tet to Lamed
 
-Four letters from the middle of the alphabet. 
+Four letters from the middle of the alphabet.
 
-![The alphabet chart with this lesson's letters in red: כ Kaf, ל Lamed, מ Mem, נ Nun](demo:alphabet-chart?letters=כלמנ)
+![The alphabet chart with this lesson's letters in red: ט Tet, י Yod, כ Kaf, ל Lamed](demo:alphabet-chart?letters=טיכל)
+
+You'll start to notice, some letters look really similar to each other. Yod, in this lesson, looks a lot like Vav from the last one:
+
+![ו Vav (v) next to י Yod (y) between two lines. Vav reaches from the top line down to the bottom one; Yod hangs from the top line and stops halfway.](images/ink/vav-yod.png)
+
+First of all, they used to look *even* more similar to each other written by hand in Jesus' time.
+
+Second of all, this happens in english too: 
+
+![Lowercase l and capital I, then the letter O and the numeral 0, in a plain font where each pair looks almost the same](images/ink/english-look-alikes.png)
+
+I haven't heard you complaining about those recently!
+
+## ט
+
+
+## י
+
+The smallest letter, and yet it is the start of God's name!
 
 ## כ
 
@@ -13,11 +32,3 @@ Kaf has two sounds, like Bet: *k* as in "king", and *ch* as in Scottish "loch". 
 ## ל
 
 The tallest letter, and the only one that rises above the top of the line.
-
-## מ
-
-Look for the small gap at the bottom left, where the stroke does not quite close.
-
-## נ
-
-Narrow: a short head, a stroke down and a short base. ג is similar, but its foot kicks out at an angle; כ is wider and rounded.
