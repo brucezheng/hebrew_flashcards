@@ -21,7 +21,9 @@ import { PSALM_2 } from './psalm2';
 //                                      so use "## Quiz: <page>" for several.
 //                                    'letters' lessons: one section per letter
 //                                      taught, headed by the letter, holding its tip
-//                                    'review' lessons: no sections
+//                                    'review' lessons: no sections; they quiz the
+//                                      section's earlier letters, or those from
+//                                      the outline's `reviewFrom` on
 //                                    'words' lessons: no sections; the words
 //                                      come from the outline's `words`
 //                                  Any lesson: "## Complete", shown on the
@@ -37,6 +39,8 @@ interface LessonOrder {
   words?: WordBankEntry[];
   /** An earlier lesson that has to be complete before this one opens (locked until then). */
   requires?: string;
+  /** 'review' lessons: the earlier lesson in its section the review starts from (default: the section's first). */
+  reviewFrom?: string;
 }
 
 interface SectionOrder {
@@ -64,8 +68,10 @@ const OUTLINE: SectionOrder[] = [
           { id: 'letters-intro', kind: 'reading' },
           { id: 'alphabet-1', kind: 'letters' },
           { id: 'alphabet-2', kind: 'letters' },
+          { id: 'alphabet-review-alef-het', kind: 'review' },
           { id: 'alphabet-3', kind: 'letters' },
           { id: 'alphabet-4', kind: 'letters' },
+          { id: 'alphabet-review-tet-pe', kind: 'review', reviewFrom: 'alphabet-3' },
           { id: 'alphabet-5', kind: 'letters' },
           { id: 'alphabet-6', kind: 'letters' },
           { id: 'alphabet-review', kind: 'review' },
@@ -132,7 +138,7 @@ export function readingPages(
   return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, quizzes };
 }
 
-function lessonFromFile({ id, kind, words = [], requires }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -144,6 +150,7 @@ function lessonFromFile({ id, kind, words = [], requires }: LessonOrder): Lesson
   if (kind === 'letters' && sections.length === 0) throw new Error(`src/content/${file}: a letters lesson needs a "## letter" section per letter`);
   if ((kind === 'review' || kind === 'words') && sections.length > 0) throw new Error(`src/content/${file}: a ${kind} lesson has no sections`);
   if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
+  if (reviewFrom && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`reviewFrom\``);
   const intro = copy(file, null);
   const reading = kind === 'reading' ? readingPages(file, intro, sections) : undefined;
   return {
@@ -158,6 +165,7 @@ function lessonFromFile({ id, kind, words = [], requires }: LessonOrder): Lesson
     words: kind === 'words' ? words : [],
     complete,
     requires,
+    reviewFrom,
   };
 }
 

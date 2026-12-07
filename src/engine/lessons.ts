@@ -45,7 +45,7 @@ export interface Lesson {
   /** Letters taught on their own pages; empty except in letters lessons. */
   items: LessonItem[];
   review: boolean;
-  /** What the practice asks about: the lesson's letters, or for a review, every letter taught earlier in its section. */
+  /** What the practice asks about: the lesson's letters, or for a review, the letters taught earlier in its section (from its `reviewFrom` lesson on, if it has one). */
   practiceItems: LessonItem[];
   /** Every letter taught so far in the course, this lesson included. Wrong answers come from here. */
   known: LessonItem[];
@@ -95,7 +95,10 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
 
   const build = (def: SectionDef, number: string): Section => {
     const taughtHere: LessonItem[] = [];
+    /** Lesson ID → how many letters the section had taught before it: where a review from that lesson starts. */
+    const startsAt = new Map<string, number>();
     const lessons = def.lessons.map((lesson, i): Lesson => {
+      startsAt.set(lesson.id, taughtHere.length);
       const items = lesson.letters.map(({ letter, tip }): LessonItem => {
         const taught = taughtLetter(letter, byLetter);
         if (!taught) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
@@ -105,6 +108,12 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
       taughtHere.push(...items);
       known.push(...items);
       const review = lesson.kind === 'review';
+      let reviewed = before;
+      if (review && lesson.reviewFrom) {
+        const start = lesson.reviewFrom === lesson.id ? undefined : startsAt.get(lesson.reviewFrom);
+        if (start === undefined) throw new Error(`Lesson ${lesson.id}: reviewFrom ${lesson.reviewFrom} isn't an earlier lesson in its section`);
+        reviewed = before.slice(start);
+      }
       return {
         id: lesson.id,
         kind: lesson.kind,
@@ -118,7 +127,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         complete: lesson.complete,
         items,
         review,
-        practiceItems: review ? before : items,
+        practiceItems: review ? reviewed : items,
         known: [...known],
         words: lesson.words.map((w) => {
           try {

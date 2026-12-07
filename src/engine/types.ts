@@ -83,7 +83,7 @@ export interface LessonQuiz {
 /**
  * 'reading': pages of text, each optionally followed by true/false questions.
  * 'letters': teaches letters, then quizzes them. 'review': quizzes every letter
- * from the earlier lessons of its section.
+ * from the earlier lessons of its section, or from `reviewFrom` on.
  * 'words': type the transliteration of words drawn from a word bank; meant to
  * be repeated, with different words each time.
  */
@@ -122,6 +122,12 @@ export interface LessonDef {
   complete: Copy;
   /** ID of an earlier lesson that has to be complete before this one opens. */
   requires?: string;
+  /**
+   * 'review' lessons: ID of the earlier lesson in its section that the review
+   * starts from; it quizzes the letters taught from there up to the review.
+   * Without it, every letter taught earlier in the section.
+   */
+  reviewFrom?: string;
 }
 
 /** A section of the course: its own lessons, then its subsections. */
