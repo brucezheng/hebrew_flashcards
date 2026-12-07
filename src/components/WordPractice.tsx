@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { progressThrough, typedName, type Lesson } from '../engine/lessons';
+import type { Copy } from '../engine/types';
 import {
   answerWord,
   asRead,
@@ -130,8 +131,9 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
         <div className="card-front">
           <He className="quiz-word">{item.word}</He>
           {/* What it means comes with a right answer: a little exposure each time, no drilling. */}
+          {/* Hidden from screen readers here: the feedback below reads it out with the rest. */}
           {right && item.gloss && (
-            <div className="card-meaning" data-testid="word-meaning" lang="en">
+            <div className="card-meaning" data-testid="word-meaning" lang="en" aria-hidden="true">
               <p>{item.gloss}</p>
               {/* A word whose meaning needs a little more said (src/content/word-notes.md). */}
               {wordNote && <Markdown copy={wordNote} className="card-meaning-note" />}
@@ -165,6 +167,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
             letterOnly={letterOnly}
             mixUp={mixUp}
             shapes={!!shapes}
+            note={wordNote}
           />
         )}
       </div>
@@ -184,6 +187,7 @@ function WordFeedback({
   letterOnly,
   mixUp,
   shapes,
+  note,
 }: {
   item: WordItem;
   answer: string;
@@ -197,6 +201,8 @@ function WordFeedback({
   mixUp: MixUp | null;
   /** Yod typed as an apostrophe. */
   shapes: boolean;
+  /** More about what the word means (src/content/word-notes.md), if it has any. */
+  note?: Copy;
 }) {
   const readings = readLetters(item, answer, readable);
   // As the answer read it (v for ב, if that's what was typed); a letter on its own shows every reading.
@@ -216,6 +222,14 @@ function WordFeedback({
       <p className="word-answer">
         <He className="inline-he">{item.word}</He> is <strong className="word-translit">{shown}</strong>
       </p>
+      {/* The meaning shows under the word, outside this status region: said here too, so screen readers announce it. */}
+      {right && item.gloss && (
+        <div className="visually-hidden" lang="en">
+          <Markdown copy={ui('quiz.word-meaning-lead')} />
+          <p>{item.gloss}</p>
+          {note && <Markdown copy={note} />}
+        </div>
+      )}
       {/* Letter by letter, right to left like the word, each marked. After "I don't know" the notes below have it all. */}
       {!gaveUp && !letterOnly && (
         <ol className="breakdown" dir="rtl" aria-label="Letter by letter">

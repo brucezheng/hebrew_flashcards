@@ -118,6 +118,10 @@ You can repeat this as much as you want. My recommendation is to keep practicing
 
 Doesn't י look a lot like an apostrophe? However, it's Yod (`y`)! The transliterated character `'` is used for Alef (א) and Ayin (ע).
 
+## quiz.word-meaning-lead
+
+It means:
+
 ## quiz.true-false-prompt
 
 True or false?

@@ -4,12 +4,17 @@
 // without being drilled.
 //
 // A gloss is a word-for-word reading, not a smooth translation: "and he said",
-// "the heavens", "upon". Prefixes are glossed with the word (ו "and", ה "the",
-// ב "in", ל "to, for", כ "like"). Without vowel points some words can be read
-// more than one way. Give both meanings, separated by "; ", only when both
-// readings are common (מלכי: מַלְכֵי "kings of", מַלְכִּי "my king"); otherwise give
-// the common one (ויהי is "and there was", though וִיהִי "and let it be" is once
-// in Genesis 1).
+// "the heavens", "upon". It's what the word itself says: words the English
+// needs from the rest of the verse stay out (אתה is "you", not "you are", in
+// בני אתה). Prefixes are glossed with the word (ו "and", ה "the", ב "in", ל "to,
+// for", כ "like"), except where English drops one: after קרא "call", ל marks
+// what's named and has no English word (ויקרא אלהים לאור יום, "God called the
+// light day"), so לאור is "the light".
+//
+// Without vowel points some words can be read more than one way. Give both
+// meanings, separated by "; ", only when both readings are common (מלכי: מַלְכֵי
+// "kings of", מַלְכִּי "my king"); otherwise give the common one (ויהי is "and
+// there was", though וִיהִי "and let it be" is once in Genesis 1).
 //
 // Keyed by the word as written in the word bank (NFC, no diacritics). A test
 // checks every word in the bank has one.
@@ -20,7 +25,7 @@ export const GLOSSES: Record<string, string> = {
   'ויהי': 'and there was',
   'הארץ': 'the earth',
   'את': '(object marker)',
-  'על': 'upon',
+  'על': 'upon; against',
   'ויאמר': 'and he said',
   'אשר': 'which',
   'המים': 'the waters',
@@ -202,12 +207,12 @@ export const GLOSSES: Record<string, string> = {
   'אמר': 'he said',
   'אלי': 'to me',
   'בני': 'my son',
-  'אתה': 'you are',
+  'אתה': 'you',
   'אני': 'I',
   'שאל': 'ask',
-  'דרך': 'on the way',
+  'דרך': 'way',
   'אפו': 'his anger',
-  'רגשו': 'do they rage',
+  'רגשו': 'they rage',
   'יהגו': 'they plot',
   'ממנו': 'from us',
   'יושב': 'the one enthroned',
@@ -243,7 +248,7 @@ export const GLOSSES: Record<string, string> = {
   'נסכתי': 'I have installed',
   'אספרה': 'I will tell',
   'ואתנה': 'and I will give',
-  'נחלתך': 'as your inheritance',
+  'נחלתך': 'your inheritance',
   'תנפצם': 'you will shatter them',
   'מלכים': 'kings',
   'הוסרו': 'be warned',
@@ -255,7 +260,7 @@ export const GLOSSES: Record<string, string> = {
   'עבתימו': 'their ropes',
   'יבהלמו': 'he terrifies them',
   'ילדתיך': 'I have fathered you',
-  'ואחזתך': 'and as your possession',
+  'ואחזתך': 'and your possession',
   'השכילו': 'be wise',
   'ותאבדו': 'and you will perish',
   'ורוזנים': 'and rulers',
