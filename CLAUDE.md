@@ -10,6 +10,13 @@ npm run build   # type-check and build
 
 Interface text and lesson text live in `src/content/` (Markdown), not in components. Add new UI strings to `src/content/ui.md` and `UI_KEYS` in `src/copy/content.ts`.
 
+## Saved progress: the app is in alpha
+
+Losing some saved progress isn't the end of the world, so don't let it hold back a change that makes the app better.
+- New lessons can go anywhere in the course, even before lessons someone has already finished. They show up as not done yet, and that's fine.
+- A lesson ID (what completion is saved under) can be renamed or removed. That lesson's progress is lost; say so in the PR.
+- Changing what's saved (in `localStorage` or Firestore) doesn't need a migration. Old data that no longer fits can be dropped. The one thing that matters is that the app still loads with it.
+
 ## Letters and diacritics
 
 Alef, Bet, and the rest are letters. Vowel points, dagesh, and the shin and sin dots are diacritics. Say "letter" for א–ת (and the final forms) in copy, comments, and code names. A vowel letter (וֹ, ִי, ָה) is still a letter. The full convention is in [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md).

@@ -47,7 +47,7 @@ describe('course', () => {
         0,
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
-          ['1.2', 'Letters', 9, []],
+          ['1.2', 'Letters', 11, []],
           ['1.3', 'Diacritics', 1, []],
         ],
       ],
@@ -75,8 +75,10 @@ describe('course', () => {
       'letters-intro',
       'alphabet-1',
       'alphabet-2',
+      'alphabet-review-alef-het',
       'alphabet-3',
       'alphabet-4',
+      'alphabet-review-tet-pe',
       'alphabet-5',
       'alphabet-6',
       'alphabet-review',
@@ -156,6 +158,34 @@ describe('alphabet lessons', () => {
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);
     expect(review.practiceItems).toHaveLength(27);
+  });
+
+  it('have shorter reviews along the way: Alef to Het, then Tet to Pe', () => {
+    const letters = (id: string) => lesson(id).practiceItems.map((i) => i.id).join('');
+    expect(lesson('alphabet-review-alef-het').title).toBe('Review: Alef to Het');
+    expect(letters('alphabet-review-alef-het')).toBe('אבגדהוזח');
+    expect(lesson('alphabet-review-tet-pe').title).toBe('Review: Tet to Pe');
+    expect(letters('alphabet-review-tet-pe')).toBe('טיכלמנסעפ');
+    for (const id of ['alphabet-review-alef-het', 'alphabet-review-tet-pe']) {
+      expect(lesson(id).review).toBe(true);
+      expect(lesson(id).items).toEqual([]);
+    }
+    // Options can still come from any letter taught so far: נ's look-alike ג is from before Tet.
+    expect(lesson('alphabet-review-tet-pe').known.map((k) => k.id)).toContain('ג');
+  });
+
+  it('refuses a review that starts from a lesson that is not earlier in its section', () => {
+    const reviewFrom = (from: string) =>
+      course.map((s) => ({
+        ...s,
+        sections: s.sections.map((sub) => ({
+          ...sub,
+          lessons: sub.lessons.map((l) => (l.id === 'alphabet-review-tet-pe' ? { ...l, reviewFrom: from } : l)),
+        })),
+      }));
+    expect(() => buildCourse(reviewFrom('alphabet-5'), content.letters)).toThrow(/isn't an earlier lesson in its section/);
+    expect(() => buildCourse(reviewFrom('alphabets'), content.letters)).toThrow(/isn't an earlier lesson in its section/);
+    expect(() => buildCourse(reviewFrom('alphabet-review-tet-pe'), content.letters)).toThrow(/isn't an earlier lesson in its section/);
   });
 
   // A letter's tip may be empty (its page then shows no tip); only the letters themselves are checked.
