@@ -47,6 +47,7 @@ import { isTypingTarget } from './StudySession';
 import { Translit, Translits } from './Translit';
 import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
 import { WordPracticeSession } from './WordPractice';
+import { useScrollTop } from './useScrollTop';
 
 /** Where a letter's quick check is: its step, and at 'other', the transliteration typed at 'one'. */
 interface CheckAt {
@@ -92,6 +93,8 @@ interface Props {
 
 export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>({ name: 'intro' });
+  // Each page, letter, check and end screen is a page of its own: open it at the top.
+  useScrollTop(JSON.stringify(phase));
   /** How finishing just now changed the streak; the end screen shows it when it went up. */
   const [streakUp, setStreakUp] = useState<StreakEvent | null>(null);
   const showDone = (done: Extract<Phase, { name: 'done' }> = { name: 'done' }) => {

@@ -11,6 +11,7 @@ import { LockedLesson } from './components/LockedLesson';
 import { Reference } from './components/Reference';
 import { SettingsMenu } from './components/Settings';
 import { SignInScreen } from './components/SignInScreen';
+import { useScrollTop } from './components/useScrollTop';
 import { ui } from './copy/content';
 import { Markdown } from './copy/Markdown';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
@@ -31,6 +32,20 @@ type View =
   | { name: 'deck'; deckId: string }
   | { name: 'session'; deckId: string; mode: StudyMode; queue: string[]; run: number }
   | { name: 'lesson'; lessonId: string; run: number };
+
+/** Which screen is up: a change of key is a new screen, opened at its top. */
+function screenKey(view: View): string {
+  switch (view.name) {
+    case 'home':
+      return 'home';
+    case 'deck':
+      return `deck:${view.deckId}`;
+    case 'session':
+      return `session:${view.deckId}:${view.run}`;
+    case 'lesson':
+      return `lesson:${view.lessonId}:${view.run}`;
+  }
+}
 
 /** The home screen's tabs. Legacy holds the flashcard decks from an earlier version of the app. */
 type HomeTab = 'lessons' | 'reference' | 'legacy';
@@ -64,6 +79,20 @@ export function App() {
 
   const savedRef = useRef(saved);
   savedRef.current = saved;
+
+  // A new screen opens at its top; going back home returns to where the outline was scrolled.
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const homeScroll = useRef(0);
+  useEffect(() => {
+    // Only while home is showing: leaving it shortens the page, and the scroll that causes isn't the learner's.
+    const onScroll = () => {
+      if (viewRef.current.name === 'home') homeScroll.current = window.scrollY;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useScrollTop(screenKey(view), () => (view.name === 'home' ? homeScroll.current : 0));
 
   useEffect(() => {
     saveState(saved);
