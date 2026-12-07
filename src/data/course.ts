@@ -32,7 +32,7 @@ import { PSALM_2 } from './psalm2';
 // A section with no lessons yet shows as "Coming soon".
 
 interface LessonOrder {
-  /** Completion is saved under this ID: don't rename it. Also the file name. */
+  /** Completion is saved under this ID, so renaming it loses that lesson's progress (fine in alpha; see CLAUDE.md). Also the file name. */
   id: string;
   kind: LessonKind;
   /** 'words' lessons: the word bank. */
