@@ -18,6 +18,7 @@ import {
   readingsOf,
   readLetters,
   specialCharacters,
+  startLetterPractice,
   startWordPractice,
   type LetterReading,
   type MixUp,
@@ -53,7 +54,9 @@ interface Props {
  */
 export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFinish, onExit }: Props) {
   const [practice, setPractice] = useState(() =>
-    startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]),
+    lesson.rounds?.lettersOnly
+      ? startLetterPractice(lesson.words)
+      : startWordPractice(lesson.words, carried, Math.random, undefined, plannedRounds(lesson.words)[round]),
   );
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
@@ -72,7 +75,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
     [lesson.known],
   );
   const item = practice.words[practice.answered];
-  /** A letter missed earlier in the round, asked again on its own. */
+  /** A letter on its own: missed earlier in the round and asked again, or any question in a letters practice. */
   const letterOnly = isLetterQuestion(practice);
   const answered = answer !== null;
   const right = answered && isRight(item, answer);

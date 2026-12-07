@@ -1,7 +1,6 @@
 import { Markdown } from '../copy/Markdown';
 import { ui } from '../copy/content';
 import type { Lesson } from '../engine/lessons';
-import { ROUNDS_TO_COMPLETE } from '../engine/words';
 
 /**
  * A lesson that opens once another is complete. Its first page shows blurred
@@ -39,11 +38,11 @@ export function LockedLesson({
             <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2" />
           </svg>
           <h3>Opens after {title}</h3>
-          {/* TODO: this copy is about Sight Reading. When another lesson gets `requires`, give each lock its own text. */}
+          {/* TODO: this copy is about the Sight Reading practices. When another lesson gets `requires`, give each lock its own text. */}
           <Markdown copy={ui('lesson.locked')} />
-          {required.kind === 'words' && (
+          {required.rounds && (
             <p className="muted small">
-              {Math.min(rounds, ROUNDS_TO_COMPLETE)} of {ROUNDS_TO_COMPLETE} rounds done
+              {Math.min(rounds, required.rounds.toComplete)} of {required.rounds.toComplete} rounds done
             </p>
           )}
           <button type="button" className="primary" onClick={() => onOpen(required.id)}>

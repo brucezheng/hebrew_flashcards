@@ -5,6 +5,7 @@
 // a missed word comes back at the start of the next round.
 
 import { isMark, nfc } from './hebrew';
+import { shuffle } from './srs';
 import type { LetterEntry, WordBankEntry } from './types';
 
 export interface WordLetter {
@@ -403,7 +404,10 @@ export interface WordPractice {
    * practise again (see answerWord), each on its own as a one-letter item.
    */
   words: WordItem[];
-  /** How many of `words` are the round's words; those after are letters. */
+  /**
+   * How many of `words` are the round's words; those after are letters. 0 in
+   * a letters practice, where every question is a letter on its own.
+   */
   wordCount: number;
   /** How many have been answered; words[answered] is the current one. */
   answered: number;
@@ -574,6 +578,14 @@ export function startWordPractice(
   const rest = bank.filter((item) => !chosen.includes(item));
   const words = [...chosen, ...pickWords(rest, count - chosen.length, random)].sort(easiestFirst);
   return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
+}
+
+/**
+ * A round of a letters practice: every letter in the bank (single letters),
+ * in a random order, each asked as a letter on its own (see isLetterQuestion).
+ */
+export function startLetterPractice(bank: WordItem[], random: Random = Math.random): WordPractice {
+  return { words: shuffle(bank, random), wordCount: 0, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
 }
 
 /** A letter asked on its own, as a one-letter item. */

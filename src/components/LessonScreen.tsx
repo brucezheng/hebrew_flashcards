@@ -26,7 +26,6 @@ import {
   normalizeAnswer,
   readingRank,
   readingsOf,
-  ROUNDS_TO_COMPLETE,
   specialCharacters,
   type Reading,
   type ReadingTotals,
@@ -359,7 +358,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         </p>
         <h2>{lesson.introHeading ?? lesson.title}</h2>
         {lesson.kind === 'reading' && pageCount > 1 && <p className="muted small">Page 1 of {pageCount}</p>}
-        {lesson.kind === 'words' && <PracticeProgress rounds={record?.rounds ?? 0} completed={completed} />}
+        {lesson.rounds && <PracticeProgress rounds={record?.rounds ?? 0} toComplete={lesson.rounds.toComplete} completed={completed} />}
         <Markdown copy={lesson.intro} className="prose" />
         <div className="row">
           <button type="button" className="primary" onClick={forward}>
@@ -931,7 +930,7 @@ function SoundCheckCard({
 
 /**
  * The end of a words lesson's round. No score: just how many rounds are done.
- * Round ROUNDS_TO_COMPLETE completes the lesson; after that, every round is extra.
+ * The round it takes to complete (`lesson.rounds`) completes the lesson; after that, every round is extra.
  */
 function RoundDone({
   lesson,
@@ -965,15 +964,16 @@ function RoundDone({
   onOpen: (lessonId: string) => void;
   onExit: () => void;
 }) {
-  const left = completed ? 0 : ROUNDS_TO_COMPLETE - rounds;
-  const justCompleted = rounds === ROUNDS_TO_COMPLETE;
+  const toComplete = lesson.rounds!.toComplete;
+  const left = completed ? 0 : toComplete - rounds;
+  const justCompleted = rounds === toComplete;
   const rate = reading ? lettersPerMinute(reading) : null;
   /** The fastest round's letters a minute, this one included. */
   const best = totals?.best[0];
   return (
     <div className="session-done" data-testid="lesson-done" data-rounds={rounds}>
       {left <= 0 && <Confetti variant="fall" />}
-      {/* "Practice: Sight Reading" → Sight Reading Practice Done */}
+      {/* "Practice: Sight Reading Words" → Sight Reading Words Practice Done */}
       <h2>{justCompleted ? 'Lesson complete' : `${lesson.title.replace(/^Practice:\s*/, '')} Practice Done`}</h2>
       {streakUp && <StreakUp count={streak} event={streakUp} />}
       {reading && rate !== null && (
@@ -989,7 +989,10 @@ function RoundDone({
           )}
           {totals && (
             <p className="reading-totals" data-testid="reading-totals">
-              You have sight read {plural(totals.words, 'word')} and {plural(totals.letters, 'letter')}.
+              {/* A letters practice reads no words. */}
+              {lesson.rounds?.lettersOnly
+                ? `You have sight read ${plural(totals.letters, 'letter')}.`
+                : `You have sight read ${plural(totals.words, 'word')} and ${plural(totals.letters, 'letter')}.`}
             </p>
           )}
         </div>
@@ -1125,7 +1128,7 @@ function ProgressBar({ answered, left }: { answered: number; left: number }) {
  * Above a words lesson's intro: how far along it is. Before the first round it
  * says up front that the practice is done more than once.
  */
-function PracticeProgress({ rounds, completed }: { rounds: number; completed: boolean }) {
+function PracticeProgress({ rounds, toComplete, completed }: { rounds: number; toComplete: number; completed: boolean }) {
   const key = completed ? 'practice.progress-complete' : rounds === 0 ? 'practice.progress-new' : 'practice.progress-started';
   return (
     <div className="practice-progress" data-testid="practice-progress">
@@ -1137,7 +1140,7 @@ function PracticeProgress({ rounds, completed }: { rounds: number; completed: bo
       )}
       {!completed && rounds > 0 && (
         <p className="muted small">
-          {rounds} of {ROUNDS_TO_COMPLETE} rounds done
+          {rounds} of {toComplete} rounds done
         </p>
       )}
     </div>

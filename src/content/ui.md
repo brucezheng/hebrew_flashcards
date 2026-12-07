@@ -88,25 +88,23 @@ The letters are all there, just read left to right! Hebrew goes the other way, s
 
 ## practice.progress-new
 
-**Welcome to your first practice module!**
+**Welcome to a new practice module!**
 
-Practice modules are intended to be repeated a number of times; every time you complete this, the words you get tested on change.
+Practice modules are intended to be repeated a number of times.
 
-We require that you complete this module a minimum of **five times.** 
-
-However, you should keep doing this until you feel like it's easy, and you should even be open to returning to this as you've moved on.
+Keep doing this until you feel like it's easy, and you should even be open to returning to this as you've moved on.
 
 Remember that practice is more important than taking lessons. It's just like sports: a single lesson should be followed by lots of practice.
 
 ## practice.progress-started
 
 **Keep going!** 
-You need to finish this five times, but you can repeat it as much as you want.
+You need to finish a few rounds to move on, but you can repeat it as much as you want.
 My recommendation is to move on once it feels easy.
 
 ## practice.round-one-done
 
-Nice work! Do one more round to complete the lesson. Each round brings a new set of words.
+Nice work! Do one more round to complete the lesson.
 
 ## practice.progress-complete
 
