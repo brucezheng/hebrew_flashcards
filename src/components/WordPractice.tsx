@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { progressThrough, typedName, type Lesson } from '../engine/lessons';
+import type { Copy } from '../engine/types';
 import {
   answerWord,
   asRead,
@@ -78,6 +79,8 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   const mixUp = answered && !right && !gaveUp ? findMixUp(item, answer, known, lookAlikes) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
   const shapes = answered && !right && !mixUp && !gaveUp ? findShapeReadings(item, answer) : null;
+  // More about what the word means, for the few that need it, shown under the meaning.
+  const wordNote = findCopy('word-notes.md', item.word);
   // Which question this is, out of all asked plus those left: a letter coming back adds one to the total.
   const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
 
@@ -127,6 +130,15 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
         <Markdown copy={ui(letterOnly ? 'quiz.translit-prompt' : 'quiz.word-prompt')} className="quiz-prompt" />
         <div className="card-front">
           <He className="quiz-word">{item.word}</He>
+          {/* What it means comes with a right answer: a little exposure each time, no drilling. */}
+          {/* Hidden from screen readers here: the feedback below reads it out with the rest. */}
+          {right && item.gloss && (
+            <div className="card-meaning" data-testid="word-meaning" lang="en" aria-hidden="true">
+              <p>{item.gloss}</p>
+              {/* A word whose meaning needs a little more said (src/content/word-notes.md). */}
+              {wordNote && <Markdown copy={wordNote} className="card-meaning-note" />}
+            </div>
+          )}
         </div>
         <TranslitAnswer
           key={practice.answered}
@@ -155,6 +167,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
             letterOnly={letterOnly}
             mixUp={mixUp}
             shapes={!!shapes}
+            note={wordNote}
           />
         )}
       </div>
@@ -174,6 +187,7 @@ function WordFeedback({
   letterOnly,
   mixUp,
   shapes,
+  note,
 }: {
   item: WordItem;
   answer: string;
@@ -187,6 +201,8 @@ function WordFeedback({
   mixUp: MixUp | null;
   /** Yod typed as an apostrophe. */
   shapes: boolean;
+  /** More about what the word means (src/content/word-notes.md), if it has any. */
+  note?: Copy;
 }) {
   const readings = readLetters(item, answer, readable);
   // As the answer read it (v for ב, if that's what was typed); a letter on its own shows every reading.
@@ -206,6 +222,14 @@ function WordFeedback({
       <p className="word-answer">
         <He className="inline-he">{item.word}</He> is <strong className="word-translit">{shown}</strong>
       </p>
+      {/* The meaning shows under the word, outside this status region: said here too, so screen readers announce it. */}
+      {right && item.gloss && (
+        <div className="visually-hidden" lang="en">
+          <Markdown copy={ui('quiz.word-meaning-lead')} />
+          <p>{item.gloss}</p>
+          {note && <Markdown copy={note} />}
+        </div>
+      )}
       {/* Letter by letter, right to left like the word, each marked. After "I don't know" the notes below have it all. */}
       {!gaveUp && !letterOnly && (
         <ol className="breakdown" dir="rtl" aria-label="Letter by letter">

@@ -3,6 +3,7 @@ import { parseTrueFalse } from '../engine/quiz';
 import type { Copy, LessonDef, LessonKind, LessonQuiz, SectionDef, WordBankEntry } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
+import { GLOSSES } from './glosses';
 import { PSALM_2 } from './psalm2';
 
 // The course outline: which sections and lessons there are, and their order.
@@ -68,7 +69,7 @@ const OUTLINE: SectionOrder[] = [
           { id: 'alphabet-5', kind: 'letters' },
           { id: 'alphabet-6', kind: 'letters' },
           { id: 'alphabet-review', kind: 'review' },
-          { id: 'transliteration', kind: 'words', words: mergeWordBanks(GENESIS_1, PSALM_2) },
+          { id: 'transliteration', kind: 'words', words: glossed(mergeWordBanks(GENESIS_1, PSALM_2)) },
         ],
       },
       {
@@ -80,6 +81,11 @@ const OUTLINE: SectionOrder[] = [
     ],
   },
 ];
+
+/** A word bank with each word's meaning from src/data/glosses.ts. */
+function glossed(bank: WordBankEntry[]): WordBankEntry[] {
+  return bank.map((entry) => ({ ...entry, gloss: GLOSSES[entry.word] }));
+}
 
 /** In a reading lesson, a section of true/false questions: "## Quiz", or "## Quiz: <anything>" to tell several apart. */
 const QUIZ_SECTION = /^Quiz(?::|$)/;

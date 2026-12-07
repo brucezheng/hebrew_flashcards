@@ -3,6 +3,7 @@ import { copySections } from '../copy/content';
 import { content } from '../data';
 import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
+import { GLOSSES } from '../data/glosses';
 import { PSALM_2 } from '../data/psalm2';
 import { isMark } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
@@ -95,6 +96,24 @@ describe('the word banks', () => {
   it('has every letter and final form between them', () => {
     const letters = new Set(words.words.flatMap((w) => w.letters.map((l) => l.letter)));
     expect([...'אבגדהוזחטיכךלמםנןסעפףצץקרשת'].filter((l) => !letters.has(l))).toEqual([]);
+  });
+
+  it('has a meaning for every word, shown after a right answer', () => {
+    expect(words.words.filter((w) => !w.gloss?.trim()).map((w) => w.word)).toEqual([]);
+    expect(words.words.find((w) => w.word === 'בראשית')?.gloss).toBe('in the beginning');
+  });
+
+  it('glosses only words in the bank', () => {
+    const bank = new Set(words.words.map((w) => w.word));
+    expect(Object.keys(GLOSSES).filter((w) => !bank.has(w))).toEqual([]);
+  });
+
+  it('has notes on meanings only for words in the bank', () => {
+    const bank = new Set(words.words.map((w) => w.word));
+    const notes = copySections('word-notes.md');
+    expect(notes.map((n) => n.section).filter((w) => !bank.has(w!))).toEqual([]);
+    for (const n of notes) expect(n.text.trim()).not.toBe('');
+    expect(notes.map((n) => n.section)).toContain('את');
   });
 });
 
