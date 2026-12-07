@@ -65,9 +65,9 @@ We'll explore how I am applying my language learning mindset to the app.
 
 ## How this app works: focus on practice
 
-![Boston Red Sox players in 1912 lined up to take their turns at batting practice in front of a packed stadium](images/practice-batting.jpg)
+![A watercolor of a young girl in a white dress and bonnet playing a small piano in an old-fashioned parlor, a doll in her other hand](images/practice-piano.jpg)
 
-*Even the pros spend a lot of time practicing! The Boston Red Sox take batting practice before the 1912 World Series opener at the Polo Grounds, New York. Image: Bain News Service, public domain, via the [Library of Congress](https://lccn.loc.gov/2014691733).*
+*A little practice, again and again. Image: "Piano Practice" by George Goodwin Kilburne, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:George_Goodwin_Kilburne_Piano_practiceFXD.jpg)*
 
 ### Breeze through the lessons, hammer it out in practice
 
