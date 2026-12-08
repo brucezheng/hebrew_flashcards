@@ -28,11 +28,11 @@ The home screen has two tabs. **Lessons**, the one it opens on, holds the course
 - **Section 1, Writing system:**
   - **1.1 Hebrew Writing System Overview:** coming soon.
   - **1.2 Letters:** the letters without dagesh, four or five a lesson: א–ד, ה–ח, ט–ל, מ–פ, צ–ת, then the five final forms. *Review: Alef to Het* and *Review: Tet to Pe* come along the way, and *Review: Alef to Tav* (names and letters only, no typing) after the final forms. Then two practices to come back to anytime: *Practice: Sight Reading Letters*, each letter on its own (two rounds to complete), and *Practice: Sight Reading Words*, words from Genesis 1 and Psalm 2 (five rounds), which opens once Sight Reading Letters is complete.
-  - **1.3 Diacritics:** *Shin and Sin* (`shin-sin`), a reading lesson: the shin and sin dots, with the `shin-sin` demo, a practice on שׁ and שׂ, then straight into four words to sight read whose ש has its dot. Then *Dagesh* (`dagesh`), on the three letters a dagesh hardens: a first page with the `dagesh-alphabet` demo, then a page each for Bet and Vet, Kaf and Khaf, Pe and Fe, each with the `dagesh-letter` demo and followed by a practice on the two forms and four words to sight read. ג ד ת take a dagesh too but sound the same either way, so they're left out.
+  - **1.3 Diacritics:** *Language Sound Changes* (`sound-changes`), a reading lesson on why the diacritics were needed: languages change how they sound while their spelling stays put. Its second page has the `sound-changes` demo, tracing *reason* from Latin to today, and it ends with a true/false quiz. Then *Shin and Sin* (`shin-sin`), a reading lesson: the shin and sin dots, with the `shin-sin` demo, a practice on שׁ and שׂ, then straight into four words to sight read whose ש has its dot. Then *Dagesh* (`dagesh`), on the three letters a dagesh hardens: a first page with the `dagesh-alphabet` demo, then a page each for Bet and Vet, Kaf and Khaf, Pe and Fe, each with the `dagesh-letter` demo and followed by a practice on the two forms and four words to sight read. ג ד ת take a dagesh too but sound the same either way, so they're left out.
 
 A section with no lessons yet shows "Coming soon". "Up next" marks the first unfinished lesson in the course.
 
-A lesson can wait for an earlier one: `requires: '<lesson id>'` in the outline (`src/data/course.ts`) keeps it locked until that lesson is complete. Sight Reading Words requires Sight Reading Letters, and both Diacritics lessons require Sight Reading Words. A locked lesson shows a lock and "Locked" on the home screen. Opening it shows its first page blurred behind a card ("Opens after Sight Reading Words", with the rounds done and a button to go there; copy in `lesson.locked`). For testing, **Unlock all lessons** (bottom right, beside Edit copy) opens every lesson in this browser without changing any progress. It shows in `npm run dev` and in the PR previews, which build with `VITE_DEV_TOOLS=true`; production builds leave it out.
+A lesson can wait for an earlier one: `requires: '<lesson id>'` in the outline (`src/data/course.ts`) keeps it locked until that lesson is complete. Sight Reading Words requires Sight Reading Letters, and every Diacritics lesson requires Sight Reading Words. A locked lesson shows a lock and "Locked" on the home screen. Opening it shows its first page blurred behind a card ("Opens after Sight Reading Words", with the rounds done and a button to go there; copy in `lesson.locked`). For testing, **Unlock all lessons** (bottom right, beside Edit copy) opens every lesson in this browser without changing any progress. It shows in `npm run dev` and in the PR previews, which build with `VITE_DEV_TOOLS=true`; production builds leave it out.
 
 There are four kinds of lesson:
 
@@ -93,6 +93,8 @@ The app's prose lives in Markdown files under **`src/content/`**, and is rendere
 | `lessons/<lesson id>.md` | One lesson: `# Title` and its first page. Then, for a reading lesson, a `## Page heading` section per further page; for a letters lesson, a `## א` section per letter taught (in teaching order) holding that letter's tip |
 | `notes/letters.md`, `notes/vowels.md` | Notes on the Letters and Vowels cards, under `## <letter>` / `## <vowel name>` |
 | `notes/nouns.md`, `notes/possessive.md` | Notes on the noun and possessive-suffix cards, under `## <noun>` |
+| `letter-history.md` | The alphabet family tree's text: each alphabet, and each letter family's story |
+| `sound-changes.md` | The sound changes demo's notes, one for each point in a word's history, under `## <word>: <stage>` |
 | `ui.md` | Sentences around the interface (sign-in screen, lesson instructions, quiz prompts…), under `## <key>` |
 
 **Edit them in the app:** with `npm run dev` running, click **Edit copy** (bottom right). Every editable block gets an outline. Click one to edit its Markdown with a live preview, then **Save** (`⌘↵`). The change is written to the file and appears in place. Or edit the files directly; the running app updates the same way.
@@ -109,6 +111,7 @@ Rules for the files:
   - `shin-sin` is a ש with a Shin / Sin switch that slides the dot between its right and left arms, with the letter's name (with audio), sound and card note under it. The dot is drawn on its own over a bare ש, placed where Noto Serif Hebrew puts the real dot (`DOT_LEFT` in `src/components/ShinSinDemo.tsx`); measure again if the Hebrew font changes.
   - `dagesh-alphabet` is the alphabet chart under a Without dagesh / With dagesh switch. ב כ פ are in red, and the switch turns them from Vet `v`, Khaf `kh`, Fe `f` into Bet `b`, Kaf `k`, Pe `p`.
   - `dagesh-letter?letter=ב` is one of those three letters, big, under the same switch: the dagesh fades in and out (the letter with its dagesh laid over it bare), with the form's name (with audio), sound and card note under it, like `shin-sin`.
+  - `sound-changes?word=reason` is a word through history: a timeline of points in time (Latin, Old French… today), and the word as it was at the one picked, with its spelling, its IPA (big), how that sounds in English spelling, and a note from `src/content/sound-changes.md`. Picking another time, Earlier / Later, or Play (which steps through the rest) shifts the IPA the way the alphabet family shifts its letters: each sound moves to its new place, turning into what it became, the stress mark slides to its new syllable, a sound that dropped out goes red and falls away (or flies into the sound it merged with), and a new one grows in. Sounds that changed since the time before stay highlighted, so it reads without the motion too (and with reduced motion, there's none). The words and their sounds are in `src/data/soundChanges.ts`: a sound keeps its `id` from one time to the next as it changes, which is how the demo knows what became what (`transition` in `src/engine/soundChanges.ts`). Only *reason* so far; a new word needs a note in `sound-changes.md` for each of its times (a test checks).
   - `letter-card` is a tour of Bet's card, as the lessons show it. The numbered list written straight after it is the tour's steps, seven of them: an opening step, then one for each part of the card in order (name, letter, pronunciation, transliteration, notes), then a closing step. The opening and closing steps show in the card's top-left corner; the others point at their part. Only demos listed in `DEMOS_WITH_STEPS` (`src/copy/render.ts`) take a list this way; after any other demo, a numbered list is an ordinary list.
 
 Short data stays in `src/data/*.ts`: letter names, sounds, transliterations and example words. So do button labels and headings, which are in the components.
@@ -122,6 +125,7 @@ src/content/         ← copy (Markdown): lesson text, card notes, interface sen
 src/data/            ← content: edit these to add words
   alphabet.ts          letter and vowel cards (lessons use the letters too)
   course.ts            the course outline (sections, lessons, their order), look-alike letters
+  soundChanges.ts      words traced through history for the sound changes demo
   genesis1.ts          word bank: every distinct word of Genesis 1, unpointed, with its count
   psalm2.ts            word bank: every distinct word of Psalm 2 (it has every letter, ס included)
   nouns.ts             noun cards
@@ -136,6 +140,7 @@ src/engine/          ← engine: no content in here
   decks.ts             content → decks and cards (homograph merging)
   lessons.ts           outline → numbered sections and lessons; practice questions and the retry queue
   words.ts             word practice: transliterating unpointed words, answer checking, picking words
+  soundChanges.ts      the sound changes demo: which sound became which between two points in time
   srs.ts               Leitner scheduling and session queue
   storage.ts           localStorage
 src/engine/sync.ts     merge rules for cloud sync (newer card wins)

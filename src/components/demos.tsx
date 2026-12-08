@@ -16,6 +16,7 @@ import { LetterTrees } from './LetterTree';
 import { PhoenicianChart } from './PhoenicianChart';
 import { ShinSinDemo } from './ShinSinDemo';
 import { SightReadingDemo } from './SightReadingDemo';
+import { SoundChanges } from './SoundChanges';
 
 export interface DemoProps {
   alt: string;
@@ -33,4 +34,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'shin-sin': ShinSinDemo,
   'dagesh-alphabet': DageshAlphabet,
   'dagesh-letter': DageshLetter,
+  'sound-changes': SoundChanges,
 };

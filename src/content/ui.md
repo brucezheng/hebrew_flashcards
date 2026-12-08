@@ -191,3 +191,7 @@ Greek later stopped using this letter.
 ## family.added
 
 Greek added this letter. It doesn't come from a Phoenician one.
+
+## sound-changes.hint
+
+Pick a time, or press Play, to watch the sounds shift. ˈ comes before the stressed syllable, and ː makes a sound long. The highlighted sounds changed since the time before.

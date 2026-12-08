@@ -100,6 +100,7 @@ const OUTLINE: SectionOrder[] = [
         id: 'diacritics',
         // Opens once Sight Reading is complete: the letters come first.
         lessons: [
+          { id: 'sound-changes', kind: 'reading', requires: 'transliteration' },
           { id: 'shin-sin', kind: 'reading', requires: 'transliteration' },
           { id: 'dagesh', kind: 'reading', requires: 'transliteration' },
         ],

@@ -85,6 +85,7 @@ export const UI_KEYS = [
   'family.debated',
   'family.dropped',
   'family.added',
+  'sound-changes.hint',
 ] as const;
 
 export type UiKey = (typeof UI_KEYS)[number];

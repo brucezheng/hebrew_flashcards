@@ -1381,6 +1381,255 @@ svg.family-glyph {
   box-shadow: 0 0 0 1px var(--accent);
 }
 
+/* The sound changes demo (SoundChanges.tsx): a timeline of points in time on the
+   left, the word as it was then on the right, its IPA big. The IPA's sounds move
+   when the time changes, like the letters in the alphabet family tree. On a
+   narrow page the timeline goes on top, as a row. */
+.sound-changes {
+  margin: 1.25rem 0;
+  container-type: inline-size;
+}
+
+.sound-changes-hint {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-bottom: 0.75rem;
+}
+
+.sound-changes-body {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* A line down the left, with a dot on it for each point in time. */
+.sound-timeline {
+  position: sticky;
+  top: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.9rem;
+  border-left: 1.5px solid var(--line);
+}
+
+.sound-timeline li {
+  position: relative;
+}
+
+.sound-timeline li::before {
+  content: '';
+  position: absolute;
+  left: calc(-0.9rem - 4.75px);
+  top: 1.05rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.sound-timeline li:has([aria-pressed='true'])::before {
+  background: var(--accent);
+}
+
+.sound-timeline-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 2.6rem;
+  margin: 0 0 0.15rem;
+  padding: 0.3rem 0.55rem;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  line-height: 1.2;
+}
+
+.sound-timeline-node:hover {
+  background: var(--surface-2);
+}
+
+.sound-timeline-node[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: var(--accent);
+}
+
+.sound-timeline-era {
+  font-weight: 600;
+}
+
+.sound-timeline-node[aria-pressed='true'] .sound-timeline-era {
+  color: var(--accent);
+}
+
+.sound-timeline-date {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.sound-changes-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.sound-changes-era {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.sound-changes-date {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* The IPA, and the copies of the last time's sounds flying over it. Fonts with
+   every IPA letter first; the system serif fonts have them too. */
+.sound-stage {
+  position: relative;
+  margin: 0.75rem 0;
+  padding: 1.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-family: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Serif', Georgia, 'Times New Roman', serif;
+  font-size: clamp(2rem, 9cqi, 3.2rem);
+  line-height: 1;
+}
+
+.sound-ipa {
+  display: flex;
+  justify-content: center;
+  direction: ltr;
+}
+
+.sound-ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sound-ghosts > * {
+  position: absolute;
+}
+
+.sound {
+  display: inline-block;
+  padding: 0.08em 0.02em;
+  border-radius: 6px;
+  white-space: pre;
+}
+
+.sound.bracket {
+  color: var(--muted);
+}
+
+/* The stress mark's glyph is narrow but sits in a wide box in most fonts. */
+.sound.stress {
+  padding-inline: 0;
+  margin-inline: -0.06em;
+}
+
+/* What changed since the time before: a sound that changed, the stress mark on a
+   new syllable, a new sound. A sound dropping out is red as it falls away. */
+.sound.is-changed,
+.sound.is-moved {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.sound.is-added {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 12%, transparent);
+}
+
+.sound.is-dropped {
+  color: var(--mark);
+}
+
+.sound-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.sound-facts dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.sound-facts dd {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.sound-spelling {
+  font-style: italic;
+}
+
+.sound-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sound-controls button {
+  padding: 0.35rem 0.85rem;
+}
+
+.sound-controls button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: var(--accent);
+}
+
+/* Every note in one grid cell, the current one shown: the box is as tall as the
+   longest, so changing the time never moves what's below. */
+.sound-notes {
+  display: grid;
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.sound-note {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.sound-note.current {
+  visibility: visible;
+}
+
+.sound-note p {
+  margin: 0.4rem 0;
+}
+
+@container (max-width: 560px) {
+  .sound-changes-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sound-timeline {
+    position: static;
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding: 0 0 0.6rem;
+    border-left: none;
+    border-bottom: 1.5px solid var(--line);
+  }
+
+  .sound-timeline li {
+    flex: none;
+  }
+
+  .sound-timeline li::before {
+    display: none;
+  }
+}
+
 /* Letter trees on a lesson page, one at a time, with a switcher above. Every
    tree is laid out in the same grid cell, sharing columns, so switching doesn't
    move letters sideways. Picking a letter opens its facts

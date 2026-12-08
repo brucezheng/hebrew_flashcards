@@ -54,7 +54,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 2, []],
+          ['1.3', 'Diacritics', 3, []],
         ],
       ],
     ]);
@@ -156,7 +156,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'shin-sin', 'dagesh']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'shin-sin', 'dagesh']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
