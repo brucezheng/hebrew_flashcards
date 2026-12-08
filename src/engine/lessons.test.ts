@@ -247,6 +247,13 @@ describe('Dagesh', () => {
     for (const page of pages) expect(page.map((e) => e.kind)).toEqual(['letters', 'words']);
   });
 
+  it('shows the letters with a dagesh on its card in the course, and Shin and Sin shows Shin and Sin', () => {
+    expect(dagesh.preview.map((i) => i.id)).toEqual([nfc('בּ'), nfc('כּ'), nfc('פּ')]);
+    expect(lesson('shin-sin').preview.map((i) => i.id)).toEqual([nfc('שׁ'), nfc('שׂ')]);
+    expect(lesson('alphabet-1').preview).toEqual(lesson('alphabet-1').items);
+    expect(lesson('transliteration').preview).toEqual([]);
+  });
+
   it('practices each letter with and without its dagesh, by their own names and one sound each', () => {
     const practised = pages.map(([p]) => (p.kind === 'letters' ? p.items.map((i) => [i.id, i.name, i.translit, i.also]) : []));
     expect(practised).toEqual([

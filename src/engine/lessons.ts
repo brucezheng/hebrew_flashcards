@@ -47,6 +47,11 @@ export interface Lesson {
   complete: Copy;
   /** Letters taught on their own pages; empty except in letters lessons. */
   items: LessonItem[];
+  /**
+   * The letters shown on the lesson's card in the course: its letters, or for a
+   * lesson whose pages practise letters with a diacritic (שׁ, בּ), those.
+   */
+  preview: LessonItem[];
   review: boolean;
   /** What the practice asks about: the lesson's letters, or for a review, the letters taught earlier in its section (from its `reviewFrom` lesson on, if it has one). */
   practiceItems: LessonItem[];
@@ -206,6 +211,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         exercises,
         complete: lesson.complete,
         items,
+        preview: items.length > 0 ? items : previewOf(exercises),
         review,
         practiceItems: review ? reviewed : items,
         known: [...known],
@@ -450,6 +456,16 @@ export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Ra
     }
   }
   return { queue, total: queue.length, correct: 0, missed: 0 };
+}
+
+/** The letters with a diacritic that a lesson's page practices ask about, each once, in order. */
+function previewOf(exercises: Exercise[][]): LessonItem[] {
+  const byId = new Map<string, LessonItem>();
+  for (const exercise of exercises.flat()) {
+    if (exercise.kind !== 'letters') continue;
+    for (const item of exercise.items) if (Array.from(item.id).some(isMark)) byId.set(item.id, item);
+  }
+  return [...byId.values()];
 }
 
 /**

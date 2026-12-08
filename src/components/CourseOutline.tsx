@@ -116,7 +116,7 @@ function LessonTile({
       </span>
       <span className="lesson-text">
         <span className="deck-title">{lesson.title}</span>
-        {lesson.items.length > 0 && <LetterList items={lesson.items} className="lesson-preview" />}
+        {lesson.preview.length > 0 && <LetterList items={lesson.preview} className="lesson-preview" />}
         <span className="lesson-status">{status}</span>
       </span>
     </Link>
