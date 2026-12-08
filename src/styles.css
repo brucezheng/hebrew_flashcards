@@ -1464,13 +1464,20 @@ svg.family-glyph {
   color: var(--accent-ink);
 }
 
-/* A flex box, so no line box adds space around the letter; the letter's own box has room below it for descenders ש doesn't have. */
+/*
+ * A flex box, so no line box adds space around the letter; the letter's own box
+ * has room below it for descenders ש doesn't have, and the negative margin pulls
+ * the name up into it. The letter is positioned (for its dot), so it sits on top
+ * of the name row there: it takes no clicks, or it covers the top of the play
+ * button (WebKit hit-tests the letter's empty box).
+ */
 .shin-sin-glyph {
   display: flex;
   justify-content: center;
   margin: 0.5rem 0 -0.12em;
   font-size: clamp(6rem, 32vw, 9rem);
   line-height: 1;
+  pointer-events: none;
 }
 
 .shin-sin-letter {
@@ -2048,16 +2055,13 @@ button.link.give-up {
   font-weight: 700;
 }
 
-/* A small play button beside a name in running text: the feedback notes, and the Shin and Sin and Dagesh demos. */
-.letter-note-name .play,
-.shin-sin-name .play {
+.letter-note-name .play {
   width: 1.8rem;
   height: 1.8rem;
   padding: 0;
 }
 
-.letter-note-name .play svg,
-.shin-sin-name .play svg {
+.letter-note-name .play svg {
   width: 15px;
   height: 15px;
 }
