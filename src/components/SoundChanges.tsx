@@ -11,6 +11,10 @@
 // they merged with), and new ones grow in. The sounds that changed since the time
 // before stay highlighted, so the change shows without the motion too.
 //
+// Each sound in the IPA is a button: picking one shows what its symbol means
+// above the word (src/content/ipa.md). The pick stays with the sound as the time
+// changes, so its note follows it as it turns into what it became.
+//
 // For the keyboard and screen readers the timeline is a tab list and the word
 // is its tab panel: Tab goes to the time picked, the arrow keys move to the time
 // before or after (picking it), Home and End to the first and last, and Tab
@@ -20,7 +24,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { DEFAULT_SOUND_HISTORY, SOUND_HISTORIES } from '../data/soundChanges';
-import { changeSince, ipaText, keyTarget, transition, type WordHistory } from '../engine/soundChanges';
+import { changeSince, ipaText, keyTarget, symbolKeys, transition, type WordHistory } from '../engine/soundChanges';
 
 /** How long a sound takes to move to where it is in the new pronunciation, in ms. */
 const MOVE_MS = 800;
@@ -52,6 +56,8 @@ export function SoundChanges({ alt, params = {} }: { alt: string; params?: Recor
 function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   const { stages } = word;
   const [index, setIndex] = useState(0);
+  /** The id of the sound picked to see what its symbol means, if one is. */
+  const [picked, setPicked] = useState<string | null>(null);
 
   const sounds = useRef(new Map<string, HTMLElement>());
   const stage = useRef<HTMLDivElement>(null);
@@ -98,6 +104,10 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
 
   const current = stages[index];
   const previous = stages[index - 1];
+  const pickedSound = current.sounds.find((s) => s.id === picked);
+  // Every symbol the word ever shows, each note laid out in the same place, so
+  // the word never moves down when a longer note shows.
+  const symbols = [...new Set(stages.flatMap((s) => s.sounds.map((so) => so.ipa)))];
   const register = (id: string) => (el: HTMLElement | null) => {
     if (el) sounds.current.set(id, el);
     else sounds.current.delete(id);
@@ -133,23 +143,36 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
             {current.date && <span className="sound-changes-date">{current.date}</span>}
           </div>
           <div className="sound-stage" ref={stage}>
-            <div className="sound-ipa" aria-hidden="true">
-              <span className="sound bracket" ref={register(OPEN)}>
+            <div className="sound-symbol" aria-live="polite">
+              <div className={pickedSound ? 'sound-symbol-note' : 'sound-symbol-note current'} aria-hidden={!!pickedSound}>
+                <Markdown copy={ui('sound-changes.pick-sound')} className="sound-symbol-prompt" />
+              </div>
+              {symbols.map((ipa) => (
+                <SymbolNote key={ipa} ipa={ipa} current={pickedSound?.ipa === ipa} />
+              ))}
+            </div>
+            <div className="sound-ipa" role="group" aria-label="Sounds">
+              <span className="sound bracket" ref={register(OPEN)} aria-hidden="true">
                 {OPEN}
               </span>
               {current.sounds.map((s) => {
                 const change = changeSince(previous, s);
                 return (
-                  <span
+                  <button
                     key={s.id}
+                    type="button"
                     ref={register(s.id)}
-                    className={['sound', s.id === 'stress' && 'stress', change && `is-${change}`].filter(Boolean).join(' ')}
+                    className={['sound', s.id === 'stress' && 'stress', change && `is-${change}`, s.id === picked && 'picked']
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-pressed={s.id === picked}
+                    onClick={() => setPicked(s.id === picked ? null : s.id)}
                   >
                     {s.ipa}
-                  </span>
+                  </button>
                 );
               })}
-              <span className="sound bracket" ref={register(CLOSE)}>
+              <span className="sound bracket" ref={register(CLOSE)} aria-hidden="true">
                 {CLOSE}
               </span>
             </div>
@@ -185,6 +208,23 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   );
 }
 
+/** What a symbol means: the note for each symbol it's written with (o, then ː for oː). */
+function SymbolNote({ ipa, current }: { ipa: string; current: boolean }) {
+  return (
+    <div className={current ? 'sound-symbol-note current' : 'sound-symbol-note'} aria-hidden={!current}>
+      <span className="sound-symbol-glyph" aria-hidden="true">
+        {ipa}
+      </span>
+      <div className="sound-symbol-text">
+        {symbolKeys(ipa).map((key) => {
+          const note = findCopy('ipa.md', key);
+          return note && <Markdown key={key} copy={note} />;
+        })}
+      </div>
+    </div>
+  );
+}
+
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /**
@@ -202,7 +242,11 @@ function takeSnapshot(
   const clones = new Map<string, HTMLElement>();
   for (const [id, el] of sounds) {
     rects.set(id, el.getBoundingClientRect());
-    clones.set(id, el.cloneNode(true) as HTMLElement);
+    // A copy to look at, not a button to press.
+    const clone = el.cloneNode(true) as HTMLElement;
+    clone.removeAttribute('aria-pressed');
+    clone.tabIndex = -1;
+    clones.set(id, clone);
   }
   stage.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   ghosts.replaceChildren();

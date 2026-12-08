@@ -1516,18 +1516,28 @@ svg.family-glyph {
   color: var(--muted);
 }
 
-/* The IPA, and the copies of the last time's sounds flying over it. Fonts with
-   every IPA letter first; the system serif fonts have them too. */
+/* What the picked sound's symbol means, then the IPA, and the copies of the last
+   time's sounds flying over it. */
 .sound-stage {
   position: relative;
   margin: 0.75rem 0;
-  padding: 1.25rem 0.5rem;
+  padding: 0.85rem 0.75rem 1.25rem;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
+}
+
+/* Fonts with every IPA letter first; the system serif fonts have them too. */
+.sound-ipa,
+.sound-ghosts,
+.sound-symbol-glyph {
   font-family: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Serif', Georgia, 'Times New Roman', serif;
-  font-size: clamp(2rem, 9cqi, 3.2rem);
   line-height: 1;
+}
+
+.sound-ipa,
+.sound-ghosts {
+  font-size: clamp(2rem, 9cqi, 3.2rem);
 }
 
 .sound-ipa {
@@ -1542,15 +1552,76 @@ svg.family-glyph {
   pointer-events: none;
 }
 
+/* Every symbol's note in one grid cell, the picked one shown: the box is as tall
+   as the longest, so the word never moves when another note shows. */
+.sound-symbol {
+  display: grid;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.sound-symbol-note {
+  grid-area: 1 / 1;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  visibility: hidden;
+}
+
+.sound-symbol-note.current {
+  visibility: visible;
+}
+
+/* Before a sound is picked: the prompt, in the middle of the space the notes take. */
+.sound-symbol-note:first-child {
+  align-self: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.sound-symbol-prompt {
+  color: var(--muted);
+}
+
+.sound-symbol-glyph {
+  flex: none;
+  min-width: 2.2rem;
+  font-size: 1.8rem;
+  color: var(--accent);
+  text-align: center;
+}
+
+.sound-symbol-text p,
+.sound-symbol-prompt p {
+  margin: 0 0 0.3rem;
+}
+
 .sound-ghosts > * {
   position: absolute;
 }
 
 .sound {
   display: inline-block;
+  margin: 0;
   padding: 0.08em 0.02em;
+  border: none;
   border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
   white-space: pre;
+}
+
+button.sound:hover {
+  background: var(--surface-2);
+}
+
+/* The sound whose symbol is explained above. */
+.sound.picked {
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .sound.bracket {

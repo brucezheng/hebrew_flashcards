@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SOUND_HISTORIES } from '../data/soundChanges';
-import { changeSince, checkHistory, ipaText, keyTarget, transition, type SoundStage, type WordHistory } from './soundChanges';
+import { changeSince, checkHistory, ipaText, keyTarget, symbolKeys, transition, type SoundStage, type WordHistory } from './soundChanges';
 
 const stage = (id: string, sounds: SoundStage['sounds']): SoundStage => ({ id, era: id, date: '', spelling: id, sounds, soundsLike: id });
 
@@ -90,6 +90,12 @@ describe('sound changes', () => {
         ],
       }),
     ).toThrow(/twice/);
+  });
+
+  it('splits a sound into the symbols it is written with', () => {
+    expect(symbolKeys('oː')).toEqual(['o', 'ː']);
+    expect(symbolKeys('ç')).toEqual(['ç']);
+    expect(symbolKeys('ˈ')).toEqual(['ˈ']);
   });
 
   it('has histories it can show', () => {

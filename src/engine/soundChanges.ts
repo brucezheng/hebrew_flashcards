@@ -42,6 +42,12 @@ export const STRESS = 'ˈ';
 /** A stage's pronunciation as IPA, in brackets: [ˈriːzən]. */
 export const ipaText = (stage: SoundStage) => `[${stage.sounds.map((s) => s.ipa).join('')}]`;
 
+/**
+ * The symbols that make up a sound's IPA, each looked up on its own in
+ * src/content/ipa.md: oː is o, then the length mark ː.
+ */
+export const symbolKeys = (ipa: string): string[] => [...new Set([...ipa.normalize('NFC')])];
+
 /** How a sound differs from the stage before it, if it does. */
 export type Change = 'changed' | 'added' | 'moved';
 

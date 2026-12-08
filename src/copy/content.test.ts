@@ -6,6 +6,7 @@ import { TOUR_STOPS } from '../components/LetterCardTour';
 import { HARDENED } from '../components/DageshAlphabet';
 import { noteKey, soundHistoryFor } from '../components/SoundChanges';
 import { SOUND_HISTORIES } from '../data/soundChanges';
+import { symbolKeys } from '../engine/soundChanges';
 import { chartMarks } from '../engine/chart';
 import { letterHistory, treeLetters } from '../engine/letterHistory';
 import { UI_KEYS, copyDoc, ui } from './content';
@@ -98,6 +99,13 @@ describe('content files', () => {
       expect([...params.keys()].filter((k) => k !== 'letters'), where).toEqual([]);
       expect(treeLetters(params.get('letters') ?? undefined, history).length, where).toBeGreaterThan(0);
     }
+  });
+
+  it('explain every IPA symbol the sound changes demo shows, and nothing else', () => {
+    const used = new Set(Object.values(SOUND_HISTORIES).flatMap((w) => w.stages.flatMap((st) => st.sounds.flatMap((so) => symbolKeys(so.ipa)))));
+    const explained = new Set(copyDoc('ipa.md').sections.map((sec) => sec.key));
+    expect([...used].filter((k) => !explained.has(k)), 'symbols with no note in src/content/ipa.md').toEqual([]);
+    expect([...explained].filter((k) => !used.has(k)), 'notes in src/content/ipa.md for symbols no word uses').toEqual([]);
   });
 
   it('give sound changes a `word` parameter with a history, and a note for each of its times', () => {

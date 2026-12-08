@@ -16,7 +16,7 @@ English borrowed the word from the French the Normans brought over in 1066. Engl
 
 ## reason: 1500s
 
-The Great Vowel Shift: English long vowels all moved up a step, and long *eh* rose to *ay*. The second syllable, with no stress on it, weakened to *uh*. The *ea* spelling came in around now, to mark this vowel, the one in *meat* and *sea*.
+The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift): English long vowels all moved up a step, and long *eh* rose to *ay*. The second syllable, with no stress on it, weakened to *uh*. The *ea* spelling came in around now, to mark this vowel, the one in *meat* and *sea*.
 
 ## reason: shakespeare
 
@@ -68,7 +68,7 @@ English borrowed the verb and made it its own. The stress moved to the front, th
 
 ## prove: great-vowel-shift
 
-The Great Vowel Shift: long *oh* rose to *oo*, as in *doom*, *food* and *moon*. The *-en* ending wore away, leaving just *prove*.
+The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift): long *oh* rose to *oo*, as in *doom*, *food* and *moon*. The *-en* ending wore away, leaving just *prove*.
 
 ## prove: shakespeare
 
@@ -76,4 +76,4 @@ Some speakers shortened the vowel, and *love* still had that same short sound, s
 
 ## prove: today
 
-The long *oo* won. Meanwhile *love*, *come* and *son* moved on to the *uh* of "strut", and the rhyme broke. Poets still rhyme *prove* with *love*, out of habit.
+The long *oo* won. Meanwhile *love*, *come* and *son* moved on to the *uh* of "strut" (the [foot–strut split](https://en.wikipedia.org/wiki/Foot%E2%80%93strut_split)), and the rhyme broke. Poets still rhyme *prove* with *love*, out of habit.
