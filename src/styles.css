@@ -1521,7 +1521,7 @@ svg.family-glyph {
 .sound-stage {
   position: relative;
   margin: 0.75rem 0;
-  padding: 0.85rem 0.75rem 1.25rem;
+  padding: 1.25rem 0.5rem;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -1530,7 +1530,7 @@ svg.family-glyph {
 /* Fonts with every IPA letter first; the system serif fonts have them too. */
 .sound-ipa,
 .sound-ghosts,
-.sound-symbol-glyph {
+.sound-pop-glyph {
   font-family: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Serif', Georgia, 'Times New Roman', serif;
   line-height: 1;
 }
@@ -1552,50 +1552,63 @@ svg.family-glyph {
   pointer-events: none;
 }
 
-/* Every symbol's note in one grid cell, the picked one shown: the box is as tall
-   as the longest, so the word never moves when another note shows. */
-.sound-symbol {
-  display: grid;
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.9rem;
-}
-
-.sound-symbol-note {
-  grid-area: 1 / 1;
+/* What a sound's symbol means, in a box above the sound with an arrow pointing
+   down at it (SymbolPopover). --arrow-x is the sound's middle, from the box's left. */
+.sound-pop {
+  position: absolute;
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(20rem, 100%);
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
-  visibility: hidden;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08), 0 10px 28px rgb(0 0 0 / 0.12);
+  font-size: 0.9rem;
+  text-align: start;
 }
 
-.sound-symbol-note.current {
-  visibility: visible;
+.sound-pop:focus {
+  outline: none;
 }
 
-/* Before a sound is picked: the prompt, in the middle of the space the notes take. */
-.sound-symbol-note:first-child {
-  align-self: center;
-  justify-content: center;
-  text-align: center;
+.sound-pop::after {
+  content: '';
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: translateX(-50%) rotate(45deg);
 }
 
-.sound-symbol-prompt {
-  color: var(--muted);
+/* Below the sound, when there's no room above: the arrow points up. */
+.sound-pop.below::after {
+  top: -7px;
+  bottom: auto;
+  transform: translateX(-50%) rotate(-135deg);
 }
 
-.sound-symbol-glyph {
+.sound-pop-glyph {
   flex: none;
-  min-width: 2.2rem;
+  min-width: 2rem;
   font-size: 1.8rem;
   color: var(--accent);
   text-align: center;
 }
 
-.sound-symbol-text p,
-.sound-symbol-prompt p {
-  margin: 0 0 0.3rem;
+.sound-pop-text p {
+  margin: 0 0 0.35rem;
+}
+
+.sound-pop-text p:last-child {
+  margin-bottom: 0;
 }
 
 .sound-ghosts > * {
@@ -1619,8 +1632,8 @@ button.sound:hover {
   background: var(--surface-2);
 }
 
-/* The sound whose symbol is explained above. */
-.sound.picked {
+/* The sound whose symbol's popover is open. */
+.sound[aria-expanded='true'] {
   box-shadow: 0 0 0 2px var(--accent);
 }
 

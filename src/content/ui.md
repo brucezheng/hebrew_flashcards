@@ -194,8 +194,4 @@ Greek added this letter. It doesn't come from a Phoenician one.
 
 ## sound-changes.hint
 
-Pick a time to watch the sounds shift. ˈ comes before the stressed syllable, and ː makes a sound long. The highlighted sounds changed since the time before.
-
-## sound-changes.pick-sound
-
-Tap a sound in the word to see what its symbol means.
+Pick a time to watch the sounds shift, and tap a sound to see what its symbol means. The highlighted sounds changed since the time before.

@@ -64,7 +64,7 @@ Between vowels, the Latin *b* softened to *v*, and the long *a* became *e*. The 
 
 ## prove: middle-english
 
-English borrowed the verb and made it its own. The stress moved to the front, the *o* stretched out to a long *oh*, and the French ending *-er* gave way to the English verb ending *-en*.
+English borrowed the verb and made it its own. The stress moved to the front, the *o* stretched out to a long *oh* ([open-syllable lengthening](https://en.wikipedia.org/wiki/Middle_English_phonology#Open-syllable_lengthening)), and the French ending *-er* gave way to the English verb ending *-en*.
 
 ## prove: great-vowel-shift
 
@@ -72,7 +72,7 @@ The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift): long *
 
 ## prove: shakespeare
 
-Some speakers shortened the vowel, and *love* still had that same short sound, so *prove* and *love* could rhyme, as in Sonnet 116. The long *proov* was around too. *Blood* and *flood* shortened the same way; *food* and *moon* never did.
+Some speakers shortened the vowel, and *love* still had that same short sound, so *prove* and *love* could rhyme, as in Sonnet 116. The long *proov* was around too. *Blood* and *flood* shortened the same way; *food* and *moon* never did (more in [the history of English back vowels](https://en.wikipedia.org/wiki/Phonological_history_of_English_close_back_vowels)).
 
 ## prove: today
 
