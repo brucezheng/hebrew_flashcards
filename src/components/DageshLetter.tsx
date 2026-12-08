@@ -7,9 +7,9 @@ import { useState } from 'react';
 import { Markdown } from '../copy/Markdown';
 import { letters } from '../data/alphabet';
 import { DAGESH, nfc } from '../engine/hebrew';
-import { HARDENED } from './DageshAlphabet';
+import { DageshFade, HARDENED } from './DageshAlphabet';
 import type { DemoProps } from './demos';
-import { He, PlayButton } from './Hebrew';
+import { PlayButton } from './Hebrew';
 import { Translit } from './Translit';
 
 const card = (letter: string) => letters.find((l) => nfc(l.letter) === nfc(letter));
@@ -36,16 +36,7 @@ export function DageshLetter({ alt, params }: DemoProps) {
         ))}
       </div>
       <div className="shin-sin-glyph">
-        {/* The letter with its dagesh laid over it bare: fading that in and out fades just the dot, where the font draws it. */}
-        <He className="shin-sin-letter">
-          <span aria-hidden="true">
-            {soft.letter}
-            <span className="dagesh-letter-dotted" style={{ opacity: dagesh ? 1 : 0 }}>
-              {hard.letter}
-            </span>
-          </span>
-          <span className="visually-hidden">{shown.letter}</span>
-        </He>
+        <DageshFade letter={letter} dagesh={dagesh} className="shin-sin-letter" />
       </div>
       <p className="shin-sin-name">
         {shown.name}

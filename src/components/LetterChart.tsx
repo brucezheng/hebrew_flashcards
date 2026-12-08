@@ -6,7 +6,7 @@
 // does, on the same white cards as the tree's letters. A lesson's letters there
 // are in red, and Play says only those.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
 import { letters } from '../data/alphabet';
@@ -18,6 +18,13 @@ type ChartLetter = Pick<TaughtLetter, 'id' | 'name' | 'hebrewName' | 'translit' 
 
 interface Props {
   items: ChartLetter[];
+  /**
+   * How to draw a tile's letter, in place of the letter itself. A tile is keyed
+   * by `tile(item)`, by default its letter: give two forms of a letter the same
+   * key and switching between them changes the tile rather than replacing it.
+   */
+  glyph?: (item: ChartLetter) => ReactNode;
+  tile?: (item: ChartLetter) => string;
   /** Letters (by id) shown in red. When there are any, Play says only these. */
   marked?: string[];
   /** The whole alphabet: eight to a row, like a printed chart. */
@@ -26,7 +33,7 @@ interface Props {
   label?: string;
 }
 
-export function LetterChart({ items, marked = [], alphabet = false, label }: Props) {
+export function LetterChart({ items, marked = [], alphabet = false, label, glyph, tile = (item) => item.id }: Props) {
   const sp = useSpeaker();
   /** The letter being said, while one is. */
   const [current, setCurrent] = useState<string | null>(null);
@@ -64,7 +71,7 @@ export function LetterChart({ items, marked = [], alphabet = false, label }: Pro
         {items.map((item) => {
           const classes = ['letter-tile', marked.includes(item.id) && 'marked', current === item.id && 'playing'];
           return (
-            <li key={item.id}>
+            <li key={tile(item)}>
               <button
                 type="button"
                 className={classes.filter(Boolean).join(' ')}
@@ -73,7 +80,7 @@ export function LetterChart({ items, marked = [], alphabet = false, label }: Pro
                 aria-current={current === item.id ? 'true' : undefined}
                 onClick={() => play([item], false)}
               >
-                <He>{item.id}</He>
+                {glyph ? glyph(item) : <He>{item.id}</He>}
                 <span className="letter-tile-name">{item.name}</span>
                 <span className="letter-tile-sound">{soundLabel(item)}</span>
               </button>

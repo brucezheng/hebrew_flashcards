@@ -1425,20 +1425,6 @@ svg.family-glyph {
   text-align: initial;
 }
 
-/* The tiles that change come in fresh, so the eye goes to them. */
-@media (prefers-reduced-motion: no-preference) {
-  .dagesh-alphabet .letter-tile.marked {
-    animation: tile-swap 0.35s ease-out;
-  }
-}
-
-@keyframes tile-swap {
-  from {
-    opacity: 0.3;
-    transform: scale(0.85);
-  }
-}
-
 /* The Shin and Sin demo: a switch that slides ש's dot from one arm to the other. */
 .shin-sin {
   max-width: 22rem;
@@ -1510,8 +1496,13 @@ svg.family-glyph {
   transition: left 0.45s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
-/* A letter's page in the Dagesh lesson: the same card, with the dagesh fading in and out. */
-.dagesh-letter-dotted {
+/* A letter whose dagesh fades in and out (DageshFade): the letter with its dagesh, over the bare letter. */
+.dagesh-fade {
+  position: relative;
+  display: inline-block;
+}
+
+.dagesh-fade-dotted {
   position: absolute;
   top: 0;
   left: 0;
@@ -1520,7 +1511,7 @@ svg.family-glyph {
 
 @media (prefers-reduced-motion: reduce) {
   .shin-sin-dot,
-  .dagesh-letter-dotted {
+  .dagesh-fade-dotted {
     transition: none;
   }
 }
