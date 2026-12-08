@@ -41,8 +41,8 @@ export interface Lesson {
   introHeading?: string;
   /** Reading lessons: the pages after the first. */
   pages: Copy[];
-  /** Reading lessons: what each page asks straight after it, or null. Index 0 is the first page (`intro`), 1 is `pages[0]`… */
-  exercises: (Exercise | null)[];
+  /** Reading lessons: what each page asks straight after it, in order. Index 0 is the first page (`intro`), 1 is `pages[0]`… */
+  exercises: Exercise[][];
   /** Shown on the "Lesson complete" screen; may be empty. */
   complete: Copy;
   /** Letters taught on their own pages; empty except in letters lessons. */
@@ -157,13 +157,13 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         return { ...taught, tip };
       };
       const words = lesson.words.map(toWord);
-      const exercises = lesson.exercises.map((exercise): Exercise | null => {
-        if (exercise?.kind === 'letters') return { kind: 'letters', source: exercise.source, items: exercise.letters.map(noted) };
-        if (exercise?.kind !== 'words') return exercise;
+      const exercises = lesson.exercises.map((page) => page.map((exercise): Exercise => {
+        if (exercise.kind === 'letters') return { kind: 'letters', source: exercise.source, items: exercise.letters.map(noted) };
+        if (exercise.kind !== 'words') return exercise;
         const items = exercise.words.map(toWord);
         const marked = [...new Set(items.flatMap((w) => w.letters.map((l) => l.letter)))].filter((l) => Array.from(l).some(isMark));
         return { kind: 'words', source: exercise.source, words: items, known: [...known, ...marked.map(noted)] };
-      });
+      }));
       return {
         id: lesson.id,
         kind: lesson.kind,
@@ -236,8 +236,8 @@ export type LessonPlace =
   | { name: 'intro' | 'words' | 'ready' }
   /** A reading page, a letter's page, or a letter's quick check (0 is the first). */
   | { name: 'page' | 'teach' | 'check'; index: number }
-  /** A reading lesson's quiz, practice or sight reading: after the intro (0), or after reading page `page - 1`. */
-  | { name: 'exercise'; page: number }
+  /** A reading lesson's quiz, practice or sight reading: after the intro (0), or after reading page `page - 1`. `index`: which of the page's. */
+  | { name: 'exercise'; page: number; index?: number }
   /** Practice and the end screen: on the page they were started from. */
   | { name: 'practice' | 'done'; at: number };
 

@@ -170,25 +170,27 @@ const exerciseSize = (exercise: PageExercise) =>
 /**
  * A reading lesson's pages and what each asks after it. `intro` is the text
  * before the first "##"; when it's empty, the first section is page 1. A quiz,
- * practice or sight reading section belongs to the page just before it.
+ * practice or sight reading section belongs to the page before it; several in
+ * a row are asked in that order.
  */
 export function readingPages(
   file: string,
   intro: Copy,
   sections: Copy[],
-): { pages: Copy[]; introHeading?: string; exercises: (PageExercise | null)[] } {
+): { pages: Copy[]; introHeading?: string; exercises: PageExercise[][] } {
   const pages: Copy[] = intro.text.trim() ? [intro] : [];
-  const exercises: (PageExercise | null)[] = pages.map(() => null);
+  const exercises: PageExercise[][] = pages.map(() => []);
   for (const section of sections) {
     const kind = EXERCISE_SECTIONS.find((e) => e.heading.test(section.section ?? ''))?.kind;
     if (!kind) {
       pages.push(section);
-      exercises.push(null);
+      exercises.push([]);
       continue;
     }
     const where = `src/content/${file}, ## ${section.section}`;
     if (pages.length === 0) throw new Error(`${where}: this goes after the page it asks about, and there's no page before it`);
-    if (exercises.at(-1)) throw new Error(`${where}: the page before already has a quiz, practice or sight reading; a page can have one`);
+    const before = exercises.at(-1)!;
+    if (before.at(-1)?.kind === kind) throw new Error(`${where}: it follows another section of the same kind; put them in one section`);
     let exercise: PageExercise;
     try {
       exercise = parseExercise(kind, section);
@@ -197,9 +199,9 @@ export function readingPages(
     }
     if (exerciseSize(exercise) === 0) throw new Error(`${where}: nothing to ask`);
     if (exercise.kind === 'letters' && exercise.letters.length < 2) throw new Error(`${where}: a practice needs at least two letters, to pick between`);
-    exercises[exercises.length - 1] = exercise;
+    before.push(exercise);
   }
-  if (pages.length === 0) return { pages: [intro], exercises: [null] };
+  if (pages.length === 0) return { pages: [intro], exercises: [[]] };
   return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, exercises };
 }
 

@@ -71,7 +71,7 @@ describe('course', () => {
   it('asks the Welcome lesson\'s true/false questions after the page they are about; they are not pages', () => {
     const [first] = allLessons;
     expect(first.exercises).toHaveLength(first.pages.length + 1);
-    expect(first.exercises.every((q) => q?.kind === 'quiz' && q.questions.length > 0)).toBe(true);
+    expect(first.exercises.every((page) => page.length === 1 && page[0].kind === 'quiz' && page[0].questions.length > 0)).toBe(true);
     for (const page of first.pages) expect(page.section).not.toMatch(/^Quiz/);
   });
 
@@ -171,13 +171,14 @@ describe('locked lessons', () => {
 
 describe('Shin and Sin', () => {
   const shinSin = lesson('shin-sin');
-  const [practice, sightReading] = shinSin.exercises;
+  const [[practice, sightReading]] = shinSin.exercises;
 
-  it('practices Shin and Sin after its first page, and sight reads words after its second', () => {
+  it('practices Shin and Sin after its one page, then goes straight into sight reading words', () => {
     expect(shinSin.kind).toBe('reading');
+    expect(shinSin.pages).toEqual([]);
     expect(practice?.kind).toBe('letters');
     expect(sightReading?.kind).toBe('words');
-    expect(shinSin.exercises).toHaveLength(2);
+    expect(shinSin.exercises).toHaveLength(1);
   });
 
   it('teaches each dotted letter with its one sound, and its card note as the tip', () => {

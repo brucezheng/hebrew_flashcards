@@ -28,7 +28,7 @@ The home screen has two tabs. **Lessons**, the one it opens on, holds the course
 - **Section 1, Writing system:**
   - **1.1 Hebrew Writing System Overview:** coming soon.
   - **1.2 Letters:** the letters without dagesh, four or five a lesson: א–ד, ה–ח, ט–ל, מ–פ, צ–ת, then the five final forms. *Review: Alef to Het* and *Review: Tet to Pe* come along the way, and *Review: Alef to Tav* (names and letters only, no typing) after the final forms. Then two practices to come back to anytime: *Practice: Sight Reading Letters*, each letter on its own (two rounds to complete), and *Practice: Sight Reading Words*, words from Genesis 1 and Psalm 2 (five rounds), which opens once Sight Reading Letters is complete.
-  - **1.3 Diacritics:** *Shin and Sin* (`shin-sin`), a reading lesson: the shin and sin dots, with the `shin-sin` demo, a practice on שׁ and שׂ, then four words to sight read whose ש has its dot.
+  - **1.3 Diacritics:** *Shin and Sin* (`shin-sin`), a reading lesson: the shin and sin dots, with the `shin-sin` demo, a practice on שׁ and שׂ, then straight into four words to sight read whose ש has its dot.
 
 A section with no lessons yet shows "Coming soon". "Up next" marks the first unfinished lesson in the course.
 
@@ -198,7 +198,7 @@ A **reading** lesson (`kind: 'reading'`) uses the same file format. The text aft
 
 A line that isn't in this format stops the app with an error naming the line, so mistakes show up at once.
 
-Instead of a quiz, a page can be followed by a **practice** or by **sight reading**, written the same way (one per page; anything after the colon is a label):
+Besides a quiz, a page can be followed by a **practice** or by **sight reading**, written the same way (anything after the colon is a label). Several sections in a row after one page are asked in turn, here the practice and then the sight reading; two of the same kind in a row are refused, since they'd be one section:
 
 ```md
 ## Practice: Shin or Sin

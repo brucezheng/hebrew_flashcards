@@ -16,14 +16,6 @@ Here's a trick for remembering which is which: *sinister* is Latin for "left". S
 - שׁ
 - שׂ
 
-## Reading words with Shin and Sin
-
-In the Bible, ש nearly always comes with its dot. So from now on, when there's a dot, the dot decides: שׁ is `sh`, and שׂ is `s`. No more guessing!
-
-You'll see Shin a lot more often than Sin, so it's worth glancing at the dot every time, just in case.
-
-Let's sight read a few words. It works just like Sight Reading Words: type the letters, no vowels. The only new thing is the dot on ש.
-
 ## Sight Reading: Shin and Sin
 
 - אשׁר

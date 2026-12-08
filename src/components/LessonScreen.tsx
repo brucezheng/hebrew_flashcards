@@ -78,10 +78,10 @@ type Phase =
   | { name: 'words'; run: number }
   /**
    * Reading lessons: what a page asks straight after it (0 is the first page):
-   * true/false questions, a letters practice or sight reading. `run` gives
-   * sight reading a fresh start each time.
+   * true/false questions, a letters practice or sight reading, the page's
+   * `index`th. `run` gives sight reading a fresh start each time.
    */
-  | { name: 'exercise'; page: number; run?: number }
+  | { name: 'exercise'; page: number; index: number; run: number }
   /** Words lessons: the reading the round just done had, and where its speed ranks (see readingRank). */
   | { name: 'done'; at: number; reading?: Reading; rank?: number | null };
 
@@ -141,7 +141,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** A typed transliteration, as submitted; null while still typing. */
   const [typed, setTyped] = useState<string | null>(null);
   // Reading lessons: what the page just read asks.
-  const exercise = phase.name === 'exercise' ? lesson.exercises[phase.page] : null;
+  const exercise = phase.name === 'exercise' ? (lesson.exercises[phase.page][phase.index] ?? null) : null;
   const pageQuiz = exercise?.kind === 'quiz' ? exercise : null;
   /** A page's letters practice, as a lesson of its own: the practice below asks about these letters only. */
   const pageLetters = useMemo(() => (exercise?.kind === 'letters' ? exerciseLesson(lesson, exercise.items) : null), [lesson, exercise]);
@@ -186,8 +186,11 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const pageAfter = (page: number) => (page < lesson.pages.length ? setPhase({ name: 'page', index: page }) : finishReading());
 
   /** Reading lessons: done reading page `page`. What it asks comes next, if it asks anything. */
-  const finishPage = (page: number) => {
-    const asks = lesson.exercises[page];
+  const finishPage = (page: number) => beginExercise(page, 0);
+
+  /** Reading lessons: page `page`'s `index`th exercise, or once they're all done, the next page. */
+  const beginExercise = (page: number, index: number) => {
+    const asks = lesson.exercises[page][index];
     if (!asks) return pageAfter(page);
     if (asks.kind === 'quiz') {
       setQuiz(startQuiz(asks.questions.length));
@@ -197,7 +200,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       setChosen(null);
       setTyped(null);
     }
-    setPhase({ name: 'exercise', page, run: wordRuns });
+    setPhase({ name: 'exercise', page, index, run: wordRuns });
     setWordRuns(wordRuns + 1);
   };
 
@@ -206,7 +209,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     const after = answerQuiz(quiz, tfChosen === tfQuestion.answer);
     setQuiz(after);
     setTfChosen(null);
-    if (after.queue.length === 0) pageAfter(phase.page);
+    if (after.queue.length === 0) beginExercise(phase.page, phase.index + 1);
   };
 
   const forward = () => {
@@ -295,8 +298,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     setChosen(null);
     setTyped(null);
     if (after.queue.length > 0) return;
-    // A page's practice leads on to the next page; the lesson's practice finishes it.
-    if (phase.name === 'exercise') return pageAfter(phase.page);
+    // A page's practice leads on to what's next; the lesson's practice finishes it.
+    if (phase.name === 'exercise') return beginExercise(phase.page, phase.index + 1);
     onComplete(lesson.id);
     showDone();
   };
@@ -372,7 +375,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const pageCount = lesson.pages.length + 1;
   /** The button at the bottom of page `page` (0 is the first page). */
   const pageButton = (page: number) => {
-    const asks = lesson.exercises[page];
+    const asks = lesson.exercises[page][0];
     if (asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading' }[asks.kind];
     return page < lesson.pages.length ? 'Next page' : 'Finish lesson';
   };
@@ -412,7 +415,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   }
 
   if (phase.name === 'exercise' && exercise?.kind === 'words') {
-    const page = phase.page;
+    const { page, index } = phase;
     return (
       <WordPracticeSession
         key={`page-words-${phase.run}`}
@@ -421,7 +424,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         words={exercise.words}
         known={exercise.known}
         lookAlikes={lookAlikes}
-        onFinish={() => pageAfter(page)}
+        onFinish={() => beginExercise(page, index + 1)}
         onExit={onExit}
       />
     );

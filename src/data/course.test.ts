@@ -17,7 +17,7 @@ describe('readingPages', () => {
     ]);
     expect(pages.map((p) => p.section)).toEqual([null, 'Two', 'Three']);
     expect(introHeading).toBeUndefined();
-    expect(exercises.map((q) => (q?.kind === 'quiz' ? q.questions.length : null))).toEqual([2, null, 3]);
+    expect(exercises.map((page) => page.map((q) => (q.kind === 'quiz' ? q.questions.length : null)))).toEqual([[2], [], [3]]);
   });
 
   it('makes the first section page 1 when there is no text before it', () => {
@@ -27,7 +27,7 @@ describe('readingPages', () => {
     ]);
     expect(introHeading).toBe('One');
     expect(pages).toHaveLength(1);
-    expect(exercises[0]?.kind === 'quiz' && exercises[0].questions).toHaveLength(1);
+    expect(exercises[0][0]?.kind === 'quiz' && exercises[0][0].questions).toHaveLength(1);
   });
 
   it('treats a heading that only starts with "Quiz" as a page', () => {
@@ -39,19 +39,20 @@ describe('readingPages', () => {
     expect(() => readingPages(file, intro(''), [section('Quiz', questions(1))])).toThrow(/no page before it/);
     expect(() =>
       readingPages(file, intro('Page one.'), [section('Quiz: a', questions(1)), section('Quiz: b', questions(1))]),
-    ).toThrow(/already has a quiz/);
+    ).toThrow(/same kind/);
   });
 
-  it('reads a practice section as letters and a sight reading section as words, each after its page', () => {
+  it('reads a practice section as letters and a sight reading section as words, in turn after their page', () => {
     const { pages, exercises } = readingPages(file, intro('Page one.'), [
       section('Practice: Shin or Sin', '- שׁ\n- שׂ'),
-      section('Two', 'Page two.'),
       section('Sight Reading', '- שׁמים\n\n- עשׂה'),
+      section('Two', 'Page two.'),
     ]);
     expect(pages.map((p) => p.section)).toEqual([null, 'Two']);
-    expect(exercises[0]).toMatchObject({ kind: 'letters', letters: ['שׁ', 'שׂ'].map((l) => l.normalize('NFC')) });
+    expect(exercises.map((page) => page.length)).toEqual([2, 0]);
+    expect(exercises[0][0]).toMatchObject({ kind: 'letters', letters: ['שׁ', 'שׂ'].map((l) => l.normalize('NFC')) });
     // Each word's meaning is its unpointed spelling's.
-    expect(exercises[1]).toMatchObject({
+    expect(exercises[0][1]).toMatchObject({
       kind: 'words',
       words: [
         { word: 'שׁמים'.normalize('NFC'), gloss: 'heavens' },
@@ -60,11 +61,11 @@ describe('readingPages', () => {
     });
   });
 
-  it('refuses a practice or sight reading line that is not a list item, and a page with two exercises', () => {
+  it('refuses a practice or sight reading line that is not a list item, and two sections of a kind in a row', () => {
     expect(() => readingPages(file, intro('Page one.'), [section('Sight Reading', 'שׁמים')])).toThrow(/Sight Reading: "שׁמים" isn't a list item/);
     expect(() => readingPages(file, intro('Page one.'), [section('Practice', '- שׁ')])).toThrow(/at least two letters/);
     expect(() =>
-      readingPages(file, intro('Page one.'), [section('Quiz', questions(1)), section('Sight Reading', '- שׁמים')]),
-    ).toThrow(/already has a quiz, practice or sight reading/);
+      readingPages(file, intro('Page one.'), [section('Sight Reading: a', '- שׁמים'), section('Sight Reading: b', '- עשׂה')]),
+    ).toThrow(/same kind/);
   });
 });

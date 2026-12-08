@@ -75,8 +75,8 @@ export interface VowelEntry {
 // ---------- Course ----------
 
 /**
- * What a reading lesson asks straight after one of its pages, from the section
- * after that page in its file:
+ * What a reading lesson asks straight after one of its pages, from a section
+ * after that page in its file (several in a row are asked in turn):
  *
  * - 'quiz', "## Quiz": true/false questions.
  * - 'letters', "## Practice": a practice on a few letters, each asked the three
@@ -129,11 +129,11 @@ export interface LessonDef {
   /** 'reading' lessons: the pages after the first, one per `##` section of the file. */
   pages: Copy[];
   /**
-   * 'reading' lessons: what each page asks straight after it (a quiz, a letters
-   * practice or sight reading), or null. Indexed by page: 0 is the first page
-   * (`intro`), 1 is `pages[0]` and so on. Empty for other kinds.
+   * 'reading' lessons: what each page asks straight after it, in order (a quiz,
+   * a letters practice, sight reading), or nothing. Indexed by page: 0 is the
+   * first page (`intro`), 1 is `pages[0]` and so on. Empty for other kinds.
    */
-  exercises: (PageExercise | null)[];
+  exercises: PageExercise[][];
   /** 'words' lessons: the words practice draws from. */
   words: WordBankEntry[];
   /** Shown on the "Lesson complete" screen, from a "## Complete" section; may be empty. */
