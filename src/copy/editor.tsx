@@ -86,7 +86,7 @@ export function EditableCopy({ copy, children }: { copy: Copy; children: ReactNo
       data-copy={where(copy)}
       onClick={open}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') open(e);
+        if (e.key === 'Enter' || e.key === ' ') open(e);
       }}
     >
       {children ?? <span className="copy-empty">Empty: click to write it</span>}
@@ -151,7 +151,7 @@ export function EditableHeading({ file, section, text, problem }: HeadingProps) 
       data-copy={place}
       onClick={open}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') open(e);
+        if (e.key === 'Enter' || e.key === ' ') open(e);
       }}
     >
       {text}

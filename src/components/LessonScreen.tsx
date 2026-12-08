@@ -178,13 +178,29 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     setPhase({ name: 'practice', at: pageOf(lesson, phase) });
   };
 
-  const finishReading = () => {
+  /** Reading lessons: whether this time through skipped what a page asks (see skipAsk). */
+  const [skippedAsk, setSkippedAsk] = useState(false);
+
+  /**
+   * Reading lessons: the end. A time through that skipped what a page asks
+   * counts like the Skip button on page 1: the lesson is done, but there's no
+   * "Lesson complete" screen and no day of practice for the streak.
+   */
+  const finishReading = (skipped = skippedAsk) => {
     onComplete(lesson.id);
-    showDone();
+    if (skipped) onExit();
+    else showDone();
   };
 
   /** Reading lessons: the page after page `page` (0 is the first page), or the end of the lesson. */
-  const pageAfter = (page: number) => (page < lesson.pages.length ? setPhase({ name: 'page', index: page }) : finishReading());
+  const pageAfter = (page: number, skipped = skippedAsk) =>
+    page < lesson.pages.length ? setPhase({ name: 'page', index: page }) : finishReading(skipped);
+
+  /** Reading lessons: past what page `page` asks, straight to the page after it. */
+  const skipPast = (page: number) => {
+    setSkippedAsk(true);
+    pageAfter(page, true);
+  };
 
   /** Reading lessons: done reading page `page`. What it asks comes next, if it asks anything. */
   const finishPage = (page: number) => beginExercise(page, 0);
@@ -202,7 +218,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   };
 
   /** Done reading page `page`: on to what it asks, or past it when that's the default. */
-  const leavePage = (page: number) => (skipAsk(page) === 'default' ? pageAfter(page) : finishPage(page));
+  const leavePage = (page: number) => (skipAsk(page) === 'default' ? skipPast(page) : finishPage(page));
 
   /** Reading lessons: page `page`'s `index`th exercise, or once they're all done, the next page. */
   const beginExercise = (page: number, index: number) => {
@@ -406,7 +422,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         {askLabel(page)}
       </button>
     ) : (
-      <button type="button" className="secondary" title="Dev only: skip what this page asks" onClick={() => pageAfter(page)}>
+      <button type="button" className="secondary" title="Dev only: skip what this page asks" onClick={() => skipPast(page)}>
         {nextLabel(page)}
       </button>
     );
