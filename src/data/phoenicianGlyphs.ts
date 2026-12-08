@@ -3,6 +3,8 @@
 // (by Luca, public domain, via Wikimedia Commons), one outline per letter, with
 // a 100 × 100 view box centred on it. No font the app loads has Phoenician.
 // Copied from that file once; the chart's columns run top to bottom, Alef to Tav.
+// No lesson shows that file any more (PhoenicianChart.tsx draws these instead);
+// it stays as the source.
 
 export interface Glyph {
   /** The view box, centred on the letter. */

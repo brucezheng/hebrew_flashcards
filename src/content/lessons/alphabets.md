@@ -85,11 +85,11 @@ None of this will be on a quiz. It's just the story behind the letters you're ab
 
 ## Abjads and Diacritics
 
-![The Phoenician alphabet: 22 letters, each with its name and sound](images/ink/phoenician-alphabet.svg)
+![The Phoenician alphabet: 22 letters, each with its name and sound](demo:phoenician-chart)
 
-*The Phoenician alphabet. Image by Luca, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Phoenician_alphabet.svg)*
+*The Phoenician Alphabet*
 
-This is the Phonecian alphabet, which is related to many alphabets you probably are familiar with, including the English alphabet. Here's something to notice about this alphabet though: There's no vowels written down. Oh, they said vowels for sure. They just didn't write them down. Why not? Probably because they didn't even think about it because it wasn't necessary.
+This is the Phoenician alphabet, which is related to many alphabets you probably are familiar with, including the English alphabet. Here's something to notice about this alphabet though: There's no vowels written down. Oh, they said vowels for sure. They just didn't write them down. Why not? Probably because they didn't even think about it because it wasn't necessary.
 
 What's this say?
 
