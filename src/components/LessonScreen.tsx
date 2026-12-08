@@ -72,7 +72,7 @@ type Phase =
   | { name: 'page'; index: number }
   /** A letter's page. `resume`: back here after a miss in its quick check, which picks up where it was. */
   | { name: 'teach'; index: number; resume?: CheckAt }
-  /** Straight after a letter's page: pick that letter by its name, then type its transliterations if it has two (see checkSteps). */
+  /** Straight after a letter's page (in a completed lesson, only when asked for): pick that letter by its name, then type its transliterations if it has two (see checkSteps). */
   | ({ name: 'check'; index: number } & CheckAt)
   | { name: 'ready' }
   /** `at`: the page it was started from, which keeps its address. */
@@ -683,17 +683,19 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           <button type="button" className="secondary" onClick={back}>
             Back
           </button>
-          {skipCheck && (
-            <button type="button" className="secondary" onClick={() => beginCheck(phase.index)}>
-              Quick check
+          <span className="lesson-nav-on">
+            {skipCheck && (
+              <button type="button" className="secondary" onClick={() => beginCheck(phase.index)}>
+                Quick check
+              </button>
+            )}
+            <button type="button" className="primary" onClick={forward}>
+              {skipCheck ? (last ? 'See all the letters' : 'Next letter') : 'Review'} <kbd>Enter</kbd>
             </button>
-          )}
-          <button type="button" className="primary" onClick={forward}>
-            {skipCheck ? (last ? 'See all the letters' : 'Next letter') : 'Review'} <kbd>Enter</kbd>
-          </button>
+          </span>
         </div>
         <p className="keys-hint">
-          <kbd>Enter</kbd> {skipCheck ? (last ? 'all the letters' : 'next letter') : 'review'} · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
+          <kbd>Enter</kbd> {skipCheck ? (last ? 'see all the letters' : 'next letter') : 'review'} · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
         </p>
       </div>
     );
