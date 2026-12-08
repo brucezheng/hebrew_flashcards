@@ -168,10 +168,14 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** Reading lessons: the page after page `page` (0 is the first page), or the end of the lesson. */
   const pageAfter = (page: number) => (page < lesson.pages.length ? setPhase({ name: 'page', index: page }) : finishReading());
 
-  /** Reading lessons: done reading page `page`. Its questions come next, if it has any. */
-  const finishPage = (page: number) => {
+  /**
+   * Reading lessons: done reading page `page`. Its questions come next, if it
+   * has any, unless the lesson is already complete: then they're skipped
+   * unless asked for (`quiz`).
+   */
+  const finishPage = (page: number, quiz = !completed) => {
     const questions = lesson.quizzes[page];
-    if (!questions) return pageAfter(page);
+    if (!questions || !quiz) return pageAfter(page);
     setQuiz(startQuiz(questions.questions.length));
     setTfChosen(null);
     setPhase({ name: 'quiz', page });
@@ -185,6 +189,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     if (after.queue.length === 0) pageAfter(phase.page);
   };
 
+  /** Letters lessons: the letter after letter `index`, or the summary. */
+  const letterAfter = (index: number) => setPhase(index + 1 < lesson.items.length ? { name: 'teach', index: index + 1 } : { name: 'ready' });
+
   const forward = () => {
     if (phase.name === 'intro') {
       if (lesson.kind === 'reading') finishPage(0);
@@ -193,7 +200,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     } else if (phase.name === 'page') {
       finishPage(phase.index + 1);
     } else if (phase.name === 'teach') {
-      beginCheck(phase.index, phase.resume);
+      // A completed lesson goes straight on; its quick check is there if asked for.
+      if (completed && !phase.resume) letterAfter(phase.index);
+      else beginCheck(phase.index, phase.resume);
     } else if (phase.name === 'ready') {
       beginPractice();
     }
@@ -232,7 +241,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     setChosen(null);
     setTyped(null);
     setCheckQuestion(null);
-    setPhase(phase.index + 1 < lesson.items.length ? { name: 'teach', index: phase.index + 1 } : { name: 'ready' });
+    letterAfter(phase.index);
   };
 
   const proceedCheck = () => {
@@ -345,9 +354,19 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   );
   // Reading lessons: the intro is page 1, then one page per section of the file.
   const pageCount = lesson.pages.length + 1;
+  /** Whether page `page` (0 is the first page) has questions, and they come by default (the lesson isn't complete yet). */
+  const quizFirst = (page: number) => !!lesson.quizzes[page] && !completed;
   /** The button at the bottom of page `page` (0 is the first page). */
   const pageButton = (page: number) =>
-    lesson.quizzes[page] ? 'Start the quiz' : page < lesson.pages.length ? 'Next page' : 'Finish lesson';
+    quizFirst(page) ? 'Start the quiz' : page < lesson.pages.length ? 'Next page' : 'Finish lesson';
+  /** A completed lesson skips page `page`'s questions: this takes them anyway. */
+  const quizButton = (page: number) =>
+    completed &&
+    lesson.quizzes[page] && (
+      <button type="button" className="secondary" onClick={() => finishPage(page, true)}>
+        Take the quiz
+      </button>
+    );
   const startLabel =
     lesson.kind === 'reading'
       ? pageButton(0)
@@ -389,6 +408,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           <button type="button" className="primary" onClick={forward}>
             {startLabel} <kbd>Enter</kbd>
           </button>
+          {lesson.kind === 'reading' && quizButton(0)}
           {lesson.items.length > 0 && (
             <button type="button" className="secondary" onClick={beginPractice}>
               Skip to practice
@@ -431,6 +451,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           <button type="button" className="secondary" onClick={back}>
             Back
           </button>
+          {quizButton(phase.index + 1)}
           <button type="button" className="primary" onClick={forward}>
             {pageButton(phase.index + 1)} <kbd>Enter</kbd>
           </button>
@@ -554,6 +575,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   if (phase.name === 'teach') {
     const item = lesson.items[phase.index];
+    // A completed lesson goes straight to the next letter, unless back here after a miss in its quick check.
+    const skipCheck = completed && !phase.resume;
+    const last = phase.index === lesson.items.length - 1;
     return (
       <div className="lesson" data-testid="lesson-teach">
         {heading}
@@ -565,12 +589,17 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           <button type="button" className="secondary" onClick={back}>
             Back
           </button>
+          {skipCheck && (
+            <button type="button" className="secondary" onClick={() => beginCheck(phase.index)}>
+              Quick check
+            </button>
+          )}
           <button type="button" className="primary" onClick={forward}>
-            Review <kbd>Enter</kbd>
+            {skipCheck ? (last ? 'See all the letters' : 'Next letter') : 'Review'} <kbd>Enter</kbd>
           </button>
         </div>
         <p className="keys-hint">
-          <kbd>Enter</kbd> review · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
+          <kbd>Enter</kbd> {skipCheck ? (last ? 'all the letters' : 'next letter') : 'review'} · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
         </p>
       </div>
     );
