@@ -17,7 +17,7 @@ Let's take the three one at a time.
 
 ## Bet and Vet
 
-![בּ Bet b beside ב Vet v](demo:letter-tiles?letters=בּב)
+![ב with a switch that fades a dagesh in and out: without it, Vet v; with it, Bet b](demo:dagesh-letter?letter=ב)
 
 With the dot it's **Bet**, `b` as in "boy". Without it, **Vet**, `v` as in "vine".
 
@@ -37,7 +37,7 @@ Bet starts the very first word of the Bible, בּראשׁית `br'shyt` "in the 
 
 ## Kaf and Khaf
 
-![כּ Kaf k beside כ Khaf kh](demo:letter-tiles?letters=כּכ)
+![כ with a switch that fades a dagesh in and out: without it, Khaf kh; with it, Kaf k](demo:dagesh-letter?letter=כ)
 
 With the dot it's **Kaf**, `k` as in "king". Without it, **Khaf**, `kh`, the throaty sound of ch in Scottish "loch". (It's the same sound as Het, ח, which is written `ẖ`.)
 
@@ -57,7 +57,7 @@ Kaf starts כּנף `knf` "winged", and Khaf ends החשׁך `hẖshkh` "the dar
 
 ## Pe and Fe
 
-![פּ Pe p beside פ Fe f](demo:letter-tiles?letters=פּפ)
+![פ with a switch that fades a dagesh in and out: without it, Fe f; with it, Pe p](demo:dagesh-letter?letter=פ)
 
 With the dot it's **Pe**, `p` as in "pen". Without it, **Fe**, `f` as in "fun".
 

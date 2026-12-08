@@ -3,7 +3,7 @@ import { letters, vowels } from '../data/alphabet';
 import { nouns } from '../data/nouns';
 import { suffixedNouns } from '../data/suffixes';
 import { TOUR_STOPS } from '../components/LetterCardTour';
-import { tileLetters } from '../components/LetterChart';
+import { HARDENED } from '../components/DageshAlphabet';
 import { chartMarks } from '../engine/chart';
 import { letterHistory, treeLetters } from '../engine/letterHistory';
 import { UI_KEYS, copyDoc, ui } from './content';
@@ -64,19 +64,19 @@ describe('content files', () => {
       expect(() => chartMarks(params.get('letters') ?? undefined), where).not.toThrow();
     }
   });
-  it('give letter tiles a `letters` parameter of letters that have cards', () => {
-    const tiles = contentFiles.flatMap((file) => {
+  it('give dagesh letters a `letter` parameter, one a dagesh hardens', () => {
+    const demos = contentFiles.flatMap((file) => {
       const doc = copyDoc(file);
       const text = [doc.intro, ...doc.sections.map((sec) => sec.body)].join('\n');
-      return [...text.matchAll(/\(demo:letter-tiles\b([^)]*)\)/g)].map((m) => ({ file, rest: m[1] }));
+      return [...text.matchAll(/\(demo:dagesh-letter\b([^)]*)\)/g)].map((m) => ({ file, rest: m[1] }));
     });
-    expect(tiles.length).toBeGreaterThan(0);
-    for (const { file, rest } of tiles) {
-      const where = `src/content/${file}: demo:letter-tiles${rest}`;
+    expect(demos.length).toBeGreaterThan(0);
+    for (const { file, rest } of demos) {
+      const where = `src/content/${file}: demo:dagesh-letter${rest}`;
       expect(rest.startsWith('?'), where).toBe(true);
       const params = new URLSearchParams(rest.slice(1));
-      expect([...params.keys()], where).toEqual(['letters']);
-      expect(tileLetters(params.get('letters') ?? undefined).length, where).toBeGreaterThan(0);
+      expect([...params.keys()], where).toEqual(['letter']);
+      expect(HARDENED, where).toContain(nfc(params.get('letter') ?? ''));
     }
   });
 

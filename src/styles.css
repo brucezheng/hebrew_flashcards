@@ -1414,16 +1414,6 @@ svg.family-glyph {
   color: var(--accent);
 }
 
-/* A few letters on a lesson page (the letter-tiles demo), centered. */
-.letter-tiles .letter-chart-grid {
-  grid-template-columns: repeat(auto-fit, 110px);
-  justify-content: center;
-}
-
-.letter-tiles .letter-chart-bar {
-  justify-content: center;
-}
-
 /* The Dagesh demo: the alphabet chart under a switch that puts the dagesh on ב כ פ or takes it off. */
 .dagesh-alphabet {
   margin: 1.25rem 0;
@@ -1520,8 +1510,17 @@ svg.family-glyph {
   transition: left 0.45s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
+/* A letter's page in the Dagesh lesson: the same card, with the dagesh fading in and out. */
+.dagesh-letter-dotted {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: opacity 0.4s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .shin-sin-dot {
+  .shin-sin-dot,
+  .dagesh-letter-dotted {
     transition: none;
   }
 }
