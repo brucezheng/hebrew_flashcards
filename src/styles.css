@@ -1466,10 +1466,12 @@ svg.family-glyph {
 
 /*
  * Where anchor positioning works, the highlight is a pill of its own that's
- * anchored to the pressed button, so it slides to the next one picked (with the
- * same timing as the Shin and Sin dot). anchor-scope keeps each switch's pill on
- * its own buttons when a page has more than one. Elsewhere the pressed button
- * just has the highlight as its background.
+ * anchored to the pressed button. In browsers that animate a change of anchor it
+ * slides to the next one picked (with the same timing as the Shin and Sin dot);
+ * in others it jumps there. It also takes that long to catch up when the buttons
+ * move for another reason (a resize, say), which is fine. anchor-scope keeps each
+ * switch's pill on its own buttons when a page has more than one. Elsewhere the
+ * pressed button just has the highlight as its background.
  */
 @supports (anchor-scope: all) {
   .segmented {
@@ -1494,6 +1496,11 @@ svg.family-glyph {
 
   .segmented button {
     transition: color 0.45s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  /* Hover answers at once; the slow fade is for the pill arriving and leaving. */
+  .segmented button:not([aria-pressed='true']):hover {
+    transition-duration: 0.1s;
   }
 
   .segmented button[aria-pressed='true'] {
