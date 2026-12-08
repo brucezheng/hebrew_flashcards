@@ -156,8 +156,10 @@ check(!(await page.getByTestId('voice-status').isVisible()), 'Esc closes the set
 
 // The flashcard decks from an earlier version are at /legacy, out of the tab bar.
 check((await page.locator('.home-tabs [role=tab]').allTextContents()).join('|') === 'Lessons|Reference', 'home tabs: Lessons and Reference only');
+// Typed into the address bar, as a learner would: a page load, so wait for the voice again.
 await page.goto(new URL('/legacy', APP).href);
 await page.locator('.deck-list').waitFor();
+await page.waitForFunction(() => window.__speaker?.hasVoice, null, { timeout: 8000 }).catch(() => {});
 const fontOk = await page.evaluate(async () => {
   await document.fonts.ready;
   return [...document.fonts].some((f) => f.family.includes('Noto Serif Hebrew') && f.status === 'loaded');
@@ -570,7 +572,7 @@ if (copyEndpoint === 405) {
 }
 
 // ---------- Reference ----------
-// Back on the home screen (Esc above); no reload, so the voice found earlier is still loaded.
+// Back on the home screen (Esc above), with the voice found again after /legacy loaded.
 await page.locator('.home-tabs').waitFor();
 await page.getByRole('tab', { name: 'Reference' }).click();
 for (const tab of ['Alphabet', 'Nouns', 'Verbs', 'Possessive suffixes', 'Object suffixes']) {

@@ -81,7 +81,7 @@ export function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
   // The path, not the query: choosing a drill chip isn't a new screen.
-  useScrollTop(`${window.location.pathname}#${run}`, () => router.state.scroll ?? (route.name === 'lessons' ? homeScroll.current : 0));
+  useScrollTop(`${window.location.pathname}#${run}`, () => router.savedScroll ?? (route.name === 'lessons' ? homeScroll.current : 0));
 
   useEffect(() => {
     saveState(saved);
@@ -137,14 +137,23 @@ export function App() {
     return () => clearTimeout(timer);
   }, [onboardingPending, readyToOnboard]);
 
-  // Esc = up a level, from anywhere.
+  // The sign-in screen: for signed-out visitors who haven't chosen to continue
+  // without signing in, and for everyone signed out who hasn't onboarded at the
+  // current version. While a new sign-in is loading its synced state during
+  // onboarding, it stays up (as a splash) so the home screen doesn't flash past.
+  const signedOut = cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out';
+  const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
+  const showSignIn = (signedOut && (!signInSkipped || onboardingPending)) || loadingSignIn;
+
+  // Esc = up a level, from anywhere but the sign-in screen, which covers the screen it would leave.
   useEffect(() => {
+    if (showSignIn) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !isTypingTarget(e.target)) up();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [up]);
+  }, [up, showSignIn]);
 
   const updateSettings = (patch: Partial<Settings>) =>
     setSaved((s) => ({ ...s, settings: { ...s.settings, ...patch }, settingsUpdatedAt: Date.now() }));
@@ -224,14 +233,35 @@ export function App() {
   };
   const startSession = (deckId: string, mode: StudyMode, group: string | null) =>
     navigate({ name: 'session', deckId, mode, group }, { state: { queue: planQueue(deckId, mode, group) } });
+
+  const deck = 'deckId' in route ? decks.find((d) => d.id === route.deckId) : undefined;
+  // The session's cards, as its history entry keeps them, so Back and Forward return to the same session.
+  const storedQueue = route.name === 'session' ? router.state.queue : undefined;
+  const studyMode = route.name === 'session' ? route.mode : undefined;
+  const queue = useMemo(() => {
+    if (!storedQueue || !deck) return undefined;
+    // Cards the deck no longer has (it changed since) are left out; with none left, it's planned afresh.
+    const inDeck = new Set(deck.cards.map((c) => c.id));
+    const cards = storedQueue.filter((id) => inDeck.has(id));
+    if (cards.length === 0 && storedQueue.length > 0) return undefined;
+    if (studyMode !== 'study') return cards;
+    // Coming back to a study session (Back, Forward, a reload): the cards already graded are done,
+    // and grading them again would push them further out.
+    const { progress } = savedRef.current;
+    const at = Date.now();
+    return cards.filter((id) => isNew(id, progress) || isDue(id, progress, at));
+  }, [storedQueue, deck, studyMode]);
   // A session opened from its address (a reload, a link) has no cards yet: plan them now.
-  const queue = route.name === 'session' ? router.state.queue : undefined;
   useLayoutEffect(() => {
     if (route.name !== 'session' || queue) return;
     navigate(route, { replace: true, state: { run, queue: planQueue(route.deckId, route.mode, route.group) } });
   }, [route, queue]);
 
-  const deck = 'deckId' in route ? decks.find((d) => d.id === route.deckId) : undefined;
+  // The drill chip last chosen on each deck, so going back into a deck from the list keeps it.
+  const lastGroup = useRef(new Map<string, string | null>());
+  useEffect(() => {
+    if (route.name === 'deck') lastGroup.current.set(route.deckId, route.group);
+  }, [route]);
   const lessonIndex = route.name === 'lesson' ? allLessons.findIndex((l) => l.id === route.lessonId) : -1;
   /** The lesson to complete before this one opens; none while dev tools unlock everything. */
   const lockOf = (lesson: Lesson) => (unlockAll ? undefined : lockedBy(lesson, lessons, allLessons));
@@ -243,21 +273,15 @@ export function App() {
     route.name === 'lesson'
       ? allLessons[lessonIndex]?.title
       : route.name === 'reference'
-        ? 'Reference'
+        ? ui('title.reference').text.trim()
         : route.name === 'legacy'
-          ? 'Flashcards'
+          ? ui('title.legacy').text.trim()
           : deck?.title;
   useEffect(() => {
     document.title = screenTitle ? `${screenTitle} · ${appName}` : appName;
   }, [screenTitle, appName]);
 
-  // The sign-in screen: for signed-out visitors who haven't chosen to continue
-  // without signing in, and for everyone signed out who hasn't onboarded at the
-  // current version. While a new sign-in is loading its synced state during
-  // onboarding, it stays up (as a splash) so the home screen doesn't flash past.
-  const signedOut = cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out';
-  const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
-  if ((signedOut && (!signInSkipped || onboardingPending)) || loadingSignIn) {
+  if (showSignIn) {
     return (
       <>
         <SignInScreen
@@ -303,14 +327,14 @@ export function App() {
               apps are silent too, your computer's audio output is stuck; restarting the browser or computer usually fixes it.
             </p>
           )}
+          {/* Above the tabs, so it's seen from Lessons too, where most of the audio is. */}
+          {(home || route.name === 'legacy') && speakerState.noVoice && (
+            <div className="notice" role="status" data-testid="no-voice">
+              <Markdown copy={ui('speech.no-voice')} />
+            </div>
+          )}
           {home && (
             <>
-              {/* Above the tabs, so it's seen from Lessons too, where most of the audio is. */}
-              {speakerState.noVoice && (
-                <div className="notice" role="status" data-testid="no-voice">
-                  <Markdown copy={ui('speech.no-voice')} />
-                </div>
-              )}
               <div className="tabs home-tabs" role="tablist">
                 {HOME_TABS.map((t) => (
                   <Link key={t.label} to={t.route} role="tab" aria-selected={route.name === t.route.name} className={`tab ${route.name === t.route.name ? 'on' : ''}`}>
@@ -345,7 +369,7 @@ export function App() {
                   const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
                   return (
                     <li key={d.id}>
-                      <Link to={{ name: 'deck', deckId: d.id, group: null }} className="deck-tile">
+                      <Link to={{ name: 'deck', deckId: d.id, group: lastGroup.current.get(d.id) ?? null }} className="deck-tile">
                         <span className="deck-title">{d.title}</span>
                         <span className="muted small">{d.subtitle}</span>
                         <span className="deck-counts">
