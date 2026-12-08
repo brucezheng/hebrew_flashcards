@@ -2048,13 +2048,16 @@ button.link.give-up {
   font-weight: 700;
 }
 
-.letter-note-name .play {
+/* A small play button beside a name in running text: the feedback notes, and the Shin and Sin and Dagesh demos. */
+.letter-note-name .play,
+.shin-sin-name .play {
   width: 1.8rem;
   height: 1.8rem;
   padding: 0;
 }
 
-.letter-note-name .play svg {
+.letter-note-name .play svg,
+.shin-sin-name .play svg {
   width: 15px;
   height: 15px;
 }
