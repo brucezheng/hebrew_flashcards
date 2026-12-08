@@ -85,6 +85,14 @@ None of this will be on a quiz. It's just the story behind the letters you're ab
 
 ## Abjads and Diacritics
 
+Here's a fun one to start with: none of the English vowels started out as vowels.
+
+![The family trees of A, E, I, O and U, back to Egyptian pictures and across to Hebrew](demo:letter-trees?letters=AEIOU)
+
+A was Alep, a little catch in the throat, like the break in "uh-oh". E was He, an h. I was Yod, a y. O was Ayin, a sound deep in the throat that English doesn't have at all. And U was Waw, a w. Tap any letter in the trees to see what it was.
+
+So how did they become vowels? When the Greeks borrowed the alphabet, they needed letters for their vowels. So they took letters for sounds Greek could do without and gave them a new job. Hebrew had a use for every one of those sounds, so it kept them as they were.
+
 ![The Phoenician alphabet: 22 letters, each with its name and sound](demo:phoenician-chart)
 
 *The Phoenician Alphabet*

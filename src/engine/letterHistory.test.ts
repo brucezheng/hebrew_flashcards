@@ -5,7 +5,7 @@ import { SCRIPTS, type ScriptId } from '../data/letterHistory';
 import { PALEO_HEBREW_GLYPHS } from '../data/paleoHebrewGlyphs';
 import { PHOENICIAN_GLYPHS } from '../data/phoenicianGlyphs';
 import { ALPHABET } from './chart';
-import { ancestry, closest, family, familyKey, kinship, letterHistory, type Relative } from './letterHistory';
+import { ancestry, closest, family, familyKey, kinship, letterHistory, treeLetters, type Relative } from './letterHistory';
 
 const history = letterHistory(letters);
 const { byId, scripts } = history;
@@ -129,6 +129,21 @@ describe('family', () => {
     expect(familyKey(get('aramaic', 'י'), byId)).toBe('י');
     expect(familyKey(get('greek', 'Ω'), byId)).toBe('ע');
     expect(familyKey(get('english', 'X'), byId)).toBe('Χ');
+  });
+});
+
+describe('treeLetters', () => {
+  const history = letterHistory(letters);
+
+  it('finds the English letters given, in order, in either case', () => {
+    expect(treeLetters('AEiou', history).map((l) => l.id)).toEqual(
+      ['A', 'E', 'I', 'O', 'U'].map((k) => `english:${k}`),
+    );
+  });
+
+  it('gives nothing for no letters, and throws on anything that is not an English letter', () => {
+    expect(treeLetters(undefined, history)).toEqual([]);
+    expect(() => treeLetters('Aא', history)).toThrow();
   });
 });
 

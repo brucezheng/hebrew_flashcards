@@ -663,7 +663,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
  */
 const isChartButton = (target: EventTarget | null) =>
   target instanceof Element &&
-  target.closest('.letter-chart button, .family button') !== null &&
+  target.closest('.letter-chart button, .family button, .letter-trees button') !== null &&
   target.matches(':focus-visible');
 
 /**

@@ -112,3 +112,17 @@ export function familyKey(letter: HistoryLetter, byId: Map<string, HistoryLetter
   const root = ancestry(letter, byId).at(-1)!;
   return root.id.slice(root.id.indexOf(':') + 1);
 }
+
+/**
+ * The English letters a row of letter trees shows, from its `letters` parameter
+ * (`demo:letter-trees?letters=AEIOU`), in the order given. Throws on anything
+ * that isn't an English letter, so a typo in the copy fails the content tests.
+ */
+export function treeLetters(param: string | undefined, history: LetterHistory): HistoryLetter[] {
+  const keys = Array.from(param ?? '').filter((c) => c.trim());
+  return keys.map((key) => {
+    const letter = history.byId.get(`english:${key.toUpperCase()}`);
+    if (!letter) throw new Error(`Not an English letter: ${key}`);
+    return letter;
+  });
+}

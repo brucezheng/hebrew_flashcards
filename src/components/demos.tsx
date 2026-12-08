@@ -10,6 +10,7 @@ import type { ComponentType } from 'react';
 import { AlphabetFamily } from './AlphabetFamily';
 import { LetterCardTour } from './LetterCardTour';
 import { AlphabetChart } from './LetterChart';
+import { LetterTrees } from './LetterTree';
 import { PhoenicianChart } from './PhoenicianChart';
 import { SightReadingDemo } from './SightReadingDemo';
 
@@ -24,5 +25,6 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'alphabet-chart': AlphabetChart,
   'phoenician-chart': PhoenicianChart,
   'alphabet-family': AlphabetFamily,
+  'letter-trees': LetterTrees,
   'letter-card': LetterCardTour,
 };

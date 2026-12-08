@@ -9,30 +9,18 @@
 // and Waw only has a short way to go as it splits into F, U, V, W and Y. Pick a
 // letter to see its family in every alphabet, and its story (src/content/letter-history.md).
 
-import '@fontsource/noto-sans-egyptian-hieroglyphs/egyptian-hieroglyphs-400.css';
-import '@fontsource/noto-sans-imperial-aramaic/imperial-aramaic-400.css';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { copy, findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
-import { letters } from '../data/alphabet';
-import { SCRIPTS, type HistoryLetter, type ScriptDef, type ScriptId } from '../data/letterHistory';
-import { PALEO_HEBREW_GLYPHS } from '../data/paleoHebrewGlyphs';
-import { PHOENICIAN_GLYPHS, type Glyph as Outline } from '../data/phoenicianGlyphs';
-import { closest, family, familyKey, letterHistory, type LetterHistory } from '../engine/letterHistory';
+import { SCRIPTS, type HistoryLetter, type ScriptId } from '../data/letterHistory';
+import { closest, familyKey, type LetterHistory } from '../engine/letterHistory';
+import { Glyph, LetterFacts, LetterTree, SCRIPT_BY_ID, sharedHistory } from './LetterTree';
 
 /** How long a letter takes to move to what it became, in ms. */
 const MOVE_MS = 700;
 /** Each letter starts this much after the one before it, in ms, so they move as a wave. */
 const STAGGER_MS = 14;
 const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)';
-
-const SCRIPT_BY_ID = new Map(SCRIPTS.map((s) => [s.id, s]));
-const LANG: Partial<Record<ScriptId, string>> = { greek: 'el', aramaic: 'arc', hebrew: 'he' };
-/** The alphabets drawn as outlines, since no font the app loads has them. */
-const OUTLINES: Partial<Record<ScriptId, Record<string, Outline>>> = {
-  phoenician: PHOENICIAN_GLYPHS,
-  'paleo-hebrew': PALEO_HEBREW_GLYPHS,
-};
 
 /** Where the letters were, the moment before the alphabet changed. */
 interface Snapshot {
@@ -43,7 +31,7 @@ interface Snapshot {
 }
 
 export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Record<string, string> }) {
-  const history = useMemo(() => letterHistory(letters), []);
+  const history = sharedHistory();
   const start = SCRIPT_BY_ID.has(params.start as ScriptId) ? (params.start as ScriptId) : 'egyptian';
   const [script, setScript] = useState<ScriptId>(start);
   const [selected, setSelected] = useState(() => history.scripts[start][0].id);
@@ -187,31 +175,6 @@ function tileClasses(l: HistoryLetter, picked: boolean): string {
     .join(' ');
 }
 
-/** A letter as its alphabet writes it. Phoenician and Paleo-Hebrew are drawn, since no font the app loads has them. */
-function Glyph({ letter }: { letter: HistoryLetter }) {
-  const outlines = OUTLINES[letter.script];
-  if (outlines) {
-    const g = outlines[letter.glyph ?? ''];
-    return (
-      <svg className="family-glyph" viewBox={g.viewBox} aria-hidden="true">
-        <path d={g.d} />
-      </svg>
-    );
-  }
-  if (!letter.glyph) {
-    return (
-      <span className="family-glyph" aria-hidden="true">
-        ?
-      </span>
-    );
-  }
-  return (
-    <span className="family-glyph" lang={LANG[letter.script]} aria-hidden="true">
-      {letter.glyph}
-    </span>
-  );
-}
-
 /** The picked letter: what it is, its family in every alphabet, and its story. */
 function LetterDetail({
   letter,
@@ -222,99 +185,13 @@ function LetterDetail({
   history: LetterHistory;
   onPick: (script: ScriptId, id: string) => void;
 }) {
-  const relatives = family(letter, history);
   const story = findCopy('letter-history.md', familyKey(letter, history.byId));
-  const script = SCRIPT_BY_ID.get(letter.script)!;
-  const scripts = Object.fromEntries(SCRIPTS.map((s) => [s.id, s])) as Record<ScriptId, ScriptDef>;
-  const added = letter.script === 'greek' && !letter.from;
-  const note = !letter.glyph
-    ? 'family.unknown'
-    : letter.debated
-      ? 'family.debated'
-      : letter.dropped
-        ? 'family.dropped'
-        : added
-          ? 'family.added'
-          : null;
-
-  const cell = (s: ScriptDef, area: string) => (
-    <div className="family-line-cell" style={{ gridArea: area }}>
-      <span className="family-line-label">{s.name}</span>
-      <span className="family-line-letters">
-        {relatives[s.id].length ? (
-          relatives[s.id].map(({ letter: l }) => (
-            <button
-              key={l.id}
-              type="button"
-              className={`family-chip script-${l.script}${l.id === letter.id ? ' current' : ''}`}
-              title={`${l.name} (${s.name})`}
-              aria-label={`${l.name}, ${s.name}`}
-              aria-current={l.id === letter.id ? 'true' : undefined}
-              onClick={() => onPick(s.id, l.id)}
-            >
-              <Glyph letter={l} />
-            </button>
-          ))
-        ) : (
-          <span className="family-line-none">none</span>
-        )}
-      </span>
-    </div>
-  );
   return (
     <section className="family-detail" aria-live="polite">
-      <div className="family-detail-head">
-        <span className={`family-detail-glyph script-${letter.script}`}>
-          <Glyph letter={letter} />
-        </span>
-        <div className="family-detail-facts">
-          <div className="family-detail-name">
-            {letter.name} <span className="family-detail-script">· {script.name}</span>
-          </div>
-          {letter.script === 'egyptian' && letter.meaning && (
-            <div>
-              A picture of: <strong>{letter.meaning.toLowerCase()}</strong>
-              {letter.alt ? ` (${letter.alt}?)` : ''} <span className="family-detail-code">Sign {letter.code}</span>
-            </div>
-          )}
-          {letter.script === 'phoenician' && <div>Its name means: “{letter.meaning}”</div>}
-          {letter.sound && <div>Sound: {letter.sound}</div>}
-          {note && <Markdown copy={ui(note)} className="family-detail-note" />}
-        </div>
-      </div>
-      <div className="family-line">
-        {cell(scripts.egyptian, 'eg')}
-        <FamilyArrow area="a1" />
-        {cell(scripts.phoenician, 'ph')}
-        <FamilyArrow area="a2" fork="start" />
-        {cell(scripts.greek, 'gr')}
-        <FamilyArrow area="a3" />
-        {cell(scripts.english, 'en')}
-        <FamilyArrow area="b1" fork="through" />
-        {cell(scripts['paleo-hebrew'], 'pa')}
-        <FamilyArrow area="b2" fork="end" />
-        {cell(scripts.aramaic, 'ar')}
-        <FamilyArrow area="a4" />
-        {cell(scripts.hebrew, 'he')}
-      </div>
+      <LetterFacts letter={letter} />
+      <LetterTree letter={letter} history={history} onPick={(l) => onPick(l.script, l.id)} />
       {story && <Markdown copy={story} className="family-story" />}
     </section>
-  );
-}
-
-/**
- * A drawn arrow between two alphabets. The shaft stretches; the head stays one size.
- * Phoenician's three arrows are a fork: a trunk runs down from the first, past the
- * second, and bends into the last.
- */
-function FamilyArrow({ area, fork }: { area: string; fork?: 'start' | 'through' | 'end' }) {
-  return (
-    <span className={`family-line-arrow${fork ? ` fork-${fork}` : ''}`} style={{ gridArea: area }} aria-hidden="true">
-      <span className="family-arrow-shaft" />
-      <svg className="family-arrow-head" viewBox="0 0 8 12">
-        <polyline points="1,1.5 6.5,6 1,10.5" />
-      </svg>
-    </span>
   );
 }
 

@@ -1194,6 +1194,10 @@ svg.family-glyph {
   font-weight: 600;
 }
 
+.family-detail-code {
+  white-space: nowrap;
+}
+
 .family-detail-script,
 .family-detail-code {
   font-weight: normal;
@@ -1352,6 +1356,69 @@ svg.family-glyph {
 
 .family-story {
   font-size: 0.95rem;
+}
+
+.family-chip.open {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Letter trees on a lesson page, one under the other, sharing their columns so
+   each alphabet lines up down the page. Picking a letter opens its facts in a
+   popover over the page, so nothing below moves. */
+.letter-trees {
+  display: grid;
+  grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;
+  column-gap: 0.45rem;
+  margin: 1.25rem 0;
+}
+
+.letter-trees-item {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.letter-trees .family-line {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.letter-trees-item + .letter-trees-item {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.letter-trees .family-line {
+  margin: 0;
+}
+
+.letter-pop {
+  position: absolute;
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(22rem, 100%);
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08), 0 10px 28px rgb(0 0 0 / 0.12);
+  text-align: start;
+}
+
+.letter-pop .family-detail-glyph {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.letter-pop .family-detail-glyph .family-glyph {
+  font-size: 2.3rem;
+}
+
+.letter-pop .family-detail-glyph svg.family-glyph {
+  width: 2.8rem;
+  height: 2.8rem;
 }
 
 @container (max-width: 560px) {
