@@ -124,11 +124,11 @@ Never takes dagesh forte, so it behaves like the gutturals. Compare ד, which ha
 
 ## שׂ
 
-Dot on the left: sin. Same sound as ס.
+Dot on the left: Sin. Same sound as ס.
 
 ## שׁ
 
-Dot on the right: shin.
+Dot on the right: Shin.
 
 ## תּ
 

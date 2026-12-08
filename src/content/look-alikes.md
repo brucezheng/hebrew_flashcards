@@ -101,3 +101,7 @@ At the end of a word, Kaf almost always has its soft sound, so Final Kaf is just
 ## ף פ
 
 At the end of a word, Pe always has its soft sound, so Final Pe is just `f`.
+
+## שׁ שׂ
+
+Shin's dot is on the right; Sin's dot is on the left.

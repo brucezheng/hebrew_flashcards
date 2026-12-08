@@ -9,7 +9,7 @@ import { shuffle } from './srs';
 import type { LetterEntry, WordBankEntry } from './types';
 
 export interface WordLetter {
-  /** The letter as written in the word (no marks). */
+  /** The letter as written in the word: bare, or with the mark that says how it's read (שׁ). */
   letter: string;
   name: string;
   /** Its transliteration, as shown. */
@@ -23,7 +23,7 @@ export interface WordLetter {
 }
 
 export interface WordItem {
-  /** Unpointed, NFC. */
+  /** NFC. Unpointed, but for marks that say how a letter is read (שׁ, שׂ). */
   word: string;
   /** How often it occurs in the text the bank comes from. */
   count: number;
@@ -47,14 +47,15 @@ export function readingsOf(letter: Pick<WordLetter, 'translit' | 'also'>): strin
 export const BARE_SHIN = 'שׁ';
 
 /**
- * Bare letter → how it's read: each letter card without a dagesh or dot, plus
- * bare ש, as the lessons teach it (`taught`): a letter with two sounds can be
- * written either way (ב b or v).
+ * Letter → how it's read. Each bare letter card (no dagesh or dot), plus bare
+ * ש, as the lessons teach it (`taught`): a letter with two sounds can be
+ * written either way (ב b or v). And each card with a dagesh or dot as the
+ * card has it, one sound: the dot is what says which (שׁ sh, שׂ s).
  */
 export function letterTable(letters: LetterEntry[]): Map<string, WordLetter> {
   const table = new Map<string, WordLetter>();
   const read = (letter: string, l: LetterEntry): WordLetter => {
-    const taught = { ...l, ...l.taught };
+    const taught = Array.from(letter).some(isMark) ? l : { ...l, ...l.taught };
     return {
       letter,
       name: l.name,
@@ -66,7 +67,6 @@ export function letterTable(letters: LetterEntry[]): Map<string, WordLetter> {
   };
   for (const l of letters) {
     const letter = nfc(l.letter);
-    if (Array.from(letter).some(isMark)) continue;
     table.set(letter, read(letter, l));
   }
   const shin = letters.find((l) => nfc(l.letter) === nfc(BARE_SHIN));
@@ -75,11 +75,25 @@ export function letterTable(letters: LetterEntry[]): Map<string, WordLetter> {
   return table;
 }
 
+/** A word's letters, each with the marks written on it: שׁמים → שׁ, מ, י, ם. */
+export function letterClusters(word: string): string[] {
+  const clusters: string[] = [];
+  for (const ch of Array.from(nfc(word))) {
+    if (isMark(ch) && clusters.length > 0) clusters[clusters.length - 1] += ch;
+    else clusters.push(ch);
+  }
+  return clusters;
+}
+
+/**
+ * A word as practice asks it. Its letters are bare, or carry a mark the table
+ * has a card for (שׁ, שׂ), which then says how the letter is read.
+ */
 export function wordItem(entry: WordBankEntry, table: Map<string, WordLetter>): WordItem {
   const word = nfc(entry.word);
-  const letters = Array.from(word).map((ch) => {
+  const letters = letterClusters(word).map((ch) => {
     const letter = table.get(ch);
-    if (!letter) throw new Error(`Word ${word}: "${ch}" isn't a bare Hebrew letter`);
+    if (!letter) throw new Error(`Word ${word}: "${ch}" isn't a Hebrew letter, or a letter with a mark that has a card of its own (like שׁ)`);
     return letter;
   });
   return { word, count: entry.count, letters, translit: letters.map((l) => l.translit).join(''), gloss: entry.gloss };
@@ -614,6 +628,15 @@ export function startWordPractice(
  */
 export function startLetterPractice(bank: WordItem[], random: Random = Math.random): WordPractice {
   return { words: shuffle(bank, random), wordCount: 0, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
+}
+
+/**
+ * The words a lesson page asks after it (its "## Sight Reading" section), in
+ * the order written, each once. A missed word's letters come back at the end
+ * (answerWord), as in a round.
+ */
+export function startPageWords(words: WordItem[]): WordPractice {
+  return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
 }
 
 /** A letter asked on its own, as a one-letter item. */

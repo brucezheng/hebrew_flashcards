@@ -5,7 +5,7 @@ import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
 import { GLOSSES } from '../data/glosses';
 import { PSALM_2 } from '../data/psalm2';
-import { isMark } from './hebrew';
+import { isMark, nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import {
   MAX_READING_MS,
@@ -30,6 +30,7 @@ import {
   isRightWithVowels,
   mixUpPairs,
   isRoundOver,
+  letterClusters,
   letterTable,
   mergeWordBanks,
   normalizeAnswer,
@@ -159,9 +160,26 @@ describe('transliterating a word', () => {
     for (const l of table.values()) expect(l.sound && l.hebrewName).toBeTruthy();
   });
 
-  it('rejects anything that is not a bare letter', () => {
-    expect(() => item('אֱלֹהִים')).toThrow(/isn't a bare Hebrew letter/);
+  it('rejects anything that is not a letter, bare or with a mark that has a card of its own', () => {
+    expect(() => item('אֱלֹהִים')).toThrow(/"אֱ" isn't a Hebrew letter/);
     expect(() => item('על־פני')).toThrow();
+  });
+
+  it('reads Shin and Sin by their dot, one sound each', () => {
+    const [shin, sin] = [item('שׁמים'), item('עשׂה')];
+    expect(shin.letters.map((l) => l.letter)).toEqual(['שׁ', 'מ', 'י', 'ם'].map(nfc));
+    expect(shin.translit).toBe('shmym');
+    expect(isRight(shin, 'shmym')).toBe(true);
+    expect(isRight(shin, 'smym')).toBe(false); // the dot says sh
+    expect(sin.translit).toBe("'sh");
+    expect(isRight(sin, "'sh")).toBe(true);
+    expect(isRight(sin, "'shh")).toBe(false); // the dot says s
+    expect(item('ראשית').letters[2].also).toEqual(['s']); // bare ש is still either
+  });
+
+  it('splits a word into its letters, each with its marks', () => {
+    expect(letterClusters('שׁמים')).toEqual(['שׁ', 'מ', 'י', 'ם'].map(nfc));
+    expect(letterClusters('בָּרָא')).toEqual(['בָּ', 'רָ', 'א'].map(nfc));
   });
 
   it('offers a button for each character not on an English keyboard', () => {
@@ -374,6 +392,11 @@ describe('look-alike mix-ups', () => {
     const hints = copySections('look-alikes.md');
     expect(hints.map((h) => h.section).sort()).toEqual(mixUpPairs(letters, LOOK_ALIKES).sort());
     for (const h of hints) expect(h.text.trim()).not.toBe('');
+  });
+
+  it('spots Shin read as Sin, and Sin as Shin', () => {
+    expect(mixUp('עשׂה', "'shh")).toEqual(['שׂ', 'שׁ'].map(nfc));
+    expect(mixUp('שׁמים', 'smym')).toEqual(['שׁ', 'שׂ'].map(nfc));
   });
 
   it("can't see look-alikes written the same way", () => {

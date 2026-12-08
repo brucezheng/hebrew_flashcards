@@ -3,6 +3,7 @@ import { speaker } from '../audio/speaker';
 import {
   advance,
   chooseOptions,
+  exerciseLesson,
   isSameAsFirst,
   letterWord,
   nextCheckStep,
@@ -26,15 +27,21 @@ import {
   isRight,
   lettersPerMinute,
   normalizeAnswer,
+  plannedRounds,
   readingRank,
   readingsOf,
   specialCharacters,
+  startLetterPractice,
+  startPageWords,
+  startWordPractice,
+  wordsInRound,
   type Reading,
   type ReadingTotals,
   type WordLetter,
   type WordPractice,
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
+import type { Copy } from '../engine/types';
 import type { StreakEvent } from '../engine/streak';
 import { useGoingBack } from '../router/router';
 import { ui } from '../copy/content';
@@ -69,8 +76,12 @@ type Phase =
   | { name: 'practice'; at: number }
   /** Words lessons: type words' transliterations. `run` gives each round fresh words. */
   | { name: 'words'; run: number }
-  /** Reading lessons: the true/false questions on a page, straight after it (0 is the first page). */
-  | { name: 'quiz'; page: number }
+  /**
+   * Reading lessons: what a page asks straight after it (0 is the first page):
+   * true/false questions, a letters practice or sight reading, the page's
+   * `index`th. `run` gives sight reading a fresh start each time.
+   */
+  | { name: 'exercise'; page: number; index: number; run: number }
   /** Words lessons: the reading the round just done had, and where its speed ranks (see readingRank). */
   | { name: 'done'; at: number; reading?: Reading; rank?: number | null };
 
@@ -129,15 +140,21 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const [chosen, setChosen] = useState<string | null>(null);
   /** A typed transliteration, as submitted; null while still typing. */
   const [typed, setTyped] = useState<string | null>(null);
+  // Reading lessons: what the page just read asks.
+  const exercise = phase.name === 'exercise' ? (lesson.exercises[phase.page][phase.index] ?? null) : null;
+  const pageQuiz = exercise?.kind === 'quiz' ? exercise : null;
+  /** A page's letters practice, as a lesson of its own: the practice below asks about these letters only. */
+  const pageLetters = useMemo(() => (exercise?.kind === 'letters' ? exerciseLesson(lesson, exercise.items) : null), [lesson, exercise]);
+  /** The lesson the practice is about: the page's letters, or the lesson's. */
+  const practiced = pageLetters ?? lesson;
   // Reading lessons' true/false quiz.
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [tfChosen, setTfChosen] = useState<boolean | null>(null);
-  const pageQuiz = phase.name === 'quiz' ? lesson.quizzes[phase.page] : null;
   const tfQuestion = quiz && pageQuiz ? pageQuiz.questions[quiz.queue[0]] : undefined;
   const [checkQuestion, setCheckQuestion] = useState<Question | null>(null);
   const [wordRuns, setWordRuns] = useState(0);
   const question =
-    phase.name === 'practice'
+    phase.name === 'practice' || pageLetters
       ? practice?.queue[0]
       : phase.name === 'check' && phase.step === 'letter'
         ? (checkQuestion ?? undefined)
@@ -168,21 +185,31 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** Reading lessons: the page after page `page` (0 is the first page), or the end of the lesson. */
   const pageAfter = (page: number) => (page < lesson.pages.length ? setPhase({ name: 'page', index: page }) : finishReading());
 
-  /** Reading lessons: done reading page `page`. Its questions come next, if it has any. */
-  const finishPage = (page: number) => {
-    const questions = lesson.quizzes[page];
-    if (!questions) return pageAfter(page);
-    setQuiz(startQuiz(questions.questions.length));
-    setTfChosen(null);
-    setPhase({ name: 'quiz', page });
+  /** Reading lessons: done reading page `page`. What it asks comes next, if it asks anything. */
+  const finishPage = (page: number) => beginExercise(page, 0);
+
+  /** Reading lessons: page `page`'s `index`th exercise, or once they're all done, the next page. */
+  const beginExercise = (page: number, index: number) => {
+    const asks = lesson.exercises[page][index];
+    if (!asks) return pageAfter(page);
+    if (asks.kind === 'quiz') {
+      setQuiz(startQuiz(asks.questions.length));
+      setTfChosen(null);
+    } else if (asks.kind === 'letters') {
+      setPractice(startPractice(exerciseLesson(lesson, asks.items), lookAlikes));
+      setChosen(null);
+      setTyped(null);
+    }
+    setPhase({ name: 'exercise', page, index, run: wordRuns });
+    setWordRuns(wordRuns + 1);
   };
 
   const proceedQuiz = () => {
-    if (phase.name !== 'quiz' || !quiz || !tfQuestion || tfChosen === null) return;
+    if (phase.name !== 'exercise' || !quiz || !tfQuestion || tfChosen === null) return;
     const after = answerQuiz(quiz, tfChosen === tfQuestion.answer);
     setQuiz(after);
     setTfChosen(null);
-    if (after.queue.length === 0) pageAfter(phase.page);
+    if (after.queue.length === 0) beginExercise(phase.page, phase.index + 1);
   };
 
   const forward = () => {
@@ -266,14 +293,15 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         ? typed !== null && isRight(letterWord(question.item), typed)
         : chosen === question.item.id;
     if (question.direction === 'translit' ? typed === null : !chosen) return;
-    const after = advance(practice, right, lesson, lookAlikes);
+    const after = advance(practice, right, practiced, lookAlikes);
     setPractice(after);
     setChosen(null);
     setTyped(null);
-    if (after.queue.length === 0) {
-      onComplete(lesson.id);
-      showDone();
-    }
+    if (after.queue.length > 0) return;
+    // A page's practice leads on to what's next; the lesson's practice finishes it.
+    if (phase.name === 'exercise') return beginExercise(phase.page, phase.index + 1);
+    onComplete(lesson.id);
+    showDone();
   };
 
   // What S plays. While a letter is on screen waiting to be named, its name would give the answer away.
@@ -291,7 +319,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
-      if (phase.name === 'words') return; // the word practice handles its own keys
+      if (phase.name === 'words' || exercise?.kind === 'words') return; // the word practice handles its own keys
       const go = e.key === 'Enter' || e.key === ' ';
       if (go && isChartButton(e.target)) return; // Play, or a letter: the button's own click
       if (e.key === 's' || e.key === 'S') {
@@ -346,8 +374,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   // Reading lessons: the intro is page 1, then one page per section of the file.
   const pageCount = lesson.pages.length + 1;
   /** The button at the bottom of page `page` (0 is the first page). */
-  const pageButton = (page: number) =>
-    lesson.quizzes[page] ? 'Start the quiz' : page < lesson.pages.length ? 'Next page' : 'Finish lesson';
+  const pageButton = (page: number) => {
+    const asks = lesson.exercises[page][0];
+    if (asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading' }[asks.kind];
+    return page < lesson.pages.length ? 'Next page' : 'Finish lesson';
+  };
+  /** Over the bar of what a page asks: that page's title. */
+  const exerciseTitle = (page: number) => (page === 0 ? (lesson.introHeading ?? lesson.title) : lesson.pages[page - 1].section);
   const startLabel =
     lesson.kind === 'reading'
       ? pageButton(0)
@@ -356,12 +389,19 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         : 'Start practice';
 
   if (phase.name === 'words') {
+    const carried = record?.missed ?? [];
+    const round = record?.rounds ?? 0;
     return (
       <WordPracticeSession
         key={phase.run}
-        lesson={lesson}
-        carried={record?.missed ?? []}
-        round={record?.rounds ?? 0}
+        title={lesson.title}
+        start={() =>
+          lesson.rounds?.lettersOnly
+            ? startLetterPractice(lesson.words)
+            : startWordPractice(lesson.words, carried, Math.random, wordsInRound(round), plannedRounds(lesson.words)[round])
+        }
+        words={lesson.words}
+        known={lesson.known}
         lookAlikes={lookAlikes}
         onFinish={(round) => {
           // Ranked against the rounds before it: `record` doesn't have this one yet.
@@ -369,6 +409,23 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           onRound(lesson.id, round);
           showDone({ reading: round.reading, rank });
         }}
+        onExit={onExit}
+      />
+    );
+  }
+
+  if (phase.name === 'exercise' && exercise?.kind === 'words') {
+    const { page, index } = phase;
+    return (
+      <WordPracticeSession
+        key={`page-words-${phase.run}`}
+        title={`${exerciseTitle(page)} · sight reading`}
+        start={() => startPageWords(exercise.words)}
+        words={exercise.words}
+        known={exercise.known}
+        lookAlikes={lookAlikes}
+        header={<ExerciseSource source={exercise.source} />}
+        onFinish={() => beginExercise(page, index + 1)}
         onExit={onExit}
       />
     );
@@ -439,8 +496,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     );
   }
 
-  if (phase.name === 'quiz' && quiz && tfQuestion && pageQuiz) {
-    const pageTitle = phase.page === 0 ? (lesson.introHeading ?? lesson.title) : lesson.pages[phase.page - 1].section;
+  if (phase.name === 'exercise' && quiz && tfQuestion && pageQuiz) {
+    const pageTitle = exerciseTitle(phase.page);
     const answered = tfChosen !== null;
     const right = tfChosen === tfQuestion.answer;
     return (
@@ -450,14 +507,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           <ProgressCount answered={quiz.correct + quiz.missed} left={quiz.queue.length} />
         </div>
         <ProgressBar answered={quiz.correct + quiz.missed} left={quiz.queue.length} />
-        {import.meta.env.DEV && (
-          <EditOnly>
-            <p className="copy-editor-label">
-              All of this page's questions (src/content/{pageQuiz.source.file} › ## {pageQuiz.source.section})
-            </p>
-            <Markdown copy={pageQuiz.source} />
-          </EditOnly>
-        )}
+        <ExerciseSource source={pageQuiz.source} />
         <div className="card quiz-card tf-card" data-answer={String(tfQuestion.answer)}>
           <Markdown copy={ui('quiz.true-false-prompt')} className="quiz-prompt" />
           <RichText key={quiz.queue[0]} text={tfQuestion.statement} className="tf-statement" />
@@ -639,17 +689,18 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     <div className="session lesson">
       <div className="session-bar">
         <span className="mode-badge">
-          Lesson {lesson.number} · practice
+          {phase.name === 'exercise' ? exerciseTitle(phase.page) : `Lesson ${lesson.number}`} · practice
         </span>
         <ProgressCount answered={practice.correct + practice.missed} left={practice.queue.length} />
       </div>
       <ProgressBar answered={practice.correct + practice.missed} left={practice.queue.length} />
+      {exercise?.kind === 'letters' && <ExerciseSource source={exercise.source} />}
       {question.direction === 'translit' ? (
         <TypedQuestionCard
           key={`${practice.correct + practice.missed}`}
           question={question}
           answer={typed}
-          lesson={lesson}
+          lesson={practiced}
           lookAlikes={lookAlikes}
           onAnswer={answerTyped}
           onContinue={proceed}
@@ -680,15 +731,29 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   );
 }
 
+/** In edit mode, above what a page asks: the whole section it comes from, to edit. */
+function ExerciseSource({ source }: { source: Copy }) {
+  if (!import.meta.env.DEV) return null;
+  return (
+    <EditOnly>
+      <p className="copy-editor-label">
+        This page's {source.section?.split(':')[0].toLowerCase()}, all of it (src/content/{source.file} › ## {source.section})
+      </p>
+      <Markdown copy={source} />
+    </EditOnly>
+  );
+}
+
 /**
- * A button in a letter chart (Play, or a letter) or the alphabet family tree (an
- * alphabet, or a letter) reached with the keyboard: Enter and Space press it rather
- * than move the lesson on. After a mouse click the button keeps focus but isn't
- * :focus-visible, so Enter still does what the lesson's hint says.
+ * A button in a letter chart (Play, or a letter), the alphabet family tree (an
+ * alphabet, or a letter) or the Shin and Sin demo reached with the keyboard:
+ * Enter and Space press it rather than move the lesson on. After a mouse click
+ * the button keeps focus but isn't :focus-visible, so Enter still does what the
+ * lesson's hint says.
  */
 const isChartButton = (target: EventTarget | null) =>
   target instanceof Element &&
-  target.closest('.letter-chart button, .family button, .letter-trees button') !== null &&
+  target.closest('.letter-chart button, .family button, .letter-trees button, .shin-sin button') !== null &&
   target.matches(':focus-visible');
 
 /**
