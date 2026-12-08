@@ -52,6 +52,8 @@ export interface HistoryLetter {
   name: string;
   /** What it says, roughly. */
   sound?: string;
+  /** Phoenician: the letter scholars write its sound with (ʾ, b, g…), as on the Phoenician chart. */
+  romanized?: string;
   /** Egyptian: what the picture shows. Phoenician: what the letter's name means. */
   meaning?: string;
   /** Egyptian: the sign's Gardiner number. */
@@ -98,31 +100,31 @@ const PICTURES: Record<string, Picture | null> = {
   ת: ['𓏴', 'Crossed sticks', 'Z9', 'or a simple mark'],
 };
 
-type Phoenician = [name: string, meaning: string, sound: string];
+type Phoenician = [name: string, meaning: string, sound: string, romanized: string];
 
 const PHOENICIAN: Record<string, Phoenician> = {
-  א: ['Alep', 'ox', 'a catch in the throat'],
-  ב: ['Bet', 'house', 'b'],
-  ג: ['Gimel', 'throwing stick (or camel)', 'g'],
-  ד: ['Dalet', 'door', 'd'],
-  ה: ['He', 'window?', 'h'],
-  ו: ['Waw', 'hook', 'w'],
-  ז: ['Zayin', 'weapon', 'z'],
-  ח: ['Het', 'courtyard or wall', 'a rough h'],
-  ט: ['Tet', 'wheel?', 'a heavy t'],
-  י: ['Yod', 'arm, hand', 'y'],
-  כ: ['Kap', 'palm of the hand', 'k'],
-  ל: ['Lamed', 'goad, for driving cattle', 'l'],
-  מ: ['Mem', 'water', 'm'],
-  נ: ['Nun', 'snake (or fish)', 'n'],
-  ס: ['Samek', 'pillar?', 's'],
-  ע: ['Ayin', 'eye', 'a sound deep in the throat'],
-  פ: ['Pe', 'mouth', 'p'],
-  צ: ['Sade', 'papyrus plant?', 'a heavy s'],
-  ק: ['Qop', 'no one is sure', 'a k far back in the throat'],
-  ר: ['Resh', 'head', 'r'],
-  ש: ['Shin', 'tooth', 'sh'],
-  ת: ['Taw', 'mark', 't'],
+  א: ['Alep', 'ox', 'a catch in the throat', 'ʾ'],
+  ב: ['Bet', 'house', 'b', 'b'],
+  ג: ['Gimel', 'throwing stick (or camel)', 'g', 'g'],
+  ד: ['Dalet', 'door', 'd', 'd'],
+  ה: ['He', 'window?', 'h', 'h'],
+  ו: ['Waw', 'hook', 'w', 'w'],
+  ז: ['Zayin', 'weapon', 'z', 'z'],
+  ח: ['Het', 'courtyard or wall', 'a rough h', 'ḥ'],
+  ט: ['Tet', 'wheel?', 'a heavy t', 'ṭ'],
+  י: ['Yod', 'arm, hand', 'y', 'y'],
+  כ: ['Kap', 'palm of the hand', 'k', 'k'],
+  ל: ['Lamed', 'goad, for driving cattle', 'l', 'l'],
+  מ: ['Mem', 'water', 'm', 'm'],
+  נ: ['Nun', 'snake (or fish)', 'n', 'n'],
+  ס: ['Samek', 'pillar?', 's', 's'],
+  ע: ['Ayin', 'eye', 'a sound deep in the throat', 'ʿ'],
+  פ: ['Pe', 'mouth', 'p', 'p'],
+  צ: ['Sade', 'papyrus plant?', 'a heavy s', 'ṣ'],
+  ק: ['Qop', 'no one is sure', 'a k far back in the throat', 'q'],
+  ר: ['Resh', 'head', 'r', 'r'],
+  ש: ['Shin', 'tooth', 'sh', 'š'],
+  ת: ['Taw', 'mark', 't', 't'],
 };
 
 /** Early Greek, before it dropped Digamma, San and Qoppa, so the letters Latin took are all here. */
@@ -174,8 +176,8 @@ const EGYPTIAN_LETTERS: HistoryLetter[] = KEYS.map((key) => {
 });
 
 const PHOENICIAN_LETTERS: HistoryLetter[] = KEYS.map((key) => {
-  const [name, meaning, sound] = PHOENICIAN[key];
-  return { id: id('phoenician', key), script: 'phoenician', glyph: key, name, meaning, sound, from: id('egyptian', key) };
+  const [name, meaning, sound, romanized] = PHOENICIAN[key];
+  return { id: id('phoenician', key), script: 'phoenician', glyph: key, name, meaning, sound, romanized, from: id('egyptian', key) };
 });
 
 const GREEK_LETTERS: HistoryLetter[] = GREEK.map((g) => ({

@@ -32,9 +32,9 @@ The sun is there for its meaning. It says "sun", and it isn't pronounced. The mo
 
 Eventually though, someone had a *huge* idea. What if we only had characters that made sounds, and then our entire writing system was that way?
 
-![The Phoenician alphabet: 22 letters, each with its name and sound](images/ink/phoenician-alphabet.svg)
+![The Phoenician alphabet: 22 letters, each with its name and sound](demo:phoenician-chart)
 
-*The Phoenician alphabet. Image by Luca, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Phoenician_alphabet.svg)*
+*The Phoenician Alphabet*
 
 ## Quiz: Invention of the Alphabets
 

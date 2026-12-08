@@ -45,6 +45,10 @@ describe('letter history data', () => {
     }
   });
 
+  it('writes every Phoenician sound with one letter, for the Phoenician chart', () => {
+    expect(scripts.phoenician.map((l) => l.romanized).join(' ')).toBe('ʾ b g d h w z ḥ ṭ y k l m n s ʿ p ṣ q r š t');
+  });
+
   it('draws every Phoenician and Paleo-Hebrew letter', () => {
     for (const l of scripts.phoenician) expect(PHOENICIAN_GLYPHS[l.glyph!], l.name).toBeDefined();
     for (const l of scripts['paleo-hebrew']) expect(PALEO_HEBREW_GLYPHS[l.glyph!], l.name).toBeDefined();
