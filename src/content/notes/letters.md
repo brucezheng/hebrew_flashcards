@@ -40,7 +40,7 @@ Also a vowel letter: וֹ is o and וּ is u. Compare ז (crossbar on top) and �
 
 ## וֹ
 
-Holem vav/male: Vav with a dot on top is the vowel o. No dot, and it's Vav, `v`.
+Holem vav: Vav with a dot on top is the vowel o. No dot, and it's Vav, `v`.
 
 ## וּ
 

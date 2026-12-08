@@ -312,7 +312,7 @@ describe('Holem Vav and Shuruk', () => {
   it('practices Vav and Vav as a vowel letter, each by its own name and sound', () => {
     expect(practice.items.map((i) => [i.id, i.name, i.translit, i.also])).toEqual([
       ['ו', 'Vav', 'v', []],
-      [nfc('וֹ'), 'Holem vav/male', 'o', []],
+      [nfc('וֹ'), 'Holem vav', 'o', []],
       [nfc('וּ'), 'Shuruk', 'u', []],
     ]);
   });
@@ -332,8 +332,8 @@ describe('Holem Vav and Shuruk', () => {
     const letters = known(sight.known);
     expect(findMixUp(word('יוֹם'), 'yvm', letters, LOOK_ALIKES)?.readAs.name).toBe('Vav');
     expect(findMixUp(word('יוֹם'), 'yum', letters, LOOK_ALIKES)?.readAs.name).toBe('Shuruk');
-    expect(findMixUp(word('פּרוּ'), 'pro', letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav/male');
-    expect(findMixUp(word('ויאמר'), "oy'mr", letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav/male');
+    expect(findMixUp(word('פּרוּ'), 'pro', letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav');
+    expect(findMixUp(word('ויאמר'), "oy'mr", letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav');
   });
 
   it("doesn't take an o or u for sounding out once they're letters, but still an a, e or i", () => {

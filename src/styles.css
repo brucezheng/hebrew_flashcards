@@ -1455,7 +1455,7 @@ svg.family-glyph {
   font-weight: 600;
 }
 
-/* Three to a switch (Vav, Holem vav/male, Shuruk): a little narrower, so they fit on one line on a phone. */
+/* Three to a switch (Vav, Holem vav, Shuruk): a little narrower, so they fit on one line on a phone. */
 .vav-demo .segmented button {
   min-width: 4rem;
   padding-inline: 0.65rem;
