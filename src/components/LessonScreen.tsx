@@ -8,6 +8,7 @@ import {
   letterWord,
   nextCheckStep,
   pageOf,
+  pageWays,
   placeAt,
   progressThrough,
   readingsLeft,
@@ -16,6 +17,7 @@ import {
   type CheckStep,
   type Lesson,
   type LessonItem,
+  type PageWay,
   type Practice,
   type Question,
 } from '../engine/lessons';
@@ -178,7 +180,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     setPhase({ name: 'practice', at: pageOf(lesson, phase) });
   };
 
-  /** Reading lessons: whether this time through skipped what a page asks (see skipAsk). */
+  /** Reading lessons: whether this time through skipped what a page asks (see pageWays). */
   const [skippedAsk, setSkippedAsk] = useState(false);
 
   /**
@@ -205,20 +207,17 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** Reading lessons: done reading page `page`. What it asks comes next, if it asks anything. */
   const finishPage = (page: number) => beginExercise(page, 0);
 
-  /**
-   * Reading lessons: how page `page` offers going straight to the next page, past
-   * the quiz or practice it asks: as the default once the lesson is complete, as
-   * a second button on the dev server (to get around while writing), otherwise not
-   * at all. Null for a page that asks nothing, whose button is already Next page.
-   */
-  const skipAsk = (page: number): 'default' | 'option' | null => {
-    if (lesson.kind !== 'reading' || !lesson.exercises[page][0]) return null;
-    if (completed) return 'default';
-    return import.meta.env.DEV ? 'option' : null;
+  /** Reading lessons: page `page`'s main way on (Enter) and the other, if any (see pageWays). */
+  const ways = (page: number) => pageWays(lesson, page, completed, import.meta.env.DEV);
+
+  /** Reading lessons: on from page `page` by `way`. Going on past something the page asks skips it. */
+  const goOn = (page: number, way: PageWay) => {
+    if (way === 'ask' || !lesson.exercises[page][0]) finishPage(page);
+    else skipPast(page);
   };
 
-  /** Done reading page `page`: on to what it asks, or past it when that's the default. */
-  const leavePage = (page: number) => (skipAsk(page) === 'default' ? skipPast(page) : finishPage(page));
+  /** Done reading page `page`: its main way on. */
+  const leavePage = (page: number) => goOn(page, ways(page).main);
 
   /** Reading lessons: page `page`'s `index`th exercise, or once they're all done, the next page. */
   const beginExercise = (page: number, index: number) => {
@@ -410,25 +409,23 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   );
   // Reading lessons: the intro is page 1, then one page per section of the file.
   const pageCount = lesson.pages.length + 1;
-  /** Page `page`'s button to start what it asks, if it asks anything (0 is the first page). */
-  const askLabel = (page: number) => {
-    const asks = lesson.exercises[page][0];
-    return asks && { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading' }[asks.kind];
+  /** The label of the button that goes on from page `page` (0 is the first page) by `way`. */
+  const wayLabel = (page: number, way: PageWay) => {
+    const asks = lesson.exercises[page]?.[0];
+    if (way === 'ask' && asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading' }[asks.kind];
+    return page < lesson.pages.length ? 'Next page' : 'Finish lesson';
   };
-  const nextLabel = (page: number) => (page < lesson.pages.length ? 'Next page' : 'Finish lesson');
   /** The main button at the bottom of page `page`, the one Enter presses. */
-  const pageButton = (page: number) => (skipAsk(page) === 'default' ? nextLabel(page) : (askLabel(page) ?? nextLabel(page)));
-  /** Beside it, the other way on from page `page`, if there is one: see skipAsk. */
+  const pageButton = (page: number) => wayLabel(page, ways(page).main);
+  /** Beside it, the other way on from page `page`, if there is one (see pageWays). */
   const otherPageButton = (page: number) => {
-    const skip = skipAsk(page);
-    if (!skip) return null;
-    return skip === 'default' ? (
-      <button type="button" className="secondary" onClick={() => finishPage(page)}>
-        {askLabel(page)}
-      </button>
-    ) : (
-      <button type="button" className="secondary" title="Dev only: skip what this page asks" onClick={() => skipPast(page)}>
-        {nextLabel(page)}
+    const { main, other } = ways(page);
+    if (!other) return null;
+    // Going on is second only on the dev server, before the lesson is complete.
+    const title = other === 'next' && main === 'ask' ? 'Dev only: skip what this page asks' : undefined;
+    return (
+      <button type="button" className="secondary" title={title} onClick={() => goOn(page, other)}>
+        {wayLabel(page, other)}
       </button>
     );
   };

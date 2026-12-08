@@ -18,6 +18,7 @@ import {
   lockedBy,
   nextCheckStep,
   pageOf,
+  pageWays,
   placeAt,
   progressThrough,
   readingsLeft,
@@ -138,6 +139,38 @@ describe('lesson pages', () => {
     expect(pageOf(welcome, { name: 'done', at: 3 })).toBe(3);
     // A words lesson's practice is on its intro.
     expect(pageOf(lesson('transliteration'), { name: 'words' })).toBe(1);
+  });
+});
+
+describe('pageWays', () => {
+  const quiz = { kind: 'quiz', source: { text: '', file: 'lessons/test.md', section: 'Quiz' }, questions: [] } as Exercise;
+  // Page 1 asks a quiz; page 2 asks nothing.
+  const reading = { kind: 'reading' as const, exercises: [[quiz], []] };
+
+  it('asks what a page asks, with no way past it, until the lesson is complete', () => {
+    expect(pageWays(reading, 0, false, false)).toEqual({ main: 'ask', other: null });
+  });
+
+  it('offers going on past it, second, on the dev server', () => {
+    expect(pageWays(reading, 0, false, true)).toEqual({ main: 'ask', other: 'next' });
+  });
+
+  it('goes on first once the lesson is complete, with asking second', () => {
+    expect(pageWays(reading, 0, true, false)).toEqual({ main: 'next', other: 'ask' });
+    expect(pageWays(reading, 0, true, true)).toEqual({ main: 'next', other: 'ask' });
+  });
+
+  it('just goes on from a page that asks nothing, and from a lesson that is not a reading', () => {
+    for (const completed of [false, true]) {
+      for (const dev of [false, true]) {
+        expect(pageWays(reading, 1, completed, dev)).toEqual({ main: 'next', other: null });
+        expect(pageWays({ kind: 'letters', exercises: [] }, 0, completed, dev)).toEqual({ main: 'next', other: null });
+      }
+    }
+  });
+
+  it("finds the welcome lesson's first quiz", () => {
+    expect(pageWays(lesson('welcome'), 0, false, false).main).toBe('ask');
   });
 });
 
