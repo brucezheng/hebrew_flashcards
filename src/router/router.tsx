@@ -20,20 +20,21 @@ import { parentOf, resolveRoute, routePath, type Known, type Route } from './rou
 
 /** What the app keeps with a history entry, beside its address. */
 export interface EntryState {
+  /** This entry, to remember how far it was scrolled when it was left. */
+  key?: string;
   /** Bumped to open the same screen afresh: a lesson opened again, a session restarted. */
   run?: number;
   /** A study session's cards, in order, so Back and Forward return to the same session. */
   queue?: string[];
   /** The address of the entry this one was opened from, so going up can go back to it instead of stacking a copy. */
   from?: string;
-  /** How far the page was scrolled when it was left, to put it back on returning. */
-  scroll?: number;
   /** The settings dialog is open over this screen (see Settings.tsx): Back closes it. */
   settings?: boolean;
 }
 
 export const entryState = (): EntryState => (window.history.state ?? {}) as EntryState;
 const here = () => window.location.pathname + window.location.search;
+const newKey = () => Math.random().toString(36).slice(2, 10);
 
 interface Location {
   pathname: string;
@@ -42,18 +43,44 @@ interface Location {
 }
 const read = (): Location => ({ pathname: window.location.pathname, search: window.location.search, state: entryState() });
 
-// One step back at a time: a second Esc before the first has landed would otherwise go back two.
+// How far each entry was scrolled when it was left, by key, so Back and
+// Forward put it back. In memory only: after a reload every screen opens at its top.
+const scrolls = new Map<string, number>();
+
+// A history.back() on its way. Until it lands, what the app does next waits for
+// it, so it acts on the screen Back lands on: a second Esc goes up from there
+// rather than back again from here, and a link clicked meanwhile isn't undone
+// when Back lands after it.
 let goingBack = false;
-/** history.back(), at most once until it lands. */
-export function goBack() {
+let safety: ReturnType<typeof setTimeout> | undefined;
+const waiting: (() => void)[] = [];
+
+/** Run `act` now, or once a Back on its way has landed. */
+export function whenSettled(act: () => void) {
+  if (goingBack) waiting.push(act);
+  else act();
+}
+
+function landed() {
+  goingBack = false;
+  clearTimeout(safety);
+  while (waiting.length > 0 && !goingBack) waiting.shift()!();
+}
+
+/** Back `steps` entries (history.go), at most once until it lands. */
+export function goBack(steps = 1) {
   if (goingBack) return;
   goingBack = true;
-  window.history.back();
+  window.history.go(-steps);
+  // In case it goes nowhere: then no popstate comes to say it landed.
+  safety = setTimeout(landed, 1000);
 }
 
 export interface Router {
   route: Route;
   state: EntryState;
+  /** How far this screen was scrolled when it was left, if it's being returned to. */
+  savedScroll: number | undefined;
   /** Open a screen: a new history entry, or in place of this one with `replace`. */
   navigate: (to: Route, options?: { replace?: boolean; state?: EntryState }) => void;
   /**
@@ -64,14 +91,24 @@ export interface Router {
 }
 
 export function useRouter(known: Known): Router {
-  const [location, setLocation] = useState(read);
+  const [location, setLocation] = useState(() => {
+    // Every entry has a key, the one the app opened on too.
+    if (!entryState().key) window.history.replaceState({ ...entryState(), key: newKey() } satisfies EntryState, '');
+    return read();
+  });
+  const knownRef = useRef(known);
+  knownRef.current = known;
+  // The entry on screen: on popstate the page still shows it, scrolled as it was left.
+  const shownKey = useRef(location.state.key);
+  shownKey.current = location.state.key;
 
   useEffect(() => {
     // The app puts the scroll back itself (App.tsx), per screen.
     window.history.scrollRestoration = 'manual';
     const onPop = () => {
-      goingBack = false;
+      if (shownKey.current) scrolls.set(shownKey.current, window.scrollY);
       setLocation(read());
+      landed();
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -92,27 +129,33 @@ export function useRouter(known: Known): Router {
   }, [canonical, location.pathname, location.search]);
 
   const navigate = useCallback<Router['navigate']>((to, { replace = false, state = {} } = {}) => {
-    const path = routePath(to);
-    const current = entryState();
-    if (replace) {
-      window.history.replaceState({ from: current.from, ...state } satisfies EntryState, '', path);
-    } else {
-      window.history.replaceState({ ...current, scroll: window.scrollY } satisfies EntryState, '');
-      window.history.pushState({ from: here(), ...state } satisfies EntryState, '', path);
-    }
-    setLocation(read());
+    // In place of a screen that Back is already taking away: nothing left to replace.
+    if (replace && goingBack) return;
+    whenSettled(() => {
+      const path = routePath(to);
+      const current = entryState();
+      if (replace) {
+        // A new key: what's showing now opens at its top, not where this entry was once left.
+        window.history.replaceState({ key: newKey(), from: current.from, ...state } satisfies EntryState, '', path);
+      } else {
+        if (current.key) scrolls.set(current.key, window.scrollY);
+        window.history.pushState({ key: newKey(), from: here(), ...state } satisfies EntryState, '', path);
+      }
+      setLocation(read());
+    });
   }, []);
 
-  const routeRef = useRef(route);
-  routeRef.current = route;
   const up = useCallback(() => {
-    const parent = parentOf(routeRef.current);
-    if (!parent) return;
-    if (entryState().from === routePath(parent)) goBack();
-    else navigate(parent);
+    // From the address, not the last render: after a Back has just landed, the page may not show it yet.
+    whenSettled(() => {
+      const parent = parentOf(resolveRoute(window.location.pathname, window.location.search, knownRef.current));
+      if (!parent) return;
+      if (entryState().from === routePath(parent)) goBack();
+      else navigate(parent);
+    });
   }, [navigate]);
 
-  return { route, state: location.state, navigate, up };
+  return { route, state: location.state, savedScroll: scrolls.get(location.state.key ?? ''), navigate, up };
 }
 
 const RouterContext = createContext<Router | null>(null);
@@ -125,7 +168,7 @@ export function RouterProvider({ router, children }: { router: Router; children:
  * A link to a screen: a real <a href>, so it can be opened in a new tab or
  * copied, and a plain click moves within the app.
  */
-export function Link({ to, replace, onClick, ...props }: { to: Route; replace?: boolean } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
+export function Link({ to, replace, onClick, onKeyDown, ...props }: { to: Route; replace?: boolean } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
   const router = useContext(RouterContext);
   return (
     <a
@@ -136,6 +179,13 @@ export function Link({ to, replace, onClick, ...props }: { to: Route; replace?: 
         if (!router || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         router.navigate(to, { replace });
+      }}
+      // Space opens it too, as it did when these were buttons, rather than scrolling the page.
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        if (e.defaultPrevented || e.key !== ' ' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (!e.repeat) e.currentTarget.click();
       }}
     />
   );
