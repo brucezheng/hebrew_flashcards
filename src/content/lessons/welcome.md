@@ -10,7 +10,7 @@ Welcome to Learn Biblical Hebrew!
 Hi, I'm Bruce! I am a software engineer for BibleProject and was a bible nerd before that. I grew up in a bilingual household and also spent some years as an adult traveling the world to learn various languages. I am not a polyglot, but I do have a decent amount of linguistics and language acquisition under my belt.
 
 #### Who is this app for?
-Anyone who is interested in the Hebrew Bible. This app will develop competency in Biblical Hebrew, which means that it will give you the ability to pick up the Bible in Hebrew and get *something* out of it. The app is a lot less interested in covering a specific set of formal language curriculum, since in my opinion those may emphasize specific language rules and concepts more than competency.
+Anyone who is interested in the Hebrew Bible. This app will develop competency in Biblical Hebrew, which means that it will give you the ability to pick up the Bible in Hebrew and get *something* out of it. The app is a lot less interested in covering a specific set of formal language curriculum, since in my opinion those may emphasize specific language rules and concepts more than competency. So this app might not necessarily prepare you for a seminary Hebrew class, but it will prepare you to actually interact with the Bible.
 
 That's the idea behind apps like Duolingo. Formal language programs sometimes fail to impart actual competency, so you get outcomes like people taking Spanish for years but then completely failing to actually do anything when encountered with the actual language. Now, I have many thoughts about Duolingo and am not really going to replicate it, but the sentiment of emphasizing that competency over formal curriculum is something that I empathize with.
 
@@ -23,10 +23,10 @@ Click the button "Start the quiz" to answer a few quick questions about this pag
 
 - False: Bruce is a polyglot.
   Bruce is not a polyglot. He's learned at least a bit of several languages, though, and knows a fair amount about language learning and linguistics.
-- True: The goal of this app is to help you pick up the Hebrew Bible and get *something* out of it.
-  That's what competency means here: being able to actually use the language, not just know about it.
-- False: This app is mainly about working through a formal Biblical Hebrew curriculum.
-  The app cares a lot more about you being able to read the Hebrew Bible than about covering a set list of rules and concepts.
+- True: The goal of this app is not to impart a formal language curriculum.
+  The goal is competency: being able to pick up the Bible in Hebrew and get *something* out of it.
+- False: This app is designed to prepare you for a seminary Hebrew class.
+  It might not, but it will prepare you to actually interact with the Bible.
 
 ## The mindset to learning languages
 
