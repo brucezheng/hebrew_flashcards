@@ -1,15 +1,12 @@
 # Shin and Sin
 
-Welcome to diacritics! These are the little dots and dashes around Hebrew letters. They aren't letters themselves, but they tell you something about the letter they're on. Let's start with a single dot.
-
-Remember ש? In the Letters lessons it could be `sh` or `s`, and you could type either one. That's because ש is really two letters that share one shape: **Shin** and **Sin**. A dot on top says which one it is. Try it:
+**Shin** (ש) is the first letter that we'll tackle in our lessons. Remember that this letter can make either the `sh` or an `s` sound. In order to distinguish the two sounds, a simple dot was introduced:
 
 ![A ש with a dot on top. A switch picks Shin or Sin, and the dot slides between the letter's right arm (Shin, sh) and its left arm (Sin, s).](demo:shin-sin)
 
-- **Shin** (שׁ) has its dot on the **right**: `sh` as in "shut".
-- **Sin** (שׂ) has its dot on the **left**: `s` as in "sit". It sounds just like Samekh (ס).
+The dots here are simply called the **Shin dot** and **Sin dot**. Note that when a letter has two variants, we simply shift the name of the word with the variation. So **Shin** becomes **Sin** when it has the **Sin dot**.
 
-Here's a trick for remembering which is which: *sinister* is Latin for "left". Sin's dot is on the left!
+Here's a trick for remembering which is which: *sinister* is Latin for "left". The Sin dot is on the left!
 
 ## Practice: Shin or Sin
 
