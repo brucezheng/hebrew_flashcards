@@ -20,8 +20,6 @@ import { changeSince, ipaText, transition, type WordHistory } from '../engine/so
 /** How long a sound takes to move to where it is in the new pronunciation, in ms. */
 const MOVE_MS = 800;
 const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)';
-/** How long Play stays on each point in time, in ms. */
-const PLAY_STEP_MS = 2400;
 /** The brackets around the IPA, which move as the word gets longer or shorter. */
 const OPEN = '[';
 const CLOSE = ']';
@@ -48,9 +46,7 @@ export function SoundChanges({ alt, params = {} }: { alt: string; params?: Recor
 
 function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   const { stages } = word;
-  const last = stages.length - 1;
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
 
   const sounds = useRef(new Map<string, HTMLElement>());
   const stage = useRef<HTMLDivElement>(null);
@@ -58,16 +54,10 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   const snapshot = useRef<Snapshot | null>(null);
   const timeline = useRef<HTMLOListElement>(null);
 
-  const go = (next: number) => {
-    if (next === index || next < 0 || next > last) return;
+  const pick = (next: number) => {
+    if (next === index) return;
     snapshot.current = takeSnapshot(index, sounds.current, stage.current, ghosts.current);
     setIndex(next);
-  };
-
-  /** A pick by the reader stops Play. */
-  const pick = (next: number) => {
-    setPlaying(false);
-    go(next);
   };
 
   useLayoutEffect(() => {
@@ -77,7 +67,7 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   }, [index, word]);
 
   // On a narrow page the timeline is a row that scrolls sideways: keep the time
-  // picked in view, without scrolling the page (the reader may be at the buttons).
+  // picked in view, without scrolling the page.
   useEffect(() => {
     const list = timeline.current;
     const node = list?.querySelector('[aria-pressed="true"]');
@@ -86,26 +76,6 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
     const b = node.getBoundingClientRect();
     list.scrollBy({ left: b.left - a.left - (a.width - b.width) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }, [index]);
-
-  useEffect(() => {
-    if (!playing) return;
-    if (index >= last) {
-      setPlaying(false);
-      return;
-    }
-    const timer = setTimeout(() => go(index + 1), PLAY_STEP_MS);
-    return () => clearTimeout(timer);
-    // `go` is remade each render, but only reads `index`, which is here.
-  }, [playing, index, last]);
-
-  const play = () => {
-    if (playing) {
-      setPlaying(false);
-      return;
-    }
-    setPlaying(true);
-    if (index === last) go(0);
-  };
 
   const current = stages[index];
   const previous = stages[index - 1];
@@ -169,17 +139,6 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
               <dd className="sound-spelling">{current.spelling}</dd>
             </div>
           </dl>
-          <div className="sound-controls">
-            <button type="button" onClick={() => pick(index - 1)} disabled={index === 0}>
-              ← Earlier
-            </button>
-            <button type="button" onClick={play} aria-pressed={playing}>
-              {playing ? 'Stop' : 'Play'}
-            </button>
-            <button type="button" onClick={() => pick(index + 1)} disabled={index === last}>
-              Later →
-            </button>
-          </div>
           {/* Every note in the same place, the others hidden, so the page keeps its height as the time changes. */}
           <div className="sound-notes">
             {stages.map((s, i) => {

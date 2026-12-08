@@ -8,7 +8,7 @@ That gap between how a word is written and how it's said is what this lesson is 
 
 ## Reason, through the ages
 
-Here's one English word, *reason*, from Latin to today. Pick a time, or press Play, and watch the sounds move: some turn into new sounds, the stress jumps to another syllable, and a few drop out altogether.
+Here's one English word, *reason*, from Latin to today. Pick a time and watch the sounds move: some turn into new sounds, the stress jumps to another syllable, and a few drop out altogether.
 
 ![The word reason from Latin to today: a timeline of seven points in time, and the word's pronunciation in IPA at the one picked, from Latin ratiˈoːnem to today's ˈriːzən. Picking another time moves the sounds to their new places, changing the ones that changed and dropping the ones that dropped out.](demo:sound-changes?word=reason)
 

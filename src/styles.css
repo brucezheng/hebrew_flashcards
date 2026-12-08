@@ -1403,33 +1403,50 @@ svg.family-glyph {
   align-items: start;
 }
 
-/* A line down the left, with a dot on it for each point in time. */
+/* A dot for each point in time, level with its name, and a line joining the
+   dots from the first to the last. --dot-y is the middle of the name's first line. */
 .sound-timeline {
+  --dot-x: 0.45rem;
+  --dot-y: calc(0.3rem + 1px + 0.6rem);
   position: sticky;
   top: 1rem;
   list-style: none;
   margin: 0;
-  padding: 0 0 0 0.9rem;
-  border-left: 1.5px solid var(--line);
+  padding: 0;
 }
 
 .sound-timeline li {
   position: relative;
+  padding-left: 1.3rem;
 }
 
 .sound-timeline li::before {
   content: '';
   position: absolute;
-  left: calc(-0.9rem - 4.75px);
-  top: 1.05rem;
-  width: 8px;
-  height: 8px;
+  z-index: 1;
+  left: var(--dot-x);
+  top: var(--dot-y);
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--line);
+  background: var(--bg);
+  border: 2px solid var(--line);
+  transform: translate(-50%, -50%);
+}
+
+.sound-timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: var(--dot-x);
+  top: var(--dot-y);
+  bottom: calc(-1 * var(--dot-y));
+  border-left: 2px solid var(--line);
+  transform: translateX(-50%);
 }
 
 .sound-timeline li:has([aria-pressed='true'])::before {
   background: var(--accent);
+  border-color: var(--accent);
 }
 
 .sound-timeline-node {
@@ -1570,26 +1587,10 @@ svg.family-glyph {
   font-style: italic;
 }
 
-.sound-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.sound-controls button {
-  padding: 0.35rem 0.85rem;
-}
-
-.sound-controls button[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
-  border-color: var(--accent);
-}
-
 /* Every note in one grid cell, the current one shown: the box is as tall as the
    longest, so changing the time never moves what's below. */
 .sound-notes {
   display: grid;
-  margin-top: 0.75rem;
   font-size: 0.95rem;
 }
 
@@ -1623,9 +1624,11 @@ svg.family-glyph {
 
   .sound-timeline li {
     flex: none;
+    padding-left: 0;
   }
 
-  .sound-timeline li::before {
+  .sound-timeline li::before,
+  .sound-timeline li::after {
     display: none;
   }
 }
