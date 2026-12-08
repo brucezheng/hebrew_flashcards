@@ -23,9 +23,9 @@ import {
   readingsLeft,
   startPractice,
   typedName,
+  type Exercise,
 } from './lessons';
 import type { SectionDef } from './types';
-import type { Exercise } from './lessons';
 import { findMixUp, findShapeReadings, hasVowels, isRight } from './words';
 
 /** Deterministic random numbers, so failures reproduce. */

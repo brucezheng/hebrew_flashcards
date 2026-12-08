@@ -35,7 +35,7 @@ interface Props {
 
 export function LetterChart({ items, marked = [], alphabet = false, label, glyph, tile = (item) => item.id }: Props) {
   const sp = useSpeaker();
-  /** The letter being said, while one is. */
+  /** The tile being said, while one is (by `tile`, so it stays lit if the tile's letter changes). */
   const [current, setCurrent] = useState<string | null>(null);
   /** Whether Play started what's playing (rather than a click on one tile). */
   const [playingAll, setPlayingAll] = useState(false);
@@ -59,7 +59,7 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
           ours.current = false;
           setPlayingAll(false);
         }
-        setCurrent(index === null ? null : list[index].id);
+        setCurrent(index === null ? null : tile(list[index]));
       },
     );
   };
@@ -69,7 +69,7 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
     <div className={`letter-chart${alphabet ? ' alphabet' : ''}`}>
       <ul className="letter-chart-grid" aria-label={label}>
         {items.map((item) => {
-          const classes = ['letter-tile', marked.includes(item.id) && 'marked', current === item.id && 'playing'];
+          const classes = ['letter-tile', marked.includes(item.id) && 'marked', current === tile(item) && 'playing'];
           return (
             <li key={tile(item)}>
               <button
@@ -77,7 +77,7 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
                 className={classes.filter(Boolean).join(' ')}
                 disabled={!sp.canPlay(item.hebrewName)}
                 title={`Hear "${item.name}"`}
-                aria-current={current === item.id ? 'true' : undefined}
+                aria-current={current === tile(item) ? 'true' : undefined}
                 onClick={() => play([item], false)}
               >
                 {glyph ? glyph(item) : <He>{item.id}</He>}
@@ -121,4 +121,3 @@ export function AlphabetChart({ alt, params = {} }: { alt: string; params?: Reco
   }, [params.letters]);
   return <LetterChart items={items} marked={marked} alphabet label={alt} />;
 }
-

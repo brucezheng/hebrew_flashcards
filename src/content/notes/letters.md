@@ -8,11 +8,11 @@ Guttural. Silent: it carries a vowel, as in אָב av "father". At most a catch 
 
 ## בּ
 
-Bet, with a dagesh: the hard sound, `b`. Without the dot it's Vet (ב), `v`.
+Bet, with a dagesh: the hard sound, `b`. Without the dot it's Vet (ב), `v`. Compare כ: ב has a square corner and a short tail at the bottom right.
 
 ## ב
 
-Vet: Bet with no dagesh, the soft sound, `v`. With the dot it's Bet (בּ), `b`.
+Vet: Bet with no dagesh, the soft sound, `v`. With the dot it's Bet (בּ), `b`. Compare כ: ב has a square corner and a short tail at the bottom right.
 
 ## גּ
 
@@ -56,11 +56,11 @@ The smallest letter; it hangs from the top of the line. Also a vowel letter: ִ�
 
 ## כּ
 
-Kaf, with a dagesh: the hard sound, `k`. Without the dot it's Khaf (כ), `kh`.
+Kaf, with a dagesh: the hard sound, `k`. Without the dot it's Khaf (כ), `kh`. Compare ב, which has a square corner.
 
 ## כ
 
-Khaf: Kaf with no dagesh, the soft sound, `kh`. With the dot it's Kaf (כּ), `k`. At the end of a word it is written ך.
+Khaf: Kaf with no dagesh, the soft sound, `kh`. With the dot it's Kaf (כּ), `k`. At the end of a word it is written ך. Compare ב, which has a square corner.
 
 ## ך
 

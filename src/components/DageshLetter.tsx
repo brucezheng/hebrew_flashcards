@@ -7,17 +7,12 @@ import { useState } from 'react';
 import { Markdown } from '../copy/Markdown';
 import { letters } from '../data/alphabet';
 import { DAGESH, nfc } from '../engine/hebrew';
-import { DageshFade, HARDENED } from './DageshAlphabet';
+import { DageshFade, DageshSwitch, HARDENED } from './DageshAlphabet';
 import type { DemoProps } from './demos';
 import { PlayButton } from './Hebrew';
 import { Translit } from './Translit';
 
 const card = (letter: string) => letters.find((l) => nfc(l.letter) === nfc(letter));
-
-const CHOICES = [
-  { label: 'Without dagesh', dagesh: false },
-  { label: 'With dagesh', dagesh: true },
-];
 
 export function DageshLetter({ alt, params }: DemoProps) {
   const [dagesh, setDagesh] = useState(false);
@@ -28,13 +23,7 @@ export function DageshLetter({ alt, params }: DemoProps) {
   const shown = dagesh ? hard : soft;
   return (
     <div className="shin-sin dagesh-letter" role="group" aria-label={alt} data-dagesh={dagesh}>
-      <div className="segmented" role="group" aria-label="Dagesh">
-        {CHOICES.map((c) => (
-          <button key={c.label} type="button" aria-pressed={c.dagesh === dagesh} onClick={() => setDagesh(c.dagesh)}>
-            {c.label}
-          </button>
-        ))}
-      </div>
+      <DageshSwitch dagesh={dagesh} onChange={setDagesh} />
       <div className="shin-sin-glyph">
         <DageshFade letter={letter} dagesh={dagesh} className="shin-sin-letter" />
       </div>

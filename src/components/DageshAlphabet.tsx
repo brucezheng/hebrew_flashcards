@@ -51,6 +51,19 @@ const CHOICES = [
   { label: 'With dagesh', dagesh: true },
 ];
 
+/** The Without dagesh / With dagesh switch both Dagesh demos use. */
+export function DageshSwitch({ dagesh, onChange }: { dagesh: boolean; onChange: (dagesh: boolean) => void }) {
+  return (
+    <div className="segmented" role="group" aria-label="Dagesh">
+      {CHOICES.map((c) => (
+        <button key={c.label} type="button" aria-pressed={c.dagesh === dagesh} onClick={() => onChange(c.dagesh)}>
+          {c.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function DageshAlphabet({ alt }: DemoProps) {
   const [dagesh, setDagesh] = useState(false);
   const items = useMemo(
@@ -60,13 +73,7 @@ export function DageshAlphabet({ alt }: DemoProps) {
   const marked = HARDENED.map((l) => form(l, dagesh).id);
   return (
     <div className="dagesh-alphabet" role="group" aria-label={alt} data-dagesh={dagesh}>
-      <div className="segmented" role="group" aria-label="Dagesh">
-        {CHOICES.map((c) => (
-          <button key={c.label} type="button" aria-pressed={c.dagesh === dagesh} onClick={() => setDagesh(c.dagesh)}>
-            {c.label}
-          </button>
-        ))}
-      </div>
+      <DageshSwitch dagesh={dagesh} onChange={setDagesh} />
       <LetterChart
         items={items}
         marked={marked}
