@@ -50,14 +50,6 @@ const REASON: WordHistory = {
       soundsLike: 'REH-zoon',
     },
     {
-      id: '1500s',
-      era: 'Early Modern English',
-      date: 'c. 1500s',
-      spelling: 'reason',
-      sounds: [stress(), ...s('r:r', 'a:eː', 't:z', 'o:ə', 'n:n')],
-      soundsLike: 'RAY-zn',
-    },
-    {
       id: 'shakespeare',
       era: 'Shakespeare',
       date: 'c. 1600',

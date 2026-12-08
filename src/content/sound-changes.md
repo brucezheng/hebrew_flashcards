@@ -14,13 +14,11 @@ Over the centuries Latin turned into French, and the word wore down. The ending 
 
 English borrowed the word from the French the Normans brought over in 1066. English likes its stress near the front, so it moved to the first syllable. The *ai* smoothed out into one long *eh*.
 
-## reason: 1500s
-
-The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift): English long vowels all moved up a step, and long *eh* rose to *ay*. The second syllable, with no stress on it, weakened to *uh*. The *ea* spelling came in around now, to mark this vowel, the one in *meat* and *sea*.
-
 ## reason: shakespeare
 
-No change here, but listen to it: *reason* sounded like *raisin*. So when Falstaff says "if reasons were as plentiful as blackberries" (1597), the audience heard raisins, and got the joke.
+By Shakespeare's day the [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift) had moved English long vowels up a step, and long *eh* rose to *ay*. The second syllable, with no stress on it, weakened to *uh*, and the *ea* spelling came in to mark this vowel, the one in *meat* and *sea*.
+
+Now listen to it: *reason* sounded like *raisin*. So when Falstaff says "if reasons were as plentiful as blackberries" (1597), the audience heard raisins, and got the joke.
 
 ## reason: 1700s
 
@@ -28,7 +26,7 @@ The *meat* vowel rose again and joined the one in *meet*. That's the [meet–mea
 
 ## reason: today
 
-Where we are now. The spelling still has the *ea* from the 1500s, a leftover from when the word sounded different.
+Where we are now. The spelling still has the *ea* from Shakespeare's day, a leftover from when the word sounded different.
 
 ## knight: old-english
 
