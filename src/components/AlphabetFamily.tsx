@@ -10,6 +10,7 @@
 // letter to see its family in every alphabet, and its story (src/content/letter-history.md).
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { copy, findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { SCRIPTS, type HistoryLetter, type ScriptId } from '../data/letterHistory';
@@ -38,14 +39,15 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
 
   const tiles = useRef(new Map<string, HTMLElement>());
   const root = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
-  const tallest = useRef(0);
+  const spacer = useRef<HTMLDivElement>(null);
+  const endBefore = useRef<number | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const ghosts = useRef<HTMLDivElement>(null);
   const snapshot = useRef<Snapshot | null>(null);
 
   /** Shows an alphabet, picking `pick`, or else the closest relative of the letter picked now. */
   const show = (next: ScriptId, pick?: string) => {
+    holdPage();
     if (next !== script) {
       snapshot.current = takeSnapshot(script, history, tiles.current, stage.current, ghosts.current);
       setScript(next);
@@ -63,34 +65,48 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
     }
   }, [script, history]);
 
-  // The panel never gets shorter while it's in use. A shorter alphabet or story
-  // would make the page shorter, and at the bottom of a lesson page the browser
-  // would pull the view up under the reader's cursor. Measured from the body,
-  // which the hold (on the outer box) doesn't stretch.
-  useLayoutEffect(() => {
-    const outer = root.current;
-    const inner = body.current;
-    if (!outer || !inner) return;
-    const height = inner.getBoundingClientRect().bottom - outer.getBoundingClientRect().top;
-    if (height > tallest.current) {
-      tallest.current = height;
-      outer.style.minHeight = `${Math.ceil(height)}px`;
-    }
-  }, [script, selected]);
+  // The page never gets shorter while the panel is in use. A shorter alphabet or
+  // story would make the page shorter, and at the bottom of a lesson page the
+  // browser would pull the view up under the reader's cursor. So when the panel
+  // shrinks, the space it gave up is held as blank space at the very end of the
+  // page (the spacer, after the lesson's buttons), rather than inside the panel,
+  // where it would leave a gap before the rest of the page. The hold is let go as
+  // soon as it's out of sight below the screen, so it never shows unless the
+  // reader is right at the bottom, and goes as they scroll back up.
 
-  // A new width lays everything out again, so start the hold over.
-  useEffect(() => {
+  /**
+   * Before a pick changes the panel: notes where the page ends, and holds enough
+   * space that it can't end any sooner while the new panel is laid out (the panel
+   * can't get shorter by more than its own height).
+   */
+  function holdPage() {
+    const el = spacer.current;
     const outer = root.current;
-    if (!outer || typeof ResizeObserver === 'undefined') return;
-    let width = outer.clientWidth;
-    const observer = new ResizeObserver(() => {
-      if (outer.clientWidth === width) return;
-      width = outer.clientWidth;
-      tallest.current = 0;
-      outer.style.minHeight = '';
-    });
-    observer.observe(outer);
-    return () => observer.disconnect();
+    if (!el || !outer) return;
+    endBefore.current = pageEnd(el);
+    setHeight(el, el.offsetHeight + outer.offsetHeight);
+    // In case the pick changes nothing and there's no render to settle it.
+    requestAnimationFrame(settle);
+  }
+
+  /** Once the new panel is laid out: holds just enough for the page to end where it did. */
+  function settle() {
+    const el = spacer.current;
+    const before = endBefore.current;
+    endBefore.current = null;
+    if (!el || before === null) return;
+    setHeight(el, before - spacerTop(el));
+    releaseHidden(el);
+  }
+
+  useLayoutEffect(settle);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (spacer.current) releaseHidden(spacer.current);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const def = SCRIPT_BY_ID.get(script)!;
@@ -99,7 +115,7 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
   return (
     <div className="family" role="group" aria-label={alt} ref={root}>
       <Markdown copy={ui('family.hint')} className="family-hint" />
-      <div className="family-body" ref={body}>
+      <div className="family-body">
         <nav className="family-tree" aria-label="Alphabets">
           <TreeLevel parent={undefined} current={script} onPick={(id) => show(id)} />
         </nav>
@@ -124,7 +140,10 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
                     className={tileClasses(l, l.id === picked.id)}
                     aria-pressed={l.id === picked.id}
                     aria-label={l.name}
-                    onClick={() => setSelected(l.id)}
+                    onClick={() => {
+                      holdPage();
+                      setSelected(l.id);
+                    }}
                   >
                     <Glyph letter={l} />
                     {l.name !== l.glyph && <span className="family-tile-name">{l.name}</span>}
@@ -139,6 +158,7 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
           <LetterDetail letter={picked} history={history} onPick={show} />
         </div>
       </div>
+      {createPortal(<div className="family-spacer" aria-hidden="true" ref={spacer} />, document.body)}
     </div>
   );
 }
@@ -160,6 +180,27 @@ function TreeLevel({ parent, current, onPick }: { parent: ScriptId | undefined; 
       ))}
     </ul>
   );
+}
+
+/** The top of the spacer, in px from the top of the page: where the page would end without it. */
+const spacerTop = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY;
+
+/** Where the page ends, spacer and all. */
+const pageEnd = (el: HTMLElement) => spacerTop(el) + el.offsetHeight;
+
+function setHeight(el: HTMLElement, px: number) {
+  const height = Math.max(0, Math.ceil(px));
+  el.style.height = height ? `${height}px` : '';
+}
+
+/** Lets go of the part of the spacer that's below the bottom of the screen. */
+function releaseHidden(el: HTMLElement) {
+  if (!el.offsetHeight) return;
+  // The taller of the two: innerHeight shrinks when a phone is zoomed in, and
+  // clientHeight doesn't grow when the phone's browser hides its toolbar.
+  const screen = Math.max(window.innerHeight, document.documentElement.clientHeight);
+  const needed = Math.max(0, window.scrollY + screen - spacerTop(el));
+  if (needed < el.offsetHeight) setHeight(el, needed);
 }
 
 function tileClasses(l: HistoryLetter, picked: boolean): string {
