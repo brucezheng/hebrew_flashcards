@@ -36,7 +36,7 @@ Guttural. At the end of a word it is usually silent, a vowel letter: שָׁנָ�
 
 ## ו
 
-Also a vowel letter: וֹ is o and וּ is u. Compare ז (crossbar on top) and ן (reaches below the line).
+Also a vowel letter: וֹ is o and וּ is u.
 
 ## וֹ
 
