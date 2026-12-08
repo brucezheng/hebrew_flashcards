@@ -1480,7 +1480,8 @@ svg.family-glyph {
   height: 0.078em;
   margin-left: -0.039em;
   border-radius: 50%;
-  background: var(--mark);
+  /* The letter's own colour: the dot moving is what draws the eye. */
+  background: currentColor;
   transition: left 0.45s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
