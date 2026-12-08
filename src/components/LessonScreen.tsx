@@ -381,13 +381,18 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           else proceed();
         }
       } else if (go && phase.name !== 'done') {
+        if (isTabbedButton(e.target)) return; // Back, Start the quiz, Skip…: the button's own click
         e.preventDefault();
         forward();
       }
     };
+    /** A page with no question up: a button reached with Tab takes Enter and Space itself. */
+    const onPage = !tfQuestion && !question && !soundCheck;
     const swallowSpaceUp = (e: KeyboardEvent) => {
       // The done screen leaves Space to whichever button has focus (see DoneActions).
-      if (e.key === ' ' && !isTypingTarget(e.target) && !isChartButton(e.target) && phase.name !== 'done') e.preventDefault();
+      if (e.key !== ' ' || isTypingTarget(e.target) || isChartButton(e.target) || phase.name === 'done') return;
+      if (onPage && isTabbedButton(e.target)) return;
+      e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', swallowSpaceUp);
@@ -809,6 +814,12 @@ function ExerciseSource({ source }: { source: Copy }) {
  * the button keeps focus but isn't :focus-visible, so Enter still does what the
  * lesson's hint says.
  */
+/**
+ * A button reached with the keyboard. One clicked keeps focus too, but not
+ * :focus-visible, so Enter after a click still does what Enter does on the page.
+ */
+const isTabbedButton = (target: EventTarget | null) => target instanceof HTMLButtonElement && target.matches(':focus-visible');
+
 const isChartButton = (target: EventTarget | null) =>
   target instanceof Element &&
   target.closest('.letter-chart button, .family button, .letter-trees button, .shin-sin button, .dagesh-alphabet button') !== null &&
