@@ -68,8 +68,8 @@ The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift): long *
 
 ## prove: shakespeare
 
-Some speakers shortened the vowel, and *love* still had that same short sound, so *prove* and *love* could rhyme, as in Sonnet 116. The long *proov* was around too. *Blood* and *flood* shortened the same way; *food* and *moon* never did (more in [the history of English back vowels](https://en.wikipedia.org/wiki/Phonological_history_of_English_close_back_vowels)).
+*Prove, *blood* and *flood* shortened the long *oo* sound to a shorter one (more in [the history of English back vowels](https://en.wikipedia.org/wiki/Phonological_history_of_English_close_back_vowels)). It looks like with *prove*, a lengthened pronunciation coexisted with the short one.
 
 ## prove: today
 
-The long *oo* won. Meanwhile *love*, *come* and *son* moved on to the *uh* of "strut" (the [foot–strut split](https://en.wikipedia.org/wiki/Foot%E2%80%93strut_split)), and the rhyme broke. Poets still rhyme *prove* with *love*, out of habit.
+The long *oo* eventually won. Meanwhile *love*, *come* and *son* moved on to the *uh* of "strut" (the [foot–strut split](https://en.wikipedia.org/wiki/Foot%E2%80%93strut_split)), and the rhyme broke.
