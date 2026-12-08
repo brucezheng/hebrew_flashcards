@@ -398,10 +398,19 @@ await page.screenshot({ path: SHOTS + '11c-home-course.png', fullPage: true });
 // 1.1 comes next; go through it (pages, and its quiz if it has one) to reach 1.2.
 check(await page.isVisible('.lesson-tile.next[data-lesson=alphabets]'), 'home: 1.1 Hebrew Writing is up next');
 await page.click('[data-lesson=alphabets]');
+let laterPictures = null;
 for (let i = 0; i < 40 && !(await page.isVisible('[data-testid=lesson-done]')); i++) {
   if (await page.isVisible('.tf-card')) await page.keyboard.press((await tfAnswer()) === 'true' ? '1' : '2');
+  // A later page has an address of its own (/lessons/alphabets/3): its pictures still load.
+  if (!laterPictures && /\/lessons\/alphabets\/\d+$/.test(new URL(page.url()).pathname)) {
+    const loaded = await page.locator('[data-testid=lesson-page] img').evaluateAll((imgs) =>
+      Promise.all(imgs.map((img) => img.decode().then(() => img.naturalWidth > 0, () => false))),
+    );
+    if (loaded.length > 0) laterPictures = { at: new URL(page.url()).pathname, loaded };
+  }
   await page.keyboard.press('Enter');
 }
+check(laterPictures?.loaded.every(Boolean), `pictures load on a later lesson page (${laterPictures?.at ?? 'none found'})`);
 check(await page.isVisible('[data-testid=lesson-done]'), 'Hebrew Writing can be read through to the end, quiz included');
 await page.keyboard.press('Escape');
 
@@ -410,6 +419,35 @@ check(await page.isVisible('.lesson-tile.next[data-lesson=alphabet-1]'), 'home: 
 await page.click('[data-lesson=alphabet-1]');
 check(await page.isVisible('[data-testid=lesson-intro]'), 'Lesson 1 opens on its intro');
 await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
+{
+  // Each page has its address. The lesson's own Back goes back in history, and Esc
+  // goes back past all its pages to home, so neither adds history entries.
+  const path = () => new URL(page.url()).pathname;
+  const entries = () => page.evaluate(() => history.length);
+  const lessonBack = () => page.locator('.lesson-nav button', { hasText: /^Back$/ }).click();
+  await page.keyboard.press('Enter');
+  check(path() === '/lessons/alphabet-1/2', `Lesson 1: Alef's page is page 2 (${path()})`);
+  await page.keyboard.press('Enter');
+  await page.getByTestId('lesson-check').waitFor();
+  const options = await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item));
+  await page.keyboard.press(String(options.indexOf(await page.getAttribute('.quiz-card', 'data-answer')) + 1));
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/lessons/alphabet-1/3');
+  const atBet = await entries();
+  await lessonBack();
+  await page.waitForURL('**/lessons/alphabet-1/2');
+  await lessonBack();
+  await page.waitForURL('**/lessons/alphabet-1');
+  check((await entries()) === atBet && (await page.isVisible('[data-testid=lesson-intro]')), "Lesson 1: its Back goes back through history to the intro");
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/lessons/alphabet-1/2');
+  const atAlef = await entries();
+  await page.keyboard.press('Escape');
+  await page.waitForURL((url) => url.pathname === '/');
+  check((await entries()) === atAlef, `Lesson 1: Esc from page 2 goes home through history (${path()})`);
+  await page.click('[data-lesson=alphabet-1]');
+  await page.getByTestId('lesson-intro').waitFor();
+}
 await page.keyboard.press('Enter');
 // Each letter page is followed by a quick check: pick that letter by its name.
 // Bet, which has two sounds, then has both its transliterations typed: one, then the other.

@@ -36,7 +36,7 @@ import {
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
 import type { StreakEvent } from '../engine/streak';
-import { isGoingBack } from '../router/router';
+import { useGoingBack } from '../router/router';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
@@ -106,7 +106,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   // back for it arrive together. Not while a Back is still on its way, though:
   // the address it's passing through isn't where it's going.
   const [followed, setFollowed] = useState(page);
-  if (page !== followed && !isGoingBack()) {
+  const goingBack = useGoingBack();
+  if (page !== followed && !goingBack) {
     setFollowed(page);
     if (pageOf(lesson, phase) !== page) setPhase(placeAt(lesson, page));
   }

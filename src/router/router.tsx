@@ -13,6 +13,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type AnchorHTMLAttributes,
   type ReactNode,
 } from 'react';
@@ -68,19 +69,37 @@ export function whenSettled(act: () => void) {
   else act();
 }
 
+const watchers = new Set<() => void>();
+function setGoingBack(value: boolean) {
+  goingBack = value;
+  for (const watcher of watchers) watcher();
+}
+
 function landed() {
-  goingBack = false;
+  setGoingBack(false);
   clearTimeout(safety);
   while (waiting.length > 0 && !goingBack) waiting.shift()!();
 }
 
-/** Whether a Back is on its way: until it lands, the address is one it's passing through. */
-export const isGoingBack = () => goingBack;
+/**
+ * Whether a Back is on its way: until it lands, the address is one it's passing
+ * through. The component renders again when that changes, including when the
+ * safety timer gives up on a Back that went nowhere.
+ */
+export function useGoingBack(): boolean {
+  return useSyncExternalStore(
+    (watch) => {
+      watchers.add(watch);
+      return () => watchers.delete(watch);
+    },
+    () => goingBack,
+  );
+}
 
 /** Back `steps` entries (history.go), at most once until it lands. */
 export function goBack(steps = 1) {
   if (goingBack) return;
-  goingBack = true;
+  setGoingBack(true);
   window.history.go(-steps);
   // In case it goes nowhere: then no popstate comes to say it landed.
   safety = setTimeout(landed, 1000);
