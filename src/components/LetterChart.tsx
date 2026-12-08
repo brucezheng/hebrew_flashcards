@@ -1,9 +1,10 @@
-// Letters as tiles, read right to left, each over its name and sound. Click a
-// tile to hear its name; Play says them one after another, lighting up each
-// tile as it's said. The "Your letters" screen at the end of a letters lesson
-// shows that lesson's letters this way, and lesson pages show the whole
-// alphabet (AlphabetChart, the `alphabet-chart` demo), with the lesson's
-// letters in red. Play there says only those.
+// Letters as tiles, each over its name and sound. Click a tile to hear its name;
+// Play says them one after another, lighting up each tile as it's said. The
+// "Your letters" screen at the end of a letters lesson reads right to left, the
+// way Hebrew does. The whole alphabet (AlphabetChart, the `alphabet-chart` demo)
+// reads left to right, the same way as the family tree, so Alef sits where A
+// does, on the same white cards as the tree's letters. A lesson's letters there
+// are in red, and Play says only those.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from '../audio/speaker';

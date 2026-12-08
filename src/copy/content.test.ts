@@ -4,6 +4,7 @@ import { nouns } from '../data/nouns';
 import { suffixedNouns } from '../data/suffixes';
 import { TOUR_STOPS } from '../components/LetterCardTour';
 import { chartMarks } from '../engine/chart';
+import { letterHistory, treeLetters } from '../engine/letterHistory';
 import { UI_KEYS, copyDoc, ui } from './content';
 import { renderMarkdown } from './render';
 
@@ -60,6 +61,22 @@ describe('content files', () => {
       const params = new URLSearchParams(rest.slice(1));
       expect([...params.keys()].filter((k) => k !== 'letters'), where).toEqual([]);
       expect(() => chartMarks(params.get('letters') ?? undefined), where).not.toThrow();
+    }
+  });
+  it('give letter trees only a `letters` parameter, of English letters', () => {
+    const history = letterHistory(letters);
+    const trees = contentFiles.flatMap((file) => {
+      const doc = copyDoc(file);
+      const text = [doc.intro, ...doc.sections.map((sec) => sec.body)].join('\n');
+      return [...text.matchAll(/\(demo:letter-trees\b([^)]*)\)/g)].map((m) => ({ file, rest: m[1] }));
+    });
+    expect(trees.length).toBeGreaterThan(0);
+    for (const { file, rest } of trees) {
+      const where = `src/content/${file}: demo:letter-trees${rest}`;
+      expect(rest.startsWith('?'), where).toBe(true);
+      const params = new URLSearchParams(rest.slice(1));
+      expect([...params.keys()].filter((k) => k !== 'letters'), where).toEqual([]);
+      expect(treeLetters(params.get('letters') ?? undefined, history).length, where).toBeGreaterThan(0);
     }
   });
 });

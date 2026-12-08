@@ -32,9 +32,9 @@ The sun is there for its meaning. It says "sun", and it isn't pronounced. The mo
 
 Eventually though, someone had a *huge* idea. What if we only had characters that made sounds, and then our entire writing system was that way?
 
-![The Phoenician alphabet: 22 letters, each with its name and sound](images/ink/phoenician-alphabet.svg)
+![The Phoenician alphabet: 22 letters, each with its name and sound](demo:phoenician-chart)
 
-*The Phoenician alphabet. Image by Luca, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Phoenician_alphabet.svg)*
+*The Phoenician Alphabet*
 
 ## Quiz: Invention of the Alphabets
 
@@ -47,13 +47,53 @@ Eventually though, someone had a *huge* idea. What if we only had characters tha
 - True: Egyptian writing mixed characters for meaning with characters for sound.
   The sun sign means "sun" and has no pronunciation, while a mouth and an arm stand for the sounds in *ra*.
 
+## Hebrew and English Are Cousins
+
+Here's some good news before we start: if you can read English, you already know more about the Hebrew letters than you might think. They don't look much alike, but they're family.
+
+Remember the Egyptian pictures? A few of them (an ox head, a house, water...) became the Phoenician letters. Then the family split:
+
+- The **Greeks** borrowed the letters, and passed them on to the Romans, whose letters we use for English.
+- **Israel and Judah** wrote them too. That's Paleo-Hebrew, the letters of the kings and prophets.
+- The **Arameans** used them as well, and the Jewish people picked up the Aramaic version around the time of the exile in Babylon. That's the Hebrew you're about to learn.
+
+So Alef and A started out as the same letter: a picture of an ox head, nearly 4,000 years ago.
+
+### The big switch
+
+Here's something that surprises a lot of people: Hebrew has been written with two different alphabets, and the one you're learning isn't the first.
+
+**Paleo-Hebrew, for the kings and prophets.** Around David's time, Israel and Judah were writing the Phoenician letters, and over the next couple of centuries they gave them a look of their own. It's the script carved into King Hezekiah's water tunnel under Jerusalem, around 700 BCE. It's on letters sent to the army commander at Lachish as the Babylonians closed in. And it's on two tiny silver scrolls from around 600 BCE, with the blessing "The LORD bless you and keep you" (Numbers 6:24). They're the oldest Bible verses anyone has found.
+
+**Aramaic, the language of empires.** Meanwhile, the Arameans' language was spreading. By Hezekiah's day it was what diplomats spoke: when an Assyrian commander shouted threats at Jerusalem's walls, Hezekiah's officials asked him to please speak Aramaic, so the people listening on the wall wouldn't understand (2 Kings 18:26). Later on, the whole Persian Empire ran on Aramaic, from Egypt to India.
+
+**The switch.** In 586 BCE, Babylon destroyed Jerusalem and took many of its people into exile. In Babylon, and back home under the Persians, Jewish scribes wrote in Aramaic, with Aramaic letters, and before long they were writing Hebrew with those letters too. Over the next few centuries, the letters squared up into the ones you're learning. The Talmud remembers it: it calls the square letters "Assyrian writing", because they came from the east, and one view there says they arrived with Ezra. (Another says they were the letters all along.)
+
+**Paleo-Hebrew didn't vanish overnight.** By Jesus' time, most Hebrew scrolls were written in square letters, and Paleo-Hebrew had become the old-fashioned script, a bit like the Old English letters on a newspaper's masthead. Some of the Dead Sea Scrolls write God's name in Paleo-Hebrew, right in the middle of square letters. Jewish coins used it until the last revolt against Rome, in 132–135 CE. And the Samaritans still write with a descendant of it today.
+
+**The jot.** Jesus said that not one "jot" would pass from the Law (Matthew 5:18). The jot is Yod, the smallest letter, and that only works in square letters: in Paleo-Hebrew, Yod was as big as the rest.
+
+Have a look around below. Pick an alphabet to see its letters, and a letter to see its family. To watch the big switch, pick Paleo-Hebrew, then Aramaic, then Hebrew. Pick Yod in Paleo-Hebrew first, and you'll see it shrink.
+
+![The alphabet family tree: Egyptian pictures, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
+
+Don't worry about remembering any of this. None of it will be on a quiz. It's just nice to know that the letters you're about to learn aren't strangers.
+
 ## Abjads and Diacritics
 
-![The Phoenician alphabet: 22 letters, each with its name and sound](images/ink/phoenician-alphabet.svg)
+Here's a fun one to start with: none of the English vowels started out as vowels.
 
-*The Phoenician alphabet. Image by Luca, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Phoenician_alphabet.svg)*
+![The family trees of A, E, I, O and U, back to Egyptian pictures and across to Hebrew](demo:letter-trees?letters=AEIOU)
 
-This is the Phonecian alphabet, which is related to many alphabets you probably are familiar with, including the English alphabet. Here's something to notice about this alphabet though: There's no vowels written down. Oh, they said vowels for sure. They just didn't write them down. Why not? Probably because they didn't even think about it because it wasn't necessary.
+A was Alep, a little catch in the throat, like the break in "uh-oh". E was He, an h. I was Yod, a y. O was Ayin, a sound deep in the throat that English doesn't have at all. And U was Waw, a w. Switch vowels with the buttons at the top, and tap any letter in a tree to see what it was.
+
+In fact, the alphabet they all came from didn't have a single vowel. Here's the whole thing:
+
+![The Phoenician alphabet: 22 letters, each with its name and sound](demo:phoenician-chart)
+
+*The Phoenician Alphabet*
+
+Twenty-two letters, and no vowels written down. Oh, they said vowels for sure. They just didn't write them down. Why not? Probably because they didn't even think about it because it wasn't necessary.
 
 What's this say?
 
@@ -63,7 +103,7 @@ While the vowels are nice to have, you didn't actually need them to read the top
 
 An alphabet system without letters for vowels is called an "Abjad".
 
-Writing down the vowels explicitly was a later idea, and it was probably done because languages such as Greek worked differently, where vowels are important to know.
+Writing the vowels down was a later idea. When the Greeks borrowed the alphabet, they needed letters for their vowels, since Greek leans on its vowels much more. So they took letters for sounds Greek could do without and gave them a new job. That's how A, E, I, O and U got their start. Hebrew had a use for every one of those sounds, so it kept them as they were, and stayed an abjad.
 
 ### How "no vowels" this works in hebrew writing
 
