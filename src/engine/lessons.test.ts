@@ -10,6 +10,7 @@ import {
   buildCourse,
   checkSteps,
   chooseOptions,
+  exerciseLesson,
   isSameAsFirst,
   lessonPageCount,
   lessonsIn,
@@ -69,8 +70,8 @@ describe('course', () => {
 
   it('asks the Welcome lesson\'s true/false questions after the page they are about; they are not pages', () => {
     const [first] = allLessons;
-    expect(first.quizzes).toHaveLength(first.pages.length + 1);
-    expect(first.quizzes.every((q) => q && q.questions.length > 0)).toBe(true);
+    expect(first.exercises).toHaveLength(first.pages.length + 1);
+    expect(first.exercises.every((q) => q?.kind === 'quiz' && q.questions.length > 0)).toBe(true);
     for (const page of first.pages) expect(page.section).not.toMatch(/^Quiz/);
   });
 
@@ -127,8 +128,8 @@ describe('lesson pages', () => {
     const welcome = lesson('welcome');
     const first = lesson('alphabet-1');
     // A reading quiz after the intro, and after the first reading page.
-    expect(pageOf(welcome, { name: 'quiz', page: 0 })).toBe(1);
-    expect(pageOf(welcome, { name: 'quiz', page: 1 })).toBe(pageOf(welcome, { name: 'page', index: 0 }));
+    expect(pageOf(welcome, { name: 'exercise', page: 0 })).toBe(1);
+    expect(pageOf(welcome, { name: 'exercise', page: 1 })).toBe(pageOf(welcome, { name: 'page', index: 0 }));
     // Bet's quick check is on Bet's page.
     expect(pageOf(first, { name: 'check', index: 1 })).toBe(pageOf(first, { name: 'teach', index: 1 }));
     expect(pageOf(first, { name: 'ready' })).toBe(6);
@@ -141,7 +142,7 @@ describe('lesson pages', () => {
 
 describe('locked lessons', () => {
   it('keeps Diacritics locked until Sight Reading is complete', () => {
-    const diacritics = lesson('diacritics-intro');
+    const diacritics = lesson('shin-sin');
     expect(lockedBy(diacritics, {}, allLessons)?.id).toBe('transliteration');
     expect(lockedBy(diacritics, { 'alphabet-review': { completedAt: 1 } }, allLessons)?.id).toBe('transliteration');
     expect(lockedBy(diacritics, { transliteration: { completedAt: 1 } }, allLessons)).toBeUndefined();
@@ -154,7 +155,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'diacritics-intro']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'shin-sin']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -163,8 +164,57 @@ describe('locked lessons', () => {
         defs.map((d) => ({ ...d, lessons: d.lessons.map((l) => (l.id === id ? { ...l, requires } : l)), sections: set(d.sections) }));
       return set(course);
     };
-    expect(() => buildCourse(requiring('diacritics-intro', 'nope'), content.letters)).toThrow(/isn't in the course/);
+    expect(() => buildCourse(requiring('shin-sin', 'nope'), content.letters)).toThrow(/isn't in the course/);
     expect(() => buildCourse(requiring('welcome', 'transliteration'), content.letters)).toThrow(/comes after it/);
+  });
+});
+
+describe('Shin and Sin', () => {
+  const shinSin = lesson('shin-sin');
+  const [practice, sightReading] = shinSin.exercises;
+
+  it('practices Shin and Sin after its first page, and sight reads words after its second', () => {
+    expect(shinSin.kind).toBe('reading');
+    expect(practice?.kind).toBe('letters');
+    expect(sightReading?.kind).toBe('words');
+    expect(shinSin.exercises).toHaveLength(2);
+  });
+
+  it('teaches each dotted letter with its one sound, and its card note as the tip', () => {
+    if (practice?.kind !== 'letters') throw new Error('no practice');
+    expect(practice.items.map((i) => [i.id, i.name, i.translit, i.also])).toEqual([
+      [nfc('שׁ'), 'Shin', 'sh', []],
+      [nfc('שׂ'), 'Sin', 's', []],
+    ]);
+    for (const item of practice.items) expect(item.tip.file).toBe('notes/letters.md');
+    expect(practice.items[1].tip.text).toMatch(/left/);
+  });
+
+  it('asks each of the two letters three ways, with only the other as the wrong answer', () => {
+    if (practice?.kind !== 'letters') throw new Error('no practice');
+    const drill = exerciseLesson(shinSin, practice.items);
+    const started = startPractice(drill, LOOK_ALIKES, seeded(3));
+    expect(started.queue).toHaveLength(6);
+    expect(started.queue.map((q) => q.direction).sort()).toEqual(['letter', 'letter', 'name', 'name', 'translit', 'translit']);
+    for (const q of started.queue.filter((q) => q.direction !== 'translit')) {
+      expect(q.options.map((o) => o.id).sort()).toEqual([nfc('שׁ'), nfc('שׂ')].sort());
+    }
+    // Sin typed as sh is a near miss: read as Shin.
+    const sin = practice.items[1];
+    expect(isRight(letterWord(sin), 's')).toBe(true);
+    expect(isRight(letterWord(sin), 'sh')).toBe(false);
+    const known = practice.items.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
+    expect(findMixUp(letterWord(sin), 'sh', known, LOOK_ALIKES)?.readAs.name).toBe('Shin');
+  });
+
+  it('sight reads words whose ש has a dot, with the dotted letters among those an answer can be read as', () => {
+    if (sightReading?.kind !== 'words') throw new Error('no sight reading');
+    expect(sightReading.words.length).toBe(4);
+    const dotted = sightReading.words.flatMap((w) => w.letters).filter((l) => l.letter.startsWith('ש'));
+    expect(new Set(dotted.map((l) => l.letter))).toEqual(new Set([nfc('שׁ'), nfc('שׂ')]));
+    for (const l of dotted) expect(l.also).toBeUndefined();
+    for (const w of sightReading.words) expect(w.gloss).toBeTruthy();
+    expect(sightReading.known.map((k) => k.id)).toEqual(expect.arrayContaining([nfc('שׁ'), nfc('שׂ'), 'ש', 'א']));
   });
 });
 

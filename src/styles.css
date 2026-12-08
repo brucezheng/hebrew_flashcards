@@ -1414,6 +1414,105 @@ svg.family-glyph {
   color: var(--accent);
 }
 
+/* The Shin and Sin demo: a switch that slides ש's dot from one arm to the other. */
+.shin-sin {
+  max-width: 22rem;
+  margin: 1.25rem auto;
+  padding: 1rem 1rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.segmented button {
+  min-width: 5.5rem;
+  padding: 0.35rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.segmented button:hover {
+  color: var(--ink);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* A flex box, so no line box adds space around the letter; the letter's own box has room below it for descenders ש doesn't have. */
+.shin-sin-glyph {
+  display: flex;
+  justify-content: center;
+  margin: 0.5rem 0 -0.12em;
+  font-size: clamp(6rem, 32vw, 9rem);
+  line-height: 1;
+}
+
+.shin-sin-letter {
+  line-height: 1;
+}
+
+/* Line height 1: the dot's place (DOT_LEFT in ShinSinDemo.tsx, and its top here) is measured in that box. */
+.shin-sin-letter > span[aria-hidden] {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+}
+
+.shin-sin-dot {
+  position: absolute;
+  top: 0.05em;
+  width: 0.078em;
+  height: 0.078em;
+  margin-left: -0.039em;
+  border-radius: 50%;
+  background: var(--mark);
+  transition: left 0.45s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shin-sin-dot {
+    transition: none;
+  }
+}
+
+.shin-sin-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.shin-sin-sound {
+  margin: 0.3rem 0 0;
+}
+
+.shin-sin-note {
+  margin-top: 0.4rem;
+  color: var(--muted);
+}
+
+.shin-sin-note p {
+  margin: 0;
+}
+
 .letter-trees-stack {
   display: grid;
   grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;

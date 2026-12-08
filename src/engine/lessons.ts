@@ -3,9 +3,10 @@
 // correctly; a missed question comes back a few questions later. Names and
 // letters are multiple choice; transliterations are typed.
 
-import { nfc } from './hebrew';
+import { isMark, nfc } from './hebrew';
+import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
-import type { Copy, Direction, LessonKind, LessonQuiz, LetterEntry, SectionDef } from './types';
+import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, WordBankEntry } from './types';
 import { BARE_SHIN, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type WordItem } from './words';
 
 export type { Direction } from './types';
@@ -40,8 +41,8 @@ export interface Lesson {
   introHeading?: string;
   /** Reading lessons: the pages after the first. */
   pages: Copy[];
-  /** Reading lessons: each page's true/false questions, asked straight after it, or null. Index 0 is the first page (`intro`), 1 is `pages[0]`… */
-  quizzes: (LessonQuiz | null)[];
+  /** Reading lessons: what each page asks straight after it, or null. Index 0 is the first page (`intro`), 1 is `pages[0]`… */
+  exercises: (Exercise | null)[];
   /** Shown on the "Lesson complete" screen; may be empty. */
   complete: Copy;
   /** Letters taught on their own pages; empty except in letters lessons. */
@@ -71,6 +72,18 @@ export interface Section {
   sections: Section[];
 }
 
+/**
+ * What a reading lesson asks straight after a page (see PageExercise), ready
+ * to ask. 'letters': the letters, as the lessons teach them, their notes from
+ * the Letters cards as their tips. 'words': the words, and every letter the
+ * answers can be read as: those taught so far, and the ones with marks in the
+ * words (שׁ, שׂ), for spotting look-alikes.
+ */
+export type Exercise =
+  | { kind: 'quiz'; source: Copy; questions: TrueFalse[] }
+  | { kind: 'letters'; source: Copy; items: LessonItem[] }
+  | { kind: 'words'; source: Copy; words: WordItem[]; known: LessonItem[] };
+
 /** A words lesson's rounds. */
 export interface Rounds {
   /** Rounds it takes to complete the lesson; any after that are extra practice. */
@@ -85,12 +98,13 @@ export type TaughtLetter = Omit<LessonItem, 'tip'>;
 /**
  * A letter as the lessons teach it, from its card in the alphabet data (keyed by
  * NFC letter), with the card's `taught` laid over it. A bare ש is taught as one
- * letter, from Shin's card (its `taught` adds Sin's s).
+ * letter, from Shin's card (its `taught` adds Sin's s). A letter with a mark
+ * (שׁ, שׂ) is just its card: the mark says which sound it has.
  */
 export function taughtLetter(letter: string, byLetter: Map<string, LetterEntry>): TaughtLetter | undefined {
   const entry = byLetter.get(nfc(letter)) ?? (nfc(letter) === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
   if (!entry) return undefined;
-  const taught = { ...entry, ...entry.taught };
+  const taught = Array.from(nfc(letter)).some(isMark) ? entry : { ...entry, ...entry.taught };
   return {
     id: nfc(letter),
     name: entry.name,
@@ -128,12 +142,27 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         if (start === undefined) throw new Error(`Lesson ${lesson.id}: reviewFrom ${lesson.reviewFrom} isn't an earlier lesson in its section`);
         reviewed = before.slice(start);
       }
-      const words = lesson.words.map((w) => {
+      const toWord = (w: WordBankEntry) => {
         try {
           return wordItem(w, table);
         } catch (e) {
           throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
         }
+      };
+      /** A letter with its card's note as its tip, for a page's practice. */
+      const noted = (letter: string): LessonItem => {
+        const taught = taughtLetter(letter, byLetter);
+        if (!taught) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
+        const tip = byLetter.get(taught.id)?.note ?? { text: '', file: 'notes/letters.md', section: taught.id };
+        return { ...taught, tip };
+      };
+      const words = lesson.words.map(toWord);
+      const exercises = lesson.exercises.map((exercise): Exercise | null => {
+        if (exercise?.kind === 'letters') return { kind: 'letters', source: exercise.source, items: exercise.letters.map(noted) };
+        if (exercise?.kind !== 'words') return exercise;
+        const items = exercise.words.map(toWord);
+        const marked = [...new Set(items.flatMap((w) => w.letters.map((l) => l.letter)))].filter((l) => Array.from(l).some(isMark));
+        return { kind: 'words', source: exercise.source, words: items, known: [...known, ...marked.map(noted)] };
       });
       return {
         id: lesson.id,
@@ -144,7 +173,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         intro: lesson.intro,
         introHeading: lesson.introHeading,
         pages: lesson.pages,
-        quizzes: lesson.quizzes,
+        exercises,
         complete: lesson.complete,
         items,
         review,
@@ -207,8 +236,8 @@ export type LessonPlace =
   | { name: 'intro' | 'words' | 'ready' }
   /** A reading page, a letter's page, or a letter's quick check (0 is the first). */
   | { name: 'page' | 'teach' | 'check'; index: number }
-  /** A reading quiz: after the intro (0), or after reading page `page - 1`. */
-  | { name: 'quiz'; page: number }
+  /** A reading lesson's quiz, practice or sight reading: after the intro (0), or after reading page `page - 1`. */
+  | { name: 'exercise'; page: number }
   /** Practice and the end screen: on the page they were started from. */
   | { name: 'practice' | 'done'; at: number };
 
@@ -229,7 +258,7 @@ export function pageOf(lesson: Lesson, place: LessonPlace): number {
       return place.index + 2;
     case 'ready':
       return lesson.items.length + 2;
-    case 'quiz':
+    case 'exercise':
       return place.page + 1;
     case 'practice':
     case 'done':
@@ -391,6 +420,15 @@ export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Ra
     }
   }
   return { queue, total: queue.length, correct: 0, missed: 0 };
+}
+
+/**
+ * A reading page's letters practice as a lesson of its own: it asks about
+ * `items`, the three ways a letters lesson does, with each other as the wrong
+ * answers (שׁ or שׂ, nothing else).
+ */
+export function exerciseLesson(lesson: Lesson, items: LessonItem[]): Lesson {
+  return { ...lesson, review: false, practiceItems: items, known: items, asks: [] };
 }
 
 /** Move past the current question. A wrong answer sends it back RETRY_GAP questions later, reshuffled. */

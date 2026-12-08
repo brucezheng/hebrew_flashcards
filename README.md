@@ -28,7 +28,7 @@ The home screen has two tabs. **Lessons**, the one it opens on, holds the course
 - **Section 1, Writing system:**
   - **1.1 Hebrew Writing System Overview:** coming soon.
   - **1.2 Letters:** the letters without dagesh, four or five a lesson: א–ד, ה–ח, ט–ל, מ–פ, צ–ת, then the five final forms. *Review: Alef to Het* and *Review: Tet to Pe* come along the way, and *Review: Alef to Tav* (names and letters only, no typing) after the final forms. Then two practices to come back to anytime: *Practice: Sight Reading Letters*, each letter on its own (two rounds to complete), and *Practice: Sight Reading Words*, words from Genesis 1 and Psalm 2 (five rounds), which opens once Sight Reading Letters is complete.
-  - **1.3 Diacritics:** a placeholder reading lesson (`diacritics-intro`) until the real lessons are written.
+  - **1.3 Diacritics:** *Shin and Sin* (`shin-sin`), a reading lesson: the shin and sin dots, with the `shin-sin` demo, a practice on שׁ and שׂ, then four words to sight read whose ש has its dot.
 
 A section with no lessons yet shows "Coming soon". "Up next" marks the first unfinished lesson in the course.
 
@@ -36,7 +36,7 @@ A lesson can wait for an earlier one: `requires: '<lesson id>'` in the outline (
 
 There are four kinds of lesson:
 
-- A **reading** lesson is pages of text, optionally followed by a true/false quiz. Finishing the last page, or the quiz, completes it.
+- A **reading** lesson is pages of text. A page can be followed by a true/false quiz, a practice on a few letters, or a few words to sight read (see [A lesson](#a-lesson)). Finishing the last page, or what follows it, completes it.
 - A **letters** lesson starts with an introduction, then one page per letter (shape, name, sound, Hebrew name with audio, and a tip for telling it from look-alikes). Each letter page is followed by a quick check: pick that letter by its name from four. A letter with two sounds (ב, כ, פ, ש) then has two typed steps: "Type one of them", either transliteration, then "Now type the other one" (`checkSteps`, `readingsLeft`). Typing the first one again, the letter's name, or vowels gets a note and another try. Getting a step wrong goes back to the letter's page, and from there back to that step; getting it right moves on. Then comes a summary of its letters.
 - **Practice** is multiple choice, both ways: name each letter, then pick each letter by its name. Wrong answers are mostly look-alikes (ד/ר, ה/ח/ת, ו/ז/ן…). A miss shows both letters side by side and comes back 3 questions later. The lesson is done when every question has been answered correctly. The counter shows which question this is, out of all the questions so far plus those left, so a question that comes back adds one to the total; it moves forward with every answer and never shows a score. The true/false quiz counts the same way.
 - A **review** lesson asks each letter taught earlier in its section once (or from its `reviewFrom` lesson on), in a random one of the three ways. `asks` in the outline narrows the ways: Review: Alef to Tav asks only names and letters, since Sight Reading Letters, straight after it, has the typing.
@@ -57,7 +57,7 @@ Every screen has its own address, so the browser's Back and Forward, reloading, 
 | `/lessons/<lesson id>` | A lesson's intro, or its lock card while it's locked |
 | `/lessons/<lesson id>/<page>` | Page 2 on: a reading page, a letter's page, then the summary |
 
-- **Lesson pages.** A lesson's pages are numbered as it shows them ("Page 2 of 3"), the intro being page 1 and the bare lesson address (`lessonPageCount`). A reading lesson has a page per section of its file; a letters lesson a page per letter, then the summary; a review or words lesson is the intro alone. A quiz, a letter's quick check, practice and the end screen aren't pages: each keeps the address of the page it follows (`pageOf` in `src/engine/lessons.ts`), so a reload in the middle of one shows that page, and Back from one goes to the address before that page's. For one on the intro (a quiz straight after the intro, a words lesson's practice and end screen) that's the screen the lesson was opened from, so Back leaves the lesson. The lesson's own Back button goes back in history when the page before is where it came from, so it and the browser's agree, and `Esc` from any page goes back past all the lesson's pages to the screen it was opened from. Opening a lesson at a later page skips the quick checks before it; that's fine, since completion comes from the practice at the end.
+- **Lesson pages.** A lesson's pages are numbered as it shows them ("Page 2 of 3"), the intro being page 1 and the bare lesson address (`lessonPageCount`). A reading lesson has a page per section of its file; a letters lesson a page per letter, then the summary; a review or words lesson is the intro alone. A quiz (or a page's practice or sight reading), a letter's quick check, practice and the end screen aren't pages: each keeps the address of the page it follows (`pageOf` in `src/engine/lessons.ts`), so a reload in the middle of one shows that page, and Back from one goes to the address before that page's. For one on the intro (a quiz straight after the intro, a words lesson's practice and end screen) that's the screen the lesson was opened from, so Back leaves the lesson. The lesson's own Back button goes back in history when the page before is where it came from, so it and the browser's agree, and `Esc` from any page goes back past all the lesson's pages to the screen it was opened from. Opening a lesson at a later page skips the quick checks before it; that's fine, since completion comes from the practice at the end.
 - **Nothing in memory goes in the address.** A quiz or a practice round in progress starts again from its start on a reload. A study session's cards are kept with its history entry, so Back and Forward (and a reload) return to the same session, less the cards already graded (once they all are, it's planned afresh as a new session); one opened from a link plans its cards then.
 - **Up and back.** The header's ← Back and `Esc` go up a level (a lesson or the deck list to home, a session to its deck, a deck to the deck list). When that's where the screen was opened from, as it usually is, they go back in history rather than adding an entry. Choosing a drill chip, or a link to the screen already showing, replaces the address rather than adding one. Opening Settings adds an entry at the same address, so Back closes it and Forward opens it again. A press or click while a Back is still on its way waits for it to land, and then acts on the screen it landed on.
 - **Addresses that name nothing real** (a renamed or removed lesson, a deck that doesn't exist, `/flashcards`, a trailing slash) are replaced with the nearest real screen, so Back never returns to them. A page number the lesson doesn't have goes to its intro. Renaming a lesson ID breaks links to it as well as its progress.
@@ -106,6 +106,7 @@ Rules for the files:
 - A demo drawn by the app goes in a paragraph of its own as `![what it shows](demo:name)`, with the alt text describing it for screen readers. The demos are listed in `src/components/demos.tsx`:
   - `sight-reading` is the Sight Reading intro's אלהים → `'lhym`. It plays once when it comes into view, has a Replay button, and stays still with reduced motion.
   - `alphabet-chart` is the 22 letters with their names and sounds. Click a letter to hear its name; Play says them all in order. `demo:alphabet-chart?letters=כלמנ` puts a lesson's letters in red, and Play then says only those. The "Your letters" screen at the end of a letters lesson uses the same tiles.
+  - `shin-sin` is a ש with a Shin / Sin switch that slides the dot between its right and left arms, with the letter's name (with audio), sound and card note under it. The dot is drawn on its own over a bare ש, placed where Noto Serif Hebrew puts the real dot (`DOT_LEFT` in `src/components/ShinSinDemo.tsx`); measure again if the Hebrew font changes.
   - `letter-card` is a tour of Bet's card, as the lessons show it. The numbered list written straight after it is the tour's steps, seven of them: an opening step, then one for each part of the card in order (name, letter, pronunciation, transliteration, notes), then a closing step. The opening and closing steps show in the card's top-left corner; the others point at their part. Only demos listed in `DEMOS_WITH_STEPS` (`src/copy/render.ts`) take a list this way; after any other demo, a numbered list is an ordinary list.
 
 Short data stays in `src/data/*.ts`: letter names, sounds, transliterations and example words. So do button labels and headings, which are in the components.
@@ -196,6 +197,23 @@ A **reading** lesson (`kind: 'reading'`) uses the same file format. The text aft
 ```
 
 A line that isn't in this format stops the app with an error naming the line, so mistakes show up at once.
+
+Instead of a quiz, a page can be followed by a **practice** or by **sight reading**, written the same way (one per page; anything after the colon is a label):
+
+```md
+## Practice: Shin or Sin
+
+- שׁ
+- שׂ
+
+## Sight Reading: Shin and Sin
+
+- שׁמים
+- עשׂה
+```
+
+- `## Practice` lists two or more letters, each a card in `alphabet.ts`. It asks each one the three ways a letters lesson's practice does (name it, pick it by its name, type its transliteration), with the other letters in the list as the only wrong answers, and a missed question comes back 3 questions later. A letter with a mark is taken as its card, with one sound (שׁ is `sh` only). A miss shows the letter's note from `notes/letters.md` as its tip.
+- `## Sight Reading` lists words, asked in that order, each typed letter by letter as in Sight Reading Words, with the same feedback: a missed word's letters come back on their own at the end. A word is bare letters, except that a letter can carry a mark whose card says how it reads: שׁ is `sh`, שׂ is `s` (`letterClusters`, `wordItem`). Reading one as the other is a look-alike near miss ("Close!"). A word's meaning is its unpointed spelling's, from `src/data/glosses.ts`. Nothing here counts towards the Sight Reading totals.
 
 Any lesson can also have a `## Complete` section: text shown on its "Lesson complete" screen, under the confetti. In the app's edit mode the screen shows an empty block for it; saving there adds the section to the end of the file. (Saving any section the file doesn't have yet adds it the same way.)
 
