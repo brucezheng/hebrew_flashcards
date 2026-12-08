@@ -235,9 +235,12 @@ export function App() {
     if (studyMode !== 'study') return cards;
     // Coming back to a study session (Back, Forward, a reload): the cards already graded are done,
     // and grading them again would push them further out.
+    // Once all of them are, it's a new session, planned afresh: there may be new cards
+    // past the last one's limit, and "nothing to study" would be wrong.
     const { progress } = savedRef.current;
     const at = Date.now();
-    return cards.filter((id) => isNew(id, progress) || isDue(id, progress, at));
+    const left = cards.filter((id) => isNew(id, progress) || isDue(id, progress, at));
+    return left.length === 0 && cards.length > 0 ? undefined : left;
   }, [storedQueue, deck, studyMode]);
   // A session opened from its address (a reload, a link) has no cards yet: plan them now.
   useLayoutEffect(() => {

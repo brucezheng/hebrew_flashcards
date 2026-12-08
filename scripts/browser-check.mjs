@@ -227,9 +227,9 @@ check(merged >= 8, `progress saved to localStorage for ${merged} cards`);
 
 // Esc back to deck, then home
 await page.keyboard.press('Escape');
-check(await page.isVisible('.deck-screen'), 'Esc leaves the session to the deck screen');
+check(await page.locator('.deck-screen').waitFor({ timeout: 5000 }).then(() => true, () => false), 'Esc leaves the session to the deck screen');
 await page.keyboard.press('Escape');
-check(await page.isVisible('.deck-list'), 'Esc again returns to the deck list');
+check(await page.locator('.deck-list').waitFor({ timeout: 5000 }).then(() => true, () => false), 'Esc again returns to the deck list');
 
 // ---------- Merged homograph card ----------
 await page.getByRole('link', { name: /Qal imperfect/ }).click();

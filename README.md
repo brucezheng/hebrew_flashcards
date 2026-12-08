@@ -45,7 +45,7 @@ There are four kinds of lesson:
 
 ## Addresses
 
-Every screen has its own address, so the browser's Back and Forward, reloading, bookmarks and links all work. The paths are in [src/router/routes.ts](src/router/routes.ts) (`resolveRoute`, `routePath`), and the History API side in [src/router/router.tsx](src/router/router.tsx).
+Every screen has its own address, so the browser's Back and Forward, reloading, bookmarks and links all work. The paths are in [src/router/routes.ts](src/router/routes.ts) (`resolveRoute`, `routePath`), and the History API side in [src/router/router.tsx](src/router/router.tsx), with the timing of going back (and its tests) in [src/router/history.ts](src/router/history.ts).
 
 | Path | Screen |
 |---|---|
@@ -56,12 +56,12 @@ Every screen has its own address, so the browser's Back and Forward, reloading, 
 | `/legacy/<deck>/study`, `/legacy/<deck>/practice` | A study session, or Practice all |
 | `/lessons/<lesson id>` | A lesson, or its lock card while it's locked |
 
-- **Nothing in memory goes in the address.** A quiz or a practice round in progress starts again from its start on a reload. A study session's cards are kept with its history entry, so Back and Forward (and a reload) return to the same session, less the cards already graded; one opened from a link plans its cards then.
-- **Up and back.** The header's ← Back and `Esc` go up a level (a lesson or the deck list to home, a session to its deck, a deck to the deck list). When that's where the screen was opened from, as it usually is, they go back in history rather than adding an entry. Choosing a drill chip replaces the address rather than adding one. Opening Settings adds an entry at the same address, so Back closes it and Forward opens it again. A press or click while a Back is still on its way waits for it to land, and then acts on the screen it landed on.
+- **Nothing in memory goes in the address.** A quiz or a practice round in progress starts again from its start on a reload. A study session's cards are kept with its history entry, so Back and Forward (and a reload) return to the same session, less the cards already graded (once they all are, it's planned afresh as a new session); one opened from a link plans its cards then.
+- **Up and back.** The header's ← Back and `Esc` go up a level (a lesson or the deck list to home, a session to its deck, a deck to the deck list). When that's where the screen was opened from, as it usually is, they go back in history rather than adding an entry. Choosing a drill chip, or a link to the screen already showing, replaces the address rather than adding one. Opening Settings adds an entry at the same address, so Back closes it and Forward opens it again. A press or click while a Back is still on its way waits for it to land, and then acts on the screen it landed on.
 - **Addresses that name nothing real** (a renamed or removed lesson, a deck that doesn't exist, `/flashcards`, a trailing slash) are replaced with the nearest real screen, so Back never returns to them. Renaming a lesson ID breaks links to it as well as its progress.
 - **Onboarding** replaces the address it opened on with `/lessons/welcome`.
 - The tab title names the screen ("Alef to Dalet · Learn Biblical Hebrew"). Back and Forward put a screen back where it was scrolled when it was left; after a reload, screens open at the top.
-- Firebase Hosting (`rewrites` in `firebase.json`) and Vite's dev and preview servers answer every path with `index.html`. The static folders (`/audio`, `/images`, `/animations`) and the dev server's `/__copy` aren't screens: no route may start with them.
+- Firebase Hosting (`rewrites` in `firebase.json`) and Vite's dev and preview servers answer every path with `index.html`. The static folders (`/audio`, `/images`, `/animations`) and the dev server's `/__copy` aren't screens: no route may start with them. Pictures in lesson files are linked as `images/...` and served from the site's root whatever the page's address (`imageSrc` in `src/copy/render.ts`).
 
 ## Studying
 
