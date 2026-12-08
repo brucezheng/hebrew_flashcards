@@ -24,13 +24,16 @@ const card = (letter: string) => {
   return found;
 };
 
+// Sin on the left of the switch, the side its dot is on. Shin is still the one
+// shown first.
 const CHOICES = [
-  { id: 'shin', card: card('שׁ') },
   { id: 'sin', card: card('שׂ') },
+  { id: 'shin', card: card('שׁ') },
 ] as const;
+const FIRST = CHOICES.findIndex((c) => c.id === 'shin');
 
 export function ShinSinDemo({ alt }: DemoProps) {
-  const [picked, setPicked] = useState(0);
+  const [picked, setPicked] = useState(FIRST);
   const { id, card } = CHOICES[picked];
   return (
     <div className="shin-sin" role="group" aria-label={alt} data-picked={id}>
