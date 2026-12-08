@@ -28,6 +28,13 @@ export interface EntryState {
   queue?: string[];
   /** The address of the entry this one was opened from, so going up can go back to it instead of stacking a copy. */
   from?: string;
+  /**
+   * Pages of one screen opened one after another (a lesson's): how many entries
+   * back the first page is, and the address it was opened from, so going up
+   * from a later page can go all the way back too.
+   */
+  depth?: number;
+  origin?: string;
   /** The settings dialog is open over this screen (see Settings.tsx): Back closes it. */
   settings?: boolean;
 }
@@ -66,6 +73,9 @@ function landed() {
   clearTimeout(safety);
   while (waiting.length > 0 && !goingBack) waiting.shift()!();
 }
+
+/** Whether a Back is on its way: until it lands, the address is one it's passing through. */
+export const isGoingBack = () => goingBack;
 
 /** Back `steps` entries (history.go), at most once until it lands. */
 export function goBack(steps = 1) {
@@ -150,7 +160,9 @@ export function useRouter(known: Known): Router {
     whenSettled(() => {
       const parent = parentOf(resolveRoute(window.location.pathname, window.location.search, knownRef.current));
       if (!parent) return;
-      if (entryState().from === routePath(parent)) goBack();
+      const { from, origin, depth = 0 } = entryState();
+      if (from === routePath(parent)) goBack();
+      else if (depth > 0 && origin === routePath(parent)) goBack(depth + 1);
       else navigate(parent);
     });
   }, [navigate]);

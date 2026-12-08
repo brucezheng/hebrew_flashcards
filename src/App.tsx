@@ -16,7 +16,7 @@ import { ui } from './copy/content';
 import { Markdown } from './copy/Markdown';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { StreakBadge } from './components/Streak';
-import { entryState, goBack, Link, RouterProvider, useRouter } from './router/router';
+import { entryState, goBack, Link, RouterProvider, useRouter, whenSettled } from './router/router';
 import { routePath, type Known, type Route } from './router/routes';
 import { content } from './data';
 import { LOOK_ALIKES, course } from './data/course';
@@ -211,14 +211,18 @@ export function App() {
   /**
    * The lesson on screen moved to another of its pages. Back to the page this
    * one was opened from goes back in history, so its own Back button and the
-   * browser's agree; any other page is a new entry.
+   * browser's agree; any other page is a new entry, which counts how far back
+   * the lesson's first page is so Esc can go back past them all.
+   * Once a Back on its way has landed, so it's measured from where that landed.
    */
-  const openPage = (page: number) => {
-    if (route.name !== 'lesson') return;
-    const to: Route = { ...route, page };
-    if (entryState().from === routePath(to)) goBack();
-    else navigate(to, { state: { run } });
-  };
+  const openPage = (page: number) =>
+    whenSettled(() => {
+      if (route.name !== 'lesson') return;
+      const to: Route = { ...route, page };
+      const current = entryState();
+      if (current.from === routePath(to)) goBack();
+      else navigate(to, { state: { run, origin: current.origin ?? current.from, depth: (current.depth ?? 0) + 1 } });
+    });
 
   const onGrade = (cardId: string, grade: Grade) =>
     setSaved((s) => ({ ...s, progress: { ...s.progress, [cardId]: schedule(s.progress[cardId], grade, Date.now()) } }));

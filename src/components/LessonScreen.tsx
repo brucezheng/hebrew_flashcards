@@ -4,9 +4,10 @@ import {
   advance,
   chooseOptions,
   isSameAsFirst,
-  lessonPageCount,
   letterWord,
   nextCheckStep,
+  pageOf,
+  placeAt,
   progressThrough,
   readingsLeft,
   startPractice,
@@ -35,6 +36,7 @@ import {
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
 import type { StreakEvent } from '../engine/streak';
+import { isGoingBack } from '../router/router';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
@@ -72,38 +74,6 @@ type Phase =
   /** Words lessons: the reading the round just done had, and where its speed ranks (see readingRank). */
   | { name: 'done'; at: number; reading?: Reading; rank?: number | null };
 
-/**
- * The page a phase is on, as the lesson's address counts it (lessonPageCount):
- * the intro is 1, then each reading page, or each letter's page and the
- * summary. A quiz, a quick check, practice and the end screen aren't pages of
- * their own: each is on the page it follows, so a reload shows that page.
- */
-function pageOf(lesson: Lesson, phase: Phase): number {
-  switch (phase.name) {
-    case 'intro':
-    case 'words':
-      return 1;
-    case 'page':
-    case 'teach':
-    case 'check':
-      return phase.index + 2;
-    case 'ready':
-      return lesson.items.length + 2;
-    case 'quiz':
-      return phase.page + 1;
-    case 'practice':
-    case 'done':
-      return phase.at;
-  }
-}
-
-/** What page `page` of the lesson shows. */
-function phaseAt(lesson: Lesson, page: number): Phase {
-  if (page <= 1) return { name: 'intro' };
-  if (lesson.kind === 'reading') return { name: 'page', index: Math.min(page, lessonPageCount(lesson)) - 2 };
-  return page - 2 < lesson.items.length ? { name: 'teach', index: page - 2 } : { name: 'ready' };
-}
-
 interface Props {
   lesson: Lesson;
   next?: Lesson;
@@ -129,17 +99,22 @@ interface Props {
 }
 
 export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage }: Props) {
-  const [phase, setPhase] = useState<Phase>(() => phaseAt(lesson, page));
-  // The page on screen and the address agree. Moving to another page here opens
-  // its address; Back or Forward to another page's address shows that page,
-  // leaving a quiz, quick check or practice in progress.
+  const [phase, setPhase] = useState<Phase>(() => placeAt(lesson, page));
+  // The page on screen and the address agree. Back or Forward to another page's
+  // address shows that page, leaving a quiz, quick check or practice in
+  // progress: in this same render, so that page and the scroll App.tsx puts
+  // back for it arrive together. Not while a Back is still on its way, though:
+  // the address it's passing through isn't where it's going.
+  const [followed, setFollowed] = useState(page);
+  if (page !== followed && !isGoingBack()) {
+    setFollowed(page);
+    if (pageOf(lesson, phase) !== page) setPhase(placeAt(lesson, page));
+  }
+  // Moving to another page here opens its address.
   const onScreen = pageOf(lesson, phase);
   useEffect(() => {
     if (onScreen !== page) onPage(onScreen);
   }, [onScreen]);
-  useEffect(() => {
-    if (pageOf(lesson, phase) !== page) setPhase(phaseAt(lesson, page));
-  }, [page]);
   // Each page, letter, check and end screen is a page of its own: open it at the top.
   useScrollTop(JSON.stringify(phase));
   /** How finishing just now changed the streak; the end screen shows it when it went up. */
