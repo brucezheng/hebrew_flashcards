@@ -132,6 +132,18 @@ const EXERCISE_SECTIONS: { heading: RegExp; kind: PageExercise['kind'] }[] = [
 /** In any lesson, the text on its "Lesson complete" screen. */
 const COMPLETE_SECTION = 'Complete';
 
+/**
+ * Why a reading page can't be renamed `name`, or null if it can: a heading that
+ * starts like a quiz, practice or sight reading, or "Complete", would stop it
+ * being a page.
+ */
+export function pageHeadingProblem(name: string): string | null {
+  const heading = name.trim();
+  if (heading === COMPLETE_SECTION) return `"${COMPLETE_SECTION}" is the heading for the "Lesson complete" screen's text.`;
+  const exercise = EXERCISE_SECTIONS.find((e) => e.heading.test(heading));
+  return exercise ? `A heading starting "${heading.split(':')[0]}" makes a ${exercise.kind === 'quiz' ? 'quiz' : 'practice'}, not a page.` : null;
+}
+
 function title(file: string): string {
   const { title } = copyDoc(file);
   if (!title) throw new Error(`src/content/${file} must start with a "# Title" line`);
