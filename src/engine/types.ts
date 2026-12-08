@@ -25,7 +25,7 @@ export interface Copy {
 export interface LetterEntry {
   /** The letter as written, with dagesh or shin/sin dot if it has one: 'בּ', 'ב', 'שׁ'. */
   letter: string;
-  /** English name: 'Bet', 'Final Kaf'. */
+  /** English name: 'Bet', 'Final Kaf'. A soft begadkefat letter goes by its own: 'Vet', 'Khaf', 'Fe'. */
   name: string;
   /** Pointed Hebrew name. The audio button speaks this. */
   hebrewName: string;
@@ -46,10 +46,12 @@ export interface LetterEntry {
    * How the lessons and Sight Reading take the bare letter when it has more
    * than one sound (ב b or v, כ k or kh, פ p or f, ש sh or s, from Shin's card):
    * both transliterations (`translit` first, then `also`), both sounds, and the
-   * name people usually say. Either transliteration is right for the bare
-   * letter. The flashcards keep each form's own transliteration, sound and name.
+   * name people usually say (Bet for ב, which is Vet with no dagesh). Either
+   * transliteration is right for the bare letter. The flashcards, and lessons
+   * once the dagesh has been taught, keep each form's own transliteration,
+   * sound and name.
    */
-  taught?: Partial<Pick<LetterEntry, 'translit' | 'also' | 'sound' | 'hebrewName' | 'nameTranslit'>>;
+  taught?: Partial<Pick<LetterEntry, 'name' | 'translit' | 'also' | 'sound' | 'hebrewName' | 'nameTranslit'>>;
 }
 
 export type VowelClass = 'A' | 'E' | 'I' | 'O' | 'U';

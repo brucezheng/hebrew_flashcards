@@ -11,7 +11,9 @@ import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
 import { letters } from '../data/alphabet';
 import { alphabetChart, chartMarks, soundLabel } from '../engine/chart';
-import type { TaughtLetter } from '../engine/lessons';
+import { nfc } from '../engine/hebrew';
+import { taughtLetter, type TaughtLetter } from '../engine/lessons';
+import { letterClusters } from '../engine/words';
 import { He } from './Hebrew';
 
 type ChartLetter = Pick<TaughtLetter, 'id' | 'name' | 'hebrewName' | 'translit' | 'also' | 'sound'>;
@@ -113,4 +115,29 @@ export function AlphabetChart({ alt, params = {} }: { alt: string; params?: Reco
     }
   }, [params.letters]);
   return <LetterChart items={items} marked={marked} alphabet label={alt} />;
+}
+
+/**
+ * A few letters as tiles, each as its own card, one sound: for a lesson page,
+ * `![…](demo:letter-tiles?letters=בּב)` shows Bet b beside Vet v. They read
+ * right to left, like the "Your letters" screen.
+ */
+export function LetterTiles({ alt, params = {} }: { alt: string; params?: Record<string, string> }) {
+  const items = useMemo(() => tileLetters(params.letters), [params.letters]);
+  return (
+    <div className="letter-tiles">
+      <LetterChart items={items} label={alt} />
+    </div>
+  );
+}
+
+const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
+
+/** The letters a `letter-tiles` demo shows, from its `letters` parameter; throws on one with no card. */
+export function tileLetters(param: string | undefined): TaughtLetter[] {
+  return letterClusters((param ?? '').replace(/\s/g, '')).map((letter) => {
+    const found = taughtLetter(letter, byLetter, true);
+    if (!found) throw new Error(`No letter ${letter} in the alphabet data`);
+    return found;
+  });
 }

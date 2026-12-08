@@ -25,6 +25,7 @@ import {
   typedName,
 } from './lessons';
 import type { SectionDef } from './types';
+import type { Exercise } from './lessons';
 import { findMixUp, findShapeReadings, hasVowels, isRight } from './words';
 
 /** Deterministic random numbers, so failures reproduce. */
@@ -53,7 +54,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 1, []],
+          ['1.3', 'Diacritics', 2, []],
         ],
       ],
     ]);
@@ -155,7 +156,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'shin-sin']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'shin-sin', 'dagesh']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -231,6 +232,58 @@ describe('Shin and Sin', () => {
     for (const l of dotted) expect(l.also).toBeUndefined();
     for (const w of sightReading.words) expect(w.gloss).toBeTruthy();
     expect(sightReading.known.map((k) => k.id)).toEqual(expect.arrayContaining([nfc('שׁ'), nfc('שׂ'), 'ש', 'א']));
+  });
+});
+
+describe('Dagesh', () => {
+  const dagesh = lesson('dagesh');
+  const pages = dagesh.exercises.slice(1);
+  const known = (items: { id: string; name: string; translit: string; also: string[] }[]) =>
+    items.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
+
+  it('has a page per letter, each followed by a practice and then sight reading', () => {
+    expect(dagesh.pages.map((p) => p.section)).toEqual(['Bet and Vet', 'Kaf and Khaf', 'Pe and Fe']);
+    expect(dagesh.exercises[0]).toEqual([]);
+    for (const page of pages) expect(page.map((e) => e.kind)).toEqual(['letters', 'words']);
+  });
+
+  it('practices each letter with and without its dagesh, by their own names and one sound each', () => {
+    const practised = pages.map(([p]) => (p.kind === 'letters' ? p.items.map((i) => [i.id, i.name, i.translit, i.also]) : []));
+    expect(practised).toEqual([
+      [[nfc('בּ'), 'Bet', 'b', []], ['ב', 'Vet', 'v', []]],
+      [[nfc('כּ'), 'Kaf', 'k', []], ['כ', 'Khaf', 'kh', []]],
+      [[nfc('פּ'), 'Pe', 'p', []], ['פ', 'Fe', 'f', []]],
+    ]);
+    const [bet] = pages[0];
+    if (bet.kind !== 'letters') throw new Error('no practice');
+    const vet = bet.items[1];
+    expect(findMixUp(letterWord(vet), 'b', known(bet.items), LOOK_ALIKES)?.readAs.name).toBe('Bet');
+    expect(findMixUp(letterWord(bet.items[0]), 'v', known(bet.items), LOOK_ALIKES)?.readAs.name).toBe('Vet');
+  });
+
+  it("reads a bare letter in sight reading by its missing dagesh once that's been practised, and not before", () => {
+    const words = (page: Exercise[]) => (page[1].kind === 'words' ? page[1] : null)!;
+    const [bet, kaf] = [words(pages[0]), words(pages[1])];
+    const tov = bet.words.find((w) => w.word === 'טוב')!;
+    expect(isRight(tov, 'tvv')).toBe(true);
+    expect(isRight(tov, 'tvb')).toBe(false); // no dot: Vet
+    expect(findMixUp(tov, 'tvb', known(bet.known), LOOK_ALIKES)?.readAs.name).toBe('Bet');
+    expect(isRight(bet.words.find((w) => w.word === nfc('בּרא'))!, "br'")).toBe(true);
+    const lakhem = kaf.words.find((w) => w.word === 'לכם')!;
+    expect(isRight(lakhem, 'lkhm')).toBe(true);
+    expect(isRight(lakhem, 'lkm')).toBe(false);
+    // Before the Dagesh lesson, a bare ב is still either.
+    const [[, shinSinWords]] = lesson('shin-sin').exercises;
+    if (shinSinWords.kind !== 'words') throw new Error('no sight reading');
+    const esev = shinSinWords.words.find((w) => w.word === nfc('עשׂב'))!;
+    expect(isRight(esev, "'sb") && isRight(esev, "'sv")).toBe(true);
+    // Sight Reading Words, earlier still, is untouched.
+    expect(isRight(lesson('transliteration').words.find((w) => w.word === 'טוב')!, 'tvb')).toBe(true);
+  });
+
+  it("keeps calling the bare letters Bet, Kaf and Pe in the Letters lessons", () => {
+    expect(lesson('alphabet-1').items.find((i) => i.id === 'ב')?.name).toBe('Bet');
+    expect(lesson('alphabet-3').items.find((i) => i.id === 'כ')?.name).toBe('Kaf');
   });
 });
 

@@ -1414,6 +1414,41 @@ svg.family-glyph {
   color: var(--accent);
 }
 
+/* A few letters on a lesson page (the letter-tiles demo), centered. */
+.letter-tiles .letter-chart-grid {
+  grid-template-columns: repeat(auto-fit, 110px);
+  justify-content: center;
+}
+
+.letter-tiles .letter-chart-bar {
+  justify-content: center;
+}
+
+/* The Dagesh demo: the alphabet chart under a switch that puts the dagesh on ב כ פ or takes it off. */
+.dagesh-alphabet {
+  margin: 1.25rem 0;
+  text-align: center;
+}
+
+.dagesh-alphabet .letter-chart {
+  margin-top: 0.75rem;
+  text-align: initial;
+}
+
+/* The tiles that change come in fresh, so the eye goes to them. */
+@media (prefers-reduced-motion: no-preference) {
+  .dagesh-alphabet .letter-tile.marked {
+    animation: tile-swap 0.35s ease-out;
+  }
+}
+
+@keyframes tile-swap {
+  from {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+}
+
 /* The Shin and Sin demo: a switch that slides ש's dot from one arm to the other. */
 .shin-sin {
   max-width: 22rem;

@@ -8,8 +8,9 @@
 
 import type { ComponentType } from 'react';
 import { AlphabetFamily } from './AlphabetFamily';
+import { DageshAlphabet } from './DageshAlphabet';
 import { LetterCardTour } from './LetterCardTour';
-import { AlphabetChart } from './LetterChart';
+import { AlphabetChart, LetterTiles } from './LetterChart';
 import { LetterTrees } from './LetterTree';
 import { PhoenicianChart } from './PhoenicianChart';
 import { ShinSinDemo } from './ShinSinDemo';
@@ -29,4 +30,6 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'letter-trees': LetterTrees,
   'letter-card': LetterCardTour,
   'shin-sin': ShinSinDemo,
+  'dagesh-alphabet': DageshAlphabet,
+  'letter-tiles': LetterTiles,
 };
