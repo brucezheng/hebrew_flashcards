@@ -122,6 +122,12 @@ The *ch* in German *ich*: air hissing between the middle of your tongue and the 
 
 Wikipedia: [Voiceless palatal fricative](https://en.wikipedia.org/wiki/Voiceless_palatal_fricative)
 
+## θ
+
+Like the *th* in *thin*.
+
+Wikipedia: [Voiceless dental fricative](https://en.wikipedia.org/wiki/Voiceless_dental_fricative)
+
 ## ə
 
 The *uh* sound, called schwa, like the *a* in *about*. It's what vowels with no stress on them tend to wear down to.

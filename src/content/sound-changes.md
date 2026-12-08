@@ -93,3 +93,23 @@ The Masoretes, the scribes who added the diacritics, put a dot on top of the Vav
 ## yom: today
 
 Modern Hebrew says *yom*, with a shorter *o*. Everyday Hebrew leaves the dots off, and readers just know.
+
+## katav: before-hebrew
+
+Where it starts: Hebrew's ancestor said something like *kataba*, "he wrote", as Arabic still does. Every consonant is hard: *k*, *t* and *b*.
+
+## katav: early-hebrew
+
+The last vowel wore off, leaving *katab*. This is when the word gets written down, and each letter has one sound: כ is *k*, ת is *t*, ב is *b*.
+
+## katav: later-hebrew
+
+The split. Right after a vowel, *b* softened to *v* and *t* to the *th* of *thin*. The *k* has no vowel before it, so it stayed hard. Aramaic, which Jews spoke after the exile, does the same.
+
+## katav: masoretes
+
+The Masoretes marked it with a dagesh: the dot in כּ says "hard *k*". No dot in the ת and the ב means they're soft. The letters stayed the same.
+
+## katav: today
+
+Modern Hebrew dropped the soft *th*, so ת is *t* again everywhere. ב kept both its sounds: *katav*.

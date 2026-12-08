@@ -246,7 +246,58 @@ const YOM: WordHistory = {
   ],
 };
 
-export const SOUND_HISTORIES: Record<string, WordHistory> = { reason: REASON, knight: KNIGHT, prove: PROVE, yom: YOM };
+/**
+ * "katav", he wrote, the word Arabic still says as kataba. Its sounds, by id: k;
+ * a1, a2 (the vowels after k and t); t (t, then θ after a vowel, then t again);
+ * b (b, then v after a vowel); a3 (the old ending).
+ */
+const KATAV: WordHistory = {
+  id: 'katav',
+  stages: [
+    {
+      id: 'before-hebrew',
+      era: 'Before Hebrew',
+      date: '',
+      spelling: 'not written down',
+      sounds: s('k:k', 'a1:a', 't:t', 'a2:a', 'b:b', 'a3:a'),
+      soundsLike: 'kah-tah-bah',
+    },
+    {
+      id: 'early-hebrew',
+      era: 'Early Hebrew',
+      date: 'c. 1000 BC',
+      spelling: 'כתב',
+      sounds: s('k:k', 'a1:a', 't:t', 'a2:a', 'b:b'),
+      soundsLike: 'kah-tahb',
+    },
+    {
+      id: 'later-hebrew',
+      era: 'Later Hebrew',
+      date: 'after 500 BC',
+      spelling: 'כתב',
+      sounds: s('k:k', 'a1:a', 't:θ', 'a2:a', 'b:v'),
+      soundsLike: 'kah-thahv',
+    },
+    {
+      id: 'masoretes',
+      era: 'The Masoretes',
+      date: 'c. 900 AD',
+      spelling: 'כָּתַב',
+      sounds: s('k:k', 'a1:a', 't:θ', 'a2:a', 'b:v'),
+      soundsLike: 'kah-thahv',
+    },
+    {
+      id: 'today',
+      era: 'Today',
+      date: '',
+      spelling: 'כתב',
+      sounds: s('k:k', 'a1:a', 't:t', 'a2:a', 'b:v'),
+      soundsLike: 'kah-tahv',
+    },
+  ],
+};
+
+export const SOUND_HISTORIES: Record<string, WordHistory> = { reason: REASON, knight: KNIGHT, prove: PROVE, yom: YOM, katav: KATAV };
 
 /** The word a `sound-changes` demo shows when it doesn't name one. */
 export const DEFAULT_SOUND_HISTORY = 'reason';
