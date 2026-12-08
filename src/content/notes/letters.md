@@ -40,11 +40,11 @@ Also a vowel letter: וֹ is o and וּ is u. Compare ז (crossbar on top) and �
 
 ## וֹ
 
-Holem vav: Vav with a dot on top is the vowel o. No dot, and it's Vav, `v`.
+Holem vav/male: Vav with a dot on top is the vowel o. No dot, and it's Vav, `v`.
 
 ## וּ
 
-Shureq: Vav with a dot in its middle is the vowel u. It's the same dot as a dagesh, but in a Vav it means u.
+Shuruk: Vav with a dot in its middle is the vowel u. It's the same dot as a dagesh, but in a Vav it means u.
 
 ## ז
 

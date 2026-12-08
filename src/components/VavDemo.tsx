@@ -1,5 +1,5 @@
-// The `vav` demo, for the Holem Vav and Shureq lesson: one big ו, and a switch
-// between Vav, Holem vav and Shureq. Between Holem vav and Shureq the dot
+// The `vav` demo, for the Holem Vav and Shuruk lesson: one big ו, and a switch
+// between Vav, Holem vav/male and Shuruk. Between Holem vav and Shuruk the dot
 // slides from the top (o) to the middle (u) and back; to or from Vav it fades
 // out or in where it is (v). Under it, the letter picked: its name (to hear),
 // transliteration, sound, and its note from src/content/notes/letters.md.

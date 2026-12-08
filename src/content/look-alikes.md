@@ -120,12 +120,12 @@ The dot inside is the dagesh: with it, Pe is `p`; without it, Fe is `f`.
 
 ## ו וֹ
 
-A dot on top turns Vav into the vowel o: that's Holem vav.
+A dot on top turns Vav into the vowel o: that's Holem vav/male.
 
 ## ו וּ
 
-A dot in the middle turns Vav into the vowel u: that's Shureq.
+A dot in the middle turns Vav into the vowel u: that's Shuruk.
 
 ## וֹ וּ
 
-Holem vav's dot is on top (o); Shureq's is in the middle (u).
+Holem vav/male has its dot on top (o); Shuruk has it in the middle (u).

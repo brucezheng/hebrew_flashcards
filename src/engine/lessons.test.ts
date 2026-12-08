@@ -157,7 +157,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'shin-sin', 'dagesh', 'holem-vav-shureq']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'shin-sin', 'dagesh', 'holem-vav-shuruk']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -295,8 +295,8 @@ describe('Dagesh', () => {
   });
 });
 
-describe('Holem Vav and Shureq', () => {
-  const vav = lesson('holem-vav-shureq');
+describe('Holem Vav and Shuruk', () => {
+  const vav = lesson('holem-vav-shuruk');
   const [practice, sight] = vav.exercises[1];
   const known = (items: { id: string; name: string; translit: string; also: string[] }[]) =>
     items.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
@@ -312,8 +312,8 @@ describe('Holem Vav and Shureq', () => {
   it('practices Vav and Vav as a vowel letter, each by its own name and sound', () => {
     expect(practice.items.map((i) => [i.id, i.name, i.translit, i.also])).toEqual([
       ['ו', 'Vav', 'v', []],
-      [nfc('וֹ'), 'Holem vav', 'o', []],
-      [nfc('וּ'), 'Shureq', 'u', []],
+      [nfc('וֹ'), 'Holem vav/male', 'o', []],
+      [nfc('וּ'), 'Shuruk', 'u', []],
     ]);
   });
 
@@ -331,9 +331,9 @@ describe('Holem Vav and Shureq', () => {
     const word = (w: string) => sight.words.find((x) => x.word === nfc(w))!;
     const letters = known(sight.known);
     expect(findMixUp(word('יוֹם'), 'yvm', letters, LOOK_ALIKES)?.readAs.name).toBe('Vav');
-    expect(findMixUp(word('יוֹם'), 'yum', letters, LOOK_ALIKES)?.readAs.name).toBe('Shureq');
-    expect(findMixUp(word('פּרוּ'), 'pro', letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav');
-    expect(findMixUp(word('ויאמר'), "oy'mr", letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav');
+    expect(findMixUp(word('יוֹם'), 'yum', letters, LOOK_ALIKES)?.readAs.name).toBe('Shuruk');
+    expect(findMixUp(word('פּרוּ'), 'pro', letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav/male');
+    expect(findMixUp(word('ויאמר'), "oy'mr", letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav/male');
   });
 
   it("doesn't take an o or u for sounding out once they're letters, but still an a, e or i", () => {
@@ -352,7 +352,7 @@ describe('Holem Vav and Shureq', () => {
       ['m', true],
     ]);
     expect(readLetters(yom, 'yvm', known(sight.known)).map((r) => r.right)).toEqual([true, false, true]);
-    // An o for Shureq is that letter misread, not a vowel to leave out.
+    // An o for Shuruk is that letter misread, not a vowel to leave out.
     const pru = sight.words.find((x) => x.word === nfc('פּרוּ'))!;
     expect(readLetters(pru, 'pro', known(sight.known)).map((r) => [r.typed, r.right])).toEqual([
       ['p', true],

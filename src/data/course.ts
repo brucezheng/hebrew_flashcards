@@ -102,7 +102,7 @@ const OUTLINE: SectionOrder[] = [
         lessons: [
           { id: 'shin-sin', kind: 'reading', requires: 'transliteration' },
           { id: 'dagesh', kind: 'reading', requires: 'transliteration' },
-          { id: 'holem-vav-shureq', kind: 'reading', requires: 'transliteration' },
+          { id: 'holem-vav-shuruk', kind: 'reading', requires: 'transliteration' },
         ],
       },
     ],
