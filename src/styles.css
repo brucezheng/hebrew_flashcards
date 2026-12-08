@@ -1362,32 +1362,67 @@ svg.family-glyph {
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-/* Letter trees on a lesson page, one under the other, sharing their columns so
-   each alphabet lines up down the page. Picking a letter opens its facts in a
-   popover over the page, so nothing below moves. */
+/* Letter trees on a lesson page, one at a time, with a switcher above. Every
+   tree is laid out in the same grid cell, sharing columns, so switching doesn't
+   move letters sideways. Picking a letter opens its facts
+   in a popover over the page, so nothing below moves. */
 .letter-trees {
+  margin: 1.25rem 0;
+}
+
+.letter-trees-switch {
+  display: flex;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+}
+
+.letter-trees-switch button {
+  min-width: 2.4rem;
+  padding: 0.25rem 0.6rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  background: var(--surface);
+}
+
+.letter-trees-switch button:hover {
+  background: var(--surface-2);
+}
+
+.letter-trees-switch button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.letter-trees-stack {
   display: grid;
   grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;
   column-gap: 0.45rem;
-  margin: 1.25rem 0;
 }
 
 .letter-trees-item {
   position: relative;
   display: grid;
+  grid-row: 1;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
+}
+
+/* Still laid out, so its letters keep the columns wide enough for every tree and
+   switching doesn't slide anything sideways, but it takes no height. */
+.letter-trees-item[hidden] {
+  display: grid;
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
 }
 
 .letter-trees .family-line {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-}
-
-.letter-trees-item + .letter-trees-item {
-  margin-top: 0.6rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--line);
+  /* A shorter tree keeps its shape, with the spare height under it. */
+  align-self: start;
 }
 
 .letter-trees .family-line {

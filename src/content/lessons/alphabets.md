@@ -57,13 +57,9 @@ Remember the Egyptian pictures? A few of them (an ox head, a house, water...) be
 - **Israel and Judah** wrote them too. That's Paleo-Hebrew, the letters of the kings and prophets.
 - The **Arameans** used them as well, and the Jewish people picked up the Aramaic version around the time of the exile in Babylon. That's the Hebrew you're about to learn.
 
-So Alef and A started out as the same letter: a picture of an ox head, nearly 4,000 years ago. Have a look around:
+So Alef and A started out as the same letter: a picture of an ox head, nearly 4,000 years ago.
 
-![The alphabet family tree: Egyptian pictures, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
-
-Don't worry about remembering any of this. It's just nice to know that the letters you're about to learn aren't strangers.
-
-## The Big Switch
+### The big switch
 
 Here's something that surprises a lot of people: Hebrew has been written with two different alphabets, and the one you're learning isn't the first.
 
@@ -77,11 +73,11 @@ Here's something that surprises a lot of people: Hebrew has been written with tw
 
 **The jot.** Jesus said that not one "jot" would pass from the Law (Matthew 5:18). The jot is Yod, the smallest letter, and that only works in square letters: in Paleo-Hebrew, Yod was as big as the rest.
 
-Try it below. It starts on Paleo-Hebrew: pick Aramaic, then Hebrew, and watch the letters change. Pick Yod first to see it shrink.
+Have a look around below. Pick an alphabet to see its letters, and a letter to see its family. To watch the big switch, pick Paleo-Hebrew, then Aramaic, then Hebrew. Pick Yod in Paleo-Hebrew first, and you'll see it shrink.
 
-![The alphabet family tree again, starting on Paleo-Hebrew. Pick Aramaic, then Hebrew, to watch the letters change.](demo:alphabet-family?start=paleo-hebrew)
+![The alphabet family tree: Egyptian pictures, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
 
-None of this will be on a quiz. It's just the story behind the letters you're about to learn.
+Don't worry about remembering any of this. None of it will be on a quiz. It's just nice to know that the letters you're about to learn aren't strangers.
 
 ## Abjads and Diacritics
 
@@ -89,7 +85,7 @@ Here's a fun one to start with: none of the English vowels started out as vowels
 
 ![The family trees of A, E, I, O and U, back to Egyptian pictures and across to Hebrew](demo:letter-trees?letters=AEIOU)
 
-A was Alep, a little catch in the throat, like the break in "uh-oh". E was He, an h. I was Yod, a y. O was Ayin, a sound deep in the throat that English doesn't have at all. And U was Waw, a w. Tap any letter in the trees to see what it was.
+A was Alep, a little catch in the throat, like the break in "uh-oh". E was He, an h. I was Yod, a y. O was Ayin, a sound deep in the throat that English doesn't have at all. And U was Waw, a w. Switch vowels with the buttons at the top, and tap any letter in a tree to see what it was.
 
 So how did they become vowels? When the Greeks borrowed the alphabet, they needed letters for their vowels. So they took letters for sounds Greek could do without and gave them a new job. Hebrew had a use for every one of those sounds, so it kept them as they were.
 

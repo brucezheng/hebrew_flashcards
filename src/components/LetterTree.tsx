@@ -7,8 +7,9 @@
 //   Greek → English, with Paleo-Hebrew, and Aramaic → Hebrew, branching from
 //   Phoenician. Picking a relative is up to whoever uses it.
 // - LetterTrees, for lesson pages: `![…](demo:letter-trees?letters=AEIOU)`, a
-//   tree for each English letter given. Picking a letter opens its facts in a
-//   little popover, so the page doesn't move while you explore.
+//   tree for each English letter given, one at a time with a switcher. Picking a
+//   letter opens its facts in a little popover, so the page doesn't move while
+//   you explore.
 
 import '@fontsource/noto-sans-egyptian-hieroglyphs/egyptian-hieroglyphs-400.css';
 import '@fontsource/noto-sans-imperial-aramaic/imperial-aramaic-400.css';
@@ -176,7 +177,10 @@ function FamilyArrow({ area, fork }: { area: string; fork?: 'start' | 'through' 
 let shared: LetterHistory | undefined;
 export const sharedHistory = () => (shared ??= letterHistory(letters));
 
-/** A tree for each English letter given (`letters=AEIOU`). Picking any letter in one opens its facts in a popover. */
+/**
+ * A tree for each English letter given (`letters=AEIOU`), one at a time, with a
+ * switcher above them. Picking any letter in a tree opens its facts in a popover.
+ */
 export function LetterTrees({ alt, params = {} }: { alt: string; params?: Record<string, string> }) {
   const history = sharedHistory();
   const shown = useMemo(() => {
@@ -186,26 +190,45 @@ export function LetterTrees({ alt, params = {} }: { alt: string; params?: Record
       return []; // a typo in the copy: the content tests catch it
     }
   }, [params.letters, history]);
-  /** The open popover: which tree, and which letter in it. */
-  const [open, setOpen] = useState<{ tree: number; id: string } | null>(null);
+  const [current, setCurrent] = useState(0);
+  /** The letter whose popover is open, in the tree shown. */
+  const [open, setOpen] = useState<string | null>(null);
 
   return (
     <div className="letter-trees" role="group" aria-label={alt}>
-      {shown.map((l, i) => {
-        const openHere = open?.tree === i ? open.id : undefined;
-        return (
-          <div key={l.id} className="letter-trees-item">
+      {shown.length > 1 && (
+        <div className="letter-trees-switch" role="group" aria-label="Letters">
+          {shown.map((l, i) => (
+            <button
+              key={l.id}
+              type="button"
+              aria-pressed={i === current}
+              onClick={() => {
+                setCurrent(i);
+                setOpen(null);
+              }}
+            >
+              {l.glyph}
+            </button>
+          ))}
+        </div>
+      )}
+      {/* Every tree is laid out in the same place, so they share their columns and
+          switching doesn't slide letters sideways. Only the one picked shows. */}
+      <div className="letter-trees-stack">
+        {shown.map((l, i) => (
+          <div key={l.id} className="letter-trees-item" hidden={i !== current} inert={i !== current}>
             <LetterTree
               letter={l}
               history={history}
               popover
-              openId={openHere}
-              onPick={(picked) => setOpen(openHere === picked.id ? null : { tree: i, id: picked.id })}
+              openId={i === current ? (open ?? undefined) : undefined}
+              onPick={(picked) => setOpen(open === picked.id ? null : picked.id)}
             />
-            {openHere && <LetterPopover letter={history.byId.get(openHere)!} onClose={() => setOpen(null)} />}
+            {i === current && open && <LetterPopover letter={history.byId.get(open)!} onClose={() => setOpen(null)} />}
           </div>
-        );
-      })}
+        ))}
+      </div>
     </div>
   );
 }
