@@ -1414,6 +1414,17 @@ svg.family-glyph {
   color: var(--accent);
 }
 
+/* The Dagesh demo: the alphabet chart under a switch that puts the dagesh on ב כ פ or takes it off. */
+.dagesh-alphabet {
+  margin: 1.25rem 0;
+  text-align: center;
+}
+
+.dagesh-alphabet .letter-chart {
+  margin-top: 0.75rem;
+  text-align: initial;
+}
+
 /* The Shin and Sin demo: a switch that slides ש's dot from one arm to the other. */
 .shin-sin {
   max-width: 22rem;
@@ -1485,8 +1496,22 @@ svg.family-glyph {
   transition: left 0.45s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
+/* A letter whose dagesh fades in and out (DageshFade): the letter with its dagesh, over the bare letter. */
+.dagesh-fade {
+  position: relative;
+  display: inline-block;
+}
+
+.dagesh-fade-dotted {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: opacity 0.4s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .shin-sin-dot {
+  .shin-sin-dot,
+  .dagesh-fade-dotted {
     transition: none;
   }
 }

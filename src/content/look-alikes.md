@@ -105,3 +105,15 @@ At the end of a word, Pe always has its soft sound, so Final Pe is just `f`.
 ## שׁ שׂ
 
 Shin's dot is on the right; Sin's dot is on the left.
+
+## ב בּ
+
+The dot inside is the dagesh: with it, Bet is `b`; without it, Vet is `v`.
+
+## כ כּ
+
+The dot inside is the dagesh: with it, Kaf is `k`; without it, Khaf is `kh`.
+
+## פ פּ
+
+The dot inside is the dagesh: with it, Pe is `p`; without it, Fe is `f`.

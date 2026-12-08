@@ -99,7 +99,10 @@ const OUTLINE: SectionOrder[] = [
       {
         id: 'diacritics',
         // Opens once Sight Reading is complete: the letters come first.
-        lessons: [{ id: 'shin-sin', kind: 'reading', requires: 'transliteration' }],
+        lessons: [
+          { id: 'shin-sin', kind: 'reading', requires: 'transliteration' },
+          { id: 'dagesh', kind: 'reading', requires: 'transliteration' },
+        ],
       },
     ],
   },
@@ -270,6 +273,10 @@ export const LOOK_ALIKES: string[][] = [
   ['ם', 'ס', 'מ'],
   ['ע', 'צ'],
   ['שׂ', 'שׁ'],
+  // A letter with and without the dagesh that hardens it
+  ['בּ', 'ב'],
+  ['כּ', 'כ'],
+  ['פּ', 'פ'],
   ['ך', 'ן'],
   // A final form and its ordinary form
   ['כ', 'ך'],

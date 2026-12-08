@@ -51,14 +51,16 @@ export const BARE_SHIN = 'שׁ';
  * ש, as the lessons teach it (`taught`): a letter with two sounds can be
  * written either way (ב b or v). And each card with a dagesh or dot as the
  * card has it, one sound: the dot is what says which (שׁ sh, שׂ s).
+ * `asWritten`: bare letters to read as their own card too, once the lessons
+ * have taught their dagesh (ב is then Vet, v: no dot, no b).
  */
-export function letterTable(letters: LetterEntry[]): Map<string, WordLetter> {
+export function letterTable(letters: LetterEntry[], asWritten: ReadonlySet<string> = new Set()): Map<string, WordLetter> {
   const table = new Map<string, WordLetter>();
   const read = (letter: string, l: LetterEntry): WordLetter => {
-    const taught = Array.from(letter).some(isMark) ? l : { ...l, ...l.taught };
+    const taught = Array.from(letter).some(isMark) || asWritten.has(letter) ? l : { ...l, ...l.taught };
     return {
       letter,
-      name: l.name,
+      name: taught.name,
       translit: taught.translit,
       ...(taught.also?.length ? { also: taught.also } : {}),
       sound: taught.sound,

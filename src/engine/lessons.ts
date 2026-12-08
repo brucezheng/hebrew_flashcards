@@ -3,7 +3,7 @@
 // correctly; a missed question comes back a few questions later. Names and
 // letters are multiple choice; transliterations are typed.
 
-import { isMark, nfc } from './hebrew';
+import { isMark, nfc, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, WordBankEntry } from './types';
@@ -47,6 +47,11 @@ export interface Lesson {
   complete: Copy;
   /** Letters taught on their own pages; empty except in letters lessons. */
   items: LessonItem[];
+  /**
+   * The letters shown on the lesson's card in the course: its letters, or for a
+   * lesson whose pages practise letters with a diacritic (שׁ, בּ), those.
+   */
+  preview: LessonItem[];
   review: boolean;
   /** What the practice asks about: the lesson's letters, or for a review, the letters taught earlier in its section (from its `reviewFrom` lesson on, if it has one). */
   practiceItems: LessonItem[];
@@ -99,15 +104,18 @@ export type TaughtLetter = Omit<LessonItem, 'tip'>;
  * A letter as the lessons teach it, from its card in the alphabet data (keyed by
  * NFC letter), with the card's `taught` laid over it. A bare ש is taught as one
  * letter, from Shin's card (its `taught` adds Sin's s). A letter with a mark
- * (שׁ, שׂ) is just its card: the mark says which sound it has.
+ * (שׁ, שׂ, בּ) is just its card: the mark says which sound it has. With
+ * `asCard`, so is a bare letter that has a card of its own: ב is Vet, v, as
+ * the Dagesh lesson teaches it.
  */
-export function taughtLetter(letter: string, byLetter: Map<string, LetterEntry>): TaughtLetter | undefined {
-  const entry = byLetter.get(nfc(letter)) ?? (nfc(letter) === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
+export function taughtLetter(letter: string, byLetter: Map<string, LetterEntry>, asCard = false): TaughtLetter | undefined {
+  const own = byLetter.get(nfc(letter));
+  const entry = own ?? (nfc(letter) === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
   if (!entry) return undefined;
-  const taught = Array.from(nfc(letter)).some(isMark) ? entry : { ...entry, ...entry.taught };
+  const taught = (asCard && own) || Array.from(nfc(letter)).some(isMark) ? entry : { ...entry, ...entry.taught };
   return {
     id: nfc(letter),
-    name: entry.name,
+    name: taught.name,
     hebrewName: nfc(taught.hebrewName),
     nameTranslit: taught.nameTranslit,
     translit: taught.translit,
@@ -120,6 +128,13 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
   const table = letterTable(letters);
   const known: LessonItem[] = []; // in course order: a section's lessons, then its subsections
+  /** Letters a page's practice has taught as their own card (בּ, ב Vet), in course order. */
+  const practised: LessonItem[] = [];
+  /**
+   * Bare letters sight reading reads as their own card, one sound: those whose
+   * dagesh form a practice has taught (ב is then v, as there's no dot).
+   */
+  const asWritten = new Set<string>();
 
   const build = (def: SectionDef, number: string): Section => {
     const taughtHere: LessonItem[] = [];
@@ -149,9 +164,9 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
           throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
         }
       };
-      /** A letter with its card's note as its tip, for a page's practice. */
+      /** A letter as its own card (one sound), with the card's note as its tip, for a page's practice. */
       const noted = (letter: string): LessonItem => {
-        const taught = taughtLetter(letter, byLetter);
+        const taught = taughtLetter(letter, byLetter, true);
         if (!taught) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
         // A bare ש is taught from Shin's card, so its note is Shin's too.
         const card = byLetter.get(taught.id) ?? (taught.id === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
@@ -159,12 +174,30 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         return { ...taught, tip };
       };
       const words = lesson.words.map(toWord);
+      // In order, so a practice's letters count for the sight reading after it.
       const exercises = lesson.exercises.map((page) => page.map((exercise): Exercise => {
-        if (exercise.kind === 'letters') return { kind: 'letters', source: exercise.source, items: exercise.letters.map(noted) };
+        if (exercise.kind === 'letters') {
+          const items = exercise.letters.map(noted);
+          practised.push(...items);
+          for (const item of items) {
+            const bare = stripPoints(item.id);
+            if (bare !== item.id && byLetter.get(bare)?.taught) asWritten.add(bare);
+          }
+          return { kind: 'letters', source: exercise.source, items };
+        }
         if (exercise.kind !== 'words') return exercise;
-        const items = exercise.words.map(toWord);
-        const marked = [...new Set(items.flatMap((w) => w.letters.map((l) => l.letter)))].filter((l) => Array.from(l).some(isMark));
-        return { kind: 'words', source: exercise.source, words: items, known: [...known, ...marked.map(noted)] };
+        const read = asWritten.size ? letterTable(letters, asWritten) : table;
+        const items = exercise.words.map((w) => {
+          try {
+            return wordItem(w, read);
+          } catch (e) {
+            throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
+          }
+        });
+        const marked = items.flatMap((w) => w.letters.map((l) => l.letter)).filter((l) => Array.from(l).some(isMark) || asWritten.has(l));
+        // Every letter an answer can read one as, each once: the card a practice taught replaces the letter as first taught.
+        const byId = new Map([...known, ...practised, ...marked.map(noted)].map((k) => [k.id, k]));
+        return { kind: 'words', source: exercise.source, words: items, known: [...byId.values()] };
       }));
       return {
         id: lesson.id,
@@ -178,6 +211,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         exercises,
         complete: lesson.complete,
         items,
+        preview: items.length > 0 ? items : previewOf(exercises),
         review,
         practiceItems: review ? reviewed : items,
         known: [...known],
@@ -422,6 +456,16 @@ export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Ra
     }
   }
   return { queue, total: queue.length, correct: 0, missed: 0 };
+}
+
+/** The letters with a diacritic that a lesson's page practices ask about, each once, in order. */
+function previewOf(exercises: Exercise[][]): LessonItem[] {
+  const byId = new Map<string, LessonItem>();
+  for (const exercise of exercises.flat()) {
+    if (exercise.kind !== 'letters') continue;
+    for (const item of exercise.items) if (Array.from(item.id).some(isMark)) byId.set(item.id, item);
+  }
+  return [...byId.values()];
 }
 
 /**
