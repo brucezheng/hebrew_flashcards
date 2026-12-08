@@ -1444,7 +1444,7 @@ svg.family-glyph {
   transform: translateX(-50%);
 }
 
-.sound-timeline li:has([aria-pressed='true'])::before {
+.sound-timeline li:has([aria-selected='true'])::before {
   background: var(--accent);
   border-color: var(--accent);
 }
@@ -1467,7 +1467,7 @@ svg.family-glyph {
   background: var(--surface-2);
 }
 
-.sound-timeline-node[aria-pressed='true'] {
+.sound-timeline-node[aria-selected='true'] {
   background: color-mix(in srgb, var(--accent) 14%, var(--surface));
   border-color: var(--accent);
 }
@@ -1476,13 +1476,22 @@ svg.family-glyph {
   font-weight: 600;
 }
 
-.sound-timeline-node[aria-pressed='true'] .sound-timeline-era {
+.sound-timeline-node[aria-selected='true'] .sound-timeline-era {
   color: var(--accent);
 }
 
 .sound-timeline-date {
   font-size: 0.75rem;
   color: var(--muted);
+}
+
+.sound-changes-main {
+  border-radius: 8px;
+}
+
+.sound-changes-main:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
 }
 
 .sound-changes-heading {
@@ -1617,7 +1626,8 @@ svg.family-glyph {
     display: flex;
     gap: 0.25rem;
     overflow-x: auto;
-    padding: 0 0 0.6rem;
+    /* Room for the focus ring, which the scrolling row would otherwise clip. */
+    padding: 4px 4px 0.6rem;
     border-left: none;
     border-bottom: 1.5px solid var(--line);
   }

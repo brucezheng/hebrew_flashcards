@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SOUND_HISTORIES } from '../data/soundChanges';
-import { changeSince, checkHistory, ipaText, transition, type SoundStage, type WordHistory } from './soundChanges';
+import { changeSince, checkHistory, ipaText, keyTarget, transition, type SoundStage, type WordHistory } from './soundChanges';
 
 const stage = (id: string, sounds: SoundStage['sounds']): SoundStage => ({ id, era: id, date: '', spelling: id, sounds, soundsLike: id });
 
@@ -81,5 +81,30 @@ describe('sound changes', () => {
 
   it('has histories it can show', () => {
     for (const word of Object.values(SOUND_HISTORIES)) expect(() => checkHistory(word)).not.toThrow();
+  });
+});
+
+describe('timeline keys', () => {
+  it('moves back with Up or Left and forward with Down or Right, whichever way the timeline runs', () => {
+    expect(keyTarget('ArrowUp', 2, 5)).toBe(1);
+    expect(keyTarget('ArrowLeft', 2, 5)).toBe(1);
+    expect(keyTarget('ArrowDown', 2, 5)).toBe(3);
+    expect(keyTarget('ArrowRight', 2, 5)).toBe(3);
+  });
+
+  it('stops at either end instead of wrapping', () => {
+    expect(keyTarget('ArrowUp', 0, 5)).toBe(0);
+    expect(keyTarget('ArrowDown', 4, 5)).toBe(4);
+  });
+
+  it('jumps to the first and last time with Home and End', () => {
+    expect(keyTarget('Home', 3, 5)).toBe(0);
+    expect(keyTarget('End', 1, 5)).toBe(4);
+  });
+
+  it('leaves other keys alone', () => {
+    expect(keyTarget('Enter', 2, 5)).toBeUndefined();
+    expect(keyTarget('Tab', 2, 5)).toBeUndefined();
+    expect(keyTarget('a', 2, 5)).toBeUndefined();
   });
 });

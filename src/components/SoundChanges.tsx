@@ -10,12 +10,17 @@
 // to its new syllable, sounds that dropped out fall away (or fly into the sound
 // they merged with), and new ones grow in. The sounds that changed since the time
 // before stay highlighted, so the change shows without the motion too.
+//
+// For the keyboard and screen readers the timeline is a tab list and the word
+// is its tab panel: Tab goes to the time picked, the arrow keys move to the time
+// before or after (picking it), Home and End to the first and last, and Tab
+// again into the word. A live region reads the word out when the time changes.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { DEFAULT_SOUND_HISTORY, SOUND_HISTORIES } from '../data/soundChanges';
-import { changeSince, ipaText, transition, type WordHistory } from '../engine/soundChanges';
+import { changeSince, ipaText, keyTarget, transition, type WordHistory } from '../engine/soundChanges';
 
 /** How long a sound takes to move to where it is in the new pronunciation, in ms. */
 const MOVE_MS = 800;
@@ -53,11 +58,25 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   const ghosts = useRef<HTMLDivElement>(null);
   const snapshot = useRef<Snapshot | null>(null);
   const timeline = useRef<HTMLOListElement>(null);
+  const id = useId();
+  const tabId = (i: number) => `${id}-time-${i}`;
+  const panelId = `${id}-word`;
 
   const pick = (next: number) => {
     if (next === index) return;
     snapshot.current = takeSnapshot(index, sounds.current, stage.current, ghosts.current);
     setIndex(next);
+  };
+
+  // Up and Left go back in time, Down and Right forward, whichever way the
+  // timeline runs (a column on a wide page, a row on a narrow one). It stops at
+  // either end: going on from today back to the start isn't how time works.
+  const onKeyDown = (e: KeyboardEvent<HTMLOListElement>) => {
+    const next = keyTarget(e.key, index, stages.length);
+    if (next === undefined) return;
+    e.preventDefault();
+    pick(next);
+    document.getElementById(tabId(next))?.focus();
   };
 
   useLayoutEffect(() => {
@@ -70,7 +89,7 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   // picked in view, without scrolling the page.
   useEffect(() => {
     const list = timeline.current;
-    const node = list?.querySelector('[aria-pressed="true"]');
+    const node = list?.querySelector('[aria-selected="true"]');
     if (!list || !node || list.scrollWidth <= list.clientWidth) return;
     const a = list.getBoundingClientRect();
     const b = node.getBoundingClientRect();
@@ -88,18 +107,28 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
     <div className="sound-changes" role="group" aria-label={alt}>
       <Markdown copy={ui('sound-changes.hint')} className="sound-changes-hint" />
       <div className="sound-changes-body">
-        <ol className="sound-timeline" aria-label="Points in time" ref={timeline}>
+        <ol className="sound-timeline" role="tablist" aria-label="Points in time" ref={timeline} onKeyDown={onKeyDown}>
           {stages.map((s, i) => (
-            <li key={s.id}>
-              <button type="button" className="sound-timeline-node" aria-pressed={i === index} onClick={() => pick(i)}>
+            <li key={s.id} role="presentation">
+              <button
+                type="button"
+                role="tab"
+                id={tabId(i)}
+                className="sound-timeline-node"
+                aria-label={s.date ? `${s.era}, ${s.date}` : s.era}
+                aria-selected={i === index}
+                aria-controls={panelId}
+                tabIndex={i === index ? 0 : -1}
+                onClick={() => pick(i)}
+              >
                 <span className="sound-timeline-era">{s.era}</span>
                 {s.date && <span className="sound-timeline-date">{s.date}</span>}
               </button>
             </li>
           ))}
         </ol>
-        <div className="sound-changes-main">
-          <div className="sound-changes-heading">
+        <div className="sound-changes-main" role="tabpanel" id={panelId} aria-labelledby={tabId(index)} tabIndex={0}>
+          <div className="sound-changes-heading" aria-hidden="true">
             <span className="sound-changes-era">{current.era}</span>
             {current.date && <span className="sound-changes-date">{current.date}</span>}
           </div>

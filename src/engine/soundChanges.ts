@@ -99,3 +99,25 @@ export function checkHistory(word: WordHistory): void {
     }
   }
 }
+
+/**
+ * The time a key on the timeline moves to from `index`, or undefined for a key
+ * that doesn't move. Up and Left go back, Down and Right forward; it stops at
+ * either end.
+ */
+export function keyTarget(key: string, index: number, count: number): number | undefined {
+  switch (key) {
+    case 'ArrowUp':
+    case 'ArrowLeft':
+      return Math.max(index - 1, 0);
+    case 'ArrowDown':
+    case 'ArrowRight':
+      return Math.min(index + 1, count - 1);
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return undefined;
+  }
+}
