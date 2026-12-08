@@ -181,7 +181,6 @@ function tileClasses(l: HistoryLetter, picked: boolean): string {
     picked && 'picked',
     l.name === l.glyph && 'nameless',
     l.debated && 'debated',
-    l.dropped && 'dropped',
     !l.glyph && 'unknown',
   ]
     .filter(Boolean)
@@ -243,11 +242,11 @@ function LetterDetail({
       <span className="family-line-label">{s.name}</span>
       <span className="family-line-letters">
         {relatives[s.id].length ? (
-          relatives[s.id].map(({ letter: l, direct }) => (
+          relatives[s.id].map(({ letter: l }) => (
             <button
               key={l.id}
               type="button"
-              className={`family-chip script-${l.script}${l.id === letter.id ? ' current' : ''}${direct ? '' : ' cousin'}`}
+              className={`family-chip script-${l.script}${l.id === letter.id ? ' current' : ''}`}
               title={`${l.name} (${s.name})`}
               aria-label={`${l.name}, ${s.name}`}
               aria-current={l.id === letter.id ? 'true' : undefined}

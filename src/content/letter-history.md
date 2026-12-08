@@ -16,7 +16,7 @@ The Phoenician alphabet: 22 letters, all consonants, written right to left. Each
 
 The Greeks borrowed the Phoenician letters around 800 BCE. Greek had no use for some of the throat sounds, so those letters became vowels: Alep became *A*, and Ayin became *O*. Greek soon settled on writing left to right, and the letters turned to face the other way.
 
-The faded letters (Digamma, San, Qoppa) were dropped later on.
+Three of these letters (Digamma, San and Qoppa) were dropped later on.
 
 ## english
 

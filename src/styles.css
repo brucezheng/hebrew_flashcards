@@ -1080,11 +1080,6 @@ html:has(.family) {
   color: var(--muted);
 }
 
-/* Greek letters that were dropped later. */
-.family-tile.dropped {
-  opacity: 0.5;
-}
-
 .family-tile-name {
   font-size: 0.72rem;
   line-height: 1.15;
@@ -1326,14 +1321,9 @@ svg.family-glyph {
   font-size: 1.6rem;
 }
 
-.family-chip.cousin {
-  opacity: 0.5;
-}
-
 .family-chip.current {
   background: color-mix(in srgb, var(--accent) 14%, var(--surface));
   border-color: var(--accent);
-  opacity: 1;
 }
 
 .family-story {
