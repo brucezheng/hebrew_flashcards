@@ -17,12 +17,16 @@ That's the idea behind apps like Duolingo. Formal language programs sometimes fa
 ### What's next?
 Some pages end with a quick quiz, just to help things sink in.
 
-Click the button "Start the quiz" to answer a quick question about this page, then go on to the next part of the lesson. Or click "Skip" to go straight to the home.
+Click the button "Start the quiz" to answer a few quick questions about this page, then go on to the next part of the lesson. Or click "Skip" to go straight to the home.
 
 ## Quiz: Welcome
 
 - False: Bruce is a polyglot.
   Bruce is not a polyglot. He's learned at least a bit of several languages, though, and knows a fair amount about language learning and linguistics.
+- True: The goal of this app is to help you pick up the Hebrew Bible and get *something* out of it.
+  That's what competency means here: being able to actually use the language, not just know about it.
+- False: This app is mainly about working through a formal Biblical Hebrew curriculum.
+  The app cares a lot more about you being able to read the Hebrew Bible than about covering a set list of rules and concepts.
 
 ## The mindset to learning languages
 
@@ -90,10 +94,12 @@ Practice is where the learning really happens. Practice modules are designed to 
 
 ## Quiz: How this app works
 
-- False: You should memorize everything in a lesson before moving on.
-  Read through, get the gist, and keep going. Practice is where things stick.
 - True: Practice is where most of the learning happens.
-  The lessons introduce things, and coming back to practice again and again is what makes them stick.
+  Learning a language is a skill, like running or playing an instrument. Practice is *doing the thing*, and the lessons are there to set it up.
+- False: By the end of a lesson, you should have everything in it down.
+  Lessons just introduce things. If something looks familiar by the end ("I *think* I've seen that before"), that's exactly the point.
+- True: Practice is meant to be done again and again.
+  Coming back to practice is what makes things stick. Some lessons stay locked until you've done enough of it.
 
 ## Complete
 
