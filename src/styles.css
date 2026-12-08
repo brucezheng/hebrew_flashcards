@@ -1465,6 +1465,51 @@ svg.family-glyph {
 }
 
 /*
+ * Where anchor positioning works, the highlight is a pill of its own that's
+ * anchored to the pressed button, so it slides to the next one picked (with the
+ * same timing as the Shin and Sin dot). anchor-scope keeps each switch's pill on
+ * its own buttons when a page has more than one. Elsewhere the pressed button
+ * just has the highlight as its background.
+ */
+@supports (anchor-scope: all) {
+  .segmented {
+    position: relative;
+    isolation: isolate;
+    anchor-scope: --segmented-pressed;
+  }
+
+  .segmented::before {
+    content: '';
+    position: absolute;
+    position-anchor: --segmented-pressed;
+    top: anchor(top);
+    right: anchor(right);
+    bottom: anchor(bottom);
+    left: anchor(left);
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: inset 0.45s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  .segmented button {
+    transition: color 0.45s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  .segmented button[aria-pressed='true'] {
+    anchor-name: --segmented-pressed;
+    background: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .segmented::before,
+    .segmented button {
+      transition: none;
+    }
+  }
+}
+
+/*
  * A flex box, so no line box adds space around the letter; the letter's own box
  * has room below it for descenders ש doesn't have, and the negative margin pulls
  * the name up into it. The letter is positioned (for its dot), so it sits on top
