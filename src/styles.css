@@ -1396,6 +1396,11 @@ svg.family-glyph {
   margin-bottom: 0.75rem;
 }
 
+/* Several words on one page: the hint goes with the first one only. */
+.md-demo[data-demo='sound-changes'] ~ .md-demo[data-demo='sound-changes'] .sound-changes-hint {
+  display: none;
+}
+
 .sound-changes-body {
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr);

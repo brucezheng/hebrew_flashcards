@@ -6,11 +6,27 @@ Spelling doesn't keep up. Once people agree on how to write a word, they tend to
 
 That gap between how a word is written and how it's said is what this lesson is about, because Hebrew's diacritics live right in it.
 
-## Reason, through the ages
+## Three words, through the ages
 
-Here's one English word, *reason*, from Latin to today. Pick a time and watch the sounds move: some turn into new sounds, the stress jumps to another syllable, and a few drop out altogether.
+Here are three English words, from long ago to today. Pick a time and watch the sounds move: some turn into new sounds, the stress jumps to another syllable, and a few drop out altogether.
+
+### Reason
+
+*Reason* came from Latin by way of French. Watch the stress jump to the front when English borrows it.
 
 ![The word reason from Latin to today: a timeline of seven points in time, and the word's pronunciation in IPA at the one picked, from Latin ratiˈoːnem to today's ˈriːzən. Picking another time moves the sounds to their new places, changing the ones that changed and dropping the ones that dropped out.](demo:sound-changes?word=reason)
+
+### Knight
+
+*Knight* has been English all along. Watch the *k* and the *gh* drop out, while the spelling hangs on to them.
+
+![The word knight from Old English to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from Old English kniçt to today's naɪt. Picking another time moves the sounds to their new places: the gh sound merges into the vowel, the vowel grows a second sound, and the k drops out.](demo:sound-changes?word=knight)
+
+### Prove
+
+*Prove* is how Shakespeare could rhyme *prove* with *love*. Keep an eye on its vowel around 1600.
+
+![The word prove from Latin to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from Latin proˈbaːre to today's pruːv. Picking another time moves the sounds to their new places: the b softens to v, the stress moves to the front, and the vowel shortens around 1600 before lengthening again.](demo:sound-changes?word=prove)
 
 Don't worry about reading the IPA, the letters in brackets. It's just a way linguists write sounds down, and "Sounds roughly like" spells each one the English way. What matters is watching the sounds shift while the word stays the same word.
 

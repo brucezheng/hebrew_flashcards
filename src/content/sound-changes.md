@@ -29,3 +29,51 @@ The *meat* vowel rose again and joined the one in *meet*. That's the [meet–mea
 ## reason: today
 
 Where we are now. The spelling still has the *ea* from the 1500s, a leftover from when the word sounded different.
+
+## knight: old-english
+
+Old English *cniht* meant "boy" or "servant", and every letter was said: the *c* as *k*, and the *h* like the *ch* in German *ich*.
+
+## knight: middle-english
+
+Only the spelling changed. Scribes trained in French wrote *k* before *n*, and *gh* for that throat sound. Chaucer still said both.
+
+## knight: 1400s
+
+The *gh* sound faded, and the vowel got longer to make up for it.
+
+## knight: 1500s
+
+The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift): the long *ee* split in two, *uh* gliding into *ee*.
+
+## knight: shakespeare
+
+The *k* was fading away. Falstaff calls thieves "squires of the night's body", a pun on a knight's squire, so *knight* and *night* probably already sounded alike in casual speech.
+
+## knight: today
+
+The vowel kept moving until it became *eye*. The spelling still has the *k* and the *gh*, which nobody has said for about 400 years.
+
+## prove: latin
+
+Latin *probare*, "to test". The stress is on the long *a*.
+
+## prove: old-french
+
+Between vowels, the Latin *b* softened to *v*, and the long *a* became *e*. The final *e* dropped off.
+
+## prove: middle-english
+
+English borrowed the verb and made it its own. The stress moved to the front, the *o* stretched out to a long *oh*, and the French ending *-er* gave way to the English verb ending *-en*.
+
+## prove: great-vowel-shift
+
+The Great Vowel Shift: long *oh* rose to *oo*, as in *doom*, *food* and *moon*. The *-en* ending wore away, leaving just *prove*.
+
+## prove: shakespeare
+
+Some speakers shortened the vowel, and *love* still had that same short sound, so *prove* and *love* could rhyme, as in Sonnet 116. The long *proov* was around too. *Blood* and *flood* shortened the same way; *food* and *moon* never did.
+
+## prove: today
+
+The long *oo* won. Meanwhile *love*, *come* and *son* moved on to the *uh* of "strut", and the rhyme broke. Poets still rhyme *prove* with *love*, out of habit.

@@ -55,6 +55,19 @@ describe('sound changes', () => {
     expect(transition(WORD, 0, 2).dropped).toContainEqual({ id: 'i', into: 'a' });
   });
 
+  it('grows a split-off sound out of its parent, and merges it back going the other way', () => {
+    const split: WordHistory = {
+      id: 'split',
+      stages: [
+        stage('one', [{ id: 'k', ipa: 'k' }, { id: 'v', ipa: 'iː' }]),
+        stage('two', [{ id: 'k', ipa: 'k' }, { id: 'v', ipa: 'ə' }, { id: 'g', ipa: 'i', splitFrom: 'v' }]),
+      ],
+    };
+    expect(transition(split, 0, 1).added).toEqual([{ id: 'g', from: 'v' }]);
+    expect(transition(split, 1, 0).dropped).toEqual([{ id: 'g', into: 'v' }]);
+    expect(changeSince(split.stages[0], split.stages[1].sounds[2])).toBe('added');
+  });
+
   it('keeps the stress mark as one sound that moves to the front of reason', () => {
     const reason = SOUND_HISTORIES.reason;
     const french = reason.stages.findIndex((s) => s.id === 'old-french');

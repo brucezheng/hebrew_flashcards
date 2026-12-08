@@ -84,7 +84,127 @@ const REASON: WordHistory = {
   ],
 };
 
-export const SOUND_HISTORIES: Record<string, WordHistory> = { reason: REASON };
+/**
+ * "knight", English from the start: Old English cniht, "boy, servant". Its
+ * sounds, by id: k (lost by 1600); n; i (i, iː, then ə, then a); ç, the throat
+ * sound written h and later gh (merged into the vowel, lengthening it); g, the
+ * glide the long vowel grew in the Great Vowel Shift (i, then ɪ); t.
+ */
+const KNIGHT: WordHistory = {
+  id: 'knight',
+  stages: [
+    {
+      id: 'old-english',
+      era: 'Old English',
+      date: 'c. 900',
+      spelling: 'cniht',
+      sounds: s('k:k', 'n:n', 'i:i', 'ç:ç', 't:t'),
+      soundsLike: 'k-nicht',
+    },
+    {
+      id: 'middle-english',
+      era: 'Middle English',
+      date: 'c. 1100–1400',
+      spelling: 'knyght, knight',
+      sounds: s('k:k', 'n:n', 'i:i', 'ç:ç', 't:t'),
+      soundsLike: 'k-nicht',
+    },
+    {
+      id: '1400s',
+      era: 'Late Middle English',
+      date: 'c. 1400s',
+      spelling: 'knight',
+      sounds: [...s('k:k', 'n:n'), { id: 'i', ipa: 'iː', merges: ['ç'] }, ...s('t:t')],
+      soundsLike: 'k-neet',
+    },
+    {
+      id: '1500s',
+      era: 'Early Modern English',
+      date: 'c. 1500s',
+      spelling: 'knight',
+      sounds: [...s('k:k', 'n:n', 'i:ə'), { id: 'g', ipa: 'i', splitFrom: 'i' }, ...s('t:t')],
+      soundsLike: 'k-nuh-eet',
+    },
+    {
+      id: 'shakespeare',
+      era: 'Shakespeare',
+      date: 'c. 1600',
+      spelling: 'knight',
+      sounds: s('n:n', 'i:ə', 'g:i', 't:t'),
+      soundsLike: 'nuh-eet',
+    },
+    {
+      id: 'today',
+      era: 'Today',
+      date: '',
+      spelling: 'knight',
+      sounds: s('n:n', 'i:a', 'g:ɪ', 't:t'),
+      soundsLike: 'nite',
+    },
+  ],
+};
+
+/**
+ * "prove", from Latin probare through Old French prover. Its sounds, by id:
+ * p; r; o (o, oː, uː, then ʊ around 1600, and uː again); b (b, then v); a, the
+ * Latin long a (eː in French); r2 and e, the Latin ending; and the English verb
+ * ending -en (schwa, n) that took the place of the French -er for a while.
+ */
+const PROVE: WordHistory = {
+  id: 'prove',
+  stages: [
+    {
+      id: 'latin',
+      era: 'Latin',
+      date: '',
+      spelling: 'probare',
+      sounds: [...s('p:p', 'r:r', 'o:o'), stress(), ...s('b:b', 'a:aː', 'r2:r', 'e:e')],
+      soundsLike: 'pro-BAH-reh',
+    },
+    {
+      id: 'old-french',
+      era: 'Old French',
+      date: 'c. 1100',
+      spelling: 'prover',
+      sounds: [...s('p:p', 'r:r', 'o:o'), stress(), ...s('b:v', 'a:eː', 'r2:r')],
+      soundsLike: 'pro-VAIR',
+    },
+    {
+      id: 'middle-english',
+      era: 'Middle English',
+      date: 'c. 1200–1400',
+      spelling: 'proven',
+      sounds: [stress(true), ...s('p:p', 'r:r', 'o:oː', 'b:v', 'schwa:ə', 'n:n')],
+      soundsLike: 'PROH-ven',
+    },
+    {
+      id: 'great-vowel-shift',
+      era: 'Early Modern English',
+      date: 'c. 1400–1600',
+      spelling: 'prove',
+      sounds: s('p:p', 'r:r', 'o:uː', 'b:v'),
+      soundsLike: 'proov',
+    },
+    {
+      id: 'shakespeare',
+      era: 'Shakespeare',
+      date: 'c. 1600',
+      spelling: 'prove',
+      sounds: s('p:p', 'r:r', 'o:ʊ', 'b:v'),
+      soundsLike: 'proov, short as in put',
+    },
+    {
+      id: 'today',
+      era: 'Today',
+      date: '',
+      spelling: 'prove',
+      sounds: s('p:p', 'r:r', 'o:uː', 'b:v'),
+      soundsLike: 'proov',
+    },
+  ],
+};
+
+export const SOUND_HISTORIES: Record<string, WordHistory> = { reason: REASON, knight: KNIGHT, prove: PROVE };
 
 /** The word a `sound-changes` demo shows when it doesn't name one. */
 export const DEFAULT_SOUND_HISTORY = 'reason';

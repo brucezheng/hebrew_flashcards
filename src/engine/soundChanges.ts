@@ -11,6 +11,8 @@ export interface Sound {
   ipa: string;
   /** Sounds from earlier stages that merged into this one (the i of Old French ɛi into ɛː). */
   merges?: string[];
+  /** A new sound that split off from this earlier one (the i of knight's əi, out of iː). */
+  splitFrom?: string;
   /** The stress mark moved to another syllable here. */
   moved?: boolean;
 }
@@ -67,12 +69,19 @@ export function transition(word: WordHistory, from: number, to: number): Transit
   const after = word.stages[to].sounds;
   const beforeIds = new Set(before.map((s) => s.id));
   const afterIds = new Set(after.map((s) => s.id));
-  // A merge from anywhere in the word's history, so a jump across several stages
-  // still shows the sound joining (or, going back, splitting off) the right one.
-  const mergedInto = new Map<string, string>();
-  for (const stage of word.stages) for (const s of stage.sounds) for (const m of s.merges ?? []) mergedInto.set(m, s.id);
+  // Each sound that merged into another, or split off from one, with that other
+  // sound, from anywhere in the word's history: so a jump across several stages
+  // still shows a sound joining or splitting off the right one, whichever way
+  // the jump goes (going back, a merge splits and a split merges).
+  const joined = new Map<string, string>();
+  for (const stage of word.stages) {
+    for (const s of stage.sounds) {
+      for (const m of s.merges ?? []) joined.set(m, s.id);
+      if (s.splitFrom) joined.set(s.id, s.splitFrom);
+    }
+  }
   const partner = (id: string, present: Set<string>) => {
-    const other = mergedInto.get(id);
+    const other = joined.get(id);
     return other && present.has(other) ? other : undefined;
   };
   return {
