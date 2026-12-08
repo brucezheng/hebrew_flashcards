@@ -16,9 +16,7 @@ English borrowed the word from the French the Normans brought over in 1066. Engl
 
 ## reason: shakespeare
 
-By Shakespeare's day the [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift) had moved English long vowels up a step, and long *eh* rose to *ay*. The second syllable, with no stress on it, weakened to *uh*, and the *ea* spelling came in to mark this vowel, the one in *meat* and *sea*.
-
-Now listen to it: *reason* sounded like *raisin*. So when Falstaff says "if reasons were as plentiful as blackberries" (1597), the audience heard raisins, and got the joke.
+The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift) raised long *eh* to *ay*, and the unstressed ending faded to *uh*. So *reason* sounded like *raisin*, and when Falstaff says "if reasons were as plentiful as blackberries" (1597), the audience heard raisins.
 
 ## reason: 1700s
 
