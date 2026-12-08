@@ -312,6 +312,27 @@ export function placeAt(
   return page - 2 < lesson.items.length ? { name: 'teach', index: page - 2 } : { name: 'ready' };
 }
 
+/** A way on from a reading page: start what it asks (its quiz, practice or sight reading), or go straight to the next page. */
+export type PageWay = 'ask' | 'next';
+
+/**
+ * The ways on from reading page `page` (0 is the first): `main`, the button Enter
+ * presses, and `other`, a second button beside it, if there is one. A page that
+ * asks nothing just goes on. One that asks something asks it, with no way past,
+ * until the lesson is complete; then going on comes first and asking second. On
+ * the dev server (`dev`) going on is always offered, to get around while writing.
+ */
+export function pageWays(
+  lesson: Pick<Lesson, 'kind' | 'exercises'>,
+  page: number,
+  completed: boolean,
+  dev: boolean,
+): { main: PageWay; other: PageWay | null } {
+  if (lesson.kind !== 'reading' || !lesson.exercises[page]?.[0]) return { main: 'next', other: null };
+  if (completed) return { main: 'next', other: 'ask' };
+  return { main: 'ask', other: dev ? 'next' : null };
+}
+
 /** Every lesson in a list of sections, in course order. */
 export function lessonsIn(sections: Section[]): Lesson[] {
   return sections.flatMap((s) => [...s.lessons, ...lessonsIn(s.sections)]);

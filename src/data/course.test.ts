@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Copy } from '../engine/types';
-import { readingPages } from './course';
+import { pageHeadingProblem, readingPages } from './course';
 
 const file = 'lessons/test.md';
 const intro = (text: string): Copy => ({ text, file, section: null });
@@ -68,5 +68,24 @@ describe('readingPages', () => {
     expect(() =>
       readingPages(file, intro('Page one.'), [section('Sight Reading: a', '- שׁמים'), section('Sight Reading: b', '- עשׂה')]),
     ).toThrow(/same kind/);
+  });
+});
+
+describe('pageHeadingProblem', () => {
+  it('refuses a heading that would make a page into a quiz, practice or sight reading', () => {
+    for (const name of ['Quiz', 'Quiz: Alef', 'Practice', 'Practice: Bet', 'Sight Reading', ' Sight Reading: words ']) {
+      expect([name, pageHeadingProblem(name)]).toEqual([name, expect.any(String)]);
+    }
+  });
+
+  it('refuses "Complete", the end screen\'s heading', () => {
+    expect(pageHeadingProblem('Complete')).not.toBeNull();
+    expect(pageHeadingProblem(' Complete ')).not.toBeNull();
+  });
+
+  it('takes any other heading, even one that starts with the same words', () => {
+    for (const name of ['The alphabet', 'Quizzes later', 'Practice makes perfect', 'Completed', 'A quiz']) {
+      expect([name, pageHeadingProblem(name)]).toEqual([name, null]);
+    }
   });
 });

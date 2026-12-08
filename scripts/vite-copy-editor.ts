@@ -1,12 +1,14 @@
 // Dev-server endpoint for the in-app copy editor (src/copy/editor.tsx):
 // POST /__copy { file, section, text } writes one piece of copy to its Markdown
-// file in src/content/. Only in `npm run dev`; builds don't include it.
+// file in src/content/, and { file, section, heading } renames that section (or
+// the file's "# Title", when section is null). Only in `npm run dev`; builds
+// don't include it.
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import { CopyFormatError, setCopyText } from '../src/copy/format.ts';
+import { CopyFormatError, renameCopySection, setCopyText } from '../src/copy/format.ts';
 
 const MAX_BODY = 200_000;
 // Paths under src/content/: plain names, slash-separated, ending in .md.
@@ -48,15 +50,16 @@ export function copyEditor(): Plugin {
         });
         req.on('end', async () => {
           try {
-            const { file, section, text } = JSON.parse(raw) as { file?: unknown; section?: unknown; text?: unknown };
+            const { file, section, text, heading } = JSON.parse(raw) as { file?: unknown; section?: unknown; text?: unknown; heading?: unknown };
             if (typeof file !== 'string' || !COPY_FILE.test(file)) return reply(res, 400, { error: 'Bad file name' });
             if (section !== null && typeof section !== 'string') return reply(res, 400, { error: 'Bad section' });
-            if (typeof text !== 'string') return reply(res, 400, { error: 'Bad text' });
+            // Either new text for the section, or a new heading for it.
+            if ((typeof text === 'string') === (typeof heading === 'string')) return reply(res, 400, { error: 'Send text or heading' });
             const path = resolve(contentDir, file);
             if (!path.startsWith(contentDir + sep)) return reply(res, 400, { error: 'Bad file name' });
 
             const before = await readFile(path, 'utf8');
-            const after = setCopyText(before, section, text);
+            const after = typeof heading === 'string' ? renameCopySection(before, section, heading) : setCopyText(before, section, text as string);
             if (after !== before) await writeFile(path, after);
             reply(res, 200, { ok: true, changed: after !== before });
           } catch (e) {
