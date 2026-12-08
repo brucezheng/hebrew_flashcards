@@ -13,15 +13,26 @@ export interface LetterHistory {
   byId: Map<string, HistoryLetter>;
 }
 
-/** The letters of every alphabet, with Hebrew's names and sounds as the lessons teach them. */
+/**
+ * The letters of every alphabet, with Hebrew's names and sounds as the lessons teach
+ * them. Paleo-Hebrew and Aramaic letters take the same names, without the sounds,
+ * which were not quite the same then.
+ */
 export function letterHistory(letters: LetterEntry[]): LetterHistory {
   const taught = new Map(alphabetChart(letters).map((l) => [l.id, l]));
-  const hebrew = HISTORY_LETTERS.hebrew.map((l) => {
-    const t = taught.get(l.glyph ?? '');
-    if (!t) throw new Error(`No letter ${l.glyph} in the alphabet data`);
-    return { ...l, name: t.name, sound: soundLabel(t) };
-  });
-  const scripts = { ...HISTORY_LETTERS, hebrew };
+  const named = (script: 'paleo-hebrew' | 'aramaic' | 'hebrew', withSound: boolean) =>
+    HISTORY_LETTERS[script].map((l) => {
+      const key = l.id.slice(l.id.indexOf(':') + 1);
+      const t = taught.get(key);
+      if (!t) throw new Error(`No letter ${key} in the alphabet data`);
+      return withSound ? { ...l, name: t.name, sound: soundLabel(t) } : { ...l, name: t.name };
+    });
+  const scripts = {
+    ...HISTORY_LETTERS,
+    'paleo-hebrew': named('paleo-hebrew', false),
+    aramaic: named('aramaic', false),
+    hebrew: named('hebrew', true),
+  };
   const byId = new Map(SCRIPTS.flatMap((s) => scripts[s.id]).map((l) => [l.id, l]));
   return { scripts, byId };
 }

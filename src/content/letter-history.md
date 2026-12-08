@@ -1,6 +1,6 @@
 # Letter history
 
-Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing system lesson). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first five are the alphabets, shown above their letters. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
+Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing system lesson). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first seven are the alphabets, shown above their letters. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
 
 ## egyptian
 
@@ -22,11 +22,23 @@ The faded letters (Digamma, San, Qoppa) were dropped later on.
 
 Greek settlers brought their letters to Italy, where the Etruscans borrowed them, and the Romans got them from the Etruscans. English is written with the Roman (Latin) letters, plus J, U and W, which were added much later.
 
+## paleo-hebrew
+
+The Hebrew of the kings and prophets. Around David's time, Israel and Judah were writing the Phoenician letters, and by Isaiah's they'd given them a look of their own. See the long, curving tails on Kaf, Mem and Nun? Same 22 letters, with the same names.
+
+Here's the twist: the letters you're learning don't come from these! Pick Aramaic to see where they do come from.
+
+## aramaic
+
+The Arameans lived in what's now Syria, and they wrote the Phoenician letters too. Their language ended up everywhere: the Persian Empire ran on Aramaic, from Egypt to India. These are its letters as the empire wrote them, around 500 BCE.
+
+Look how far they've come. The loops on Bet, Dalet and Resh have opened up, Ayin's eye is open at the top, and Yod has gone small. A lot of them already look like the letters you're about to learn.
+
 ## hebrew
 
-During and after the exile in Babylon, the Jewish people picked up Aramaic and its alphabet, which was the Phoenician alphabet as the Arameans wrote it. Over the next few centuries it became the square script you're learning. It still has the same 22 letters, in the same order!
+After the exile in Babylon, Jewish scribes kept on writing with the Aramaic letters, Hebrew included. Over the next few centuries those letters squared up into the script you're learning. By Jesus' time, most Hebrew scrolls were written like this (minus the vowel points, which came much later).
 
-Before the exile, Hebrew was written in Paleo-Hebrew, a close cousin of Phoenician.
+It still has the same 22 letters, in the same order, with the same names!
 
 ## א
 
@@ -68,6 +80,8 @@ Tet became Greek Theta (Θ). The Romans didn't need it, so no English letter com
 
 Yod means "arm" or "hand". It became Greek Iota and then *I*. *J* started out as a way of writing *I*, and only became a letter of its own around 500 years ago.
 
+Yod also shrank on its way to Hebrew. In Paleo-Hebrew it's as big as any other letter, Aramaic made it small, and in Hebrew it's the smallest letter of all. That's why "not one jot" (Matthew 5:18) means "not even the smallest letter": the jot is Yod!
+
 ## כ
 
 Kap means "palm of the hand". It became Greek Kappa and then *K*.
@@ -83,6 +97,8 @@ Samek became Greek Xi (Ξ), a *ks* sound. Xi didn't make it into English: *X* co
 ## ע
 
 Ayin means "eye", and *O* is still a round eye. Greek had no use for Ayin's sound deep in the throat, so it became the vowel *O*. Later, Greek made a second O for a long *o* sound: Omega (Ω).
+
+On the Hebrew side, Aramaic opened the eye at the top, and that's how ע got its shape.
 
 ## פ
 

@@ -1,11 +1,13 @@
 // Where the letters came from: the Egyptian pictures the first alphabet
-// borrowed, the Phoenician letters, and what those became in Greek, English and
-// square Hebrew. The alphabet family tree on a lesson page
+// borrowed, the Phoenician letters, and what those became in Greek and English,
+// in Paleo-Hebrew, and in Aramaic and the square Hebrew that came from it. The
+// alphabet family tree on a lesson page
 // (`![…](demo:alphabet-family)`, AlphabetFamily.tsx) draws it.
 //
 // Each letter names the one it came from (`from`), so a letter's family is
-// everything that shares an ancestor with it. Hebrew's names and sounds come
-// from the alphabet data, as the lessons teach them (engine/letterHistory.ts).
+// everything that shares an ancestor with it. Hebrew's names and sounds, and the
+// names of the Paleo-Hebrew and Aramaic letters, come from the alphabet data, as
+// the lessons teach them (engine/letterHistory.ts).
 //
 // Sources: Wikipedia's Proto-Sinaitic script table (the Egyptian sign behind
 // each letter, by Gardiner number) and Phoenician alphabet table (names,
@@ -13,12 +15,12 @@
 // `alt` names the main alternative; where no one knows the picture, there is no
 // glyph. The stories about each letter are copy, in src/content/letter-history.md.
 
-export type ScriptId = 'egyptian' | 'phoenician' | 'greek' | 'english' | 'hebrew';
+export type ScriptId = 'egyptian' | 'phoenician' | 'greek' | 'english' | 'paleo-hebrew' | 'aramaic' | 'hebrew';
 
 export interface ScriptDef {
   id: ScriptId;
   name: string;
-  /** When it starts, roughly. */
+  /** Roughly when it starts, or (Aramaic) when its letters looked like the ones shown. */
   date: string;
   /** The alphabet it came from, in the tree. */
   parent?: ScriptId;
@@ -32,14 +34,20 @@ export const SCRIPTS: ScriptDef[] = [
   { id: 'phoenician', name: 'Phoenician', date: 'c. 1050 BCE', parent: 'egyptian' },
   { id: 'greek', name: 'Greek', date: 'c. 800 BCE', parent: 'phoenician' },
   { id: 'english', name: 'English', date: 'today', parent: 'greek', via: 'Etruscan and Latin' },
-  { id: 'hebrew', name: 'Hebrew', date: 'c. 300 BCE', parent: 'phoenician', via: 'Aramaic' },
+  { id: 'paleo-hebrew', name: 'Paleo-Hebrew', date: 'c. 1000 BCE', parent: 'phoenician' },
+  { id: 'aramaic', name: 'Aramaic', date: 'c. 500 BCE', parent: 'phoenician' },
+  { id: 'hebrew', name: 'Hebrew', date: 'c. 300 BCE', parent: 'aramaic' },
 ];
 
 export interface HistoryLetter {
   /** `<script>:<key>`, unique across alphabets. */
   id: string;
   script: ScriptId;
-  /** The character. Phoenician is drawn from PHOENICIAN_GLYPHS instead; Egyptian is null where no one knows the picture. */
+  /**
+   * The character. Phoenician and Paleo-Hebrew have the Hebrew letter here, and are
+   * drawn from PHOENICIAN_GLYPHS and PALEO_HEBREW_GLYPHS. Egyptian is null where no
+   * one knows the picture.
+   */
   glyph: string | null;
   name: string;
   /** What it says, roughly. */
@@ -188,13 +196,34 @@ const ENGLISH_LETTERS: HistoryLetter[] = Object.entries(ENGLISH).map(([letter, f
   from: from.includes(':') ? from : id('greek', from),
 }));
 
-/** Square Hebrew, via Aramaic. Names and sounds are filled in from the alphabet data. */
+/** Paleo-Hebrew: the same 22 letters, as Israel and Judah wrote them. Names are filled in from the alphabet data. */
+const PALEO_HEBREW_LETTERS: HistoryLetter[] = KEYS.map((key) => ({
+  id: id('paleo-hebrew', key),
+  script: 'paleo-hebrew',
+  glyph: key,
+  name: key,
+  from: id('phoenician', key),
+}));
+
+/**
+ * Aramaic, as the Persian Empire wrote it (Unicode's Imperial Aramaic letters,
+ * which run in the same order from U+10840). Names are filled in from the alphabet data.
+ */
+const ARAMAIC_LETTERS: HistoryLetter[] = KEYS.map((key, i) => ({
+  id: id('aramaic', key),
+  script: 'aramaic',
+  glyph: String.fromCodePoint(0x10840 + i),
+  name: key,
+  from: id('phoenician', key),
+}));
+
+/** Square Hebrew, from Aramaic. Names and sounds are filled in from the alphabet data. */
 const HEBREW_LETTERS: HistoryLetter[] = KEYS.map((key) => ({
   id: id('hebrew', key),
   script: 'hebrew',
   glyph: key,
   name: key,
-  from: id('phoenician', key),
+  from: id('aramaic', key),
 }));
 
 export const HISTORY_LETTERS: Record<ScriptId, HistoryLetter[]> = {
@@ -202,5 +231,7 @@ export const HISTORY_LETTERS: Record<ScriptId, HistoryLetter[]> = {
   phoenician: PHOENICIAN_LETTERS,
   greek: GREEK_LETTERS,
   english: ENGLISH_LETTERS,
+  'paleo-hebrew': PALEO_HEBREW_LETTERS,
+  aramaic: ARAMAIC_LETTERS,
   hebrew: HEBREW_LETTERS,
 };

@@ -1,20 +1,23 @@
 // The alphabet family tree, for lesson pages: `![…](demo:alphabet-family)`, or
 // `demo:alphabet-family?start=phoenician` to open on another alphabet than
 // Egyptian. On the left, a short family tree of alphabets: Egyptian pictures,
-// Phoenician, then Greek and English on one branch and Hebrew on the other.
-// Pick one and its letters fill the main panel, left to right in every alphabet.
-// Hebrew, Phoenician and Egyptian were written the other way, but the chart stays
+// Phoenician, then three branches: Greek and English, Paleo-Hebrew, and Aramaic
+// and the square Hebrew that came from it. Pick one and its letters fill the main
+// panel, left to right in every alphabet. Hebrew, Aramaic, Paleo-Hebrew,
+// Phoenician and Egyptian were written the other way, but the chart stays
 // left to right so a letter stays near what it became: Alep and A share a place,
 // and Waw only has a short way to go as it splits into F, U, V, W and Y. Pick a
 // letter to see its family in every alphabet, and its story (src/content/letter-history.md).
 
 import '@fontsource/noto-sans-egyptian-hieroglyphs/egyptian-hieroglyphs-400.css';
+import '@fontsource/noto-sans-imperial-aramaic/imperial-aramaic-400.css';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { copy, findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { letters } from '../data/alphabet';
 import { SCRIPTS, type HistoryLetter, type ScriptDef, type ScriptId } from '../data/letterHistory';
-import { PHOENICIAN_GLYPHS } from '../data/phoenicianGlyphs';
+import { PALEO_HEBREW_GLYPHS } from '../data/paleoHebrewGlyphs';
+import { PHOENICIAN_GLYPHS, type Glyph as Outline } from '../data/phoenicianGlyphs';
 import { closest, family, familyKey, letterHistory, type LetterHistory } from '../engine/letterHistory';
 
 /** How long a letter takes to move to what it became, in ms. */
@@ -24,7 +27,12 @@ const STAGGER_MS = 14;
 const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)';
 
 const SCRIPT_BY_ID = new Map(SCRIPTS.map((s) => [s.id, s]));
-const LANG: Partial<Record<ScriptId, string>> = { greek: 'el', hebrew: 'he' };
+const LANG: Partial<Record<ScriptId, string>> = { greek: 'el', aramaic: 'arc', hebrew: 'he' };
+/** The alphabets drawn as outlines, since no font the app loads has them. */
+const OUTLINES: Partial<Record<ScriptId, Record<string, Outline>>> = {
+  phoenician: PHOENICIAN_GLYPHS,
+  'paleo-hebrew': PALEO_HEBREW_GLYPHS,
+};
 
 /** Where the letters were, the moment before the alphabet changed. */
 interface Snapshot {
@@ -146,10 +154,11 @@ function tileClasses(l: HistoryLetter, picked: boolean): string {
     .join(' ');
 }
 
-/** A letter as its alphabet writes it. Phoenician is drawn, since no font the app loads has it. */
+/** A letter as its alphabet writes it. Phoenician and Paleo-Hebrew are drawn, since no font the app loads has them. */
 function Glyph({ letter }: { letter: HistoryLetter }) {
-  if (letter.script === 'phoenician') {
-    const g = PHOENICIAN_GLYPHS[letter.glyph ?? ''];
+  const outlines = OUTLINES[letter.script];
+  if (outlines) {
+    const g = outlines[letter.glyph ?? ''];
     return (
       <svg className="family-glyph" viewBox={g.viewBox} aria-hidden="true">
         <path d={g.d} />
@@ -244,11 +253,15 @@ function LetterDetail({
         {cell(scripts.egyptian, 'eg')}
         <FamilyArrow area="a1" />
         {cell(scripts.phoenician, 'ph')}
-        <FamilyArrow area="a2" />
+        <FamilyArrow area="a2" fork="start" />
         {cell(scripts.greek, 'gr')}
         <FamilyArrow area="a3" />
         {cell(scripts.english, 'en')}
-        <FamilyArrow area="a4" branch />
+        <FamilyArrow area="b1" fork="through" />
+        {cell(scripts['paleo-hebrew'], 'pa')}
+        <FamilyArrow area="b2" fork="end" />
+        {cell(scripts.aramaic, 'ar')}
+        <FamilyArrow area="a4" />
         {cell(scripts.hebrew, 'he')}
       </div>
       {story && <Markdown copy={story} className="family-story" />}
@@ -256,26 +269,23 @@ function LetterDetail({
   );
 }
 
-/** A drawn arrow between two alphabets. The shaft stretches; the head stays one size. */
-function FamilyArrow({ area, branch = false }: { area: string; branch?: boolean }) {
+/**
+ * A drawn arrow between two alphabets. The shaft stretches; the head stays one size.
+ * Phoenician's three arrows are a fork: a trunk runs down from the first, past the
+ * second, and bends into the last.
+ */
+function FamilyArrow({ area, fork }: { area: string; fork?: 'start' | 'through' | 'end' }) {
   return (
-    <span className={`family-line-arrow${branch ? ' branch' : ''}`} style={{ gridArea: area }} aria-hidden="true">
-      {branch ? (
-        <svg className="family-arrow-branch" viewBox="0 0 28 28">
-          <polyline points="2,2 24,24" />
-          <polyline points="15,24 24,24 24,15" />
+    <span className={`family-line-arrow${fork ? ` fork-${fork}` : ''}`} style={{ gridArea: area }} aria-hidden="true">
+      <span className="family-arrow-body">
+        <svg className="family-arrow-shaft" viewBox="0 0 8 2" preserveAspectRatio="none">
+          <line x1="0" y1="1" x2="8" y2="1" vectorEffect="non-scaling-stroke" />
         </svg>
-      ) : (
-        <>
-          <svg className="family-arrow-shaft" viewBox="0 0 8 2" preserveAspectRatio="none">
-            <line x1="0" y1="1" x2="8" y2="1" vectorEffect="non-scaling-stroke" />
-          </svg>
-          <svg className="family-arrow-head" viewBox="0 0 8 12">
-            <line x1="0" y1="6" x2="6.5" y2="6" />
-            <polyline points="1,1.5 6.5,6 1,10.5" />
-          </svg>
-        </>
-      )}
+        <svg className="family-arrow-head" viewBox="0 0 8 12">
+          <line x1="0" y1="6" x2="6.5" y2="6" />
+          <polyline points="1,1.5 6.5,6 1,10.5" />
+        </svg>
+      </span>
     </span>
   );
 }

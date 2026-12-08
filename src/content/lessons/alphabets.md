@@ -54,13 +54,34 @@ Here's some good news before we start: if you can read English, you already know
 Remember the Egyptian pictures? A few of them (an ox head, a house, water...) became the Phoenician letters. Then the family split:
 
 - The **Greeks** borrowed the letters, and passed them on to the Romans, whose letters we use for English.
-- The **Arameans** used them too, and the Jewish people picked up the Aramaic version around the time of the exile in Babylon. That's the Hebrew you're about to learn.
+- **Israel and Judah** wrote them too. That's Paleo-Hebrew, the letters of the kings and prophets.
+- The **Arameans** used them as well, and the Jewish people picked up the Aramaic version around the time of the exile in Babylon. That's the Hebrew you're about to learn.
 
 So Alef and A started out as the same letter: a picture of an ox head, nearly 4,000 years ago. Have a look around:
 
-![The alphabet family tree: Egyptian pictures, then Phoenician, which split into Greek and English on one side and Hebrew on the other. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
+![The alphabet family tree: Egyptian pictures, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
 
 Don't worry about remembering any of this. It's just nice to know that the letters you're about to learn aren't strangers.
+
+## The Big Switch
+
+Here's something that surprises a lot of people: Hebrew has been written with two different alphabets, and the one you're learning isn't the first.
+
+**Paleo-Hebrew, for the kings and prophets.** Around David's time, Israel and Judah were writing the Phoenician letters, and over the next couple of centuries they gave them a look of their own. It's the script carved into King Hezekiah's water tunnel under Jerusalem, around 700 BCE. It's on letters sent to the army commander at Lachish as the Babylonians closed in. And it's on two tiny silver scrolls from around 600 BCE, with the blessing "The LORD bless you and keep you" (Numbers 6:24). They're the oldest Bible verses anyone has found.
+
+**Aramaic, the language of empires.** Meanwhile, the Arameans' language was spreading. By Hezekiah's day it was what diplomats spoke: when an Assyrian commander shouted threats at Jerusalem's walls, Hezekiah's officials asked him to please speak Aramaic, so the people listening on the wall wouldn't understand (2 Kings 18:26). Later on, the whole Persian Empire ran on Aramaic, from Egypt to India.
+
+**The switch.** In 586 BCE, Babylon destroyed Jerusalem and took many of its people into exile. In Babylon, and back home under the Persians, Jewish scribes wrote in Aramaic, with Aramaic letters, and before long they were writing Hebrew with those letters too. Over the next few centuries, the letters squared up into the ones you're learning. The Talmud remembers it: it calls the square letters "Assyrian writing", because they came from the east, and one view there says they arrived with Ezra. (Another says they were the letters all along.)
+
+**Paleo-Hebrew didn't vanish overnight.** By Jesus' time, most Hebrew scrolls were written in square letters, and Paleo-Hebrew had become the old-fashioned script, a bit like the Old English letters on a newspaper's masthead. Some of the Dead Sea Scrolls write God's name in Paleo-Hebrew, right in the middle of square letters. Jewish coins used it until the last revolt against Rome, in 132–135 CE. And the Samaritans still write with a descendant of it today.
+
+**The jot.** Jesus said that not one "jot" would pass from the Law (Matthew 5:18). The jot is Yod, the smallest letter, and that only works in square letters: in Paleo-Hebrew, Yod was as big as the rest.
+
+Try it below. It starts on Paleo-Hebrew: pick Aramaic, then Hebrew, and watch the letters change. Pick Yod first to see it shrink.
+
+![The alphabet family tree again, starting on Paleo-Hebrew. Pick Aramaic, then Hebrew, to watch the letters change.](demo:alphabet-family?start=paleo-hebrew)
+
+None of this will be on a quiz. It's just the story behind the letters you're about to learn.
 
 ## Abjads and Diacritics
 

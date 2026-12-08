@@ -1111,6 +1111,11 @@ svg.family-glyph {
   font-family: Georgia, 'Times New Roman', serif;
 }
 
+.script-aramaic .family-glyph {
+  font-family: 'Noto Sans Imperial Aramaic', sans-serif;
+  font-size: 1.9rem;
+}
+
 .script-hebrew .family-glyph {
   font-family: var(--font-he);
   font-size: 2.2rem;
@@ -1177,17 +1182,22 @@ svg.family-glyph {
 }
 
 /* The letter's family across the panel: Egyptian → Phoenician → Greek → English,
-   and Hebrew under Greek. The letter columns stay as wide as their letters; the
-   arrows grow to fill the space between them. On a narrow page the letters wrap. */
+   with Paleo-Hebrew, and Aramaic → Hebrew, branching from Phoenician under Greek.
+   The letter columns stay as wide as their letters; the arrows grow to fill the
+   space between them. On a narrow page the letters wrap. */
 .family-line {
+  --line-row-gap: 0.35rem;
+  /* From the top of a row to the middle of its letters, where the arrows run. */
+  --line-arrow-y: 2.38rem;
   display: grid;
   width: 100%;
   grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;
   grid-template-areas:
     'eg a1 ph a2 gr a3 en'
-    '. . . a4 he . .';
+    '. . . b1 pa . .'
+    '. . . b2 ar a4 he';
   column-gap: 0.45rem;
-  row-gap: 0.35rem;
+  row-gap: var(--line-row-gap);
   margin: 0.85rem 0 0.35rem;
   align-items: start;
 }
@@ -1216,13 +1226,52 @@ svg.family-glyph {
   padding: 0.4rem 0;
 }
 
-/* A drawn arrow, lined up with the letters. The shaft grows; the head does not. */
+/* A drawn arrow, lined up with the letters. The shaft grows; the head does not.
+   The arrow fills its row's height, so a fork's trunk can run down through it. */
 .family-line-arrow {
+  position: relative;
+  align-self: stretch;
+  color: var(--muted);
+}
+
+.family-arrow-body {
   display: flex;
   align-items: center;
   height: 2.2rem;
-  margin-top: 1.28rem;
-  color: var(--muted);
+  margin-top: calc(var(--line-arrow-y) - 1.1rem);
+}
+
+/* Phoenician's fork: the trunk drops from the start of the arrow to Greek, past
+   the one to Paleo-Hebrew, and bends into the one to Aramaic. It crosses the gap
+   between rows, so the pieces join up. */
+.family-line-arrow[class*='fork-']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  border-left: 1.5px solid currentColor;
+}
+
+.family-line-arrow.fork-start::before {
+  top: calc(var(--line-arrow-y) - 0.75px);
+  bottom: calc(-1 * var(--line-row-gap));
+}
+
+.family-line-arrow.fork-through::before {
+  top: 0;
+  bottom: calc(-1 * var(--line-row-gap));
+}
+
+.family-line-arrow.fork-end::before {
+  top: 0;
+  width: 0.55rem;
+  height: calc(var(--line-arrow-y) + 0.75px);
+  border-bottom: 1.5px solid currentColor;
+  border-bottom-left-radius: 6px;
+}
+
+/* Starts a little inside the bend, so the two join without a seam. */
+.family-line-arrow.fork-end .family-arrow-body {
+  margin-left: 0.4rem;
 }
 
 .family-line-arrow svg {
@@ -1248,16 +1297,6 @@ svg.family-glyph {
   width: 0.62rem;
   height: 0.8rem;
   flex: none;
-}
-
-/* The branch down to Hebrew is a longer diagonal, its tip still beside the letter. */
-.family-line-arrow.branch {
-  justify-content: flex-end;
-}
-
-.family-arrow-branch {
-  width: min(2.05rem, 100%);
-  height: 2.05rem;
 }
 
 .family-chip {
