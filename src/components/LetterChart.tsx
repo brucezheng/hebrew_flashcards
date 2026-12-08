@@ -3,7 +3,8 @@
 // "Your letters" screen at the end of a letters lesson reads right to left, the
 // way Hebrew does. The whole alphabet (AlphabetChart, the `alphabet-chart` demo)
 // reads left to right, the same way as the family tree, so Alef sits where A
-// does. A lesson's letters there are in red, and Play says only those.
+// does, on the same white cards as the tree's letters. A lesson's letters there
+// are in red, and Play says only those.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from '../audio/speaker';

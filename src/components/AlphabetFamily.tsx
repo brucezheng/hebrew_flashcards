@@ -310,15 +310,10 @@ function LetterDetail({
 function FamilyArrow({ area, fork }: { area: string; fork?: 'start' | 'through' | 'end' }) {
   return (
     <span className={`family-line-arrow${fork ? ` fork-${fork}` : ''}`} style={{ gridArea: area }} aria-hidden="true">
-      <span className="family-arrow-body">
-        <svg className="family-arrow-shaft" viewBox="0 0 8 2" preserveAspectRatio="none">
-          <line x1="0" y1="1" x2="8" y2="1" vectorEffect="non-scaling-stroke" />
-        </svg>
-        <svg className="family-arrow-head" viewBox="0 0 8 12">
-          <line x1="0" y1="6" x2="6.5" y2="6" />
-          <polyline points="1,1.5 6.5,6 1,10.5" />
-        </svg>
-      </span>
+      <span className="family-arrow-shaft" />
+      <svg className="family-arrow-head" viewBox="0 0 8 12">
+        <polyline points="1,1.5 6.5,6 1,10.5" />
+      </svg>
     </span>
   );
 }
