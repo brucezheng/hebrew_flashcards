@@ -14,12 +14,12 @@ export function PhoenicianChart({ alt }: { alt: string }) {
         {HISTORY_LETTERS.phoenician.map((l) => {
           const g = PHOENICIAN_GLYPHS[l.glyph ?? ''];
           return (
-            <li key={l.id} className="letter-tile static" aria-label={`${l.name}, ${l.romanized}`}>
+            <li key={l.id} className="letter-tile static">
               <svg className="letter-tile-glyph" viewBox={g.viewBox} aria-hidden="true">
                 <path d={g.d} />
               </svg>
-              <span className="letter-tile-name" aria-hidden="true">{l.name}</span>
-              <span className="letter-tile-sound" aria-hidden="true">{l.romanized}</span>
+              <span className="letter-tile-name">{l.name}</span>
+              <span className="letter-tile-sound">{l.romanized}</span>
             </li>
           );
         })}

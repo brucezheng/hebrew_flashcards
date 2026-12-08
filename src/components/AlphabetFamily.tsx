@@ -187,8 +187,11 @@ function LetterDetail({
 }) {
   const story = findCopy('letter-history.md', familyKey(letter, history.byId));
   return (
-    <section className="family-detail" aria-live="polite">
-      <LetterFacts letter={letter} />
+    <section className="family-detail">
+      {/* Only the facts are read out when the letter changes, not the whole tree and story. */}
+      <div aria-live="polite">
+        <LetterFacts letter={letter} />
+      </div>
       <LetterTree letter={letter} history={history} onPick={(l) => onPick(l.script, l.id)} />
       {story && <Markdown copy={story} className="family-story" />}
     </section>

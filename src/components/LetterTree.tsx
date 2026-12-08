@@ -200,7 +200,7 @@ export function LetterTrees({ alt, params = {} }: { alt: string; params?: Record
         <div className="letter-trees-switch" role="group" aria-label="Letters">
           {shown.map((l, i) => (
             <button
-              key={l.id}
+              key={`${i}:${l.id}`}
               type="button"
               aria-pressed={i === current}
               onClick={() => {
@@ -217,7 +217,7 @@ export function LetterTrees({ alt, params = {} }: { alt: string; params?: Record
           switching doesn't slide letters sideways. Only the one picked shows. */}
       <div className="letter-trees-stack">
         {shown.map((l, i) => (
-          <div key={l.id} className="letter-trees-item" hidden={i !== current} inert={i !== current}>
+          <div key={`${i}:${l.id}`} className="letter-trees-item" hidden={i !== current} inert={i !== current}>
             <LetterTree
               letter={l}
               history={history}
@@ -255,7 +255,19 @@ function LetterPopover({ letter, onClose }: { letter: HistoryLetter; onClose: ()
     };
     place();
     window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    // The tree's letters change size when a font arrives, or the column changes width.
+    const item = box.current?.parentElement;
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(place);
+    if (item) [item, ...item.querySelectorAll('.family-chip')].forEach((el) => observer?.observe(el));
+    return () => {
+      window.removeEventListener('resize', place);
+      observer?.disconnect();
+    };
+  }, [letter.id]);
+
+  // Focus moves into the box, so a screen reader reads it; Escape sends it back.
+  useEffect(() => {
+    box.current?.focus({ preventScroll: true });
   }, [letter.id]);
 
   useEffect(() => {
@@ -263,6 +275,10 @@ function LetterPopover({ letter, onClose }: { letter: HistoryLetter; onClose: ()
       box.current?.parentElement?.querySelector<HTMLElement>(`[data-letter="${CSS.escape(letter.id)}"]`);
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      // Only when focus is in these trees (or nowhere): Escape elsewhere isn't ours.
+      const active = document.activeElement;
+      const trees = box.current?.closest('.letter-trees');
+      if (active && active !== document.body && !trees?.contains(active)) return;
       e.stopPropagation(); // caught on the way down, before the app's Esc = back
       onClose();
       anchor()?.focus();
@@ -282,7 +298,7 @@ function LetterPopover({ letter, onClose }: { letter: HistoryLetter; onClose: ()
   }, [letter.id, onClose]);
 
   return (
-    <div ref={box} className="letter-pop" role="dialog" aria-label={`${letter.name}, ${SCRIPT_BY_ID.get(letter.script)!.name}`}>
+    <div ref={box} className="letter-pop" role="dialog" tabIndex={-1} aria-label={`${letter.name}, ${SCRIPT_BY_ID.get(letter.script)!.name}`}>
       <LetterFacts letter={letter} />
     </div>
   );
