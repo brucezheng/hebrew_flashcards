@@ -94,6 +94,10 @@ The purpose of lessons is to introduce concepts. You're not expected to have int
 
 Practice is where the learning really happens. Practice modules are designed to be repeated. Often lesson blocks will be locked until you do enough practice.
 
+### What's next?
+
+That's it for the intro! Next up is an introduction to the Hebrew writing system.
+
 ## Quiz: How this app works
 
 - True: Learning a language is a skill, like playing an instrument or a sport.
