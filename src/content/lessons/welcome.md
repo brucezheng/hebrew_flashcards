@@ -1,18 +1,21 @@
 # Welcome
 
-Welcome to Learn Biblical Hebrew, my app for learning the language of the Hebrew Bible!
+Welcome to Learn Biblical Hebrew!
 
 ![White stone letters spelling "ברוכים הבאים" on a garden wall at the entrance to Jerusalem](images/welcome-jerusalem.jpg)
 
 *That says ברוכים הבאים (berukhim haba'im), "welcome"! It greets you at the entrance to Jerusalem. Image: "Jerusalem entrance hello sign" by Djampa, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jerusalem_entrance_hello_sign.jpg)*
 
-My goal with this app is to help you learn Hebrew with as much fun and as little friction as possible!
-
-#### About me
+#### Who am I?
 Hi, I'm Bruce! I am a software engineer for BibleProject and was a bible nerd before that. I grew up in a bilingual household and also spent some years as an adult traveling the world to learn various languages. I am not a polyglot, but I do have a decent amount of linguistics and language acquisition under my belt.
 
+#### Who is this App for?
+Anyone who is interested in the Hebrew Bible. This app will develop competency in Biblical Hebrew, which means that it will give you the ability to pick up the bible in hebrew and get *something* out of it. The app is a lot less interested in covering a specific set of formal language cirriculum, since in my opinion those may emphasize specific language rules and concepts more than competency.
+
+That's the idea behind apps like Duolingo. Formal language programs sometimes fail to impart actualy competency, so you get outcomes like people taking spanish for years but then completely failing to actually do anything when encountered with the actual language. Now, I have many thoughts about Duolingo and am not really going to replicate it, but the sentiment of emphasizing that competency over formal cirriculum is something that I empathize with.
+
 ### What's next?
-Some pages end with a quick quiz, just to help things sink in. No pressure!
+Some pages end with a quick quiz, just to help things sink in.
 
 Click the button "Start the quiz" to answer a quick question about this page, then go on to the next part of the lesson. Or click "Skip" to go straight to the home.
 
@@ -37,12 +40,12 @@ Now, I find language learning to be a lot more enjoyable. One of the reasons I l
 
 ### A helpful mindset
 
-1. Embrace discomfort and failure as a part of learning. School teaches us that it's possible to get a 90/100 on every assignment, but in real life there are many things where you can't shortcut around the "being incredibly bad" stage, language learning being one of these things. Frequent failure is the optimal mode for our brain to be in to learn as quickly as possible. 
-2. Don't have a scarcity mindset towards memory. You will forget things all the time. Forgetting something and then remembering it is HOW our brains learn language.
-3. You should not stress about consciously understanding everything in a language. Languages are very complicated and fully understanding every nuance of a language is never necessary for using it. You probably do not understand that much about your legs (what muscles are there, how do the muscle strands coordinate, what muscles are active at which moment in your running motion), but you can use them. The necessary changes that were made to your brain to learn how to run never surfaced to the conscious part of your brain.
-4. As a specific application of (3): you should not stress about memorizing grammatical rules. Did you memorize a rule to know that it's "I go" but "He go**es**"? Language rules aren't really learned until they are internalized, and when they are internalized they aren't explicit, they just feel "right" or "wrong" to us. I think explicitly learning grammar can be a step to that outcome, but it's not even necessary.
-5. Consistent, repeated exposure over time is the main driver of language learning. It just takes a lot of time. You cannot expect it to happen quickly and while you can speed it up by studying more, it will still take a super long time.
-6. The benefit of learning a language does not come all at once when you know it fluently. You can get a lot out of learning a language even if it's just a bit, and this is especially true for Biblical Hebrew! Even if 10% of church goers knew how to read just the Hebrew alphabet (which takes less than a week to know), I feel like that would make a significant impact on how we read and relate to the Bible.
+1. **Embrace discomfort and failure as a part of learning.** School teaches us that it's possible to get a 90/100 on every assignment, but in real life there are many things where you can't shortcut around the "being incredibly bad" stage, language learning being one of these things. Frequent failure is the optimal mode for our brain to be in to learn as quickly as possible. 
+2. Don't have a scarcity mindset towards memory. **You will forget things all the time.** Forgetting something and then remembering it is HOW our brains learn language.
+3. **You should not stress about consciously understanding everything in a language.** Languages are very complicated and fully understanding every nuance of a language is never necessary for using it. You probably do not understand that much about your legs (what muscles are there, how do the muscle strands coordinate, what muscles are active at which moment in your running motion), but you can use them. The necessary changes that were made to your brain to learn how to run never surfaced to the conscious part of your brain.
+4. As a specific application of (3): **you should not stress about memorizing grammatical rules.** Did you memorize a rule to know that it's "I go" but "He go**es**"? Language rules aren't really learned until they are internalized, and when they are internalized they aren't explicit, they just feel "right" or "wrong" to us. I think explicitly learning grammar can be a step to that outcome, but it's not even necessary.
+5. Consistent, repeated exposure over time is the main driver of language learning. **It takes time.** You cannot expect it to happen quickly and while you can speed it up by studying more, it will still take a super long time.
+6. The benefit of learning a language does not come all at once when you know it fluently. **You can get a lot out of learning a language even if it's just a bit,** and this is especially true for Biblical Hebrew! Even if 10% of church goers knew how to read just the Hebrew alphabet (which takes less than a week to know), I feel like that would make a significant impact on how we read and relate to the Bible.
 
 ### What's next?
 
@@ -69,19 +72,21 @@ We'll explore how I am applying my language learning mindset to the app.
 
 *A little practice, again and again. Image: "Piano Practice" by George Goodwin Kilburne, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:George_Goodwin_Kilburne_Piano_practiceFXD.jpg)*
 
-### Breeze through the lessons, hammer it out in practice
+### Instruction vs *Doing the thing*
 
-Here's the most important thing to know about this app: **you don't need to memorize the lessons.**
+Languages are a skill. Skills require practice.
 
-The lessons introduce new things: a few letters, a sound, a rule. Read through, get the gist, and keep going. If it doesn't stick yet, that's totally fine! That's what practice is for.
+Learning a language is like learning any other skill, such as playing an instrument or a sport. In those contexts, instruction is helpful, but its purpose is mainly to set you *so that you can practice well*. Most all of the skill development happens when you are *doing the thing*.
 
-Practice is where the learning really happens. You'll read real Hebrew over and over, and each practice is something you can come back to as many times as you like. Anything that hasn't stuck yet comes back around on its own, so you don't need to keep track of it.
+Watching videos on running form is helpful, but you don't develop aerobically until you actually start running. Running is *doing the thing*.
 
-Think of a video game: there's a short tutorial that shows you the controls, and then you're out in the open world, where you actually get good by playing. The lessons are the tutorial. Practice is the open world.
+In this application, the practice modules are *doing the thing*. The instruction is there to set up and guide the practice.
 
-### What's next?
+### Posture towards the lessons and practice
 
-A couple of quick questions, then we'll jump right into the Hebrew writing system!
+The purpose of lessons is introduce concepts. You're not expected to have internalized anything by the end of a lesson, only exposed to it. The point is to encounter something and go "oh yeah, that looks familiar. I *think* I've seen that before".
+
+Practice is where the learning really happens. Practice modules are designed to be repeated. Often lesson blocks will be locked until you do enough practice.
 
 ## Quiz: How this app works
 
