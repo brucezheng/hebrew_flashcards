@@ -87,13 +87,13 @@ Here's a fun one to start with: none of the English vowels started out as vowels
 
 A was Alep, a little catch in the throat, like the break in "uh-oh". E was He, an h. I was Yod, a y. O was Ayin, a sound deep in the throat that English doesn't have at all. And U was Waw, a w. Switch vowels with the buttons at the top, and tap any letter in a tree to see what it was.
 
-So how did they become vowels? When the Greeks borrowed the alphabet, they needed letters for their vowels. So they took letters for sounds Greek could do without and gave them a new job. Hebrew had a use for every one of those sounds, so it kept them as they were.
+In fact, the alphabet they all came from didn't have a single vowel. Here's the whole thing:
 
 ![The Phoenician alphabet: 22 letters, each with its name and sound](demo:phoenician-chart)
 
 *The Phoenician Alphabet*
 
-This is the Phoenician alphabet, which is related to many alphabets you probably are familiar with, including the English alphabet. Here's something to notice about this alphabet though: There's no vowels written down. Oh, they said vowels for sure. They just didn't write them down. Why not? Probably because they didn't even think about it because it wasn't necessary.
+Twenty-two letters, and no vowels written down. Oh, they said vowels for sure. They just didn't write them down. Why not? Probably because they didn't even think about it because it wasn't necessary.
 
 What's this say?
 
@@ -103,7 +103,7 @@ While the vowels are nice to have, you didn't actually need them to read the top
 
 An alphabet system without letters for vowels is called an "Abjad".
 
-Writing down the vowels explicitly was a later idea, and it was probably done because languages such as Greek worked differently, where vowels are important to know.
+Writing the vowels down was a later idea. When the Greeks borrowed the alphabet, they needed letters for their vowels, since Greek leans on its vowels much more. So they took letters for sounds Greek could do without and gave them a new job. That's how A, E, I, O and U got their start. Hebrew had a use for every one of those sounds, so it kept them as they were, and stayed an abjad.
 
 ### How "no vowels" this works in hebrew writing
 

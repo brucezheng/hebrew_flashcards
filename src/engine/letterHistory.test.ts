@@ -60,10 +60,13 @@ describe('letter history data', () => {
     expect(get('hebrew', 'ת').name).toBe('Tav');
   });
 
-  it('names Paleo-Hebrew and Aramaic letters the same way, without the sounds', () => {
+  it('names Paleo-Hebrew and Aramaic letters the same way, with the Phoenician sounds', () => {
     for (const script of ['paleo-hebrew', 'aramaic'] as const) {
       expect(scripts[script].map((l) => l.name)).toEqual(scripts.hebrew.map((l) => l.name));
-      expect(scripts[script].every((l) => l.sound === undefined)).toBe(true);
+      expect(scripts[script].every((l) => l.sound)).toBe(true);
+      expect(get(script, 'ב').sound).toBe('b');
+      expect(get(script, 'ו').sound).toBe('w');
+      expect(get(script, 'ש').sound).toBe('sh or s');
     }
   });
 
