@@ -124,7 +124,7 @@ Never takes dagesh forte, so it behaves like the gutturals. Compare ד, which ha
 
 ## שׂ
 
-Dot on the left: Sin. Same sound as ס. (*Sinister* is Latin for "left".)
+Dot on the left: Sin. Same sound as ס.
 
 ## שׁ
 
