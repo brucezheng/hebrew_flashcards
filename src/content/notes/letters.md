@@ -8,11 +8,11 @@ Guttural. Silent: it carries a vowel, as in אָב av "father". At most a catch 
 
 ## בּ
 
-Begadkefat letter (בגדכפת): the dot (dagesh lene) marks the hard sound. Without it, ב is v. Compare כ: ב has a square corner and a short tail at the bottom right.
+Bet, with a dagesh: the hard sound, `b`. Without the dot it's Vet (ב), `v`.
 
 ## ב
 
-Begadkefat letter (בגדכפת) without dagesh lene: the soft sound. With the dot, בּ is b. Compare כ: ב has a square corner and a short tail at the bottom right.
+Vet: Bet with no dagesh, the soft sound, `v`. With the dot it's Bet (בּ), `b`.
 
 ## גּ
 
@@ -56,11 +56,11 @@ The smallest letter; it hangs from the top of the line. Also a vowel letter: ִ�
 
 ## כּ
 
-Begadkefat letter (בגדכפת): the dagesh lene marks the hard sound. Without it, כ is ch. Compare ב, which has a square corner.
+Kaf, with a dagesh: the hard sound, `k`. Without the dot it's Khaf (כ), `kh`.
 
 ## כ
 
-Begadkefat letter (בגדכפת) without dagesh lene: the soft sound. At the end of a word it is written ך. Compare ב, which has a square corner.
+Khaf: Kaf with no dagesh, the soft sound, `kh`. With the dot it's Kaf (כּ), `k`.
 
 ## ך
 
@@ -96,11 +96,11 @@ Guttural. Originally a sound from deep in the throat; usually silent today. Like
 
 ## פּ
 
-Begadkefat letter (בגדכפת): the dagesh lene marks the hard sound. Without it, פ is f.
+Pe, with a dagesh: the hard sound, `p`. Without the dot it's Fe (פ), `f`.
 
 ## פ
 
-Begadkefat letter (בגדכפת) without dagesh lene: the soft sound. At the end of a word it is written ף.
+Fe: Pe with no dagesh, the soft sound, `f`. With the dot it's Pe (פּ), `p`. 
 
 ## ף
 
@@ -124,11 +124,11 @@ Never takes dagesh forte, so it behaves like the gutturals. Compare ד, which ha
 
 ## שׂ
 
-Dot on the left: sin. Same sound as ס.
+Dot on the left: Sin. Same sound as ס.
 
 ## שׁ
 
-Dot on the right: shin.
+Dot on the right: Shin.
 
 ## תּ
 

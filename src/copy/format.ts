@@ -69,6 +69,42 @@ export function copyTextProblem(text: string): string | null {
     : null;
 }
 
+/** Problems with `name` as a new title or section heading, or null if it's fine. */
+export function headingProblem(name: string): string | null {
+  if (!name.trim()) return 'A heading needs some text.';
+  if (/[\r\n]/.test(name)) return 'A heading is one line.';
+  if (name.trim().startsWith('#')) return "Leave out the #: it's added for you.";
+  return null;
+}
+
+/**
+ * Rename one section (or the file's "# Title", when `section` is null), leaving
+ * the rest of the file exactly as it was. A file with no title gets one.
+ */
+export function renameCopySection(src: string, section: string | null, name: string): string {
+  const problem = headingProblem(name);
+  if (problem) throw new CopyFormatError(problem);
+  const heading = name.trim();
+  const ls = lines(src);
+  if (section === null) {
+    const t = titleLine(ls);
+    if (t < 0) return `# ${heading}\n\n${src.replace(/^\s*/, '')}`;
+    ls[t] = `# ${heading}`;
+  } else {
+    const keyOf = (l: string) => {
+      const m = SECTION.exec(l);
+      return m ? key(m[1]) : undefined;
+    };
+    const at = ls.findIndex((l) => keyOf(l) === key(section));
+    if (at < 0) throw new CopyFormatError(`There's no "## ${section}" to rename`);
+    if (ls.some((l, i) => i !== at && keyOf(l) === key(heading))) {
+      throw new CopyFormatError(`There's already a "## ${heading}" in this file: give each its own heading.`);
+    }
+    ls[at] = `## ${heading}`;
+  }
+  return ls.join('\n');
+}
+
 /**
  * Replace the text of one section (or of the intro, when `section` is null),
  * leaving the rest of the file exactly as it was. A section that doesn't exist

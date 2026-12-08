@@ -25,7 +25,7 @@ export interface Copy {
 export interface LetterEntry {
   /** The letter as written, with dagesh or shin/sin dot if it has one: 'בּ', 'ב', 'שׁ'. */
   letter: string;
-  /** English name: 'Bet', 'Final Kaf'. */
+  /** English name: 'Bet', 'Final Kaf'. A soft begadkefat letter goes by its own: 'Vet', 'Khaf', 'Fe'. */
   name: string;
   /** Pointed Hebrew name. The audio button speaks this. */
   hebrewName: string;
@@ -46,10 +46,12 @@ export interface LetterEntry {
    * How the lessons and Sight Reading take the bare letter when it has more
    * than one sound (ב b or v, כ k or kh, פ p or f, ש sh or s, from Shin's card):
    * both transliterations (`translit` first, then `also`), both sounds, and the
-   * name people usually say. Either transliteration is right for the bare
-   * letter. The flashcards keep each form's own transliteration, sound and name.
+   * name people usually say (Bet for ב, which is Vet with no dagesh). Either
+   * transliteration is right for the bare letter. The flashcards, and lessons
+   * once the dagesh has been taught, keep each form's own transliteration,
+   * sound and name.
    */
-  taught?: Partial<Pick<LetterEntry, 'translit' | 'also' | 'sound' | 'hebrewName' | 'nameTranslit'>>;
+  taught?: Partial<Pick<LetterEntry, 'name' | 'translit' | 'also' | 'sound' | 'hebrewName' | 'nameTranslit'>>;
 }
 
 export type VowelClass = 'A' | 'E' | 'I' | 'O' | 'U';
@@ -74,11 +76,21 @@ export interface VowelEntry {
 
 // ---------- Course ----------
 
-/** True/false questions on one page of a reading lesson: its "## Quiz" section, and the questions in it. */
-export interface LessonQuiz {
-  source: Copy;
-  questions: import('./quiz').TrueFalse[];
-}
+/**
+ * What a reading lesson asks straight after one of its pages, from a section
+ * after that page in its file (several in a row are asked in turn):
+ *
+ * - 'quiz', "## Quiz": true/false questions.
+ * - 'letters', "## Practice": a practice on a few letters, each asked the three
+ *   ways (see Direction), the others in the list as the wrong answers.
+ * - 'words', "## Sight Reading": words to type the transliteration of, in order.
+ *
+ * `source` is the whole section, for the copy editor.
+ */
+export type PageExercise =
+  | { kind: 'quiz'; source: Copy; questions: import('./quiz').TrueFalse[] }
+  | { kind: 'letters'; source: Copy; letters: string[] }
+  | { kind: 'words'; source: Copy; words: WordBankEntry[] };
 
 /**
  * 'reading': pages of text, each optionally followed by true/false questions.
@@ -119,11 +131,11 @@ export interface LessonDef {
   /** 'reading' lessons: the pages after the first, one per `##` section of the file. */
   pages: Copy[];
   /**
-   * 'reading' lessons: each page's true/false questions, asked straight after
-   * that page, or null. Indexed by page: 0 is the first page (`intro`), 1 is
-   * `pages[0]` and so on. Empty for other kinds.
+   * 'reading' lessons: what each page asks straight after it, in order (a quiz,
+   * a letters practice, sight reading), or nothing. Indexed by page: 0 is the
+   * first page (`intro`), 1 is `pages[0]` and so on. Empty for other kinds.
    */
-  quizzes: (LessonQuiz | null)[];
+  exercises: PageExercise[][];
   /** 'words' lessons: the words practice draws from. */
   words: WordBankEntry[];
   /** Shown on the "Lesson complete" screen, from a "## Complete" section; may be empty. */

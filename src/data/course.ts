@@ -1,6 +1,7 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { parseTrueFalse } from '../engine/quiz';
-import type { Copy, Direction, LessonDef, LessonKind, LessonQuiz, SectionDef, WordBankEntry } from '../engine/types';
+import { nfc, stripPoints } from '../engine/hebrew';
+import type { Copy, Direction, LessonDef, LessonKind, PageExercise, SectionDef, WordBankEntry } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
 import { GLOSSES } from './glosses';
@@ -14,11 +15,16 @@ import { PSALM_2 } from './psalm2';
 //                                    'reading' lessons: one more page per section
 //                                      (no text before the first "##": that
 //                                      section is page 1, with its heading),
-//                                      except "## Quiz" sections: true/false
-//                                      questions on the page just before, asked
-//                                      before the next page (format in
-//                                      src/engine/quiz.ts). Headings must differ,
-//                                      so use "## Quiz: <page>" for several.
+//                                      except these, which ask about the page
+//                                      just before, before the next page:
+//                                      "## Quiz": true/false questions (format
+//                                      in src/engine/quiz.ts);
+//                                      "## Practice": a list of letters
+//                                      ("- שׁ"), each asked three ways;
+//                                      "## Sight Reading": a list of words
+//                                      ("- שׁמים") to transliterate.
+//                                      Headings must differ, so use
+//                                      "## Quiz: <page>" for several.
 //                                    'letters' lessons: one section per letter
 //                                      taught, headed by the letter, holding its tip
 //                                    'review' lessons: no sections; they quiz the
@@ -92,9 +98,11 @@ const OUTLINE: SectionOrder[] = [
       },
       {
         id: 'diacritics',
-        // Placeholder until the real lessons are written; keep the ID for the first one.
         // Opens once Sight Reading is complete: the letters come first.
-        lessons: [{ id: 'diacritics-intro', kind: 'reading', requires: 'transliteration' }],
+        lessons: [
+          { id: 'shin-sin', kind: 'reading', requires: 'transliteration' },
+          { id: 'dagesh', kind: 'reading', requires: 'transliteration' },
+        ],
       },
     ],
   },
@@ -110,10 +118,31 @@ function glossed(bank: WordBankEntry[]): WordBankEntry[] {
   return bank.map((entry) => ({ ...entry, gloss: GLOSSES[entry.word] }));
 }
 
-/** In a reading lesson, a section of true/false questions: "## Quiz", or "## Quiz: <anything>" to tell several apart. */
-const QUIZ_SECTION = /^Quiz(?::|$)/;
+/**
+ * In a reading lesson, the sections that ask about the page before them
+ * instead of being a page: "## Quiz" (true/false questions), "## Practice"
+ * (letters) and "## Sight Reading" (words). Anything after a colon tells
+ * several apart: "## Quiz: <anything>".
+ */
+const EXERCISE_SECTIONS: { heading: RegExp; kind: PageExercise['kind'] }[] = [
+  { heading: /^Quiz(?::|$)/, kind: 'quiz' },
+  { heading: /^Practice(?::|$)/, kind: 'letters' },
+  { heading: /^Sight Reading(?::|$)/, kind: 'words' },
+];
 /** In any lesson, the text on its "Lesson complete" screen. */
 const COMPLETE_SECTION = 'Complete';
+
+/**
+ * Why a reading page can't be renamed `name`, or null if it can: a heading that
+ * starts like a quiz, practice or sight reading, or "Complete", would stop it
+ * being a page.
+ */
+export function pageHeadingProblem(name: string): string | null {
+  const heading = name.trim();
+  if (heading === COMPLETE_SECTION) return `"${COMPLETE_SECTION}" is the heading for the "Lesson complete" screen's text.`;
+  const exercise = EXERCISE_SECTIONS.find((e) => e.heading.test(heading));
+  return exercise ? `A heading starting "${heading.split(':')[0]}" makes a ${exercise.kind === 'quiz' ? 'quiz' : 'practice'}, not a page.` : null;
+}
 
 function title(file: string): string {
   const { title } = copyDoc(file);
@@ -122,37 +151,76 @@ function title(file: string): string {
 }
 
 /**
- * A reading lesson's pages and the questions on each. `intro` is the text before
- * the first "##"; when it's empty, the first section is page 1. A quiz section
- * belongs to the page just before it.
+ * The items of a "- item" list, one per line. Any other line that isn't blank
+ * is a mistake in the file.
+ */
+function parseList(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const item = /^- (.+)$/.exec(line)?.[1].trim();
+      if (!item) throw new Error(`"${line}" isn't a list item ("- …")`);
+      return item;
+    });
+}
+
+/** What an exercise section asks, read from its text. Throws on a line that doesn't fit. */
+function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
+  switch (kind) {
+    case 'quiz':
+      return { kind, source, questions: parseTrueFalse(source.text) };
+    case 'letters':
+      return { kind, source, letters: parseList(source.text).map(nfc) };
+    case 'words':
+      // A word's meaning is its unpointed spelling's, from src/data/glosses.ts.
+      return { kind, source, words: parseList(source.text).map((word) => ({ word: nfc(word), count: 0, gloss: GLOSSES[stripPoints(word)] })) };
+  }
+}
+
+const exerciseSize = (exercise: PageExercise) =>
+  exercise.kind === 'quiz' ? exercise.questions.length : exercise.kind === 'letters' ? exercise.letters.length : exercise.words.length;
+
+/**
+ * A reading lesson's pages and what each asks after it. `intro` is the text
+ * before the first "##"; when it's empty, the first section is page 1. A quiz,
+ * practice or sight reading section belongs to the page before it; several in
+ * a row are asked in that order.
  */
 export function readingPages(
   file: string,
   intro: Copy,
   sections: Copy[],
-): { pages: Copy[]; introHeading?: string; quizzes: (LessonQuiz | null)[] } {
+): { pages: Copy[]; introHeading?: string; exercises: PageExercise[][] } {
   const pages: Copy[] = intro.text.trim() ? [intro] : [];
-  const quizzes: (LessonQuiz | null)[] = pages.map(() => null);
+  const exercises: PageExercise[][] = pages.map(() => []);
   for (const section of sections) {
-    if (!QUIZ_SECTION.test(section.section ?? '')) {
+    const kind = EXERCISE_SECTIONS.find((e) => e.heading.test(section.section ?? ''))?.kind;
+    if (!kind) {
       pages.push(section);
-      quizzes.push(null);
+      exercises.push([]);
       continue;
     }
     const where = `src/content/${file}, ## ${section.section}`;
-    if (pages.length === 0) throw new Error(`${where}: a quiz goes after the page it asks about, and there's no page before it`);
-    if (quizzes.at(-1)) throw new Error(`${where}: the page before already has a quiz; put its questions in one section`);
-    let quiz: LessonQuiz;
+    if (pages.length === 0) throw new Error(`${where}: this goes after the page it asks about, and there's no page before it`);
+    const before = exercises.at(-1)!;
+    if (before.at(-1)?.kind === kind) throw new Error(`${where}: it follows another section of the same kind; put them in one section`);
+    let exercise: PageExercise;
     try {
-      quiz = { source: section, questions: parseTrueFalse(section.text) };
+      exercise = parseExercise(kind, section);
     } catch (e) {
       throw new Error(`${where}: ${(e as Error).message}`);
     }
-    if (quiz.questions.length === 0) throw new Error(`${where}: no questions`);
-    quizzes[quizzes.length - 1] = quiz;
+    if (exerciseSize(exercise) === 0) throw new Error(`${where}: nothing to ask`);
+    if (exercise.kind === 'letters' && exercise.letters.length < 2) throw new Error(`${where}: a practice needs at least two letters, to pick between`);
+    const listed = exercise.kind === 'letters' ? exercise.letters : exercise.kind === 'words' ? exercise.words.map((w) => w.word) : [];
+    const twice = listed.find((item, i) => listed.indexOf(item) !== i);
+    if (twice) throw new Error(`${where}: ${twice} is listed twice`);
+    before.push(exercise);
   }
-  if (pages.length === 0) return { pages: [intro], quizzes: [null] };
-  return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, quizzes };
+  if (pages.length === 0) return { pages: [intro], exercises: [[]] };
+  return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, exercises };
 }
 
 function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete }: LessonOrder): LessonDef {
@@ -181,7 +249,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
     introHeading: reading?.introHeading,
     letters: kind === 'letters' ? sections.map((tip) => ({ letter: tip.section!, tip })) : [],
     pages: reading ? reading.pages.slice(1) : [],
-    quizzes: reading ? reading.quizzes : [],
+    exercises: reading ? reading.exercises : [],
     words: kind === 'words' ? words : [],
     complete,
     requires,
@@ -217,6 +285,10 @@ export const LOOK_ALIKES: string[][] = [
   ['ם', 'ס', 'מ'],
   ['ע', 'צ'],
   ['שׂ', 'שׁ'],
+  // A letter with and without the dagesh that hardens it
+  ['בּ', 'ב'],
+  ['כּ', 'כ'],
+  ['פּ', 'פ'],
   ['ך', 'ן'],
   // A final form and its ordinary form
   ['כ', 'ך'],

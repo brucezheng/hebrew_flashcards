@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Copy } from '../engine/types';
-import { readingPages } from './course';
+import { pageHeadingProblem, readingPages } from './course';
 
 const file = 'lessons/test.md';
 const intro = (text: string): Copy => ({ text, file, section: null });
@@ -9,7 +9,7 @@ const questions = (n: number) => Array.from({ length: n }, (_, i) => `- True: St
 
 describe('readingPages', () => {
   it('gives each page the quiz section that follows it', () => {
-    const { pages, quizzes, introHeading } = readingPages(file, intro('Page one.'), [
+    const { pages, exercises, introHeading } = readingPages(file, intro('Page one.'), [
       section('Quiz: one', questions(2)),
       section('Two', 'Page two.'),
       section('Three', 'Page three.'),
@@ -17,17 +17,17 @@ describe('readingPages', () => {
     ]);
     expect(pages.map((p) => p.section)).toEqual([null, 'Two', 'Three']);
     expect(introHeading).toBeUndefined();
-    expect(quizzes.map((q) => q?.questions.length ?? null)).toEqual([2, null, 3]);
+    expect(exercises.map((page) => page.map((q) => (q.kind === 'quiz' ? q.questions.length : null)))).toEqual([[2], [], [3]]);
   });
 
   it('makes the first section page 1 when there is no text before it', () => {
-    const { pages, quizzes, introHeading } = readingPages(file, intro(''), [
+    const { pages, exercises, introHeading } = readingPages(file, intro(''), [
       section('One', 'Page one.'),
       section('Quiz: One', questions(1)),
     ]);
     expect(introHeading).toBe('One');
     expect(pages).toHaveLength(1);
-    expect(quizzes[0]?.questions).toHaveLength(1);
+    expect(exercises[0][0]?.kind === 'quiz' && exercises[0][0].questions).toHaveLength(1);
   });
 
   it('treats a heading that only starts with "Quiz" as a page', () => {
@@ -39,6 +39,53 @@ describe('readingPages', () => {
     expect(() => readingPages(file, intro(''), [section('Quiz', questions(1))])).toThrow(/no page before it/);
     expect(() =>
       readingPages(file, intro('Page one.'), [section('Quiz: a', questions(1)), section('Quiz: b', questions(1))]),
-    ).toThrow(/already has a quiz/);
+    ).toThrow(/same kind/);
+  });
+
+  it('reads a practice section as letters and a sight reading section as words, in turn after their page', () => {
+    const { pages, exercises } = readingPages(file, intro('Page one.'), [
+      section('Practice: Shin or Sin', '- שׁ\n- שׂ'),
+      section('Sight Reading', '- שׁמים\n\n- עשׂה'),
+      section('Two', 'Page two.'),
+    ]);
+    expect(pages.map((p) => p.section)).toEqual([null, 'Two']);
+    expect(exercises.map((page) => page.length)).toEqual([2, 0]);
+    expect(exercises[0][0]).toMatchObject({ kind: 'letters', letters: ['שׁ', 'שׂ'].map((l) => l.normalize('NFC')) });
+    // Each word's meaning is its unpointed spelling's.
+    expect(exercises[0][1]).toMatchObject({
+      kind: 'words',
+      words: [
+        { word: 'שׁמים'.normalize('NFC'), gloss: 'heavens' },
+        { word: 'עשׂה'.normalize('NFC'), gloss: 'making; he made' },
+      ],
+    });
+  });
+
+  it('refuses a practice or sight reading line that is not a list item, and two sections of a kind in a row', () => {
+    expect(() => readingPages(file, intro('Page one.'), [section('Sight Reading', 'שׁמים')])).toThrow(/Sight Reading: "שׁמים" isn't a list item/);
+    expect(() => readingPages(file, intro('Page one.'), [section('Practice', '- שׁ')])).toThrow(/at least two letters/);
+    expect(() => readingPages(file, intro('Page one.'), [section('Practice', '- שׁ\n- שׂ\n- שׁ')])).toThrow(/listed twice/);
+    expect(() =>
+      readingPages(file, intro('Page one.'), [section('Sight Reading: a', '- שׁמים'), section('Sight Reading: b', '- עשׂה')]),
+    ).toThrow(/same kind/);
+  });
+});
+
+describe('pageHeadingProblem', () => {
+  it('refuses a heading that would make a page into a quiz, practice or sight reading', () => {
+    for (const name of ['Quiz', 'Quiz: Alef', 'Practice', 'Practice: Bet', 'Sight Reading', ' Sight Reading: words ']) {
+      expect([name, pageHeadingProblem(name)]).toEqual([name, expect.any(String)]);
+    }
+  });
+
+  it('refuses "Complete", the end screen\'s heading', () => {
+    expect(pageHeadingProblem('Complete')).not.toBeNull();
+    expect(pageHeadingProblem(' Complete ')).not.toBeNull();
+  });
+
+  it('takes any other heading, even one that starts with the same words', () => {
+    for (const name of ['The alphabet', 'Quizzes later', 'Practice makes perfect', 'Completed', 'A quiz']) {
+      expect([name, pageHeadingProblem(name)]).toEqual([name, null]);
+    }
   });
 });

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
-import { progressThrough, typedName, type Lesson } from '../engine/lessons';
+import { progressThrough, typedName, type LessonItem } from '../engine/lessons';
 import type { Copy } from '../engine/types';
 import {
   answerWord,
@@ -14,13 +14,9 @@ import {
   isRightWithVowels,
   isRoundOver,
   lookAlikeKey,
-  plannedRounds,
   readingsOf,
   readLetters,
   specialCharacters,
-  startLetterPractice,
-  startWordPractice,
-  wordsInRound,
   type LetterReading,
   type MixUp,
   type WordItem,
@@ -35,13 +31,18 @@ import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnsw
 const YOD = 'י';
 
 interface Props {
-  lesson: Lesson;
-  /** Words missed in earlier rounds; this round starts with them. */
-  carried: string[];
-  /** Rounds done before this one. The first ones are planned to cover every letter (see plannedRounds). */
-  round: number;
+  /** Over the bar: the lesson, or the page the words come after. */
+  title: string;
+  /** The round's questions, as it starts (startWordPractice, startLetterPractice or startPageWords). Read once. */
+  start: () => WordPractice;
+  /** Every word the practice can ask: the buttons under the box are for the characters these need. */
+  words: WordItem[];
+  /** Every letter an answer can read a letter as: for typed names, look-alikes and lining answers up. */
+  known: LessonItem[];
   /** Groups of letters that are easy to misread for each other. */
   lookAlikes: string[][];
+  /** Shown under the progress bar: in edit mode, the lesson section the words come from. */
+  header?: ReactNode;
   onFinish: (result: WordPractice) => void;
   onExit: () => void;
 }
@@ -53,12 +54,8 @@ interface Props {
  * missed word comes back next round. After each answer, the word letter by
  * letter shows which letters were read right, with a small card for each of the others.
  */
-export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFinish, onExit }: Props) {
-  const [practice, setPractice] = useState(() =>
-    lesson.rounds?.lettersOnly
-      ? startLetterPractice(lesson.words)
-      : startWordPractice(lesson.words, carried, Math.random, wordsInRound(round), plannedRounds(lesson.words)[round]),
-  );
+export function WordPracticeSession({ title, start, words, known: knownItems, lookAlikes, header, onFinish, onExit }: Props) {
+  const [practice, setPractice] = useState(start);
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
   /** Answered with "I don't know". */
@@ -69,11 +66,11 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   useEffect(() => {
     shownAt.current = performance.now();
   }, [practice.answered]);
-  const specials = useMemo(() => specialCharacters(lesson.words), [lesson.words]);
+  const specials = useMemo(() => specialCharacters(words), [words]);
   // Every letter taught so far, for spotting look-alike mix-ups and lining an answer up with the word's letters.
   const known = useMemo(
-    () => lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also })),
-    [lesson.known],
+    () => knownItems.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also })),
+    [knownItems],
   );
   const item = practice.words[practice.answered];
   /** A letter on its own: missed earlier in the round and asked again, or any question in a letters practice. */
@@ -104,7 +101,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
    * its own) the letter's name typed: say why, and they try again.
    */
   const sendBack = (typed: string) => {
-    const name = letterOnly ? typedName(typed, lesson.known) : null;
+    const name = letterOnly ? typedName(typed, knownItems) : null;
     if (name) return <Markdown copy={ui('quiz.letter-name')} />;
     if (isRightWithVowels(item, typed)) return (
         <div data-testid="word-vowels">
@@ -122,7 +119,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
   return (
     <div className="session lesson">
       <div className="session-bar">
-        <span className="mode-badge">{lesson.title}</span>
+        <span className="mode-badge">{title}</span>
         <span className="count" data-testid="progress">
           {progress.current} / {progress.total}
         </span>
@@ -130,6 +127,7 @@ export function WordPracticeSession({ lesson, carried, round, lookAlikes, onFini
       <div className="progress" aria-hidden="true">
         <div style={{ width: `${100 * progress.fraction}%` }} />
       </div>
+      {header}
       <div className="card quiz-card word-card" data-answer={item.translit} data-question={letterOnly ? 'letter' : 'word'}>
         <Markdown copy={ui(letterOnly ? 'quiz.translit-prompt' : 'quiz.word-prompt')} className="quiz-prompt" />
         <div className="card-front">

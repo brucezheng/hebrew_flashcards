@@ -8,10 +8,13 @@
 
 import type { ComponentType } from 'react';
 import { AlphabetFamily } from './AlphabetFamily';
+import { DageshAlphabet } from './DageshAlphabet';
+import { DageshLetter } from './DageshLetter';
 import { LetterCardTour } from './LetterCardTour';
 import { AlphabetChart } from './LetterChart';
 import { LetterTrees } from './LetterTree';
 import { PhoenicianChart } from './PhoenicianChart';
+import { ShinSinDemo } from './ShinSinDemo';
 import { SightReadingDemo } from './SightReadingDemo';
 
 export interface DemoProps {
@@ -27,4 +30,7 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'alphabet-family': AlphabetFamily,
   'letter-trees': LetterTrees,
   'letter-card': LetterCardTour,
+  'shin-sin': ShinSinDemo,
+  'dagesh-alphabet': DageshAlphabet,
+  'dagesh-letter': DageshLetter,
 };

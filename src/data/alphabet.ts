@@ -9,8 +9,8 @@ const LETTERS: LetterEntry[] = [
   { letter: 'א', name: 'Alef', hebrewName: 'אָלֶף', nameTranslit: 'alef', translit: "'", sound: 'silent' },
   { letter: 'בּ', name: 'Bet', hebrewName: 'בֵּית', nameTranslit: 'bet', translit: 'b', sound: 'b as in "boy"' },
   {
-    letter: 'ב', name: 'Bet', hebrewName: 'בֵית', nameTranslit: 'vet', translit: 'v', sound: 'v as in "vine"',
-    taught: { translit: 'b', also: ['v'], sound: 'b as in "boy" or v as in "vine"', hebrewName: 'בֵּית', nameTranslit: 'bet' },
+    letter: 'ב', name: 'Vet', hebrewName: 'בֵית', nameTranslit: 'vet', translit: 'v', sound: 'v as in "vine"',
+    taught: { name: 'Bet', translit: 'b', also: ['v'], sound: 'b as in "boy" or v as in "vine"', hebrewName: 'בֵּית', nameTranslit: 'bet' },
   },
   { letter: 'גּ', name: 'Gimel', hebrewName: 'גִּימֶל', nameTranslit: 'gimel', translit: 'g', sound: 'g as in "go"' },
   { letter: 'ג', name: 'Gimel', hebrewName: 'גִימֶל', nameTranslit: 'gimel', translit: 'g', sound: 'g as in "go"' },
@@ -24,8 +24,8 @@ const LETTERS: LetterEntry[] = [
   { letter: 'י', name: 'Yod', hebrewName: 'יוֹד', nameTranslit: 'yod', translit: 'y', sound: 'y as in "yes"' },
   { letter: 'כּ', name: 'Kaf', hebrewName: 'כַּף', nameTranslit: 'kaf', translit: 'k', sound: 'k as in "king"' },
   {
-    letter: 'כ', name: 'Kaf', hebrewName: 'כַף', nameTranslit: 'khaf', translit: 'kh', sound: 'ch as in Scottish "loch"',
-    taught: { translit: 'k', also: ['kh'], sound: 'k as in "king" or ch as in Scottish "loch"', hebrewName: 'כַּף', nameTranslit: 'kaf' },
+    letter: 'כ', name: 'Khaf', hebrewName: 'כַף', nameTranslit: 'khaf', translit: 'kh', sound: 'ch as in Scottish "loch"',
+    taught: { name: 'Kaf', translit: 'k', also: ['kh'], sound: 'k as in "king" or ch as in Scottish "loch"', hebrewName: 'כַּף', nameTranslit: 'kaf' },
   },
   {
     letter: 'ך', name: 'Final Kaf', hebrewName: 'כַף סוֹפִית', nameTranslit: 'khaf sofit', translit: 'kh', sound: 'ch as in Scottish "loch"',
@@ -40,8 +40,8 @@ const LETTERS: LetterEntry[] = [
   { letter: 'ע', name: 'Ayin', hebrewName: 'עַיִן', nameTranslit: 'ayin', translit: "'", sound: 'silent' },
   { letter: 'פּ', name: 'Pe', hebrewName: 'פֵּא', nameTranslit: 'pe', translit: 'p', sound: 'p as in "pen"' },
   {
-    letter: 'פ', name: 'Pe', hebrewName: 'פֵא', nameTranslit: 'fe', translit: 'f', sound: 'f as in "fun"',
-    taught: { translit: 'p', also: ['f'], sound: 'p as in "pen" or f as in "fun"', hebrewName: 'פֵּא', nameTranslit: 'pe' },
+    letter: 'פ', name: 'Fe', hebrewName: 'פֵא', nameTranslit: 'fe', translit: 'f', sound: 'f as in "fun"',
+    taught: { name: 'Pe', translit: 'p', also: ['f'], sound: 'p as in "pen" or f as in "fun"', hebrewName: 'פֵּא', nameTranslit: 'pe' },
   },
   {
     letter: 'ף', name: 'Final Pe', hebrewName: 'פֵא סוֹפִית', nameTranslit: 'fe sofit', translit: 'f', sound: 'f as in "fun"',

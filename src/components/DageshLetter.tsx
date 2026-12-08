@@ -1,0 +1,40 @@
+// The `dagesh-letter?letter=ב` demo, for a letter's page in the Dagesh lesson:
+// the same Without dagesh / With dagesh switch as the alphabet, on one big
+// letter whose dagesh fades in and out. Under it, the form picked: its name (to
+// hear), transliteration, sound, and its note from the Letters cards.
+
+import { useState } from 'react';
+import { Markdown } from '../copy/Markdown';
+import { letters } from '../data/alphabet';
+import { DAGESH, nfc } from '../engine/hebrew';
+import { DageshFade, DageshSwitch, HARDENED } from './DageshAlphabet';
+import type { DemoProps } from './demos';
+import { PlayButton } from './Hebrew';
+import { Translit } from './Translit';
+
+const card = (letter: string) => letters.find((l) => nfc(l.letter) === nfc(letter));
+
+export function DageshLetter({ alt, params }: DemoProps) {
+  const [dagesh, setDagesh] = useState(false);
+  const letter = nfc(params.letter ?? '');
+  const soft = card(letter);
+  const hard = card(letter + DAGESH);
+  if (!HARDENED.includes(letter) || !soft || !hard) return null; // a typo in the copy: the content tests catch it
+  const shown = dagesh ? hard : soft;
+  return (
+    <div className="shin-sin dagesh-letter" role="group" aria-label={alt} data-dagesh={dagesh}>
+      <DageshSwitch dagesh={dagesh} onChange={setDagesh} />
+      <div className="shin-sin-glyph">
+        <DageshFade letter={letter} dagesh={dagesh} className="shin-sin-letter" />
+      </div>
+      <p className="shin-sin-name">
+        {shown.name}
+        <PlayButton text={shown.hebrewName} label={`Say ${shown.name}`} />
+      </p>
+      <p className="shin-sin-sound" aria-live="polite">
+        <Translit text={shown.translit} /> {shown.sound}
+      </p>
+      {shown.note && <Markdown copy={shown.note} className="shin-sin-note" />}
+    </div>
+  );
+}
