@@ -11,7 +11,7 @@
 
 import '@fontsource/noto-sans-egyptian-hieroglyphs/egyptian-hieroglyphs-400.css';
 import '@fontsource/noto-sans-imperial-aramaic/imperial-aramaic-400.css';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { copy, findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { letters } from '../data/alphabet';
@@ -49,6 +49,9 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
   const [selected, setSelected] = useState(() => history.scripts[start][0].id);
 
   const tiles = useRef(new Map<string, HTMLElement>());
+  const root = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const tallest = useRef(0);
   const stage = useRef<HTMLDivElement>(null);
   const ghosts = useRef<HTMLDivElement>(null);
   const snapshot = useRef<Snapshot | null>(null);
@@ -72,13 +75,43 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
     }
   }, [script, history]);
 
+  // The panel never gets shorter while it's in use. A shorter alphabet or story
+  // would make the page shorter, and at the bottom of a lesson page the browser
+  // would pull the view up under the reader's cursor. Measured from the body,
+  // which the hold (on the outer box) doesn't stretch.
+  useLayoutEffect(() => {
+    const outer = root.current;
+    const inner = body.current;
+    if (!outer || !inner) return;
+    const height = inner.getBoundingClientRect().bottom - outer.getBoundingClientRect().top;
+    if (height > tallest.current) {
+      tallest.current = height;
+      outer.style.minHeight = `${Math.ceil(height)}px`;
+    }
+  }, [script, selected]);
+
+  // A new width lays everything out again, so start the hold over.
+  useEffect(() => {
+    const outer = root.current;
+    if (!outer || typeof ResizeObserver === 'undefined') return;
+    let width = outer.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (outer.clientWidth === width) return;
+      width = outer.clientWidth;
+      tallest.current = 0;
+      outer.style.minHeight = '';
+    });
+    observer.observe(outer);
+    return () => observer.disconnect();
+  }, []);
+
   const def = SCRIPT_BY_ID.get(script)!;
   const picked = history.byId.get(selected) ?? history.scripts[script][0];
 
   return (
-    <div className="family" role="group" aria-label={alt}>
+    <div className="family" role="group" aria-label={alt} ref={root}>
       <Markdown copy={ui('family.hint')} className="family-hint" />
-      <div className="family-body">
+      <div className="family-body" ref={body}>
         <nav className="family-tree" aria-label="Alphabets">
           <TreeLevel parent={undefined} current={script} onPick={(id) => show(id)} />
         </nav>
@@ -90,7 +123,6 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
               {def.date}
             </span>
           </div>
-          <Markdown copy={copy('letter-history.md', script)} className="family-about" />
           <div className="family-stage" ref={stage}>
             <ul className="family-grid" dir="ltr" aria-label={`${def.name} letters`}>
               {history.scripts[script].map((l) => (
@@ -114,6 +146,8 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
             </ul>
             <div className="family-ghosts" ref={ghosts} aria-hidden="true" />
           </div>
+          {/* Under the letters, so its length never moves them about. */}
+          <Markdown copy={copy('letter-history.md', script)} className="family-about" />
           <LetterDetail letter={picked} history={history} onPick={show} />
         </div>
       </div>

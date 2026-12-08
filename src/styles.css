@@ -884,6 +884,13 @@ h4.section-title {
   container-type: inline-size;
 }
 
+/* Picking an alphabet changes the height of the text and letters on screen, and
+   the browser's scroll anchoring would scroll the page to make up for it. The
+   tree stays put on its own (it's sticky), so the page shouldn't move at all. */
+html:has(.family) {
+  overflow-anchor: none;
+}
+
 .family-hint {
   color: var(--muted);
   font-size: 0.92rem;
@@ -985,6 +992,7 @@ h4.section-title {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.5rem;
+  margin-bottom: 0.6rem;
 }
 
 .family-heading-name {
@@ -999,7 +1007,7 @@ h4.section-title {
 
 .family-about {
   font-size: 0.92rem;
-  margin: 0.25rem 0 0.75rem;
+  margin: 0.75rem 0 0;
 }
 
 .family-about p {

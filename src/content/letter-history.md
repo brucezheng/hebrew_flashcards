@@ -1,6 +1,6 @@
 # Letter history
 
-Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing system lesson). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first seven are the alphabets, shown above their letters. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
+Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing system lesson). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first seven are the alphabets, shown under their letters. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
 
 ## egyptian
 
