@@ -17,6 +17,7 @@ import {
   type AnchorHTMLAttributes,
   type ReactNode,
 } from 'react';
+import { backSteps, navigation, upSteps } from './history';
 import { parentOf, resolveRoute, routePath, type Known, type Route } from './routes';
 
 /** What the app keeps with a history entry, beside its address. */
@@ -55,31 +56,12 @@ const read = (): Location => ({ pathname: window.location.pathname, search: wind
 // Forward put it back. In memory only: after a reload every screen opens at its top.
 const scrolls = new Map<string, number>();
 
-// A history.back() on its way. Until it lands, what the app does next waits for
-// it, so it acts on the screen Back lands on: a second Esc goes up from there
-// rather than back again from here, and a link clicked meanwhile isn't undone
-// when Back lands after it.
-let goingBack = false;
-let safety: ReturnType<typeof setTimeout> | undefined;
-const waiting: (() => void)[] = [];
+const steps = backSteps((delta) => window.history.go(delta));
 
-/** Run `act` now, or once a Back on its way has landed. */
-export function whenSettled(act: () => void) {
-  if (goingBack) waiting.push(act);
-  else act();
-}
-
-const watchers = new Set<() => void>();
-function setGoingBack(value: boolean) {
-  goingBack = value;
-  for (const watcher of watchers) watcher();
-}
-
-function landed() {
-  setGoingBack(false);
-  clearTimeout(safety);
-  while (waiting.length > 0 && !goingBack) waiting.shift()!();
-}
+/** Run `act` now, or once a Back on its way has landed (see history.ts). */
+export const whenSettled = steps.whenSettled;
+/** Back `steps` entries (history.go), at most once until it lands. */
+export const goBack = steps.goBack;
 
 /**
  * Whether a Back is on its way: until it lands, the address is one it's passing
@@ -87,22 +69,7 @@ function landed() {
  * safety timer gives up on a Back that went nowhere.
  */
 export function useGoingBack(): boolean {
-  return useSyncExternalStore(
-    (watch) => {
-      watchers.add(watch);
-      return () => watchers.delete(watch);
-    },
-    () => goingBack,
-  );
-}
-
-/** Back `steps` entries (history.go), at most once until it lands. */
-export function goBack(steps = 1) {
-  if (goingBack) return;
-  setGoingBack(true);
-  window.history.go(-steps);
-  // In case it goes nowhere: then no popstate comes to say it landed.
-  safety = setTimeout(landed, 1000);
+  return useSyncExternalStore(steps.watch, steps.isGoingBack);
 }
 
 export interface Router {
@@ -137,7 +104,16 @@ export function useRouter(known: Known): Router {
     const onPop = () => {
       if (shownKey.current) scrolls.set(shownKey.current, window.scrollY);
       setLocation(read());
-      landed();
+      // What waited for this Back runs now, before the screen it landed on has
+      // rendered. If that opens another screen, the landed one was never shown,
+      // so the scroll it was left at stays as it was, not the page's scroll now.
+      const arrived = entryState().key;
+      const left = arrived === undefined ? undefined : scrolls.get(arrived);
+      steps.landed();
+      if (arrived !== undefined && entryState().key !== arrived) {
+        if (left === undefined) scrolls.delete(arrived);
+        else scrolls.set(arrived, left);
+      }
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -159,11 +135,11 @@ export function useRouter(known: Known): Router {
 
   const navigate = useCallback<Router['navigate']>((to, { replace = false, state = {} } = {}) => {
     // In place of a screen that Back is already taking away: nothing left to replace.
-    if (replace && goingBack) return;
+    if (replace && steps.isGoingBack()) return;
     whenSettled(() => {
       const path = routePath(to);
       const current = entryState();
-      if (replace) {
+      if (navigation(here(), path, replace) === 'replace') {
         // A new key: what's showing now opens at its top, not where this entry was once left.
         window.history.replaceState({ key: newKey(), from: current.from, ...state } satisfies EntryState, '', path);
       } else {
@@ -179,9 +155,8 @@ export function useRouter(known: Known): Router {
     whenSettled(() => {
       const parent = parentOf(resolveRoute(window.location.pathname, window.location.search, knownRef.current));
       if (!parent) return;
-      const { from, origin, depth = 0 } = entryState();
-      if (from === routePath(parent)) goBack();
-      else if (depth > 0 && origin === routePath(parent)) goBack(depth + 1);
+      const back = upSteps(entryState(), routePath(parent));
+      if (back > 0) goBack(back);
       else navigate(parent);
     });
   }, [navigate]);
