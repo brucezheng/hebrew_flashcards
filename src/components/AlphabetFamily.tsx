@@ -343,8 +343,8 @@ function takeSnapshot(
     const el = tiles.get(l.id);
     if (!el) continue;
     rects.set(l.id, el.getBoundingClientRect());
+    // Keeps its highlight for now: moveLetters takes it off unless it's flying to the new pick.
     const clone = el.cloneNode(true) as HTMLElement;
-    clone.classList.remove('picked');
     clone.removeAttribute('aria-pressed');
     clone.tabIndex = -1;
     clones.set(l.id, clone);
@@ -361,6 +361,11 @@ const offset = (a: DOMRect, b: DOMRect) => `translate(${a.left - b.left}px, ${a.
  * copy of each old letter flies to its closest relative and fades out. So a
  * letter seems to turn into what it became. Letters with no relative on the
  * other side just fade in (after the others have moved) or out.
+ *
+ * Where an old letter and a new one are each other's closest relative, the two
+ * fly together, so the new one stays solid under the copy and only the copy
+ * fades. The tile (and the highlight, on the picked letter) holds steady while
+ * the letter's shape changes, instead of both fading and dimming halfway.
  */
 function moveLetters(
   snap: Snapshot,
@@ -376,6 +381,7 @@ function moveLetters(
   const origin = stage.getBoundingClientRect();
   const delays = new Map(after.map((l, i) => [l.id, i * STAGGER_MS]));
   const rects = new Map<string, DOMRect>();
+  const targets = new Map(before.map((l) => [l.id, closest(l, after, byId)]));
 
   for (const l of after) {
     const el = tiles.get(l.id);
@@ -387,7 +393,8 @@ function moveLetters(
     const delay = delays.get(l.id) ?? 0;
     if (begin) {
       el.animate([{ transform: offset(begin, end) }, { transform: 'none' }], { duration: MOVE_MS, delay, easing: EASE, fill: 'backwards' });
-      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MOVE_MS, delay, fill: 'backwards' });
+      const covered = snap.clones.has(source.id) && targets.get(source.id)?.id === l.id;
+      if (!covered) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MOVE_MS, delay, fill: 'backwards' });
     } else {
       el.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'none' }], {
         duration: MOVE_MS / 2,
@@ -408,8 +415,9 @@ function moveLetters(
       width: `${begin.width}px`,
       height: `${begin.height}px`,
     });
+    const target = targets.get(l.id);
+    if (!target || !tiles.get(target.id)?.classList.contains('picked')) clone.classList.remove('picked');
     ghosts.append(clone);
-    const target = closest(l, after, byId);
     const end = target && rects.get(target.id);
     const moves = end
       ? [
