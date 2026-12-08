@@ -268,14 +268,14 @@ const IMAGES = [
   {
     file: 'silent-english.png',
     sounds: [
-      { text: 'knight', red: 0, caption: "you don't say it" },
-      { text: 'hour', red: 0, caption: "you don't say it" },
+      { text: 'knight', red: 0, caption: 'you don\'t say "k"' },
+      { text: 'hour', red: 0, caption: 'you don\'t say "h"' },
     ],
   },
   // Just knight, for the sound changes lesson, which asks where its k went.
   {
     file: 'silent-knight.png',
-    sounds: [{ text: 'knight', red: 0, caption: "you don't say it" }],
+    sounds: [{ text: 'knight', red: 0, caption: 'you don\'t say "k"' }],
   },
   {
     file: 'alef-ayin-silent.png',

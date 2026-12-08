@@ -37,7 +37,7 @@ We'll cover one more example before looking at how this has happened in Hebrew.
 
 Remember this word?
 
-![The word knight, with the k in red: you don't say it.](images/ink/silent-knight.png)
+![The word knight, with the k in red: you don't say "k".](images/ink/silent-knight.png)
 
 How did that happen? The answer is sound shifts:
 
