@@ -424,6 +424,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         words={exercise.words}
         known={exercise.known}
         lookAlikes={lookAlikes}
+        header={<ExerciseSource source={exercise.source} />}
         onFinish={() => beginExercise(page, index + 1)}
         onExit={onExit}
       />

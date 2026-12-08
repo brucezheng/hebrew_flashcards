@@ -153,7 +153,9 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
       const noted = (letter: string): LessonItem => {
         const taught = taughtLetter(letter, byLetter);
         if (!taught) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
-        const tip = byLetter.get(taught.id)?.note ?? { text: '', file: 'notes/letters.md', section: taught.id };
+        // A bare ש is taught from Shin's card, so its note is Shin's too.
+        const card = byLetter.get(taught.id) ?? (taught.id === 'ש' ? byLetter.get(nfc(BARE_SHIN)) : undefined);
+        const tip = card?.note ?? { text: '', file: 'notes/letters.md', section: taught.id };
         return { ...taught, tip };
       };
       const words = lesson.words.map(toWord);

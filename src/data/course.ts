@@ -199,6 +199,9 @@ export function readingPages(
     }
     if (exerciseSize(exercise) === 0) throw new Error(`${where}: nothing to ask`);
     if (exercise.kind === 'letters' && exercise.letters.length < 2) throw new Error(`${where}: a practice needs at least two letters, to pick between`);
+    const listed = exercise.kind === 'letters' ? exercise.letters : exercise.kind === 'words' ? exercise.words.map((w) => w.word) : [];
+    const twice = listed.find((item, i) => listed.indexOf(item) !== i);
+    if (twice) throw new Error(`${where}: ${twice} is listed twice`);
     before.push(exercise);
   }
   if (pages.length === 0) return { pages: [intro], exercises: [[]] };

@@ -64,6 +64,7 @@ describe('readingPages', () => {
   it('refuses a practice or sight reading line that is not a list item, and two sections of a kind in a row', () => {
     expect(() => readingPages(file, intro('Page one.'), [section('Sight Reading', 'שׁמים')])).toThrow(/Sight Reading: "שׁמים" isn't a list item/);
     expect(() => readingPages(file, intro('Page one.'), [section('Practice', '- שׁ')])).toThrow(/at least two letters/);
+    expect(() => readingPages(file, intro('Page one.'), [section('Practice', '- שׁ\n- שׂ\n- שׁ')])).toThrow(/listed twice/);
     expect(() =>
       readingPages(file, intro('Page one.'), [section('Sight Reading: a', '- שׁמים'), section('Sight Reading: b', '- עשׂה')]),
     ).toThrow(/same kind/);

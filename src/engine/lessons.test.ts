@@ -191,6 +191,21 @@ describe('Shin and Sin', () => {
     expect(practice.items[1].tip.text).toMatch(/left/);
   });
 
+  it("gives a bare ש in a practice Shin's note as its tip", () => {
+    const withBare = (defs: SectionDef[]): SectionDef[] =>
+      defs.map((d) => ({
+        ...d,
+        sections: withBare(d.sections),
+        lessons: d.lessons.map((l) =>
+          l.id === 'shin-sin' ? { ...l, exercises: [[{ kind: 'letters' as const, source: l.intro, letters: ['ש', 'ס'] }]] } : l,
+        ),
+      }));
+    const built = lessonsIn(buildCourse(withBare(course), content.letters)).find((l) => l.id === 'shin-sin')!;
+    const [[bare]] = built.exercises;
+    if (bare.kind !== 'letters') throw new Error('no practice');
+    expect(bare.items[0].tip.text).toMatch(/Shin/);
+  });
+
   it('asks each of the two letters three ways, with only the other as the wrong answer', () => {
     if (practice?.kind !== 'letters') throw new Error('no practice');
     const drill = exerciseLesson(shinSin, practice.items);

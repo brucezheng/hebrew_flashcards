@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { progressThrough, typedName, type LessonItem } from '../engine/lessons';
@@ -41,6 +41,8 @@ interface Props {
   known: LessonItem[];
   /** Groups of letters that are easy to misread for each other. */
   lookAlikes: string[][];
+  /** Shown under the progress bar: in edit mode, the lesson section the words come from. */
+  header?: ReactNode;
   onFinish: (result: WordPractice) => void;
   onExit: () => void;
 }
@@ -52,7 +54,7 @@ interface Props {
  * missed word comes back next round. After each answer, the word letter by
  * letter shows which letters were read right, with a small card for each of the others.
  */
-export function WordPracticeSession({ title, start, words, known: knownItems, lookAlikes, onFinish, onExit }: Props) {
+export function WordPracticeSession({ title, start, words, known: knownItems, lookAlikes, header, onFinish, onExit }: Props) {
   const [practice, setPractice] = useState(start);
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
@@ -125,6 +127,7 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
       <div className="progress" aria-hidden="true">
         <div style={{ width: `${100 * progress.fraction}%` }} />
       </div>
+      {header}
       <div className="card quiz-card word-card" data-answer={item.translit} data-question={letterOnly ? 'letter' : 'word'}>
         <Markdown copy={ui(letterOnly ? 'quiz.translit-prompt' : 'quiz.word-prompt')} className="quiz-prompt" />
         <div className="card-front">
