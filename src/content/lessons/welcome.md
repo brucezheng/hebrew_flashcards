@@ -86,6 +86,8 @@ Watching videos on running form is helpful, but you don't develop aerobically un
 
 In this application, the practice modules are *doing the thing*. The instruction is there to set up and guide the practice.
 
+We'll have quite a few different types of practice, but the central one is reading. After all, if you want to be good at reading the Bible in Hebrew, you need to read the Bible in Hebrew.
+
 ### Posture towards the lessons and practice
 
 The purpose of lessons is to introduce concepts. You're not expected to have internalized anything by the end of a lesson, only exposed to it. The point is to encounter something and go "oh yeah, that looks familiar. I *think* I've seen that before".
