@@ -38,7 +38,6 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
 
   const tiles = useRef(new Map<string, HTMLElement>());
   const root = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
   const tallest = useRef(0);
   const stage = useRef<HTMLDivElement>(null);
   const ghosts = useRef<HTMLDivElement>(null);
@@ -63,34 +62,49 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
     }
   }, [script, history]);
 
-  // The panel never gets shorter while it's in use. A shorter alphabet or story
-  // would make the page shorter, and at the bottom of a lesson page the browser
-  // would pull the view up under the reader's cursor. Measured from the body,
-  // which the hold (on the outer box) doesn't stretch.
+  // The page never gets shorter while the panel is in use. A shorter alphabet or
+  // story would make the page shorter, and at the bottom of a lesson page the
+  // browser would pull the view up under the reader's cursor. So when the panel
+  // shrinks, the space it gave up is held as blank space at the very end of the
+  // page, after the lesson's buttons, rather than inside the panel, where it
+  // would leave a gap before the rest of the page. The hold is let go as soon as
+  // it's out of sight below the screen, so it never shows unless the reader is
+  // right at the bottom, and goes as they scroll back up.
   useLayoutEffect(() => {
     const outer = root.current;
-    const inner = body.current;
-    if (!outer || !inner) return;
-    const height = inner.getBoundingClientRect().bottom - outer.getBoundingClientRect().top;
-    if (height > tallest.current) {
-      tallest.current = height;
-      outer.style.minHeight = `${Math.ceil(height)}px`;
-    }
+    if (!outer) return;
+    // Hold the panel's tallest height first, before measuring, so the page can't
+    // get shorter (and the browser can't move the view) while it's laid out.
+    holdSpace(tallest.current);
+    const height = outer.getBoundingClientRect().height;
+    tallest.current = Math.max(tallest.current, height);
+    holdSpace(tallest.current - height);
+    tallest.current -= releaseHidden();
   }, [script, selected]);
 
-  // A new width lays everything out again, so start the hold over.
   useEffect(() => {
     const outer = root.current;
-    if (!outer || typeof ResizeObserver === 'undefined') return;
-    let width = outer.clientWidth;
-    const observer = new ResizeObserver(() => {
-      if (outer.clientWidth === width) return;
-      width = outer.clientWidth;
-      tallest.current = 0;
-      outer.style.minHeight = '';
-    });
-    observer.observe(outer);
-    return () => observer.disconnect();
+    const onScroll = () => {
+      tallest.current -= releaseHidden();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    // A new width lays everything out again, so start the hold over.
+    let width = outer?.clientWidth;
+    const observer =
+      outer && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (outer.clientWidth === width) return;
+            width = outer.clientWidth;
+            holdSpace(0);
+            tallest.current = outer.getBoundingClientRect().height;
+          })
+        : undefined;
+    observer?.observe(outer!);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      observer?.disconnect();
+      holdSpace(0);
+    };
   }, []);
 
   const def = SCRIPT_BY_ID.get(script)!;
@@ -99,7 +113,7 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
   return (
     <div className="family" role="group" aria-label={alt} ref={root}>
       <Markdown copy={ui('family.hint')} className="family-hint" />
-      <div className="family-body" ref={body}>
+      <div className="family-body">
         <nav className="family-tree" aria-label="Alphabets">
           <TreeLevel parent={undefined} current={script} onPick={(id) => show(id)} />
         </nav>
@@ -160,6 +174,23 @@ function TreeLevel({ parent, current, onPick }: { parent: ScriptId | undefined; 
       ))}
     </ul>
   );
+}
+
+/** Blank space held at the end of the page, in px, so it doesn't get shorter. */
+let held = 0;
+
+function holdSpace(px: number) {
+  held = Math.max(0, Math.ceil(px));
+  document.body.style.paddingBottom = held ? `${held}px` : '';
+}
+
+/** Lets go of the held space that's below the bottom of the screen, and says how much that was. */
+function releaseHidden(): number {
+  if (!held) return 0;
+  const below = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+  const release = Math.min(held, Math.max(0, Math.floor(below)));
+  if (release) holdSpace(held - release);
+  return release;
 }
 
 function tileClasses(l: HistoryLetter, picked: boolean): string {
