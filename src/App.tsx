@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from './audio/speaker';
 import { useSpeaker } from './audio/useSpeaker';
 import { cloud } from './cloud/cloud';
@@ -16,43 +16,26 @@ import { ui } from './copy/content';
 import { Markdown } from './copy/Markdown';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { StreakBadge } from './components/Streak';
+import { entryState, goBack, Link, RouterProvider, useRouter, whenSettled } from './router/router';
+import { resolveRoute, routePath, type Known, type Route } from './router/routes';
 import { content } from './data';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
-import { buildCourse, lessonsIn, lockedBy, type Lesson } from './engine/lessons';
+import { buildCourse, lessonPageCount, lessonsIn, lockedBy, type Lesson } from './engine/lessons';
 import { addReading, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
 import { dayKey, extendStreak, practicedToday, streakEvent, streakLength, type StreakEvent } from './engine/streak';
 import { mergeRemote } from './engine/sync';
 
-type View =
-  | { name: 'home' }
-  | { name: 'deck'; deckId: string }
-  | { name: 'session'; deckId: string; mode: StudyMode; queue: string[]; run: number }
-  | { name: 'lesson'; lessonId: string; run: number };
-
-/** Which screen is up: a change of key is a new screen, opened at its top. */
-function screenKey(view: View): string {
-  switch (view.name) {
-    case 'home':
-      return 'home';
-    case 'deck':
-      return `deck:${view.deckId}`;
-    case 'session':
-      return `session:${view.deckId}:${view.run}`;
-    case 'lesson':
-      return `lesson:${view.lessonId}:${view.run}`;
-  }
-}
-
-/** The home screen's tabs. Legacy holds the flashcard decks from an earlier version of the app. */
-type HomeTab = 'lessons' | 'reference' | 'legacy';
-const HOME_TABS: { id: HomeTab; label: string }[] = [
-  { id: 'lessons', label: 'Lessons' },
-  { id: 'reference', label: 'Reference' },
-  { id: 'legacy', label: 'Legacy' },
+/**
+ * The home screen's tabs. The flashcard decks from an earlier version of the
+ * app aren't one of them: they're at /legacy, for anyone who types it.
+ */
+const HOME_TABS: { route: Route; label: string }[] = [
+  { route: { name: 'lessons' }, label: 'Lessons' },
+  { route: { name: 'reference', tab: 'alphabet' }, label: 'Reference' },
 ];
 
 export function App() {
@@ -60,10 +43,14 @@ export function App() {
   const sections = useMemo(() => buildCourse(course, content.letters), []);
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
   const [saved, setSaved] = useState(loadState);
-  const [view, setView] = useState<View>({ name: 'home' });
-  // Kept here, not in the home screen, so coming back from a deck lands on the Legacy tab again.
-  const [homeTab, setHomeTab] = useState<HomeTab>('lessons');
-  const [groups, setGroups] = useState<Record<string, string | null>>({});
+  const known = useMemo<Known>(() => {
+    const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
+    const deckGroups = new Map(decks.map((d) => [d.id, d.groups.map((g) => g.key)]));
+    return { lessonPages: (id) => lessonPages.get(id), deckGroups: (id) => deckGroups.get(id) };
+  }, [allLessons, decks]);
+  const router = useRouter(known);
+  const { route, navigate, up } = router;
+  const run = router.state.run ?? 0;
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
   const [signInSkipped, setSignInSkipped] = useState(loadSignInSkipped);
@@ -80,19 +67,21 @@ export function App() {
   const savedRef = useRef(saved);
   savedRef.current = saved;
 
-  // A new screen opens at its top; going back home returns to where the outline was scrolled.
-  const viewRef = useRef(view);
-  viewRef.current = view;
+  // A new screen opens at its top. Back and Forward return to where a screen was
+  // scrolled, and so does going home any other way.
+  const routeRef = useRef(route);
+  routeRef.current = route;
   const homeScroll = useRef(0);
   useEffect(() => {
     // Only while home is showing: leaving it shortens the page, and the scroll that causes isn't the learner's.
     const onScroll = () => {
-      if (viewRef.current.name === 'home') homeScroll.current = window.scrollY;
+      if (routeRef.current.name === 'lessons') homeScroll.current = window.scrollY;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  useScrollTop(screenKey(view), () => (view.name === 'home' ? homeScroll.current : 0));
+  // The path, not the query: choosing a drill chip isn't a new screen.
+  useScrollTop(`${window.location.pathname}#${run}`, () => router.savedScroll ?? (route.name === 'lessons' ? homeScroll.current : 0));
 
   useEffect(() => {
     saveState(saved);
@@ -133,7 +122,8 @@ export function App() {
   const onboardingPending = (saved.onboarding?.version ?? 0) < ONBOARDING.version;
   const startOnboarding = () => {
     setSaved((s) => ({ ...s, onboarding: { version: ONBOARDING.version, at: Date.now() } }));
-    setView({ name: 'lesson', lessonId: ONBOARDING.lessonId, run: 0 });
+    // In place of the address it opened on, so Back doesn't land somewhere that sends it here again.
+    navigate({ name: 'lesson', lessonId: ONBOARDING.lessonId, page: 1 }, { replace: true });
   };
   // Signed in (or no cloud sync): open the lesson. After signing in, wait for the
   // synced state first: an account that already went through onboarding skips it.
@@ -147,16 +137,23 @@ export function App() {
     return () => clearTimeout(timer);
   }, [onboardingPending, readyToOnboard]);
 
-  // Esc = back, from anywhere.
+  // The sign-in screen: for signed-out visitors who haven't chosen to continue
+  // without signing in, and for everyone signed out who hasn't onboarded at the
+  // current version. While a new sign-in is loading its synced state during
+  // onboarding, it stays up (as a splash) so the home screen doesn't flash past.
+  const signedOut = cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out';
+  const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
+  const showSignIn = (signedOut && (!signInSkipped || onboardingPending)) || loadingSignIn;
+
+  // Esc = up a level, from anywhere but the sign-in screen, which covers the screen it would leave.
   useEffect(() => {
+    if (showSignIn) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || isTypingTarget(e.target)) return;
-      if (view.name === 'session') setView({ name: 'deck', deckId: view.deckId });
-      else if (view.name !== 'home') setView({ name: 'home' });
+      if (e.key === 'Escape' && !isTypingTarget(e.target)) up();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [view]);
+  }, [up, showSignIn]);
 
   const updateSettings = (patch: Partial<Settings>) =>
     setSaved((s) => ({ ...s, settings: { ...s.settings, ...patch }, settingsUpdatedAt: Date.now() }));
@@ -205,37 +202,99 @@ export function App() {
     return event;
   };
 
-  const openLesson = (lessonId: string) =>
-    setView((v) => ({ name: 'lesson', lessonId, run: v.name === 'lesson' ? v.run + 1 : 0 }));
+  /** Open a lesson. Opening the one that's showing starts it again from its intro. */
+  const openLesson = (lessonId: string) => {
+    const again = route.name === 'lesson' && route.lessonId === lessonId;
+    navigate({ name: 'lesson', lessonId, page: 1 }, { state: { run: again ? run + 1 : 0 } });
+  };
+
+  /**
+   * The lesson on screen moved to another of its pages. Back to the page this
+   * one was opened from goes back in history, so its own Back button and the
+   * browser's agree; any other page is a new entry, which counts how far back
+   * the lesson's first page is so Esc can go back past them all.
+   * Once a Back on its way has landed, so it's measured from where that landed,
+   * and only if that's still this lesson: after Esc, a Next pressed on the way
+   * home doesn't open the lesson again.
+   */
+  const openPage = (page: number) => {
+    if (route.name !== 'lesson') return;
+    const { lessonId } = route;
+    whenSettled(() => {
+      const here = resolveRoute(window.location.pathname, window.location.search, known);
+      if (here.name !== 'lesson' || here.lessonId !== lessonId || here.page === page) return;
+      const to: Route = { ...here, page };
+      const current = entryState();
+      if (current.from === routePath(to)) goBack();
+      else navigate(to, { state: { run, origin: current.origin ?? current.from, depth: (current.depth ?? 0) + 1 } });
+    });
+  };
 
   const onGrade = (cardId: string, grade: Grade) =>
     setSaved((s) => ({ ...s, progress: { ...s.progress, [cardId]: schedule(s.progress[cardId], grade, Date.now()) } }));
 
-  const startSession = (deckId: string, mode: StudyMode, run = 0) => {
+  /** The cards for a session, in order: all of them shuffled to practice, or those due and some new to study. */
+  const planQueue = (deckId: string, mode: StudyMode, group: string | null) => {
     const deck = decks.find((d) => d.id === deckId)!;
-    const ids = cardsInGroup(deck, groups[deckId] ?? null).map((c) => c.id);
-    let queue: string[];
-    if (mode === 'practice') queue = shuffle(ids);
-    else {
-      const plan = planSession(ids, saved.progress, settings.newPerSession, Date.now());
-      queue = [...shuffle(plan.due), ...shuffle(plan.fresh)];
-    }
-    setView({ name: 'session', deckId, mode, queue, run });
+    const ids = cardsInGroup(deck, group).map((c) => c.id);
+    if (mode === 'practice') return shuffle(ids);
+    const plan = planSession(ids, savedRef.current.progress, savedRef.current.settings.newPerSession, Date.now());
+    return [...shuffle(plan.due), ...shuffle(plan.fresh)];
   };
+  const startSession = (deckId: string, mode: StudyMode, group: string | null) =>
+    navigate({ name: 'session', deckId, mode, group }, { state: { queue: planQueue(deckId, mode, group) } });
 
-  const deck = 'deckId' in view ? decks.find((d) => d.id === view.deckId) : undefined;
-  const lessonIndex = view.name === 'lesson' ? allLessons.findIndex((l) => l.id === view.lessonId) : -1;
+  const deck = 'deckId' in route ? decks.find((d) => d.id === route.deckId) : undefined;
+  // The session's cards, as its history entry keeps them, so Back and Forward return to the same session.
+  const storedQueue = route.name === 'session' ? router.state.queue : undefined;
+  const studyMode = route.name === 'session' ? route.mode : undefined;
+  const queue = useMemo(() => {
+    if (!storedQueue || !deck) return undefined;
+    // Cards the deck no longer has (it changed since) are left out; with none left, it's planned afresh.
+    const inDeck = new Set(deck.cards.map((c) => c.id));
+    const cards = storedQueue.filter((id) => inDeck.has(id));
+    if (cards.length === 0 && storedQueue.length > 0) return undefined;
+    if (studyMode !== 'study') return cards;
+    // Coming back to a study session (Back, Forward, a reload): the cards already graded are done,
+    // and grading them again would push them further out.
+    // Once all of them are, it's a new session, planned afresh: there may be new cards
+    // past the last one's limit, and "nothing to study" would be wrong.
+    const { progress } = savedRef.current;
+    const at = Date.now();
+    const left = cards.filter((id) => isNew(id, progress) || isDue(id, progress, at));
+    return left.length === 0 && cards.length > 0 ? undefined : left;
+  }, [storedQueue, deck, studyMode]);
+  // A session opened from its address (a reload, a link) has no cards yet: plan them now.
+  useLayoutEffect(() => {
+    if (route.name !== 'session' || queue) return;
+    navigate(route, { replace: true, state: { run, queue: planQueue(route.deckId, route.mode, route.group) } });
+  }, [route, queue]);
+
+  // The drill chip last chosen on each deck, so going back into a deck from the list keeps it.
+  const lastGroup = useRef(new Map<string, string | null>());
+  useEffect(() => {
+    if (route.name === 'deck') lastGroup.current.set(route.deckId, route.group);
+  }, [route]);
+  const lessonIndex = route.name === 'lesson' ? allLessons.findIndex((l) => l.id === route.lessonId) : -1;
   /** The lesson to complete before this one opens; none while dev tools unlock everything. */
   const lockOf = (lesson: Lesson) => (unlockAll ? undefined : lockedBy(lesson, lessons, allLessons));
   const lockedLesson = lessonIndex >= 0 ? lockOf(allLessons[lessonIndex]) : undefined;
 
-  // The sign-in screen: for signed-out visitors who haven't chosen to continue
-  // without signing in, and for everyone signed out who hasn't onboarded at the
-  // current version. While a new sign-in is loading its synced state during
-  // onboarding, it stays up (as a splash) so the home screen doesn't flash past.
-  const signedOut = cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out';
-  const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
-  if ((signedOut && (!signInSkipped || onboardingPending)) || loadingSignIn) {
+  // The tab's title names the screen, for the history menu and bookmarks.
+  const appName = ui('app.name').text.trim();
+  const screenTitle =
+    route.name === 'lesson'
+      ? allLessons[lessonIndex]?.title
+      : route.name === 'reference'
+        ? ui('title.reference').text.trim()
+        : route.name === 'legacy'
+          ? ui('title.legacy').text.trim()
+          : deck?.title;
+  useEffect(() => {
+    document.title = screenTitle ? `${screenTitle} · ${appName}` : appName;
+  }, [screenTitle, appName]);
+
+  if (showSignIn) {
     return (
       <>
         <SignInScreen
@@ -252,151 +311,149 @@ export function App() {
     );
   }
 
+  const home = route.name === 'lessons' || route.name === 'reference';
   return (
-    <div className="app">
-      <header className="top">
-        <button type="button" className="brand" aria-label={ui('app.name').text.trim()} onClick={() => setView({ name: 'home' })}>
-          <span lang="he" dir="rtl" className="he">
-            עִבְרִית
-          </span>{' '}
-          <span className="brand-text">{ui('app.name').text.trim()}</span>
-        </button>
-        <nav>
-          {view.name !== 'home' && (
-            <button type="button" className="link" onClick={() => setView(view.name === 'session' ? { name: 'deck', deckId: view.deckId } : { name: 'home' })}>
-              ← Back <kbd>Esc</kbd>
-            </button>
+    <RouterProvider router={router}>
+      <div className="app">
+        <header className="top">
+          <Link to={{ name: 'lessons' }} className="brand" aria-label={appName}>
+            <span lang="he" dir="rtl" className="he">
+              עִבְרִית
+            </span>{' '}
+            <span className="brand-text">{appName}</span>
+          </Link>
+          <nav>
+            {!home && (
+              <button type="button" className="link" onClick={up}>
+                ← Back <kbd>Esc</kbd>
+              </button>
+            )}
+            <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
+            <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
+          </nav>
+        </header>
+
+        <main>
+          {speakerState.stalled && (
+            <p className="notice" role="status" data-testid="speech-stalled">
+              Speech isn't responding. The browser accepted the request but your system never started speaking. If other
+              apps are silent too, your computer's audio output is stuck; restarting the browser or computer usually fixes it.
+            </p>
           )}
-          <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
-          <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
-        </nav>
-      </header>
-
-      <main>
-        {speakerState.stalled && (
-          <p className="notice" role="status" data-testid="speech-stalled">
-            Speech isn't responding. The browser accepted the request but your system never started speaking. If other
-            apps are silent too, your computer's audio output is stuck; restarting the browser or computer usually fixes it.
-          </p>
-        )}
-        {view.name === 'home' && (
-          <>
-            {/* Above the tabs, so it's seen from Lessons too, where most of the audio is. */}
-            {speakerState.noVoice && (
-              <div className="notice" role="status" data-testid="no-voice">
-                <Markdown copy={ui('speech.no-voice')} />
-              </div>
-            )}
-            <div className="tabs home-tabs" role="tablist">
-              {HOME_TABS.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={homeTab === t.id}
-                  className={`tab ${homeTab === t.id ? 'on' : ''}`}
-                  onClick={() => setHomeTab(t.id)}
-                >
-                  {t.label}
-                </button>
-              ))}
+          {/* Above the tabs, so it's seen from Lessons too, where most of the audio is. */}
+          {(home || route.name === 'legacy') && speakerState.noVoice && (
+            <div className="notice" role="status" data-testid="no-voice">
+              <Markdown copy={ui('speech.no-voice')} />
             </div>
+          )}
+          {home && (
+            <>
+              <div className="tabs home-tabs" role="tablist">
+                {HOME_TABS.map((t) => (
+                  <Link key={t.label} to={t.route} role="tab" aria-selected={route.name === t.route.name} className={`tab ${route.name === t.route.name ? 'on' : ''}`}>
+                    {t.label}
+                  </Link>
+                ))}
+              </div>
 
-            {homeTab === 'lessons' && (
-              <section className="home-section">
-                <CourseOutline
-                  sections={sections}
-                  done={lessons}
-                  practice={practice}
-                  upNext={allLessons.find((l) => !lessons[l.id])?.id}
-                  lockOf={lockOf}
-                  onOpen={openLesson}
-                />
-              </section>
-            )}
+              {route.name === 'lessons' && (
+                <section className="home-section">
+                  <CourseOutline
+                    sections={sections}
+                    done={lessons}
+                    practice={practice}
+                    upNext={allLessons.find((l) => !lessons[l.id])?.id}
+                    lockOf={lockOf}
+                  />
+                </section>
+              )}
 
-            {homeTab === 'reference' && <Reference />}
+              {route.name === 'reference' && <Reference tab={route.tab} />}
+            </>
+          )}
 
-            {homeTab === 'legacy' && (
-              <section className="home-section">
-                <h2>Flashcards</h2>
-                <Markdown copy={ui('home.legacy-note')} className="muted small" />
-                <ul className="deck-list">
-                  {decks.map((d) => {
-                    const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
-                    const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
-                    return (
-                      <li key={d.id}>
-                        <button type="button" className="deck-tile" onClick={() => setView({ name: 'deck', deckId: d.id })}>
-                          <span className="deck-title">{d.title}</span>
-                          <span className="muted small">{d.subtitle}</span>
-                          <span className="deck-counts">
-                            <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            )}
-          </>
-        )}
+          {route.name === 'legacy' && (
+            <section className="home-section">
+              <h2>Flashcards</h2>
+              <Markdown copy={ui('home.legacy-note')} className="muted small" />
+              <ul className="deck-list">
+                {decks.map((d) => {
+                  const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
+                  const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
+                  return (
+                    <li key={d.id}>
+                      <Link to={{ name: 'deck', deckId: d.id, group: lastGroup.current.get(d.id) ?? null }} className="deck-tile">
+                        <span className="deck-title">{d.title}</span>
+                        <span className="muted small">{d.subtitle}</span>
+                        <span className="deck-counts">
+                          <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
-        {view.name === 'deck' && deck && (
-          <DeckScreen
-            deck={deck}
-            group={groups[deck.id] ?? null}
-            progress={progress}
-            newPerSession={settings.newPerSession}
-            now={now}
-            onGroup={(g) => setGroups((s) => ({ ...s, [deck.id]: g }))}
-            onStart={(mode) => startSession(deck.id, mode)}
-          />
-        )}
+          {route.name === 'deck' && deck && (
+            <DeckScreen
+              deck={deck}
+              group={route.group}
+              progress={progress}
+              newPerSession={settings.newPerSession}
+              now={now}
+              // A filter on this screen, not a new one: in place of this entry.
+              onGroup={(group) => navigate({ ...route, group }, { replace: true })}
+              onStart={(mode) => startSession(deck.id, mode, route.group)}
+            />
+          )}
 
-        {view.name === 'session' && deck && (
-          <StudySession
-            key={view.run}
-            deck={deck}
-            queue={view.queue}
-            mode={view.mode}
-            autoPlay={settings.autoPlay}
-            onGrade={onGrade}
-            onExit={() => setView({ name: 'deck', deckId: deck.id })}
-            onRestart={() => startSession(deck.id, view.mode, view.run + 1)}
-          />
-        )}
+          {route.name === 'session' && deck && queue && (
+            <StudySession
+              key={run}
+              deck={deck}
+              queue={queue}
+              mode={route.mode}
+              autoPlay={settings.autoPlay}
+              onGrade={onGrade}
+              onExit={up}
+              onRestart={() => navigate(route, { replace: true, state: { run: run + 1, queue: planQueue(deck.id, route.mode, route.group) } })}
+            />
+          )}
 
-        {view.name === 'lesson' && lessonIndex >= 0 && lockedLesson && (
-          <LockedLesson
-            lesson={allLessons[lessonIndex]}
-            required={lockedLesson}
-            rounds={practice[lockedLesson.id]?.rounds ?? 0}
-            onOpen={openLesson}
-          />
-        )}
+          {route.name === 'lesson' && lessonIndex >= 0 && lockedLesson && (
+            <LockedLesson
+              lesson={allLessons[lessonIndex]}
+              required={lockedLesson}
+              rounds={practice[lockedLesson.id]?.rounds ?? 0}
+              onOpen={openLesson}
+            />
+          )}
 
-        {view.name === 'lesson' && lessonIndex >= 0 && !lockedLesson && (
-          <LessonScreen
-            key={`${view.lessonId}#${view.run}`}
-            lesson={allLessons[lessonIndex]}
-            next={allLessons[lessonIndex + 1]}
-            lookAlikes={LOOK_ALIKES}
-            autoPlay={settings.autoPlay}
-            onComplete={completeLesson}
-            practice={practice[allLessons[lessonIndex].id]}
-            completed={!!lessons[allLessons[lessonIndex].id]}
-            onRound={finishRound}
-            onPractice={recordPractice}
-            streak={streak}
-            onOpen={openLesson}
-            onExit={() => setView({ name: 'home' })}
-          />
-        )}
+          {route.name === 'lesson' && lessonIndex >= 0 && !lockedLesson && (
+            <LessonScreen
+              key={`${route.lessonId}#${run}`}
+              lesson={allLessons[lessonIndex]}
+              next={allLessons[lessonIndex + 1]}
+              lookAlikes={LOOK_ALIKES}
+              autoPlay={settings.autoPlay}
+              onComplete={completeLesson}
+              practice={practice[allLessons[lessonIndex].id]}
+              completed={!!lessons[allLessons[lessonIndex].id]}
+              onRound={finishRound}
+              onPractice={recordPractice}
+              streak={streak}
+              onOpen={openLesson}
+              onExit={up}
+              page={route.page}
+              onPage={openPage}
+            />
+          )}
 
-      </main>
-      <DevChips />
-    </div>
+        </main>
+        <DevChips />
+      </div>
+    </RouterProvider>
   );
 }

@@ -11,10 +11,13 @@ import {
   checkSteps,
   chooseOptions,
   isSameAsFirst,
+  lessonPageCount,
   lessonsIn,
   letterWord,
   lockedBy,
   nextCheckStep,
+  pageOf,
+  placeAt,
   progressThrough,
   readingsLeft,
   startPractice,
@@ -86,6 +89,53 @@ describe('course', () => {
       'sight-reading-letters',
       'transliteration',
     ]);
+  });
+});
+
+describe('lesson pages', () => {
+  it('counts the intro as page 1, then each reading page', () => {
+    const welcome = lesson('welcome');
+    expect(welcome.pages.length).toBeGreaterThan(0);
+    expect(lessonPageCount(welcome)).toBe(welcome.pages.length + 1);
+  });
+
+  it('gives a letters lesson a page per letter and the summary', () => {
+    const first = lesson('alphabet-1');
+    expect(first.items.map((i) => i.name)).toEqual(['Alef', 'Bet', 'Gimel', 'Dalet']);
+    expect(lessonPageCount(first)).toBe(6);
+  });
+
+  it('gives review and words lessons the intro alone', () => {
+    expect(lessonPageCount(lesson('alphabet-review'))).toBe(1);
+    expect(lessonPageCount(lesson('transliteration'))).toBe(1);
+  });
+
+  it('shows every page of every lesson on the page its address names', () => {
+    for (const l of allLessons) {
+      for (let page = 1; page <= lessonPageCount(l); page++) expect([l.id, pageOf(l, placeAt(l, page))]).toEqual([l.id, page]);
+    }
+  });
+
+  it('opens a page number the lesson does not have on its last page or intro', () => {
+    const welcome = lesson('welcome');
+    expect(placeAt(welcome, 0)).toEqual({ name: 'intro' });
+    expect(pageOf(welcome, placeAt(welcome, 99))).toBe(lessonPageCount(welcome));
+    expect(pageOf(lesson('alphabet-1'), placeAt(lesson('alphabet-1'), 99))).toBe(6);
+  });
+
+  it('keeps quizzes, quick checks, practice and the end screen on the page they follow', () => {
+    const welcome = lesson('welcome');
+    const first = lesson('alphabet-1');
+    // A reading quiz after the intro, and after the first reading page.
+    expect(pageOf(welcome, { name: 'quiz', page: 0 })).toBe(1);
+    expect(pageOf(welcome, { name: 'quiz', page: 1 })).toBe(pageOf(welcome, { name: 'page', index: 0 }));
+    // Bet's quick check is on Bet's page.
+    expect(pageOf(first, { name: 'check', index: 1 })).toBe(pageOf(first, { name: 'teach', index: 1 }));
+    expect(pageOf(first, { name: 'ready' })).toBe(6);
+    expect(pageOf(first, { name: 'practice', at: 6 })).toBe(6);
+    expect(pageOf(welcome, { name: 'done', at: 3 })).toBe(3);
+    // A words lesson's practice is on its intro.
+    expect(pageOf(lesson('transliteration'), { name: 'words' })).toBe(1);
   });
 });
 

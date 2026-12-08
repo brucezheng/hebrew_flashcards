@@ -6,6 +6,8 @@ import {
   isSameAsFirst,
   letterWord,
   nextCheckStep,
+  pageOf,
+  placeAt,
   progressThrough,
   readingsLeft,
   startPractice,
@@ -34,6 +36,7 @@ import {
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
 import type { StreakEvent } from '../engine/streak';
+import { useGoingBack } from '../router/router';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { Markdown, RichText } from '../copy/Markdown';
@@ -62,13 +65,14 @@ type Phase =
   /** Straight after a letter's page: pick that letter by its name, then type its transliterations if it has two (see checkSteps). */
   | ({ name: 'check'; index: number } & CheckAt)
   | { name: 'ready' }
-  | { name: 'practice' }
+  /** `at`: the page it was started from, which keeps its address. */
+  | { name: 'practice'; at: number }
   /** Words lessons: type words' transliterations. `run` gives each round fresh words. */
   | { name: 'words'; run: number }
   /** Reading lessons: the true/false questions on a page, straight after it (0 is the first page). */
   | { name: 'quiz'; page: number }
   /** Words lessons: the reading the round just done had, and where its speed ranks (see readingRank). */
-  | { name: 'done'; reading?: Reading; rank?: number | null };
+  | { name: 'done'; at: number; reading?: Reading; rank?: number | null };
 
 interface Props {
   lesson: Lesson;
@@ -88,17 +92,38 @@ interface Props {
   streak: number;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
+  /** The page in the address (1 is the intro): the lesson opens on it, and follows it on Back and Forward. */
+  page: number;
+  /** The lesson moved to another page: give it that address. */
+  onPage: (page: number) => void;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit }: Props) {
-  const [phase, setPhase] = useState<Phase>({ name: 'intro' });
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage }: Props) {
+  const [phase, setPhase] = useState<Phase>(() => placeAt(lesson, page));
+  // The page on screen and the address agree. Back or Forward to another page's
+  // address shows that page, leaving a quiz, quick check or practice in
+  // progress: in this same render, so that page and the scroll App.tsx puts
+  // back for it arrive together. Not while a Back is still on its way, though:
+  // the address it's passing through isn't where it's going.
+  const [followed, setFollowed] = useState(page);
+  const goingBack = useGoingBack();
+  if (page !== followed && !goingBack) {
+    setFollowed(page);
+    if (pageOf(lesson, phase) !== page) setPhase(placeAt(lesson, page));
+  }
+  // Moving to another page here opens its address.
+  const onScreen = pageOf(lesson, phase);
+  useEffect(() => {
+    if (onScreen !== page) onPage(onScreen);
+  }, [onScreen]);
   // Each page, letter, check and end screen is a page of its own: open it at the top.
   useScrollTop(JSON.stringify(phase));
   /** How finishing just now changed the streak; the end screen shows it when it went up. */
   const [streakUp, setStreakUp] = useState<StreakEvent | null>(null);
-  const showDone = (done: Extract<Phase, { name: 'done' }> = { name: 'done' }) => {
+  /** The end screen, on the page the lesson finished on. */
+  const showDone = (done: { reading?: Reading; rank?: number | null } = {}) => {
     setStreakUp(onPractice());
-    setPhase(done);
+    setPhase({ name: 'done', at: pageOf(lesson, phase), ...done });
   };
   const [practice, setPractice] = useState<Practice | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -132,7 +157,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     setPractice(startPractice(lesson, lookAlikes));
     setChosen(null);
     setTyped(null);
-    setPhase({ name: 'practice' });
+    setPhase({ name: 'practice', at: pageOf(lesson, phase) });
   };
 
   const finishReading = () => {
@@ -342,7 +367,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           // Ranked against the rounds before it: `record` doesn't have this one yet.
           const rank = readingRank(record?.reading, round.reading);
           onRound(lesson.id, round);
-          showDone({ name: 'done', reading: round.reading, rank });
+          showDone({ reading: round.reading, rank });
         }}
         onExit={onExit}
       />

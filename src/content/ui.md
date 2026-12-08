@@ -26,6 +26,14 @@ Sign in to sync your progress between devices. Without signing in, progress stay
 
 There's no Hebrew voice on this device, so most audio buttons won't play yet. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content, then reload the page.
 
+## title.reference
+
+Reference
+
+## title.legacy
+
+Flashcards
+
 ## home.legacy-note
 
 These flashcard decks are from an earlier version of the app. They still work and keep your progress, but the lessons are where the course lives now.

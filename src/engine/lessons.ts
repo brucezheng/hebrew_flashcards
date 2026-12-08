@@ -187,6 +187,66 @@ export function lockedBy(lesson: Lesson, completed: Record<string, unknown>, all
   return all.find((l) => l.id === lesson.requires);
 }
 
+/**
+ * How many pages a lesson has, as its address counts them (/lessons/<id>/<page>):
+ * the intro is page 1. A reading lesson then has a page per section of its
+ * file; a letters lesson a page per letter, then the summary. A review or words
+ * lesson is the intro alone. Quizzes, quick checks and practice aren't pages:
+ * they belong to the page they follow.
+ */
+export function lessonPageCount(lesson: Lesson): number {
+  if (lesson.kind === 'reading') return lesson.pages.length + 1;
+  return lesson.items.length > 0 ? lesson.items.length + 2 : 1;
+}
+
+/**
+ * Where someone is in a lesson, as far as its address goes: the parts of
+ * LessonScreen's phases that say which page they're on.
+ */
+export type LessonPlace =
+  | { name: 'intro' | 'words' | 'ready' }
+  /** A reading page, a letter's page, or a letter's quick check (0 is the first). */
+  | { name: 'page' | 'teach' | 'check'; index: number }
+  /** A reading quiz: after the intro (0), or after reading page `page - 1`. */
+  | { name: 'quiz'; page: number }
+  /** Practice and the end screen: on the page they were started from. */
+  | { name: 'practice' | 'done'; at: number };
+
+/**
+ * The page a place is on, as the lesson's address counts it (lessonPageCount):
+ * the intro is 1, then each reading page, or each letter's page and the
+ * summary. A quiz, a quick check, practice and the end screen aren't pages of
+ * their own: each is on the page it follows, so a reload shows that page.
+ */
+export function pageOf(lesson: Lesson, place: LessonPlace): number {
+  switch (place.name) {
+    case 'intro':
+    case 'words':
+      return 1;
+    case 'page':
+    case 'teach':
+    case 'check':
+      return place.index + 2;
+    case 'ready':
+      return lesson.items.length + 2;
+    case 'quiz':
+      return place.page + 1;
+    case 'practice':
+    case 'done':
+      return place.at;
+  }
+}
+
+/** What page `page` of a lesson shows. */
+export function placeAt(
+  lesson: Lesson,
+  page: number,
+): { name: 'intro' } | { name: 'page'; index: number } | { name: 'teach'; index: number } | { name: 'ready' } {
+  if (page <= 1) return { name: 'intro' };
+  if (lesson.kind === 'reading') return { name: 'page', index: Math.min(page, lessonPageCount(lesson)) - 2 };
+  return page - 2 < lesson.items.length ? { name: 'teach', index: page - 2 } : { name: 'ready' };
+}
+
 /** Every lesson in a list of sections, in course order. */
 export function lessonsIn(sections: Section[]): Lesson[] {
   return sections.flatMap((s) => [...s.lessons, ...lessonsIn(s.sections)]);

@@ -1,8 +1,11 @@
 // Settings: a gear in the header that opens them in a dialog over whatever is
-// on screen, so checking a setting mid-lesson doesn't lose your place.
+// on screen, so checking a setting mid-lesson doesn't lose your place. Opening
+// it adds a history entry at the same address, so Back closes it, as it
+// closes what's on top on a phone, and Forward opens it again.
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { Settings as SettingsValues } from '../engine/storage';
+import { entryState, goBack, whenSettled, type EntryState } from '../router/router';
 import { SyncPanel } from './SyncPanel';
 
 interface Props {
@@ -25,7 +28,8 @@ function Gear() {
 
 /** The header's gear button and the settings dialog it opens. */
 export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) {
-  const [open, setOpen] = useState(false);
+  // Its history entry is the dialog: reloaded there, it's open again.
+  const [open, setOpen] = useState(() => !!entryState().settings);
   const dialog = useRef<HTMLDialogElement>(null);
   const gear = useRef<HTMLButtonElement>(null);
   // Where focus was before the gear was clicked (an answer box, say), to put it back on close.
@@ -39,6 +43,28 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
     if (open && !el.open) el.showModal();
     if (!open && el.open) el.close();
   }, [open]);
+
+  // Leaving the dialog's history entry closes it, however that happened (Back,
+  // usually), and coming back to it (Forward) opens it again.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    const onPop = () => {
+      const here = !!entryState().settings;
+      if (dialog.current?.open && !here) close();
+      if (!dialog.current?.open && here) show();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      mounted.current = false;
+      window.removeEventListener('popstate', onPop);
+      // Gone while open (signing out from it brings up the sign-in screen): take its entry away too.
+      // A tick later, since development mode unmounts and mounts it again at once.
+      setTimeout(() => {
+        if (!mounted.current && entryState().settings) goBack();
+      }, 0);
+    };
+  }, []);
 
   // While the dialog is open, keys belong to it: the screen underneath (a lesson,
   // a study session) and the app's Esc = back don't see them, pressed or
@@ -58,6 +84,12 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
     };
   }, []);
 
+  const show = () => {
+    // Opened from the keyboard, focus was already on the gear.
+    if (!returnFocus.current) returnFocus.current = document.activeElement as HTMLElement | null;
+    setOpen(true);
+  };
+
   // Close the dialog (Esc, ×, the backdrop). Closing puts focus on the gear;
   // put it back where it was, so typing goes into the answer box again and
   // Enter doesn't reopen Settings. With nowhere to go back to, leave the gear
@@ -65,6 +97,8 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
   const close = () => {
     if (dialog.current?.open) dialog.current.close();
     setOpen(false);
+    // Closed from the dialog (Esc, ×, the backdrop): take its history entry away too.
+    if (entryState().settings) goBack();
     const back = returnFocus.current;
     returnFocus.current = null;
     if (back && back !== gear.current && back.isConnected) back.focus({ preventScroll: true });
@@ -89,11 +123,12 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
         aria-expanded={open}
         // Before the click moves focus to the gear.
         onPointerDown={() => (returnFocus.current = document.activeElement as HTMLElement | null)}
-        onClick={() => {
-          // Opened from the keyboard, focus was already on the gear.
-          if (!returnFocus.current) returnFocus.current = document.activeElement as HTMLElement | null;
-          setOpen(true);
-        }}
+        onClick={() =>
+          whenSettled(() => {
+            if (!entryState().settings) window.history.pushState({ ...entryState(), settings: true } satisfies EntryState, '');
+            show();
+          })
+        }
         data-testid="settings-button"
       >
         <Gear />
