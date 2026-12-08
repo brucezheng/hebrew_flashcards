@@ -9,10 +9,10 @@ Welcome to Learn Biblical Hebrew!
 #### Who am I?
 Hi, I'm Bruce! I am a software engineer for BibleProject and was a bible nerd before that. I grew up in a bilingual household and also spent some years as an adult traveling the world to learn various languages. I am not a polyglot, but I do have a decent amount of linguistics and language acquisition under my belt.
 
-#### Who is this App for?
-Anyone who is interested in the Hebrew Bible. This app will develop competency in Biblical Hebrew, which means that it will give you the ability to pick up the bible in hebrew and get *something* out of it. The app is a lot less interested in covering a specific set of formal language cirriculum, since in my opinion those may emphasize specific language rules and concepts more than competency.
+#### Who is this app for?
+Anyone who is interested in the Hebrew Bible. This app will develop competency in Biblical Hebrew, which means that it will give you the ability to pick up the Bible in Hebrew and get *something* out of it. The app is a lot less interested in covering a specific set of formal language curriculum, since in my opinion those may emphasize specific language rules and concepts more than competency.
 
-That's the idea behind apps like Duolingo. Formal language programs sometimes fail to impart actualy competency, so you get outcomes like people taking spanish for years but then completely failing to actually do anything when encountered with the actual language. Now, I have many thoughts about Duolingo and am not really going to replicate it, but the sentiment of emphasizing that competency over formal cirriculum is something that I empathize with.
+That's the idea behind apps like Duolingo. Formal language programs sometimes fail to impart actual competency, so you get outcomes like people taking Spanish for years but then completely failing to actually do anything when encountered with the actual language. Now, I have many thoughts about Duolingo and am not really going to replicate it, but the sentiment of emphasizing that competency over formal curriculum is something that I empathize with.
 
 ### What's next?
 Some pages end with a quick quiz, just to help things sink in.
@@ -38,7 +38,7 @@ Click the button "Start the quiz" to answer a few quick questions about this pag
 
 Before we start learning anything, I'm going to share some of my thoughts about a successful mindset to learning a language.
 
-Up until my mid twenties, I *HATED* learning languages. In elementary school, I was enrolled in private chinese lessons. I hated them so much, that during a quiz, I walked to the bathroom and flushed my quiz down the toilet! Yikes!
+Up until my mid twenties, I *HATED* learning languages. In elementary school, I was enrolled in private Chinese lessons. I hated them so much, that during a quiz, I walked to the bathroom and flushed my quiz down the toilet! Yikes!
 
 Now, I find language learning to be a lot more enjoyable. One of the reasons I like it more is due to using a different method, but one of the reasons is just mindset.
 
@@ -80,7 +80,7 @@ We'll explore how I am applying my language learning mindset to the app.
 
 Languages are a skill. Skills require practice.
 
-Learning a language is like learning any other skill, such as playing an instrument or a sport. In those contexts, instruction is helpful, but its purpose is mainly to set you *so that you can practice well*. Most all of the skill development happens when you are *doing the thing*.
+Learning a language is like learning any other skill, such as playing an instrument or a sport. In those contexts, instruction is helpful, but its purpose is mainly to set you up *so that you can practice well*. Most all of the skill development happens when you are *doing the thing*.
 
 Watching videos on running form is helpful, but you don't develop aerobically until you actually start running. Running is *doing the thing*.
 
@@ -88,14 +88,18 @@ In this application, the practice modules are *doing the thing*. The instruction
 
 ### Posture towards the lessons and practice
 
-The purpose of lessons is introduce concepts. You're not expected to have internalized anything by the end of a lesson, only exposed to it. The point is to encounter something and go "oh yeah, that looks familiar. I *think* I've seen that before".
+The purpose of lessons is to introduce concepts. You're not expected to have internalized anything by the end of a lesson, only exposed to it. The point is to encounter something and go "oh yeah, that looks familiar. I *think* I've seen that before".
 
 Practice is where the learning really happens. Practice modules are designed to be repeated. Often lesson blocks will be locked until you do enough practice.
 
 ## Quiz: How this app works
 
+- True: Learning a language is a skill, like playing an instrument or a sport.
+  And skills take practice. Instruction helps, but most of the skill gets built while you're *doing the thing*.
+- False: Watching enough videos on running form will make you a better runner.
+  They help, but you don't build up your fitness until you actually go running. Running is *doing the thing*.
 - True: Practice is where most of the learning happens.
-  Learning a language is a skill, like running or playing an instrument. Practice is *doing the thing*, and the lessons are there to set it up.
+  In this app, practice is *doing the thing*. The lessons are there to set it up and guide it.
 - False: By the end of a lesson, you should have everything in it down.
   Lessons just introduce things. If something looks familiar by the end ("I *think* I've seen that before"), that's exactly the point.
 - True: Practice is meant to be done again and again.
