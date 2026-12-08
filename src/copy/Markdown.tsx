@@ -18,8 +18,15 @@ export function Markdown({ copy, className = '' }: { copy: Copy; className?: str
       {demos}
     </>
   ) : null;
-  // DEV is false in production builds, so the editor is left out of them.
-  return import.meta.env.DEV ? <EditableCopy copy={copy}>{rendered}</EditableCopy> : rendered;
+  // DEV is false in production builds, so the editor is left out of them. Keyed by
+  // where the copy lives, so an editor left open doesn't follow the screen to other copy.
+  return import.meta.env.DEV ? (
+    <EditableCopy key={copyPlace(copy.file, copy.section)} copy={copy}>
+      {rendered}
+    </EditableCopy>
+  ) : (
+    rendered
+  );
 }
 
 /**
@@ -27,8 +34,12 @@ export function Markdown({ copy, className = '' }: { copy: Copy; className?: str
  * when `section` is null. In `npm run dev` it can be renamed in place.
  */
 export function CopyHeading(props: { file: string; section: string | null; text: string; problem?: (name: string) => string | null }) {
-  return import.meta.env.DEV ? <EditableHeading {...props} /> : <h2>{props.text}</h2>;
+  // Keyed like Markdown's editor: going to another page closes an open rename.
+  return import.meta.env.DEV ? <EditableHeading key={copyPlace(props.file, props.section)} {...props} /> : <h2>{props.text}</h2>;
 }
+
+/** Which file and section a piece of copy comes from, as a key for its editor. */
+const copyPlace = (file: string, section: string | null) => `${file}\n${section ?? ''}`;
 
 /** Markdown that is only part of a piece of copy (one quiz question), so it isn't editable in place. */
 export function RichText({ text, className = '' }: { text: string; className?: string }) {
