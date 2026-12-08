@@ -40,7 +40,7 @@ Only the spelling changed. Scribes trained in French wrote *k* before *n*, and *
 
 ## knight: 1400s
 
-The *gh* sound faded, and the vowel got longer to make up for it.
+The *gh* sound faded, and the vowel got longer to make up for it. Careful speakers held on to it into the 1500s, but it was gone by the late 1600s. Read more about [the loss of *gh*](https://en.wikipedia.org/wiki/Middle_English_phonology#H-loss).
 
 ## knight: 1500s
 
