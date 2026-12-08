@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CopyFormatError, copyTextProblem, parseCopyDoc, setCopyText } from './format';
+import { CopyFormatError, copyTextProblem, headingProblem, parseCopyDoc, renameCopySection, setCopyText } from './format';
 
 const FILE = `# Alef to He
 
@@ -75,5 +75,30 @@ describe('setCopyText', () => {
     const out = setCopyText(FILE, 'Complete', 'Well **done**.');
     expect(out).toBe(`${FILE}\n## Complete\n\nWell **done**.\n`);
     expect(parseCopyDoc(out).sections.at(-1)).toEqual({ key: 'Complete', body: 'Well **done**.' });
+  });
+});
+
+describe('renameCopySection', () => {
+  it('renames one section and leaves every other line as it was', () => {
+    expect(renameCopySection(FILE, 'א', ' Alef ')).toBe(FILE.replace('## א', '## Alef'));
+  });
+
+  it('finds a section whatever order its marks were typed in', () => {
+    expect(renameCopySection(FILE, 'בּ', 'Bet')).toBe(FILE.replace('## בּ', '## Bet'));
+  });
+
+  it('renames the title, and gives a file with no title one', () => {
+    expect(renameCopySection(FILE, null, 'Alef to Vav')).toBe(FILE.replace('# Alef to He', '# Alef to Vav'));
+    expect(renameCopySection('Intro.\n\n## A\n\nText.\n', null, 'Title')).toBe('# Title\n\nIntro.\n\n## A\n\nText.\n');
+  });
+
+  it('refuses a heading that would break the file, a repeated one and unknown sections', () => {
+    expect(headingProblem('')).not.toBeNull();
+    expect(headingProblem('Two\nlines')).not.toBeNull();
+    expect(headingProblem('## Hashes')).not.toBeNull();
+    expect(headingProblem('Fine: a heading')).toBeNull();
+    expect(() => renameCopySection(FILE, 'א', 'בּ')).toThrow(CopyFormatError);
+    expect(() => renameCopySection(FILE, 'ג', 'Gimel')).toThrow(CopyFormatError);
+    expect(renameCopySection(FILE, 'א', 'א')).toBe(FILE);
   });
 });

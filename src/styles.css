@@ -724,6 +724,14 @@ h4.section-title {
   justify-content: space-between;
 }
 
+/* The ways on from a page, together on the right: the main one last. */
+.lesson-nav-on {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
 /* A lesson's letter page: the name and its play button sit together in the middle. */
 .card-front.teach-name {
   display: flex;
@@ -2788,6 +2796,23 @@ tbody th {
 
 .copy-editor-label {
   margin-top: 0.5rem;
+}
+
+.copy-editor-heading {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* A demo in editable copy is for using, not for opening the editor (editor.tsx). */
+.copy-editable .md-demo {
+  cursor: auto;
 }
 
 .copy-editor-preview {

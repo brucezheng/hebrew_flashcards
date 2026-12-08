@@ -46,7 +46,8 @@ import type { StreakEvent } from '../engine/streak';
 import { useGoingBack } from '../router/router';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
-import { Markdown, RichText } from '../copy/Markdown';
+import { CopyHeading, Markdown, RichText } from '../copy/Markdown';
+import { pageHeadingProblem } from '../data/course';
 import { He, PlayButton } from './Hebrew';
 import { LetterChart } from './LetterChart';
 import { Confetti } from './Confetti';
@@ -188,6 +189,21 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** Reading lessons: done reading page `page`. What it asks comes next, if it asks anything. */
   const finishPage = (page: number) => beginExercise(page, 0);
 
+  /**
+   * Reading lessons: how page `page` offers going straight to the next page, past
+   * the quiz or practice it asks: as the default once the lesson is complete, as
+   * a second button on the dev server (to get around while writing), otherwise not
+   * at all. Null for a page that asks nothing, whose button is already Next page.
+   */
+  const skipAsk = (page: number): 'default' | 'option' | null => {
+    if (lesson.kind !== 'reading' || !lesson.exercises[page][0]) return null;
+    if (completed) return 'default';
+    return import.meta.env.DEV ? 'option' : null;
+  };
+
+  /** Done reading page `page`: on to what it asks, or past it when that's the default. */
+  const leavePage = (page: number) => (skipAsk(page) === 'default' ? pageAfter(page) : finishPage(page));
+
   /** Reading lessons: page `page`'s `index`th exercise, or once they're all done, the next page. */
   const beginExercise = (page: number, index: number) => {
     const asks = lesson.exercises[page][index];
@@ -214,11 +230,11 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   const forward = () => {
     if (phase.name === 'intro') {
-      if (lesson.kind === 'reading') finishPage(0);
+      if (lesson.kind === 'reading') leavePage(0);
       else if (lesson.items.length > 0) setPhase({ name: 'teach', index: 0 });
       else beginPractice();
     } else if (phase.name === 'page') {
-      finishPage(phase.index + 1);
+      leavePage(phase.index + 1);
     } else if (phase.name === 'teach') {
       beginCheck(phase.index, phase.resume);
     } else if (phase.name === 'ready') {
@@ -373,11 +389,27 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   );
   // Reading lessons: the intro is page 1, then one page per section of the file.
   const pageCount = lesson.pages.length + 1;
-  /** The button at the bottom of page `page` (0 is the first page). */
-  const pageButton = (page: number) => {
+  /** Page `page`'s button to start what it asks, if it asks anything (0 is the first page). */
+  const askLabel = (page: number) => {
     const asks = lesson.exercises[page][0];
-    if (asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading' }[asks.kind];
-    return page < lesson.pages.length ? 'Next page' : 'Finish lesson';
+    return asks && { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading' }[asks.kind];
+  };
+  const nextLabel = (page: number) => (page < lesson.pages.length ? 'Next page' : 'Finish lesson');
+  /** The main button at the bottom of page `page`, the one Enter presses. */
+  const pageButton = (page: number) => (skipAsk(page) === 'default' ? nextLabel(page) : (askLabel(page) ?? nextLabel(page)));
+  /** Beside it, the other way on from page `page`, if there is one: see skipAsk. */
+  const otherPageButton = (page: number) => {
+    const skip = skipAsk(page);
+    if (!skip) return null;
+    return skip === 'default' ? (
+      <button type="button" className="secondary" onClick={() => finishPage(page)}>
+        {askLabel(page)}
+      </button>
+    ) : (
+      <button type="button" className="secondary" title="Dev only: skip what this page asks" onClick={() => pageAfter(page)}>
+        {nextLabel(page)}
+      </button>
+    );
   };
   /** Over the bar of what a page asks: that page's title. */
   const exerciseTitle = (page: number) => (page === 0 ? (lesson.introHeading ?? lesson.title) : lesson.pages[page - 1].section);
@@ -438,7 +470,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           {where}
           {lesson.introHeading && ` · ${lesson.title}`}
         </p>
-        <h2>{lesson.introHeading ?? lesson.title}</h2>
+        {/* The first page's "## heading", or the lesson's "# Title" when the file starts with text. */}
+        <CopyHeading
+          file={lesson.intro.file}
+          section={lesson.introHeading ?? null}
+          text={lesson.introHeading ?? lesson.title}
+          problem={lesson.introHeading ? pageHeadingProblem : undefined}
+        />
         {lesson.kind === 'reading' && pageCount > 1 && <p className="muted small">Page 1 of {pageCount}</p>}
         {lesson.rounds && <PracticeProgress rounds={record?.rounds ?? 0} toComplete={lesson.rounds.toComplete} completed={completed} />}
         <Markdown copy={lesson.intro} className="prose" />
@@ -446,6 +484,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           <button type="button" className="primary" onClick={forward}>
             {startLabel} <kbd>Enter</kbd>
           </button>
+          {otherPageButton(0)}
           {lesson.items.length > 0 && (
             <button type="button" className="secondary" onClick={beginPractice}>
               Skip to practice
@@ -482,15 +521,18 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         <p className="muted small">
           Page {phase.index + 2} of {pageCount}
         </p>
-        <h2>{page.section}</h2>
+        <CopyHeading file={page.file} section={page.section} text={page.section ?? ''} problem={pageHeadingProblem} />
         <Markdown copy={page} className="prose" />
         <div className="row lesson-nav">
           <button type="button" className="secondary" onClick={back}>
             Back
           </button>
-          <button type="button" className="primary" onClick={forward}>
-            {pageButton(phase.index + 1)} <kbd>Enter</kbd>
-          </button>
+          <span className="lesson-nav-on">
+            {otherPageButton(phase.index + 1)}
+            <button type="button" className="primary" onClick={forward}>
+              {pageButton(phase.index + 1)} <kbd>Enter</kbd>
+            </button>
+          </span>
         </div>
       </div>
     );
