@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderMarkdown } from './render';
+import { imageSrc, renderMarkdown } from './render';
 
 describe('renderMarkdown', () => {
   it('renders Markdown', () => {
@@ -57,5 +57,18 @@ describe('renderMarkdown', () => {
 
   it('keeps a demo link inside a sentence as an ordinary image', () => {
     expect(renderMarkdown('See ![x](demo:sight-reading) here')).toContain('<img src="demo:sight-reading"');
+  });
+});
+
+describe('images', () => {
+  it('serves a picture from the site, whatever the page address', () => {
+    expect(renderMarkdown('![A field](images/sowing-seed.png)')).toContain('<img src="/images/sowing-seed.png" alt="A field">');
+  });
+
+  it('keeps links with a scheme or a leading slash, and honours another base', () => {
+    expect(imageSrc('https://example.test/a.png')).toBe('https://example.test/a.png');
+    expect(imageSrc('/images/a.png')).toBe('/images/a.png');
+    expect(imageSrc('./images/a.png', '/app')).toBe('/app/images/a.png');
+    expect(imageSrc('images/a.png', '/app/')).toBe('/app/images/a.png');
   });
 });

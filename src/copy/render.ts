@@ -19,6 +19,17 @@ export const DEMOS_WITH_STEPS: ReadonlySet<string> = new Set(['letter-card']);
 /** A demo's paragraph, with the numbered list written straight after it, if there is one. */
 type DemoParagraph = Tokens.Paragraph & { steps?: Tokens.List };
 
+/**
+ * Where an image in copy is served from. Lesson files link pictures as
+ * `images/name.png`, relative to the site, not to the page: every screen has its
+ * own address now (/lessons/welcome/2), so a relative path would be looked up
+ * under it. Links with a scheme (https:, data:) or a leading slash stay as written.
+ */
+export function imageSrc(href: string, base: string = import.meta.env.BASE_URL): string {
+  if (/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(href)) return href;
+  return `${base.endsWith('/') ? base : `${base}/`}${href.replace(/^\.\//, '')}`;
+}
+
 const demoName = (token: Token | undefined): string | undefined => {
   if (token?.type !== 'paragraph') return undefined;
   const [image, ...rest] = (token as Tokens.Paragraph).tokens;
@@ -50,6 +61,10 @@ const marked = new Marked({
     // Copy is Markdown only: raw HTML in it is shown as text, never inserted into the page.
     html({ text }) {
       return escapeHtml(text);
+    },
+    image({ href, title, text }) {
+      const titled = title ? ` title="${escapeHtml(title)}"` : '';
+      return `<img src="${escapeHtml(imageSrc(href))}" alt="${escapeHtml(text)}"${titled}>`;
     },
     // A paragraph that is only `![What it shows](demo:name)` becomes an empty slot
     // the app fills with that demo; its alt text describes it for screen readers.

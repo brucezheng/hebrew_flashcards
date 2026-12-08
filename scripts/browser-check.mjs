@@ -359,6 +359,13 @@ check(
 check(await page.isVisible('.lesson-tile.next[data-lesson=welcome]'), 'home: the Welcome lesson is up next');
 await page.click('[data-lesson=welcome]');
 check(await page.isVisible('[data-testid=lesson-intro]'), 'Welcome opens on its first page');
+{
+  // Lesson pictures are linked relative to the site, not to the lesson's address.
+  const pictures = await page.locator('[data-testid=lesson-intro] img').evaluateAll((imgs) =>
+    Promise.all(imgs.map((img) => img.decode().then(() => img.naturalWidth > 0, () => false))),
+  );
+  check(pictures.length > 0 && pictures.every(Boolean), `Welcome's pictures load at ${new URL(page.url()).pathname} (${pictures.length})`);
+}
 let pagesRead = 1;
 await page.keyboard.press('Enter');
 while ((await page.isVisible('[data-testid=lesson-page]')) && pagesRead < 10) {
