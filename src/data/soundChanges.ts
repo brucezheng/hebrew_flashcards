@@ -196,7 +196,57 @@ const PROVE: WordHistory = {
   ],
 };
 
-export const SOUND_HISTORIES: Record<string, WordHistory> = { reason: REASON, knight: KNIGHT, prove: PROVE };
+/**
+ * "yom", day, from Proto-Semitic *yawm-. Its sounds, by id: y (j); a (a, then oː
+ * once the w merged into it, then o); w; m; u (the old case ending).
+ */
+const YOM: WordHistory = {
+  id: 'yom',
+  stages: [
+    {
+      id: 'proto-semitic',
+      era: 'Proto-Semitic',
+      date: '',
+      spelling: 'not written down',
+      sounds: s('y:j', 'a:a', 'w:w', 'm:m', 'u:u'),
+      soundsLike: 'YOW-moo',
+    },
+    {
+      id: 'early-hebrew',
+      era: 'Early Hebrew',
+      date: 'c. 1000 BC',
+      spelling: 'יום',
+      sounds: s('y:j', 'a:a', 'w:w', 'm:m'),
+      soundsLike: 'yowm',
+    },
+    {
+      id: 'later-hebrew',
+      era: 'Later Hebrew',
+      date: 'c. 500 BC',
+      spelling: 'יום',
+      sounds: [...s('y:j'), { id: 'a', ipa: 'oː', merges: ['w'] }, ...s('m:m')],
+      soundsLike: 'yohm',
+    },
+    {
+      id: 'masoretes',
+      era: 'The Masoretes',
+      date: 'c. 900 AD',
+      spelling: 'יוֹם',
+      sounds: s('y:j', 'a:oː', 'm:m'),
+      soundsLike: 'yohm',
+    },
+    {
+      id: 'today',
+      era: 'Today',
+      date: '',
+      spelling: 'יום',
+      sounds: s('y:j', 'a:o', 'm:m'),
+      soundsLike: 'yom',
+    },
+  ],
+};
+
+export const SOUND_HISTORIES: Record<string, WordHistory> = { reason: REASON, knight: KNIGHT, prove: PROVE, yom: YOM };
 
 /** The word a `sound-changes` demo shows when it doesn't name one. */
 export const DEFAULT_SOUND_HISTORY = 'reason';

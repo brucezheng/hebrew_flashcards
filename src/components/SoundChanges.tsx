@@ -34,6 +34,8 @@ const GAP = 10;
 /** The brackets around the IPA, which move as the word gets longer or shorter. */
 const OPEN = '[';
 const CLOSE = ']';
+/** A spelling in Hebrew letters, shown right to left in the Hebrew font. */
+const HEBREW = /[\u0590-\u05FF]/;
 
 /** Where the sounds were, the moment before the time changed. */
 interface Snapshot {
@@ -184,7 +186,13 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
             </div>
             <div>
               <dt>Spelled</dt>
-              <dd className="sound-spelling">{current.spelling}</dd>
+              {HEBREW.test(current.spelling) ? (
+                <dd className="sound-spelling he" lang="he">
+                  {current.spelling}
+                </dd>
+              ) : (
+                <dd className="sound-spelling">{current.spelling}</dd>
+              )}
             </div>
           </dl>
           {/* Every note in the same place, the others hidden, so the page keeps its height as the time changes. */}

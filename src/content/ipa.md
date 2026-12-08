@@ -38,6 +38,12 @@ Like the *i* in *sit*.
 
 Wikipedia: [Near-close near-front unrounded vowel](https://en.wikipedia.org/wiki/Near-close_near-front_unrounded_vowel)
 
+## j
+
+Like the *y* in *yes*. Not the English *j*: IPA uses *j* for the *y* sound.
+
+Wikipedia: [Voiced palatal approximant](https://en.wikipedia.org/wiki/Voiced_palatal_approximant)
+
 ## k
 
 Like the *k* in *kite*.
@@ -97,6 +103,12 @@ Wikipedia: [Near-close near-back rounded vowel](https://en.wikipedia.org/wiki/Ne
 Like the *v* in *van*.
 
 Wikipedia: [Voiced labiodental fricative](https://en.wikipedia.org/wiki/Voiced_labiodental_fricative)
+
+## w
+
+Like the *w* in *wet*.
+
+Wikipedia: [Voiced labial–velar approximant](https://en.wikipedia.org/wiki/Voiced_labial%E2%80%93velar_approximant)
 
 ## z
 

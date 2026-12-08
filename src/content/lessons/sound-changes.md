@@ -37,7 +37,7 @@ We'll cover one more example before looking at how this has happened in Hebrew.
 
 Remember this word?
 
-<Agent: Show the graphic of Knight from earlier, with the red k that's silent, but show only the Knight part>
+![The word knight, with the k in red: you don't say it.](images/ink/silent-knight.png)
 
 How did that happen? The answer is sound shifts:
 
@@ -48,6 +48,12 @@ So the *k* in *knight* was used at some point, but stopped being said at some po
 So sounds can change in a word fairly quickly, but writing is "stickier", in the sense that sometimes it doesn't seem to change very quickly when the pronunciation of the word moves on.
 
 ### The Hebrew word *Yom* (Day)
+
+Hebrew has its own *knight*. Here's יוֹם *yom*, "day". Keep an eye on the Vav (ו) in the middle: it starts out as a sound of its own.
+
+![The word yom, day, from Proto-Semitic to today: a timeline of five points in time, and the word's pronunciation in IPA at the one picked, from Proto-Semitic jawmu to today's jom. Picking another time moves the sounds to their new places: the ending drops off, then the w merges into the vowel to make a long o, while the spelling keeps the Vav.](demo:sound-changes?word=yom)
+
+So the Vav in יוֹם is a leftover, like the *k* in *knight*. Once people stopped saying it, ו could stand for *v*, *o* or *u*, and the letters alone couldn't tell you which. That's one of the jobs the diacritics took on: the dot on top of וֹ says "read this one as *o*".
 
 ## Hebrew's sounds moved too
 

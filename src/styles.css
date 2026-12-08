@@ -1700,6 +1700,13 @@ button.sound:focus-visible {
   font-style: italic;
 }
 
+.sound-spelling.he {
+  font-style: normal;
+  text-align: left;
+  font-size: 1.3em;
+  line-height: 1.2;
+}
+
 /* Every note in one grid cell, the current one shown: the box is as tall as the
    longest, so changing the time never moves what's below. */
 .sound-notes {

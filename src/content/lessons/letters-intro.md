@@ -72,9 +72,9 @@ Bet isn't the only one. You'll meet three more letters with two sounds: Kaf (כ)
 
 Here's something that will probably be more disturbing to you. A letter can also make no sound at all. English does this all the time. For example:
 
-![The words know and hour. The k and the h are in red, and you don't say either one.](images/ink/silent-english.png)
+![The words knight and hour. The k and the h are in red, and you don't say either one.](images/ink/silent-english.png)
 
-What sound does "k" make in "know"? Or "h" in "hour"? They are silent letters. That doesn't mean that they are pointless, because otherwise you'd write it as "now" or "our", which would be confusing.
+What sound does "k" make in "knight"? Or "h" in "hour"? They are silent letters. That doesn't mean that they are pointless, because otherwise you'd write it as "night" or "our", which would be confusing.
 
 Hebrew has two letters that are similar: Alef (א), which you'll meet in the next lesson, and Ayin (ע), which comes later. Here's an example of them in a word:
 
@@ -91,9 +91,9 @@ When you transliterate, you'll write them as `'`, which means "there's a letter 
 ## Quiz: Letters with no sounds
 
 - True: A letter can make no sound at all.
-  English has silent letters too, like the k in "know" and the h in "hour".
+  English has silent letters too, like the k in "knight" and the h in "hour".
 - False: Silent letters are pointless, so you could leave them out.
-  Without them, "know" would look like "now" and "hour" like "our".
+  Without them, "knight" would look like "night" and "hour" like "our".
 - False: Alef (א) stands for the vowel *a*.
   Any vowel can come after Alef (א) or Ayin (ע). Neither one stands for a vowel.
 - True: Alef (א) and Ayin (ע) used to have sounds of their own.
