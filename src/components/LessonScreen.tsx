@@ -885,7 +885,7 @@ function TypedQuestionCard({
   const sendBack = (text: string) => {
     if (isRight(word, text)) return null;
     if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
-    if (hasVowels(text)) return <Markdown copy={ui('quiz.letter-vowels')} />;
+    if (hasVowels(text, known)) return <Markdown copy={ui('quiz.letter-vowels')} />;
     return null;
   };
 
@@ -969,7 +969,7 @@ function SoundCheckCard({
     if (step === 'other' && isSameAsFirst(text, first)) return <Markdown copy={ui('quiz.sound-same')} />;
     if (left.includes(normalizeAnswer(text))) return null;
     if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
-    if (hasVowels(text)) return <Markdown copy={ui('quiz.letter-vowels')} />;
+    if (hasVowels(text, known)) return <Markdown copy={ui('quiz.letter-vowels')} />;
     return null;
   };
 

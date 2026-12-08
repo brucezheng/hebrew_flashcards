@@ -93,3 +93,25 @@ const VOWELS: VowelEntry[] = [
 ];
 
 export const vowels: VowelEntry[] = VOWELS.map((v) => ({ ...v, note: findCopy('notes/vowels.md', v.name) }));
+
+/**
+ * Vav as a vowel letter, as a card of its own for the lessons: וֹ Holem vav o
+ * and וּ Shureq u. The name, transliteration and sound are the vowel's (from
+ * VOWELS); the note is the letter's, from src/content/notes/letters.md. They
+ * stay out of the Letters deck and the reference table, which have the
+ * consonants: the Vowels deck already has them.
+ */
+const VOWEL_LETTERS: { letter: string; hebrewName: string; nameTranslit: string }[] = [
+  { letter: 'וֹ', hebrewName: 'חוֹלָם מָלֵא', nameTranslit: 'ẖolam male' },
+  { letter: 'וּ', hebrewName: 'שׁוּרוּק', nameTranslit: 'shuruk' },
+];
+
+export const vowelLetters: LetterEntry[] = VOWEL_LETTERS.map(({ letter, hebrewName, nameTranslit }) => {
+  const vowel = VOWELS.find((v) => v.sign.normalize('NFC') === letter.normalize('NFC'));
+  if (!vowel) throw new Error(`No vowel ${letter}`);
+  const { name, translit, sound } = vowel;
+  return { letter, name, hebrewName, nameTranslit, translit, sound, note: findCopy('notes/letters.md', letter) };
+});
+
+/** Every letter card the course reads: the letters, and vav as a vowel letter. */
+export const courseLetters: LetterEntry[] = [...letters, ...vowelLetters];
