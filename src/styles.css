@@ -253,7 +253,8 @@ td .markdown {
   align-items: stretch;
   gap: 0.5rem 1.5rem;
   min-height: 3.5rem;
-  padding: 0 24px;
+  /* Its border runs edge to edge; on a wide window, what's in it keeps to the middle 1200px. */
+  padding: 0 max(24px, calc((100% - 1200px) / 2));
   border-bottom: 1px solid var(--line);
   margin-bottom: 1.25rem;
 }
