@@ -140,9 +140,11 @@ These dots are *not* a part of the original writing system. In Jesus' time, ther
 
 *Psalm 118 in the Great Psalms Scroll (11Q5). Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Psalm_118_11Q5.jpg) (cropped)*
 
-The vowel markings were added much later, between the 6th and 10th centuries AD, by the **Masoretes**. They were Jewish scribes and scholars, mostly in Tiberias, by the Sea of Galilee, and in Babylonia. Their name comes from *masorah*, "tradition": their job was to pass the text down exactly, along with the traditional way of reading it aloud. By their time, Hebrew hadn't been an everyday spoken language for centuries. They spoke Aramaic, and later Arabic. So like us, they were people that basically didn't know Hebrew very well (compared to a 1st century Rabbi) but wanted help with reading it.
+The vowel markings were added much later (~600-1000 AD), by the **Masoretes**, who were Jewish scribes and scholars mostly near the Sea of Galilee and in Babylonia. *Masorah* means "tradition", and their job was to pass the text down exactly, including exact pronunciation.
 
-This explains another thing - why they are dots. These are annotative of the text, and prevent a level of tampering with the text itself that would have made faith communities uncomfortable. They are also why they look so weird and are super difficult to read (my opinion).
+For the Masoretes, Hebrew hadn't been an everyday spoken language for centuries. They spoke Aramaic, and later Arabic. A Masorete reading Hebrew is kind of like modern Americans reading Shakespeare: familiar, but there's a level of linguistic distance, and as we've found out, some words have changed pronunciation in our language.
+
+This distance explains another thing: why they are dots. These are annotative of the text, and prevent a level of tampering with the text itself that would have made faith communities uncomfortable. They are also why they look so weird and are super difficult to read (my opinion).
 
 Also, they added more stuff than just vowel marks. Generally speaking, this class of markings is called "Diacritics", and we'll have a dedicated section on them. For now, it's enough that you know that they exist and kind of... don't exist at the same time. Again, these markings are *NOT* part of the source text. Even today, texts used for certain religious/ritual purposes (like synagogue readings) can't have diacritics.
 
