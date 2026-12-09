@@ -47,7 +47,7 @@ Eventually though, someone had a *huge* idea. What if we only had characters tha
 - True: Egyptian writing mixed characters for meaning with characters for sound.
   The sun sign means "sun" and has no pronunciation, while a mouth and an arm stand for the sounds in *ra*.
 
-## Hebrew and English Are Cousins
+## Here Are the Generations of Alphabets
 
 Here's some good news before we start: if you can read English, you already know more about the Hebrew letters than you might think. They don't look much alike, but they're family.
 
@@ -58,6 +58,10 @@ Remember the Egyptian pictures? A few of them (an ox head, a house, water...) be
 - The **Arameans** used them as well, and the Jewish people picked up the Aramaic version around the time of the exile in Babylon. That's the Hebrew you're about to learn.
 
 So Alef and A started out as the same letter: a picture of an ox head, nearly 4,000 years ago.
+
+Have a look around below. Pick an alphabet to see its letters, and a letter to see its family.
+
+![The alphabet family tree: Egyptian pictures, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
 
 ### The big switch
 
@@ -73,9 +77,7 @@ Here's something that surprises a lot of people: Hebrew has been written with tw
 
 **The jot.** Jesus said that not one "jot" would pass from the Law (Matthew 5:18). The jot is Yod, the smallest letter, and that only works in square letters: in Paleo-Hebrew, Yod was as big as the rest.
 
-Have a look around below. Pick an alphabet to see its letters, and a letter to see its family. To watch the big switch, pick Paleo-Hebrew, then Aramaic, then Hebrew. Pick Yod in Paleo-Hebrew first, and you'll see it shrink.
-
-![The alphabet family tree: Egyptian pictures, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
+To watch the big switch, pick Paleo-Hebrew in the family tree above, then Aramaic, then Hebrew. Pick Yod in Paleo-Hebrew first, and you'll see it shrink.
 
 Don't worry about remembering any of this. None of it will be on a quiz. It's just nice to know that the letters you're about to learn aren't strangers.
 
