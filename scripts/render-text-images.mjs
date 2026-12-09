@@ -6,8 +6,10 @@
 // separately from their letters (`marks: 'red'`), which browsers can't do
 // reliably with ordinary text.
 //
-//   node scripts/render-text-images.mjs           → writes every public/images/ink/<file>
-//   node scripts/render-text-images.mjs <file>…   → writes only the named ones
+//   npm run images                → writes every public/images/ink/<file>
+//   npm run images -- <file>…     → writes only the named ones
+//
+// (Same as node scripts/render-text-images.mjs [<file>…].)
 //
 // Edit IMAGES below and re-run to change one. Reference them in copy as
 // ![alt text](images/ink/<file>).
@@ -42,8 +44,14 @@
 // a difference in height shows. `caption` goes underneath. A group can also be
 // `{ label, items }`, with one label under the whole set. `size` sets the
 // characters' font size, for sets that need to fit more in.
+//
+// An image with `flow` is a yes/no flow chart: a `question` in a box, splitting
+// into two `branches`, each an `answer` (with its `sound` in brackets) leading to
+// a box with a Hebrew letter (`text`) and what to do (`result`). `marks: 'red'`
+// on a branch colours only its letter's dots (the dagesh).
 
 import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const IMAGES = [
@@ -241,6 +249,17 @@ const IMAGES = [
       caption: 'With the dot: the hard sound. Without it: the soft sound.',
     },
   },
+  // For the sound changes lesson: whether a Kaf gets a dagesh (in red) comes down to its sound.
+  {
+    file: 'kaf-dagesh-flow.png',
+    flow: {
+      question: 'Does the Kaf make a hard sound?',
+      branches: [
+        { answer: 'yes', sound: 'k', result: 'add a dagesh', text: 'כּ', marks: 'red' },
+        { answer: 'no', sound: 'kh', result: 'no dagesh', text: 'כ' },
+      ],
+    },
+  },
   // One letter, two sounds. English s, then the same two Hebrew words with Bet's dot.
   {
     file: 's-sounds.png',
@@ -268,9 +287,14 @@ const IMAGES = [
   {
     file: 'silent-english.png',
     sounds: [
-      { text: 'know', red: 0, caption: "you don't say it" },
-      { text: 'hour', red: 0, caption: "you don't say it" },
+      { text: 'knight', red: 0, caption: 'you don\'t say "k"' },
+      { text: 'hour', red: 0, caption: 'you don\'t say "h"' },
     ],
+  },
+  // Just knight, for the sound changes lesson, which asks where its k went.
+  {
+    file: 'silent-knight.png',
+    sounds: [{ text: 'knight', red: 0, caption: 'you don\'t say "k"' }],
   },
   {
     file: 'alef-ayin-silent.png',
@@ -299,8 +323,20 @@ const IMAGES = [
 const WIDTH = 720;
 const RED = '#d22f2f';
 
-const fontCss = new URL('../node_modules/@fontsource/noto-serif-hebrew/400.css', import.meta.url).href;
-const egyCss = new URL('../node_modules/@fontsource/noto-sans-egyptian-hieroglyphs/egyptian-hieroglyphs-400.css', import.meta.url).href;
+/**
+ * A Fontsource stylesheet with its font files inlined. The page is made with
+ * setContent, and Chrome won't let it load file:// URLs, so a <link> to the
+ * stylesheet would quietly fall back to whatever fonts the machine has.
+ */
+function inlineFonts(cssPath) {
+  const cssUrl = new URL(cssPath, import.meta.url);
+  return readFileSync(cssUrl, 'utf8').replace(/url\((\.\/files\/[^)]+)\)/g, (_, file) => {
+    const type = file.endsWith('.woff2') ? 'font/woff2' : 'font/woff';
+    return `url(data:${type};base64,${readFileSync(new URL(file, cssUrl)).toString('base64')})`;
+  });
+}
+const fontCss = inlineFonts('../node_modules/@fontsource/noto-serif-hebrew/400.css');
+const egyCss = inlineFonts('../node_modules/@fontsource/noto-sans-egyptian-hieroglyphs/egyptian-hieroglyphs-400.css');
 const out = (file) => fileURLToPath(new URL(`../public/images/ink/${file}`, import.meta.url));
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Hebrew points, cantillation and dots (U+0591–U+05C7, minus maqaf, paseq and sof pasuq).
@@ -381,8 +417,42 @@ function paintFilled(short, full) {
     .join('');
 }
 
-function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes }) {
+/** The question's box splitting into two arrows, one to the middle of each branch. */
+const FLOW_INNER = WIDTH - 64; // the card's width less its padding
+const FLOW_GAP = 96; // between the two branches (.flow .branches)
+const LINE = '#6b665e';
+const STROKE = 1.5;
+const arrowHead = (x, y) => `<path d="M${x - 6} ${y - 10} L${x} ${y} L${x + 6} ${y - 10} Z" fill="${LINE}"/>`;
+
+function flowCard({ question, branches }) {
+  const left = (FLOW_INNER - FLOW_GAP) / 4;
+  const [mid, right] = [FLOW_INNER / 2, FLOW_INNER - left];
+  // The fork starts at the question's box, and the arrow down ends on the result's box.
+  const fork = `<svg class="lines fork" width="${FLOW_INNER}" height="84" viewBox="0 0 ${FLOW_INNER} 84">
+    <path d="M${mid} 0 V32 M${left} 76 V32 H${right} V76" fill="none" stroke="${LINE}" stroke-width="${STROKE}"/>
+    ${arrowHead(left, 82)}${arrowHead(right, 82)}</svg>`;
+  const down = `<svg class="lines down" width="20" height="64" viewBox="0 0 20 64">
+    <path d="M10 0 V58" stroke="${LINE}" stroke-width="${STROKE}"/>${arrowHead(10, 64)}</svg>`;
+  const cells = branches
+    .map(({ answer, sound, result, text, marks }) => {
+      // Red marks as in the plain text images: the pointed letter in red, the bare one on top.
+      const letter =
+        marks === 'red'
+          ? `<div class="stack"><div style="color:${RED}">${escape(text)}</div><div class="top">${escape(stripMarks(text))}</div></div>`
+          : escape(text);
+      return `<div class="branch">
+        <div class="answer">${escape(answer)} <span class="sound">(${escape(sound)})</span></div>
+        ${down}
+        <div class="box result"><div class="glyph" lang="he">${letter}</div><div class="what">${escape(result)}</div></div>
+      </div>`;
+    })
+    .join('');
+  return `<div class="card flow"><div class="box question">${escape(question)}</div>${fork}<div class="branches">${cells}</div></div>`;
+}
+
+function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes, flow }) {
   if (egyptian) return egyptianCard();
+  if (flow) return flowCard(flow);
   if (lookalikes) {
     const { groups, sans, hebrew: rtl, guides, caption, size } = lookalikes;
     const glyphStyle = size ? ` style="font-size:${size}px"` : '';
@@ -463,8 +533,7 @@ const unknown = only.filter((file) => !IMAGES.some((image) => image.file === fil
 if (unknown.length) throw new Error(`No image named ${unknown.join(', ')} in IMAGES`);
 for (const image of IMAGES.filter((image) => !only.length || only.includes(image.file))) {
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
-    <link rel="stylesheet" href="${fontCss}">
-    <link rel="stylesheet" href="${egyCss}">
+    <style>${fontCss}${egyCss}</style>
     <style>
       body { margin: 0; padding: 20px; background: transparent; }
       .card { width: ${WIDTH}px; box-sizing: border-box; padding: 20px 32px; color: #1f1d1a;
@@ -519,8 +588,24 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .lookalikes.many .item { min-width: 0; }
       .lookalikes.many .guide { left: 0; right: 0; }
       .lookalikes .caption { font-size: 26px; color: #6b665e; font-style: italic; margin-top: 16px; }
+      .flow { line-height: 1.3; }
+      .flow .box { border: 1.5px solid #1f1d1a; border-radius: 12px; }
+      .flow .question { width: fit-content; margin: 0 auto; padding: 10px 24px; font-size: 24px; }
+      .flow .lines { display: block; margin: 0 auto; }
+      .flow .fork { margin-bottom: 6px; }
+      .flow .down { margin-top: 6px; }
+      .flow .branches { display: grid; grid-template-columns: 1fr 1fr; column-gap: ${FLOW_GAP}px; }
+      .flow .branch { display: flex; flex-direction: column; align-items: center; }
+      .flow .answer { font-size: 24px; }
+      .flow .sound { color: #6b665e; }
+      .flow .result { width: 190px; padding: 4px 0 16px; }
+      .flow .glyph { font-size: 96px; line-height: 1.3; display: flex; justify-content: center; }
+      .flow .what { font-size: 21px; }
     </style></head><body>${card(image)}</body></html>`);
   await page.evaluate(() => document.fonts.ready);
+  if (!(await page.evaluate(() => document.fonts.load("16px 'Noto Serif Hebrew'", 'א').then((faces) => faces.length > 0)))) {
+    throw new Error('Noto Serif Hebrew did not load; the images would be drawn in a fallback font');
+  }
   if (image.lookalikes?.guides) {
     // Lines at the first character's top and at the baseline. An empty inline-block
     // sits on the baseline; canvas gives how far the glyph reaches above it.

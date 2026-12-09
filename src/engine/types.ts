@@ -84,13 +84,16 @@ export interface VowelEntry {
  * - 'letters', "## Practice": a practice on a few letters, each asked the three
  *   ways (see Direction), the others in the list as the wrong answers.
  * - 'words', "## Sight Reading": words to type the transliteration of, in order.
+ * - 'sounds', "## Sounds": letters with two sounds; each asks for both, picked
+ *   from a few (the others are the other letters' sounds).
  *
  * `source` is the whole section, for the copy editor.
  */
 export type PageExercise =
   | { kind: 'quiz'; source: Copy; questions: import('./quiz').TrueFalse[] }
   | { kind: 'letters'; source: Copy; letters: string[] }
-  | { kind: 'words'; source: Copy; words: WordBankEntry[] };
+  | { kind: 'words'; source: Copy; words: WordBankEntry[] }
+  | { kind: 'sounds'; source: Copy; letters: string[] };
 
 /**
  * 'reading': pages of text, each optionally followed by true/false questions.

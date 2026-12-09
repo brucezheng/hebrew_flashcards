@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:browser": "node scripts/browser-check.mjs http://localhost:5173"
+    "check:browser": "node scripts/browser-check.mjs http://localhost:5173",
+    "images": "node scripts/render-text-images.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-egyptian-hieroglyphs": "^5.3.0",

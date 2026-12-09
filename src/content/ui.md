@@ -78,6 +78,10 @@ This letter has two sounds, so it has two transliterations. Type one of them. Ei
 
 Now type the other one.
 
+## quiz.sounds-prompt
+
+What two sounds does this letter make? Pick both.
+
 ## quiz.sound-same
 
 That's the one you already typed! This letter has a second transliteration too. What's the other one?
@@ -195,3 +199,7 @@ Greek later stopped using this letter.
 ## family.added
 
 Greek added this letter. It doesn't come from a Phoenician one.
+
+## sound-changes.hint
+
+Pick a time to watch the sounds shift, and tap a sound to see what its symbol means. The highlighted sounds changed since the time before.

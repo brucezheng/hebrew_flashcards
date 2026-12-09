@@ -7,7 +7,9 @@ import {
   DIRECTIONS,
   OPTION_COUNT,
   RETRY_GAP,
+  SOUND_OPTIONS,
   advance,
+  advanceSounds,
   buildCourse,
   checkSteps,
   chooseOptions,
@@ -17,13 +19,18 @@ import {
   lessonsIn,
   letterWord,
   lockedBy,
+  markSounds,
   nextCheckStep,
   pageOf,
   pageWays,
   placeAt,
   progressThrough,
   readingsLeft,
+  soundOptions,
+  soundOwner,
+  soundsOf,
   startPractice,
+  startSoundsPractice,
   typedName,
   type Exercise,
 } from './lessons';
@@ -56,7 +63,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 3, []],
+          ['1.3', 'Diacritics', 4, []],
         ],
       ],
     ]);
@@ -190,7 +197,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'shin-sin', 'dagesh', 'holem-vav-shuruk']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'shin-sin', 'dagesh', 'holem-vav-shuruk']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -674,5 +681,74 @@ describe('quick check after a letter page', () => {
     expect(isSameAsFirst(' V ', 'v')).toBe(true);
     expect(isSameAsFirst('b', 'v')).toBe(false);
     expect(isSameAsFirst('b', undefined)).toBe(false);
+  });
+});
+
+describe('sounds practice', () => {
+  const soundChanges = lesson('sound-changes');
+  const sounds = soundChanges.exercises.at(-1)?.at(-1);
+  if (sounds?.kind !== 'sounds') throw new Error('Language Sound Shifts ends without a sounds practice');
+  const { items } = sounds;
+  const byName = (name: string) => items.find((i) => i.name === name)!;
+
+  it('ends Language Sound Shifts, asking for both sounds of Shin, Bet, Pe and Kaf as first taught', () => {
+    expect(items.map((i) => [i.id, i.name, soundsOf(i)])).toEqual([
+      ['ש', 'Shin', ['sh', 's']],
+      ['ב', 'Bet', ['b', 'v']],
+      ['פ', 'Pe', ['p', 'f']],
+      ['כ', 'Kaf', ['k', 'kh']],
+    ]);
+  });
+
+  it("offers a letter's two sounds and two of the other letters'", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      for (const item of items) {
+        const options = soundOptions(item, items, seeded(seed));
+        expect(options).toHaveLength(SOUND_OPTIONS);
+        expect(new Set(options).size).toBe(SOUND_OPTIONS);
+        expect(options).toEqual(expect.arrayContaining(soundsOf(item)));
+        const others = items.filter((i) => i !== item).flatMap(soundsOf);
+        for (const o of options.filter((o) => !soundsOf(item).includes(o))) expect(others).toContain(o);
+      }
+    }
+  });
+
+  it('marks both sounds right, one a near miss, and neither a miss, in any order', () => {
+    const shin = byName('Shin');
+    expect(markSounds(shin, ['s', 'sh'])).toBe('right');
+    expect(markSounds(shin, ['sh', 'kh'])).toBe('close');
+    expect(markSounds(shin, ['b', 'kh'])).toBe('miss');
+  });
+
+  it('says whose sound a wrong pick is', () => {
+    expect(soundOwner('kh', items)?.name).toBe('Kaf');
+    expect(soundOwner('f', items)?.name).toBe('Pe');
+  });
+
+  it('asks every letter once, and brings a missed one back a few questions later', () => {
+    const practice = startSoundsPractice(items, seeded(3));
+    expect(practice.queue.map((q) => q.item.id).sort()).toEqual(items.map((i) => i.id).sort());
+    const missed = practice.queue[0].item;
+    const after = advanceSounds(practice, false, items, seeded(4));
+    expect(after.queue).toHaveLength(items.length);
+    expect(after.queue[RETRY_GAP].item).toBe(missed);
+    expect(after.missed).toBe(1);
+    const right = advanceSounds(after, true, items);
+    expect(right.queue).toHaveLength(items.length - 1);
+    expect(right.correct).toBe(1);
+  });
+
+  it('refuses a letter without two sounds', () => {
+    const withSounds = (letters: string[]) =>
+      course.map((d) => ({
+        ...d,
+        sections: d.sections.map((sub) => ({
+          ...sub,
+          lessons: sub.lessons.map((l) => (l.id === 'sound-changes' ? { ...l, exercises: [[{ kind: 'sounds' as const, source: l.intro, letters }]] } : l)),
+        })),
+      }));
+    expect(() => buildCourse(withSounds(['ב', 'ד']), courseLetters)).toThrow(/ד \(Dalet\) has one sound/);
+    expect(() => buildCourse(withSounds(['ב', nfc('שׁ')]), courseLetters)).toThrow(/has one sound/);
+    expect(() => buildCourse(withSounds(['ב', 'כ']), courseLetters)).not.toThrow();
   });
 });

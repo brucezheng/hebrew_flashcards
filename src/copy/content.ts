@@ -59,6 +59,7 @@ export const UI_KEYS = [
   'quiz.letter-vowels',
   'quiz.sound-one-prompt',
   'quiz.sound-other-prompt',
+  'quiz.sounds-prompt',
   'quiz.sound-same',
   'quiz.word-prompt',
   'quiz.word-vowels',
@@ -86,6 +87,7 @@ export const UI_KEYS = [
   'family.debated',
   'family.dropped',
   'family.added',
+  'sound-changes.hint',
 ] as const;
 
 export type UiKey = (typeof UI_KEYS)[number];

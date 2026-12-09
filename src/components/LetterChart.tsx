@@ -31,9 +31,13 @@ interface Props {
   alphabet?: boolean;
   /** Describes the chart for screen readers. */
   label?: string;
+  /** Whether each tile shows its sound under its name ("b/v"). */
+  sounds?: boolean;
+  /** Whether there's a Play button to say them all. */
+  playAll?: boolean;
 }
 
-export function LetterChart({ items, marked = [], alphabet = false, label, glyph, tile = (item) => item.id }: Props) {
+export function LetterChart({ items, marked = [], alphabet = false, label, glyph, tile = (item) => item.id, sounds = true, playAll = true }: Props) {
   const sp = useSpeaker();
   /** The tile being said, while one is (by `tile`, so it stays lit if the tile's letter changes). */
   const [current, setCurrent] = useState<string | null>(null);
@@ -82,26 +86,28 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
               >
                 {glyph ? glyph(item) : <He>{item.id}</He>}
                 <span className="letter-tile-name">{item.name}</span>
-                <span className="letter-tile-sound">{soundLabel(item)}</span>
+                {sounds && <span className="letter-tile-sound">{soundLabel(item)}</span>}
               </button>
             </li>
           );
         })}
       </ul>
-      <div className="letter-chart-bar">
-        <button
-          type="button"
-          className="secondary letter-chart-play"
-          disabled={!playable}
-          title={playable ? undefined : 'No Hebrew voice available'}
-          onClick={() => (playingAll ? sp.stop() : play(toPlay, true))}
-        >
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            {playingAll ? <rect x="3" y="3" width="10" height="10" rx="1.5" /> : <path d="M4 2.5v11l9.5-5.5z" />}
-          </svg>
-          {playingAll ? 'Stop' : marked.length ? "Play this lesson's letters" : 'Play all'}
-        </button>
-      </div>
+      {playAll && (
+        <div className="letter-chart-bar">
+          <button
+            type="button"
+            className="secondary letter-chart-play"
+            disabled={!playable}
+            title={playable ? undefined : 'No Hebrew voice available'}
+            onClick={() => (playingAll ? sp.stop() : play(toPlay, true))}
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              {playingAll ? <rect x="3" y="3" width="10" height="10" rx="1.5" /> : <path d="M4 2.5v11l9.5-5.5z" />}
+            </svg>
+            {playingAll ? 'Stop' : marked.length ? "Play this lesson's letters" : 'Play all'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -109,6 +115,7 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
 /**
  * The whole alphabet, for lesson pages: `![…](demo:alphabet-chart)`, or
  * `![…](demo:alphabet-chart?letters=כלמנ)` to put a lesson's letters in red.
+ * `play=no` leaves out the Play button, and `sounds=no` the sound under each name.
  */
 export function AlphabetChart({ alt, params = {} }: { alt: string; params?: Record<string, string> }) {
   const items = useMemo(() => alphabetChart(letters), []);
@@ -119,5 +126,5 @@ export function AlphabetChart({ alt, params = {} }: { alt: string; params?: Reco
       return []; // a typo in the copy: the content tests catch it
     }
   }, [params.letters]);
-  return <LetterChart items={items} marked={marked} alphabet label={alt} />;
+  return <LetterChart items={items} marked={marked} alphabet label={alt} playAll={params.play !== 'no'} sounds={params.sounds !== 'no'} />;
 }

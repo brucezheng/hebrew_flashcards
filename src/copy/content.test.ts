@@ -4,6 +4,9 @@ import { nouns } from '../data/nouns';
 import { suffixedNouns } from '../data/suffixes';
 import { TOUR_STOPS } from '../components/LetterCardTour';
 import { HARDENED } from '../components/DageshAlphabet';
+import { noteKey, soundHistoryFor } from '../components/SoundChanges';
+import { SOUND_HISTORIES } from '../data/soundChanges';
+import { symbolKeys } from '../engine/soundChanges';
 import { chartMarks } from '../engine/chart';
 import { letterHistory, treeLetters } from '../engine/letterHistory';
 import { UI_KEYS, copyDoc, ui } from './content';
@@ -27,6 +30,7 @@ describe('content files', () => {
     check('notes/vowels.md', vowels.map((v) => v.name));
     check('notes/nouns.md', nouns.map((n) => n.lemma));
     check('notes/possessive.md', suffixedNouns.map((n) => n.lemma));
+    check('sound-changes.md', Object.values(SOUND_HISTORIES).flatMap((w) => w.stages.map((s) => noteKey(w, s.id))));
   });
 
   it('give every letter card tour one step for each of its stops (start, each part of the card, end), in a numbered list straight after it', () => {
@@ -48,7 +52,7 @@ describe('content files', () => {
     }
   });
 
-  it('give alphabet charts only a `letters` parameter, of letters on the chart', () => {
+  it('give alphabet charts a `letters` parameter, of letters on the chart, and only `play=no` or `sounds=no` besides', () => {
     const charts = contentFiles.flatMap((file) => {
       const doc = copyDoc(file);
       const text = [doc.intro, ...doc.sections.map((sec) => sec.body)].join('\n');
@@ -60,8 +64,10 @@ describe('content files', () => {
       // Nothing, or a query: `demo:alphabet-charts` or `demo:alphabet-chart/…` would draw nothing.
       expect(rest === '' || rest.startsWith('?'), where).toBe(true);
       const params = new URLSearchParams(rest.slice(1));
-      expect([...params.keys()].filter((k) => k !== 'letters'), where).toEqual([]);
+      expect([...params.keys()].filter((k) => !['letters', 'play', 'sounds'].includes(k)), where).toEqual([]);
       expect(() => chartMarks(params.get('letters') ?? undefined), where).not.toThrow();
+      // Anything but `no` would quietly do nothing: both are on unless turned off.
+      for (const key of ['play', 'sounds']) if (params.has(key)) expect(params.get(key), `${where}: ${key}`).toBe('no');
     }
   });
   it('give dagesh letters a `letter` parameter, one a dagesh hardens', () => {
@@ -94,6 +100,32 @@ describe('content files', () => {
       const params = new URLSearchParams(rest.slice(1));
       expect([...params.keys()].filter((k) => k !== 'letters'), where).toEqual([]);
       expect(treeLetters(params.get('letters') ?? undefined, history).length, where).toBeGreaterThan(0);
+    }
+  });
+
+  it('explain every IPA symbol the sound changes demo shows, and nothing else', () => {
+    const used = new Set(Object.values(SOUND_HISTORIES).flatMap((w) => w.stages.flatMap((st) => st.sounds.flatMap((so) => symbolKeys(so.ipa)))));
+    const explained = new Set(copyDoc('ipa.md').sections.map((sec) => sec.key));
+    expect([...used].filter((k) => !explained.has(k)), 'symbols with no note in src/content/ipa.md').toEqual([]);
+    expect([...explained].filter((k) => !used.has(k)), 'notes in src/content/ipa.md for symbols no word uses').toEqual([]);
+  });
+
+  it('give sound changes a `word` parameter with a history, and a note for each of its times', () => {
+    const demos = contentFiles.flatMap((file) => {
+      const doc = copyDoc(file);
+      const text = [doc.intro, ...doc.sections.map((sec) => sec.body)].join('\n');
+      return [...text.matchAll(/\(demo:sound-changes\b([^)]*)\)/g)].map((m) => ({ file, rest: m[1] }));
+    });
+    expect(demos.length).toBeGreaterThan(0);
+    const notes = new Set(copyDoc('sound-changes.md').sections.map((s) => s.key));
+    for (const { file, rest } of demos) {
+      const where = `src/content/${file}: demo:sound-changes${rest}`;
+      expect(rest === '' || rest.startsWith('?'), where).toBe(true);
+      const params = Object.fromEntries(new URLSearchParams(rest.slice(1)));
+      expect(Object.keys(params).filter((k) => k !== 'word'), where).toEqual([]);
+      const word = soundHistoryFor(params);
+      expect(word, where).toBeDefined();
+      for (const stage of word!.stages) expect(notes.has(noteKey(word!, stage.id)), `${where}: no note for ${stage.id}`).toBe(true);
     }
   });
 });

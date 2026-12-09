@@ -1389,6 +1389,371 @@ svg.family-glyph {
   box-shadow: 0 0 0 1px var(--accent);
 }
 
+/* The sound changes demo (SoundChanges.tsx): a timeline of points in time on the
+   left, the word as it was then on the right, its IPA big. The IPA's sounds move
+   when the time changes, like the letters in the alphabet family tree. On a
+   narrow page the timeline goes on top, as a row. */
+.sound-changes {
+  margin: 1.25rem 0;
+  container-type: inline-size;
+}
+
+.sound-changes-hint {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Several words on one page: the hint goes with the first one only. */
+.md-demo[data-demo='sound-changes'] ~ .md-demo[data-demo='sound-changes'] .sound-changes-hint {
+  display: none;
+}
+
+.sound-changes-body {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* A dot for each point in time, level with its name, and a line joining the
+   dots from the first to the last. --dot-y is the middle of the name's first line. */
+.sound-timeline {
+  --dot-x: 0.45rem;
+  --dot-y: calc(0.3rem + 1px + 0.6rem);
+  position: sticky;
+  top: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sound-timeline li {
+  position: relative;
+  padding-left: 1.3rem;
+}
+
+.sound-timeline li::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: var(--dot-x);
+  top: var(--dot-y);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  transform: translate(-50%, -50%);
+}
+
+.sound-timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: var(--dot-x);
+  top: var(--dot-y);
+  bottom: calc(-1 * var(--dot-y));
+  border-left: 2px solid var(--line);
+  transform: translateX(-50%);
+}
+
+.sound-timeline li:has([aria-selected='true'])::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.sound-timeline-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 2.6rem;
+  margin: 0 0 0.15rem;
+  padding: 0.3rem 0.55rem;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  line-height: 1.2;
+}
+
+.sound-timeline-node:hover {
+  background: var(--surface-2);
+}
+
+.sound-timeline-node[aria-selected='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: var(--accent);
+}
+
+.sound-timeline-era {
+  font-weight: 600;
+}
+
+.sound-timeline-node[aria-selected='true'] .sound-timeline-era {
+  color: var(--accent);
+}
+
+.sound-timeline-date {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.sound-changes-main {
+  border-radius: 8px;
+}
+
+.sound-changes-main:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.sound-changes-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.sound-changes-era {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.sound-changes-date {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* What the picked sound's symbol means, then the IPA, and the copies of the last
+   time's sounds flying over it. */
+.sound-stage {
+  position: relative;
+  margin: 0.75rem 0;
+  padding: 1.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+/* Fonts with every IPA letter first; the system serif fonts have them too. */
+.sound-ipa,
+.sound-ghosts,
+.sound-pop-glyph {
+  font-family: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Serif', Georgia, 'Times New Roman', serif;
+  line-height: 1;
+}
+
+.sound-ipa,
+.sound-ghosts {
+  font-size: clamp(2rem, 9cqi, 3.2rem);
+}
+
+.sound-ipa {
+  display: flex;
+  justify-content: center;
+  direction: ltr;
+}
+
+.sound-ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* What a sound's symbol means, in a box above the sound with an arrow pointing
+   down at it (SymbolPopover). --arrow-x is the sound's middle, from the box's left. */
+.sound-pop {
+  position: absolute;
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(20rem, 100%);
+  display: flex;
+  gap: 0.75rem;
+  /* The symbol sits on the same line as the first line of its note. */
+  align-items: baseline;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08), 0 10px 28px rgb(0 0 0 / 0.12);
+  font-size: 0.9rem;
+  text-align: start;
+}
+
+.sound-pop:focus {
+  outline: none;
+}
+
+.sound-pop::after {
+  content: '';
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Below the sound, when there's no room above: the arrow points up. */
+.sound-pop.below::after {
+  top: -7px;
+  bottom: auto;
+  transform: translateX(-50%) rotate(-135deg);
+}
+
+.sound-pop-glyph {
+  flex: none;
+  min-width: 2rem;
+  font-size: 1.8rem;
+  color: var(--accent);
+  text-align: center;
+}
+
+.sound-pop-text p {
+  margin: 0 0 0.35rem;
+}
+
+.sound-pop-text p:last-child {
+  margin-bottom: 0;
+}
+
+.sound-ghosts > * {
+  position: absolute;
+}
+
+.sound {
+  display: inline-block;
+  margin: 0 1px;
+  padding: 0.08em 0.08em;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  white-space: pre;
+}
+
+button.sound:hover {
+  background: var(--surface-2);
+}
+
+/* Keyboard focus too stays inside the box, clear of the neighbours. */
+button.sound:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The sound whose symbol's popover is open. The ring is drawn inside the box so
+   it never spills onto the sound next to it. */
+.sound[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.sound.bracket {
+  color: var(--muted);
+}
+
+/* The stress mark's glyph is narrow but sits in a wide box in most fonts. */
+.sound.stress {
+  padding-inline: 0;
+  margin-inline: -0.06em;
+}
+
+/* What changed since the time before: a sound that changed, the stress mark on a
+   new syllable, a new sound. A sound dropping out is red as it falls away. */
+.sound.is-changed,
+.sound.is-moved {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.sound.is-added {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 12%, transparent);
+}
+
+.sound.is-dropped {
+  color: var(--mark);
+}
+
+.sound-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.sound-facts dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.sound-facts dd {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.sound-spelling {
+  font-style: italic;
+}
+
+.sound-spelling.he {
+  font-style: normal;
+  text-align: left;
+  font-size: 1.6em;
+  line-height: 1.2;
+}
+
+/* Every note in one grid cell, the current one shown: the box is as tall as the
+   longest, so changing the time never moves what's below. */
+.sound-notes {
+  display: grid;
+  font-size: 0.95rem;
+}
+
+.sound-note {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.sound-note.current {
+  visibility: visible;
+}
+
+.sound-note p {
+  margin: 0.4rem 0;
+}
+
+@container (max-width: 560px) {
+  .sound-changes-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sound-timeline {
+    position: static;
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    /* Room for the focus ring, which the scrolling row would otherwise clip. */
+    padding: 4px 4px 0.6rem;
+    border-left: none;
+    border-bottom: 1.5px solid var(--line);
+  }
+
+  .sound-timeline li {
+    flex: none;
+    padding-left: 0;
+  }
+
+  .sound-timeline li::before,
+  .sound-timeline li::after {
+    display: none;
+  }
+}
+
 /* Letter trees on a lesson page, one at a time, with a switcher above. Every
    tree is laid out in the same grid cell, sharing columns, so switching doesn't
    move letters sideways. Picking a letter opens its facts
@@ -1802,6 +2167,12 @@ svg.family-glyph {
 
 .option.dim {
   opacity: 0.45;
+}
+
+/* A sound picked in a sounds practice, before Check. */
+.option.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
 }
 
 .feedback {
