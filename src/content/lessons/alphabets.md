@@ -2,7 +2,7 @@
 
 ## Invention of the Alphabets
 
-Our first step in learning Biblical Hebrew is learning how to read it. You will start by learning how to read this.
+Our first step in learning Biblical Hebrew is learning how to read it. We will start with the alphabet:
 
 ![The alphabet chart](demo:alphabet-chart)
 
