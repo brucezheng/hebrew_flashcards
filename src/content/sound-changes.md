@@ -108,7 +108,7 @@ The *aw* smoothed out into a long *o*. The *w* was lost, but the Vav remained, j
 
 ## kokhav: second-temple
 
-Due to Aramaic influence, the sounds for `k` and `b` split into `k`/`kh` and `b`/`v`. Now the כ in this word is pronounced in two ways.
+Due to Aramaic influence, the sounds for `k` and `b` split into `k`/`kh` and `b`/`v`. Now the כ in this word is pronounced in two ways, which is the same situation as the I in *iustice*!
 
 ## kokhav: masoretes
 
