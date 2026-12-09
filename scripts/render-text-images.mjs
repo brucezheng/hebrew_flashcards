@@ -473,6 +473,12 @@ function flowCard({ question, branches }) {
  * are drawn once the page has laid them out (drawMappingArrows).
  */
 function mappingCard({ kicker, text, red, said, from, gloss }) {
+  const count = graphemes(text).length;
+  if (from.length !== Array.from(said).length) {
+    throw new Error(`mapping "${said}": \`from\` needs one entry per character of \`said\` (${Array.from(said).length}), not ${from.length}`);
+  }
+  const bad = from.find((at) => at !== null && !(Number.isInteger(at) && at >= 0 && at < count));
+  if (bad !== undefined) throw new Error(`mapping "${said}": \`from\` has ${bad}, but ${text} has letters 0–${count - 1}`);
   const letters = graphemes(text)
     .map((letter, i) => `<span class="he" data-letter="${i}"${i === red ? ` style="color:${RED}"` : ''}>${escape(letter)}</span>`)
     .join('');

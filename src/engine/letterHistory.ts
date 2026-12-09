@@ -129,7 +129,9 @@ export function treeLetters(param: string | undefined, history: LetterHistory): 
   const keys = Array.from(param ?? '').filter((c) => c.trim());
   return keys.map((key) => {
     const letter = history.byId.get(`english:${key.toUpperCase()}`) ?? history.byId.get(`hebrew:${key}`);
-    if (!letter) throw new Error(`Not an English or Hebrew letter: ${key}`);
+    if (!letter) {
+      throw new Error(`No letter tree for ${key}: give an English letter, or one of the 22 Hebrew letters (final forms have no tree of their own)`);
+    }
     return letter;
   });
 }
