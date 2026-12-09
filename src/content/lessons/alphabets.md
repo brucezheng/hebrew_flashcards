@@ -65,19 +65,23 @@ Have a look around below. Pick an alphabet to see its letters, and a letter to s
 
 ### The big switch
 
-Here's something that surprises a lot of people: Hebrew has been written with two different alphabets, and the one you're learning isn't the first.
+You may have noticed that the family tree has two Hebrews in it: Paleo-Hebrew, and plain Hebrew, which probably looks more familiar. And Hebrew's parent isn't Paleo-Hebrew. It's Aramaic! So what happened?
 
-**Paleo-Hebrew, for the kings and prophets.** Around David's time, Israel and Judah were writing the Phoenician letters, and over the next couple of centuries they gave them a look of their own. It's the script carved into King Hezekiah's water tunnel under Jerusalem, around 700 BCE. It's on letters sent to the army commander at Lachish as the Babylonians closed in. And it's on two tiny silver scrolls from around 600 BCE, with the blessing "The LORD bless you and keep you" (Numbers 6:24). They're the oldest Bible verses anyone has found.
+**Hebrew's first alphabet.** Paleo-Hebrew ("old Hebrew") is what Israel and Judah wrote with in the days of the kings and prophets. It's carved into the wall of King Hezekiah's water tunnel under Jerusalem, around 700 BCE. It's also on two tiny silver scrolls from around 600 BCE, with the blessing "The LORD bless you and keep you" (Numbers 6:24). They're the oldest Bible verses anyone has found.
 
-**Aramaic, the language of empires.** Meanwhile, the Arameans' language was spreading. By Hezekiah's day it was what diplomats spoke: when an Assyrian commander shouted threats at Jerusalem's walls, Hezekiah's officials asked him to please speak Aramaic, so the people listening on the wall wouldn't understand (2 Kings 18:26). Later on, the whole Persian Empire ran on Aramaic, from Egypt to India.
+**Then came Babylon.** Meanwhile, Aramaic had become the language everyone used to get things done. It was the everyday language of the Babylonian Empire, and the Persians who came after ran their whole empire on it, from Egypt to India.
 
-**The switch.** In 586 BCE, Babylon destroyed Jerusalem and took many of its people into exile. In Babylon, and back home under the Persians, Jewish scribes wrote in Aramaic, with Aramaic letters, and before long they were writing Hebrew with those letters too. Over the next few centuries, the letters squared up into the ones you're learning. The Talmud remembers it: it calls the square letters "Assyrian writing", because they came from the east, and one view there says they arrived with Ezra. (Another says they were the letters all along.)
+In 586 BCE, Babylon destroyed Jerusalem and took many of its people into exile. In Babylon, and later back home under the Persians, Jewish scribes did what everyone around them did: they wrote in Aramaic, with Aramaic letters. Before long they were writing Hebrew with those letters too. Same language, same 22 letters with the same names, just a new way of drawing them. The Talmud still calls the new letters "Assyrian writing", because they came from the east.
 
-**Paleo-Hebrew didn't vanish overnight.** By Jesus' time, most Hebrew scrolls were written in square letters, and Paleo-Hebrew had become the old-fashioned script, a bit like the Old English letters on a newspaper's masthead. Some of the Dead Sea Scrolls write God's name in Paleo-Hebrew, right in the middle of square letters. Jewish coins used it until the last revolt against Rome, in 132–135 CE. And the Samaritans still write with a descendant of it today.
+Paleo-Hebrew didn't vanish overnight. Some of the Dead Sea Scrolls write God's name in it, right in the middle of the new letters, and the Samaritans still write with a descendant of it today.
 
-**The jot.** Jesus said that not one "jot" would pass from the Law (Matthew 5:18). The jot is Yod, the smallest letter, and that only works in square letters: in Paleo-Hebrew, Yod was as big as the rest.
+**Changing alphabets isn't that unusual.** It sounds like a big deal, but it happens more than you'd think. Serbian is written with two alphabets today, Cyrillic and Latin, and Serbs read both. Some newspapers are printed in one and some in the other, and Београд and Beograd are the same city (Belgrade).
 
-To watch the big switch, pick Paleo-Hebrew in the family tree above, then Aramaic, then Hebrew. Pick Yod in Paleo-Hebrew first, and you'll see it shrink.
+**Square script, and the jot.** Over the next few centuries, the Aramaic letters squared up into the Hebrew ones you're about to learn. That's why it's also called square script: the letters look like they were drawn in boxes. One easy way to tell it apart from Paleo-Hebrew is Yod (י). In square script, Yod is tiny, the smallest letter of all. In Paleo-Hebrew, it was as big as any other letter.
+
+That matters for something Jesus said: "one jot or one tittle shall in no wise pass from the law" (Matthew 5:18). The jot is Yod, and the point is "not even the smallest letter". That only works in square script, which is a little clue that the scrolls Jesus knew were written in the letters you're about to learn.
+
+To see Yod shrink, pick Paleo-Hebrew in the family tree above, then pick Yod, then Aramaic, then Hebrew.
 
 Don't worry about remembering any of this. None of it will be on a quiz. It's just nice to know that the letters you're about to learn aren't strangers.
 
