@@ -996,7 +996,8 @@ html:has(.family) {
   overflow-anchor: none;
 }
 
-.family-hint {
+.family-hint,
+.letter-trees-hint {
   color: var(--muted);
   font-size: 0.92rem;
   margin-bottom: 0.75rem;

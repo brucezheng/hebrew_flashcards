@@ -89,6 +89,8 @@ export const UI_KEYS = [
   'family.debated',
   'family.dropped',
   'family.added',
+  'trees.hint',
+  'trees.hint-one',
   'sound-changes.hint',
 ] as const;
 

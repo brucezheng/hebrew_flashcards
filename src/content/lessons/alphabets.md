@@ -95,7 +95,7 @@ Here's a fun one to start with: none of the English vowels started out as vowels
 
 ![The family trees of A, E, I, O and U, back to Egyptian pictures and across to Hebrew](demo:letter-trees?letters=AEIOU)
 
-Switch vowels with the buttons at the top, and tap any letter in a tree to see what it was. You'll notice that none of these came from a letter that transcribed a vowel sound in Phoenician. Curious!
+You'll notice that none of these came from a letter that transcribed a vowel sound in Phoenician. Curious!
 
 Actually, let's check the whole alphabet:
 

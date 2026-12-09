@@ -196,6 +196,7 @@ export function LetterTrees({ alt, params = {} }: { alt: string; params?: Record
 
   return (
     <div className="letter-trees" role="group" aria-label={alt}>
+      <Markdown copy={ui(shown.length > 1 ? 'trees.hint' : 'trees.hint-one')} className="letter-trees-hint" />
       {shown.length > 1 && (
         <div className="letter-trees-switch" role="group" aria-label="Letters">
           {shown.map((l, i) => (
