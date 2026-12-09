@@ -10,6 +10,15 @@ npm run build   # type-check and build
 
 Interface text and lesson text live in `src/content/` (Markdown), not in components. Add new UI strings to `src/content/ui.md` and `UI_KEYS` in `src/copy/content.ts`.
 
+## Branches
+
+Name a new branch with a prefix for the kind of work, then what it's for:
+- `feature/` for something new or changed in the app, like `feature/dagesh-lesson`
+- `bugfix/` for fixing something broken, like `bugfix/quiz-skip`
+- `chore/` for everything else (tooling, docs, tests, cleanup), like `chore/branch-naming`
+
+The part after the prefix is lowercase words joined by hyphens, at most 20 characters. It describes what the first request in the session asks for, even if the work grows from there. Use this instead of a generated name like `claude/keen-galileo-hkk4qc`.
+
 ## Saved progress: the app is in alpha
 
 Losing some saved progress isn't the end of the world, so don't let it hold back a change that makes the app better.
