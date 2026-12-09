@@ -5,9 +5,10 @@
 // after `![…](demo:letter-card)` in the lesson, one item per stop in TOUR_STOPS:
 // a start, then each of the card's parts in order (CARD_PARTS in cardParts.ts),
 // then an end. The start and the end ring nothing; their tooltip sits in the
-// card's top-left corner.
+// card's top-left corner. Stepping through, and the buttons, are shared with the
+// scroll tour (tour.tsx).
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from '../audio/speaker';
 import { courseLetters } from '../data/alphabet';
 import { course } from '../data/course';
@@ -15,6 +16,7 @@ import { buildCourse, lessonsIn, type LessonItem } from '../engine/lessons';
 import { CARD_PARTS, type CardPart } from './cardParts';
 import { isTypingTarget } from './StudySession';
 import { TeachCard } from './TeachCard';
+import { GAP, placeTip, SIDE_MIN, TourNav, useTourSteps, type Box, type Tip } from './tour';
 
 /** The tour's stops, in order: one per item of the lesson's list. */
 export const TOUR_STOPS = ['start', ...CARD_PARTS, 'end'] as const;
@@ -33,66 +35,14 @@ function letterShown(): LessonItem {
   return shown;
 }
 
-interface Box {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-}
-
-interface Tip {
-  top: number;
-  left: number;
-  width: number;
-  /** Which side of the ring the tooltip is on; its arrow points back at the ring. In the corner, it has no ring and no arrow. */
-  side: 'right' | 'below' | 'above' | 'corner';
-  /** Where the arrow sits along the tooltip's edge, in px from its left (or top, on the right): across from the ring's middle. */
-  arrow: number;
-}
-
 /** Space between a part and its ring, in px. */
 const PAD = 6;
-/** Space between the ring and the tooltip, room for the tooltip's arrow, in px. */
-const GAP = 12;
-/** The closest the tooltip comes to the stage's sides, in px. */
-const EDGE = 4;
-/** The closest the arrow comes to the tooltip's corners, in px. */
-const ARROW_INSET = 18;
-/** The narrowest the tooltip gets to sit beside a part, in px; narrower than this, it goes under. */
-const SIDE_MIN = 200;
 /** How far in from the card's top-left corner the start and end tooltips sit, in px. */
 const CORNER = 12;
 
-const clamp = (min: number, max: number, n: number) => Math.max(min, Math.min(max, n));
-
-/**
- * Where the tooltip goes: to the right of the ring where there's room (the name
- * and the letter, on a wide screen), otherwise under it if it fits inside the
- * card, otherwise over it (the notes, at the bottom). `size(width)` is how big the
- * tooltip is at that width, or at its own width with none.
- */
-function placeTip(ring: Box, stage: { width: number; height: number }, size: (width?: number) => { width: number; height: number }): Tip {
-  const natural = size();
-  const room = stage.width - EDGE - (ring.left + ring.width + GAP);
-  if (room >= Math.min(SIDE_MIN, natural.width)) {
-    const { width, height } = room < natural.width ? size(room) : natural;
-    const middle = ring.top + ring.height / 2;
-    const top = clamp(0, stage.height - height, middle - height / 2);
-    const inset = Math.min(ARROW_INSET, height / 2);
-    return { top, left: ring.left + ring.width + GAP, width, side: 'right', arrow: clamp(inset, height - inset, middle - top) };
-  }
-  const { width, height } = natural;
-  const below = ring.top + ring.height + GAP;
-  const above = ring.top - GAP - height;
-  const side = below + height <= stage.height || above < 0 ? 'below' : 'above';
-  const middle = ring.left + ring.width / 2;
-  const left = clamp(EDGE, stage.width - EDGE - width, middle - width / 2);
-  return { top: side === 'below' ? below : above, left, width, side, arrow: clamp(ARROW_INSET, width - ARROW_INSET, middle - left) };
-}
-
 export function LetterCardTour({ alt, steps }: { alt: string; steps: string[] }) {
   const item = useMemo(letterShown, []);
-  const [step, setStep] = useState(0);
+  const { step, go, move, onKeyDown, onKeyUp } = useTourSteps(steps.length);
   const stage = useRef<HTMLDivElement>(null);
   const measurer = useRef<HTMLDivElement>(null);
   const [ring, setRing] = useState<Box | null>(null);
@@ -100,7 +50,6 @@ export function LetterCardTour({ alt, steps }: { alt: string; steps: string[] })
   const stop = TOUR_STOPS[step];
   const part = isPart(stop) ? stop : undefined;
   const text = steps[step] ?? '';
-  const last = steps.length - 1;
 
   // S says the letter's name, as it does on a letter's own page. The lesson only
   // listens for it there, not on a reading page like the one the tour is on.
@@ -145,7 +94,7 @@ export function LetterCardTour({ alt, steps }: { alt: string; steps: string[] })
         if (name) range.selectNodeContents(name);
         const room = name ? range.getBoundingClientRect().left - s.left - CORNER - GAP : 0;
         const width = Math.min(size().width, room >= SIDE_MIN ? room : s.width - 2 * CORNER);
-        setTip({ top: CORNER, left: CORNER, width, side: 'corner', arrow: 0 });
+        setTip({ top: CORNER, left: CORNER, width, height: size(width).height, side: 'corner', arrow: 0 });
       }
       m.style.width = '';
     };
@@ -160,64 +109,11 @@ export function LetterCardTour({ alt, steps }: { alt: string; steps: string[] })
 
   if (steps.length === 0) return <TeachCard item={item} autoPlay={false} />;
 
-  const go = (to: number) => setStep(Math.max(0, Math.min(last, to)));
-  const move = (by: number) => setStep((s) => Math.max(0, Math.min(last, s + by)));
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      move(e.key === 'ArrowRight' ? 1 : -1);
-    } else if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof HTMLButtonElement) {
-      // A focused button here is the tour's (or the card's play button): Enter and
-      // Space press it, rather than going on to the lesson's next page.
-      e.stopPropagation();
-    }
-  };
-  // Space presses a button when it comes back up, and the lesson swallows Space's
-  // keyup (so it doesn't press whatever has focus as the page turns): keep it here.
-  const onKeyUp = (e: KeyboardEvent) => {
-    if (e.key === ' ' && e.target instanceof HTMLButtonElement) e.stopPropagation();
-  };
-
   // The tooltip's insides: the explanation, then the buttons to step through.
   const body = (
     <>
       <div className="card-tour-text markdown" aria-live="polite" dangerouslySetInnerHTML={{ __html: text }} />
-      <div className="card-tour-nav">
-        {/* aria-disabled, not disabled: a disabled button loses focus, and with it the arrow keys. */}
-        <button
-          type="button"
-          className="card-tour-arrow"
-          aria-label="Back"
-          title="Back (←)"
-          onClick={() => move(-1)}
-          aria-disabled={step === 0}
-        >
-          <Icon d="M15 5l-7 7 7 7" />
-        </button>
-        <span className="card-tour-dots">
-          {steps.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              className="card-tour-dot"
-              aria-label={`Step ${i + 1} of ${steps.length}`}
-              aria-current={i === step ? 'step' : undefined}
-              onClick={() => go(i)}
-            />
-          ))}
-        </span>
-        {/* One button, so it keeps focus when it turns into Start over at the end. */}
-        <button
-          type="button"
-          className="card-tour-arrow"
-          aria-label={step < last ? 'Next' : 'Start over'}
-          title={step < last ? 'Next (→)' : 'Start over'}
-          onClick={() => (step < last ? move(1) : go(0))}
-        >
-          <Icon d={step < last ? 'M9 5l7 7-7 7' : 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5'} />
-        </button>
-      </div>
+      <TourNav step={step} count={steps.length} go={go} move={move} />
     </>
   );
 
@@ -239,13 +135,5 @@ export function LetterCardTour({ alt, steps }: { alt: string; steps: string[] })
         </div>
       </div>
     </figure>
-  );
-}
-
-function Icon({ d }: { d: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path d={d} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }

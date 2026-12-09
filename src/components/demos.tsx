@@ -14,6 +14,7 @@ import { LetterCardTour } from './LetterCardTour';
 import { AlphabetChart } from './LetterChart';
 import { LetterTrees } from './LetterTree';
 import { PhoenicianChart } from './PhoenicianChart';
+import { ScrollTour } from './ScrollTour';
 import { ShinSinDemo } from './ShinSinDemo';
 import { SightReadingDemo } from './SightReadingDemo';
 import { SoundChanges } from './SoundChanges';
@@ -32,6 +33,7 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'alphabet-family': AlphabetFamily,
   'letter-trees': LetterTrees,
   'letter-card': LetterCardTour,
+  'scroll-tour': ScrollTour,
   'shin-sin': ShinSinDemo,
   'dagesh-alphabet': DageshAlphabet,
   'dagesh-letter': DageshLetter,

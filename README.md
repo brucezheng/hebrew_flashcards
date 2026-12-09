@@ -22,7 +22,7 @@ The first time someone opens the app, it shows the sign-in screen (when cloud sy
 
 ## Lessons
 
-The home screen has two tabs. **Lessons**, the one it opens on, holds the course. **Reference** holds the paradigm tables. The flashcard decks (below) from an earlier version of the app are at `/legacy`, out of the tab bar: nothing links there, so only someone who types it finds them. Settings open from the gear in the top bar, over whatever screen you're on. Lessons come in numbered sections:
+The top bar links to the app's two sections. **Lessons**, the one it opens on, holds the course. **Reference** holds the paradigm tables. On a phone they show as icons only (an open book and a table). The flashcard decks (below) from an earlier version of the app are at `/legacy`, out of the top bar: nothing links there, so only someone who types it finds them. Settings open from the gear in the top bar, over whatever screen you're on. Lessons come in numbered sections:
 
 - **Section 0, Introduction (Start here!):** *Welcome*, a reading lesson.
 - **Section 1, Writing system:**
@@ -49,9 +49,9 @@ Every screen has its own address, so the browser's Back and Forward, reloading, 
 
 | Path | Screen |
 |---|---|
-| `/` | Home, Lessons tab |
-| `/reference`, `/reference/<table>` | Home, Reference tab: Alphabet, or `nouns`, `verbs`, `possessive`, `object` |
-| `/legacy` | The flashcard decks. Not in the tab bar |
+| `/` | Home: Lessons |
+| `/reference`, `/reference/<table>` | Reference: Alphabet, or `nouns`, `verbs`, `possessive`, `object` |
+| `/legacy` | The flashcard decks. Not in the top bar |
 | `/legacy/<deck>?group=<word>` | A deck, with its drill chip in `group` |
 | `/legacy/<deck>/study`, `/legacy/<deck>/practice` | A study session, or Practice all |
 | `/lessons/<lesson id>` | A lesson's intro, or its lock card while it's locked |
@@ -59,7 +59,7 @@ Every screen has its own address, so the browser's Back and Forward, reloading, 
 
 - **Lesson pages.** A lesson's pages are numbered as it shows them ("Page 2 of 3"), the intro being page 1 and the bare lesson address (`lessonPageCount`). A reading lesson has a page per section of its file; a letters lesson a page per letter, then the summary; a review or words lesson is the intro alone. A quiz (or a page's practice or sight reading), a letter's quick check, practice and the end screen aren't pages: each keeps the address of the page it follows (`pageOf` in `src/engine/lessons.ts`), so a reload in the middle of one shows that page, and Back from one goes to the address before that page's. For one on the intro (a quiz straight after the intro, a words lesson's practice and end screen) that's the screen the lesson was opened from, so Back leaves the lesson. The lesson's own Back button goes back in history when the page before is where it came from, so it and the browser's agree, and `Esc` from any page goes back past all the lesson's pages to the screen it was opened from. Opening a lesson at a later page skips the quick checks before it; that's fine, since completion comes from the practice at the end.
 - **Nothing in memory goes in the address.** A quiz or a practice round in progress starts again from its start on a reload. A study session's cards are kept with its history entry, so Back and Forward (and a reload) return to the same session, less the cards already graded (once they all are, it's planned afresh as a new session); one opened from a link plans its cards then.
-- **Up and back.** The header's ← Back and `Esc` go up a level (a lesson or the deck list to home, a session to its deck, a deck to the deck list). When that's where the screen was opened from, as it usually is, they go back in history rather than adding an entry. Choosing a drill chip, or a link to the screen already showing, replaces the address rather than adding one. Opening Settings adds an entry at the same address, so Back closes it and Forward opens it again. A press or click while a Back is still on its way waits for it to land, and then acts on the screen it landed on.
+- **Up and back.** `Esc` goes up a level (a lesson or the deck list to home, a session to its deck, a deck to the deck list), and so do the top bar's Lessons link and the app's name from a lesson; there's no Back button in the bar. When that's where the screen was opened from, as it usually is, they go back in history rather than adding an entry. Choosing a drill chip, or a link to the screen already showing, replaces the address rather than adding one. Opening Settings adds an entry at the same address, so Back closes it and Forward opens it again. A press or click while a Back is still on its way waits for it to land, and then acts on the screen it landed on.
 - **Addresses that name nothing real** (a renamed or removed lesson, a deck that doesn't exist, `/flashcards`, a trailing slash) are replaced with the nearest real screen, so Back never returns to them. A page number the lesson doesn't have goes to its intro. Renaming a lesson ID breaks links to it as well as its progress.
 - **Onboarding** replaces the address it opened on with `/lessons/welcome`.
 - The tab title names the screen ("Alef to Dalet · Learn Biblical Hebrew"). Back and Forward put a screen back where it was scrolled when it was left; after a reload, screens open at the top.
@@ -116,6 +116,7 @@ Rules for the files:
   - `vav` is a big ו under a Vav / Holem vav / Shuruk switch: the dot slides between the top (וֹ, `o`) and the middle (וּ, `u`), and fades out for Vav (ו, `v`) and back in where it was, with the same name, sound and note under it. Like `shin-sin`, the dot is drawn on its own over a bare ו, placed where Noto Serif Hebrew puts each real dot (`DOT` in `src/components/VavDemo.tsx`); measure again if the Hebrew font changes.
   - `letter-trees?letters=AEIOU` is the family tree of each letter given, one at a time with a switcher above them when there's more than one: English letters, or Hebrew ones (`letters=ו`), each tree with that letter picked. Tapping a letter in a tree opens its facts in a popover.
   - `letter-card` is a tour of Bet's card, as the lessons show it. The numbered list written straight after it is the tour's steps, seven of them: an opening step, then one for each part of the card in order (name, letter, pronunciation, transliteration, notes), then a closing step. The opening and closing steps show in the card's top-left corner; the others point at their part. Only demos listed in `DEMOS_WITH_STEPS` (`src/copy/render.ts`) take a list this way; after any other demo, a numbered list is an ordinary list.
+  - `scroll-tour` is the same kind of tour on a photo of Psalm 118 in the Great Psalms Scroll (11Q5, public domain, from Wikimedia Commons), which writes God's name in Paleo-Hebrew among square-script letters. Its numbered list has five steps: an opening step, then one each for a line of square script, the Paleo-Hebrew YHWH beside it and a line with it twice, then a closing step. A ring moves over the photo and dims the rest, and the step's text sits on the photo beside the ring, pointing at it, like the card tour's. Where the photo is too small for every step's text to fit on it (a phone), the text goes under the photo instead, with no arrow, as tall as the longest step. What each step rings is `SCROLL_STOPS` in `src/components/ScrollTour.tsx`, in the photo's pixels. Both tours share their stepping and buttons (`src/components/tour.tsx`), and `npm test` checks that each has one list item per stop.
 
 Short data stays in `src/data/*.ts`: letter names, sounds, transliterations and example words. So do button labels and headings, which are in the components.
 

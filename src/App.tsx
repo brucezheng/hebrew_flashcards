@@ -9,6 +9,7 @@ import { DevChips, useUnlockAll } from './components/DevChips';
 import { LessonScreen } from './components/LessonScreen';
 import { LockedLesson } from './components/LockedLesson';
 import { Reference } from './components/Reference';
+import { SectionNav } from './components/SectionNav';
 import { SettingsMenu } from './components/Settings';
 import { SignInScreen } from './components/SignInScreen';
 import { useScrollTop } from './components/useScrollTop';
@@ -29,15 +30,6 @@ import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engi
 import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
 import { dayKey, extendStreak, practicedToday, streakEvent, streakLength, type StreakEvent } from './engine/streak';
 import { mergeRemote } from './engine/sync';
-
-/**
- * The home screen's tabs. The flashcard decks from an earlier version of the
- * app aren't one of them: they're at /legacy, for anyone who types it.
- */
-const HOME_TABS: { route: Route; label: string }[] = [
-  { route: { name: 'lessons' }, label: 'Lessons' },
-  { route: { name: 'reference', tab: 'alphabet' }, label: 'Reference' },
-];
 
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
@@ -317,21 +309,17 @@ export function App() {
     <RouterProvider router={router}>
       <div className="app">
         <header className="top">
-          <Link to={{ name: 'lessons' }} className="brand" aria-label={appName}>
+          <Link to={{ name: 'lessons' }} up className="brand" aria-label={appName}>
             <span lang="he" dir="rtl" className="he">
               עִבְרִית
             </span>{' '}
             <span className="brand-text">{appName}</span>
           </Link>
-          <nav>
-            {!home && (
-              <button type="button" className="link" onClick={up}>
-                ← Back <kbd>Esc</kbd>
-              </button>
-            )}
+          <SectionNav route={route} />
+          <div className="top-actions">
             <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
-          </nav>
+          </div>
         </header>
 
         <main>
@@ -341,37 +329,25 @@ export function App() {
               apps are silent too, your computer's audio output is stuck; restarting the browser or computer usually fixes it.
             </p>
           )}
-          {/* Above the tabs, so it's seen from Lessons too, where most of the audio is. */}
+          {/* On Lessons too, not only Reference, since that's where most of the audio is. */}
           {(home || route.name === 'legacy') && speakerState.noVoice && (
             <div className="notice" role="status" data-testid="no-voice">
               <Markdown copy={ui('speech.no-voice')} />
             </div>
           )}
-          {home && (
-            <>
-              <div className="tabs home-tabs" role="tablist">
-                {HOME_TABS.map((t) => (
-                  <Link key={t.label} to={t.route} role="tab" aria-selected={route.name === t.route.name} className={`tab ${route.name === t.route.name ? 'on' : ''}`}>
-                    {t.label}
-                  </Link>
-                ))}
-              </div>
-
-              {route.name === 'lessons' && (
-                <section className="home-section">
-                  <CourseOutline
-                    sections={sections}
-                    done={lessons}
-                    practice={practice}
-                    upNext={allLessons.find((l) => !lessons[l.id])?.id}
-                    lockOf={lockOf}
-                  />
-                </section>
-              )}
-
-              {route.name === 'reference' && <Reference tab={route.tab} />}
-            </>
+          {route.name === 'lessons' && (
+            <section className="home-section">
+              <CourseOutline
+                sections={sections}
+                done={lessons}
+                practice={practice}
+                upNext={allLessons.find((l) => !lessons[l.id])?.id}
+                lockOf={lockOf}
+              />
+            </section>
           )}
+
+          {route.name === 'reference' && <Reference tab={route.tab} />}
 
           {route.name === 'legacy' && (
             <section className="home-section">

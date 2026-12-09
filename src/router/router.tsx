@@ -174,7 +174,23 @@ export function RouterProvider({ router, children }: { router: Router; children:
  * A link to a screen: a real <a href>, so it can be opened in a new tab or
  * copied, and a plain click moves within the app.
  */
-export function Link({ to, replace, onClick, onKeyDown, ...props }: { to: Route; replace?: boolean } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
+export function Link({
+  to,
+  replace,
+  up,
+  onClick,
+  onKeyDown,
+  ...props
+}: {
+  to: Route;
+  replace?: boolean;
+  /**
+   * When `to` is one level up from the screen showing (home, from a lesson), go
+   * up as Esc does: back through history when that's where this screen was
+   * opened from, rather than adding an entry.
+   */
+  up?: boolean;
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
   const router = useContext(RouterContext);
   return (
     <a
@@ -184,7 +200,9 @@ export function Link({ to, replace, onClick, onKeyDown, ...props }: { to: Route;
         onClick?.(e);
         if (!router || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        router.navigate(to, { replace });
+        const parent = up ? parentOf(router.route) : null;
+        if (parent && routePath(parent) === routePath(to)) router.up();
+        else router.navigate(to, { replace });
       }}
       // Space opens it too, as it did when these were buttons, rather than scrolling the page.
       onKeyDown={(e) => {
