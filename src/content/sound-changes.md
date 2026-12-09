@@ -140,4 +140,4 @@ Nearly at the modern pronunciation but still spelled with an I: the 1611 King Ja
 
 ## justice: today
 
-Where we are now. The I was standardized to J and the V to U, so there's less ambiguity in how it can be said.
+Where we are now. The I that said *j* for over a thousand years finally got replaced with a letter that makes more sense.
