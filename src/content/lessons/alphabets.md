@@ -115,7 +115,9 @@ While the vowels are nice to have, you didn't actually need them to read the top
 
 An alphabet system without letters for vowels is called an "Abjad".
 
-Writing the vowels down was a later idea. When the Greeks borrowed the alphabet, they needed letters for their vowels, since Greek leans on its vowels much more. So they took letters for sounds Greek could do without and gave them a new job. That's how A, E, I, O and U got their start. Hebrew had a use for every one of those sounds, so it kept them as they were, and stayed an abjad.
+Writing the vowels down was a later idea. When the Greeks borrowed the alphabet, since Greek leans on its vowels much more, they took letters for sounds Greek didn't need and repurposed them. That's how A, E, I, O and U got their start.
+
+Hebrew, however, was much closer to Phoenician, both linguistically and phonetically, so it inherited the alphabet without repurposing any letters to purely represent vowels.
 
 ### How "no vowels" works in Hebrew writing
 
