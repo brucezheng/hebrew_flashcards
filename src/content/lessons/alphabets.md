@@ -14,9 +14,9 @@ Before we do that, we'll do a little detour on history and linguistics.
 
 Language is something that happens wherever there are humans. There actually is a documented case where students at a deaf school in Nicaragua spontaneously developed a [robust sign language over a few years](https://en.wikipedia.org/wiki/Nicaraguan_Sign_Language).
 
-Written Language is a tool, invented through intentional effort and learned with intentional effort. It is imperfect and various writing systems have various tradeoffs.
+Written language is a tool, invented through intentional effort and learned with intentional effort. It is imperfect and various writing systems have various tradeoffs.
 
-For example, English writing preserves linguistic heritage, but has ambiguity. We can tell that *Photograph* (because it uses "ph") we can tell is derived from Greek. However it is spelled exactly the same as "Fotograf" (if that was a word), which is ambiguous (two different words can sound the same). The ambiguity is so high with our language that we have competitions called "Spelling bees".
+For example, English writing preserves linguistic heritage, but has ambiguity. We can tell that *Photograph* (because it uses "ph") is derived from Greek. However it is spelled exactly the same as "Fotograf" (if that was a word), which is ambiguous (two different words can sound the same). The ambiguity is so high with our language that we have competitions called "Spelling bees".
 
 ### Letters that make sounds
 
@@ -105,7 +105,7 @@ An alphabet system without letters for vowels is called an "Abjad".
 
 Writing the vowels down was a later idea. When the Greeks borrowed the alphabet, they needed letters for their vowels, since Greek leans on its vowels much more. So they took letters for sounds Greek could do without and gave them a new job. That's how A, E, I, O and U got their start. Hebrew had a use for every one of those sounds, so it kept them as they were, and stayed an abjad.
 
-### How "no vowels" this works in hebrew writing
+### How "no vowels" works in Hebrew writing
 
 In modern Hebrew, the majority of written text still omits vowels. For example:
 
@@ -121,7 +121,7 @@ But is pronounced
 
 ### Diacritics: added stuff to help us non-native speakers
 
-For someone who isn't a native hebrew speaker, not having any hints on what the vowels are is really difficult though. So if you take lessons to learn modern hebrew, you'll get Hebrew with... extra stuff:
+For someone who isn't a native Hebrew speaker, not having any hints on what the vowels are is really difficult though. So if you take lessons to learn modern Hebrew, you'll get Hebrew with... extra stuff:
 
 ![אֲנִי אוֹהֵב לִקְרֹא סְפָרִים](images/ink/abjad-pointed.png)
 
@@ -129,7 +129,7 @@ All this stuff in red has been added:
 
 ![אֲנִי אוֹהֵב לִקְרֹא סְפָרִים, with the vowel points and dots in red](images/ink/abjad-pointed-red.png)
 
-These dots are actually markings that indiciate what vowels are in the word.
+These dots are actually markings that indicate what vowels are in the word.
 
 These dots are *not* a part of the original writing system. In Jesus' time, there were no marks:
 
@@ -137,9 +137,9 @@ These dots are *not* a part of the original writing system. In Jesus' time, ther
 
 *Dead Sea Scroll 4Q162, at the Jordan Museum in Amman. Photo by Berthold Werner (cropped and brightened), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Amman_BW_13.JPG)*
 
-The vowel markings were added much later between the 6th and 10th century AD by communities that were linguistically far removed from the hebrwe of the bible. So like us, they were people that basically didn't know hebrew very well (compared to a 1st century Rabbi) but wanted help with reading it.
+The vowel markings were added much later between the 6th and 10th century AD by communities that were linguistically far removed from the Hebrew of the Bible. So like us, they were people that basically didn't know Hebrew very well (compared to a 1st century Rabbi) but wanted help with reading it.
 
-This explains another thing - why they are dots. These are annotative of the text, and prevent a level of tampering with the text itself that have made faith communities uncomfortable. They are also why they look so weird and are super difficult to read (my opinion).
+This explains another thing - why they are dots. These are annotative of the text, and prevent a level of tampering with the text itself that would have made faith communities uncomfortable. They are also why they look so weird and are super difficult to read (my opinion).
 
 Also, they added more stuff than just vowel marks. Generally speaking, this class of markings is called "Diacritics", and we'll have a dedicated section on them. For now, it's enough that you know that they exist and kind of... don't exist at the same time. Again, these markings are *NOT* part of the source text. Even today, texts used for certain religious/ritual purposes (like synagogue readings) can't have diacritics.
 

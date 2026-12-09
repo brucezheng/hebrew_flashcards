@@ -1,6 +1,6 @@
 # Alef to Dalet
 
-Alright! We're gonna start actually learning letters of the alphabet, starting with the first four. You already know two, because the word alphabet comes from the first two letters of the hebrew alphabet, alef + bet!
+Alright! We're gonna start actually learning letters of the alphabet, starting with the first four. You already know two, because the word alphabet comes from the first two letters of the Hebrew alphabet, alef + bet!
 
 ![The alphabet chart with this lesson's letters in red: א Alef, ב Bet, ג Gimel, ד Dalet](demo:alphabet-chart?letters=אבגד)
 

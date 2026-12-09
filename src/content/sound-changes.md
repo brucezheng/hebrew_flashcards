@@ -100,11 +100,11 @@ Initially, it was something like *kawkabu*, "star". In Arabic today, it's *kawka
 
 ## kokhav: early-hebrew
 
-The ending was lost. The word is written down, and the mapping is simple: *k* is כ, *b* is ב, and the *w* is Vav (ו), which back was pronounced as *w*.
+The ending was lost. The word is written down, and the mapping is simple: *k* is כ, *b* is ב, and the *w* is Vav (ו), which back then was pronounced *w*.
 
 ## kokhav: later-hebrew
 
-The *aw* smoothed out into a long *o*. The *w* was lost, but but the Vav remained, just like the "k" in "knight",
+The *aw* smoothed out into a long *o*. The *w* was lost, but the Vav remained, just like the "k" in "knight".
 
 ## kokhav: second-temple
 

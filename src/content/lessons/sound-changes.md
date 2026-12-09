@@ -13,7 +13,7 @@ To start, let's look at a pun by Shakespeare that has been lost in translation:
 
 > If reasons were as plentiful as blackberries, I would give no man a reason upon compulsion.
 
-The word *reasons* was pronounced the same as *raisins*, so the pun is correctly lost on us but would have been picked up by the original audience. 
+The word *reasons* was pronounced the same as *raisins*, so the pun is completely lost on us but would have been picked up by the original audience. 
 
 How did this happen? Let's look at how the word has changed over time:
 
