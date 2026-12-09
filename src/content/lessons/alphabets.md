@@ -2,35 +2,37 @@
 
 ## Invention of the Alphabets
 
-Our first step in learning Biblical Hebrew is learning how to read it. You will start by learning how to read this.
+Our first step in learning Biblical Hebrew is learning how to read it. Soon, you'll be able to read all of this:
 
 ![The alphabet chart](demo:alphabet-chart)
 
-Before we do that, we'll do a little detour on history and linguistics.
+Before we do that, let's take a little detour into history and linguistics. It's a short one, and it'll make the letters feel a lot less strange when you meet them.
 
 ### Language and its written form
 
 > In the beginning was the Word
 
-Language is something that happens wherever there are humans. There actually is a documented case where students at a deaf school in Nicaragua spontaneously developed a [robust sign language over a few years](https://en.wikipedia.org/wiki/Nicaraguan_Sign_Language).
+Language happens wherever there are people. In the 1980s, deaf children at a new school in Nicaragua, with no sign language to learn, started making one up among themselves. Within a few years it was a [full language of its own](https://en.wikipedia.org/wiki/Nicaraguan_Sign_Language).
 
-Written Language is a tool, invented through intentional effort and learned with intentional effort. It is imperfect and various writing systems have various tradeoffs.
+Writing is different. It's a tool: someone had to invent it on purpose, and everyone since has had to learn it on purpose. And like any tool, every writing system makes tradeoffs.
 
-For example, English writing preserves linguistic heritage, but has ambiguity. We can tell that *Photograph* (because it uses "ph") we can tell is derived from Greek. However it is spelled exactly the same as "Fotograf" (if that was a word), which is ambiguous (two different words can sound the same). The ambiguity is so high with our language that we have competitions called "Spelling bees".
+Take English. Its spelling keeps a lot of history: the "ph" in *photograph* tells you the word came from Greek. But that history costs clarity. *Photograph* would sound exactly the same spelled *fotograf*, and *their*, *there* and *they're* all sound alike. English spelling is so hard that we hold contests for it: spelling bees!
 
 ### Letters that make sounds
 
-Written language was not developed to capture spoken language. It seems to have been developed in order to track debts, and then later humans started using it to record other things.
+Writing wasn't invented to write down speech. The earliest writing seems to have been for keeping track of debts: who owed how many sheep, or how much grain. Only later did people start using it to record other things.
 
-Written language eventually started capturing sounds. Egyptian shows how that went: a word could mix a character for a meaning with characters for a sound.
+Over time, writing started capturing sounds too. Egyptian shows how that went: a word could mix characters for meaning with characters for sound.
 
 ![The Egyptian sun means "sun" and is not pronounced. A mouth and an arm together are read ra*; the vowels are a guess. Ra's name writes the mouth, the arm and the sun, and the sun is still not pronounced.](images/ink/egyptian-ra.png)
 
-*\*These signs don't write the vowels, so we don't actually know if it's pronounced "rah", just an educated guess.*
+*\*These signs don't write the vowels, so we don't actually know if it was pronounced "rah". It's an educated guess.*
 
-The sun is there for its meaning. It says "sun", and it isn't pronounced. The mouth and the arm are there for their sound, and together they say *ra*\*. Just the mouth and arm aren't Ra's name, it's all three, even though the sun character doesn't actually have a pronunciation.
+The sun is there for its meaning: it says "sun", and it isn't pronounced. The mouth and the arm are there for their sound, and together they say *ra*\*. But the mouth and the arm alone aren't Ra's name. It takes all three, even though the sun doesn't make a sound.
 
-Eventually though, someone had a *huge* idea. What if we only had characters that made sounds, and then our entire writing system was that way?
+Then someone had a *huge* idea: what if every character stood for a sound, and that was the whole writing system?
+
+Around 1800 BCE, people in Egypt and Sinai who spoke a language close to Hebrew did just that. They borrowed a couple dozen Egyptian pictures and used each one for the first sound of its name: a picture of an ox, *ʾalp*, wrote the catch in the throat at the start of *ʾalp*. A few centuries later, that had become the Phoenician alphabet:
 
 ![The Phoenician alphabet: 22 letters, each with its name and sound](demo:phoenician-chart)
 
@@ -51,29 +53,15 @@ Eventually though, someone had a *huge* idea. What if we only had characters tha
 
 Here's some good news before we start: if you can read English, you already know more about the Hebrew letters than you might think. They don't look much alike, but they're family.
 
-Remember the Egyptian pictures? A few of them (an ox head, a house, water...) became the Phoenician letters. Then the family split:
+Remember the Egyptian pictures? A few of them (an ox head, a house, water...) became the Phoenician letters. Then the family split three ways:
 
-- The **Greeks** borrowed the letters, and passed them on to the Romans, whose letters we use for English.
+- The **Greeks** borrowed the letters and passed them on to the Romans, by way of the Etruscans. Roman letters are the ones we write English with.
 - **Israel and Judah** wrote them too. That's Paleo-Hebrew, the letters of the kings and prophets.
-- The **Arameans** used them as well, and the Jewish people picked up the Aramaic version around the time of the exile in Babylon. That's the Hebrew you're about to learn.
+- The **Arameans**, up north in what's now Syria, wrote them as well. Their branch is the one that became the Hebrew letters you're about to learn. How Hebrew ended up with someone else's letters is quite a story, and we'll tell it once you know them.
 
 So Alef and A started out as the same letter: a picture of an ox head, nearly 4,000 years ago.
 
-### The big switch
-
-Here's something that surprises a lot of people: Hebrew has been written with two different alphabets, and the one you're learning isn't the first.
-
-**Paleo-Hebrew, for the kings and prophets.** Around David's time, Israel and Judah were writing the Phoenician letters, and over the next couple of centuries they gave them a look of their own. It's the script carved into King Hezekiah's water tunnel under Jerusalem, around 700 BCE. It's on letters sent to the army commander at Lachish as the Babylonians closed in. And it's on two tiny silver scrolls from around 600 BCE, with the blessing "The LORD bless you and keep you" (Numbers 6:24). They're the oldest Bible verses anyone has found.
-
-**Aramaic, the language of empires.** Meanwhile, the Arameans' language was spreading. By Hezekiah's day it was what diplomats spoke: when an Assyrian commander shouted threats at Jerusalem's walls, Hezekiah's officials asked him to please speak Aramaic, so the people listening on the wall wouldn't understand (2 Kings 18:26). Later on, the whole Persian Empire ran on Aramaic, from Egypt to India.
-
-**The switch.** In 586 BCE, Babylon destroyed Jerusalem and took many of its people into exile. In Babylon, and back home under the Persians, Jewish scribes wrote in Aramaic, with Aramaic letters, and before long they were writing Hebrew with those letters too. Over the next few centuries, the letters squared up into the ones you're learning. The Talmud remembers it: it calls the square letters "Assyrian writing", because they came from the east, and one view there says they arrived with Ezra. (Another says they were the letters all along.)
-
-**Paleo-Hebrew didn't vanish overnight.** By Jesus' time, most Hebrew scrolls were written in square letters, and Paleo-Hebrew had become the old-fashioned script, a bit like the Old English letters on a newspaper's masthead. Some of the Dead Sea Scrolls write God's name in Paleo-Hebrew, right in the middle of square letters. Jewish coins used it until the last revolt against Rome, in 132–135 CE. And the Samaritans still write with a descendant of it today.
-
-**The jot.** Jesus said that not one "jot" would pass from the Law (Matthew 5:18). The jot is Yod, the smallest letter, and that only works in square letters: in Paleo-Hebrew, Yod was as big as the rest.
-
-Have a look around below. Pick an alphabet to see its letters, and a letter to see its family. To watch the big switch, pick Paleo-Hebrew, then Aramaic, then Hebrew. Pick Yod in Paleo-Hebrew first, and you'll see it shrink.
+Have a look around below. Pick an alphabet to see its letters, and pick a letter to see its family.
 
 ![The alphabet family tree: Egyptian pictures, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
 

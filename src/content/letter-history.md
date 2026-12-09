@@ -1,6 +1,6 @@
 # Letter history
 
-Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing system lesson). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first seven are the alphabets, shown under their letters. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
+Shown in the alphabet family tree (`demo:alphabet-family`, in the first Writing system lesson and The Big Switch). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first seven are the alphabets, shown under their letters. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
 
 ## egyptian
 
@@ -32,7 +32,7 @@ Here's the twist: the letters you're learning don't come from these! Pick Aramai
 
 The Arameans lived in what's now Syria, and they wrote the Phoenician letters too. Their language ended up everywhere: the Persian Empire ran on Aramaic, from Egypt to India. These are its letters as the empire wrote them, around 500 BCE.
 
-Look how far they've come. The loops on Bet, Dalet and Resh have opened up, Ayin's eye is open at the top, and Yod has gone small. A lot of them already look like the letters you're about to learn.
+Look how far they've come. The loops on Bet, Dalet and Resh have opened up, Ayin's eye is open at the top, and Yod has gone small. A lot of them already look like the letters you're learning.
 
 ## hebrew
 

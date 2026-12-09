@@ -92,6 +92,8 @@ const OUTLINE: SectionOrder[] = [
           { id: 'alphabet-6', kind: 'letters' },
           // Typing transliterations is left to Sight Reading Letters, straight after.
           { id: 'alphabet-review', kind: 'review', asks: ['name', 'letter'] },
+          // The story of how Hebrew switched alphabets, now that every letter is familiar.
+          { id: 'alphabet-history', kind: 'reading' },
           // Every letter and final form on its own, all of them each round.
           { id: 'sight-reading-letters', kind: 'words', words: letterBank('אבגדהוזחטיכךלמםנןסעפףצץקרשת'), roundsToComplete: 2 },
           // Sight Reading Words. Its ID is from when it was the only Sight Reading.

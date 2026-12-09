@@ -62,7 +62,7 @@ describe('course', () => {
         0,
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
-          ['1.2', 'Letters', 12, []],
+          ['1.2', 'Letters', 13, []],
           ['1.3', 'Diacritics', 4, []],
         ],
       ],
@@ -97,6 +97,7 @@ describe('course', () => {
       'alphabet-5',
       'alphabet-6',
       'alphabet-review',
+      'alphabet-history',
       'sight-reading-letters',
       'transliteration',
     ]);
