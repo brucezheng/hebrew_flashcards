@@ -51,7 +51,7 @@ Eventually though, someone had a *huge* idea. What if we only had characters tha
 
 Here's something you may not know: because you know English, you already have a head start on the Hebrew alphabet. The Hebrew and English alphabets are related! They're both descended from the Phoenician alphabet. Here's a family tree you can explore:
 
-![The alphabet family tree: Egyptian pictures, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
+![The alphabet family tree: Egyptian glyphs, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
 
 ### The big switch
 

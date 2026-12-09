@@ -186,7 +186,7 @@ Pick an alphabet in the tree to watch its letters turn into what they became. Pi
 
 ## family.unknown
 
-No one knows which picture this letter came from.
+No one knows which glyph this letter came from.
 
 ## family.debated
 
