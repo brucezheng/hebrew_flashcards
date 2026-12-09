@@ -120,7 +120,7 @@ Modern Hebrew says *kokhav*, with a shorter *o*, and doesn't use diacritics beca
 
 ## justice: latin
 
-Latin *iūstitia*, "fairness, righteousness". The Romans wrote IVSTITIA: the first I represents a *y* sound instead of *i*. That's not that weird: *y* is kind of a sliding sound. Say *i*-*u* ("ee-oo") fast and you get "yoo". So writing "iu" for "yoo" works without having to introduce another letter.
+Latin *iūstitia*, "fairness, righteousness". The Romans wrote IVSTITIA: the first I represents a *y* sound instead of *i*. That's not that weird: *y* is kind of a sliding sound. Say *i*-*u* ("ee-oo") fast and you get "yoo". So writing "iu" for "yoo" works without having to introduce another letter. (And the V is the vowel *u*.)
 
 ## justice: late-latin
 
