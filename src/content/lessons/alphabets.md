@@ -95,15 +95,17 @@ Here's a fun one to start with: none of the English vowels started out as vowels
 
 ![The family trees of A, E, I, O and U, back to Egyptian pictures and across to Hebrew](demo:letter-trees?letters=AEIOU)
 
-A was Alep, a little catch in the throat, like the break in "uh-oh". E was He, an h. I was Yod, a y. O was Ayin, a sound deep in the throat that English doesn't have at all. And U was Waw, a w. Switch vowels with the buttons at the top, and tap any letter in a tree to see what it was.
+Switch vowels with the buttons at the top, and tap any letter in a tree to see what it was. You'll notice that none of these came from a letter that transcribed a vowel sound in Phoenician. Curious!
 
-In fact, the alphabet they all came from didn't have a single vowel. Here's the whole thing:
+Actually, let's check the whole alphabet:
 
 ![The Phoenician alphabet: 22 letters, each with its name and sound](demo:phoenician-chart)
 
 *The Phoenician Alphabet*
 
-Twenty-two letters, and no vowels written down. Oh, they said vowels for sure. They just didn't write them down. Why not? Probably because they didn't even think about it because it wasn't necessary.
+There are no vowels at all!
+
+Oh, they *said* vowels for sure. They just didn't write them down. Why not? Probably because they didn't even think about it, and it didn't feel necessary.
 
 What's this say?
 
