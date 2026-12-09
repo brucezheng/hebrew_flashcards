@@ -74,6 +74,8 @@ export function ScrollTour({ alt, params, steps }: DemoProps) {
   const { step, go, move, onKeyDown, onKeyUp } = useTourSteps(steps.length);
   const stage = useRef<HTMLDivElement>(null);
   const measurers = useRef<(HTMLDivElement | null)[]>([]);
+  /** Where the ring was last drawn, so it fades out there. */
+  const lastRing = useRef<Box | null>(null);
   // Where each step's tooltip sits on the photo, or null when one of them doesn't
   // fit there: then they all go under it, so the photo doesn't jump between steps.
   const [tips, setTips] = useState<Tip[] | null>(null);
@@ -121,7 +123,9 @@ export function ScrollTour({ alt, params, steps }: DemoProps) {
   if (steps.length === 0) return <img src={src} alt={alt} width={PHOTO.width} height={PHOTO.height} />;
 
   const ringed = stops[step];
-  const area = areaAt(stops, step);
+  // A step that rings nothing fades the ring out where it last was (or, with none yet, on the nearest stop).
+  const area = ringed ?? lastRing.current ?? areaAt(stops, step);
+  lastRing.current = area;
   const tip = tips?.[step];
   const nav = <TourNav step={step} count={steps.length} go={go} move={move} />;
   const text = (html: string) => <div className="card-tour-text markdown" dangerouslySetInnerHTML={{ __html: html }} />;

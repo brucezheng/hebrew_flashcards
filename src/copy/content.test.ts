@@ -44,7 +44,7 @@ describe('content files', () => {
     const seen = new Set<string>();
     for (const [file, text] of Object.entries(files)) {
       for (const [, name, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour)"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
-        const demo = name === 'scroll-tour' ? `scroll-tour?tour=${new URLSearchParams(params).get('tour') ?? DEFAULT_SCROLL_TOUR}` : name;
+        const demo = name === 'scroll-tour' ? `scroll-tour?tour=${new URLSearchParams(params.replaceAll('&amp;', '&')).get('tour') ?? DEFAULT_SCROLL_TOUR}` : name;
         seen.add(demo);
         expect(steps.match(/<li>/g)?.length ?? 0, `${file}, ${demo}`).toBe(stops[demo]);
       }

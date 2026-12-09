@@ -6,7 +6,7 @@ How does a letter end up spelling vowels? It's a fun story, and Hebrew isn't the
 
 ![The family tree of Vav, with Hebrew ו picked: an Egyptian mace (or hook), then Phoenician Waw, which became Greek Digamma and Upsilon and English F, U, V, W and Y, and, through Paleo-Hebrew and Aramaic, Hebrew ו. Tap any letter to see what it was and how it sounded.](demo:letter-trees?letters=ו)
 
-Vav started out as Waw, a Phoenician letter for a `w` sound, named for a hook (the Hebrew word וָו *vav* still means "hook"). Tap the letters to see what it turned into. One Phoenician letter, five English ones, and two of those, U and Y, are vowels!
+Vav started out as Waw, a Phoenician letter for a `w` sound, named for a hook (the Hebrew word וָו *vav* still means "hook"). One Phoenician letter, five English ones, and two of those, U and Y, are vowels!
 
 Why would a `w` turn into a vowel? Try this: say "oo", then slide into "ah", quickly. Oo-ah, oo-ah, wah. A `w` is really just a quick "oo" in front of another vowel, so `w` and *u* were always next-door neighbors.
 
