@@ -160,8 +160,9 @@ kbd {
   margin-bottom: 0;
 }
 
-.markdown ul,
-.markdown ol {
+/* :where keeps this as weak as a class, so a demo's own list (the sound
+   changes timeline, the alphabet family tree) sets its own padding. */
+.markdown :where(ul, ol) {
   padding-inline-start: 1.4em;
   text-align: start;
 }
