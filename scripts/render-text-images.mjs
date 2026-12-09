@@ -273,7 +273,7 @@ const IMAGES = [
   {
     file: 'i-j-flow.png',
     flow: {
-      question: 'Does the I make a j sound?',
+      question: 'Does the I make a “jay” sound?',
       branches: [
         { answer: 'yes', sound: 'j', result: 'add a tail', text: 'J', red: true },
         { answer: 'no', sound: 'i', result: 'no tail', text: 'I' },

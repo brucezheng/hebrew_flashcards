@@ -74,7 +74,7 @@ Once the *y* hardened into the *j* in *jump*, one letter was writing two sounds 
 
 Various people suggested fixes. In 1524, an Italian scholar named [Gian Giorgio Trissino](https://en.wikipedia.org/wiki/Gian_Giorgio_Trissino) suggested writing the two sounds two different ways. Scribes already drew a long I with a tail now and then, just for decoration. Trissino gave the tail a job:
 
-![A flow chart. Does the I make a j sound? Yes, j: add a tail, making J, here in red. No, i: no tail, so it stays I.](images/ink/i-j-flow.png)
+![A flow chart. Does the I make a "jay" sound? Yes, j: add a tail, making J, here in red. No, i: no tail, so it stays I.](images/ink/i-j-flow.png)
 
 It caught on slowly. The 1611 King James Bible still printed "Iustice and iudgement" (Psalm 89:14), though a revised printing in 1629 was one of the first English books to use J. Today the split is so normal that I and J feel like they were always two letters.
 
