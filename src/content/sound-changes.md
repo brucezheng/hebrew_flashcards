@@ -136,7 +136,7 @@ English borrowed the word from the French the Normans brought over in 1066. The 
 
 ## justice: king-james
 
-Still spelled with an I: the 1611 King James Bible has "Iustice and iudgement are the habitation of thy throne" (Psalm 89:14). The vowel was on its way from the *u* in *put* to the *u* in *cut*.
+Nearly at the modern pronunciation but still spelled with an I: the 1611 King James Bible has "Iustice and iudgement are the habitation of thy throne" (Psalm 89:14).
 
 ## justice: today
 
