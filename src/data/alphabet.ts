@@ -100,7 +100,7 @@ export const vowels: VowelEntry[] = VOWELS.map((v) => ({ ...v, note: findCopy('n
  * VOWELS); the note is the letter's, from src/content/notes/letters.md. The
  * Hebrew name, which the play button says, matches the English one: ẖolam vav.
  * They stay out of the Letters deck and the reference table, which have the
- * consonants: the Vowels deck already has them.
+ * letters א–ת: the Vowels deck already has them.
  */
 const VOWEL_LETTERS: { letter: string; hebrewName: string; nameTranslit: string }[] = [
   { letter: 'וֹ', hebrewName: 'חוֹלָם וָו', nameTranslit: 'ẖolam vav' },

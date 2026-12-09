@@ -152,6 +152,20 @@ function extraVowels(letters: Pick<WordLetter, 'translit' | 'also'>[]): RegExp |
   return extra ? new RegExp(`[${extra}]`, 'g') : null;
 }
 
+/** Whether a letter is written with a vowel: a vowel letter (וֹ o, וּ u). */
+export function isVowelLetter(letter: Pick<WordLetter, 'translit' | 'also'>): boolean {
+  return readingsOf(letter).some((reading) => /[aeiou]/.test(reading));
+}
+
+/**
+ * The note for an answer that sounds a word out (see isRightWithVowels). When
+ * one of the practice's `words` has a vowel letter, a vowel is sometimes part
+ * of the answer, so the note says where instead of "leave the vowels out".
+ */
+export function wordVowelsNote(words: WordItem[]): 'quiz.word-vowel-letters' | 'quiz.word-vowels' {
+  return words.some((w) => w.letters.some(isVowelLetter)) ? 'quiz.word-vowel-letters' : 'quiz.word-vowels';
+}
+
 /**
  * Whether an answer has vowels in it (et for עת, instead of 't): vowels that
  * none of `letters` (the letters in play) is written with, so the learner is

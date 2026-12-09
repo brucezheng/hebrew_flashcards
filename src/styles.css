@@ -1544,6 +1544,7 @@ svg.family-glyph {
 
 @media (prefers-reduced-motion: reduce) {
   .shin-sin-dot,
+  .shin-sin-dot.vav-dot,
   .shin-sin-dot.vav-dot.slides,
   .mark-fade-form {
     transition: none;

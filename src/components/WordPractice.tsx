@@ -12,6 +12,7 @@ import {
   isLetterQuestion,
   isRight,
   isRightWithVowels,
+  isVowelLetter,
   isRoundOver,
   lookAlikeKey,
   readingsOf,
@@ -22,6 +23,7 @@ import {
   type WordItem,
   type WordLetter,
   type WordPractice,
+  wordVowelsNote,
 } from '../engine/words';
 import { He, PlayButton } from './Hebrew';
 import { Translits } from './Translit';
@@ -72,8 +74,7 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
     () => knownItems.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also })),
     [knownItems],
   );
-  // Whether a vowel is ever part of an answer here: some word has a vowel letter (וֹ o, וּ u).
-  const vowelLetters = useMemo(() => words.some((w) => w.letters.some((l) => /[aeiou]/.test(l.translit))), [words]);
+  const vowelsNote = useMemo(() => wordVowelsNote(words), [words]);
   const item = practice.words[practice.answered];
   /** A letter on its own: missed earlier in the round and asked again, or any question in a letters practice. */
   const letterOnly = isLetterQuestion(practice);
@@ -105,9 +106,10 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
   const sendBack = (typed: string) => {
     const name = letterOnly ? typedName(typed, knownItems) : null;
     if (name) return <Markdown copy={ui('quiz.letter-name')} />;
-    if (isRightWithVowels(item, typed)) return (
+    // A vowel letter on its own (וֹ) is written with a vowel, so there's no "no vowels" note for it.
+    if (!(letterOnly && isVowelLetter(item.letters[0])) && isRightWithVowels(item, typed)) return (
         <div data-testid="word-vowels">
-          <Markdown copy={ui(letterOnly ? 'quiz.letter-vowels' : vowelLetters ? 'quiz.word-vowel-letters' : 'quiz.word-vowels')} />
+          <Markdown copy={ui(letterOnly ? 'quiz.letter-vowels' : vowelsNote)} />
         </div>
       );
     if (isReadLeftToRight(item, typed)) return (

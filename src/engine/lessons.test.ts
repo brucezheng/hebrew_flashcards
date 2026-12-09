@@ -27,7 +27,7 @@ import {
   type Exercise,
 } from './lessons';
 import type { SectionDef } from './types';
-import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, readLetters } from './words';
+import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, isVowelLetter, readLetters, wordVowelsNote } from './words';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -342,6 +342,18 @@ describe('Holem Vav and Shuruk', () => {
     expect(hasVowels('u', letters)).toBe(false);
     expect(hasVowels('va', letters)).toBe(true);
     expect(hasVowels('o')).toBe(true);
+  });
+
+  it('has its own note for a sounded-out answer, since a vowel is sometimes part of the answer', () => {
+    expect(wordVowelsNote(sight.words)).toBe('quiz.word-vowel-letters');
+    const [, shinSin] = lesson('shin-sin').exercises[0];
+    if (shinSin.kind !== 'words') throw new Error('no sight reading');
+    expect(wordVowelsNote(shinSin.words)).toBe('quiz.word-vowels');
+    expect(wordVowelsNote(lesson('transliteration').words)).toBe('quiz.word-vowels');
+  });
+
+  it('knows Holem vav and Shuruk are written with a vowel, and Vav is not', () => {
+    expect(practice.items.map((i) => isVowelLetter(i))).toEqual([false, true, true]);
   });
 
   it("lines up an answer with a vowel letter's vowel, rather than leaving the vowel out", () => {
