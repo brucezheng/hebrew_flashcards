@@ -92,7 +92,7 @@ So originally the spelling was quite simple, and Kaf (כ) only had to represent 
 
 ![A flow chart. Does the Kaf make a hard sound? Yes, k: add a dagesh, a dot in its middle, here in red. No, kh: no dagesh.](images/ink/kaf-dagesh-flow.png)
 
-This is a diacritic!
+This dagesh is a diacritic!
 
 ## Quiz: Fixing outdated spelling
 
