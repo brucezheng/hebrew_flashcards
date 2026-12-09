@@ -4,7 +4,7 @@ Notes for the sound changes demo (`demo:sound-changes`, in the Language Sound Sh
 
 ## reason: latin
 
-Where it starts: Latin *ratiōnem*, "a reckoning". The stress is on the long *o*, and every letter is said.
+Latin *ratiōnem*, "a reckoning". The stress is on the long *o*, and every letter is said.
 
 ## reason: old-french
 
@@ -76,7 +76,7 @@ The long *oo* eventually won. Meanwhile *love*, *come* and *son* moved on to the
 
 ## yom: proto-semitic
 
-Where it starts: the ancestor of Hebrew, Arabic and their cousins said something like *yawmu*, with a *w* sound in the middle. Arabic still says *yawm* today.
+The ancestor of Hebrew, Arabic and their cousins said something like *yawmu*, with a *w* sound in the middle. Arabic still says *yawm* today.
 
 ## yom: early-hebrew
 

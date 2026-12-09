@@ -85,7 +85,9 @@ So now we're ready to revisit the Hebrew letters that have multiple sounds. For 
 
 ![The alphabet chart with the letters that have more than one sound in red: ב Bet, ו Vav, כ Kaf, פ Pe, ש Shin](demo:alphabet-chart?letters=בוכפש&play=no&sounds=no)
 
-If you were attentive, you may have noticed that **Vav (ו)** is one of them. We didn't mention this during the letter lesson but technically **Vav (ו)** does have different sounds as well.
+You may have noticed that **Vav (ו)** is new! We didn't mention it in the letter lessons, but **Vav (ו)** has different sounds too.
+
+Before we get to the diacritics, let's quickly review the four you already know: Bet, Kaf, Pe and Shin.
 
 ## Sounds: Letters with two sounds
 
