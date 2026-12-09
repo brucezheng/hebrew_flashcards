@@ -201,8 +201,12 @@ export function AbjadSteps({ alt, steps }: DemoProps) {
     const moveSentence = (delay: number) => {
       const was = old.get('letter-0');
       const is = now.get('letter-0');
-      if (was && is && Math.abs(was.y - is.y) > 0.5) {
-        add(root.querySelector('.ab-he'), [{ transform: `translateY(${was.y - is.y}px)` }, { transform: 'none' }], delay, RISE);
+      const he = root.querySelector<HTMLElement>('.ab-he');
+      if (he && was && is && Math.abs(was.y - is.y) > 0.5) {
+        // An animated transform replaces its own (lower down, on the first step), so keep that one under the move.
+        const own = getComputedStyle(he).transform;
+        const base = own === 'none' ? '' : own;
+        add(he, [{ transform: `translateY(${was.y - is.y}px) ${base}`.trim() }, { transform: base || 'none' }], delay, RISE);
       }
     };
     /** Where a vowel goes on its letter: above it for holem, otherwise under it. */
@@ -251,10 +255,11 @@ export function AbjadSteps({ alt, steps }: DemoProps) {
         add(
           el(`letter-${i}`)?.querySelector('.ab-letter') ?? null,
           [
-            { color: ink, offset: 0 },
-            { color: mark, offset: 0.2 },
-            { color: mark, offset: 0.6 },
-            { color: ink, offset: 1 },
+            // Its outline (see .ab-letter) turns red with it.
+            { color: ink, webkitTextStrokeColor: ink, offset: 0 },
+            { color: mark, webkitTextStrokeColor: mark, offset: 0.2 },
+            { color: mark, webkitTextStrokeColor: mark, offset: 0.6 },
+            { color: ink, webkitTextStrokeColor: ink, offset: 1 },
           ],
           start,
           POP * 2,
