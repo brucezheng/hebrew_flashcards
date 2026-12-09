@@ -359,14 +359,17 @@ await page.keyboard.press('Escape');
 await page.locator('.course').waitFor();
 check(new URL(page.url()).pathname === '/', 'Esc from the deck list goes home');
 const outline = await page.locator('.course .section-title').allTextContents();
+const statuses = await page.locator('.course .section-title .section-status').allTextContents();
 check(
-  // Structure only (numbers, and nothing done yet), so renaming a section or adding a lesson doesn't break this.
+  // Structure only (numbers, each with lessons and none done yet), so renaming a section or adding a lesson doesn't break this.
   outline.length === 5 &&
     /^Section 0/.test(outline[0]) &&
     /^Section 1/.test(outline[1]) &&
-    /^1\.1.*0 of \d+ done$/.test(outline[2]) &&
-    /^1\.2.*0 of \d+ done$/.test(outline[3]) &&
-    /^1\.3.*0 of \d+ done$/.test(outline[4]),
+    /^1\.1/.test(outline[2]) &&
+    /^1\.2/.test(outline[3]) &&
+    /^1\.3/.test(outline[4]) &&
+    statuses.length === 5 &&
+    statuses.every((s) => /^0 of [1-9]\d* done$/.test(s)),
   `home: course outline ${outline.join(' | ')}`,
 );
 check(await page.isVisible('.lesson-tile.next[data-lesson=welcome]'), 'home: the Welcome lesson is up next');
@@ -594,10 +597,10 @@ if (copyEndpoint === 405) {
   // The intro: after the "# Title" line, before the first "## " section.
   const introOf = (text) => text.replace(/\r\n?/g, '\n').split('\n## ')[0].replace(/^\s*# .*\n/, '').trim();
   const originalIntro = introOf(original);
-  /** Put back only the intro (as the editor would), so edits made elsewhere in the file meanwhile survive. */
   /**
    * Vite reloads the whole page a moment after a copy file is written. Wait until
    * that's over (no reload for a while), so the next step isn't undone by one.
+   * False if the page was still reloading after 20 seconds.
    */
   const untilReloadsStop = async (quiet = 2000) => {
     let last = Date.now();
@@ -610,11 +613,13 @@ if (copyEndpoint === 405) {
     page.on('load', onLoad);
     try {
       for (const t0 = Date.now(); (loading || Date.now() - last < quiet) && Date.now() - t0 < 20_000; ) await page.waitForTimeout(100);
+      return !loading && Date.now() - last >= quiet;
     } finally {
       page.off('request', onRequest);
       page.off('load', onLoad);
     }
   };
+  /** Put back only the intro (as the editor would), so edits made elsewhere in the file meanwhile survive. */
   const restoreIntro = () =>
     fetch(new URL('/__copy', APP), {
       method: 'POST',
@@ -642,7 +647,7 @@ if (copyEndpoint === 405) {
     await page.screenshot({ path: SHOTS + '19-copy-editor.png' });
     await page.keyboard.press('Control+Enter');
     await page.locator('[data-testid=lesson-intro] strong', { hasText: 'edited' }).waitFor({ timeout: 8000 });
-    await untilReloadsStop();
+    check(await untilReloadsStop(), 'the page settles after saving (Vite reloads it once the file is written)');
     check(await page.isVisible('[data-testid=lesson-intro]'), 'the saved text appears in place, without leaving the page');
     const saved = readFileSync(lessonFile, 'utf8');
     check(saved.includes('An **edited** intro about אָלֶף.'), 'the edit is written to src/content/lessons/alphabet-1.md');
@@ -651,7 +656,7 @@ if (copyEndpoint === 405) {
     if (!(await restoreIntro().catch(() => false))) writeFileSync(lessonFile, original);
   }
   await page.locator('[data-testid=lesson-intro] strong', { hasText: 'edited' }).waitFor({ state: 'detached', timeout: 8000 });
-  await untilReloadsStop();
+  check(await untilReloadsStop(), 'the page settles after the file is put back');
   check(readFileSync(lessonFile, 'utf8') === original, 'the lesson file is back exactly as it was');
   await page.getByRole('button', { name: /Editing copy/ }).click();
   check(!(await page.isVisible('.copy-editable')), 'turning edit mode off removes the outlines');
