@@ -70,7 +70,7 @@ We'll explore how I am applying my language learning mindset to the app.
 - False: Learning a language only pays off once you're fluent.
   Even a little goes a long way, especially with Biblical Hebrew: just knowing the alphabet changes how you read the Bible.
 
-## How this app works: focus on practice
+## Learn, practice, practice, practice, practice
 
 ![A watercolor of a young girl in a white dress and bonnet playing a small piano in an old-fashioned parlor, a doll in her other hand](images/practice-piano.jpg)
 
