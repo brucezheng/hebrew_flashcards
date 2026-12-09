@@ -167,8 +167,8 @@ await page.screenshot({ path: SHOTS + '01b-settings.png' });
 await page.keyboard.press('Escape');
 check(!(await page.getByTestId('voice-status').isVisible()), 'Esc closes the settings dialog');
 
-// The flashcard decks from an earlier version are at /legacy, out of the tab bar.
-check((await page.locator('.home-tabs [role=tab]').allTextContents()).join('|') === 'Lessons|Reference', 'home tabs: Lessons and Reference only');
+// The flashcard decks from an earlier version are at /legacy, out of the top bar.
+check((await page.locator('.section-nav a').allTextContents()).join('|') === 'Lessons|Reference', 'top bar sections: Lessons and Reference only');
 // Typed into the address bar, as a learner would: a page load, so wait for the voice again.
 await page.goto(new URL('/legacy', APP).href);
 await page.locator('.deck-list').waitFor();
@@ -667,8 +667,8 @@ if (copyEndpoint === 405) {
 
 // ---------- Reference ----------
 // Back on the home screen (Esc above), with the voice found again after /legacy loaded.
-await page.locator('.home-tabs').waitFor();
-await page.getByRole('tab', { name: 'Reference' }).click();
+await page.locator('.course').waitFor();
+await page.locator('.section-nav').getByRole('link', { name: 'Reference' }).click();
 for (const tab of ['Alphabet', 'Nouns', 'Verbs', 'Possessive suffixes', 'Object suffixes']) {
   await page.getByRole('tab', { name: tab }).click();
   const words = page.locator('main button.spoken');
@@ -705,6 +705,9 @@ if (await phoneSkip.isVisible()) {
 await enterApp(p2);
 const overflow = async () => p2.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on home');
+// The section links are icons here, and everything fits on one line.
+check(!(await p2.locator('.section-label').first().evaluate((el) => el.offsetWidth > 1)), 'phone width: the section links show only their icons');
+check((await p2.locator('.top').boundingBox()).height < 64, 'phone width: the top bar is one line');
 const bg = await p2.evaluate(() => getComputedStyle(document.body).backgroundColor);
 check(bg === 'rgb(21, 23, 26)', `dark mode background applied (${bg})`);
 await p2.screenshot({ path: SHOTS + '06-phone-dark-home.png' });
@@ -719,7 +722,7 @@ await p2.keyboard.press('Escape');
 await p2.keyboard.press('Escape');
 await p2.keyboard.press('Escape');
 await p2.locator('.course').waitFor();
-await p2.getByRole('tab', { name: 'Reference' }).click();
+await p2.locator('.section-nav').getByRole('link', { name: 'Reference' }).click();
 await p2.getByRole('tab', { name: 'Possessive suffixes' }).click();
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on Reference (tables scroll inside their box)');
 await p2.screenshot({ path: SHOTS + '08-phone-dark-reference.png' });

@@ -240,7 +240,8 @@ td .markdown {
 
 /* ---------- Layout ---------- */
 
-.app {
+/* The top bar runs the full width of the window; what's under it keeps to a column. */
+.app > main {
   max-width: 760px;
   margin: 0 auto;
   padding: 0 16px 3rem;
@@ -248,15 +249,19 @@ td .markdown {
 
 .top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.8rem 0;
+  /* Full height, so the section links' underline sits on the bar's bottom border. */
+  align-items: stretch;
+  gap: 0.5rem 1.5rem;
+  min-height: 3.5rem;
+  padding: 0 24px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 1.25rem;
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
   white-space: nowrap;
   border: none;
   background: none;
@@ -270,8 +275,58 @@ td .markdown {
   font-size: 1.2rem;
 }
 
-.top nav {
+.section-nav {
   display: flex;
+  gap: 0.25rem;
+}
+
+.section-link {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.7rem;
+  /* Over the bar's own border, so the underline replaces it rather than sitting on it. */
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.section-link:hover {
+  color: var(--ink);
+}
+
+.section-link.on {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.section-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.section-icon {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.section-link.on .section-icon {
+  color: var(--accent);
+}
+
+/* Back, the streak and the gear, on the right. */
+.top-actions {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
   white-space: nowrap;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -347,10 +402,6 @@ h3 {
 
 /* ---------- Settings: the header's gear and its dialog ---------- */
 
-.top nav {
-  align-items: center;
-}
-
 button.icon-button {
   display: inline-flex;
   align-items: center;
@@ -394,7 +445,7 @@ button.settings-button {
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow);
-  /* It sits inside the header's nav in the page, so undo the nav's one-line layout. */
+  /* It sits inside the header's actions in the page, so undo their one-line layout. */
   white-space: normal;
   text-align: start;
 }
@@ -3036,7 +3087,8 @@ button.streak-badge.lit {
 @media (hover: none) {
   .keys-hint,
   .actions kbd,
-  .session-done kbd {
+  .session-done kbd,
+  .top-actions kbd {
     display: none;
   }
 }
@@ -3064,10 +3116,6 @@ button.streak-badge.lit {
   color: var(--ink);
   border-bottom-color: var(--accent);
   font-weight: 600;
-}
-
-.home-tabs {
-  margin-top: 0;
 }
 
 .table-wrap {
@@ -3162,9 +3210,50 @@ tbody th {
   text-align: center;
 }
 
-@media (max-width: 520px) {
+/* Narrower, the bar keeps to one line: first the app's name goes (the Hebrew
+   stays), then the section links show only their icons. */
+@media (max-width: 800px) {
   .brand .brand-text {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .top {
+    padding: 0 12px;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .section-nav {
+    gap: 0;
+  }
+
+  .section-link {
+    padding: 0 0.6rem;
+  }
+
+  /* Read by screen readers, not shown, like .visually-hidden. */
+  .section-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The smallest phones: a little less room around everything, so Back, the
+   streak and the gear still fit on the line. */
+@media (max-width: 380px) {
+  .top {
+    padding: 0 8px;
+    gap: 0.5rem;
+  }
+
+  .section-link {
+    padding: 0 0.45rem;
   }
 }
 

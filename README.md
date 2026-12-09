@@ -22,7 +22,7 @@ The first time someone opens the app, it shows the sign-in screen (when cloud sy
 
 ## Lessons
 
-The home screen has two tabs. **Lessons**, the one it opens on, holds the course. **Reference** holds the paradigm tables. The flashcard decks (below) from an earlier version of the app are at `/legacy`, out of the tab bar: nothing links there, so only someone who types it finds them. Settings open from the gear in the top bar, over whatever screen you're on. Lessons come in numbered sections:
+The top bar links to the app's two sections. **Lessons**, the one it opens on, holds the course. **Reference** holds the paradigm tables. On a phone they show as icons only (an open book and a table). The flashcard decks (below) from an earlier version of the app are at `/legacy`, out of the top bar: nothing links there, so only someone who types it finds them. Settings open from the gear in the top bar, over whatever screen you're on. Lessons come in numbered sections:
 
 - **Section 0, Introduction (Start here!):** *Welcome*, a reading lesson.
 - **Section 1, Writing system:**
@@ -49,9 +49,9 @@ Every screen has its own address, so the browser's Back and Forward, reloading, 
 
 | Path | Screen |
 |---|---|
-| `/` | Home, Lessons tab |
-| `/reference`, `/reference/<table>` | Home, Reference tab: Alphabet, or `nouns`, `verbs`, `possessive`, `object` |
-| `/legacy` | The flashcard decks. Not in the tab bar |
+| `/` | Home: Lessons |
+| `/reference`, `/reference/<table>` | Reference: Alphabet, or `nouns`, `verbs`, `possessive`, `object` |
+| `/legacy` | The flashcard decks. Not in the top bar |
 | `/legacy/<deck>?group=<word>` | A deck, with its drill chip in `group` |
 | `/legacy/<deck>/study`, `/legacy/<deck>/practice` | A study session, or Practice all |
 | `/lessons/<lesson id>` | A lesson's intro, or its lock card while it's locked |

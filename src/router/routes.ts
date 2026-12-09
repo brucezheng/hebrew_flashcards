@@ -1,9 +1,9 @@
 // Every screen's address: what a path shows, and the path for a screen.
 // Pure functions, no browser: the History API side is in router.tsx.
 //
-//   /                               Home, Lessons tab
-//   /reference, /reference/:tab     Home, Reference tab (Alphabet, or another table)
-//   /legacy                         The flashcard decks from an earlier version. Not in the tab bar.
+//   /                               Home: Lessons
+//   /reference, /reference/:tab     Reference (Alphabet, or another table)
+//   /legacy                         The flashcard decks from an earlier version. Not in the top bar.
 //   /legacy/:deckId?group=…         A deck; ?group= is the drill chip
 //   /legacy/:deckId/study|practice  A study session, or Practice all
 //   /lessons/:lessonId              A lesson's intro (page 1)
@@ -106,7 +106,7 @@ export function resolveRoute(pathname: string, search: string, known: Known): Ro
   return HOME;
 }
 
-/** One level up, where the header's ← Back and Esc go. None from the home tabs. */
+/** One level up, where the header's ← Back and Esc go. None from Lessons or Reference. */
 export function parentOf(route: Route): Route | null {
   switch (route.name) {
     case 'lessons':
