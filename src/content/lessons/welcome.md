@@ -114,7 +114,7 @@ That's it for the intro! Next up is an introduction to the Hebrew writing system
   They help, but you don't build up your fitness until you actually go running. Running is *doing the thing*.
 - True: Practice is where most of the learning happens.
   In this app, practice is *doing the thing*. The lessons are there to set it up and guide it.
-- False: By the end of a lesson, you should have everything in it down.
+- False: By the end of a lesson, you should have completely absorbed everything in it.
   Lessons just introduce things. If it all feels familiar by the end, that's exactly the point.
 - True: Once you've finished a lesson, it's fine to leave it alone until you need to look something up.
   A finished lesson is a reference, like a dictionary on your shelf. Practice is the part you keep coming back to.
