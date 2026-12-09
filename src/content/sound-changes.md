@@ -100,11 +100,11 @@ Where it starts: something like *kawkabu*, "star". Arabic still says *kawkab*. E
 
 ## kokhav: early-hebrew
 
-The ending wore off. The word gets written down, and the *w* gets a Vav, just as in *yom*. Each letter has one sound: both כ are *k*, and ב is *b*.
+The ending wore off. The word gets written down, and each sound gets a letter: both כ are *k*, ב is *b*, and the *w* is Vav (ו), which back then said *w*.
 
 ## kokhav: later-hebrew
 
-The *aw* smoothed out into a long *o*, the same change as in *yom*. The Vav stayed in the spelling.
+The *aw* smoothed out into a long *o*. Nobody said the *w* any more, but the Vav stayed in the spelling.
 
 ## kokhav: second-temple
 

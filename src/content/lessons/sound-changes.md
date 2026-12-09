@@ -47,17 +47,9 @@ So the *k* in *knight* was used at some point, but stopped being said at some po
 
 So sounds can change in a word fairly quickly, but writing is "stickier", in the sense that sometimes it doesn't seem to change very quickly when the pronunciation of the word moves on.
 
-### The Hebrew word *Yom* (Day)
-
-Hebrew has its own *knight*. Here's יוֹם *yom*, "day". Keep an eye on the Vav (ו) in the middle: it starts out as a sound of its own.
-
-![The word yom, day, from Proto-Semitic to today: a timeline of five points in time, and the word's pronunciation in IPA at the one picked, from Proto-Semitic jawmu to today's jom. Picking another time moves the sounds to their new places: the ending drops off, then the w merges into the vowel to make a long o, while the spelling keeps the Vav.](demo:sound-changes?word=yom)
-
-So the Vav in יוֹם is a leftover, like the *k* in *knight*. Once people stopped saying it, ו could stand for *v*, *o* or *u*, and the letters alone couldn't tell you which. That's one of the jobs the diacritics took on: the dot on top of וֹ says "read this one as *o*".
-
 ### The Hebrew word *Kokhav* (Star)
 
-One more. Here's כּוֹכָב *kokhav*, "star". Watch its two Kafs (כ): when the word was first written down, both said *k*.
+Hebrew spelling got stuck in the same way. Here's כּוֹכָב *kokhav*, "star". Watch its two Kafs (כ): when the word was first written down, both said *k*.
 
 ![The word kokhav, star, from before Hebrew to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from kawkabu to today's koxav. Picking another time moves the sounds to their new places: the ending drops off, the w merges into the vowel to make a long o, then the second k softens to kh and the b to v after a vowel, while the first k stays hard.](demo:sound-changes?word=kokhav)
 
