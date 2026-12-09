@@ -54,7 +54,7 @@ export function ScrollTour({ alt, steps }: DemoProps) {
   // fit there: then they all go under it, so the photo doesn't jump between steps.
   const [tips, setTips] = useState<Tip[] | null>(null);
 
-  // Every step's tooltip is placed on an unseen copy of it, again whenever the photo changes size.
+  // Every step's tooltip is placed on an unseen copy of it, again whenever the photo or a copy changes size.
   useLayoutEffect(() => {
     const root = stage.current;
     if (!root) return;
@@ -86,7 +86,10 @@ export function ScrollTour({ alt, steps }: DemoProps) {
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
+    // The photo's size, and each step's own, which can change after the first
+    // measure (when the Hebrew font arrives, say).
     observer.observe(root);
+    for (const m of measurers.current) if (m) observer.observe(m);
     return () => observer.disconnect();
   }, [steps]);
 
@@ -122,7 +125,7 @@ export function ScrollTour({ alt, steps }: DemoProps) {
             data-side={tip.side}
             style={{ top: tip.top, left: tip.left, width: tip.width, ['--arrow' as string]: `${tip.arrow}px` }}
           >
-            <div aria-live="polite">{text(steps[step])}</div>
+            <div aria-live="polite">{text(steps[step] ?? '')}</div>
             {nav}
           </div>
         )}
@@ -145,7 +148,7 @@ export function ScrollTour({ alt, steps }: DemoProps) {
         <div className="card-tour-tip scroll-tour-under" data-side="under">
           {/* Every step's explanation takes up the same place, all but this one unseen. */}
           <div className="scroll-tour-texts">
-            <div aria-live="polite">{text(steps[step])}</div>
+            <div aria-live="polite">{text(steps[step] ?? '')}</div>
             {steps.map((html, i) => (
               <div key={i} className="scroll-tour-sizer" aria-hidden="true" inert>
                 {text(html)}

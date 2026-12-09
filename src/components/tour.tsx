@@ -73,10 +73,12 @@ export function placeTip(
 
 /** Which step is showing, ways to change it, and the key handlers for the demo's <figure>. */
 export function useTourSteps(count: number) {
-  const [step, setStep] = useState(0);
+  const [chosen, setStep] = useState(0);
   const last = Math.max(0, count - 1);
+  // The list can get shorter while a later step shows (editing the copy in dev).
+  const step = Math.min(chosen, last);
   const go = (to: number) => setStep(Math.max(0, Math.min(last, to)));
-  const move = (by: number) => setStep((s) => Math.max(0, Math.min(last, s + by)));
+  const move = (by: number) => setStep((s) => Math.max(0, Math.min(last, Math.min(s, last) + by)));
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {

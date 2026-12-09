@@ -9,7 +9,8 @@
 //   npm run images                → writes every public/images/ink/<file>
 //   npm run images -- <file>…     → writes only the named ones
 //
-// (Same as node scripts/render-text-images.mjs [<file>…].)
+// (Same as node scripts/render-text-images.mjs [<file>…]. It needs Node 22.18 or
+// later, which runs the TypeScript it imports from src/ as is.)
 //
 // Edit IMAGES below and re-run to change one. Reference them in copy as
 // ![alt text](images/ink/<file>).
@@ -554,7 +555,7 @@ function scriptsCard({ text, rows, names, caption }) {
     .map(({ label, paleo }) => `${letters.map((l) => `<div class="letter">${glyph(l, paleo)}</div>`).join('')}<div class="label" dir="ltr">${escape(label)}</div>`)
     .join('');
   const nameRow = `${names.map((n) => `<div class="name" dir="ltr">${escape(n)}</div>`).join('')}<div></div>`;
-  return `<div class="card scripts"><div class="grid" dir="rtl" style="grid-template-columns: repeat(${letters.length}, 100px) auto">${cells}${nameRow}</div>${caption ? `<div class="caption">${escape(caption)}</div>` : ''}</div>`;
+  return `<div class="card scripts"><div class="grid" dir="rtl" style="grid-template-columns: repeat(${letters.length}, 112px) auto">${cells}${nameRow}</div>${caption ? `<div class="caption">${escape(caption)}</div>` : ''}</div>`;
 }
 
 function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes, flow, mapping, scripts }) {
