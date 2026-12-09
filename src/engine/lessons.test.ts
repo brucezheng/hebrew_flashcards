@@ -61,9 +61,9 @@ describe('course', () => {
         'Writing system',
         0,
         [
-          ['1.1', 'Hebrew Writing System Overview', 1, []],
+          ['1.1', 'Hebrew Writing System Overview', 3, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 4, []],
+          ['1.3', 'Diacritics', 5, []],
         ],
       ],
     ]);
@@ -197,7 +197,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'shin-sin', 'dagesh', 'holem-vav-shuruk']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'holem-vav-shuruk']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -685,13 +685,13 @@ describe('quick check after a letter page', () => {
 });
 
 describe('sounds practice', () => {
-  const soundChanges = lesson('sound-changes');
-  const sounds = soundChanges.exercises.at(-1)?.at(-1);
-  if (sounds?.kind !== 'sounds') throw new Error('Language Sound Shifts ends without a sounds practice');
+  const fixingSpelling = lesson('fixing-spelling');
+  const sounds = fixingSpelling.exercises.at(-1)?.at(-1);
+  if (sounds?.kind !== 'sounds') throw new Error('Fixing Outdated Spelling ends without a sounds practice');
   const { items } = sounds;
   const byName = (name: string) => items.find((i) => i.name === name)!;
 
-  it('ends Language Sound Shifts, asking for both sounds of Shin, Bet, Pe and Kaf as first taught', () => {
+  it('ends Fixing Outdated Spelling, asking for both sounds of Shin, Bet, Pe and Kaf as first taught', () => {
     expect(items.map((i) => [i.id, i.name, soundsOf(i)])).toEqual([
       ['ש', 'Shin', ['sh', 's']],
       ['ב', 'Bet', ['b', 'v']],
@@ -744,7 +744,7 @@ describe('sounds practice', () => {
         ...d,
         sections: d.sections.map((sub) => ({
           ...sub,
-          lessons: sub.lessons.map((l) => (l.id === 'sound-changes' ? { ...l, exercises: [[{ kind: 'sounds' as const, source: l.intro, letters }]] } : l)),
+          lessons: sub.lessons.map((l) => (l.id === 'fixing-spelling' ? { ...l, exercises: [[{ kind: 'sounds' as const, source: l.intro, letters }]] } : l)),
         })),
       }));
     expect(() => buildCourse(withSounds(['ב', 'ד']), courseLetters)).toThrow(/ד \(Dalet\) has one sound/);

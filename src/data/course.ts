@@ -76,7 +76,12 @@ const OUTLINE: SectionOrder[] = [
     sections: [
       {
         id: 'how-hebrew-works',
-        lessons: [{ id: 'alphabets', kind: 'reading' }],
+        lessons: [
+          // Invention of the Alphabets. Its ID is from when it was all three, as Hebrew Writing.
+          { id: 'alphabets', kind: 'reading' },
+          { id: 'alphabet-generations', kind: 'reading' },
+          { id: 'abjads', kind: 'reading' },
+        ],
       },
       {
         id: 'letters',
@@ -103,6 +108,7 @@ const OUTLINE: SectionOrder[] = [
         // Opens once Sight Reading is complete: the letters come first.
         lessons: [
           { id: 'sound-changes', kind: 'reading', requires: 'transliteration' },
+          { id: 'fixing-spelling', kind: 'reading', requires: 'transliteration' },
           { id: 'shin-sin', kind: 'reading', requires: 'transliteration' },
           { id: 'dagesh', kind: 'reading', requires: 'transliteration' },
           { id: 'holem-vav-shuruk', kind: 'reading', requires: 'transliteration' },

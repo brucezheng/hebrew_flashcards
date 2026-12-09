@@ -413,13 +413,27 @@ check(!!afterWelcome.welcome, 'finishing the Welcome lesson is saved');
 await page.keyboard.press('Escape');
 await page.screenshot({ path: SHOTS + '11c-home-course.png', fullPage: true });
 
-// 1.1 comes next; go through it (pages, and its quiz if it has one) to reach 1.2.
-check(await page.isVisible('.lesson-tile.next[data-lesson=alphabets]'), 'home: 1.1 Hebrew Writing is up next');
-await page.click('[data-lesson=alphabets]');
+// 1.1 comes next: three reading lessons, each one page and its quiz. Go through them to reach 1.2.
+for (const [id, name] of [
+  ['alphabets', 'Invention of the Alphabets'],
+  ['alphabet-generations', 'Here Are the Generations of Alphabets'],
+  ['abjads', 'Abjads and Diacritics'],
+]) {
+  check(await page.isVisible(`.lesson-tile.next[data-lesson=${id}]`), `home: 1.1 ${name} is up next`);
+  await page.click(`[data-lesson=${id}]`);
+  await page.getByTestId('lesson-intro').waitFor();
+  check(await readToEnd(page), `${name} can be read through to the end, quiz included`);
+  await page.keyboard.press('Escape');
+}
+
+// 1.2 opens with Introducing Letters, a reading lesson; then Letters lesson 1.
+check(await page.isVisible('.lesson-tile.next[data-lesson=letters-intro]'), 'home: Introducing Letters is up next');
+await page.click('[data-lesson=letters-intro]');
+await page.getByTestId('lesson-intro').waitFor();
 let laterPictures = null;
-const readAlphabets = await readToEnd(page, async () => {
-  // A later page has an address of its own (/lessons/alphabets/3): its pictures still load.
-  if (!laterPictures && /\/lessons\/alphabets\/\d+$/.test(new URL(page.url()).pathname)) {
+const readLettersIntro = await readToEnd(page, async () => {
+  // A later page has an address of its own (/lessons/letters-intro/2): its pictures still load.
+  if (!laterPictures && /\/lessons\/letters-intro\/\d+$/.test(new URL(page.url()).pathname)) {
     const loaded = await page.locator('[data-testid=lesson-page] img').evaluateAll((imgs) =>
       Promise.all(imgs.map((img) => img.decode().then(() => img.naturalWidth > 0, () => false))),
     );
@@ -427,14 +441,7 @@ const readAlphabets = await readToEnd(page, async () => {
   }
 });
 check(laterPictures?.loaded.every(Boolean), `pictures load on a later lesson page (${laterPictures?.at ?? 'none found'})`);
-check(readAlphabets, 'Hebrew Writing can be read through to the end, quiz included');
-await page.keyboard.press('Escape');
-
-// 1.2 opens with Introducing Letters, a reading lesson; then Letters lesson 1.
-check(await page.isVisible('.lesson-tile.next[data-lesson=letters-intro]'), 'home: Introducing Letters is up next');
-await page.click('[data-lesson=letters-intro]');
-await page.getByTestId('lesson-intro').waitFor();
-check(await readToEnd(page), 'Introducing Letters can be read through to the end, its quizzes included');
+check(readLettersIntro, 'Introducing Letters can be read through to the end, its quizzes included');
 await page.keyboard.press('Escape');
 
 // ---------- Lesson: teach, then practice until every answer is right ----------
