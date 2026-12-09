@@ -35,7 +35,12 @@ One more, and you've seen this one before.
 
 ### The word "knight"
 
-Remember this word?
+Here's a Shakespeare line that does hold up, from a song in *Much Ado About Nothing*:
+
+> Pardon, goddess of the night,\
+> Those that slew thy virgin knight;
+
+Remember *knight*?
 
 ![The word knight, with the k in red: you don't say "k".](images/ink/silent-knight.png)
 
