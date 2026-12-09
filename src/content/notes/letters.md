@@ -36,7 +36,15 @@ Guttural. At the end of a word it is usually silent, a vowel letter: שָׁנָ�
 
 ## ו
 
-Also a vowel letter: וֹ is o and וּ is u. Compare ז (crossbar on top) and ן (reaches below the line).
+Also a vowel letter: וֹ is o and וּ is u.
+
+## וֹ
+
+Holem vav: Vav with a dot on top is the vowel o. No dot, and it's Vav, `v`.
+
+## וּ
+
+Shuruk: Vav with a dot in its middle is the vowel u. It's the same dot as a dagesh, but in a Vav it means u.
 
 ## ז
 

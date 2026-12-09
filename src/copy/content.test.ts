@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { letters, vowels } from '../data/alphabet';
+import { courseLetters, letters, vowels } from '../data/alphabet';
 import { nouns } from '../data/nouns';
 import { suffixedNouns } from '../data/suffixes';
 import { TOUR_STOPS } from '../components/LetterCardTour';
@@ -23,7 +23,7 @@ describe('content files', () => {
       const orphans = copyDoc(file).sections.map((s) => s.key).filter((k) => !known.has(k));
       expect(orphans, `src/content/${file}`).toEqual([]);
     };
-    check('notes/letters.md', letters.map((l) => l.letter));
+    check('notes/letters.md', courseLetters.map((l) => l.letter));
     check('notes/vowels.md', vowels.map((v) => v.name));
     check('notes/nouns.md', nouns.map((n) => n.lemma));
     check('notes/possessive.md', suffixedNouns.map((n) => n.lemma));
@@ -42,7 +42,7 @@ describe('content files', () => {
   });
 
   it('give every letter a note, with a link back to its file and section', () => {
-    for (const l of letters) {
+    for (const l of courseLetters) {
       expect(l.note?.file).toBe('notes/letters.md');
       expect(l.note?.section).toBe(nfc(l.letter));
     }

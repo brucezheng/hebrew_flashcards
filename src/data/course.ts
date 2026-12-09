@@ -102,6 +102,7 @@ const OUTLINE: SectionOrder[] = [
         lessons: [
           { id: 'shin-sin', kind: 'reading', requires: 'transliteration' },
           { id: 'dagesh', kind: 'reading', requires: 'transliteration' },
+          { id: 'holem-vav-shuruk', kind: 'reading', requires: 'transliteration' },
         ],
       },
     ],
@@ -289,6 +290,8 @@ export const LOOK_ALIKES: string[][] = [
   ['בּ', 'ב'],
   ['כּ', 'כ'],
   ['פּ', 'פ'],
+  // Vav, and Vav as a vowel letter: a dot on top (o) or in it (u)
+  ['ו', 'וֹ', 'וּ'],
   ['ך', 'ן'],
   // A final form and its ordinary form
   ['כ', 'ך'],

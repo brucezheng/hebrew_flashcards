@@ -1463,6 +1463,21 @@ svg.family-glyph {
   font-weight: 600;
 }
 
+/* Three to a switch (Vav, Holem vav, Shuruk): a little narrower, so they fit on one line on a phone. */
+.vav-demo .segmented button {
+  min-width: 4rem;
+  padding-inline: 0.65rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .vav-demo .segmented button {
+    min-width: 0;
+    padding-inline: 0.6rem;
+    font-size: 0.875rem;
+  }
+}
+
 .segmented button:hover {
   color: var(--ink);
 }
@@ -1563,13 +1578,24 @@ svg.family-glyph {
   transition: left 0.45s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
-/* A letter whose dagesh fades in and out (DageshFade): the letter with its dagesh, over the bare letter. */
-.dagesh-fade {
+/* The Holem vav and Shuruk dot: it fades in and out where it is, and slides only between the two (top, middle). */
+.shin-sin-dot.vav-dot {
+  transition: opacity 0.4s ease;
+}
+
+.shin-sin-dot.vav-dot.slides {
+  transition:
+    left 0.45s cubic-bezier(0.5, 0, 0.2, 1),
+    top 0.45s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+/* A letter whose diacritic fades in and out (MarkFade): its marked forms, over the bare letter. */
+.mark-fade {
   position: relative;
   display: inline-block;
 }
 
-.dagesh-fade-dotted {
+.mark-fade-form {
   position: absolute;
   top: 0;
   left: 0;
@@ -1578,7 +1604,9 @@ svg.family-glyph {
 
 @media (prefers-reduced-motion: reduce) {
   .shin-sin-dot,
-  .dagesh-fade-dotted {
+  .shin-sin-dot.vav-dot,
+  .shin-sin-dot.vav-dot.slides,
+  .mark-fade-form {
     transition: none;
   }
 }
