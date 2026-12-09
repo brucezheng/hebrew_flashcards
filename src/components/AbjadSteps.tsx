@@ -8,10 +8,12 @@
 // after `![…](demo:abjad-steps)` in the lesson, one item per step.
 //
 // It steps like the scroll tour (tour.tsx's buttons, ← and →), with the step's
-// text under the sentence. Going forward one step animates the change, the way
-// the Sight Reading intro (SightReadingDemo.tsx) animates its word: every
-// animation plays from where things were back to the step's own layout. Going
-// back, jumping to a step, or with reduced motion, the step just shows.
+// text under the sentence. Every change of step animates, the way the Sight
+// Reading intro (SightReadingDemo.tsx) animates its word: from where things were
+// into the step's own layout, with copies of what's leaving animating out over
+// it. Going back one step plays the step's animation in reverse; a jump (Start
+// over, or a dot further away) fades from one to the other. With reduced motion
+// the step just shows.
 
 import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import type { DemoProps } from './demos';
@@ -87,6 +89,9 @@ interface Spot {
   height: number;
   x: number;
   y: number;
+  /** What it says and its classes, for a copy of it once it's gone. */
+  text: string;
+  className: string;
 }
 type Spots = Map<string, Spot>;
 
@@ -96,10 +101,19 @@ function measure(root: HTMLElement): Spots {
   const spots: Spots = new Map();
   for (const el of root.querySelectorAll<HTMLElement>('[data-k]')) {
     const r = el.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) continue;
+    if ((r.width === 0 && r.height === 0) || getComputedStyle(el).visibility === 'hidden') continue;
     const left = r.left - origin.left;
     const top = r.top - origin.top;
-    spots.set(el.dataset.k!, { left, top, width: r.width, height: r.height, x: left + r.width / 2, y: top + r.height / 2 });
+    spots.set(el.dataset.k!, {
+      left,
+      top,
+      width: r.width,
+      height: r.height,
+      x: left + r.width / 2,
+      y: top + r.height / 2,
+      text: el.textContent ?? '',
+      className: el.className,
+    });
   }
   return spots;
 }
@@ -144,38 +158,74 @@ export function AbjadSteps({ alt, steps }: DemoProps) {
     const root = stage.current;
     const old = before.current;
     before.current = null;
-    if (!root || !old || shown !== from + 1 || !canAnimate()) return;
+    if (!root || !old || shown === from || !canAnimate()) return;
 
     const now = measure(root);
     const el = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`);
+    const marks = (i: number) => el(`letter-${i}`)?.querySelector('.ab-pointed') ?? null;
     const css = getComputedStyle(root);
     const ink = css.color;
     const mark = css.getPropertyValue('--mark').trim() || ink;
     const run: Animation[] = [];
     // The easing goes on each step, not the whole animation, so the steps keep their timing.
-    const add = (target: Element | null, keyframes: Keyframe[], delay: number, duration: number) => {
-      if (target) run.push(target.animate(keyframes.map((k) => ({ easing: EASE, ...k })), { delay, duration, fill: 'backwards' }));
+    const play = (target: Element | null, keyframes: Keyframe[], delay: number, duration: number, fill: FillMode) => {
+      if (target) run.push(target.animate(keyframes.map((k) => ({ easing: EASE, ...k })), { delay, duration, fill }));
     };
+    /** Animates a part from a state into its place in the step's own layout. */
+    const add = (target: Element | null, keyframes: Keyframe[], delay: number, duration: number) => play(target, keyframes, delay, duration, 'backwards');
     /** A copy of a part where it was, to animate out after it's gone from the step's layout. */
-    const ghost = (k: string, text: string, className: string) => {
+    const ghost = (k: string) => {
       const spot = old.get(k);
       if (!spot || !fx.current) return null;
       const copy = document.createElement('span');
-      copy.className = className;
-      copy.textContent = text;
+      copy.className = spot.className;
+      copy.textContent = spot.text;
       Object.assign(copy.style, { left: `${spot.left}px`, top: `${spot.top}px` });
       fx.current.append(copy);
       return copy;
     };
+    /** A part that's gone, fading out where it was. */
+    const fadeOut = (k: string, delay: number, to = 'translateY(0.5em) scale(0.6)') =>
+      play(
+        ghost(k),
+        [
+          { opacity: 1, transform: 'none' },
+          { opacity: 0, transform: to },
+        ],
+        delay,
+        FADE,
+        'both',
+      );
     const shift = (a: Spot, b: Spot) => `translate(${a.x - b.x}px, ${a.y - b.y}px)`;
+    /** The sentence, up from the middle or back down to it, as the transliteration comes or goes. */
+    const moveSentence = (delay: number) => {
+      const was = old.get('letter-0');
+      const is = now.get('letter-0');
+      if (was && is && Math.abs(was.y - is.y) > 0.5) {
+        add(root.querySelector('.ab-he'), [{ transform: `translateY(${was.y - is.y}px)` }, { transform: 'none' }], delay, RISE);
+      }
+    };
+    /** Where a vowel goes on its letter: above it for holem, otherwise under it. */
+    const onLetter = (l: AbjadLetter, letter: Spot, vowel: Spot) => {
+      const y = l.above ? letter.top + letter.height * 0.22 : letter.top + letter.height * 0.82;
+      return `translate(${letter.x - vowel.x}px, ${y - vowel.y}px) scale(0.45)`;
+    };
+    const vowels = letters.flatMap((l, i) => (l.vowel ? [i] : []));
+    /** When each letter's marks come or go: with its vowel, or a mark with no vowel (a silent shewa) with the vowel before it. */
+    const markTimes = (at: (n: number) => number) => {
+      let time = 0;
+      return letters.map((_, i) => {
+        const n = vowels.indexOf(i);
+        if (n >= 0) time = at(n);
+        return time;
+      });
+    };
 
-    if (shown === 1) {
+    if (shown === from + 1 && shown === 1) {
       // The sentence rises from the middle; each letter's transliteration pops out
       // under it, in reading order, while the letter flashes red; then they all
       // line up left to right.
-      const was = old.get('letter-0');
-      const is = now.get('letter-0');
-      if (was && is) add(root.querySelector('.ab-he'), [{ transform: `translateY(${was.y - is.y}px)` }, { transform: 'none' }], 0, RISE);
+      moveSentence(0);
       const lineUp = RISE + letters.length * POP_STEP + POP + 250;
       const total = lineUp + LINE_UP;
       letters.forEach((_, i) => {
@@ -183,14 +233,14 @@ export function AbjadSteps({ alt, steps }: DemoProps) {
         const letter = now.get(`letter-${i}`);
         if (!at || !letter) return;
         const start = RISE + i * POP_STEP;
-        const onLetter = `translate(${letter.x - at.x}px, ${letter.y - at.y}px) scale(0.6)`;
+        const on = `translate(${letter.x - at.x}px, ${letter.y - at.y}px) scale(0.6)`;
         const under = `translate(${letter.x - at.x}px, 0)`;
         // Every keyframe gives every property: Safari fills a missing one in differently.
         add(
           el(`bare-${i}`),
           [
-            { transform: onLetter, opacity: 0, offset: 0 },
-            { transform: onLetter, opacity: 0, offset: start / total },
+            { transform: on, opacity: 0, offset: 0 },
+            { transform: on, opacity: 0, offset: start / total },
             { transform: under, opacity: 1, offset: (start + POP) / total },
             { transform: under, opacity: 1, offset: lineUp / total },
             { transform: 'none', opacity: 1, offset: 1 },
@@ -210,68 +260,136 @@ export function AbjadSteps({ alt, steps }: DemoProps) {
           POP * 2,
         );
       });
-    } else if (shown === 2) {
+    } else if (shown === from - 1 && shown === 0) {
+      // Back: the transliterations go back under their letters, all at once, and
+      // up into them, last first; then the sentence settles back in the middle.
+      const into = (letters.length - 1) * (POP_STEP / 2) + POP;
+      letters.forEach((_, i) => {
+        const at = old.get(`bare-${i}`);
+        const letter = old.get(`letter-${i}`);
+        if (!at || !letter) return;
+        const under = `translate(${letter.x - at.x}px, 0)`;
+        const on = `translate(${letter.x - at.x}px, ${letter.y - at.y}px) scale(0.6)`;
+        const start = LINE_UP + (letters.length - 1 - i) * (POP_STEP / 2);
+        const total = start + POP;
+        play(
+          ghost(`bare-${i}`),
+          [
+            { transform: 'none', opacity: 1, offset: 0 },
+            { transform: under, opacity: 1, offset: LINE_UP / total },
+            { transform: under, opacity: 1, offset: start / total },
+            { transform: on, opacity: 0, offset: 1 },
+          ],
+          0,
+          total,
+          'both',
+        );
+      });
+      moveSentence(LINE_UP + into);
+    } else if (shown === from + 1 && shown === 2) {
       // The letters that make a sound slide apart; the silent ones fade out; then
       // the vowels pop in between them, in red, in reading order.
-      letters.forEach((l, i) => {
+      letters.forEach((_, i) => {
         const was = old.get(`bare-${i}`);
         const at = now.get(`sound-${i}`);
         if (was && at) add(el(`sound-${i}`), [{ transform: shift(was, at) }, { transform: 'none' }], 0, SLIDE);
-        else {
-          const copy = ghost(`bare-${i}`, l.bare, 'ab-tl');
-          if (copy) {
-            const fade = copy.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(0.5em) scale(0.6)' }], {
-              duration: FADE,
-              easing: EASE,
-              fill: 'forwards',
-            });
-            run.push(fade);
-          }
-        }
+        else fadeOut(`bare-${i}`, 0);
       });
-      letters
-        .map((l, i) => (l.vowel ? i : -1))
-        .filter((i) => i >= 0)
-        .forEach((i, n) => {
+      vowels.forEach((i, n) => {
+        add(
+          el(`vowel-${i}`),
+          [
+            { opacity: 0, transform: 'translateY(-0.6em)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          SLIDE + 100 + n * VOWEL_STEP,
+          VOWEL,
+        );
+      });
+    } else if (shown === from - 1 && shown === 1) {
+      // Back: the vowels go, last first; then the letters slide back together
+      // and the silent ones come back.
+      const gap = 35;
+      vowels.forEach((i, n) => fadeOut(`vowel-${i}`, (vowels.length - 1 - n) * gap, 'translateY(-0.6em)'));
+      const gone = (vowels.length - 1) * gap + FADE * 0.6;
+      letters.forEach((_, i) => {
+        const was = old.get(`sound-${i}`);
+        const at = now.get(`bare-${i}`);
+        if (!at) return;
+        if (was) add(el(`bare-${i}`), [{ transform: shift(was, at) }, { transform: 'none' }], gone, SLIDE);
+        else {
           add(
-            el(`vowel-${i}`),
+            el(`bare-${i}`),
             [
-              { opacity: 0, transform: 'translateY(-0.6em)' },
+              { opacity: 0, transform: 'translateY(0.5em) scale(0.6)' },
               { opacity: 1, transform: 'none' },
             ],
-            SLIDE + 100 + n * VOWEL_STEP,
-            VOWEL,
+            gone + SLIDE / 2,
+            FADE,
           );
-        });
-    } else if (shown === 3) {
+        }
+      });
+    } else if (shown === from + 1 && shown === 3) {
       // A copy of each vowel flies up onto its letter and turns into its mark there.
-      let landed = 0;
-      let n = 0;
-      letters.forEach((l, i) => {
+      vowels.forEach((i, n) => {
         const letter = now.get(`letter-${i}`);
         const vowel = now.get(`vowel-${i}`);
-        if (l.vowel && letter && vowel) {
-          const start = n++ * VOWEL_STEP;
-          landed = start + FLY * 0.85;
-          const copy = ghost(`vowel-${i}`, l.vowel, 'ab-tl ab-vowel');
-          const y = l.above ? letter.top + letter.height * 0.22 : letter.top + letter.height * 0.82;
-          const to = `translate(${letter.x - vowel.x}px, ${y - vowel.y}px) scale(0.45)`;
-          if (copy) {
-            run.push(
-              copy.animate(
-                [
-                  { transform: 'none', opacity: 1, offset: 0 },
-                  { transform: to, opacity: 1, offset: 0.8, easing: EASE },
-                  { transform: to, opacity: 0, offset: 1 },
-                ],
-                { delay: start, duration: FLY, fill: 'both' },
-              ),
-            );
-          }
-        }
-        // Its mark appears as its vowel lands; a mark with no vowel (a silent shewa) with the vowel before it.
-        if (l.marks) add(el(`letter-${i}`)?.querySelector('.ab-pointed') ?? null, [{ opacity: 0 }, { opacity: 1 }], landed, 300);
+        if (!letter || !vowel) return;
+        const to = onLetter(letters[i], letter, vowel);
+        play(
+          ghost(`vowel-${i}`),
+          [
+            { transform: 'none', opacity: 1, offset: 0 },
+            { transform: to, opacity: 1, offset: 0.8 },
+            { transform: to, opacity: 0, offset: 1 },
+          ],
+          n * VOWEL_STEP,
+          FLY,
+          'both',
+        );
       });
+      const landed = markTimes((n) => n * VOWEL_STEP + FLY * 0.85);
+      letters.forEach((l, i) => l.marks && add(marks(i), [{ opacity: 0 }, { opacity: 1 }], landed[i], 300));
+    } else if (shown === from - 1 && shown === 2) {
+      // Back: each mark lifts off its letter as a vowel and flies back down into place.
+      vowels.forEach((i, n) => {
+        const letter = old.get(`letter-${i}`);
+        const vowel = now.get(`vowel-${i}`);
+        if (!letter || !vowel) return;
+        const at = onLetter(letters[i], letter, vowel);
+        add(
+          el(`vowel-${i}`),
+          [
+            { transform: at, opacity: 0, offset: 0 },
+            { transform: at, opacity: 1, offset: 0.2 },
+            { transform: 'none', opacity: 1, offset: 1 },
+          ],
+          n * VOWEL_STEP,
+          FLY,
+        );
+      });
+      const lifted = markTimes((n) => n * VOWEL_STEP);
+      letters.forEach((l, i) => l.marks && add(marks(i), [{ opacity: 1 }, { opacity: 0 }], lifted[i], FLY * 0.2));
+    } else {
+      // A jump (back to the start, or to a dot further on): what's going fades out
+      // where it was, what's staying slides into place, what's coming fades in,
+      // and the sentence moves up or down if it needs to.
+      const parts = (spots: Spots) => [...spots.keys()].filter((k) => !k.startsWith('letter-'));
+      for (const k of parts(old)) {
+        const was = old.get(k)!;
+        const at = now.get(k);
+        if (at) add(el(k), [{ transform: shift(was, at) }, { transform: 'none' }], 0, SLIDE);
+        else fadeOut(k, 0);
+      }
+      const arrive = FADE * 0.6;
+      for (const k of parts(now)) {
+        if (!old.has(k)) add(el(k), [{ opacity: 0 }, { opacity: 1 }], arrive + (shown > from ? RISE / 2 : 0), FADE + 100);
+      }
+      const marksAfter = shown === ABJAD_STEPS - 1;
+      if (marksAfter !== (from === ABJAD_STEPS - 1)) {
+        letters.forEach((l, i) => l.marks && add(marks(i), marksAfter ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], 0, FADE + 100));
+      }
+      moveSentence(shown < from ? arrive : 0);
     }
     animations.current = run;
   }, [shown]);
