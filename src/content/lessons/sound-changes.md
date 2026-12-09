@@ -64,7 +64,7 @@ Something similar happened to Hebrew. Here's the history for כּוֹכָב *kok
 
 ![The word kokhav, star, from before Hebrew to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from kawkabu to today's koxav. Picking another time moves the sounds to their new places: the ending drops off, the w merges into the vowel to make a long o, then the second k softens to kh and the b to v after a vowel, while the first k stays hard.](demo:sound-changes?word=kokhav)
 
-So originally the spelling was quite simple, and Kaf (כ) only had to represent a single sound. However, because the language evolved, a single letter ended up with two sounds, even in the same word. The Masoretes decided to address this ambiguity with a marking.
+So originally the spelling was quite simple, and Kaf (כ) only had to represent a single sound. However, because the language evolved, a single letter ended up with two sounds, even in the same word. The Masoretes decided to address this ambiguity with a marking. They didn't want to change the letters of the text itself, so they left the letters alone and added a small mark instead.
 
 ![A flow chart. Does the Kaf make a hard sound? Yes, k: add a dagesh, a dot in its middle, here in red. No, kh: no dagesh.](images/ink/kaf-dagesh-flow.png)
 
