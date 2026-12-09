@@ -49,7 +49,7 @@ Around 1800 BCE, people in Egypt and Sinai who spoke a language close to Hebrew 
 - True: Egyptian writing mixed characters for meaning with characters for sound.
   The sun sign means "sun" and has no pronunciation, while a mouth and an arm stand for the sounds in *ra*.
 
-## Hebrew and English Are Cousins
+## Here Are the Generations of Alphabets
 
 Here's some good news before we start: if you can read English, you already know more about the Hebrew letters than you might think. They don't look much alike, but they're family.
 
