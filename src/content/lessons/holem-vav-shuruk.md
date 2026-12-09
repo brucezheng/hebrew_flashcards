@@ -16,11 +16,11 @@ Hebrew got there its own way. It was first written with no vowels at all, just c
 
 "Day" was once said something like *yawm*, written יום with Vav for the `w`:
 
-![The letters of יום, each with an arrow down to its sound: י to y, ו to w (in red), ם to m. Said yawm, "day".](images/ink/vav-yawm.png)
+![יום over yawm, "day", with an arrow from each letter to its sound, crossing since Hebrew reads right to left: י to y, ו to w (in red), ם to m. The a has no letter.](images/ink/vav-yawm.png)
 
 Over the centuries, the way people talked changed. The *aw* slowly smoothed out into an *o*, so *yawm* became *yom*. But the spelling stayed put, so now the ו in יום stood for an *o*:
 
-![The same letters of יום, each with an arrow down to its sound: י to y, ו to o (in red), ם to m. Said yom, "day".](images/ink/vav-yom.png)
+![The same letters of יום over yom, "day", with the arrows crossing the same way: י to y, ו to o (in red), ם to m.](images/ink/vav-yom.png)
 
 Same letters, new sound! Here's how that went, step by step:
 

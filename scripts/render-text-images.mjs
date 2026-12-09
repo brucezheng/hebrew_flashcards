@@ -51,10 +51,12 @@
 // on a branch colours only its letter's dots (the dagesh).
 //
 // An image with `mapping` shows which sound each letter of a word stands for: a
-// `kicker` on top, then the word's letters (right to left), each with an arrow down
-// to its sound (`sounds`, one per letter in reading order). The letter at `red`, its
-// arrow and its sound are red. Underneath, how the word was `said`, with `saidRed`
-// (a 0-based index) in red, and its `gloss`.
+// `kicker` on top, the word's letters (right to left), and under them the word as
+// it's said (`said`, left to right, as one word), with an arrow from each letter to
+// its sound, so the arrows cross. `from` gives, for each character of `said`, the
+// letter it comes from (its index in reading order), or null for a vowel no letter
+// writes, which is grey. The letter at `red`, its arrow and its sound are red. The
+// `gloss` goes underneath.
 
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
@@ -306,11 +308,11 @@ const IMAGES = [
   // with the spelling just the same.
   {
     file: 'vav-yawm.png',
-    mapping: { kicker: 'At first', text: 'יום', red: 1, sounds: ['y', 'w', 'm'], said: 'yawm', saidRed: 2, gloss: 'day' },
+    mapping: { kicker: 'At first', text: 'יום', red: 1, said: 'yawm', from: [0, null, 1, 2], gloss: 'day' },
   },
   {
     file: 'vav-yom.png',
-    mapping: { kicker: 'Later on', text: 'יום', red: 1, sounds: ['y', 'o', 'm'], said: 'yom', saidRed: 1, gloss: 'day' },
+    mapping: { kicker: 'Later on', text: 'יום', red: 1, said: 'yom', from: [0, 1, 2], gloss: 'day' },
   },
   {
     file: 'alef-ayin-silent.png',
@@ -466,19 +468,55 @@ function flowCard({ question, branches }) {
   return `<div class="card flow"><div class="box question">${escape(question)}</div>${fork}<div class="branches">${cells}</div></div>`;
 }
 
-/** A word's letters, each with an arrow down to the sound it stands for. */
-function mappingCard({ kicker, text, red, sounds, said, saidRed, gloss }) {
-  const down = (colour) => `<svg class="lines" width="20" height="72" viewBox="0 0 20 72">
-    <path d="M10 0 V64" stroke="${colour}" stroke-width="2"/><path d="M4 60 L10 72 L16 60 Z" fill="${colour}"/></svg>`;
-  const cells = graphemes(text)
-    .map((letter, i) => {
-      const colour = i === red ? RED : LINE;
-      const style = i === red ? ` style="color:${RED}"` : '';
-      return `<div class="pair"><div class="he" lang="he"${style}>${escape(letter)}</div>${down(colour)}<div class="sound"${style}>${escape(sounds[i])}</div></div>`;
+/**
+ * A word's letters over the word as it's said. The arrows from letters to sounds
+ * are drawn once the page has laid them out (drawMappingArrows).
+ */
+function mappingCard({ kicker, text, red, said, from, gloss }) {
+  const letters = graphemes(text)
+    .map((letter, i) => `<span class="he" data-letter="${i}"${i === red ? ` style="color:${RED}"` : ''}>${escape(letter)}</span>`)
+    .join('');
+  const sounds = Array.from(said)
+    .map((ch, i) => {
+      const at = from[i];
+      const colour = at === null ? LINE : at === red ? RED : null;
+      return `<span class="sound"${at === null ? '' : ` data-from="${at}"`}${colour ? ` style="color:${colour}"` : ''}>${escape(ch)}</span>`;
     })
     .join('');
-  return `<div class="card mapping"><div class="kicker">${escape(kicker)}</div><div class="row" dir="rtl">${cells}</div>
-    <div class="said">said <span class="lat">${paint(said, saidRed)}</span></div><div class="gloss">"${escape(gloss)}"</div></div>`;
+  return `<div class="card mapping" data-red="${red}"><div class="kicker">${escape(kicker)}</div>
+    <div class="map"><div class="letters" dir="rtl" lang="he">${letters}</div><div class="said" dir="ltr">${sounds}</div><svg class="arrows"></svg></div>
+    <div class="gloss">"${escape(gloss)}"</div></div>`;
+}
+
+/** An arrow from the bottom of each letter to the top of its sound, in the page. */
+function drawMappingArrows({ red, line, stroke }) {
+  const map = document.querySelector('.map');
+  const box = map.getBoundingClientRect();
+  const svg = map.querySelector('.arrows');
+  svg.setAttribute('width', box.width);
+  svg.setAttribute('height', box.height);
+  const ns = 'http://www.w3.org/2000/svg';
+  const redIndex = document.querySelector('.mapping').dataset.red;
+  for (const sound of map.querySelectorAll('.sound[data-from]')) {
+    const letter = map.querySelector(`.he[data-letter="${sound.dataset.from}"]`);
+    const l = letter.getBoundingClientRect();
+    const t = sound.getBoundingClientRect();
+    const [x1, y1] = [l.left + l.width / 2 - box.left, l.bottom - box.top + 10];
+    const [x2, y2] = [t.left + t.width / 2 - box.left, t.top - box.top - 4];
+    const colour = sound.dataset.from === redIndex ? red : line;
+    // The shaft stops short of the tip; the head points along the arrow.
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    const [ux, uy] = [(x2 - x1) / len, (y2 - y1) / len];
+    const [bx, by] = [x2 - ux * 13, y2 - uy * 13];
+    const shaft = document.createElementNS(ns, 'path');
+    shaft.setAttribute('d', `M${x1} ${y1} L${x2 - ux * 8} ${y2 - uy * 8}`);
+    shaft.setAttribute('stroke', colour);
+    shaft.setAttribute('stroke-width', stroke);
+    const head = document.createElementNS(ns, 'path');
+    head.setAttribute('d', `M${x2} ${y2} L${bx - uy * 6} ${by + ux * 6} L${bx + uy * 6} ${by - ux * 6} Z`);
+    head.setAttribute('fill', colour);
+    svg.append(shaft, head);
+  }
 }
 
 function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes, flow, mapping }) {
@@ -634,15 +672,13 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .flow .glyph { font-size: 96px; line-height: 1.3; display: flex; justify-content: center; }
       .flow .what { font-size: 21px; }
       .mapping { line-height: 1.2; }
-      .mapping .kicker { font-size: 24px; color: #6b665e; margin-bottom: 4px; }
-      .mapping .row { gap: 56px; }
-      .mapping .pair { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
-      .mapping .he { font-size: 96px; line-height: 1.2; }
-      .mapping .lines { display: block; margin: 4px 0 8px; }
-      .mapping .sound { font-size: 44px; }
-      .mapping .said { font-size: 28px; color: #6b665e; margin-top: 28px; }
-      .mapping .said .lat { font-size: 40px; color: #1f1d1a; font-style: italic; }
-      .mapping .gloss { margin-top: 2px; }
+      .mapping .kicker { font-size: 24px; color: #6b665e; margin-bottom: 8px; }
+      .mapping .map { position: relative; }
+      .mapping .letters { display: flex; justify-content: center; gap: 72px; }
+      .mapping .he { font-size: 96px; line-height: 1; }
+      .mapping .said { margin-top: 120px; font-size: 56px; font-style: italic; line-height: 1; }
+      .mapping .arrows { position: absolute; left: 0; top: 0; overflow: visible; }
+      .mapping .gloss { margin-top: 16px; }
     </style></head><body>${card(image)}</body></html>`);
   await page.evaluate(() => document.fonts.ready);
   if (!(await page.evaluate(() => document.fonts.load("16px 'Noto Serif Hebrew'", 'א').then((faces) => faces.length > 0)))) {
@@ -664,6 +700,7 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       bottom.style.top = `${baseline - 1}px`;
     });
   }
+  if (image.mapping) await page.evaluate(drawMappingArrows, { red: RED, line: LINE, stroke: 2 });
   await page.locator('.card').screenshot({ path: out(image.file), omitBackground: true });
   console.log(`wrote public/images/ink/${image.file}`);
 }
