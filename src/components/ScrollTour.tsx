@@ -5,14 +5,15 @@
 // the numbered list written straight after `![…](demo:scroll-tour)` in the
 // lesson, one item per stop of the tour in SCROLL_TOURS. `?tour=` picks which
 // tour: `paleo-hebrew` (the default), on the page about Paleo-Hebrew, or
-// `vowels`, on the page about abjads, which rings words written with no vowel marks.
+// `vowels`, on the page about abjads, which rings words written with no vowel
+// marks and then the phrase they're from.
 //
 // Like the letter card tour (LetterCardTour.tsx), whose look, buttons and
 // tooltip placing it shares (tour.tsx), the tooltip sits on the photo beside the
-// ring, pointing at it, and the first and last stops ring nothing and sit in the
-// top-left corner. Where the photo is too small for that (on a phone), the
-// tooltip goes under the photo instead, with no arrow, as tall as the longest
-// step so the page doesn't jump as you step through.
+// ring, pointing at it, and a stop that rings nothing (the first, and the last of
+// the Paleo-Hebrew tour) sits in the top-left corner. Where the photo is too small
+// for that (on a phone), the tooltip goes under the photo instead, with no arrow,
+// as tall as the longest step so the page doesn't jump as you step through.
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { imageSrc } from '../copy/render';
@@ -22,7 +23,7 @@ import { placeTip, TourNav, useTourSteps, type Box, type Tip } from './tour';
 /** The photo, and its size in px, which the stops are measured in. */
 const PHOTO = { src: 'images/dead-sea-scroll-11q5-psalm-118.jpg', width: 1245, height: 595 };
 
-/** Each tour's stops: what each step rings on the photo, in its px, or null for nothing (the start and the end). */
+/** Each tour's stops: what each step rings on the photo, in its px, or null for nothing (a start or an end). */
 export const SCROLL_TOURS: Record<string, readonly (Box | null)[]> = {
   'paleo-hebrew': [
     null,
@@ -43,7 +44,8 @@ export const SCROLL_TOURS: Record<string, readonly (Box | null)[]> = {
     { left: 265, top: 42, width: 126, height: 86 },
     // and חסדו "his love".
     { left: 146, top: 72, width: 116, height: 50 },
-    null,
+    // Then the whole phrase: כי טוב כי לעולם חסדו.
+    { left: 146, top: 42, width: 432, height: 86 },
   ],
 };
 

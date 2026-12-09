@@ -121,7 +121,7 @@ Hebrew, however, was much closer to Phoenician, both linguistically and phonetic
 
 ### How "no vowels" works in Hebrew writing
 
-Modern Hebrew still uses an abjad, which transcribes no vowels. For example:
+Modern Hebrew still uses an abjad, which writes no vowel marks. For example:
 
 ![אני אוהב לקרוא ספרים](images/ink/abjad-unpointed.png)
 
@@ -147,13 +147,13 @@ These dots are actually markings that indicate what vowels are in the word.
 
 These dots are *not* a part of the original writing system. In Jesus' time, there were no marks. Here's the Psalms scroll from the last page again:
 
-![The Great Psalms Scroll again, with three words from Psalm 118 pointed out in turn: טוב, לעולם and חסדו, written with no vowel marks, each shown next to how it looks with them.](demo:scroll-tour?tour=vowels)
+![The Great Psalms Scroll again, with three words from Psalm 118 pointed out in turn: טוב, לעולם and חסדו, written with no vowel marks, each shown next to how it looks with them, then the whole phrase they're from.](demo:scroll-tour?tour=vowels)
 
 1. Remember this scroll? It was copied around Jesus' time. This time, look for what *isn't* there.
-2. This is טוב, *tov*, "good". Just three letters: no dots, no dashes. In a printed Hebrew Bible, with diacritics, it looks like this: טוֹב.
-3. This is לעולם, *le'olam*, "forever". With diacritics, it's לְעוֹלָם. Each of those little marks tells you a vowel, and the scroll has none of them.
-4. And this is חסדו, *ẖasdo*, "his love". With diacritics: חַסְדּוֹ. The scribe and their readers didn't need the marks. They knew how the words sounded.
-5. That's "for he is good, for his love endures forever", with every vowel left out. The whole scroll is like this.
+2. This is טוב, *tov*, "good". In a printed Hebrew Bible, with diacritics, it looks like this: טוֹב. But here there isn't a mark above Vav (ו).
+3. This is לעולם, *le'olam*, "forever". With diacritics, it's לְעוֹלָם.
+4. And this is חסדו, *ẖasdo*, "his love". With diacritics: חַסְדּוֹ.
+5. That's "for he is good, for his love endures forever". The scribes of the time were able to read this without any vowel markings!
 
 *Psalm 118 in the Great Psalms Scroll (11Q5). Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Psalm_118_11Q5.jpg) (cropped)*
 
