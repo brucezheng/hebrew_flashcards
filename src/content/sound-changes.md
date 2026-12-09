@@ -124,7 +124,7 @@ Latin *iūstitia*, "fairness, righteousness". The Romans wrote IVSTITIA: the fir
 
 ## justice: late-latin
 
-The *y* at the start hardened into the sound at the start of *jump*. Now one letter, I, was writing two sounds that weren't even close. The *ti* before a vowel turned into *tsy*, too.
+The *y* at the start hardened into what we would consider a *j*. Now the I is representing very different sounds, but the spelling didn't change. The second *t* also shifted to a *ts* here.
 
 ## justice: old-french
 
