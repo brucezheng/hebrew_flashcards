@@ -7,9 +7,9 @@
 //   Greek → English, with Paleo-Hebrew, and Aramaic → Hebrew, branching from
 //   Phoenician. Picking a relative is up to whoever uses it.
 // - LetterTrees, for lesson pages: `![…](demo:letter-trees?letters=AEIOU)`, a
-//   tree for each English letter given, one at a time with a switcher. Picking a
-//   letter opens its facts in a little popover, so the page doesn't move while
-//   you explore.
+//   tree for each letter given (English, or Hebrew: `letters=ו`), one at a time
+//   with a switcher. Picking a letter opens its facts in a little popover, so the
+//   page doesn't move while you explore.
 
 import '@fontsource/noto-sans-egyptian-hieroglyphs/egyptian-hieroglyphs-400.css';
 import '@fontsource/noto-sans-imperial-aramaic/imperial-aramaic-400.css';
@@ -178,8 +178,8 @@ let shared: LetterHistory | undefined;
 export const sharedHistory = () => (shared ??= letterHistory(letters));
 
 /**
- * A tree for each English letter given (`letters=AEIOU`), one at a time, with a
- * switcher above them. Picking any letter in a tree opens its facts in a popover.
+ * A tree for each letter given (`letters=AEIOU`, or Hebrew: `letters=ו`), one at
+ * a time, with a switcher above them when there's more than one. Picking any letter in a tree opens its facts in a popover.
  */
 export function LetterTrees({ alt, params = {} }: { alt: string; params?: Record<string, string> }) {
   const history = sharedHistory();

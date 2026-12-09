@@ -49,6 +49,12 @@
 // into two `branches`, each an `answer` (with its `sound` in brackets) leading to
 // a box with a Hebrew letter (`text`) and what to do (`result`). `marks: 'red'`
 // on a branch colours only its letter's dots (the dagesh).
+//
+// An image with `mapping` shows which sound each letter of a word stands for: a
+// `kicker` on top, then the word's letters (right to left), each with an arrow down
+// to its sound (`sounds`, one per letter in reading order). The letter at `red`, its
+// arrow and its sound are red. Underneath, how the word was `said`, with `saidRed`
+// (a 0-based index) in red, and its `gloss`.
 
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
@@ -296,6 +302,16 @@ const IMAGES = [
     file: 'silent-knight.png',
     sounds: [{ text: 'knight', red: 0, caption: 'you don\'t say "k"' }],
   },
+  // Vav's sound in יום, "day": a w at first, then an o once the aw smoothed out,
+  // with the spelling just the same.
+  {
+    file: 'vav-yawm.png',
+    mapping: { kicker: 'At first', text: 'יום', red: 1, sounds: ['y', 'w', 'm'], said: 'yawm', saidRed: 2, gloss: 'day' },
+  },
+  {
+    file: 'vav-yom.png',
+    mapping: { kicker: 'Later on', text: 'יום', red: 1, sounds: ['y', 'o', 'm'], said: 'yom', saidRed: 1, gloss: 'day' },
+  },
   {
     file: 'alef-ayin-silent.png',
     words: [
@@ -450,9 +466,25 @@ function flowCard({ question, branches }) {
   return `<div class="card flow"><div class="box question">${escape(question)}</div>${fork}<div class="branches">${cells}</div></div>`;
 }
 
-function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes, flow }) {
+/** A word's letters, each with an arrow down to the sound it stands for. */
+function mappingCard({ kicker, text, red, sounds, said, saidRed, gloss }) {
+  const down = (colour) => `<svg class="lines" width="20" height="72" viewBox="0 0 20 72">
+    <path d="M10 0 V64" stroke="${colour}" stroke-width="2"/><path d="M4 60 L10 72 L16 60 Z" fill="${colour}"/></svg>`;
+  const cells = graphemes(text)
+    .map((letter, i) => {
+      const colour = i === red ? RED : LINE;
+      const style = i === red ? ` style="color:${RED}"` : '';
+      return `<div class="pair"><div class="he" lang="he"${style}>${escape(letter)}</div>${down(colour)}<div class="sound"${style}>${escape(sounds[i])}</div></div>`;
+    })
+    .join('');
+  return `<div class="card mapping"><div class="kicker">${escape(kicker)}</div><div class="row" dir="rtl">${cells}</div>
+    <div class="said">said <span class="lat">${paint(said, saidRed)}</span></div><div class="gloss">"${escape(gloss)}"</div></div>`;
+}
+
+function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes, flow, mapping }) {
   if (egyptian) return egyptianCard();
   if (flow) return flowCard(flow);
+  if (mapping) return mappingCard(mapping);
   if (lookalikes) {
     const { groups, sans, hebrew: rtl, guides, caption, size } = lookalikes;
     const glyphStyle = size ? ` style="font-size:${size}px"` : '';
@@ -601,6 +633,16 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .flow .result { width: 190px; padding: 4px 0 16px; }
       .flow .glyph { font-size: 96px; line-height: 1.3; display: flex; justify-content: center; }
       .flow .what { font-size: 21px; }
+      .mapping { line-height: 1.2; }
+      .mapping .kicker { font-size: 24px; color: #6b665e; margin-bottom: 4px; }
+      .mapping .row { gap: 56px; }
+      .mapping .pair { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
+      .mapping .he { font-size: 96px; line-height: 1.2; }
+      .mapping .lines { display: block; margin: 4px 0 8px; }
+      .mapping .sound { font-size: 44px; }
+      .mapping .said { font-size: 28px; color: #6b665e; margin-top: 28px; }
+      .mapping .said .lat { font-size: 40px; color: #1f1d1a; font-style: italic; }
+      .mapping .gloss { margin-top: 2px; }
     </style></head><body>${card(image)}</body></html>`);
   await page.evaluate(() => document.fonts.ready);
   if (!(await page.evaluate(() => document.fonts.load("16px 'Noto Serif Hebrew'", 'א').then((faces) => faces.length > 0)))) {
