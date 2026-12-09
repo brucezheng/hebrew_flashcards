@@ -3606,6 +3606,11 @@ tbody th {
   margin: 0;
 }
 
+/* Hebrew words in a scroll tour's explanations, big enough to see their vowel marks. */
+.scroll-tour .card-tour-text .inline-he {
+  font-size: 1.4em;
+}
+
 /* Under the explanation, inside the tooltip: back, a dot per step, next. */
 .card-tour-nav {
   display: flex;

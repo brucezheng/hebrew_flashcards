@@ -141,11 +141,17 @@ All this stuff in red has been added:
 
 These dots are actually markings that indicate what vowels are in the word.
 
-These dots are *not* a part of the original writing system. In Jesus' time, there were no marks:
+These dots are *not* a part of the original writing system. In Jesus' time, there were no marks. Here's the Psalms scroll from the last page again:
 
-![Four lines of Dead Sea Scroll 4Q162: Hebrew letters written in ink, with no vowel points](images/dead-sea-scroll-4q162.jpg)
+![The Great Psalms Scroll again, with three words from Psalm 118 pointed out in turn: טוב, לעולם and חסדו, written with no vowel marks, each shown next to how it looks with them.](demo:scroll-tour?tour=vowels)
 
-*Dead Sea Scroll 4Q162, at the Jordan Museum in Amman. Photo by Berthold Werner (cropped and brightened), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Amman_BW_13.JPG)*
+1. Remember this scroll? It was copied around Jesus' time. This time, look for what *isn't* there.
+2. This is טוב, *tov*, "good". Just three letters: no dots, no dashes. In a printed Hebrew Bible, with diacritics, it looks like this: טוֹב.
+3. This is לעולם, *le'olam*, "forever". With diacritics, it's לְעוֹלָם. Each of those little marks tells you a vowel, and the scroll has none of them.
+4. And this is חסדו, *ẖasdo*, "his love". With diacritics: חַסְדּוֹ. The scribe and their readers didn't need the marks. They knew how the words sounded.
+5. That's "for he is good, for his love endures forever", with every vowel left out. The whole scroll is like this.
+
+*Psalm 118 in the Great Psalms Scroll (11Q5). Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Psalm_118_11Q5.jpg) (cropped)*
 
 The vowel markings were added much later, between the 6th and 10th centuries AD, by the **Masoretes**. They were Jewish scribes and scholars, mostly in Tiberias, by the Sea of Galilee, and in Babylonia. Their name comes from *masorah*, "tradition": their job was to pass the text down exactly, along with the traditional way of reading it aloud. By their time, Hebrew hadn't been an everyday spoken language for centuries. They spoke Aramaic, and later Arabic. So like us, they were people that basically didn't know Hebrew very well (compared to a 1st century Rabbi) but wanted help with reading it.
 

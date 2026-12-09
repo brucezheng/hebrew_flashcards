@@ -1,9 +1,11 @@
-// A tour of a Dead Sea Scroll, on the page about Paleo-Hebrew: a photo of part
-// of the Great Psalms Scroll (11Q5), from Psalm 118, which is written in square
-// script except for God's name, YHWH, in Paleo-Hebrew (eight times). A ring
-// moves from place to place on the photo, the rest of it dims, and a tooltip
-// explains what's there. The explanations are the numbered list written straight
-// after `![…](demo:scroll-tour)` in the lesson, one item per stop in SCROLL_STOPS.
+// A tour of a Dead Sea Scroll: a photo of part of the Great Psalms Scroll (11Q5),
+// from Psalm 118, which is written in square script except for God's name, YHWH,
+// in Paleo-Hebrew (eight times). A ring moves from place to place on the photo,
+// the rest of it dims, and a tooltip explains what's there. The explanations are
+// the numbered list written straight after `![…](demo:scroll-tour)` in the
+// lesson, one item per stop of the tour in SCROLL_TOURS. `?tour=` picks which
+// tour: `paleo-hebrew` (the default), on the page about Paleo-Hebrew, or
+// `vowels`, on the page about abjads, which rings words written with no vowel marks.
 //
 // Like the letter card tour (LetterCardTour.tsx), whose look, buttons and
 // tooltip placing it shares (tour.tsx), the tooltip sits on the photo beside the
@@ -20,33 +22,53 @@ import { placeTip, TourNav, useTourSteps, type Box, type Tip } from './tour';
 /** The photo, and its size in px, which the stops are measured in. */
 const PHOTO = { src: 'images/dead-sea-scroll-11q5-psalm-118.jpg', width: 1245, height: 595 };
 
-/** What each step rings on the photo, in its px, or null for nothing (the start and the end). */
-export const SCROLL_STOPS: readonly (Box | null)[] = [
-  null,
-  // The end of the psalm, in square script: "…for he is good; his love endures forever. Hallelujah!"
-  { left: 300, top: 452, width: 688, height: 122 },
-  // God's name in Paleo-Hebrew, just before it ("Give thanks to YHWH…").
-  { left: 986, top: 468, width: 196, height: 104 },
-  // Twice in one line: "YHWH's right hand is lifted high, YHWH's right hand…"
-  { left: 598, top: 226, width: 618, height: 100 },
-  null,
-];
+/** Each tour's stops: what each step rings on the photo, in its px, or null for nothing (the start and the end). */
+export const SCROLL_TOURS: Record<string, readonly (Box | null)[]> = {
+  'paleo-hebrew': [
+    null,
+    // The end of the psalm, in square script: "…for he is good; his love endures forever. Hallelujah!"
+    { left: 300, top: 452, width: 688, height: 122 },
+    // God's name in Paleo-Hebrew, just before it ("Give thanks to YHWH…").
+    { left: 986, top: 468, width: 196, height: 104 },
+    // Twice in one line: "YHWH's right hand is lifted high, YHWH's right hand…"
+    { left: 598, top: 226, width: 618, height: 100 },
+    null,
+  ],
+  vowels: [
+    null,
+    // Three words from the top line's "…for he is good, for his love endures forever" (Psalm 118:1):
+    // טוב "good",
+    { left: 436, top: 72, width: 96, height: 52 },
+    // לעולם "forever",
+    { left: 265, top: 42, width: 126, height: 86 },
+    // and חסדו "his love".
+    { left: 146, top: 72, width: 116, height: 50 },
+    null,
+  ],
+};
+
+/** The tour a `scroll-tour` demo gives when it doesn't name one. */
+export const DEFAULT_SCROLL_TOUR = 'paleo-hebrew';
+
+/** A tour's stops, by its name, or the default tour's for a name that isn't one. */
+export const scrollStops = (tour: string | undefined) => SCROLL_TOURS[tour ?? ''] ?? SCROLL_TOURS[DEFAULT_SCROLL_TOUR];
 
 /** How far in from the photo's top-left corner the start and end tooltips sit, in px. */
 const CORNER = 12;
 
 /** The area a step rings: its own, or with none, the nearest one, which the ring fades out (or in) on. */
-function areaAt(step: number): Box {
+function areaAt(stops: readonly (Box | null)[], step: number): Box {
   for (let i = step; i >= 0; i--) {
-    const area = SCROLL_STOPS[i];
+    const area = stops[i];
     if (area) return area;
   }
-  return SCROLL_STOPS.find((a) => a !== null)!;
+  return stops.find((a) => a !== null)!;
 }
 
 const percent = (n: number, of: number) => `${(n / of) * 100}%`;
 
-export function ScrollTour({ alt, steps }: DemoProps) {
+export function ScrollTour({ alt, params, steps }: DemoProps) {
+  const stops = scrollStops(params.tour);
   const { step, go, move, onKeyDown, onKeyUp } = useTourSteps(steps.length);
   const stage = useRef<HTMLDivElement>(null);
   const measurers = useRef<(HTMLDivElement | null)[]>([]);
@@ -68,7 +90,7 @@ export function ScrollTour({ alt, steps }: DemoProps) {
           m.style.width = width === undefined ? '' : `${width}px`;
           return { width: m.offsetWidth, height: m.offsetHeight };
         };
-        const area = SCROLL_STOPS[i];
+        const area = stops[i];
         let tip: Tip;
         if (area) {
           const ring = { left: area.left * scale, top: area.top * scale, width: area.width * scale, height: area.height * scale };
@@ -91,13 +113,13 @@ export function ScrollTour({ alt, steps }: DemoProps) {
     observer.observe(root);
     for (const m of measurers.current) if (m) observer.observe(m);
     return () => observer.disconnect();
-  }, [steps]);
+  }, [steps, stops]);
 
   const src = imageSrc(PHOTO.src);
   if (steps.length === 0) return <img src={src} alt={alt} width={PHOTO.width} height={PHOTO.height} />;
 
-  const ringed = SCROLL_STOPS[step];
-  const area = areaAt(step);
+  const ringed = stops[step];
+  const area = areaAt(stops, step);
   const tip = tips?.[step];
   const nav = <TourNav step={step} count={steps.length} go={go} move={move} />;
   const text = (html: string) => <div className="card-tour-text markdown" dangerouslySetInnerHTML={{ __html: html }} />;
