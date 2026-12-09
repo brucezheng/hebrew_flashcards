@@ -64,6 +64,9 @@ jobs:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
+      # The Firebase CLI won't run without firebase.json, so it needs the repo.
+      - uses: actions/checkout@v7
+
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -74,8 +77,14 @@ jobs:
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/service-account.json"
           printf '%s' "$SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          firebase() { npx --yes firebase-tools@15 "$@" --project "$PROJECT_ID"; }
           # The channel may already be gone (expired, or the deploy never ran).
-          npx --yes firebase-tools@15 hosting:channel:delete "$CHANNEL_ID" \
-            --project "$PROJECT_ID" --force \
-            || echo "No preview channel $CHANNEL_ID to delete."
-          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
+          # Anything else that goes wrong fails the job, so it doesn't go unseen:
+          # the site only holds 50 preview channels.
+          channels=$(firebase hosting:channel:list --json)
+          if grep -q "/channels/$CHANNEL_ID\"" <<< "$channels"; then
+            firebase hosting:channel:delete "$CHANNEL_ID" --force
+          else
+            echo "No preview channel $CHANNEL_ID to delete."
+          fi
