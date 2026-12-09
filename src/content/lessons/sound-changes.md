@@ -33,6 +33,17 @@ Turns out, it's likely that the word *prove* used to rhyme with *love* as well, 
 
 We'll cover one more example before looking at how this has happened in Hebrew.
 
+## Quiz: Language Sound Shifts
+
+- True: Spoken languages change without intervention.
+  It happens automatically, which is how Latin *ratiōnem* slowly turned into the *reason* we say today.
+- False: A language is always written the way it's spoken at the time.
+  Writing can be far removed from speech. The Japanese creation myth was written in Classical Chinese, not Japanese.
+- True: In Shakespeare's time, *prove* could rhyme with *love*.
+  That's how he could rhyme *proved* with *loved* in a sonnet. Since then in English, the rhyme broke.
+- True: The *v* in *prove* started out as a *b*.
+  In Latin it was *probare*. Between vowels, the *b* softened to *v*. This happens in Hebrew too!
+
 ## How spelling gets outdated
 
 Remember this word?
@@ -47,33 +58,41 @@ So the *k* in *knight* was used at some point, but stopped being said at some po
 
 So sounds can change in a word fairly quickly, but writing is "stickier", in the sense that sometimes it doesn't seem to change very quickly when the pronunciation of the word moves on.
 
-### The Hebrew word *Kokhav* (Star)
+### How did Kaf get two sounds? The Hebrew word *Kokhav* (Star)
 
-Hebrew spelling got stuck in the same way. Here's כּוֹכָב *kokhav*, "star". Watch its two Kafs (כ): when the word was first written down, both said *k*.
+Something similar happened to Hebrew. Here's the history for כּוֹכָב *kokhav*, "star". Watch its two Kafs (כ): when the word was first written down, both said *k*, but eventually the sounds diverged.
 
 ![The word kokhav, star, from before Hebrew to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from kawkabu to today's koxav. Picking another time moves the sounds to their new places: the ending drops off, the w merges into the vowel to make a long o, then the second k softens to kh and the b to v after a vowel, while the first k stays hard.](demo:sound-changes?word=kokhav)
 
-So one letter ended up with two sounds, even in the same word, and the spelling had no way to show which. The Masoretes' answer was a dot, the dagesh: a hard sound gets a dot in the middle, a soft one doesn't. You'll meet it properly in the Dagesh lesson.
+So originally the spelling was quite simple, and Kaf (כ) only had to represent a single sound. However, because the language evolved, a single letter ended up with two sounds, even in the same word. The Masoretes decided to address this ambiguity with a marking.
 
-## Hebrew's sounds moved too
+![A flow chart. Does the Kaf make a hard sound? Yes, k: add a dagesh, a dot in its middle, here in red. No, kh: no dagesh.](images/ink/kaf-dagesh-flow.png)
 
-Hebrew went through the same thing. Scribes copied the Bible letter for letter for centuries, careful not to change a thing. Meanwhile the way people read those letters out loud kept drifting, just like *reason* did.
-
-By the time the diacritics were added, between the 6th and 10th centuries AD, the people adding them were writing down how the text was read in their own day. So the vowel points and dots are a snapshot, like one row of that timeline, for Hebrew. They didn't change a single letter. They only added marks around the letters, for the sounds the letters alone couldn't show.
-
-The next two lessons are about exactly that:
-
-- **Shin and Sin.** One letter, ש, writes two different sounds. A dot on its right or left arm tells you which.
-- **Dagesh.** Over time, ב, כ and פ each came to have a hard sound and a soft sound, depending on where they fall in a word. The letters stayed the same, so a dot in the middle marks the hard one.
+This is a diacritic!
 
 ## Quiz: Sound changes
 
-- True: Spelling often keeps sounds that people stopped saying long ago.
-  Like the *k* and *gh* in *knight*, which were both said in Chaucer's time.
+- False: The *k* in *knight* was never pronounced.
+  It was originally pronounced! The sound faded away but the spelling kept the *k*.
 - True: In Shakespeare's time, *reason* sounded a lot like *raisin*.
   That's why Falstaff's line about reasons and blackberries got a laugh.
-- False: The diacritics changed some of the Hebrew letters to match how they were read.
+- True: The Masoretes didn't want to modify the Hebrew letters, so they added extra marks instead.
   They left every letter alone and added marks around them.
+
+## Hebrew's letter sound variants
+
+So now we're ready to revisit the Hebrew letters that have multiple sounds. For reference, here they are:
+
+![The alphabet chart with the letters that have more than one sound in red: ב Bet, ו Vav, כ Kaf, פ Pe, ש Shin](demo:alphabet-chart?letters=בוכפש&play=no&sounds=no)
+
+If you were attentive, you may have noticed that **Vav (ו)** is one of them. We didn't mention this during the letter lesson but technically **Vav (ו)** does have different sounds as well.
+
+## Sounds: Letters with two sounds
+
+- ש
+- ב
+- פ
+- כ
 
 ## Complete
 

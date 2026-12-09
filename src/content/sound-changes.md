@@ -96,24 +96,24 @@ Modern Hebrew says *yom*, with a shorter *o*. Everyday Hebrew leaves the dots of
 
 ## kokhav: before-hebrew
 
-Where it starts: something like *kawkabu*, "star". Arabic still says *kawkab*. Every consonant is hard.
+Initially, it was something like *kawkabu*, "star". In Arabic today, it's *kawkab*. Every consonant is hard.
 
 ## kokhav: early-hebrew
 
-The ending wore off. The word gets written down, and each sound gets a letter: both כ are *k*, ב is *b*, and the *w* is Vav (ו), which back then said *w*.
+The ending was lost. The word is written down, and the mapping is simple: *k* is כ, *b* is ב, and the *w* is Vav (ו), which back was pronounced as *w*.
 
 ## kokhav: later-hebrew
 
-The *aw* smoothed out into a long *o*. Nobody said the *w* any more, but the Vav stayed in the spelling.
+The *aw* smoothed out into a long *o*. The *w* was lost, but but the Vav remained, just like the "k" in "knight",
 
 ## kokhav: second-temple
 
-The split. Right after a vowel, *k* softened to *kh* and *b* to *v*. The first *k* has no vowel before it, so it stayed hard. Now one letter, כ, had two sounds in the same word.
+Due to Aramaic influence, the sounds for `k` and `b` split into `k`/`kh` and `b`/`v`. Now the כ in this word is pronounced in two ways.
 
 ## kokhav: masoretes
 
-The Masoretes marked it with a dagesh: look for the dot inside the first Kaf in the spelling above. It says "hard *k*". The second Kaf and the Bet have no dot, so they're soft.
+The Masoretes marked the two different pronunciations of כ using a dot, called a **dagesh**.
 
 ## kokhav: today
 
-Modern Hebrew says *kokhav*, with a shorter *o*, and leaves the dots off.
+Modern Hebrew says *kokhav*, with a shorter *o*, and doesn't use diacritics because everyone can remember the pronunciation.

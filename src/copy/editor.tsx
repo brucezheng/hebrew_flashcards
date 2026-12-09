@@ -72,7 +72,10 @@ export function EditableCopy({ copy, children }: { copy: Copy; children: ReactNo
   const open = (e: SyntheticEvent) => {
     // A demo in the copy (the letter card tour, the alphabet chart) keeps working:
     // its buttons and letters are for using, and the text around it opens the editor.
-    if (e.target instanceof Element && e.target.closest('.md-demo')) return;
+    // Copy a demo draws itself (the sound changes demo's notes) sits inside the demo,
+    // so only a demo within this copy is left alone, not one around it.
+    const demo = e.target instanceof Element ? e.target.closest('.md-demo') : null;
+    if (demo && e.currentTarget.contains(demo)) return;
     e.preventDefault(); // don't follow links in the copy
     e.stopPropagation(); // or trigger the page's own click and key handlers
     setDraft(copy.text);

@@ -6,6 +6,7 @@ A learning app for Biblical Hebrew: lessons, practice and flashcards. See [READM
 npm run dev     # local app; "Edit copy" saves text straight to src/content/
 npm test        # Vitest
 npm run build   # type-check and build
+npm run images  # re-render the text images in public/images/ink/ (add -- <file>.png for just one)
 ```
 
 Interface text and lesson text live in `src/content/` (Markdown), not in components. Add new UI strings to `src/content/ui.md` and `UI_KEYS` in `src/copy/content.ts`.

@@ -2169,6 +2169,12 @@ button.sound:focus-visible {
   opacity: 0.45;
 }
 
+/* A sound picked in a sounds practice, before Check. */
+.option.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
 .feedback {
   margin-top: 1rem;
   padding-top: 0.75rem;

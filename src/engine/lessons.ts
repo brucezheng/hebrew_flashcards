@@ -82,12 +82,14 @@ export interface Section {
  * to ask. 'letters': the letters, as the lessons teach them, their notes from
  * the Letters cards as their tips. 'words': the words, and every letter the
  * answers can be read as: those taught so far, and the ones with marks in the
- * words (שׁ, שׂ), for spotting look-alikes.
+ * words (שׁ, שׂ), for spotting look-alikes. 'sounds': letters with two sounds,
+ * as the Letters lessons first taught them (ב b and v), to pick both of.
  */
 export type Exercise =
   | { kind: 'quiz'; source: Copy; questions: TrueFalse[] }
   | { kind: 'letters'; source: Copy; items: LessonItem[] }
-  | { kind: 'words'; source: Copy; words: WordItem[]; known: LessonItem[] };
+  | { kind: 'words'; source: Copy; words: WordItem[]; known: LessonItem[] }
+  | { kind: 'sounds'; source: Copy; items: TaughtLetter[] };
 
 /** A words lesson's rounds. */
 export interface Rounds {
@@ -184,6 +186,18 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
             if (bare !== item.id && byLetter.get(bare)?.taught) asWritten.add(bare);
           }
           return { kind: 'letters', source: exercise.source, items };
+        }
+        if (exercise.kind === 'sounds') {
+          const items = exercise.letters.map((letter) => {
+            const taught = taughtLetter(letter, byLetter);
+            if (!taught) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
+            const sounds = soundsOf(taught);
+            if (sounds.length !== 2) {
+              throw new Error(`Lesson ${lesson.id}: ${letter} (${taught.name}) has ${sounds.length === 1 ? 'one sound' : `${sounds.length} sounds`}; a sounds practice asks for a letter's two`);
+            }
+            return taught;
+          });
+          return { kind: 'sounds', source: exercise.source, items };
         }
         if (exercise.kind !== 'words') return exercise;
         const read = asWritten.size ? letterTable(letters, asWritten) : table;
@@ -496,6 +510,69 @@ function previewOf(exercises: Exercise[][]): LessonItem[] {
  */
 export function exerciseLesson(lesson: Lesson, items: LessonItem[]): Lesson {
   return { ...lesson, review: false, practiceItems: items, known: items, asks: [] };
+}
+
+// ---------- Sounds practice ----------
+
+/**
+ * A reading page's sounds practice ("## Sounds"): "What two sounds does this
+ * letter make?" for each of its letters, picking both from SOUND_OPTIONS. The
+ * sounds that aren't the letter's are the other letters' in the practice, so it
+ * tells their pairs apart. A miss comes back RETRY_GAP questions later.
+ */
+export const SOUND_OPTIONS = 4;
+
+export interface SoundsQuestion {
+  item: TaughtLetter;
+  /** Its sounds and some of the other letters', in display order. */
+  options: string[];
+}
+
+export interface SoundsPractice {
+  /** Questions still to answer; queue[0] is the current one. */
+  queue: SoundsQuestion[];
+  /** Questions answered with both sounds so far. */
+  correct: number;
+  /** Answers that missed one or both so far. */
+  missed: number;
+}
+
+/** A letter's sounds, as its transliterations: ב is b and v. */
+export const soundsOf = (item: Pick<TaughtLetter, 'translit' | 'also'>): string[] => [item.translit, ...item.also];
+
+/** A letter's sounds and enough of the other letters' to make SOUND_OPTIONS, shuffled. */
+export function soundOptions(item: TaughtLetter, items: TaughtLetter[], random: Random = Math.random): string[] {
+  const own = soundsOf(item);
+  const others = [...new Set(items.filter((i) => i.id !== item.id).flatMap(soundsOf))].filter((s) => !own.includes(s));
+  return shuffle([...own, ...shuffle(others, random).slice(0, SOUND_OPTIONS - own.length)], random);
+}
+
+export function startSoundsPractice(items: TaughtLetter[], random: Random = Math.random): SoundsPractice {
+  const queue = shuffle(items, random).map((item) => ({ item, options: soundOptions(item, items, random) }));
+  return { queue, correct: 0, missed: 0 };
+}
+
+/** How the sounds picked fit the letter: both of its sounds, one of them (a near miss), or neither. */
+export type SoundsMark = 'right' | 'close' | 'miss';
+
+export function markSounds(item: TaughtLetter, picked: string[]): SoundsMark {
+  const own = soundsOf(item);
+  const hits = picked.filter((p) => own.includes(p)).length;
+  if (hits === own.length && picked.length === own.length) return 'right';
+  return hits > 0 ? 'close' : 'miss';
+}
+
+/** The practice's letter a sound belongs to (kh is Kaf's), to say whose a wrong pick was. */
+export const soundOwner = (sound: string, items: TaughtLetter[]): TaughtLetter | undefined => items.find((i) => soundsOf(i).includes(sound));
+
+/** Past the current question. A miss sends it back RETRY_GAP questions later, with fresh options. */
+export function advanceSounds(practice: SoundsPractice, right: boolean, items: TaughtLetter[], random: Random = Math.random): SoundsPractice {
+  const [current, ...rest] = practice.queue;
+  if (!current) return practice;
+  if (right) return { ...practice, queue: rest, correct: practice.correct + 1 };
+  const retry: SoundsQuestion = { ...current, options: soundOptions(current.item, items, random) };
+  const at = Math.min(RETRY_GAP, rest.length);
+  return { ...practice, queue: [...rest.slice(0, at), retry, ...rest.slice(at)], missed: practice.missed + 1 };
 }
 
 /** Move past the current question. A wrong answer sends it back RETRY_GAP questions later, reshuffled. */

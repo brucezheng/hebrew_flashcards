@@ -78,6 +78,10 @@ This letter has two sounds, so it has two transliterations. Type one of them. Ei
 
 Now type the other one.
 
+## quiz.sounds-prompt
+
+What two sounds does this letter make? Pick both.
+
 ## quiz.sound-same
 
 That's the one you already typed! This letter has a second transliteration too. What's the other one?

@@ -69,11 +69,18 @@ describe('readingPages', () => {
       readingPages(file, intro('Page one.'), [section('Sight Reading: a', '- שׁמים'), section('Sight Reading: b', '- עשׂה')]),
     ).toThrow(/same kind/);
   });
+
+  it('reads a sounds section as letters, and needs two of them for the sounds that are wrong', () => {
+    const { exercises } = readingPages(file, intro('Page one.'), [section('Sounds: Two each', '- ש\n- ב')]);
+    expect(exercises[0]).toEqual([{ kind: 'sounds', source: section('Sounds: Two each', '- ש\n- ב'), letters: ['ש', 'ב'] }]);
+    expect(() => readingPages(file, intro('Page one.'), [section('Sounds', '- ש')])).toThrow(/at least two letters/);
+    expect(() => readingPages(file, intro('Page one.'), [section('Sounds', '- ש\n- ש')])).toThrow(/listed twice/);
+  });
 });
 
 describe('pageHeadingProblem', () => {
   it('refuses a heading that would make a page into a quiz, practice or sight reading', () => {
-    for (const name of ['Quiz', 'Quiz: Alef', 'Practice', 'Practice: Bet', 'Sight Reading', ' Sight Reading: words ']) {
+    for (const name of ['Quiz', 'Quiz: Alef', 'Practice', 'Practice: Bet', 'Sight Reading', ' Sight Reading: words ', 'Sounds', 'Sounds: Bet']) {
       expect([name, pageHeadingProblem(name)]).toEqual([name, expect.any(String)]);
     }
   });

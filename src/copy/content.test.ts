@@ -52,7 +52,7 @@ describe('content files', () => {
     }
   });
 
-  it('give alphabet charts only a `letters` parameter, of letters on the chart', () => {
+  it('give alphabet charts a `letters` parameter, of letters on the chart, and only `play=no` or `sounds=no` besides', () => {
     const charts = contentFiles.flatMap((file) => {
       const doc = copyDoc(file);
       const text = [doc.intro, ...doc.sections.map((sec) => sec.body)].join('\n');
@@ -64,8 +64,10 @@ describe('content files', () => {
       // Nothing, or a query: `demo:alphabet-charts` or `demo:alphabet-chart/…` would draw nothing.
       expect(rest === '' || rest.startsWith('?'), where).toBe(true);
       const params = new URLSearchParams(rest.slice(1));
-      expect([...params.keys()].filter((k) => k !== 'letters'), where).toEqual([]);
+      expect([...params.keys()].filter((k) => !['letters', 'play', 'sounds'].includes(k)), where).toEqual([]);
       expect(() => chartMarks(params.get('letters') ?? undefined), where).not.toThrow();
+      // Anything but `no` would quietly do nothing: both are on unless turned off.
+      for (const key of ['play', 'sounds']) if (params.has(key)) expect(params.get(key), `${where}: ${key}`).toBe('no');
     }
   });
   it('give dagesh letters a `letter` parameter, one a dagesh hardens', () => {

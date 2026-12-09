@@ -22,7 +22,9 @@ import { PSALM_2 } from './psalm2';
 //                                      "## Practice": a list of letters
 //                                      ("- שׁ"), each asked three ways;
 //                                      "## Sight Reading": a list of words
-//                                      ("- שׁמים") to transliterate.
+//                                      ("- שׁמים") to transliterate;
+//                                      "## Sounds": a list of letters with
+//                                      two sounds ("- ב"), each asking for both.
 //                                      Headings must differ, so use
 //                                      "## Quiz: <page>" for several.
 //                                    'letters' lessons: one section per letter
@@ -123,13 +125,14 @@ function glossed(bank: WordBankEntry[]): WordBankEntry[] {
 /**
  * In a reading lesson, the sections that ask about the page before them
  * instead of being a page: "## Quiz" (true/false questions), "## Practice"
- * (letters) and "## Sight Reading" (words). Anything after a colon tells
- * several apart: "## Quiz: <anything>".
+ * (letters), "## Sight Reading" (words) and "## Sounds" (letters' two sounds).
+ * Anything after a colon tells several apart: "## Quiz: <anything>".
  */
 const EXERCISE_SECTIONS: { heading: RegExp; kind: PageExercise['kind'] }[] = [
   { heading: /^Quiz(?::|$)/, kind: 'quiz' },
   { heading: /^Practice(?::|$)/, kind: 'letters' },
   { heading: /^Sight Reading(?::|$)/, kind: 'words' },
+  { heading: /^Sounds(?::|$)/, kind: 'sounds' },
 ];
 /** In any lesson, the text on its "Lesson complete" screen. */
 const COMPLETE_SECTION = 'Complete';
@@ -174,6 +177,7 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
     case 'quiz':
       return { kind, source, questions: parseTrueFalse(source.text) };
     case 'letters':
+    case 'sounds':
       return { kind, source, letters: parseList(source.text).map(nfc) };
     case 'words':
       // A word's meaning is its unpointed spelling's, from src/data/glosses.ts.
@@ -182,7 +186,7 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
 }
 
 const exerciseSize = (exercise: PageExercise) =>
-  exercise.kind === 'quiz' ? exercise.questions.length : exercise.kind === 'letters' ? exercise.letters.length : exercise.words.length;
+  exercise.kind === 'quiz' ? exercise.questions.length : exercise.kind === 'words' ? exercise.words.length : exercise.letters.length;
 
 /**
  * A reading lesson's pages and what each asks after it. `intro` is the text
@@ -216,7 +220,9 @@ export function readingPages(
     }
     if (exerciseSize(exercise) === 0) throw new Error(`${where}: nothing to ask`);
     if (exercise.kind === 'letters' && exercise.letters.length < 2) throw new Error(`${where}: a practice needs at least two letters, to pick between`);
-    const listed = exercise.kind === 'letters' ? exercise.letters : exercise.kind === 'words' ? exercise.words.map((w) => w.word) : [];
+    // A letter's own two sounds plus two of the others' make the four to pick from.
+    if (exercise.kind === 'sounds' && exercise.letters.length < 2) throw new Error(`${where}: a sounds practice needs at least two letters, for the sounds that aren't right`);
+    const listed = exercise.kind === 'quiz' ? [] : exercise.kind === 'words' ? exercise.words.map((w) => w.word) : exercise.letters;
     const twice = listed.find((item, i) => listed.indexOf(item) !== i);
     if (twice) throw new Error(`${where}: ${twice} is listed twice`);
     before.push(exercise);

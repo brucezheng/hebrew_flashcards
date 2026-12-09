@@ -1,18 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
 import {
   advance,
+  advanceSounds,
   chooseOptions,
   exerciseLesson,
   isSameAsFirst,
   letterWord,
+  markSounds,
   nextCheckStep,
   pageOf,
   pageWays,
   placeAt,
   progressThrough,
   readingsLeft,
+  soundOwner,
+  soundsOf,
   startPractice,
+  startSoundsPractice,
   typedName,
   type CheckStep,
   type Lesson,
@@ -20,6 +25,7 @@ import {
   type PageWay,
   type Practice,
   type Question,
+  type TaughtLetter,
 } from '../engine/lessons';
 import { answerQuiz, startQuiz, type Quiz } from '../engine/quiz';
 import {
@@ -356,7 +362,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
-      if (phase.name === 'words' || exercise?.kind === 'words') return; // the word practice handles its own keys
+      if (phase.name === 'words' || exercise?.kind === 'words' || exercise?.kind === 'sounds') return; // these handle their own keys
       const go = e.key === 'Enter' || e.key === ' ';
       if (go && isChartButton(e.target)) return; // Play, or a letter: the button's own click
       if (e.key === 's' || e.key === 'S') {
@@ -418,7 +424,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** The label of the button that goes on from page `page` (0 is the first page) by `way`. */
   const wayLabel = (page: number, way: PageWay) => {
     const asks = lesson.exercises[page]?.[0];
-    if (way === 'ask' && asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading' }[asks.kind];
+    if (way === 'ask' && asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading', sounds: 'Start practice' }[asks.kind];
     return page < lesson.pages.length ? 'Next page' : 'Finish lesson';
   };
   /** The main button at the bottom of page `page`, the one Enter presses. */
@@ -483,6 +489,19 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         header={<ExerciseSource source={exercise.source} />}
         onFinish={() => beginExercise(page, index + 1)}
         onExit={onExit}
+      />
+    );
+  }
+
+  if (phase.name === 'exercise' && exercise?.kind === 'sounds') {
+    const { page, index } = phase;
+    return (
+      <SoundsSession
+        key={`page-sounds-${phase.run}`}
+        title={`${exerciseTitle(page)} · practice`}
+        items={exercise.items}
+        header={<ExerciseSource source={exercise.source} />}
+        onFinish={() => beginExercise(page, index + 1)}
       />
     );
   }
@@ -1283,6 +1302,129 @@ function DoneActions({
 }
 
 /** Which question this is, out of all asked so far plus those left (see progressThrough). */
+/**
+ * A reading page's sounds practice: "What two sounds does this letter make?"
+ * for each of its letters, picking both from a few, then Check. A miss shows
+ * the letter's two sounds and whose a wrong pick is, and comes back a few
+ * questions later without a word about it.
+ */
+function SoundsSession({ title, items, header, onFinish }: { title: string; items: TaughtLetter[]; header: ReactNode; onFinish: () => void }) {
+  const [practice, setPractice] = useState(() => startSoundsPractice(items));
+  const [picked, setPicked] = useState<string[]>([]);
+  const [checked, setChecked] = useState(false);
+  const question = practice.queue[0];
+  const wanted = soundsOf(question.item).length;
+
+  const toggle = (sound: string) => {
+    if (checked) return;
+    setPicked((now) => (now.includes(sound) ? now.filter((s) => s !== sound) : now.length < wanted ? [...now, sound] : now));
+  };
+  const check = () => {
+    if (picked.length === wanted) setChecked(true);
+  };
+  const proceed = () => {
+    if (!checked) return;
+    const after = advanceSounds(practice, markSounds(question.item, picked) === 'right', items);
+    if (after.queue.length === 0) return onFinish();
+    setPractice(after);
+    setPicked([]);
+    setChecked(false);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+      const n = Number(e.key);
+      if (!checked && n >= 1 && n <= question.options.length) {
+        e.preventDefault();
+        toggle(question.options[n - 1]);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        if (isTabbedButton(e.target)) return; // a sound or the button reached with Tab: its own click
+        e.preventDefault();
+        if (checked) proceed();
+        else check();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const answered = practice.correct + practice.missed;
+  const { item, options } = question;
+  const own = soundsOf(item);
+  const mark = checked ? markSounds(item, picked) : null;
+  const strays = picked.filter((p) => !own.includes(p));
+  return (
+    <div className="session lesson">
+      <div className="session-bar">
+        <span className="mode-badge">{title}</span>
+        <ProgressCount answered={answered} left={practice.queue.length} />
+      </div>
+      <ProgressBar answered={answered} left={practice.queue.length} />
+      {header}
+      <div className="card quiz-card sounds-card" data-answer={own.join(' ')}>
+        <Markdown copy={ui('quiz.sounds-prompt')} className="quiz-prompt" />
+        <div className="card-front">
+          <He className="quiz-glyph">{item.id}</He>
+          {checked && <PlayButton text={item.hebrewName} />}
+        </div>
+        <div className="options" role="group" aria-label="Sounds">
+          {options.map((sound, i) => {
+            const on = picked.includes(sound);
+            const state = !checked ? (on ? 'picked' : '') : own.includes(sound) ? 'right' : on ? 'wrong' : 'dim';
+            return (
+              <button
+                key={sound}
+                type="button"
+                className={`option ${state}`}
+                data-sound={sound}
+                aria-pressed={on}
+                disabled={checked || (!on && picked.length === wanted)}
+                onClick={() => toggle(sound)}
+              >
+                <kbd>{i + 1}</kbd>
+                <Translit text={sound} />
+              </button>
+            );
+          })}
+        </div>
+        {mark && (
+          <div className={`feedback ${mark === 'right' ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+            <p className="feedback-head">{feedbackHead(mark === 'right', mark === 'close')}</p>
+            <p>
+              {item.name} (<He className="inline-he">{item.id}</He>) makes <Translit text={own[0]} /> and <Translit text={own[1]} />.
+            </p>
+            {strays.map((sound) => {
+              const owner = soundOwner(sound, items);
+              return (
+                owner && (
+                  <p key={sound}>
+                    You picked <Translit text={sound} />, one of {owner.name}'s (<He className="inline-he">{owner.id}</He>) sounds.
+                  </p>
+                )
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <div className="actions">
+        {checked ? (
+          <button type="button" className="primary wide" onClick={proceed}>
+            Continue <kbd>Enter</kbd>
+          </button>
+        ) : (
+          <button type="button" className="primary wide" disabled={picked.length < wanted} onClick={check}>
+            Check <kbd>Enter</kbd>
+          </button>
+        )}
+      </div>
+      <p className="keys-hint">
+        <kbd>1</kbd>–<kbd>{options.length}</kbd> pick · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
+      </p>
+    </div>
+  );
+}
+
 function ProgressCount({ answered, left }: { answered: number; left: number }) {
   const { current, total } = progressThrough(answered, left);
   return (
