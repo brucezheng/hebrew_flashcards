@@ -121,7 +121,7 @@ Hebrew, however, was much closer to Phoenician, both linguistically and phonetic
 
 ### How "no vowels" works in Hebrew writing
 
-In modern Hebrew, the majority of written text still omits vowels. For example:
+Modern Hebrew still uses an abjad, which transcribes no vowels. For example:
 
 ![אני אוהב לקרוא ספרים](images/ink/abjad-unpointed.png)
 
