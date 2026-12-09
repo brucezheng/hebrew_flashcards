@@ -106,7 +106,7 @@ export function resolveRoute(pathname: string, search: string, known: Known): Ro
   return HOME;
 }
 
-/** One level up, where Esc goes (and the top bar's Lessons link, from a lesson). None from Lessons or Reference. */
+/** One level up, where Esc goes (and a Link with `up`, like the top bar's Lessons). None from Lessons or Reference. */
 export function parentOf(route: Route): Route | null {
   switch (route.name) {
     case 'lessons':

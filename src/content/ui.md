@@ -30,6 +30,14 @@ There's no Hebrew voice on this device, so most audio buttons won't play yet. On
 
 Reference
 
+## nav.lessons
+
+Lessons
+
+## nav.reference
+
+Reference
+
 ## title.legacy
 
 Flashcards

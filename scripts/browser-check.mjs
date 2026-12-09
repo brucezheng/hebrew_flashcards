@@ -477,6 +477,14 @@ await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
   await page.locator('.section-nav').getByRole('link', { name: 'Lessons' }).click();
   await page.waitForURL((url) => url.pathname === '/');
   check((await entries()) === atAlefAgain, `Lesson 1: the top bar's Lessons link from page 2 goes home through history too (${path()})`);
+  // And so does the app's name beside it.
+  await page.click('[data-lesson=alphabet-1]');
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/lessons/alphabet-1/2');
+  const atAlefOnceMore = await entries();
+  await page.locator('.top .brand').click();
+  await page.waitForURL((url) => url.pathname === '/');
+  check((await entries()) === atAlefOnceMore, `Lesson 1: the app's name in the top bar goes home through history too (${path()})`);
   await page.click('[data-lesson=alphabet-1]');
   await page.getByTestId('lesson-intro').waitFor();
 }

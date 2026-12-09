@@ -309,13 +309,13 @@ export function App() {
     <RouterProvider router={router}>
       <div className="app">
         <header className="top">
-          <Link to={{ name: 'lessons' }} className="brand" aria-label={appName}>
+          <Link to={{ name: 'lessons' }} up className="brand" aria-label={appName}>
             <span lang="he" dir="rtl" className="he">
               עִבְרִית
             </span>{' '}
             <span className="brand-text">{appName}</span>
           </Link>
-          <SectionNav route={route} onUp={up} />
+          <SectionNav route={route} />
           <div className="top-actions">
             <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />

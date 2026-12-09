@@ -68,7 +68,7 @@ export function backSteps(go: (delta: number) => void, timer: Timer = realTimer,
 }
 
 /**
- * How going up (Esc, or the top bar's Lessons link from a lesson) gets to `parentPath`: the number of
+ * How going up (Esc, or a Link with `up` such as the top bar's Lessons) gets to `parentPath`: the number of
  * entries to go back, or 0 to open it as a new entry. Back when this entry was
  * opened from there, as it usually was, so history doesn't stack a copy. A
  * lesson's later pages count how many pages back its first is (`depth`) and
