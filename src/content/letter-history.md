@@ -4,7 +4,7 @@ Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing sys
 
 ## egyptian
 
-Egyptian writing had hundreds of pictures. Around 1900–1700 BCE, people in Egypt and Sinai who spoke a language close to Hebrew borrowed a few of them to write their own words. Each picture stood for the first sound of its name in their language: an ox head, *ʾalp*, wrote the sound at the start of *ʾalp*.
+Egyptian wasn't written with an alphabet, and had hundreds of glyphs. However, around 1900–1700 BCE, people in Egypt and Sinai who spoke a language close to Hebrew reused a small set of the glyphs to write down their language phonetically. Each picture stood for the first sound of its name in their language: an ox head, *ʾalp*, wrote the sound at the start of *ʾalp*.
 
 Some of these matches are best guesses (they have a dashed border), and for three letters, no one knows the picture.
 
