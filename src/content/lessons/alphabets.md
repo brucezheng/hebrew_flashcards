@@ -133,7 +133,7 @@ These dots are *not* a part of the original writing system. In Jesus' time, ther
 
 *Dead Sea Scroll 4Q162, at the Jordan Museum in Amman. Photo by Berthold Werner (cropped and brightened), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Amman_BW_13.JPG)*
 
-The vowel markings were added much later between the 6th and 10th century AD by communities that were linguistically far removed from the Hebrew of the Bible. So like us, they were people that basically didn't know Hebrew very well (compared to a 1st century Rabbi) but wanted help with reading it.
+The vowel markings were added much later, between the 6th and 10th centuries AD, by the **Masoretes**. They were Jewish scribes and scholars, mostly in Tiberias, by the Sea of Galilee, and in Babylonia. Their name comes from *masorah*, "tradition": their job was to pass the text down exactly, along with the traditional way of reading it aloud. By their time, Hebrew hadn't been an everyday spoken language for centuries. They spoke Aramaic, and later Arabic. So like us, they were people that basically didn't know Hebrew very well (compared to a 1st century Rabbi) but wanted help with reading it.
 
 This explains another thing - why they are dots. These are annotative of the text, and prevent a level of tampering with the text itself that would have made faith communities uncomfortable. They are also why they look so weird and are super difficult to read (my opinion).
 
