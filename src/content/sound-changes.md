@@ -1,6 +1,6 @@
 # Sound changes
 
-Notes for the sound changes demo (`demo:sound-changes`, in the Language Sound Shifts lesson), one for each point in a word's history, shown under its pronunciation. The code looks each one up by its `##` heading, `<word>: <stage>`, so change the text under a heading, not the heading. The sounds themselves are in `src/data/soundChanges.ts`.
+Notes for the sound changes demo (`demo:sound-changes`, in the Diacritics lessons), one for each point in a word's history, shown under its pronunciation. The code looks each one up by its `##` heading, `<word>: <stage>`, so change the text under a heading, not the heading. The sounds themselves are in `src/data/soundChanges.ts`.
 
 ## reason: latin
 

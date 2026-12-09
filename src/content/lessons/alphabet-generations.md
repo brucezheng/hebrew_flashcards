@@ -1,0 +1,58 @@
+# Here Are the Generations of Alphabets
+
+Here's something you may not know: because you know English, you already have a head start on the Hebrew alphabet. The Hebrew and English alphabets are related! They're both descended from the Phoenician alphabet. Here's a family tree you can explore:
+
+![The alphabet family tree: Egyptian glyphs, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
+
+### One shall not use two alphabets
+
+You may have noticed that the family tree has two Hebrews in it: Paleo-Hebrew, and "Hebrew", which probably looks more familiar to you. And the Hebrew alphabet isn't descended from Paleo-Hebrew, but from Aramaic! What happened?
+
+**Hebrew's first alphabet.** Paleo-Hebrew is what Isaiah would have written with. It's carved into the wall of King Hezekiah's water tunnel under Jerusalem, around 700 BCE. It's also on two tiny silver scrolls from around 600 BCE, with "The LORD bless you and keep you" (Numbers 6:24). They're the oldest Bible verses ever found.
+
+Meanwhile, Aramaic was the *lingua franca* of the Near East: the everyday language of the Babylonians, and later the language the Persians ran their empire in.
+
+**So what changed?** With lots of language questions, the answer is imperialism. In 586 BCE, Babylon destroyed Jerusalem and took many of its people into exile. Under the Babylonians and Persians, Jewish scribes did what everyone around them did: they wrote in Aramaic, using the Aramaic script. Before long they were writing Hebrew with those letters too, and that evolved into the "square script" Hebrew we recognize today.
+
+Paleo-Hebrew didn't vanish. The Samaritans still write with a descendant of it today. And some of the Dead Sea Scrolls write God's name in it, right in the middle of the new letters. Here's one:
+
+![Part of the Great Psalms Scroll, a Dead Sea Scroll written in square script, with God's name in Paleo-Hebrew. Each part is pointed out in turn.](demo:scroll-tour)
+
+1. This is part of the Great Psalms Scroll, found in a cave by the Dead Sea. It was copied about 2,000 years ago, and this bit is from Psalm 118. Use the arrows to look around.
+2. Nearly all of it is in square script, the letters you're about to learn. This line is the end of the psalm: "…for he is good; his love endures forever. Hallelujah!"
+3. But these four letters look different. They're Paleo-Hebrew, and they spell God's name, YHWH: "Give thanks to YHWH…" Read right to left, that's Yod, He, Vav and He. He is the one that looks like a little rake, and it's in there twice.
+4. Once you can spot the rakes, you'll see God's name all over. It's in this little piece of the scroll eight times, and twice in this line alone: "YHWH's right hand is lifted high, YHWH's right hand does mighty things" (Psalm 118:16).
+5. Nobody knows for sure why scribes did this. It may have been out of reverence: it sets God's name apart from every other word on the page.
+
+*Psalm 118 in the Great Psalms Scroll (11Q5). Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Psalm_118_11Q5.jpg) (cropped)*
+
+Here's God's name in both alphabets, letter by letter. Same four letters, drawn two different ways:
+
+![God's name, YHWH, in Paleo-Hebrew and in square script, letter by letter: Yod, He, Vav and He](images/ink/yhwh-paleo-square.png)
+
+**Changing alphabets isn't that unusual.** It sounds like a big deal, but it happens more than you'd think. Serbian is written with two alphabets today, Cyrillic and Latin, and Serbs read both. Some newspapers are printed in one and some in the other, and Београд and Beograd are the same city (Belgrade).
+
+**The jot.** One easy way to tell square script Hebrew apart from Paleo-Hebrew is Yod (י). In square script, Yod is tiny, the smallest letter of all. In Paleo-Hebrew, it was as big as any other letter.
+
+So when Jesus said "one jot or one tittle shall in no wise pass from the law" (Matthew 5:18), the jot is Yod. What he's saying wouldn't make sense unless Yod was already the smallest letter, so square script must have become standard by then.
+
+To see Yod shrink, pick Paleo-Hebrew in the family tree above, then pick Yod, then Aramaic, then Hebrew.
+
+That's the history of the Hebrew alphabet up to Jesus' time. Next, we'll look at a group that came afterwards, the Masoretes.
+
+## Quiz: Here Are the Generations of Alphabets
+
+- True: The Hebrew and English alphabets are both descended from the Phoenician alphabet.
+  They're cousins! Phoenician split into Greek (which English comes from), Paleo-Hebrew and Aramaic.
+- False: The Hebrew alphabet we use today is descended from Paleo-Hebrew.
+  It comes from Aramaic. Under the Babylonians and Persians, Jewish scribes wrote with the Aramaic script, and it became the square script we use today.
+- True: Some Dead Sea Scrolls write God's name in Paleo-Hebrew.
+  The Great Psalms Scroll writes YHWH in Paleo-Hebrew, right in the middle of square-script letters.
+- False: Switching to a new alphabet almost never happens.
+  It happens more than you'd think. Serbian is written in two alphabets today, Cyrillic and Latin.
+- True: The "jot" Jesus mentions is Yod.
+  Yod is the smallest letter in square script, so square script must have been standard by Jesus' time.
+
+## Complete
+
+Isaiah would have written with Paleo-Hebrew, but by Jesus' time the square script you're about to learn was standard. Next up: the vowels, and why the alphabet left them out.

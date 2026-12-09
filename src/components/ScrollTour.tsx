@@ -4,8 +4,8 @@
 // the rest of it dims, and a tooltip explains what's there. The explanations are
 // the numbered list written straight after `![…](demo:scroll-tour)` in the
 // lesson, one item per stop of the tour in SCROLL_TOURS. `?tour=` picks which
-// tour: `paleo-hebrew` (the default), on the page about Paleo-Hebrew, or
-// `vowels`, on the page about abjads, which rings words written with no vowel
+// tour: `paleo-hebrew` (the default), in the lesson about Paleo-Hebrew, or
+// `vowels`, in the lesson about abjads, which rings words written with no vowel
 // marks and then the phrase they're from.
 //
 // Like the letter card tour (LetterCardTour.tsx), whose look, buttons and
