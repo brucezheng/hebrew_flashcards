@@ -140,7 +140,7 @@ In emulator mode, "Sign in with Google" opens a fake account picker, and data di
 Each open pull request gets its own copy of the app on a Firebase Hosting [preview channel](https://firebase.google.com/docs/hosting/test-preview-deploy), built by [`.github/workflows/preview.yml`](../.github/workflows/preview.yml):
 
 - **Deploy.** Opening a PR, or pushing to it, runs the tests, builds, and deploys to the channel `pr-<number>`. A bot comments the URL on the PR, e.g. `https://hebrew-flashcards-a49f6--pr-12-abc123.web.app`. The URL stays the same across pushes.
-- **Cleanup.** Closing or merging the PR deletes the channel. A channel also expires 30 days after its last deploy, in case cleanup is missed.
+- **Cleanup.** Closing or merging the PR deletes the channel. A channel also expires 30 days after its last deploy, in case cleanup is missed. The site holds at most 50 preview channels; if a deploy fails with `channel quota reached`, list them with `npx firebase-tools hosting:channel:list` and delete the ones for closed PRs with `npx firebase-tools hosting:channel:delete pr-<number>`.
 - **Forks.** PRs from forks don't get repository secrets, so they get no preview.
 - **Same secrets as production.** The workflow uses the `VITE_FIREBASE_*` and `FIREBASE_SERVICE_ACCOUNT_HEBREW_FLASHCARDS_A49F6` secrets that `deploy.yml` already uses. Nothing new needs setting up.
 
