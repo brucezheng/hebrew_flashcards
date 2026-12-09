@@ -9,7 +9,7 @@ Spoken language, like we said, is not invented. It exists more or less organical
 We'll investigate this in English before we explore it in Hebrew, by looking at three lines from Shakespeare.
 
 ### The word "reason"
-To start, let's look at a pun by Shakespeare that has been lost in translation:
+Here's a line from *Henry IV, Part 1* that contains a pun, but it doesn't make sense to us:
 
 > If reasons were as plentiful as blackberries, I would give no man a reason upon compulsion.
 
@@ -23,7 +23,7 @@ OK. How about another one?
 
 ### The word "prove"
 
-Here's a nice line from one of Shakespeare's sonnets:
+Here's a line from Sonnet 116 that would have landed better with the original audience:
 
 > If this be error and upon me **proved**, I never writ, nor no man ever **loved**.
 
