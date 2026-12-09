@@ -1,7 +1,7 @@
 // How an abjad works, in four steps, on one sentence: "I love reading books".
-// It starts as Modern Hebrew writes it, with letters only. Each letter's
-// transliteration then pops out under it and the transliterations line up left
-// to right ('ny 'vhv lkrv' sfrym). The vowels you have to know pop in, in red,
+// It starts as Modern Hebrew writes it, with letters only, in the middle. Then
+// it rises, each letter's transliteration pops out under it, and the
+// transliterations line up left to right ('ny 'vhv lkrv' sfrym). The vowels you have to know pop in, in red,
 // to make how it's said (ani ohev likro sefarim). Last, those vowels fly back up
 // onto the Hebrew and become its vowel marks, in red, the way a learner's Hebrew
 // is written. The text for each step is the numbered list written straight
@@ -68,6 +68,7 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 const canAnimate = () => typeof Element !== 'undefined' && 'animate' in Element.prototype && !reducedMotion();
 
 // Timings, in ms.
+const RISE = 450; // the sentence, up from the middle to make room under it
 const POP_STEP = 90; // one letter's transliteration after another, in reading order
 const POP = 350; // out from under its letter
 const LINE_UP = 750; // into reading order, left to right
@@ -169,15 +170,19 @@ export function AbjadSteps({ alt, steps }: DemoProps) {
     const shift = (a: Spot, b: Spot) => `translate(${a.x - b.x}px, ${a.y - b.y}px)`;
 
     if (shown === 1) {
-      // Each letter's transliteration pops out under it, in reading order, while
-      // the letter flashes red; then they all line up left to right.
-      const lineUp = letters.length * POP_STEP + POP + 250;
+      // The sentence rises from the middle; each letter's transliteration pops out
+      // under it, in reading order, while the letter flashes red; then they all
+      // line up left to right.
+      const was = old.get('letter-0');
+      const is = now.get('letter-0');
+      if (was && is) add(root.querySelector('.ab-he'), [{ transform: `translateY(${was.y - is.y}px)` }, { transform: 'none' }], 0, RISE);
+      const lineUp = RISE + letters.length * POP_STEP + POP + 250;
       const total = lineUp + LINE_UP;
       letters.forEach((_, i) => {
         const at = now.get(`bare-${i}`);
         const letter = now.get(`letter-${i}`);
         if (!at || !letter) return;
-        const start = i * POP_STEP;
+        const start = RISE + i * POP_STEP;
         const onLetter = `translate(${letter.x - at.x}px, ${letter.y - at.y}px) scale(0.6)`;
         const under = `translate(${letter.x - at.x}px, 0)`;
         // Every keyframe gives every property: Safari fills a missing one in differently.
