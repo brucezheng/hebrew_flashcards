@@ -91,7 +91,7 @@ That's the history of the Hebrew alphabet up to Jesus' time. Don't worry about r
 
 ## Abjads and Diacritics
 
-Here's a fun one to start with: none of the English vowels started out as vowels.
+Here's a fun fact! None of the English vowels were vowels in Phoenician:
 
 ![The family trees of A, E, I, O and U, back to Egyptian pictures and across to Hebrew](demo:letter-trees?letters=AEIOU)
 
