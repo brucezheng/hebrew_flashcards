@@ -22,7 +22,7 @@ For example, English writing preserves linguistic heritage, but has ambiguity. W
 
 Written language was not developed to capture spoken language. It seems to have been developed in order to track debts, and then later humans started using it to record other things.
 
-Written language eventually started capturing sounds. Egyptian shows how that went: a word could mix a character for a meaning with characters for a sound.
+Written language eventually started capturing sounds. Egyptian shows how that could work: a word could mix a character for a meaning with characters for a sound.
 
 ![The Egyptian sun means "sun" and is not pronounced. A mouth and an arm together are read ra*; the vowels are a guess. Ra's name writes the mouth, the arm and the sun, and the sun is still not pronounced.](images/ink/egyptian-ra.png)
 
