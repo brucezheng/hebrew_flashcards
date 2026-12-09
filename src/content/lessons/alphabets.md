@@ -12,7 +12,7 @@ But first, a little detour on history and linguistics!
 
 > In the beginning was the Word
 
-Language is something that happens wherever there are humans. There actually is a documented case where students at a deaf school in Nicaragua spontaneously developed a [robust sign language over a few years](https://en.wikipedia.org/wiki/Nicaraguan_Sign_Language).
+Language is something that happens wherever there are humans. There actually is a documented case where [a robust sign language organically emerged](https://en.wikipedia.org/wiki/Nicaraguan_Sign_Language) among students at a deaf school in Nicaragua!
 
 Written language is a tool, invented through intentional effort and learned with intentional effort. It is imperfect and various writing systems have various tradeoffs.
 
@@ -39,7 +39,7 @@ Eventually though, someone had a *huge* idea. What if we only had characters tha
 ## Quiz: Invention of the Alphabets
 
 - True: Languages have come into existence almost spontaneously.
-  Every human group has language. Deaf students in Nicaragua developed a full sign language in a few years, without being taught one.
+  Every human group has language. A full sign language emerged on its own among students at a deaf school in Nicaragua, without anyone teaching it.
 - True: Written language is invented.
   Writing is a tool: it's developed with intentional effort, and has to be learned with intentional effort.
 - False: Writing was invented to record spoken language.
