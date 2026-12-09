@@ -421,6 +421,7 @@ for (const [id, name] of [
 ]) {
   check(await page.isVisible(`.lesson-tile.next[data-lesson=${id}]`), `home: 1.1 ${name} is up next`);
   await page.click(`[data-lesson=${id}]`);
+  await page.getByTestId('lesson-intro').waitFor();
   check(await readToEnd(page), `${name} can be read through to the end, quiz included`);
   await page.keyboard.press('Escape');
 }

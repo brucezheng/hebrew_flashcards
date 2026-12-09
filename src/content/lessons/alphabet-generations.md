@@ -38,7 +38,7 @@ So when Jesus said "one jot or one tittle shall in no wise pass from the law" (M
 
 To see Yod shrink, pick Paleo-Hebrew in the family tree above, then pick Yod, then Aramaic, then Hebrew.
 
-That's the history of the Hebrew alphabet up to Jesus' time. Next, we'll look at a group that came afterwards, the Masoretes.
+That's the history of the Hebrew alphabet up to Jesus' time.
 
 ## Quiz: Here Are the Generations of Alphabets
 
@@ -55,4 +55,4 @@ That's the history of the Hebrew alphabet up to Jesus' time. Next, we'll look at
 
 ## Complete
 
-Isaiah would have written with Paleo-Hebrew, but by Jesus' time the square script you're about to learn was standard. Next up: the vowels, and why the alphabet left them out.
+Isaiah would have written with Paleo-Hebrew, but by Jesus' time the square script you'll be learning was standard. Next up: the vowels, and why the alphabet left them out.
