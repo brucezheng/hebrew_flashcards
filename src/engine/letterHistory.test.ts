@@ -144,9 +144,16 @@ describe('treeLetters', () => {
     );
   });
 
-  it('gives nothing for no letters, and throws on anything that is not an English letter', () => {
+  it('finds Hebrew letters too, mixed with English ones', () => {
+    expect(treeLetters('ו', history).map((l) => l.id)).toEqual(['hebrew:ו']);
+    expect(treeLetters('Uו', history).map((l) => l.id)).toEqual(['english:U', 'hebrew:ו']);
+  });
+
+  it('gives nothing for no letters, and throws on anything that is not an English or Hebrew letter', () => {
     expect(treeLetters(undefined, history)).toEqual([]);
-    expect(() => treeLetters('Aא', history)).toThrow();
+    expect(() => treeLetters('A1', history)).toThrow();
+    expect(() => treeLetters('Ω', history)).toThrow();
+    expect(() => treeLetters('ך', history)).toThrow();
   });
 });
 

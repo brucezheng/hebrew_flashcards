@@ -86,7 +86,7 @@ describe('content files', () => {
     }
   });
 
-  it('give letter trees only a `letters` parameter, of English letters', () => {
+  it('give letter trees only a `letters` parameter, of English or Hebrew letters', () => {
     const history = letterHistory(letters);
     const trees = contentFiles.flatMap((file) => {
       const doc = copyDoc(file);

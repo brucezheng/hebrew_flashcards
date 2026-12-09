@@ -120,15 +120,18 @@ export function familyKey(letter: HistoryLetter, byId: Map<string, HistoryLetter
 }
 
 /**
- * The English letters a row of letter trees shows, from its `letters` parameter
- * (`demo:letter-trees?letters=AEIOU`), in the order given. Throws on anything
- * that isn't an English letter, so a typo in the copy fails the content tests.
+ * The letters a row of letter trees shows, from its `letters` parameter, in the
+ * order given: English letters (`demo:letter-trees?letters=AEIOU`) or Hebrew ones
+ * (`letters=ו`), each tree with that letter picked. Throws on anything else, so a
+ * typo in the copy fails the content tests.
  */
 export function treeLetters(param: string | undefined, history: LetterHistory): HistoryLetter[] {
   const keys = Array.from(param ?? '').filter((c) => c.trim());
   return keys.map((key) => {
-    const letter = history.byId.get(`english:${key.toUpperCase()}`);
-    if (!letter) throw new Error(`Not an English letter: ${key}`);
+    const letter = history.byId.get(`english:${key.toUpperCase()}`) ?? history.byId.get(`hebrew:${key}`);
+    if (!letter) {
+      throw new Error(`No letter tree for ${key}: give an English letter, or one of the 22 Hebrew letters (final forms have no tree of their own)`);
+    }
     return letter;
   });
 }
