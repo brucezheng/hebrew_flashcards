@@ -54,9 +54,9 @@ How did that happen? The answer is sound shifts:
 
 ![The word knight from Old English to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from Old English kniçt to today's naɪt. Picking another time moves the sounds to their new places: the gh sound merges into the vowel, the vowel grows a second sound, and the k drops out.](demo:sound-changes?word=knight)
 
-So the *k* in *knight* was used at some point, but stopped being said at some point.
+People used to say the *k* in *knight*, and then they stopped.
 
-So sounds can change in a word fairly quickly, but writing is "stickier", in the sense that sometimes it doesn't seem to change very quickly when the pronunciation of the word moves on.
+Sounds can change fairly quickly, but writing is "stickier": a spelling often stays put long after the pronunciation has moved on.
 
 ### How did Kaf get two sounds? The Hebrew word *Kokhav* (Star)
 
@@ -64,7 +64,7 @@ Something similar happened to Hebrew. Here's the history for כּוֹכָב *kok
 
 ![The word kokhav, star, from before Hebrew to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from kawkabu to today's koxav. Picking another time moves the sounds to their new places: the ending drops off, the w merges into the vowel to make a long o, then the second k softens to kh and the b to v after a vowel, while the first k stays hard.](demo:sound-changes?word=kokhav)
 
-So originally the spelling was quite simple, and Kaf (כ) only had to represent a single sound. However, because the language evolved, a single letter ended up with two sounds, even in the same word. The Masoretes decided to address this ambiguity with a marking.
+So originally the spelling was quite simple, and Kaf (כ) only had to represent a single sound. However, because the language evolved, a single letter ended up with two sounds, even in the same word. The Masoretes decided to address this ambiguity with a marking. They didn't want to change the letters of the text itself, so they left the letters alone and added a small mark instead.
 
 ![A flow chart. Does the Kaf make a hard sound? Yes, k: add a dagesh, a dot in its middle, here in red. No, kh: no dagesh.](images/ink/kaf-dagesh-flow.png)
 
@@ -75,7 +75,7 @@ This is a diacritic!
 - False: The *k* in *knight* was never pronounced.
   It was originally pronounced! The sound faded away but the spelling kept the *k*.
 - True: In Shakespeare's time, *reason* sounded a lot like *raisin*.
-  That's why Falstaff's line about reasons and blackberries got a laugh.
+  That's why the line in *Henry IV, Part 1* about reasons and blackberries got a laugh.
 - True: The Masoretes didn't want to modify the Hebrew letters, so they added extra marks instead.
   They left every letter alone and added marks around them.
 
@@ -85,7 +85,9 @@ So now we're ready to revisit the Hebrew letters that have multiple sounds. For 
 
 ![The alphabet chart with the letters that have more than one sound in red: ב Bet, ו Vav, כ Kaf, פ Pe, ש Shin](demo:alphabet-chart?letters=בוכפש&play=no&sounds=no)
 
-If you were attentive, you may have noticed that **Vav (ו)** is one of them. We didn't mention this during the letter lesson but technically **Vav (ו)** does have different sounds as well.
+You may have noticed that **Vav (ו)** is new! We didn't mention it in the letter lessons, but **Vav (ו)** has different sounds too.
+
+Before we get to the diacritics, let's quickly review the four you already know: Bet, Kaf, Pe and Shin.
 
 ## Sounds: Letters with two sounds
 

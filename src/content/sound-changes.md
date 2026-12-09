@@ -4,7 +4,7 @@ Notes for the sound changes demo (`demo:sound-changes`, in the Language Sound Sh
 
 ## reason: latin
 
-Where it starts: Latin *ratiōnem*, "a reckoning". The stress is on the long *o*, and every letter is said.
+Latin *ratiōnem*, "a reckoning". The stress is on the long *o*, and every letter is said.
 
 ## reason: old-french
 
@@ -16,7 +16,7 @@ English borrowed the word from the French the Normans brought over in 1066. Engl
 
 ## reason: shakespeare
 
-The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift) raised long *eh* to *ay*, and the unstressed ending faded to *uh*. So *reason* sounded like *raisin*, and when Falstaff says "if reasons were as plentiful as blackberries" (1597), the audience heard raisins.
+The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift) raised long *eh* to *ay*, and the unstressed ending faded to *uh*. So *reason* sounded like *raisin*, and when *Henry IV, Part 1* (1597) had the line "if reasons were as plentiful as blackberries", the audience heard raisins.
 
 ## reason: 1700s
 
@@ -44,7 +44,7 @@ The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift): the lo
 
 ## knight: shakespeare
 
-The *k* was fading away. Falstaff calls thieves "squires of the night's body", a pun on a knight's squire, so *knight* and *night* probably already sounded alike in casual speech.
+The *k* was fading away. *Henry IV, Part 1* calls thieves "squires of the night's body", a pun on a knight's squire, so *knight* and *night* probably already sounded alike in casual speech.
 
 ## knight: today
 
@@ -76,7 +76,7 @@ The long *oo* eventually won. Meanwhile *love*, *come* and *son* moved on to the
 
 ## yom: proto-semitic
 
-Where it starts: the ancestor of Hebrew, Arabic and their cousins said something like *yawmu*, with a *w* sound in the middle. Arabic still says *yawm* today.
+The ancestor of Hebrew, Arabic and their cousins said something like *yawmu*, with a *w* sound in the middle. Arabic still says *yawm* today.
 
 ## yom: early-hebrew
 
