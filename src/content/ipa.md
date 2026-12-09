@@ -14,6 +14,12 @@ Like the *b* in *boy*.
 
 Wikipedia: [Voiced bilabial plosive](https://en.wikipedia.org/wiki/Voiced_bilabial_plosive)
 
+## d
+
+Like the *d* in *dog*. With ʒ right after it, as dʒ, the two together are the *j* in *jump*.
+
+Wikipedia: [Voiced dental and alveolar plosives](https://en.wikipedia.org/wiki/Voiced_dental_and_alveolar_plosives)
+
 ## e
 
 Like the *e* in Spanish *mesa*: close to the *ay* in *day*, but without sliding into *ee* at the end.
@@ -80,6 +86,12 @@ An *r*. In IPA it's strictly a rolled *r*, as in Spanish *perro*, which is how L
 
 Wikipedia: [Voiced alveolar trill](https://en.wikipedia.org/wiki/Voiced_alveolar_trill)
 
+## s
+
+Like the *s* in *sun*. With t right before it, as ts, the two together are the *ts* in *cats*.
+
+Wikipedia: [Voiceless alveolar fricative](https://en.wikipedia.org/wiki/Voiceless_alveolar_fricative)
+
 ## t
 
 Like the *t* in *top*.
@@ -97,6 +109,18 @@ Wikipedia: [Close back rounded vowel](https://en.wikipedia.org/wiki/Close_back_r
 Like the *oo* in *book*, or the *u* in *put*.
 
 Wikipedia: [Near-close near-back rounded vowel](https://en.wikipedia.org/wiki/Near-close_near-back_rounded_vowel)
+
+## ɤ
+
+Somewhere between the *oo* in *book* and the *u* in *cut*: like *oo*, but with your lips relaxed instead of rounded.
+
+Wikipedia: [Close-mid back unrounded vowel](https://en.wikipedia.org/wiki/Close-mid_back_unrounded_vowel)
+
+## ʌ
+
+Like the *u* in *cut*.
+
+Wikipedia: [Open-mid back unrounded vowel](https://en.wikipedia.org/wiki/Open-mid_back_unrounded_vowel)
 
 ## v
 
@@ -116,11 +140,23 @@ Like the *ch* in Scottish *loch* or German *Bach*: a *k* with the air let throug
 
 Wikipedia: [Voiceless velar fricative](https://en.wikipedia.org/wiki/Voiceless_velar_fricative)
 
+## y
+
+The *u* in French *tu*. Say *ee*, then round your lips without moving your tongue. Not the English *y*: IPA uses *j* for that.
+
+Wikipedia: [Close front rounded vowel](https://en.wikipedia.org/wiki/Close_front_rounded_vowel)
+
 ## z
 
 Like the *z* in *zoo*.
 
 Wikipedia: [Voiced alveolar fricative](https://en.wikipedia.org/wiki/Voiced_alveolar_fricative)
+
+## ʒ
+
+Like the *s* in *measure*. With d right before it, as dʒ, the two together are the *j* in *jump*.
+
+Wikipedia: [Voiced postalveolar fricative](https://en.wikipedia.org/wiki/Voiced_postalveolar_fricative)
 
 ## ç
 

@@ -117,3 +117,27 @@ The Masoretes marked the two different pronunciations of כ using a dot, called 
 ## kokhav: today
 
 Modern Hebrew says *kokhav*, with a shorter *o*, and doesn't use diacritics because everyone can remember the pronunciation.
+
+## justice: latin
+
+Latin *iūstitia*, "fairness, righteousness". The Romans wrote it IVSTITIA: the first I is a *y* sound and the others are *i*, close enough that one letter could do both. The V is the vowel *u*.
+
+## justice: late-latin
+
+The *y* at the start hardened into the sound at the start of *jump*. Now one letter, I, was writing two sounds that weren't even close. The *ti* before a vowel turned into *tsy*, too.
+
+## justice: old-french
+
+As Latin turned into French, the *u* moved forward to the *u* in French *tu*, and the ending wore down to *uh*. Scribes still wrote an I for the first sound.
+
+## justice: middle-english
+
+English borrowed the word from the French the Normans brought over in 1066. The stress moved to the front, the *ts* softened to *s*, and the ending dropped off.
+
+## justice: king-james
+
+Still spelled with an I: the 1611 King James Bible has "Iustice and iudgement are the habitation of thy throne" (Psalm 89:14). The vowel was on its way from the *u* in *put* to the *u* in *cut*.
+
+## justice: today
+
+Where we are now. The I that said *j* became J, the V that said *u* became U, and the *i* in the middle stayed an I.

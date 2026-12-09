@@ -305,7 +305,68 @@ const KOKHAV: WordHistory = {
   ],
 };
 
-export const SOUND_HISTORIES: Record<string, WordHistory> = { reason: REASON, knight: KNIGHT, prove: PROVE, yom: YOM, kokhav: KOKHAV };
+/**
+ * "justice", from Latin iustitia through Old French justice. Its sounds, by id:
+ * j (j, then dʒ: the sound that got the letter J); u (uː, u, y, ʊ, ɤ, ʌ: the V
+ * that became U); s; t1; i1 (i, then ɪ); t2 (t, ts, then s); i2 (the i before
+ * the ending, a glide in Late Latin that merged into the ts); and a, the Latin
+ * ending (a, then ə, then gone).
+ */
+const JUSTICE: WordHistory = {
+  id: 'justice',
+  stages: [
+    {
+      id: 'latin',
+      era: 'Latin',
+      date: '',
+      spelling: 'IVSTITIA',
+      sounds: [...s('j:j', 'u:uː', 's:s'), stress(), ...s('t1:t', 'i1:i', 't2:t', 'i2:i', 'a:a')],
+      soundsLike: 'yoos-TEE-tee-ah',
+    },
+    {
+      id: 'late-latin',
+      era: 'Late Latin',
+      date: 'c. 400s',
+      spelling: 'iustitia',
+      sounds: [...s('j:dʒ', 'u:u', 's:s'), stress(), ...s('t1:t', 'i1:i', 't2:ts', 'i2:j', 'a:a')],
+      soundsLike: 'joos-TEETS-yah',
+    },
+    {
+      id: 'old-french',
+      era: 'Old French',
+      date: 'c. 1100',
+      spelling: 'iustice, iustise',
+      sounds: [...s('j:dʒ', 'u:y', 's:s'), stress(), ...s('t1:t', 'i1:i'), { id: 't2', ipa: 'ts', merges: ['i2'] }, ...s('a:ə')],
+      soundsLike: 'jüs-TEET-suh',
+    },
+    {
+      id: 'middle-english',
+      era: 'Middle English',
+      date: 'c. 1300',
+      spelling: 'iustice',
+      sounds: [stress(true), ...s('j:dʒ', 'u:ʊ', 's:s', 't1:t', 'i1:ɪ', 't2:s')],
+      soundsLike: 'JUSS-tiss, u as in put',
+    },
+    {
+      id: 'king-james',
+      era: 'King James Bible',
+      date: '1611',
+      spelling: 'iustice',
+      sounds: [stress(), ...s('j:dʒ', 'u:ɤ', 's:s', 't1:t', 'i1:ɪ', 't2:s')],
+      soundsLike: 'JUSS-tiss, u almost as in cut',
+    },
+    {
+      id: 'today',
+      era: 'Today',
+      date: '',
+      spelling: 'justice',
+      sounds: [stress(), ...s('j:dʒ', 'u:ʌ', 's:s', 't1:t', 'i1:ɪ', 't2:s')],
+      soundsLike: 'JUS-tiss',
+    },
+  ],
+};
+
+export const SOUND_HISTORIES: Record<string, WordHistory> = { reason: REASON, knight: KNIGHT, prove: PROVE, yom: YOM, kokhav: KOKHAV, justice: JUSTICE };
 
 /** The word a `sound-changes` demo shows when it doesn't name one. */
 export const DEFAULT_SOUND_HISTORY = 'reason';
