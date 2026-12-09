@@ -6,7 +6,7 @@ Our first step in learning Biblical Hebrew is learning how to read it. We will s
 
 ![The alphabet chart](demo:alphabet-chart)
 
-Before we do that, we'll do a little detour on history and linguistics.
+But first, a little detour on history and linguistics!
 
 ### Language and its written form
 
