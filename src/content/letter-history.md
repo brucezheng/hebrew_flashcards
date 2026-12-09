@@ -10,7 +10,7 @@ Some of these matches are best guesses (they have a dashed border), and for thre
 
 ## phoenician
 
-The Phoenicians inherited the small set of Egyptian glyphs that had been used phonetically, and made it their own. You can see how the Egyptian glyphs, which were [skeuomorphic](https://en.wikipedia.org/wiki/Skeuomorph) and looked like the real thing, had started to become abstract. A similar thing has actually happened with the Instagram icon on your phone. It used to look like a camera, and now it's so abstract that it's hard to remember what it's supposed to be.
+The Phoenicians inherited the small set of Egyptian glyphs that had been used phonetically, and made it their own. You can see how the Egyptian glyphs, which were [skeuomorphic](https://en.wikipedia.org/wiki/Skeuomorph) and looked like the real thing, had started to become abstract. A similar thing has actually happened with the Instagram icon on your phone. It used to look much like a camera, but now it's an abstraction, and harder to recognize as one.
 
 ## greek
 
