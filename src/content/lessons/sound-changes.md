@@ -62,8 +62,6 @@ Sounds can change fairly quickly, but writing is "stickier": a spelling often st
   That's why the line in *Henry IV, Part 1* about reasons and blackberries got a laugh.
 - True: In Shakespeare's time, *prove* could rhyme with *love*.
   That's how he could rhyme *proved* with *loved* in a sonnet. Since then in English, the rhyme broke.
-- True: The *v* in *prove* started out as a *b*.
-  In Latin it was *probare*. Between vowels, the *b* softened to *v*. This happens in Hebrew too!
 - False: The *k* in *knight* was never pronounced.
   It was originally pronounced! The sound faded away but the spelling kept the *k*.
 
