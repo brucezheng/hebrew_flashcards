@@ -25,7 +25,8 @@ OK. How about another one?
 
 Here's a line from Sonnet 116 that would have landed better with the original audience:
 
-> If this be error and upon me **proved**, I never writ, nor no man ever **loved**.
+> If this be error and upon me **proved**,\
+> I never writ, nor no man ever **loved**.
 
 Turns out, it's likely that the word *prove* used to rhyme with *love* as well, on top of being spelled similarly. This is how the word *prove* has evolved:
 
@@ -37,8 +38,8 @@ One more, and you've seen this one before.
 
 Here's a Shakespeare line that does hold up, from a song in *Much Ado About Nothing*:
 
-> Pardon, goddess of the night,\
-> Those that slew thy virgin knight;
+> Pardon, goddess of the **night**,\
+> Those that slew thy virgin **knight**;
 
 Remember *knight*?
 
