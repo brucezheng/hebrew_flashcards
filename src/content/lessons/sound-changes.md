@@ -49,7 +49,7 @@ How did that happen? Sound shifts again:
 
 ![The word knight from Old English to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from Old English kniçt to today's naɪt. Picking another time moves the sounds to their new places: the gh sound merges into the vowel, the vowel grows a second sound, and the k drops out.](demo:sound-changes?word=knight)
 
-People used to say the *k* in *knight*, and then they stopped.
+People used to say the *k* in *knight*, and then they stopped. So now we're left with a spelling that's quite removed from how we say it.
 
 Sounds can change fairly quickly, but writing is "stickier": a spelling often stays put long after the pronunciation has moved on.
 
