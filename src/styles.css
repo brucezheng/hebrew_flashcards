@@ -2109,6 +2109,12 @@ button.sound:focus-visible {
   height: 100%;
 }
 
+/* A true/false card is shorter than .card's min-height, which left a big gap
+   under the buttons. Let it fit its content. */
+.card.tf-card {
+  min-height: 0;
+}
+
 .tf-statement {
   font-size: 1.2rem;
   font-weight: 600;
