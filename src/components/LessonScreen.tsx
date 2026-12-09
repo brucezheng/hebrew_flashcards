@@ -1301,7 +1301,6 @@ function DoneActions({
   );
 }
 
-/** Which question this is, out of all asked so far plus those left (see progressThrough). */
 /**
  * A reading page's sounds practice: "What two sounds does this letter make?"
  * for each of its letters, picking both from a few, then Check. A miss shows
@@ -1425,6 +1424,7 @@ function SoundsSession({ title, items, header, onFinish }: { title: string; item
   );
 }
 
+/** Which question this is, out of all asked so far plus those left (see progressThrough). */
 function ProgressCount({ answered, left }: { answered: number; left: number }) {
   const { current, total } = progressThrough(answered, left);
   return (

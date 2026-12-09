@@ -1,6 +1,6 @@
 # Sound changes
 
-Notes for the sound changes demo (`demo:sound-changes`, in the Language Sound Changes lesson), one for each point in a word's history, shown under its pronunciation. The code looks each one up by its `##` heading, `<word>: <stage>`, so change the text under a heading, not the heading. The sounds themselves are in `src/data/soundChanges.ts`.
+Notes for the sound changes demo (`demo:sound-changes`, in the Language Sound Shifts lesson), one for each point in a word's history, shown under its pronunciation. The code looks each one up by its `##` heading, `<word>: <stage>`, so change the text under a heading, not the heading. The sounds themselves are in `src/data/soundChanges.ts`.
 
 ## reason: latin
 
@@ -68,7 +68,7 @@ The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift): long *
 
 ## prove: shakespeare
 
-*Prove, *blood* and *flood* shortened the long *oo* sound to a shorter one (more in [the history of English back vowels](https://en.wikipedia.org/wiki/Phonological_history_of_English_close_back_vowels)). It looks like with *prove*, a lengthened pronunciation coexisted with the short one.
+*Prove*, *blood* and *flood* shortened the long *oo* sound to a shorter one (more in [the history of English back vowels](https://en.wikipedia.org/wiki/Phonological_history_of_English_close_back_vowels)). It looks like with *prove*, a lengthened pronunciation coexisted with the short one.
 
 ## prove: today
 

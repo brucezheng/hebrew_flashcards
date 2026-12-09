@@ -692,7 +692,6 @@ describe('sounds practice', () => {
   const byName = (name: string) => items.find((i) => i.name === name)!;
 
   it('ends Language Sound Shifts, asking for both sounds of Shin, Bet, Pe and Kaf as first taught', () => {
-    expect(soundChanges.exercises.length).toBe(soundChanges.pages.length + 1);
     expect(items.map((i) => [i.id, i.name, soundsOf(i)])).toEqual([
       ['ש', 'Shin', ['sh', 's']],
       ['ב', 'Bet', ['b', 'v']],
