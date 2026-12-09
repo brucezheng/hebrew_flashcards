@@ -121,29 +121,12 @@ Hebrew, however, was much closer to Phoenician, both linguistically and phonetic
 
 ### How "no vowels" works in Hebrew writing
 
-Modern Hebrew still uses an abjad, which writes no vowel marks. For example:
+![אני אוהב לקרוא ספרים, "I love reading books": first in letters only, then each letter's transliteration in reading order, then how it's said, ani ohev likro sefarim, and last the same sentence with its vowel marks in red: אֲנִי אוֹהֵב לִקְרוֹא סְפָרִים](demo:abjad-steps)
 
-![אני אוהב לקרוא ספרים](images/ink/abjad-unpointed.png)
-
-Is written out as the letters
-
-![ʾny ʾvhb lqrwʾ sfrym](images/ink/abjad-letters.png)
-
-But is pronounced 
-
-![ani ohev likro sfarim](images/ink/abjad-pronounced.png)
-
-### Diacritics: added stuff to help us non-native speakers
-
-For someone who isn't a native Hebrew speaker, not having any hints on what the vowels are is really difficult though. So if you take lessons to learn modern Hebrew, you'll get Hebrew with... extra stuff:
-
-![אֲנִי אוֹהֵב לִקְרֹא סְפָרִים](images/ink/abjad-pointed.png)
-
-All this stuff in red has been added:
-
-![אֲנִי אוֹהֵב לִקְרֹא סְפָרִים, with the vowel points and dots in red](images/ink/abjad-pointed-red.png)
-
-These dots are actually markings that indicate what vowels are in the word.
+1. Modern Hebrew still uses an abjad, which writes no vowel marks. Here's "I love reading books", the way you'd see it written in Israel today.
+2. It's written out as the letters *'ny 'vhv lkrv' sfrym*. Hebrew reads right to left, so the first letter is the one on the right.
+3. But it's pronounced *ani ohev likro sefarim*. None of the vowels in red are written down: a native speaker just knows them.
+4. For someone who isn't a native Hebrew speaker, not having any hints on what the vowels are is really difficult though. So if you take lessons to learn modern Hebrew, you'll get Hebrew with... extra stuff. All this stuff in red has been added. These dots, called diacritics, are actually markings that indicate what vowels are in the word.
 
 These dots are *not* a part of the original writing system. In Jesus' time, there were no marks. Here's the Psalms scroll from the last page again:
 

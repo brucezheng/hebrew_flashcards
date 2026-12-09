@@ -3607,8 +3607,9 @@ tbody th {
   margin: 0;
 }
 
-/* Hebrew words in a scroll tour's explanations, big enough to see their vowel marks. */
-.scroll-tour .card-tour-text .inline-he {
+/* Hebrew words in a scroll tour's (or the abjad steps') explanations, big enough to see their vowel marks. */
+.scroll-tour .card-tour-text .inline-he,
+.abjad-steps .card-tour-text .inline-he {
   font-size: 1.4em;
 }
 
@@ -3722,4 +3723,89 @@ tbody th {
 
 .scroll-tour-sizer {
   visibility: hidden;
+}
+
+/* How an abjad works (AbjadSteps.tsx): a sentence in Hebrew letters over its
+   transliteration, which changes step by step. Its text goes under it, like the
+   scroll tour's on a phone. */
+.ab-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.25rem 0 0.75rem;
+  color: var(--ink);
+}
+
+.ab-line {
+  display: flex;
+  justify-content: center;
+  column-gap: 0.45em;
+  white-space: nowrap;
+}
+
+.ab-word {
+  display: inline-flex;
+}
+
+.ab-he {
+  font-family: var(--font-he);
+  font-size: clamp(2rem, 8.5vw, 3.4rem);
+  /* Room above and below the letters for the vowel marks the last step adds. */
+  line-height: 1.9;
+}
+
+.ab-cluster {
+  position: relative;
+  display: inline-block;
+}
+
+.ab-letter {
+  position: relative;
+  /* A hair wider than the red letter under it, so no red shows at its edges. */
+  -webkit-text-stroke: 0.6px var(--ink);
+}
+
+/* The letter with its marks, in red, right under the bare letter: only the marks show. */
+.ab-pointed {
+  position: absolute;
+  inset: 0;
+  color: var(--mark);
+  opacity: 0;
+}
+
+.ab-stage[data-step='4'] .ab-pointed {
+  opacity: 1;
+}
+
+.ab-tl {
+  display: inline-block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.5rem, 5.5vw, 2.2rem);
+  line-height: 1.3;
+}
+
+.ab-vowel {
+  color: var(--mark);
+}
+
+/* Each step shows its own transliteration: none, the letters', then how it's said. */
+.ab-stage[data-step='1'] .ab-tl-line {
+  visibility: hidden;
+}
+
+.ab-stage:is([data-step='1'], [data-step='2']) :is(.ab-sound, .ab-vowel),
+.ab-stage:is([data-step='3'], [data-step='4']) .ab-bare {
+  display: none;
+}
+
+/* What's leaving a step, animated out from where it was. */
+.ab-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ab-fx > * {
+  position: absolute;
 }
