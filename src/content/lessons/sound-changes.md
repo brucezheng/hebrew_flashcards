@@ -122,4 +122,4 @@ Before we get to the diacritics, let's quickly review the four you already know:
 
 ## Complete
 
-Now you know why the diacritics are there: they're a record of how the text sounded to the people who added them. Up next, the first of them: the Shin and Sin dots.
+Now you know why the diacritics were added: they're a fix for ambiguity, added by the Masoretes. Up next, the first of them: the Shin and Sin dots.
