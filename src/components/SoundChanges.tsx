@@ -98,14 +98,19 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   }, [index, word]);
 
   // On a narrow page the timeline is a row that scrolls sideways: keep the time
-  // picked in view, without scrolling the page.
+  // picked in view, without scrolling the page. It's centred where the row can
+  // scroll that far; near either end the row just goes to that end, since asking
+  // for more lets iOS Safari scroll past it and leave a gap.
   useEffect(() => {
     const list = timeline.current;
     const node = list?.querySelector('[aria-selected="true"]');
     if (!list || !node || list.scrollWidth <= list.clientWidth) return;
     const a = list.getBoundingClientRect();
     const b = node.getBoundingClientRect();
-    list.scrollBy({ left: b.left - a.left - (a.width - b.width) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    const centred = list.scrollLeft + b.left - a.left - (a.width - b.width) / 2;
+    const left = Math.min(Math.max(centred, 0), list.scrollWidth - list.clientWidth);
+    if (Math.abs(left - list.scrollLeft) < 1) return;
+    list.scrollTo({ left, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }, [index]);
 
   const current = stages[index];
