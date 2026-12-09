@@ -6,7 +6,7 @@ Like we mentioned earlier, written language is a tool. Written language is also 
 
 Spoken language, like we said, is not invented. It exists more or less organically. Another organic property of spoken language is that it is constantly changing.
 
-We'll investigate this in English before we explore it in Hebrew. 
+We'll investigate this in English before we explore it in Hebrew, by looking at three lines from Shakespeare.
 
 ### The word "reason"
 To start, let's look at a pun by Shakespeare that has been lost in translation:
