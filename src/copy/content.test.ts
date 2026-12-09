@@ -3,6 +3,7 @@ import { courseLetters, letters, vowels } from '../data/alphabet';
 import { nouns } from '../data/nouns';
 import { suffixedNouns } from '../data/suffixes';
 import { TOUR_STOPS } from '../components/LetterCardTour';
+import { SCROLL_STOPS } from '../components/ScrollTour';
 import { HARDENED } from '../components/DageshAlphabet';
 import { noteKey, soundHistoryFor } from '../components/SoundChanges';
 import { SOUND_HISTORIES } from '../data/soundChanges';
@@ -33,16 +34,17 @@ describe('content files', () => {
     check('sound-changes.md', Object.values(SOUND_HISTORIES).flatMap((w) => w.stages.map((s) => noteKey(w, s.id))));
   });
 
-  it('give every letter card tour one step for each of its stops (start, each part of the card, end), in a numbered list straight after it', () => {
+  it('give every tour one step for each of its stops (the start, what it points out, the end), in a numbered list straight after it', () => {
     const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
-    let tours = 0;
+    const stops: Record<string, number> = { 'letter-card': TOUR_STOPS.length, 'scroll-tour': SCROLL_STOPS.length };
+    const seen = new Set<string>();
     for (const [file, text] of Object.entries(files)) {
-      for (const [, steps = ''] of renderMarkdown(text).matchAll(/data-demo="letter-card"[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
-        tours++;
-        expect(steps.match(/<li>/g)?.length ?? 0, file).toBe(TOUR_STOPS.length);
+      for (const [, demo, steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour)"[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
+        seen.add(demo);
+        expect(steps.match(/<li>/g)?.length ?? 0, `${file}, ${demo}`).toBe(stops[demo]);
       }
     }
-    expect(tours).toBeGreaterThan(0);
+    expect([...seen].sort()).toEqual(Object.keys(stops).sort());
   });
 
   it('give every letter a note, with a link back to its file and section', () => {

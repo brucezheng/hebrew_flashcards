@@ -14,7 +14,7 @@ const DEMO = /^demo:([a-z0-9-]+)(?:\?(.*))?$/;
  * goes inside its slot, and the demo shows it. After any other demo, a numbered
  * list stays an ordinary list, since that demo wouldn't show it.
  */
-export const DEMOS_WITH_STEPS: ReadonlySet<string> = new Set(['letter-card']);
+export const DEMOS_WITH_STEPS: ReadonlySet<string> = new Set(['letter-card', 'scroll-tour']);
 
 /** A demo's paragraph, with the numbered list written straight after it, if there is one. */
 type DemoParagraph = Tokens.Paragraph & { steps?: Tokens.List };
@@ -40,8 +40,8 @@ const marked = new Marked({
   gfm: true,
   async: false,
   hooks: {
-    // A numbered list straight after a demo that takes steps is its steps (the card
-    // tour's explanations): it goes inside the demo's slot instead of after it.
+    // A numbered list straight after a demo that takes steps is its steps (a tour's
+    // explanations): it goes inside the demo's slot instead of after it.
     processAllTokens(tokens) {
       const out: Token[] = [];
       for (let i = 0; i < tokens.length; i++) {
