@@ -676,7 +676,7 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .mapping .map { position: relative; }
       .mapping .letters { display: flex; justify-content: center; gap: 72px; }
       .mapping .he { font-size: 96px; line-height: 1; }
-      .mapping .said { margin-top: 120px; font-size: 56px; font-style: italic; line-height: 1; }
+      .mapping .said { display: flex; justify-content: center; gap: 8px; margin-top: 120px; font-size: 56px; line-height: 1; }
       .mapping .arrows { position: absolute; left: 0; top: 0; overflow: visible; }
       .mapping .gloss { margin-top: 16px; }
     </style></head><body>${card(image)}</body></html>`);
