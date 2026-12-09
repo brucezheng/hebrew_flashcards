@@ -4,6 +4,7 @@ import { nouns } from '../data/nouns';
 import { suffixedNouns } from '../data/suffixes';
 import { TOUR_STOPS } from '../components/LetterCardTour';
 import { DEFAULT_SCROLL_TOUR, SCROLL_TOURS } from '../components/ScrollTour';
+import { ABJAD_SENTENCE, ABJAD_STEPS } from '../components/AbjadSteps';
 import { HARDENED } from '../components/DageshAlphabet';
 import { noteKey, soundHistoryFor } from '../components/SoundChanges';
 import { SOUND_HISTORIES } from '../data/soundChanges';
@@ -12,6 +13,7 @@ import { chartMarks } from '../engine/chart';
 import { letterHistory, treeLetters } from '../engine/letterHistory';
 import { UI_KEYS, copyDoc, ui } from './content';
 import { renderMarkdown } from './render';
+import { letterTable, readingsOf } from '../engine/words';
 
 const nfc = (s: string) => s.normalize('NFC');
 const contentFiles = Object.keys(import.meta.glob('../content/**/*.md')).map((p) => p.replace('../content/', ''));
@@ -39,17 +41,32 @@ describe('content files', () => {
     // Each scroll tour is its own: `scroll-tour?tour=vowels`, or `scroll-tour?tour=paleo-hebrew` for a bare `scroll-tour`.
     const stops: Record<string, number> = {
       'letter-card': TOUR_STOPS.length,
+      'abjad-steps': ABJAD_STEPS,
       ...Object.fromEntries(Object.entries(SCROLL_TOURS).map(([tour, s]) => [`scroll-tour?tour=${tour}`, s.length])),
     };
     const seen = new Set<string>();
     for (const [file, text] of Object.entries(files)) {
-      for (const [, name, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour)"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
+      for (const [, name, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour|abjad-steps)"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
         const demo = name === 'scroll-tour' ? `scroll-tour?tour=${new URLSearchParams(params.replaceAll('&amp;', '&')).get('tour') ?? DEFAULT_SCROLL_TOUR}` : name;
         seen.add(demo);
         expect(steps.match(/<li>/g)?.length ?? 0, `${file}, ${demo}`).toBe(stops[demo]);
       }
     }
     expect([...seen].sort()).toEqual(Object.keys(stops).sort());
+  });
+
+  it('spell the abjad steps\' sentence the same way at every step', () => {
+    const words = (f: (l: (typeof ABJAD_SENTENCE)[number][number]) => string) => ABJAD_SENTENCE.map((w) => w.map(f).join('')).join(' ');
+    expect(words((l) => l.letter)).toBe('אני אוהב לקרוא ספרים');
+    expect(words((l) => l.letter + l.marks)).toBe(nfc('אֲנִי אוֹהֵב לִקְרוֹא סְפָרִים'));
+    expect(words((l) => l.bare)).toBe("'ny 'vhv lkrv' sfrym");
+    expect(words((l) => l.sound + l.vowel)).toBe('ani ohev likro sefarim');
+    // Each letter's transliteration is one Sight Reading takes for it, and a vowel always has a mark to fly up to.
+    const table = letterTable(letters);
+    for (const l of ABJAD_SENTENCE.flat()) {
+      expect(readingsOf(table.get(l.letter)!), l.letter).toContain(l.bare);
+      if (l.vowel) expect(l.marks, l.letter).not.toBe('');
+    }
   });
 
   it('give every letter a note, with a link back to its file and section', () => {

@@ -7,6 +7,7 @@
 // Demos ignore what they don't use.
 
 import type { ComponentType } from 'react';
+import { AbjadSteps } from './AbjadSteps';
 import { AlphabetFamily } from './AlphabetFamily';
 import { DageshAlphabet } from './DageshAlphabet';
 import { DageshLetter } from './DageshLetter';
@@ -34,6 +35,7 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'letter-trees': LetterTrees,
   'letter-card': LetterCardTour,
   'scroll-tour': ScrollTour,
+  'abjad-steps': AbjadSteps,
   'shin-sin': ShinSinDemo,
   'dagesh-alphabet': DageshAlphabet,
   'dagesh-letter': DageshLetter,

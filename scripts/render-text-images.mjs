@@ -76,11 +76,6 @@ const IMAGES = [
   { file: 'egyptian-ra.png', egyptian: true },
   // English with the vowels left out, then filled back in.
   { file: 'no-vowels-english.png', filled: { short: 'Lrg Drnk n Hmbrgr', full: 'Large Drink and Hamburger' } },
-  { file: 'abjad-unpointed.png', text: 'אני אוהב לקרוא ספרים', hebrew: true },
-  { file: 'abjad-letters.png', text: 'ʾny ʾvhb lqrwʾ sfrym' },
-  { file: 'abjad-pronounced.png', text: 'ani ohev likro sfarim' },
-  { file: 'abjad-pointed.png', text: 'אֲנִי אוֹהֵב לִקְרֹא סְפָרִים', hebrew: true },
-  { file: 'abjad-pointed-red.png', text: 'אֲנִי אוֹהֵב לִקְרֹא סְפָרִים', hebrew: true, marks: 'red' },
   {
     file: 'transliteration-example.png',
     pairs: [

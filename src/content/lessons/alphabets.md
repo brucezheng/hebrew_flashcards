@@ -91,7 +91,7 @@ That's the history of the Hebrew alphabet up to Jesus' time. Don't worry about r
 
 ## Abjads and Diacritics
 
-Here's a fun one to start with: none of the English vowels started out as vowels.
+Here's a fun fact! None of the English vowels were vowels in Phoenician:
 
 ![The family trees of A, E, I, O and U, back to Egyptian pictures and across to Hebrew](demo:letter-trees?letters=AEIOU)
 
@@ -121,29 +121,12 @@ Hebrew, however, was much closer to Phoenician, both linguistically and phonetic
 
 ### How "no vowels" works in Hebrew writing
 
-Modern Hebrew still uses an abjad, which writes no vowel marks. For example:
+![אני אוהב לקרוא ספרים, "I love reading books": first in letters only, then each letter's transliteration in reading order, then how it's said, ani ohev likro sefarim, and last the same sentence with its vowel marks in red: אֲנִי אוֹהֵב לִקְרוֹא סְפָרִים](demo:abjad-steps)
 
-![אני אוהב לקרוא ספרים](images/ink/abjad-unpointed.png)
-
-Is written out as the letters
-
-![ʾny ʾvhb lqrwʾ sfrym](images/ink/abjad-letters.png)
-
-But is pronounced 
-
-![ani ohev likro sfarim](images/ink/abjad-pronounced.png)
-
-### Diacritics: added stuff to help us non-native speakers
-
-For someone who isn't a native Hebrew speaker, not having any hints on what the vowels are is really difficult though. So if you take lessons to learn modern Hebrew, you'll get Hebrew with... extra stuff:
-
-![אֲנִי אוֹהֵב לִקְרֹא סְפָרִים](images/ink/abjad-pointed.png)
-
-All this stuff in red has been added:
-
-![אֲנִי אוֹהֵב לִקְרֹא סְפָרִים, with the vowel points and dots in red](images/ink/abjad-pointed-red.png)
-
-These dots are actually markings that indicate what vowels are in the word.
+1. Modern Hebrew still uses an abjad, which writes no vowel marks. Here's "I love reading books", the way you'd see it written in Israel today.
+2. It's written out as the letters *'ny 'vhv lkrv' sfrym*. Hebrew reads right to left, so the first letter is the one on the right.
+3. But it's pronounced *ani ohev likro sefarim*. None of the vowels in red are written down: a native speaker just knows them.
+4. For someone who isn't a native Hebrew speaker, not having any hints on what the vowels are is really difficult though. So if you take lessons to learn modern Hebrew, you'll get Hebrew with... extra stuff. All this stuff in red has been added. These dots, called diacritics, are actually markings that indicate what vowels are in the word.
 
 These dots are *not* a part of the original writing system. In Jesus' time, there were no marks. Here's the Psalms scroll from the last page again:
 
@@ -157,9 +140,11 @@ These dots are *not* a part of the original writing system. In Jesus' time, ther
 
 *Psalm 118 in the Great Psalms Scroll (11Q5). Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Psalm_118_11Q5.jpg) (cropped)*
 
-The vowel markings were added much later, between the 6th and 10th centuries AD, by the **Masoretes**. They were Jewish scribes and scholars, mostly in Tiberias, by the Sea of Galilee, and in Babylonia. Their name comes from *masorah*, "tradition": their job was to pass the text down exactly, along with the traditional way of reading it aloud. By their time, Hebrew hadn't been an everyday spoken language for centuries. They spoke Aramaic, and later Arabic. So like us, they were people that basically didn't know Hebrew very well (compared to a 1st century Rabbi) but wanted help with reading it.
+The vowel markings were added much later (~600-1000 AD), by the **Masoretes**, who were Jewish scribes and scholars mostly near the Sea of Galilee and in Babylonia. *Masorah* means "tradition", and their job was to pass the text down exactly, including exact pronunciation.
 
-This explains another thing - why they are dots. These are annotative of the text, and prevent a level of tampering with the text itself that would have made faith communities uncomfortable. They are also why they look so weird and are super difficult to read (my opinion).
+For the Masoretes, Hebrew hadn't been an everyday spoken language for centuries. They spoke Aramaic, and later Arabic. A Masorete reading Hebrew is kind of like modern Americans reading Shakespeare: familiar, but there's a level of linguistic distance, and as we've found out, some words have changed pronunciation in our language.
+
+This distance explains another thing: why they are dots. These are annotative of the text, and prevent a level of tampering with the text itself that would have made faith communities uncomfortable. They are also why they look so weird and are super difficult to read (my opinion).
 
 Also, they added more stuff than just vowel marks. Generally speaking, this class of markings is called "Diacritics", and we'll have a dedicated section on them. For now, it's enough that you know that they exist and kind of... don't exist at the same time. Again, these markings are *NOT* part of the source text. Even today, texts used for certain religious/ritual purposes (like synagogue readings) can't have diacritics.
 
