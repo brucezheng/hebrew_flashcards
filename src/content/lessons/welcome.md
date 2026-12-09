@@ -90,9 +90,17 @@ We'll have quite a few different types of practice, but the central one is readi
 
 ### Posture towards the lessons and practice
 
-The purpose of lessons is to introduce concepts. You're not expected to have internalized anything by the end of a lesson, only exposed to it. The point is to encounter something and go "oh yeah, that looks familiar. I *think* I've seen that before".
+This app is split into two parts: lessons and practice.
 
-Practice is where the learning really happens. Practice modules are designed to be repeated. Often lesson blocks will be locked until you do enough practice.
+The purpose of lessons is to *introduce* ideas. You're not expected to have absorbed everything by the end of a lesson, just for it to feel familiar. Lessons have a definite start and end.
+
+The purpose of practice is to *internalize* ideas. You try to use what you know (*doing the thing*), and over time the idea sinks in deeper. How long that takes varies, and it can't happen all at once. We learn best when we come back to something again and again over a long stretch of time.
+
+Here's how I'd use this app. Go through the lessons and pay attention to everything, but without any "is this going to be on the test?" anxiety. Lessons have their own questions along the way, so it'd be pretty hard to get through them without picking up what you're supposed to. Once you're done with a lesson, it's there as a reference. Use it like a dictionary: look something up if you think you've forgotten it, but otherwise let it sit on the shelf, gathering dust.
+
+Practice is not supposed to gather dust. It's something you want to keep doing. If you skip practice for a long stretch, you're going to get rusty! But the job of practice isn't for you to get everything right. It's like lifting weights: once a weight feels too easy, it's time to move up. So practice is designed to be repeated, and also to lead into harder practice as you go.
+
+When you're starting out, you'll probably spend more time in lessons than in practice. As you go further, practice will take up more and more of your time.
 
 ### What's next?
 
@@ -107,9 +115,13 @@ That's it for the intro! Next up is an introduction to the Hebrew writing system
 - True: Practice is where most of the learning happens.
   In this app, practice is *doing the thing*. The lessons are there to set it up and guide it.
 - False: By the end of a lesson, you should have everything in it down.
-  Lessons just introduce things. If something looks familiar by the end ("I *think* I've seen that before"), that's exactly the point.
+  Lessons just introduce things. If it all feels familiar by the end, that's exactly the point.
+- True: Once you've finished a lesson, it's fine to leave it alone until you need to look something up.
+  A finished lesson is a reference, like a dictionary on your shelf. Practice is the part you keep coming back to.
 - True: Practice is meant to be done again and again.
-  Coming back to practice is what makes things stick. Some lessons stay locked until you've done enough of it.
+  Coming back to it over a long stretch of time is what makes things stick. Skip it for too long and you'll get rusty.
+- False: The goal of practice is to get everything right.
+  It's like lifting weights: once a weight feels too easy, it's time to move up. Practice leads into harder practice as you go.
 
 ## Complete
 
