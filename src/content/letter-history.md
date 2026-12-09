@@ -22,7 +22,7 @@ Three of these letters (Digamma, San and Qoppa) were dropped later on.
 
 ## english
 
-Greek settlers brought their letters to Italy, where the Etruscans borrowed them, and the Romans got them from the Etruscans. English is written with the Roman (Latin) letters, plus J, U and W, which were added much later.
+Through commerce and imperialism, the Greek letters eventually made their way to English, by way of the Etruscans and the Romans. Latin used I and V for two sounds each (I for *i* and *y*, V for *u* and *w*), so J, U and W were added much later to tell those sounds apart.
 
 ## paleo-hebrew
 
