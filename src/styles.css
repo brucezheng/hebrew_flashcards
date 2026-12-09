@@ -3660,3 +3660,60 @@ tbody th {
 .card-tour-dot[aria-current] {
   opacity: 1;
 }
+
+/* The scroll tour (ScrollTour.tsx): a photo of a scroll with the card tour's ring
+   on it, and the rest of the photo dimmed, like the card's other parts. The
+   tooltip sits on the photo, beside the ring, like the card tour's. */
+.scroll-tour-stage {
+  position: relative;
+}
+
+/* The ring is placed on the photo, which also cuts off its dimming at the edges. */
+.scroll-tour-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.scroll-tour-photo img {
+  width: 100%;
+  border-radius: 0;
+}
+
+.scroll-tour .card-tour-ring {
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.4);
+}
+
+.card-tour-tip[data-side='left']::before {
+  left: auto;
+  right: -5px;
+  top: var(--arrow);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* Where the photo's too small to hold it (on a phone), the tooltip goes under
+   it, as wide as it. There's nothing for an arrow to point at from there. */
+.card-tour-tip.scroll-tour-under {
+  position: relative;
+  width: auto;
+  max-width: none;
+  margin-top: 12px;
+}
+
+.card-tour-tip[data-side='under']::before {
+  display: none;
+}
+
+/* Every step's explanation is laid out in the same place, all but one unseen,
+   so the tooltip under the photo is as tall as the longest. */
+.scroll-tour-texts {
+  display: grid;
+}
+
+.scroll-tour-texts > * {
+  grid-area: 1 / 1;
+}
+
+.scroll-tour-sizer {
+  visibility: hidden;
+}

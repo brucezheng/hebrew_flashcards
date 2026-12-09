@@ -57,10 +57,17 @@
 // letter it comes from (its index in reading order), or null for a vowel no letter
 // writes, which is grey. The letter at `red`, its arrow and its sound are red. The
 // `gloss` goes underneath.
+//
+// An image with `scripts` shows a word in more than one alphabet, letter by
+// letter: a row per alphabet (`rows`, each with its `label`), right to left, with
+// each letter's name (`names`, in reading order) underneath and a `caption` under
+// it all. A row with `paleo: true` draws the letters in Paleo-Hebrew, from the
+// outlines in src/data/paleoHebrewGlyphs.ts (no font draws them that way).
 
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { PALEO_HEBREW_GLYPHS } from '../src/data/paleoHebrewGlyphs.ts';
 
 const IMAGES = [
   // Egyptian: a meaning sign (the sun) and sound signs (mouth + arm), then both in Ra's name.
@@ -335,6 +342,16 @@ const IMAGES = [
       },
     ],
   },
+  // God's name in the two alphabets Hebrew has been written in, for the history lesson.
+  {
+    file: 'yhwh-paleo-square.png',
+    scripts: {
+      text: 'יהוה',
+      rows: [{ label: 'Paleo-Hebrew', paleo: true }, { label: 'Square script' }],
+      names: ['Yod', 'He', 'Vav', 'He'],
+      caption: "God's name, YHWH, read right to left",
+    },
+  },
 ];
 
 /** Same width for every image, so text shows at the same size in all of them. */
@@ -525,8 +542,24 @@ function drawMappingArrows({ red, line, stroke }) {
   }
 }
 
-function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes, flow, mapping }) {
+function scriptsCard({ text, rows, names, caption }) {
+  const letters = Array.from(text);
+  const glyph = (letter, paleo) => {
+    if (!paleo) return `<div class="he" lang="he">${escape(letter)}</div>`;
+    const { viewBox, d } = PALEO_HEBREW_GLYPHS[letter];
+    return `<svg class="paleo" viewBox="${viewBox}"><path d="${d}" fill="currentColor"/></svg>`;
+  };
+  // Right to left: each row's letters in reading order, then its label, which ends up on the left.
+  const cells = rows
+    .map(({ label, paleo }) => `${letters.map((l) => `<div class="letter">${glyph(l, paleo)}</div>`).join('')}<div class="label" dir="ltr">${escape(label)}</div>`)
+    .join('');
+  const nameRow = `${names.map((n) => `<div class="name" dir="ltr">${escape(n)}</div>`).join('')}<div></div>`;
+  return `<div class="card scripts"><div class="grid" dir="rtl" style="grid-template-columns: repeat(${letters.length}, 100px) auto">${cells}${nameRow}</div>${caption ? `<div class="caption">${escape(caption)}</div>` : ''}</div>`;
+}
+
+function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes, flow, mapping, scripts }) {
   if (egyptian) return egyptianCard();
+  if (scripts) return scriptsCard(scripts);
   if (flow) return flowCard(flow);
   if (mapping) return mappingCard(mapping);
   if (lookalikes) {
@@ -685,6 +718,14 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .mapping .said { display: flex; justify-content: center; gap: 8px; margin-top: 120px; font-size: 56px; line-height: 1; }
       .mapping .arrows { position: absolute; left: 0; top: 0; overflow: visible; }
       .mapping .gloss { margin-top: 16px; }
+      .scripts { line-height: 1.2; }
+      .scripts .grid { display: grid; justify-content: center; align-items: center; column-gap: 16px; row-gap: 8px; }
+      .scripts .letter { display: flex; justify-content: center; }
+      .scripts .he { font-size: 96px; line-height: 1.3; }
+      .scripts .paleo { width: 112px; height: 112px; }
+      .scripts .label { font-size: 24px; color: #6b665e; text-align: right; padding-left: 12px; }
+      .scripts .name { font-size: 24px; color: #6b665e; text-align: center; }
+      .scripts .caption { font-size: 26px; color: #6b665e; font-style: italic; margin-top: 20px; }
     </style></head><body>${card(image)}</body></html>`);
   await page.evaluate(() => document.fonts.ready);
   if (!(await page.evaluate(() => document.fonts.load("16px 'Noto Serif Hebrew'", 'א').then((faces) => faces.length > 0)))) {

@@ -73,7 +73,21 @@ You may have noticed that the family tree has two Hebrews in it: Paleo-Hebrew, a
 
 In 586 BCE, Babylon destroyed Jerusalem and took many of its people into exile. In Babylon, and later back home under the Persians, Jewish scribes did what everyone around them did: they wrote in Aramaic, with Aramaic letters. Before long they were writing Hebrew with those letters too. Same language, same 22 letters with the same names, just a new way of drawing them. The Talmud still calls the new letters "Assyrian writing", because they came from the east.
 
-Paleo-Hebrew didn't vanish overnight. Some of the Dead Sea Scrolls write God's name in it, right in the middle of the new letters, and the Samaritans still write with a descendant of it today.
+Paleo-Hebrew didn't vanish overnight. The Samaritans still write with a descendant of it today. And some of the Dead Sea Scrolls write God's name in it, right in the middle of the new letters. Here's one:
+
+![Part of the Great Psalms Scroll, a Dead Sea Scroll written in square script, with God's name in Paleo-Hebrew. Each part is pointed out in turn.](demo:scroll-tour)
+
+1. This is part of the Great Psalms Scroll, found in a cave by the Dead Sea. It was copied about 2,000 years ago, and this bit is from Psalm 118. Use the arrows to look around.
+2. Nearly all of it is in square script, the letters you're about to learn. This line is the end of the psalm: "…for he is good; his love endures forever. Hallelujah!"
+3. But these four letters look different. They're Paleo-Hebrew, and they spell God's name, YHWH: "Give thanks to YHWH…" Read right to left, that's Yod, He, Vav and He. He is the one that looks like a little rake, and it's in there twice.
+4. Once you can spot the rakes, you'll see God's name all over. It's in this little piece of the scroll eight times, and twice in this line alone: "YHWH's right hand is lifted high, YHWH's right hand does mighty things" (Psalm 118:16).
+5. Nobody knows for sure why scribes did this. It may have been out of reverence: it sets God's name apart from every other word on the page.
+
+*Psalm 118 in the Great Psalms Scroll (11Q5). Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Psalm_118_11Q5.jpg) (cropped)*
+
+Here's God's name in both alphabets, letter by letter. Same four letters, drawn two different ways:
+
+![God's name, YHWH, in Paleo-Hebrew and in square script, letter by letter: Yod, He, Vav and He](images/ink/yhwh-paleo-square.png)
 
 **Changing alphabets isn't that unusual.** It sounds like a big deal, but it happens more than you'd think. Serbian is written with two alphabets today, Cyrillic and Latin, and Serbs read both. Some newspapers are printed in one and some in the other, and Београд and Beograd are the same city (Belgrade).
 
