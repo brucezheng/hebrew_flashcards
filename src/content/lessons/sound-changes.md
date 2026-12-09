@@ -64,19 +64,19 @@ Sounds can change fairly quickly, but writing is "stickier": a spelling often st
 
 ## Fixing outdated spelling
 
-With *knight*, we saw that spelling can drift a long way from how a word is said. That causes a ton of problems: the spelling stops telling you how to say the word, and you just have to know. So every now and then, someone tries to fix it.
+With *knight*, we saw that spelling can drift far from pronunciation. That can cause issues: spelling starts being a thing you have to memorize instead of intuit. People do try to fix these issues.
 
-Here's a fix you use every day without noticing: the word *justice*. From the start it was spelled IVSTITIA, because Latin reused the letter I for two sounds, the *y* at the start and the *i* in the middle. (V did two jobs as well. We'll get to V later.)
+Here's a fix you may use often: the word *justice*. From the start it was spelled IVSTITIA (yoos-TEE-tee-ah), because Latin reused the letter I for two sounds, the *y* at the start and the *i* in the middle. (V actually had two sounds as well, but we'll get to V later.)
 
 ![The word justice from Latin to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from Latin juːsˈtitia, written IVSTITIA, to today's ˈdʒʌstɪs. Picking another time moves the sounds to their new places: the y at the start hardens to the j in jump, the ending wears away, and the stress moves to the front.](demo:sound-changes?word=justice)
 
-Once the *y* hardened into the *j* in *jump*, one letter was writing two sounds that weren't even close. And for over a thousand years, the spelling didn't budge.
+Once the *y* hardened into the *j* in *jump*, one letter was representing two sounds that weren't even similar. And for over a thousand years, the spelling didn't update.
 
-Various people suggested fixes. In 1524, an Italian scholar named [Gian Giorgio Trissino](https://en.wikipedia.org/wiki/Gian_Giorgio_Trissino) suggested writing the two sounds two different ways. Scribes already drew a long I with a tail now and then, just for decoration. Trissino gave the tail a job:
+In 1524, an Italian scholar named [Gian Giorgio Trissino](https://en.wikipedia.org/wiki/Gian_Giorgio_Trissino) suggested a solution. Scribes were already sometimes drawing a long I with a tail, just for decoration. Trissino suggested using that variant on purpose:
 
 ![A flow chart. Does the I make a "jay" sound? Yes, j: add a tail, making J, here in red. No, i: no tail, so it stays I.](images/ink/i-j-flow.png)
 
-It caught on slowly. The 1611 King James Bible still printed "Iustice and iudgement" (Psalm 89:14), though a revised printing in 1629 was one of the first English books to use J. Today the split is so normal that I and J feel like they were always two letters.
+This bugfix rolled out very slowly. The 1611 King James Bible still printed "Iustice and iudgement" (Psalm 89:14). A revised printing in 1629 was one of the first English books to use J. Dictionaries lumped I-words and J-words together for quite a long time. Today the split is so natural that I and J feel like they were always two letters, but they're still right next to each other in the alphabet!
 
 ### How did Kaf get two sounds? The Hebrew word *Kokhav* (Star)
 
