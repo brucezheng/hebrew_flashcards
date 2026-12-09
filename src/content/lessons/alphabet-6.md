@@ -6,7 +6,7 @@ Five letters take a different shape when they come at the end of a word.
 
 The name and the sound stay the same; only the shape changes.
 
-A common theme is that most of the final forms go below the "baseline" for characters, similar to english p or g: ך ן ף ץ. Final Mem (ם) is the exception.
+A common theme is that most of the final forms go below the "baseline" for characters, similar to English p or g: ך ן ף ץ. Final Mem (ם) is the exception.
 
 ![Each of the five letters next to its final form, between a top line and a baseline: כ ך Kaf, מ ם Mem, נ ן Nun, פ ף Pe, צ ץ Tsade. Final Kaf, Nun, Pe and Tsade drop below the baseline; Final Mem sits on it.](images/ink/final-forms-baseline.png)
 

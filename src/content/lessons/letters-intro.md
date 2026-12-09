@@ -49,7 +49,7 @@ However, there is a system that does exist to distinguish the two sounds:
 
 ![The same words, and the Bet in בן has a dot. Each Bet is red, the b in ben is red, and the v in av is red.](images/ink/bet-sounds-dagesh.png)
 
-With this dot, that letter says *b*. Without it, *v*. I want you to understand that this dot was added *later* to help people that much later than when the text was created. 
+With this dot, that letter says *b*. Without it, *v*. I want you to understand that this dot was added *later* to help people who came much later than when the text was created. 
 
 The words you'll practice with don't have that dot, so you can't always tell which sound Bet (ב) makes. So we'll take either one: when you transliterate Bet (ב), `b` and `v` are both right. Later, once you've learned the dots, you'll be able to tell which one a word actually uses.
 
@@ -82,9 +82,9 @@ Hebrew has two letters that are similar: Alef (א), which you'll meet in the nex
 
 You'd be tempted to map Alef (א) to "a" and Ayin (ע) to "e", but that's not what they mean, because any vowel can come after an Alef or Ayin. Hebrew scribes didn't really write down vowel sounds.
 
-It's more precise to say that they used to have sounds, but disappeared. An analogue in english would be that the "k" in "knight" used to be pronounced.
+It's more precise to say that they used to have sounds, but the sounds disappeared. An analogue in English would be that the "k" in "knight" used to be pronounced.
 
-Say *yisra-el* slowly. That tiny break between the *a* and the *e* is all that's left of Alef (א). It used to be a catch in the throat, like the middle of "uh-oh". Ayin (ע) used to be a sound from deep in the throat. Eventually most people don't say either one, so they became silent letters.
+Say *yisra-el* slowly. That tiny break between the *a* and the *e* is all that's left of Alef (א). It used to be a catch in the throat, like the middle of "uh-oh". Ayin (ע) used to be a sound from deep in the throat. Eventually most people stopped saying either one, so they became silent letters.
 
 When you transliterate, you'll write them as `'`, which means "there's a letter here, but you don't hear it."
 

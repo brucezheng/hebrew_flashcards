@@ -10,7 +10,7 @@ A slanted stroke with a small arm on its right, sitting on a flat base. It sound
 
 ## ק
 
-Like ה, but the left leg drops below the line. Kof was originally a k said further back in the throat; today it sounds like an english k.
+Like ה, but the left leg drops below the line. Kof was originally a k said further back in the throat; today it sounds like an English k.
 
 ## ר
 
