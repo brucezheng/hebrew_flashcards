@@ -218,4 +218,4 @@ Tap any letter in the tree to see what it was.
 
 ## sound-changes.hint
 
-Pick a time to watch the sounds shift, and tap a sound to see what its symbol means. The highlighted sounds changed since the time before.
+Pick a time to watch the sounds shift, and tap a sound to see what its symbol means. The phonemes (sounds) that change are highlighted.
