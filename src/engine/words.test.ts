@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { copySections } from '../copy/content';
 import { content } from '../data';
+import { courseLetters } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
 import { GLOSSES } from '../data/glosses';
@@ -63,7 +64,7 @@ function seeded(seed: number) {
 
 const table = letterTable(content.letters);
 const item = (word: string, count = 1) => wordItem({ word, count }, table);
-const words = lessonsIn(buildCourse(course, content.letters)).find((l) => l.id === 'transliteration')!;
+const words = lessonsIn(buildCourse(course, courseLetters)).find((l) => l.id === 'transliteration')!;
 
 describe('the word banks', () => {
   it('has every distinct word of the chapter, unpointed', () => {
@@ -363,7 +364,7 @@ describe('reading an answer letter by letter', () => {
 });
 
 describe('look-alike mix-ups', () => {
-  const letters = [...letterTable(content.letters).values()];
+  const letters = [...letterTable(courseLetters).values()];
   const mixUp = (word: string, typed: string) => {
     const m = findMixUp(item(word), typed, letters, LOOK_ALIKES);
     return m && [m.letter.letter, m.readAs.letter];
@@ -614,7 +615,7 @@ describe('word practice', () => {
 });
 
 describe('letters practice (Sight Reading Letters)', () => {
-  const letters = lessonsIn(buildCourse(course, content.letters)).find((l) => l.id === 'sight-reading-letters')!;
+  const letters = lessonsIn(buildCourse(course, courseLetters)).find((l) => l.id === 'sight-reading-letters')!;
 
   it('asks every letter and final form each round, in a different order', () => {
     const all = letters.words.map((w) => w.word).sort();

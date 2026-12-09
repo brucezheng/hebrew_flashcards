@@ -142,12 +142,40 @@ export function isRight(item: WordItem, answer: string): boolean {
 }
 
 /**
- * Whether an answer has vowels in it (et for עת, instead of 't). No letter's
- * transliteration has a, e, i, o or u, so any of them means the learner is
- * sounding the word out rather than writing its letters.
+ * The vowels (a e i o u) that none of `letters` is written with. No consonant
+ * is, but a vowel letter is: וֹ Holem vav is o, וּ Shuruk u. Null when there are
+ * none.
  */
-export function hasVowels(answer: string): boolean {
-  return /[aeiou]/.test(normalizeAnswer(answer));
+function extraVowels(letters: Pick<WordLetter, 'translit' | 'also'>[]): RegExp | null {
+  const own = new Set(letters.flatMap(readingsOf).join(''));
+  const extra = [...'aeiou'].filter((v) => !own.has(v)).join('');
+  return extra ? new RegExp(`[${extra}]`, 'g') : null;
+}
+
+/** Whether a letter is written with a vowel: a vowel letter (וֹ o, וּ u). */
+export function isVowelLetter(letter: Pick<WordLetter, 'translit' | 'also'>): boolean {
+  return readingsOf(letter).some((reading) => /[aeiou]/.test(reading));
+}
+
+/**
+ * The note for an answer that sounds a word out (see isRightWithVowels). When
+ * one of the practice's `words` has a vowel letter, a vowel is sometimes part
+ * of the answer, so the note says where instead of "leave the vowels out".
+ */
+export function wordVowelsNote(words: WordItem[]): 'quiz.word-vowel-letters' | 'quiz.word-vowels' {
+  return words.some((w) => w.letters.some(isVowelLetter)) ? 'quiz.word-vowel-letters' : 'quiz.word-vowels';
+}
+
+/**
+ * Whether an answer has vowels in it (et for עת, instead of 't): vowels that
+ * none of `letters` (the letters in play) is written with, so the learner is
+ * sounding the word out rather than writing its letters. No consonant has a
+ * vowel, so without vowel letters any a, e, i, o or u counts; once וֹ (o) is in
+ * play, an o is a letter like any other.
+ */
+export function hasVowels(answer: string, letters: Pick<WordLetter, 'translit' | 'also'>[] = []): boolean {
+  const extra = extraVowels(letters);
+  return extra !== null && new RegExp(extra.source).test(normalizeAnswer(answer));
 }
 
 /**
@@ -166,7 +194,8 @@ const VOWEL_READINGS: Record<string, string[]> = { א: [''], ע: [''], ה: [''],
  */
 export function isRightWithVowels(item: WordItem, answer: string): boolean {
   const typed = normalizeAnswer(answer);
-  if (!hasVowels(typed)) return false;
+  // A right answer can have vowels in it, from a vowel letter: yom for יוֹם.
+  if (!hasVowels(typed) || isRight(item, typed)) return false;
   const vowels = '[aeiou]*';
   const letters = item.letters.map((l) => anyOf([...readingsOf(l), ...(VOWEL_READINGS[l.letter] ?? [])]));
   return new RegExp(`^${vowels}${letters.join(vowels)}${vowels}$`).test(typed);
@@ -214,12 +243,16 @@ function editDistance(a: string[], b: string[]): number {
  * out costs 1. Anything else costs more, the more characters it is off by.
  * So tsl for על reads ע as ts and ל right, not ע as t and ל as sl; lhym for
  * אלהים leaves out א. Extra characters go with the letter beside them. Vowels
- * are left out first, since no letter is written with one (hayah for חיה
- * reads ח as h, and the rest right). An empty answer (I don't know) reads
- * none of them.
+ * are left out first, since no consonant is written with one (hayah for חיה
+ * reads ח as h, and the rest right), except those a vowel letter in the word
+ * or one of `letters` is written with (the o of yom for יוֹם, or of pro for
+ * פּרוּ, a Shuruk read as Holem vav). An empty answer (I don't know) reads none
+ * of them.
  */
 export function readLetters(item: WordItem, answer: string, letters: WordLetter[]): LetterReading[] {
-  const typed = Array.from(normalizeAnswer(answer).replace(/[aeiou]/g, ''));
+  // Vowels go first, but for those a letter is written with (o for וֹ): one of the word's, or one it could be misread as.
+  const extra = extraVowels([...item.letters, ...letters]);
+  const typed = Array.from(extra ? normalizeAnswer(answer).replace(extra, '') : normalizeAnswer(answer));
   const n = typed.length;
   const wholeLetters = new Set(letters.flatMap(readingsOf));
   const misread = (part: string[], readings: string[]) => {

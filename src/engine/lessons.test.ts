@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../data';
+import { courseLetters } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
 import { DAGESH, nfc } from './hebrew';
 import {
@@ -27,7 +28,7 @@ import {
   type Exercise,
 } from './lessons';
 import type { SectionDef } from './types';
-import { findMixUp, findShapeReadings, hasVowels, isRight } from './words';
+import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, isVowelLetter, readLetters, wordVowelsNote } from './words';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -37,7 +38,7 @@ function seeded(seed: number) {
   };
 }
 
-const sections = buildCourse(course, content.letters);
+const sections = buildCourse(course, courseLetters);
 const allLessons = lessonsIn(sections);
 const alphabet = sections[1].sections[1]; // 1.2 Letters
 const lesson = (id: string) => allLessons.find((l) => l.id === id)!;
@@ -55,7 +56,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 1, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 3, []],
+          ['1.3', 'Diacritics', 4, []],
         ],
       ],
     ]);
@@ -189,7 +190,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'shin-sin', 'dagesh']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'shin-sin', 'dagesh', 'holem-vav-shuruk']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -198,8 +199,8 @@ describe('locked lessons', () => {
         defs.map((d) => ({ ...d, lessons: d.lessons.map((l) => (l.id === id ? { ...l, requires } : l)), sections: set(d.sections) }));
       return set(course);
     };
-    expect(() => buildCourse(requiring('shin-sin', 'nope'), content.letters)).toThrow(/isn't in the course/);
-    expect(() => buildCourse(requiring('welcome', 'transliteration'), content.letters)).toThrow(/comes after it/);
+    expect(() => buildCourse(requiring('shin-sin', 'nope'), courseLetters)).toThrow(/isn't in the course/);
+    expect(() => buildCourse(requiring('welcome', 'transliteration'), courseLetters)).toThrow(/comes after it/);
   });
 });
 
@@ -234,7 +235,7 @@ describe('Shin and Sin', () => {
           l.id === 'shin-sin' ? { ...l, exercises: [[{ kind: 'letters' as const, source: l.intro, letters: ['ש', 'ס'] }]] } : l,
         ),
       }));
-    const built = lessonsIn(buildCourse(withBare(course), content.letters)).find((l) => l.id === 'shin-sin')!;
+    const built = lessonsIn(buildCourse(withBare(course), courseLetters)).find((l) => l.id === 'shin-sin')!;
     const [[bare]] = built.exercises;
     if (bare.kind !== 'letters') throw new Error('no practice');
     expect(bare.items[0].tip.text).toMatch(/Shin/);
@@ -324,6 +325,85 @@ describe('Dagesh', () => {
   it("keeps calling the bare letters Bet, Kaf and Pe in the Letters lessons", () => {
     expect(lesson('alphabet-1').items.find((i) => i.id === 'ב')?.name).toBe('Bet');
     expect(lesson('alphabet-3').items.find((i) => i.id === 'כ')?.name).toBe('Kaf');
+  });
+});
+
+describe('Holem Vav and Shuruk', () => {
+  const vav = lesson('holem-vav-shuruk');
+  const [practice, sight] = vav.exercises[1];
+  const known = (items: { id: string; name: string; translit: string; also: string[] }[]) =>
+    items.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
+  if (practice.kind !== 'letters' || sight.kind !== 'words') throw new Error('no practice or sight reading');
+
+  it('tells the story on its first page, then shows the three Vavs, with a practice and six words to sight read after', () => {
+    expect(vav.pages.map((p) => p.section)).toEqual(['Three Vavs']);
+    expect(vav.exercises[0]).toEqual([]);
+    expect(sight.words).toHaveLength(6);
+    expect(vav.preview.map((i) => i.id)).toEqual(['וֹ', 'וּ'].map(nfc));
+  });
+
+  it('practices Vav and Vav as a vowel letter, each by its own name and sound', () => {
+    expect(practice.items.map((i) => [i.id, i.name, i.translit, i.also])).toEqual([
+      ['ו', 'Vav', 'v', []],
+      [nfc('וֹ'), 'Holem vav', 'o', []],
+      [nfc('וּ'), 'Shuruk', 'u', []],
+    ]);
+  });
+
+  it('types a vowel letter as its vowel in sight reading', () => {
+    const word = (w: string) => sight.words.find((x) => x.word === nfc(w))!;
+    expect(sight.words.map((w) => w.translit)).toEqual(['yom', "vy'mr", 'vruẖ', 'tov', 'ykvu', 'pru']);
+    expect(isRight(word('יוֹם'), 'yom')).toBe(true);
+    expect(isRight(word('יוֹם'), 'yvm')).toBe(false);
+    // The o is the letter, not the learner sounding the word out.
+    expect(isRightWithVowels(word('יוֹם'), 'yom')).toBe(false);
+    expect(isRightWithVowels(word('ויאמר'), 'vayomer')).toBe(true);
+  });
+
+  it('calls reading one Vav as another a near miss', () => {
+    const word = (w: string) => sight.words.find((x) => x.word === nfc(w))!;
+    const letters = known(sight.known);
+    expect(findMixUp(word('יוֹם'), 'yvm', letters, LOOK_ALIKES)?.readAs.name).toBe('Vav');
+    expect(findMixUp(word('יוֹם'), 'yum', letters, LOOK_ALIKES)?.readAs.name).toBe('Shuruk');
+    expect(findMixUp(word('פּרוּ'), 'pro', letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav');
+    expect(findMixUp(word('ויאמר'), "oy'mr", letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav');
+  });
+
+  it("doesn't take an o or u for sounding out once they're letters, but still an a, e or i", () => {
+    const letters = known(practice.items);
+    expect(hasVowels('o', letters)).toBe(false);
+    expect(hasVowels('u', letters)).toBe(false);
+    expect(hasVowels('va', letters)).toBe(true);
+    expect(hasVowels('o')).toBe(true);
+  });
+
+  it('has its own note for a sounded-out answer, since a vowel is sometimes part of the answer', () => {
+    expect(wordVowelsNote(sight.words)).toBe('quiz.word-vowel-letters');
+    const [, shinSin] = lesson('shin-sin').exercises[0];
+    if (shinSin.kind !== 'words') throw new Error('no sight reading');
+    expect(wordVowelsNote(shinSin.words)).toBe('quiz.word-vowels');
+    expect(wordVowelsNote(lesson('transliteration').words)).toBe('quiz.word-vowels');
+  });
+
+  it('knows Holem vav and Shuruk are written with a vowel, and Vav is not', () => {
+    expect(practice.items.map((i) => isVowelLetter(i))).toEqual([false, true, true]);
+  });
+
+  it("lines up an answer with a vowel letter's vowel, rather than leaving the vowel out", () => {
+    const yom = sight.words.find((x) => x.word === nfc('יוֹם'))!;
+    expect(readLetters(yom, 'yom', known(sight.known)).map((r) => [r.typed, r.right])).toEqual([
+      ['y', true],
+      ['o', true],
+      ['m', true],
+    ]);
+    expect(readLetters(yom, 'yvm', known(sight.known)).map((r) => r.right)).toEqual([true, false, true]);
+    // An o for Shuruk is that letter misread, not a vowel to leave out.
+    const pru = sight.words.find((x) => x.word === nfc('פּרוּ'))!;
+    expect(readLetters(pru, 'pro', known(sight.known)).map((r) => [r.typed, r.right])).toEqual([
+      ['p', true],
+      ['r', true],
+      ['o', false],
+    ]);
   });
 });
 
@@ -424,14 +504,14 @@ describe('alphabet lessons', () => {
           lessons: sub.lessons.map((l) => (l.id === 'alphabet-review-tet-pe' ? { ...l, reviewFrom: from } : l)),
         })),
       }));
-    expect(() => buildCourse(reviewFrom('alphabet-5'), content.letters)).toThrow(/isn't an earlier lesson in its section/);
-    expect(() => buildCourse(reviewFrom('alphabets'), content.letters)).toThrow(/isn't an earlier lesson in its section/);
-    expect(() => buildCourse(reviewFrom('alphabet-review-tet-pe'), content.letters)).toThrow(/isn't an earlier lesson in its section/);
+    expect(() => buildCourse(reviewFrom('alphabet-5'), courseLetters)).toThrow(/isn't an earlier lesson in its section/);
+    expect(() => buildCourse(reviewFrom('alphabets'), courseLetters)).toThrow(/isn't an earlier lesson in its section/);
+    expect(() => buildCourse(reviewFrom('alphabet-review-tet-pe'), courseLetters)).toThrow(/isn't an earlier lesson in its section/);
   });
 
   // A letter's tip may be empty (its page then shows no tip); only the letters themselves are checked.
   it('only use letters that exist', () => {
-    const letters = new Set(content.letters.map((l) => nfc(l.letter)));
+    const letters = new Set(courseLetters.map((l) => nfc(l.letter)));
     for (const group of LOOK_ALIKES) for (const g of group) expect(letters.has(nfc(g))).toBe(true);
   });
 });

@@ -27,6 +27,7 @@ import {
   findShapeReadings,
   hasVowels,
   isRight,
+  isVowelLetter,
   lettersPerMinute,
   normalizeAnswer,
   plannedRounds,
@@ -72,7 +73,7 @@ type Phase =
   | { name: 'page'; index: number }
   /** A letter's page. `resume`: back here after a miss in its quick check, which picks up where it was. */
   | { name: 'teach'; index: number; resume?: CheckAt }
-  /** Straight after a letter's page: pick that letter by its name, then type its transliterations if it has two (see checkSteps). */
+  /** Straight after a letter's page (in a completed lesson, only when asked for): pick that letter by its name, then type its transliterations if it has two (see checkSteps). */
   | ({ name: 'check'; index: number } & CheckAt)
   | { name: 'ready' }
   /** `at`: the page it was started from, which keeps its address. */
@@ -243,6 +244,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     if (after.queue.length === 0) beginExercise(phase.page, phase.index + 1);
   };
 
+  /** Letters lessons: the letter after letter `index`, or the summary. */
+  const letterAfter = (index: number) => setPhase(index + 1 < lesson.items.length ? { name: 'teach', index: index + 1 } : { name: 'ready' });
+
   const forward = () => {
     if (phase.name === 'intro') {
       if (lesson.kind === 'reading') leavePage(0);
@@ -251,7 +255,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     } else if (phase.name === 'page') {
       leavePage(phase.index + 1);
     } else if (phase.name === 'teach') {
-      beginCheck(phase.index, phase.resume);
+      // A completed lesson goes straight on; its quick check is there if asked for.
+      if (completed && !phase.resume) letterAfter(phase.index);
+      else beginCheck(phase.index, phase.resume);
     } else if (phase.name === 'ready') {
       beginPractice();
     }
@@ -290,7 +296,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     setChosen(null);
     setTyped(null);
     setCheckQuestion(null);
-    setPhase(phase.index + 1 < lesson.items.length ? { name: 'teach', index: phase.index + 1 } : { name: 'ready' });
+    letterAfter(phase.index);
   };
 
   const proceedCheck = () => {
@@ -664,6 +670,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   if (phase.name === 'teach') {
     const item = lesson.items[phase.index];
+    // A completed lesson goes straight to the next letter, unless back here after a miss in its quick check.
+    const skipCheck = completed && !phase.resume;
+    const last = phase.index === lesson.items.length - 1;
     return (
       <div className="lesson" data-testid="lesson-teach">
         {heading}
@@ -675,12 +684,19 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           <button type="button" className="secondary" onClick={back}>
             Back
           </button>
-          <button type="button" className="primary" onClick={forward}>
-            Review <kbd>Enter</kbd>
-          </button>
+          <span className="lesson-nav-on">
+            {skipCheck && (
+              <button type="button" className="secondary" onClick={() => beginCheck(phase.index)}>
+                Quick check
+              </button>
+            )}
+            <button type="button" className="primary" onClick={forward}>
+              {skipCheck ? (last ? 'See all the letters' : 'Next letter') : 'Review'} <kbd>Enter</kbd>
+            </button>
+          </span>
         </div>
         <p className="keys-hint">
-          <kbd>Enter</kbd> review · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
+          <kbd>Enter</kbd> {skipCheck ? (last ? 'see all the letters' : 'next letter') : 'review'} · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
         </p>
       </div>
     );
@@ -951,7 +967,8 @@ function TypedQuestionCard({
   const sendBack = (text: string) => {
     if (isRight(word, text)) return null;
     if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
-    if (hasVowels(text)) return <Markdown copy={ui('quiz.letter-vowels')} />;
+    // A vowel letter (וֹ) is written with a vowel, so there's no "no vowels" note for it.
+    if (!isVowelLetter(word.letters[0]) && hasVowels(text, known)) return <Markdown copy={ui('quiz.letter-vowels')} />;
     return null;
   };
 
@@ -1035,7 +1052,7 @@ function SoundCheckCard({
     if (step === 'other' && isSameAsFirst(text, first)) return <Markdown copy={ui('quiz.sound-same')} />;
     if (left.includes(normalizeAnswer(text))) return null;
     if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
-    if (hasVowels(text)) return <Markdown copy={ui('quiz.letter-vowels')} />;
+    if (hasVowels(text, known)) return <Markdown copy={ui('quiz.letter-vowels')} />;
     return null;
   };
 

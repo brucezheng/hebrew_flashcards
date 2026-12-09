@@ -90,6 +90,10 @@ Type this word's transliteration.
 
 The letters are all there! This practice is just for the letters, though, so leave the vowels out and try again.
 
+## quiz.word-vowel-letters
+
+The letters are all there! Here a vowel only goes in where a Vav with a dot spells one: `o` for וֹ and `u` for וּ. Leave the other vowels out and try again.
+
 ## quiz.word-reversed
 
 The letters are all there, just read left to right! Hebrew goes the other way, so start with the letter on the right and try again.

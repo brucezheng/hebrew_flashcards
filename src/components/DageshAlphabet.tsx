@@ -13,6 +13,7 @@ import { taughtLetter, type TaughtLetter } from '../engine/lessons';
 import type { DemoProps } from './demos';
 import { He } from './Hebrew';
 import { LetterChart } from './LetterChart';
+import { MarkFade } from './MarkFade';
 
 /** The letters whose sound a dagesh changes, in this app's transliteration (ג ד ת sound the same either way). */
 export const HARDENED = ['ב', 'כ', 'פ'];
@@ -26,24 +27,11 @@ function form(letter: string, dagesh: boolean): TaughtLetter {
   return found;
 }
 
-/**
- * A letter whose dagesh fades in and out: the letter with its dagesh laid over
- * the bare letter, the top one faded in or out, so just the dot comes and goes,
- * where the font draws it. Screen readers get the letter as it is.
- */
-export function DageshFade({ letter, dagesh, className = '' }: { letter: string; dagesh: boolean; className?: string }) {
+/** A letter whose dagesh fades in and out (see MarkFade). */
+export function DageshFade({ letter, dagesh, className }: { letter: string; dagesh: boolean; className?: string }) {
   const bare = stripPoints(letter);
-  return (
-    <He className={className}>
-      <span className="dagesh-fade" aria-hidden="true">
-        {bare}
-        <span className="dagesh-fade-dotted" style={{ opacity: dagesh ? 1 : 0 }}>
-          {nfc(bare + DAGESH)}
-        </span>
-      </span>
-      <span className="visually-hidden">{nfc(dagesh ? bare + DAGESH : bare)}</span>
-    </He>
-  );
+  const dotted = nfc(bare + DAGESH);
+  return <MarkFade forms={[dotted]} shown={dagesh ? dotted : bare} className={className} />;
 }
 
 const CHOICES = [

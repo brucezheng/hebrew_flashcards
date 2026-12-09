@@ -17,6 +17,7 @@ import { PhoenicianChart } from './PhoenicianChart';
 import { ShinSinDemo } from './ShinSinDemo';
 import { SightReadingDemo } from './SightReadingDemo';
 import { SoundChanges } from './SoundChanges';
+import { VavDemo } from './VavDemo';
 
 export interface DemoProps {
   alt: string;
@@ -35,4 +36,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'dagesh-alphabet': DageshAlphabet,
   'dagesh-letter': DageshLetter,
   'sound-changes': SoundChanges,
+  vav: VavDemo,
 };

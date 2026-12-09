@@ -9,7 +9,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { speaker } from '../audio/speaker';
-import { content } from '../data';
+import { courseLetters } from '../data/alphabet';
 import { course } from '../data/course';
 import { buildCourse, lessonsIn, type LessonItem } from '../engine/lessons';
 import { CARD_PARTS, type CardPart } from './cardParts';
@@ -26,7 +26,7 @@ const LETTER = 'ב';
 
 let shown: LessonItem | undefined;
 function letterShown(): LessonItem {
-  shown ??= lessonsIn(buildCourse(course, content.letters))
+  shown ??= lessonsIn(buildCourse(course, courseLetters))
     .flatMap((l) => l.items)
     .find((i) => i.id === LETTER);
   if (!shown) throw new Error(`No lesson teaches ${LETTER}`);

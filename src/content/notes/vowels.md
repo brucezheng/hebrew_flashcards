@@ -24,7 +24,7 @@ A dot above the top left of its letter.
 
 ## Qibbuts
 
-Three slanting dots. The same sound written with a vav is shureq (וּ).
+Three slanting dots. The same sound written with a vav is shuruk (וּ).
 
 ## Shewa
 
@@ -42,7 +42,7 @@ Tsere followed by a silent י.
 
 A vav with a dot on top is the vowel o, not the letter vav.
 
-## Shureq
+## Shuruk
 
 A vav with a dot in it. When the letter before it has no vowel of its own, it is the vowel u, not vav with dagesh.
 

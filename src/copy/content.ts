@@ -62,6 +62,7 @@ export const UI_KEYS = [
   'quiz.sound-same',
   'quiz.word-prompt',
   'quiz.word-vowels',
+  'quiz.word-vowel-letters',
   'quiz.word-reversed',
   'quiz.word-yod-apostrophe',
   'quiz.word-meaning-lead',
