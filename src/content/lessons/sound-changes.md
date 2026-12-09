@@ -54,9 +54,9 @@ How did that happen? The answer is sound shifts:
 
 ![The word knight from Old English to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from Old English kniçt to today's naɪt. Picking another time moves the sounds to their new places: the gh sound merges into the vowel, the vowel grows a second sound, and the k drops out.](demo:sound-changes?word=knight)
 
-So the *k* in *knight* was used at some point, but stopped being said at some point.
+People used to say the *k* in *knight*, and then they stopped.
 
-So sounds can change in a word fairly quickly, but writing is "stickier", in the sense that sometimes it doesn't seem to change very quickly when the pronunciation of the word moves on.
+Sounds can change fairly quickly, but writing is "stickier": a spelling often stays put long after the pronunciation has moved on.
 
 ### How did Kaf get two sounds? The Hebrew word *Kokhav* (Star)
 
@@ -75,7 +75,7 @@ This is a diacritic!
 - False: The *k* in *knight* was never pronounced.
   It was originally pronounced! The sound faded away but the spelling kept the *k*.
 - True: In Shakespeare's time, *reason* sounded a lot like *raisin*.
-  That's why Falstaff's line about reasons and blackberries got a laugh.
+  That's why the line in *Henry IV, Part 1* about reasons and blackberries got a laugh.
 - True: The Masoretes didn't want to modify the Hebrew letters, so they added extra marks instead.
   They left every letter alone and added marks around them.
 
