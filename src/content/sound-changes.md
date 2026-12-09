@@ -140,4 +140,4 @@ Still spelled with an I: the 1611 King James Bible has "Iustice and iudgement ar
 
 ## justice: today
 
-Where we are now. The I that said *j* became J, the V that said *u* became U, and the *i* in the middle stayed an I.
+Where we are now. The I was standardized to J and the V to U, so there's less ambiguity in how it can be said.
