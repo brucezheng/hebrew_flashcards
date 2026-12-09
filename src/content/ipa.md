@@ -110,6 +110,12 @@ Like the *w* in *wet*.
 
 Wikipedia: [Voiced labial–velar approximant](https://en.wikipedia.org/wiki/Voiced_labial%E2%80%93velar_approximant)
 
+## x
+
+Like the *ch* in Scottish *loch* or German *Bach*: a *k* with the air let through.
+
+Wikipedia: [Voiceless velar fricative](https://en.wikipedia.org/wiki/Voiceless_velar_fricative)
+
 ## z
 
 Like the *z* in *zoo*.
@@ -121,12 +127,6 @@ Wikipedia: [Voiced alveolar fricative](https://en.wikipedia.org/wiki/Voiced_alve
 The *ch* in German *ich*: air hissing between the middle of your tongue and the roof of your mouth. Say *yes*, then whisper the *y* and push more air through it.
 
 Wikipedia: [Voiceless palatal fricative](https://en.wikipedia.org/wiki/Voiceless_palatal_fricative)
-
-## θ
-
-Like the *th* in *thin*.
-
-Wikipedia: [Voiceless dental fricative](https://en.wikipedia.org/wiki/Voiceless_dental_fricative)
 
 ## ə
 

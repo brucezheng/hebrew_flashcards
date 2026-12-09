@@ -55,13 +55,13 @@ Hebrew has its own *knight*. Here's יוֹם *yom*, "day". Keep an eye on the Va
 
 So the Vav in יוֹם is a leftover, like the *k* in *knight*. Once people stopped saying it, ו could stand for *v*, *o* or *u*, and the letters alone couldn't tell you which. That's one of the jobs the diacritics took on: the dot on top of וֹ says "read this one as *o*".
 
-### The Hebrew word *Katav* (He wrote)
+### The Hebrew word *Kokhav* (Star)
 
-One more. Here's כָּתַב *katav*, "he wrote". Watch the ב (Bet): when the word was first written down, it only ever said *b*.
+One more. Here's כּוֹכָב *kokhav*, "star". Watch its two Kafs (כ): when the word was first written down, both said *k*.
 
-![The word katav, he wrote, from before Hebrew to today: a timeline of five points in time, and the word's pronunciation in IPA at the one picked, from kataba to today's katav. Picking another time moves the sounds to their new places: the last vowel drops off, then the b softens to v and the t to th after a vowel, while the k at the start stays hard; today the th is a t again.](demo:sound-changes?word=katav)
+![The word kokhav, star, from before Hebrew to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from kawkabu to today's koxav. Picking another time moves the sounds to their new places: the ending drops off, the w merges into the vowel to make a long o, then the second k softens to kh and the b to v after a vowel, while the first k stays hard.](demo:sound-changes?word=kokhav)
 
-So one letter ended up with two sounds, and the spelling had no way to show which. The Masoretes' answer was a dot, the dagesh: a hard sound gets a dot in the middle, a soft one doesn't. You'll meet it properly in the Dagesh lesson.
+So one letter ended up with two sounds, even in the same word, and the spelling had no way to show which. The Masoretes' answer was a dot, the dagesh: a hard sound gets a dot in the middle, a soft one doesn't. You'll meet it properly in the Dagesh lesson.
 
 ## Hebrew's sounds moved too
 
