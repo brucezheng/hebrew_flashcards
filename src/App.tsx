@@ -315,13 +315,8 @@ export function App() {
             </span>{' '}
             <span className="brand-text">{appName}</span>
           </Link>
-          <SectionNav route={route} />
+          <SectionNav route={route} onUp={up} />
           <div className="top-actions">
-            {!home && (
-              <button type="button" className="link" onClick={up}>
-                ← Back <kbd>Esc</kbd>
-              </button>
-            )}
             <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
           </div>

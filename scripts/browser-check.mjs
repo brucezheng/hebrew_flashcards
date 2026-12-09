@@ -468,6 +468,15 @@ await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
   await page.keyboard.press('Escape');
   await page.waitForURL((url) => url.pathname === '/');
   check((await entries()) === atAlef, `Lesson 1: Esc from page 2 goes home through history (${path()})`);
+  // There's no Back in the top bar: its Lessons link leaves a lesson the same way.
+  check(!(await page.locator('.top').getByRole('button', { name: /Back/ }).count()), 'the top bar has no Back button');
+  await page.click('[data-lesson=alphabet-1]');
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/lessons/alphabet-1/2');
+  const atAlefAgain = await entries();
+  await page.locator('.section-nav').getByRole('link', { name: 'Lessons' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+  check((await entries()) === atAlefAgain, `Lesson 1: the top bar's Lessons link from page 2 goes home through history too (${path()})`);
   await page.click('[data-lesson=alphabet-1]');
   await page.getByTestId('lesson-intro').waitFor();
 }

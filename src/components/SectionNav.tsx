@@ -1,10 +1,13 @@
 // The top bar's links to the app's two sections, Lessons and Reference. Each
 // has an icon, and on a narrow screen the icon is all that shows (the name is
 // still there for screen readers), so the bar never needs a menu.
+//
+// They're also the way out of a lesson: there's no Back button in the bar.
+// Lessons, from a lesson, goes up a level the way Esc does.
 
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { Link } from '../router/router';
-import type { Route } from '../router/routes';
+import { parentOf, routePath, type Route } from '../router/routes';
 
 type Section = 'lessons' | 'reference';
 
@@ -24,16 +27,27 @@ function sectionOf(route: Route): Section | null {
   return null;
 }
 
-export function SectionNav({ route }: { route: Route }) {
+/** `onUp`: go up a level, as Esc does (the router's `up`). */
+export function SectionNav({ route, onUp }: { route: Route; onUp: () => void }) {
   const here = sectionOf(route);
+  const parent = parentOf(route);
   return (
     <nav className="section-nav">
       {SECTIONS.map((s) => {
         const on = here === s.id;
         // The section's own screen is the page; a lesson is only somewhere inside it.
         const current = on ? (route.name === s.route.name ? 'page' : 'true') : undefined;
+        // The link to the screen one level up (Lessons, from a lesson) goes up as Esc
+        // does: back through history when that's where this screen was opened from,
+        // rather than adding an entry. A click that opens a new tab is left alone.
+        const goesUp = parent !== null && routePath(parent) === routePath(s.route);
+        const up = (e: MouseEvent) => {
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          onUp();
+        };
         return (
-          <Link key={s.id} to={s.route} className={`section-link${on ? ' on' : ''}`} aria-current={current}>
+          <Link key={s.id} to={s.route} className={`section-link${on ? ' on' : ''}`} aria-current={current} onClick={goesUp ? up : undefined}>
             {s.icon}
             <span className="section-label">{s.label}</span>
           </Link>

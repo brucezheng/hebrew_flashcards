@@ -322,7 +322,7 @@ td .markdown {
   color: var(--accent);
 }
 
-/* Back, the streak and the gear, on the right. */
+/* The streak and the gear, on the right. */
 .top-actions {
   display: flex;
   align-items: center;
@@ -3087,8 +3087,7 @@ button.streak-badge.lit {
 @media (hover: none) {
   .keys-hint,
   .actions kbd,
-  .session-done kbd,
-  .top-actions kbd {
+  .session-done kbd {
     display: none;
   }
 }
@@ -3241,19 +3240,6 @@ tbody th {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-}
-
-/* The smallest phones: a little less room around everything, so Back, the
-   streak and the gear still fit on the line. */
-@media (max-width: 380px) {
-  .top {
-    padding: 0 8px;
-    gap: 0.5rem;
-  }
-
-  .section-link {
-    padding: 0 0.45rem;
   }
 }
 
