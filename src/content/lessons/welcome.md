@@ -49,7 +49,7 @@ Now, I find language learning to be a lot more enjoyable. One of the reasons I l
 3. **You should not stress about consciously understanding everything in a language.** Languages are very complicated and fully understanding every nuance of a language is never necessary for using it. You probably do not understand that much about your legs (what muscles are there, how do the muscle strands coordinate, what muscles are active at which moment in your running motion), but you can use them. The necessary changes that were made to your brain to learn how to run never surfaced to the conscious part of your brain.
 4. As a specific application of (3): **you should not stress about memorizing grammatical rules.** Did you memorize a rule to know that it's "I go" but "He go**es**"? Language rules aren't really learned until they are internalized, and when they are internalized they aren't explicit, they just feel "right" or "wrong" to us. I think explicitly learning grammar can be a step to that outcome, but it's not even necessary.
 5. Consistent, repeated exposure over time is the main driver of language learning. **It takes time.** You cannot expect it to happen quickly and while you can speed it up by studying more, it will still take a super long time.
-6. The benefit of learning a language does not come all at once when you know it fluently. **You can get a lot out of learning a language even if it's just a bit,** and this is especially true for Biblical Hebrew! Even if 10% of church goers knew how to read just the Hebrew alphabet (which takes less than a week to know), I feel like that would make a significant impact on how we read and relate to the Bible.
+6. The benefit of learning a language does not come all at once when you know it fluently. **You can get a lot out of learning a language even if it's just a bit,** and this is especially true for Biblical Hebrew! Even if 10% of church goers knew how to read just the Hebrew alphabet (which takes less than a week to learn), I feel like that would make a significant impact on how we read and relate to the Bible.
 
 ### What's next?
 
@@ -58,7 +58,7 @@ We'll explore how I am applying my language learning mindset to the app.
 ## Quiz: The mindset to learning languages
 
 - False: With enough effort, you can skip the stage of being bad at a language.
-  You can't shortcut around the "being incredibly bad" stage. Frequent failure is the best mode for your brain to learn as quickly as possible.
+  You can't shortcut around the "being incredibly bad" stage. Failing regularly is the best mode for your brain to learn as quickly as possible.
 - True: Forgetting something and then remembering it is how your brain learns a language.
   You will forget things all the time, and that's part of how it works.
 - False: To use a language, you need to consciously understand how it all works.
