@@ -6,10 +6,10 @@ Like we mentioned earlier, written language is a tool. Written language is also 
 
 Spoken language, like we said, is not invented. It exists more or less organically. Another organic property of spoken language is that it is constantly changing.
 
-We'll investigate this in English before we explore it in Hebrew. 
+We'll investigate this in English before we explore it in Hebrew, by looking at three lines from Shakespeare.
 
 ### The word "reason"
-To start, let's look at a pun by Shakespeare that has been lost in translation:
+Here's a line from *Henry IV, Part 1* that contains a pun, but it doesn't make sense to us:
 
 > If reasons were as plentiful as blackberries, I would give no man a reason upon compulsion.
 
@@ -23,15 +23,35 @@ OK. How about another one?
 
 ### The word "prove"
 
-Here's a nice line from one of Shakespeare's sonnets:
+Here's a line from Sonnet 116 that would have landed better with the original audience:
 
-> If this be error and upon me **proved**, I never writ, nor no man ever **loved**.
+> If this be error and upon me **proved**,\
+> I never writ, nor no man ever **loved**.
 
 Turns out, it's likely that the word *prove* used to rhyme with *love* as well, on top of being spelled similarly. This is how the word *prove* has evolved:
 
 ![The word prove from Latin to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from Latin proˈbaːre to today's pruːv. Picking another time moves the sounds to their new places: the b softens to v, the stress moves to the front, and the vowel shortens around 1600 before lengthening again.](demo:sound-changes?word=prove)
 
-We'll cover one more example before looking at how this has happened in Hebrew.
+One more, and you've seen this one before.
+
+### The word "knight"
+
+Here's a Shakespeare line that does hold up, from a song in *Much Ado About Nothing*:
+
+> Pardon, goddess of the **night**,\
+> Those that slew thy virgin **knight**;
+
+Remember *knight*?
+
+![The word knight, with the k in red: you don't say "k".](images/ink/silent-knight.png)
+
+How did that happen? Sound shifts again:
+
+![The word knight from Old English to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from Old English kniçt to today's naɪt. Picking another time moves the sounds to their new places: the gh sound merges into the vowel, the vowel grows a second sound, and the k drops out.](demo:sound-changes?word=knight)
+
+People used to say the *k* in *knight*, and then they stopped. So now we're left with a spelling that's quite removed from how we say it.
+
+Sounds can change fairly quickly, but writing is "stickier": a spelling often stays put long after the pronunciation has moved on.
 
 ## Quiz: Language Sound Shifts
 
@@ -39,24 +59,28 @@ We'll cover one more example before looking at how this has happened in Hebrew.
   It happens automatically, which is how Latin *ratiōnem* slowly turned into the *reason* we say today.
 - False: A language is always written the way it's spoken at the time.
   Writing can be far removed from speech. The Japanese creation myth was written in Classical Chinese, not Japanese.
+- True: In Shakespeare's time, *reason* sounded a lot like *raisin*.
+  That's why the line in *Henry IV, Part 1* about reasons and blackberries got a laugh.
 - True: In Shakespeare's time, *prove* could rhyme with *love*.
   That's how he could rhyme *proved* with *loved* in a sonnet. Since then in English, the rhyme broke.
-- True: The *v* in *prove* started out as a *b*.
-  In Latin it was *probare*. Between vowels, the *b* softened to *v*. This happens in Hebrew too!
+- False: The *k* in *knight* was never pronounced.
+  It was originally pronounced! The sound faded away but the spelling kept the *k*.
 
-## How spelling gets outdated
+## Fixing outdated spelling
 
-Remember this word?
+With *knight*, we saw that spelling can drift far from pronunciation. That can cause issues: spelling starts being a thing you have to memorize instead of intuit. People do try to fix these issues.
 
-![The word knight, with the k in red: you don't say "k".](images/ink/silent-knight.png)
+Here's a fix you may use often: the word *justice*. From the start it was spelled IVSTITIA (yoos-TEE-tee-ah), because Latin reused the letter I for two sounds, the *y* at the start and the *i* in the middle. (V actually had two sounds as well, but we'll get to V later.)
 
-How did that happen? The answer is sound shifts:
+![The word justice from Latin to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from Latin juːsˈtitia, written IVSTITIA, to today's ˈdʒʌstɪs. Picking another time moves the sounds to their new places: the y at the start hardens to the j in jump, the ending wears away, and the stress moves to the front.](demo:sound-changes?word=justice)
 
-![The word knight from Old English to today: a timeline of six points in time, and the word's pronunciation in IPA at the one picked, from Old English kniçt to today's naɪt. Picking another time moves the sounds to their new places: the gh sound merges into the vowel, the vowel grows a second sound, and the k drops out.](demo:sound-changes?word=knight)
+Once the *y* hardened into the *j* in *jump*, one letter was representing two sounds that weren't even similar. And for over a thousand years, the spelling didn't update.
 
-People used to say the *k* in *knight*, and then they stopped.
+In 1524, an Italian scholar named [Gian Giorgio Trissino](https://en.wikipedia.org/wiki/Gian_Giorgio_Trissino) suggested a solution. Scribes were already sometimes drawing a long I with a tail, just for decoration. Trissino suggested using that variant on purpose:
 
-Sounds can change fairly quickly, but writing is "stickier": a spelling often stays put long after the pronunciation has moved on.
+![A flow chart. Does the I make a "jay" sound? Yes, j: add a tail, making J, here in red. No, i: no tail, so it stays I.](images/ink/i-j-flow.png)
+
+This bugfix rolled out very slowly. The 1611 King James Bible still printed "Iustice and iudgement" (Psalm 89:14). A revised printing in 1629 was one of the first English books to use J. Dictionaries lumped I-words and J-words together for quite a long time. Today the split is so natural that I and J feel like they were always two letters, but they're still right next to each other in the alphabet!
 
 ### How did Kaf get two sounds? The Hebrew word *Kokhav* (Star)
 
@@ -68,14 +92,14 @@ So originally the spelling was quite simple, and Kaf (כ) only had to represent 
 
 ![A flow chart. Does the Kaf make a hard sound? Yes, k: add a dagesh, a dot in its middle, here in red. No, kh: no dagesh.](images/ink/kaf-dagesh-flow.png)
 
-This is a diacritic!
+This dagesh is a diacritic!
 
-## Quiz: Sound changes
+## Quiz: Fixing outdated spelling
 
-- False: The *k* in *knight* was never pronounced.
-  It was originally pronounced! The sound faded away but the spelling kept the *k*.
-- True: In Shakespeare's time, *reason* sounded a lot like *raisin*.
-  That's why the line in *Henry IV, Part 1* about reasons and blackberries got a laugh.
+- True: Latin used the letter I for both the *i* sound and the *y* sound.
+  IVSTITIA starts with a *y* sound and has *i* sounds in the middle, all written with I.
+- False: English has always had a letter J.
+  J started out as a fancy way to draw I. It only got a sound of its own about 500 years ago, and the 1611 King James Bible still printed "Iustice".
 - True: The Masoretes didn't want to modify the Hebrew letters, so they added extra marks instead.
   They left every letter alone and added marks around them.
 
@@ -98,4 +122,4 @@ Before we get to the diacritics, let's quickly review the four you already know:
 
 ## Complete
 
-Now you know why the diacritics are there: they're a record of how the text sounded to the people who added them. Up next, the first of them: the Shin and Sin dots.
+Now you know why the diacritics were added: they're a fix for ambiguity, added by the Masoretes. Up next, the first of them: the Shin and Sin dots.

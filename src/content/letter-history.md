@@ -4,23 +4,25 @@ Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing sys
 
 ## egyptian
 
-Egyptian writing had hundreds of pictures. Around 1900–1700 BCE, people in Egypt and Sinai who spoke a language close to Hebrew borrowed a few of them to write their own words. Each picture stood for the first sound of its name in their language: an ox head, *ʾalp*, wrote the sound at the start of *ʾalp*.
+Egyptian wasn't written with an alphabet, and had hundreds of glyphs. However, around 1900–1700 BCE, people in Egypt and Sinai who spoke a language close to Hebrew reused a small set of the glyphs to write down their language phonetically. Each glyph stood for the first sound of its name in their language: an ox head, *ʾalp*, wrote the sound at the start of *ʾalp*.
 
-Some of these matches are best guesses (they have a dashed border), and for three letters, no one knows the picture.
+Some of these matches are best guesses (they have a dashed border), and for three letters, no one knows the glyph.
 
 ## phoenician
 
-The Phoenician alphabet: 22 letters, all consonants, written right to left. Each letter's name is a word, and the letter started out as a picture of it. Greek, Latin, Hebrew, Arabic and many more alphabets come from these 22 letters.
+The Phoenicians inherited the small set of Egyptian glyphs that had been used phonetically, and made it their own. You can see how the Egyptian glyphs, which were [skeuomorphic](https://en.wikipedia.org/wiki/Skeuomorph) and looked like the real thing, had started to become abstract. A similar thing has actually happened with the Instagram icon on your phone. It used to look much more like a camera, but now it's an abstraction, and harder to recognize as one.
 
 ## greek
 
-The Greeks borrowed the Phoenician letters around 800 BCE. Greek had no use for some of the throat sounds, so those letters became vowels: Alep became *A*, and Ayin became *O*. Greek soon settled on writing left to right, and the letters turned to face the other way.
+The Greeks borrowed the Phoenician letters around 800 BCE. Greek and Phoenician as spoken languages aren't related at all, though, so they adapted some letters and added others. For example, they didn't need some of the throaty sounds, so those letters became vowels: Alep became *A*, and Ayin became *O*.
+
+Greek also settled on writing left to right, and some letters, like Kappa, turned to face the other way.
 
 Three of these letters (Digamma, San and Qoppa) were dropped later on.
 
 ## english
 
-Greek settlers brought their letters to Italy, where the Etruscans borrowed them, and the Romans got them from the Etruscans. English is written with the Roman (Latin) letters, plus J, U and W, which were added much later.
+Through commerce and imperialism, the Greek letters eventually made their way to English, by way of the Etruscans and the Romans. Latin used I and V for two sounds each (I for *i* and *y*, V for *u* and *w*), so J, U and W were added much later to tell those sounds apart.
 
 ## paleo-hebrew
 

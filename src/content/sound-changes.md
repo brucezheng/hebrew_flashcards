@@ -108,7 +108,7 @@ The *aw* smoothed out into a long *o*. The *w* was lost, but the Vav remained, j
 
 ## kokhav: second-temple
 
-Due to Aramaic influence, the sounds for `k` and `b` split into `k`/`kh` and `b`/`v`. Now the כ in this word is pronounced in two ways.
+Due to Aramaic influence, the sounds for `k` and `b` split into `k`/`kh` and `b`/`v`. Now the כ in this word is pronounced in two ways, which is the same situation as the I in *iustice*!
 
 ## kokhav: masoretes
 
@@ -117,3 +117,27 @@ The Masoretes marked the two different pronunciations of כ using a dot, called 
 ## kokhav: today
 
 Modern Hebrew says *kokhav*, with a shorter *o*, and doesn't use diacritics because everyone can remember the pronunciation.
+
+## justice: latin
+
+The Romans wrote IVSTITIA: the first I represents a *y* sound instead of *i*. That's not that weird: *y* is kind of a sliding sound. Say *i*-*u* ("ee-oo") fast and you get "yoo". So writing "iu" for "yoo" works without having to introduce another letter. (And the V is the vowel *u*.)
+
+## justice: late-latin
+
+The *y* at the start hardened into what we would consider a *j*. Now the I is representing very different sounds, but the spelling didn't change. The second *t* also shifted to a *ts* here.
+
+## justice: old-french
+
+As Latin turned into French, the *u* moved forward to the *u* in French *tu*, and the ending wore down to *uh*. Scribes still wrote an I for the first sound.
+
+## justice: middle-english
+
+English borrowed the word from the French the Normans brought over in 1066. The stress moved to the front, the *ts* softened to *s*, and the ending dropped off.
+
+## justice: king-james
+
+Nearly at the modern pronunciation but still spelled with an I: the 1611 King James Bible has "Iustice and iudgement are the habitation of thy throne" (Psalm 89:14).
+
+## justice: today
+
+Where we are now. The I that said *j* for over a thousand years finally got replaced with a letter that makes more sense.

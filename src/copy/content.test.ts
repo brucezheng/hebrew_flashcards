@@ -3,7 +3,7 @@ import { courseLetters, letters, vowels } from '../data/alphabet';
 import { nouns } from '../data/nouns';
 import { suffixedNouns } from '../data/suffixes';
 import { TOUR_STOPS } from '../components/LetterCardTour';
-import { SCROLL_STOPS } from '../components/ScrollTour';
+import { DEFAULT_SCROLL_TOUR, SCROLL_TOURS } from '../components/ScrollTour';
 import { HARDENED } from '../components/DageshAlphabet';
 import { noteKey, soundHistoryFor } from '../components/SoundChanges';
 import { SOUND_HISTORIES } from '../data/soundChanges';
@@ -36,10 +36,15 @@ describe('content files', () => {
 
   it('give every tour one step for each of its stops (the start, what it points out, the end), in a numbered list straight after it', () => {
     const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
-    const stops: Record<string, number> = { 'letter-card': TOUR_STOPS.length, 'scroll-tour': SCROLL_STOPS.length };
+    // Each scroll tour is its own: `scroll-tour?tour=vowels`, or `scroll-tour?tour=paleo-hebrew` for a bare `scroll-tour`.
+    const stops: Record<string, number> = {
+      'letter-card': TOUR_STOPS.length,
+      ...Object.fromEntries(Object.entries(SCROLL_TOURS).map(([tour, s]) => [`scroll-tour?tour=${tour}`, s.length])),
+    };
     const seen = new Set<string>();
     for (const [file, text] of Object.entries(files)) {
-      for (const [, demo, steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour)"[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
+      for (const [, name, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour)"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
+        const demo = name === 'scroll-tour' ? `scroll-tour?tour=${new URLSearchParams(params.replaceAll('&amp;', '&')).get('tour') ?? DEFAULT_SCROLL_TOUR}` : name;
         seen.add(demo);
         expect(steps.match(/<li>/g)?.length ?? 0, `${file}, ${demo}`).toBe(stops[demo]);
       }

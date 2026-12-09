@@ -48,8 +48,9 @@
 //
 // An image with `flow` is a yes/no flow chart: a `question` in a box, splitting
 // into two `branches`, each an `answer` (with its `sound` in brackets) leading to
-// a box with a Hebrew letter (`text`) and what to do (`result`). `marks: 'red'`
-// on a branch colours only its letter's dots (the dagesh).
+// a box with a letter (`text`) and what to do (`result`). `marks: 'red'`
+// on a branch colours only its letter's dots (the dagesh), and `red: true` the
+// whole letter. A letter that isn't Hebrew (English I and J) is read left to right.
 //
 // An image with `mapping` shows which sound each letter of a word stands for: a
 // `kicker` on top, the word's letters (right to left), and under them the word as
@@ -276,6 +277,17 @@ const IMAGES = [
       ],
     },
   },
+  // For the sound changes lesson: Trissino's fix, I or J (the tailed one, in red) by the sound.
+  {
+    file: 'i-j-flow.png',
+    flow: {
+      question: 'Does the I make a “jay” sound?',
+      branches: [
+        { answer: 'yes', sound: 'j', result: 'add a tail', text: 'J', red: true },
+        { answer: 'no', sound: 'i', result: 'no tail', text: 'I' },
+      ],
+    },
+  },
   // One letter, two sounds. English s, then the same two Hebrew words with Bet's dot.
   {
     file: 's-sounds.png',
@@ -470,16 +482,19 @@ function flowCard({ question, branches }) {
   const down = `<svg class="lines down" width="20" height="64" viewBox="0 0 20 64">
     <path d="M10 0 V58" stroke="${LINE}" stroke-width="${STROKE}"/>${arrowHead(10, 64)}</svg>`;
   const cells = branches
-    .map(({ answer, sound, result, text, marks }) => {
+    .map(({ answer, sound, result, text, marks, red }) => {
       // Red marks as in the plain text images: the pointed letter in red, the bare one on top.
       const letter =
         marks === 'red'
           ? `<div class="stack"><div style="color:${RED}">${escape(text)}</div><div class="top">${escape(stripMarks(text))}</div></div>`
-          : escape(text);
+          : red
+            ? `<span style="color:${RED}">${escape(text)}</span>`
+            : escape(text);
+      const lang = /[\u0590-\u05FF]/.test(text) ? ' lang="he"' : '';
       return `<div class="branch">
         <div class="answer">${escape(answer)} <span class="sound">(${escape(sound)})</span></div>
         ${down}
-        <div class="box result"><div class="glyph" lang="he">${letter}</div><div class="what">${escape(result)}</div></div>
+        <div class="box result"><div class="glyph"${lang}>${letter}</div><div class="what">${escape(result)}</div></div>
       </div>`;
     })
     .join('');

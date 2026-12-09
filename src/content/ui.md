@@ -194,7 +194,7 @@ Pick an alphabet in the tree to watch its letters turn into what they became. Pi
 
 ## family.unknown
 
-No one knows which picture this letter came from.
+No one knows which glyph this letter came from.
 
 ## family.debated
 
@@ -207,6 +207,14 @@ Greek later stopped using this letter.
 ## family.added
 
 Greek added this letter. It doesn't come from a Phoenician one.
+
+## trees.hint
+
+Switch letters with the buttons, and tap any letter in a tree to see what it was.
+
+## trees.hint-one
+
+Tap any letter in the tree to see what it was.
 
 ## sound-changes.hint
 

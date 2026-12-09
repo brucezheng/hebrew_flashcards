@@ -996,7 +996,8 @@ html:has(.family) {
   overflow-anchor: none;
 }
 
-.family-hint {
+.family-hint,
+.letter-trees-hint {
   color: var(--muted);
   font-size: 0.92rem;
   margin-bottom: 0.75rem;
@@ -3604,6 +3605,11 @@ tbody th {
 
 .card-tour-text {
   margin: 0;
+}
+
+/* Hebrew words in a scroll tour's explanations, big enough to see their vowel marks. */
+.scroll-tour .card-tour-text .inline-he {
+  font-size: 1.4em;
 }
 
 /* Under the explanation, inside the tooltip: back, a dot per step, next. */
