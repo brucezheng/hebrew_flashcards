@@ -16,12 +16,6 @@ That left readers with a puzzle, though: is this ו a `v`, an `o` or a `u`? More
 
 ![A ו with a switch: Vav, Holem vav or Shuruk. The dot sits on top for Holem vav (o) and slides to the middle for Shuruk (u); for Vav (v) it fades out.](demo:vav)
 
-- **No dot:** it's Vav, `v`, the letter you already know.
-- **A dot on top:** it's **Holem vav**, the vowel `o`, as in יוֹם `yom` "day".
-- **A dot in the middle:** it's **Shuruk**, the vowel `u`, as in ורוּח `vruẖ` "and the spirit of". Yes, that's the same dot as a dagesh! In a Vav, though, it means `u`.
-
-When Vav spells a vowel, you type the vowel: יוֹם is `yom`, not `yvm`. It's the first time a vowel goes in your answer, so it might feel a bit odd at first. That's normal.
-
 ## Practice: Vav, Holem vav or Shuruk
 
 - ו
