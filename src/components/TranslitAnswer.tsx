@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { findCopy, ui } from '../copy/content';
-import { Markdown } from '../copy/Markdown';
+import { Markdown, RichText } from '../copy/Markdown';
+import { stripPoints } from '../engine/hebrew';
 import { lookAlikeKey, readingsOf, type MixUp, type WordLetter } from '../engine/words';
 import { He } from './Hebrew';
 import { isTypingTarget } from './StudySession';
@@ -184,9 +185,24 @@ export function MixUpNote({ mixUp }: { mixUp: MixUp }) {
       <p>
         You read <LetterRef letter={mixUp.letter} /> as <LetterRef letter={mixUp.readAs} />.
       </p>
+      {isVariantMixUp(mixUp) && <VariantNote mixUp={mixUp} />}
       {hint && <Markdown copy={hint} className="word-mixup-tip" />}
     </div>
   );
+}
+
+/**
+ * A letter read as its own variant, the same letter with or without a mark
+ * (בּ read as ב, שׂ as שׁ): once marks are written, the mark says which to type.
+ */
+export const isVariantMixUp = (mixUp: MixUp) =>
+  mixUp.letter.letter !== mixUp.readAs.letter && stripPoints(mixUp.letter.letter) === stripPoints(mixUp.readAs.letter);
+
+/** "…you have to type `b` for Bet!", for a letter read as its own variant. Filled in, so not editable in place. */
+export function VariantNote({ mixUp }: { mixUp: MixUp }) {
+  const { letter } = mixUp;
+  const text = ui('quiz.word-variant-sound').text.replaceAll('{translit}', readingsOf(letter)[0]).replaceAll('{name}', letter.name);
+  return <RichText text={text} className="word-mixup-tip" />;
 }
 
 /** Yod typed as an apostrophe, which it looks like. */
