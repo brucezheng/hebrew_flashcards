@@ -43,9 +43,11 @@ export const SCRIPTS: ScriptDef[] = [
   { id: 'hebrew', name: 'Hebrew', date: 'today', parent: 'scroll-hebrew' },
 ];
 
-/** An alphabet's name, with its date when another alphabet has the same name: "Hebrew, c. 1 CE". */
-export const scriptLabel = (s: ScriptDef) => (SCRIPTS.some((o) => o !== s && o.name === s.name) ? `${s.name}, ${s.date}` : s.name);
+/** Whether the alphabet that came from this one has the same name (the Hebrew of c. 1 CE), so it needs its date to tell them apart. */
+export const olderNamesake = (s: ScriptDef) => SCRIPTS.some((o) => o.parent === s.id && o.name === s.name);
 
+/** An alphabet's name, with its date for the older of two with the same name: "Hebrew, c. 1 CE", and plain "Hebrew" for today's. */
+export const scriptLabel = (s: ScriptDef) => (olderNamesake(s) ? `${s.name}, ${s.date}` : s.name);
 
 export interface HistoryLetter {
   /** `<script>:<key>`, unique across alphabets. */

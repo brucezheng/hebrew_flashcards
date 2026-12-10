@@ -14,7 +14,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { copy, findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
-import { SCRIPTS, scriptLabel, type HistoryLetter, type ScriptId } from '../data/letterHistory';
+import { SCRIPTS, olderNamesake, scriptLabel, type HistoryLetter, type ScriptId } from '../data/letterHistory';
 import { closest, familyKey, type LetterHistory } from '../engine/letterHistory';
 import { Glyph, LetterFacts, LetterTree, SCRIPT_BY_ID, sharedHistory } from './LetterTree';
 
@@ -175,7 +175,7 @@ function TreeLevel({ parent, current, onPick }: { parent: ScriptId | undefined; 
           <button
             type="button"
             // Where there's little room, only an alphabet that shares its name with the next one keeps its date (Hebrew, c. 1 CE).
-            className={`family-node${level.length === 1 && SCRIPTS.some((o) => o.parent === s.id && o.name === s.name) ? ' family-node-dated' : ''}`}
+            className={`family-node${level.length === 1 && olderNamesake(s) ? ' family-node-dated' : ''}`}
             aria-pressed={s.id === current}
             onClick={() => onPick(s.id)}
           >

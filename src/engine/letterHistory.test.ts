@@ -68,7 +68,7 @@ describe('letter history data', () => {
     expect(facts('scroll-hebrew')).toEqual(facts('hebrew'));
     const label = (id: string) => scriptLabel(SCRIPTS.find((s) => s.id === id)!);
     expect(label('scroll-hebrew')).toBe('Hebrew, c. 1 CE');
-    expect(label('hebrew')).toBe('Hebrew, today');
+    expect(label('hebrew')).toBe('Hebrew');
     expect(label('aramaic')).toBe('Aramaic');
     expect(label('english')).toBe('English');
   });

@@ -17,7 +17,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { letters } from '../data/alphabet';
-import { SCRIPTS, scriptLabel, type HistoryLetter, type ScriptDef, type ScriptId } from '../data/letterHistory';
+import { SCRIPTS, olderNamesake, scriptLabel, type HistoryLetter, type ScriptDef, type ScriptId } from '../data/letterHistory';
 import { PALEO_HEBREW_GLYPHS } from '../data/paleoHebrewGlyphs';
 import { PHOENICIAN_GLYPHS, type Glyph as Outline } from '../data/phoenicianGlyphs';
 import { SCROLL_HEBREW_GLYPHS } from '../data/scrollHebrewGlyphs';
@@ -118,7 +118,7 @@ export function LetterTree({
       <span className="family-line-label">
         {s.name}
         {/* Hebrew is there twice: the older one says when, where there's room for it. */}
-        {SCRIPTS.some((o) => o.parent === s.id && o.name === s.name) && <span className="family-line-date">, {s.date}</span>}
+        {olderNamesake(s) && <span className="family-line-date">, {s.date}</span>}
       </span>
       <span className="family-line-letters">
         {relatives[s.id].length ? (
