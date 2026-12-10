@@ -165,6 +165,21 @@ describe('pageWays', () => {
     expect(pageWays(reading, 0, false, true)).toEqual({ main: 'ask', other: 'next' });
   });
 
+  it('offers no way past what the last page asks, even on the dev server', () => {
+    const endsWithQuiz = { kind: 'reading' as const, exercises: [[], [quiz]] };
+    expect(pageWays(endsWithQuiz, 1, false, true)).toEqual({ main: 'ask', other: null });
+  });
+
+  it('counts the only page of a one-page lesson as the last', () => {
+    expect(pageWays({ kind: 'reading', exercises: [[quiz]] }, 0, false, true)).toEqual({ main: 'ask', other: null });
+  });
+
+  it('has one list of exercises per page in every reading lesson', () => {
+    for (const l of allLessons.filter((l) => l.kind === 'reading')) {
+      expect(l.exercises.length, l.id).toBe(l.pages.length + 1);
+    }
+  });
+
   it('goes on first once the lesson is complete, with asking second', () => {
     expect(pageWays(reading, 0, true, false)).toEqual({ main: 'next', other: 'ask' });
     expect(pageWays(reading, 0, true, true)).toEqual({ main: 'next', other: 'ask' });

@@ -17,7 +17,7 @@ That's the idea behind apps like Duolingo. Formal language programs sometimes fa
 ### What's next?
 Some pages end with a quick quiz, just to help things sink in.
 
-Click the button "Start the quiz" to answer a few quick questions about this page, then go on to the next part of the lesson. Or click "Skip" to go straight to the home.
+Click the button "Start the quiz" to answer a few quick questions about this page, then go on to the next part of the lesson.
 
 ## Quiz: Welcome
 

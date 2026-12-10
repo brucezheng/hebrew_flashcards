@@ -187,13 +187,17 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     setPhase({ name: 'practice', at: pageOf(lesson, phase) });
   };
 
-  /** Reading lessons: whether this time through skipped what a page asks (see pageWays). */
-  const [skippedAsk, setSkippedAsk] = useState(false);
+  /**
+   * Reading lessons: the pages whose ask this time through went past (see
+   * pageWays). Going back and doing what a page asks takes it off again.
+   */
+  const [skippedPages, setSkippedPages] = useState<ReadonlySet<number>>(new Set());
+  const skippedAsk = skippedPages.size > 0;
 
   /**
-   * Reading lessons: the end. A time through that skipped what a page asks
-   * counts like the Skip button on page 1: the lesson is done, but there's no
-   * "Lesson complete" screen and no day of practice for the streak.
+   * Reading lessons: the end. After a time through that skipped what a page
+   * asks, the lesson is done, but there's no "Lesson complete" screen and no
+   * day of practice for the streak.
    */
   const finishReading = (skipped = skippedAsk) => {
     onComplete(lesson.id);
@@ -207,7 +211,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   /** Reading lessons: past what page `page` asks, straight to the page after it. */
   const skipPast = (page: number) => {
-    setSkippedAsk(true);
+    setSkippedPages(new Set([...skippedPages, page]));
     pageAfter(page, true);
   };
 
@@ -229,7 +233,12 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** Reading lessons: page `page`'s `index`th exercise, or once they're all done, the next page. */
   const beginExercise = (page: number, index: number) => {
     const asks = lesson.exercises[page][index];
-    if (!asks) return pageAfter(page);
+    if (!asks) {
+      // Everything this page asks is done, so it no longer counts as skipped.
+      const stillSkipped = new Set([...skippedPages].filter((p) => p !== page));
+      setSkippedPages(stillSkipped);
+      return pageAfter(page, stillSkipped.size > 0);
+    }
     if (asks.kind === 'quiz') {
       setQuiz(startQuiz(asks.questions.length));
       setTfChosen(null);
@@ -392,7 +401,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           else proceed();
         }
       } else if (go && phase.name !== 'done') {
-        if (isTabbedButton(e.target)) return; // Back, Start the quiz, Skip…: the button's own click
+        if (isTabbedButton(e.target)) return; // Back, Start the quiz…: the button's own click
         e.preventDefault();
         forward();
       }
@@ -536,19 +545,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           {lesson.kind === 'words' && completed && next && (
             <button type="button" className="secondary" onClick={() => onOpen(next.id)}>
               Next: {next.title}
-            </button>
-          )}
-          {lesson.kind === 'reading' && lesson.pages.length > 0 && (
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => {
-                // Skipping counts as reading it, so home moves on to the next lesson.
-                onComplete(lesson.id);
-                onExit();
-              }}
-            >
-              Skip
             </button>
           )}
         </div>
