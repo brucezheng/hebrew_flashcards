@@ -1,6 +1,6 @@
 # Vav Vowels
 
-## When Vav is a U
+## How Vav became U
 
 Remember Vav (ו)? In the Letters lessons it was `v`. But you might have spotted it in words where a `v` doesn't really fit, like יום, *yom*, "day". That's because Vav does two jobs: sometimes it's a letter you say, and sometimes it spells a vowel, *u* or *o*. Let's start with the *u*.
 
@@ -27,7 +27,7 @@ You can watch that `w` turn into a *u* in the smallest word Hebrew has: ו, "and
 
 Take the vowel away from a `w` and all that's left is the "oo". That's why the ו for "and" is still said *u* in front of lots of words today. The spelling never changed, only the sound did.
 
-## When Vav is an O
+## How Vav became O
 
 Vav's other vowel, *o*, came about a different way. Here's how it played out in one word:
 

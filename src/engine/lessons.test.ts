@@ -417,9 +417,9 @@ describe('Vav Vowels', () => {
     items.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
   if (practice.kind !== 'letters' || sight.kind !== 'words') throw new Error('no practice or sight reading');
 
-  it('has a page on Vav as a u, then one on Vav as an o, with a practice and six words to sight read after', () => {
-    expect(vav.introHeading).toBe('When Vav is a U');
-    expect(vav.pages.map((p) => p.section)).toEqual(['When Vav is an O']);
+  it('has a page on how Vav became u, then one on how it became o, with a practice and six words to sight read after', () => {
+    expect(vav.introHeading).toBe('How Vav became U');
+    expect(vav.pages.map((p) => p.section)).toEqual(['How Vav became O']);
     expect(vav.exercises[0]).toEqual([]);
     expect(sight.words).toHaveLength(6);
     expect(vav.preview.map((i) => i.id)).toEqual(['וֹ', 'וּ'].map(nfc));
