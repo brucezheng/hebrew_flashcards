@@ -16,6 +16,7 @@ describe('routePath and resolveRoute', () => {
   const routes: Route[] = [
     { name: 'home' },
     { name: 'lessons' },
+    { name: 'practice' },
     { name: 'reference', tab: 'alphabet' },
     { name: 'reference', tab: 'verbs' },
     { name: 'legacy' },
@@ -36,6 +37,7 @@ describe('routePath and resolveRoute', () => {
     expect(routes.map(routePath)).toEqual([
       '/',
       '/lessons',
+      '/practice',
       '/reference',
       '/reference/verbs',
       '/legacy',
@@ -113,13 +115,14 @@ describe('upTargets', () => {
   it('goes up one level, and nowhere from home', () => {
     expect(upTargets({ name: 'home' })).toEqual([]);
     expect(upTargets({ name: 'lessons' })).toEqual([{ name: 'home' }]);
+    expect(upTargets({ name: 'practice' })).toEqual([{ name: 'home' }]);
     expect(upTargets({ name: 'reference', tab: 'nouns' })).toEqual([{ name: 'home' }]);
     expect(upTargets({ name: 'legacy' })).toEqual([{ name: 'home' }]);
     expect(upTargets({ name: 'deck', deckId: 'letters', group: null })).toEqual([{ name: 'legacy' }]);
   });
 
-  it('takes a lesson to Lessons, or back to Home when it was opened from there', () => {
-    expect(upTargets({ name: 'lesson', lessonId: 'welcome', page: 3 })).toEqual([{ name: 'lessons' }, { name: 'home' }]);
+  it('takes a lesson to Lessons, or back to Home or Practice when it was opened from there', () => {
+    expect(upTargets({ name: 'lesson', lessonId: 'welcome', page: 3 })).toEqual([{ name: 'lessons' }, { name: 'home' }, { name: 'practice' }]);
   });
 
   it('takes a session back to its deck with the same drill chip', () => {

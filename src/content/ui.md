@@ -30,9 +30,13 @@ Reference
 
 Lessons
 
-## nav.reference
+## nav.practice
 
-Reference
+Practice
+
+## title.practice
+
+Practice
 
 ## title.legacy
 
@@ -147,6 +151,14 @@ Nice work! Do one more round to complete the lesson.
 **You've completed this practice the minimum number of times.**
 
 You can repeat this as much as you want. My recommendation is to keep practicing occasionally until it's easy.
+
+## practice.more
+
+Get farther in the class to unlock more practice sessions.
+
+## practice.none
+
+Nothing to practice yet. Practice opens up as you go through the lessons, so keep going and it'll be waiting for you here.
 
 ## quiz.word-yod-apostrophe
 

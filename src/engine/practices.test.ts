@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { courseLetters } from '../data/alphabet';
+import { course } from '../data/course';
+import { buildCourse, lessonsIn, lockedBy, unlockedPractices } from './lessons';
+
+const allLessons = lessonsIn(buildCourse(course, courseLetters));
+
+describe('unlockedPractices', () => {
+  type Done = Record<string, unknown>;
+  const done = (...ids: string[]): Done => Object.fromEntries(ids.map((id) => [id, { completedAt: 1 }]));
+  const unlocked = (completed: Done, rounds: Record<string, number> = {}) =>
+    unlockedPractices(allLessons, completed, (l) => rounds[l.id] ?? 0, (l) => lockedBy(l, completed, allLessons)).map((l) => l.id);
+  const before = (id: string) => allLessons[allLessons.findIndex((l) => l.id === id) - 1].id;
+
+  it('is every practice in the course, so the rules below cover them all', () => {
+    expect(allLessons.filter((l) => l.kind === 'words').map((l) => l.id)).toEqual([
+      'sight-reading-letters',
+      'transliteration',
+      'sight-reading-variants',
+    ]);
+  });
+
+  it('unlocks nothing at the start', () => {
+    expect(unlocked({})).toEqual([]);
+    expect(unlocked(done('welcome', 'alphabet-1', 'alphabet-6'))).toEqual([]);
+  });
+
+  it('unlocks Sight Reading Letters once the lesson before it is complete', () => {
+    expect(before('sight-reading-letters')).toBe('alphabet-review');
+    expect(unlocked(done('alphabet-review'))).toEqual(['sight-reading-letters']);
+  });
+
+  it('unlocks a practice the learner has already done a round of, even skipping the lesson before it', () => {
+    expect(unlocked({}, { 'sight-reading-letters': 1 })).toEqual(['sight-reading-letters']);
+  });
+
+  it('unlocks Sight Reading Words once Sight Reading Letters is complete', () => {
+    expect(unlocked(done('alphabet-review'), { 'sight-reading-letters': 1 })).toEqual(['sight-reading-letters']);
+    expect(unlocked(done('alphabet-review', 'sight-reading-letters'), { 'sight-reading-letters': 2 })).toEqual([
+      'sight-reading-letters',
+      'transliteration',
+    ]);
+  });
+
+  it('unlocks Sight Reading Letter Variants once Review: Letter Variants is complete', () => {
+    const letters = done('alphabet-review', 'sight-reading-letters', 'transliteration');
+    expect(unlocked(letters)).toEqual(['sight-reading-letters', 'transliteration']);
+    expect(before('sight-reading-variants')).toBe('letter-variants-review');
+    expect(unlocked({ ...letters, ...done('letter-variants-review') })).toEqual([
+      'sight-reading-letters',
+      'transliteration',
+      'sight-reading-variants',
+    ]);
+  });
+
+  it('keeps a practice locked while the lesson it requires is not complete, whatever else is', () => {
+    // Rounds done before the lock (a synced device, a lesson ID that moved): still locked.
+    expect(unlocked(done('letter-variants-review'), { 'sight-reading-variants': 1 })).toEqual([]);
+  });
+});
