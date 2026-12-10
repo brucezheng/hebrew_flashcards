@@ -10,4 +10,4 @@ Here are all the vowel marks. Each one sits on Alef (א), which is silent, so wh
 
 *Placeholder: how a vowel mark goes on a letter goes here.*
 
-![Pick a vowel mark, then a letter to put it on, and see and hear the two together, with how it reads.](demo:vowel-on-letter)
+![Pick a vowel mark, then a letter to put it on, and see the two together, with how they read.](demo:vowel-on-letter)
