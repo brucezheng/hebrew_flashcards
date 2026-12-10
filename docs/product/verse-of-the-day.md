@@ -6,7 +6,7 @@ Dec 10, 2026 · Bruce
 
 The first time the user opens the app each day, it starts with the Hebrew verse of the day. It is the app's core loop: one short, meaningful encounter with Scripture that gives an average Christian a reason to come back each day. Daily engagement is a deliberate goal, not an anti-pattern, because learning a language depends on repeated exposure. A single verse is also a small enough investment to fit an existing devotional habit.
 
-Each verse comes with audio, and how a learner engages with it depends on how far they are in the course. At the start, the verse feeds the learner vocabulary: key words appear with transliteration and translation and go into a basic vocabulary feature that exists from day one. As the learner advances, the same daily verse asks more of them, building toward reading it on their own.
+Each verse comes with audio, and how a learner engages with it depends on how far they are in the course. At the start, the verse plays its audio and then teaches a single word, which goes into a basic vocabulary feature that exists from day one. As the learner learns more, what the verse does gets more involved, building toward reading it on their own.
 
 The verse of the day is fixed for the first few days instead of rotating. A fixed opening lets the app teach the most important words first, words that carry spiritual weight, such as *elohim* (God). It also gives every new learner an early, meaningful win.
 
