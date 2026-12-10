@@ -70,8 +70,6 @@ export function pointed(letter: string, { dagesh = false, dot = 'shin' }: Letter
 export interface Syllable {
   /** The letter with its marks and the vowel mark: בַּ. */
   form: string;
-  /** What to have the Hebrew voice say for it (see `spoken`): בְּ is said as בֶּ. */
-  speech: string;
   /** The letter as written, without the vowel: בּ. */
   letterForm: string;
   /** The letter's own card: Bet, for בּ. */
@@ -92,7 +90,6 @@ export function syllable(letter: string, options: LetterOptions, vowel: VowelEnt
   const consonant = SILENT.includes(letter) ? '' : card.translit;
   return {
     form: pointed(letter, options, vowel),
-    speech: spoken(pointed(letter, options, vowel)),
     letterForm,
     card,
     consonant,

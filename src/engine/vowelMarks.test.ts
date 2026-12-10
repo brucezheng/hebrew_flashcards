@@ -42,7 +42,7 @@ describe('vowel marks', () => {
 
   it('have the voice say Shewa and the hateph vowels as the full vowels they sound like', () => {
     expect(spoken('אְ')).toBe(nfc('אֶ'));
-    expect(syllable('ב', { dagesh: true }, vowel('Shewa'), byLetter).speech).toBe(nfc('בֶּ'));
+    expect(spoken('בְּ')).toBe(nfc('בֶּ'));
     expect(spoken('חֲ')).toBe(nfc('חַ'));
     expect(spoken('אֱ')).toBe(nfc('אֶ'));
     expect(spoken('עֳ')).toBe(nfc('עֹ'));

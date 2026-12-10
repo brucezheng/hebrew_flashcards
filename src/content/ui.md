@@ -238,7 +238,7 @@ Pick a time to watch the sounds shift, and tap a sound to see what its symbol me
 
 ## vowels.hint
 
-Pick a vowel mark, then a letter to put it on. Tap the speaker to hear it.
+Pick a vowel mark, then a letter to put it on.
 
 ## vowels.shewa-silent
 
