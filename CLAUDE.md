@@ -1,6 +1,6 @@
 # Learn Biblical Hebrew
 
-A learning app for Biblical Hebrew: lessons, practice and flashcards. See [README.md](README.md) for how it works, [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md) for letters and diacritics, and [docs/TRANSLITERATION.md](docs/TRANSLITERATION.md) for the transliteration rules every `translit` follows.
+A learning app for Biblical Hebrew: lessons, practice and flashcards. See [README.md](README.md) for how it works, [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md) for letters and diacritics, [docs/TRANSLITERATION.md](docs/TRANSLITERATION.md) for the transliteration rules every `translit` follows, and [docs/FORMATTING.md](docs/FORMATTING.md) for how copy writes Hebrew, transliteration, pronunciation and translation.
 
 ```sh
 npm run dev     # local app; "Edit copy" saves text straight to src/content/
@@ -10,6 +10,8 @@ npm run images  # re-render the text images in public/images/ink/ (add -- <file>
 ```
 
 Interface text and lesson text live in `src/content/` (Markdown), not in components. Add new UI strings to `src/content/ui.md` and `UI_KEYS` in `src/copy/content.ts`.
+
+In copy, write Hebrew as is, transliteration in `backticks`, pronunciation (and English words as words) in *italics*, and translation in "double quotes", in that order: יום `yom` "day". A test checks it; the details are in [docs/FORMATTING.md](docs/FORMATTING.md).
 
 ## Branches
 

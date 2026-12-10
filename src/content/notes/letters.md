@@ -4,7 +4,7 @@ Notes on the back of the Letters flashcards. Each `##` heading is a letter exact
 
 ## א
 
-Guttural. Silent: it carries a vowel, as in אָב av "father". At most a catch in the throat.
+Guttural. Silent: it carries a vowel, as in אָב `av` "father". At most a catch in the throat.
 
 ## בּ
 
@@ -16,23 +16,23 @@ Vet: Bet with no dagesh, the soft sound, `v`. With the dot it's Bet (בּ), `b`.
 
 ## גּ
 
-Begadkefat letter (בגדכפת) with dagesh lene. גּ and ג sound the same today, and both are transliterated g.
+Begadkefat letter (בגדכפת) with dagesh lene. גּ and ג sound the same today, and both are transliterated `g`.
 
 ## ג
 
-Begadkefat letter (בגדכפת) without dagesh lene. Said and transliterated like גּ: g.
+Begadkefat letter (בגדכפת) without dagesh lene. Said and transliterated like גּ: `g`.
 
 ## דּ
 
-Begadkefat letter (בגדכפת) with dagesh lene. דּ and ד sound the same today, and both are transliterated d. Compare ר, which is rounded at the top right.
+Begadkefat letter (בגדכפת) with dagesh lene. דּ and ד sound the same today, and both are transliterated `d`. Compare ר, which is rounded at the top right.
 
 ## ד
 
-Begadkefat letter (בגדכפת) without dagesh lene. Said and transliterated like דּ: d. Compare ר, which is rounded at the top right.
+Begadkefat letter (בגדכפת) without dagesh lene. Said and transliterated like דּ: `d`. Compare ר, which is rounded at the top right.
 
 ## ה
 
-Guttural. At the end of a word it is usually silent, a vowel letter: שָׁנָה shana. Compare ח, whose left leg joins the top.
+Guttural. At the end of a word it is usually silent, a vowel letter: שָׁנָה `shana`. Compare ח, whose left leg joins the top.
 
 ## ו
 
@@ -56,7 +56,7 @@ Guttural. Compare ה, which has a gap at the top left.
 
 ## ט
 
-Originally an emphatic t; said like ת today.
+Originally an emphatic *t*; said like ת today.
 
 ## י
 
@@ -72,7 +72,7 @@ Khaf: Kaf with no dagesh, the soft sound, `kh`. With the dot it's Kaf (כּ), `k
 
 ## ך
 
-The form of כ at the end of a word, as in מֶלֶךְ melekh "king". It reaches below the line and usually carries a shewa (ךְ) or qamets (ךָ).
+The form of כ at the end of a word, as in מֶלֶךְ `melekh` "king". It reaches below the line and usually carries a shewa (ךְ) or qamets (ךָ).
 
 ## ל
 
@@ -84,7 +84,7 @@ At the end of a word it is written ם.
 
 ## ם
 
-The form of מ at the end of a word, as in אָדָם adam. Compare ס, which is rounded at the bottom.
+The form of מ at the end of a word, as in אָדָם `adam`. Compare ס, which is rounded at the bottom.
 
 ## נ
 
@@ -92,7 +92,7 @@ At the end of a word it is written ן.
 
 ## ן
 
-The form of נ at the end of a word, as in בֵּן ben "son". Compare ו: ן reaches below the line.
+The form of נ at the end of a word, as in בֵּן `ben` "son". Compare ו: ן reaches below the line.
 
 ## ס
 
@@ -100,7 +100,7 @@ Same sound as שׂ. Compare ם, which is square at the bottom.
 
 ## ע
 
-Guttural. Originally a sound from deep in the throat; usually silent today. Like א, it carries a vowel: עִיר ir "city".
+Guttural. Originally a sound from deep in the throat; usually silent today. Like א, it carries a vowel: עִיר `ir` "city".
 
 ## פּ
 
@@ -120,11 +120,11 @@ At the end of a word it is written ץ.
 
 ## ץ
 
-The form of צ at the end of a word, as in אֶרֶץ erets "land". It reaches below the line.
+The form of צ at the end of a word, as in אֶרֶץ `erets` "land". It reaches below the line.
 
 ## ק
 
-Originally an emphatic k; said like כּ today. Its leg reaches below the line.
+Originally an emphatic *k*; said like כּ today. Its leg reaches below the line.
 
 ## ר
 
@@ -140,8 +140,8 @@ Dot on the right: Shin.
 
 ## תּ
 
-Begadkefat letter (בגדכפת) with dagesh lene. תּ and ת sound the same today, and both are transliterated t.
+Begadkefat letter (בגדכפת) with dagesh lene. תּ and ת sound the same today, and both are transliterated `t`.
 
 ## ת
 
-Begadkefat letter (בגדכפת) without dagesh lene. Said and transliterated like תּ: t.
+Begadkefat letter (בגדכפת) without dagesh lene. Said and transliterated like תּ: `t`.

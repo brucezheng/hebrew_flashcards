@@ -4,7 +4,7 @@ Welcome to Learn Biblical Hebrew!
 
 ![White stone letters spelling "ברוכים הבאים" on a garden wall at the entrance to Jerusalem](images/welcome-jerusalem.jpg)
 
-*That says ברוכים הבאים (berukhim haba'im), "welcome"! It greets you at the entrance to Jerusalem. Image: "Jerusalem entrance hello sign" by Djampa, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jerusalem_entrance_hello_sign.jpg)*
+*That says ברוכים הבאים `berukhim haba'im` "welcome"! It greets you at the entrance to Jerusalem. Image: "Jerusalem entrance hello sign" by Djampa, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jerusalem_entrance_hello_sign.jpg)*
 
 #### Who am I?
 Hi, I'm Bruce! I am a software engineer for BibleProject and was a bible nerd before that. I grew up in a bilingual household and also spent some years as an adult traveling the world to learn various languages. I am not a "polyglot", but I do have a decent amount of linguistics and language acquisition under my belt.

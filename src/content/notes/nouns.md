@@ -24,7 +24,7 @@ Collective; no plural.
 
 ## אָח
 
-Irregular plural. ח cannot take dagesh, so the plural keeps a short patah (aẖim). Construct: אֲחִי.
+Irregular plural. ח cannot take dagesh, so the plural keeps a short patah (`aẖim`). Construct: אֲחִי.
 
 ## אִישׁ
 

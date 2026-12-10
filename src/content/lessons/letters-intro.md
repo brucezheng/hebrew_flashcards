@@ -11,7 +11,7 @@ We'll present each letter and then ask you to practice memorizing them. Each let
 ![Bet's card, as a lesson shows it, with each of its five parts explained in turn](demo:letter-card)
 
 1. This is the card for the letter Bet. Use the arrows to explore the different parts of the card.
-2. **Its name**, written in Hebrew and then in English. Note that the letter's **name** is not the same thing as the sound that the letter makes (in English, this is true for the letter named "double-u").
+2. **Its name**, written in Hebrew and then in English. Note that the letter's **name** is not the same thing as the sound that the letter makes (in English, this is true for the letter named *double-u*).
 3. This is what the letter actually looks like.
 4. **Pronunciation**: the sound the letter makes.
 5. **Transliteration**: how we write the letter with English (Latin) letters.
@@ -35,13 +35,13 @@ A single letter can produce more than a single sound. English does this all the 
 
 ![The words sun and rose, each s in red. The s in sun sounds like an "s", and the s in rose sounds like a "z".](images/ink/s-sounds.png)
 
-S actually makes sounds other than "s", confusing as that is. Sometimes it makes a "z" sound instead.
+S actually makes sounds other than *s*, confusing as that is. Sometimes it makes a *z* sound instead.
 
 Hebrew is the same. We will demonstrate this with the letter Bet (ב):
 
 ![בן and אב with no dot. Each Bet is red. ben, "son", with the b in red, and av, "father", with the v in red.](images/ink/bet-sounds.png)
 
-So Bet (ב) can make either a "b" sound or a "v" sound. That's less random than it looks: *b* and *v* are both made at the lips, and sounds that close slide into each other easily.
+So Bet (ב) can make either a *b* sound or a *v* sound. That's less random than it looks: *b* and *v* are both made at the lips, and sounds that close slide into each other easily.
 
 How did Hebrew speakers know which is which? The same way you knew that Rose was pronounced *Roze*. It's just something they could handle, and probably not something they ever thought about.
 
@@ -52,9 +52,9 @@ Bet isn't the only one. You'll meet three more letters with two sounds: Kaf (כ)
 ## Quiz: Letters with multiple sounds
 
 - True: One letter can make more than one sound.
-  English does it too: the s in "sun" sounds like *s*, and the s in "rose" sounds like *z*.
+  English does it too: the *s* in *sun* sounds like *s*, and the *s* in *rose* sounds like *z*.
 - True: Bet (ב) can make a *b* sound or a *v* sound.
-  In בן *ben*, "son", it says *b*. In אב *av*, "father", it says *v*.
+  In בן `ben` "son", it says *b*. In אב `av` "father", it says *v*.
 - True: *b* and *v* are both made at the lips.
   That's part of why one letter can carry both sounds.
 - False: The dot that tells you when Bet (ב) makes a *b* sound existed when the text was first written.
@@ -68,32 +68,32 @@ Here's something that will probably be more disturbing to you. A letter can also
 
 ![The words knight and hour. The k and the h are in red, and you don't say either one.](images/ink/silent-english.png)
 
-What sound does "k" make in "knight"? Or "h" in "hour"? They are silent letters. That doesn't mean that they are pointless, because otherwise you'd write it as "night" or "our", which would be confusing.
+What sound does *k* make in *knight*? Or *h* in *hour*? They are silent letters. That doesn't mean that they are pointless, because otherwise you'd write it as *night* or *our*, which would be confusing.
 
 Hebrew has two letters that are similar: Alef (א), which you'll meet in the next lesson, and Ayin (ע), which comes later. Here's an example of them in a word:
 
 ![ישראל yisra'el, "Israel", with the Alef and the ' in red. יעקב ya'akov, "Jacob", with the Ayin and the ' in red.](images/ink/alef-ayin-silent.png)
 
-You'd be tempted to map Alef (א) to "a" and Ayin (ע) to "e", but that's not what they mean, because any vowel can come after an Alef or Ayin. Hebrew scribes didn't really write down vowel sounds.
+You'd be tempted to map Alef (א) to *a* and Ayin (ע) to *e*, but that's not what they mean, because any vowel can come after an Alef or Ayin. Hebrew scribes didn't really write down vowel sounds.
 
-It's more precise to say that they used to have sounds, but the sounds disappeared. An analogue in English would be that the "k" in "knight" used to be pronounced.
+It's more precise to say that they used to have sounds, but the sounds disappeared. An analogue in English would be that the *k* in *knight* used to be pronounced.
 
-Say *yisra-el* slowly. That tiny break between the *a* and the *e* is all that's left of Alef (א). It used to be a catch in the throat, like the middle of "uh-oh". Ayin (ע) used to be a sound from deep in the throat. Eventually most people stopped saying either one, so they became silent letters.
+Say *yisra-el* slowly. That tiny break between the *a* and the *e* is all that's left of Alef (א). It used to be a catch in the throat, like the middle of *uh-oh*. Ayin (ע) used to be a sound from deep in the throat. Eventually most people stopped saying either one, so they became silent letters.
 
 When you transliterate, you'll write them as `'`, which means "there's a letter here, but you don't hear it."
 
 ## Quiz: Letters with no sounds
 
 - True: A letter can make no sound at all.
-  English has silent letters too, like the k in "knight" and the h in "hour".
+  English has silent letters too, like the *k* in *knight* and the *h* in *hour*.
 - False: Silent letters are pointless, so you could leave them out.
-  Without them, "knight" would look like "night" and "hour" like "our".
+  Without them, *knight* would look like *night* and *hour* like *our*.
 - False: Alef (א) stands for the vowel *a*.
   Any vowel can come after Alef (א) or Ayin (ע). Neither one stands for a vowel.
 - True: Alef (א) and Ayin (ע) used to have sounds of their own.
-  Alef (א) was a catch in the throat, like the middle of "uh-oh", and Ayin (ע) was a sound from deep in the throat. Over time most people stopped saying them.
+  Alef (א) was a catch in the throat, like the middle of *uh-oh*, and Ayin (ע) was a sound from deep in the throat. Over time most people stopped saying them.
 - True: When you transliterate, Alef (א) and Ayin (ע) are written as `'`.
-  It means "there's a letter here, but you don't hear it", like the `'` in *yisra'el* and *ya'akov*.
+  It means "there's a letter here, but you don't hear it", like the `'` in `yisra'el` and `ya'akov`.
 
 ## Complete
 

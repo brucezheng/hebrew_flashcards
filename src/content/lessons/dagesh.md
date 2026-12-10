@@ -11,8 +11,7 @@ The sound change with **dagesh** is similar for all three letters, which is prob
 - **With a dagesh** the sound is "harder": this is called a [plosive](https://en.wikipedia.org/wiki/Plosive), and you make these sounds by stopping and releasing airflow.
 - **Without one** the sound is instead "softer", a [fricative](https://en.wikipedia.org/wiki/Fricative): when making these sounds you don't completely stop airflow, but partially restrict it.
 
-For example, **Bet** `b` is technically the [Voiced bilabial plosive](https://en.wikipedia.org/wiki/Voiced_bilabial_plosive) and **Vet** `v`
-is the [Voiced labiodental fricative](https://en.wikipedia.org/wiki/Voiced_labiodental_fricative), whereas **Pe** `p` is the [*Voiceless* bilabial plosive ](https://en.wikipedia.org/wiki/Voiceless_bilabial_plosive) and **Fe** `f` is the [*Voiceless* labiodental fricative](https://en.wikipedia.org/wiki/Voiceless_labiodental_fricative).
+For example, Bet `b` is technically the [Voiced bilabial plosive](https://en.wikipedia.org/wiki/Voiced_bilabial_plosive) and Vet `v` is the [Voiced labiodental fricative](https://en.wikipedia.org/wiki/Voiced_labiodental_fricative), whereas Pe `p` is the [*Voiceless* bilabial plosive ](https://en.wikipedia.org/wiki/Voiceless_bilabial_plosive) and Fe `f` is the [*Voiceless* labiodental fricative](https://en.wikipedia.org/wiki/Voiceless_labiodental_fricative).
 
 We next will learn each letter with and without its **dagesh**.
 
@@ -66,4 +65,4 @@ We next will learn each letter with and without its **dagesh**.
 
 ## Complete
 
-And that's the dagesh! On to **Vav (ו)**'s variants.
+And that's the dagesh! On to Vav (ו)'s variants.
