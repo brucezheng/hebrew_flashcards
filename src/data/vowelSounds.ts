@@ -39,6 +39,11 @@ export const VOWEL_RECORDINGS = {
   closeMidBack: { file: 'vowels/close-mid-back-rounded.mp3', source: commons('Close-mid_back_rounded_vowel'), author: 'Denelson83' },
   openMidBack: { file: 'vowels/open-mid-back-rounded.mp3', source: commons('Open-mid_back_rounded_vowel'), author: 'Denelson83' },
   closeBack: { file: 'vowels/close-back-rounded.mp3', source: commons('Close_back_rounded_vowel'), author: 'Denelson83' },
+  // The same recordings cut to their first 0.15 seconds, faded out, for the
+  // extra-short Tiberian vowels: Shewa and the hateph vowels.
+  openFrontShort: { file: 'vowels/open-front-unrounded-short.mp3', source: commons('Open_front_unrounded_vowel'), author: 'Denelson83' },
+  openMidFrontShort: { file: 'vowels/open-mid-front-unrounded-short.mp3', source: commons('Open-mid_front_unrounded_vowel'), author: 'Denelson83' },
+  openMidBackShort: { file: 'vowels/open-mid-back-rounded-short.mp3', source: commons('Open-mid_back_rounded_vowel'), author: 'Denelson83' },
 } satisfies Record<string, VowelRecording>;
 
 export type RecordingId = keyof typeof VOWEL_RECORDINGS;
@@ -72,10 +77,10 @@ export const VOWEL_SOUNDS: Record<Pronunciation, Record<string, VowelSound>> = {
     Hireq: { ipa: 'i', recording: 'closeFront' },
     Holem: { ipa: 'o', recording: 'closeMidBack' },
     Qibbuts: { ipa: 'u', recording: 'closeBack' },
-    Shewa: { ipa: 'ă', recording: 'openFront' },
-    'Hateph patah': { ipa: 'ă', recording: 'openFront' },
-    'Hateph segol': { ipa: 'ɛ̆', recording: 'openMidFront' },
-    'Hateph qamets': { ipa: 'ɔ̆', recording: 'openMidBack' },
+    Shewa: { ipa: 'ă', recording: 'openFrontShort' },
+    'Hateph patah': { ipa: 'ă', recording: 'openFrontShort' },
+    'Hateph segol': { ipa: 'ɛ̆', recording: 'openMidFrontShort' },
+    'Hateph qamets': { ipa: 'ɔ̆', recording: 'openMidBackShort' },
   },
 };
 
