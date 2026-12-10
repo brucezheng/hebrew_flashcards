@@ -1,9 +1,9 @@
 # Practice: Sight Reading Letter Variants
 
-The same words from Genesis 1 and Psalm 2 as Sight Reading Words, but now with the dots that pick a letter's variant: Shin or Sin, Bet or Vet, Kaf or Khaf, Pe or Fe, and Vav, Holem Vav or Shuruk. Type each word letter by letter, the way the dots say to read it: בּ is `b`, ב is `v`, וֹ is `o`, וּ is `u`. Here's הכּוֹכבים `hkokhvym` "the stars", with its dotted letters in red:
+Type each word letter by letter, but now using what you know about the letter variants:
 
 ![הכּוֹכבים, letter by letter from the right: ה h · כּ k · וֹ o · כ kh · ב v · י y · ם m, typed as hkokhvym, with כּ and וֹ in red](demo:sight-reading?word=הכּוֹכבים)
 
-Remember כּוֹכָב `kokhav` "star" from Fixing Outdated Spelling? This is its plural, with the dagesh telling the first Kaf from the second.
+Before, we'd accept `b` or `v` for Bet, but now we're going to be strict about which one you use: בּ is `b` and ב is `v`.
 
-There are still no other vowels, so the words won't sound quite right yet. Don't worry about that, this is just practice.
+Some of the words you'll see will now sound right! Like טוֹב `tov` "good". We're still missing some sounds, though, so don't worry about those.
