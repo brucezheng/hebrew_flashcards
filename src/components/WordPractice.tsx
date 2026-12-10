@@ -27,7 +27,7 @@ import {
 } from '../engine/words';
 import { He, PlayButton } from './Hebrew';
 import { Translits } from './Translit';
-import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
+import { feedbackHead, isVariantMixUp, MixUpNote, TranslitAnswer, VariantNote, YodNote } from './TranslitAnswer';
 
 /** The letter typed as an apostrophe (SHAPE_ALIKES); its note goes with it. */
 const YOD = 'י';
@@ -330,6 +330,7 @@ function LetterNote({ letter, mixUp, yod }: { letter: WordLetter; mixUp: MixUp |
                 </figcaption>
               </figure>
             </div>
+            {isVariantMixUp(mixUp) && <VariantNote mixUp={mixUp} />}
             {hint && <Markdown copy={hint} />}
           </div>
         )}

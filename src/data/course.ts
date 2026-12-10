@@ -6,6 +6,7 @@ import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
 import { GLOSSES } from './glosses';
 import { PSALM_2 } from './psalm2';
+import { VARIANT_WORDS } from './variantWords';
 
 // The course outline: which sections and lessons there are, and their order.
 // Section numbers (0, 1, 1.1…) come from this order. The text is in Markdown:
@@ -30,8 +31,9 @@ import { PSALM_2 } from './psalm2';
 //                                    'letters' lessons: one section per letter
 //                                      taught, headed by the letter, holding its tip
 //                                    'review' lessons: no sections; they quiz the
-//                                      section's earlier letters, or those from
-//                                      the outline's `reviewFrom` on
+//                                      section's earlier letters (from letters
+//                                      lessons and pages' "## Practice"), or
+//                                      those from the outline's `reviewFrom` on
 //                                    'words' lessons: no sections; the words
 //                                      come from the outline's `words` (single
 //                                      letters, for a letters practice)
@@ -48,6 +50,8 @@ interface LessonOrder {
   words?: WordBankEntry[];
   /** 'words' lessons: rounds to complete it (default ROUNDS_TO_COMPLETE). */
   roundsToComplete?: number;
+  /** 'words' lessons: every round has this many words, rather than more as the rounds go on (ROUND_SIZES). */
+  roundSize?: number;
   /** An earlier lesson that has to be complete before this one opens (locked until then). */
   requires?: string;
   /** 'review' lessons: the earlier lesson in its section the review starts from (default: the section's first). */
@@ -112,6 +116,10 @@ const OUTLINE: SectionOrder[] = [
           { id: 'shin-sin', kind: 'reading', requires: 'transliteration' },
           { id: 'dagesh', kind: 'reading', requires: 'transliteration' },
           { id: 'vav-vowels', kind: 'reading', requires: 'transliteration' },
+          // Every letter variant the section's pages practised: שׁ שׂ, בּ ב, כּ כ, פּ פ, ו וֹ וּ.
+          { id: 'letter-variants-review', kind: 'review', requires: 'transliteration' },
+          // Sight Reading Words' words, with their letter variants (שׁ, בּ, וֹ…) written in. Every round is 25 words, as many as Sight Reading Words gets to.
+          { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, requires: 'transliteration' },
         ],
       },
     ],
@@ -125,7 +133,7 @@ function letterBank(letters: string): WordBankEntry[] {
 
 /** A word bank with each word's meaning from src/data/glosses.ts. */
 function glossed(bank: WordBankEntry[]): WordBankEntry[] {
-  return bank.map((entry) => ({ ...entry, gloss: GLOSSES[entry.word] }));
+  return bank.map((entry) => ({ ...entry, gloss: GLOSSES[stripPoints(entry.word)] }));
 }
 
 /**
@@ -237,7 +245,7 @@ export function readingPages(
   return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, exercises };
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -253,6 +261,8 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   if (asks?.length === 0) throw new Error(`Lesson ${id}: \`asks\` needs at least one way to ask`);
   if (roundsToComplete !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundsToComplete\``);
   if (roundsToComplete !== undefined && !(Number.isInteger(roundsToComplete) && roundsToComplete > 0)) throw new Error(`Lesson ${id}: \`roundsToComplete\` needs a whole number above 0, not ${roundsToComplete}`);
+  if (roundSize !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundSize\``);
+  if (roundSize !== undefined && !(Number.isInteger(roundSize) && roundSize > 0)) throw new Error(`Lesson ${id}: \`roundSize\` needs a whole number above 0, not ${roundSize}`);
   const intro = copy(file, null);
   const reading = kind === 'reading' ? readingPages(file, intro, sections) : undefined;
   return {
@@ -270,6 +280,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
     reviewFrom,
     asks,
     roundsToComplete,
+    roundSize,
   };
 }
 

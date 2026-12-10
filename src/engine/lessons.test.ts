@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../data';
 import { courseLetters } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
-import { DAGESH, nfc } from './hebrew';
+import { DAGESH, nfc, stripPoints } from './hebrew';
 import {
   DIRECTIONS,
   OPTION_COUNT,
@@ -39,7 +39,7 @@ import {
   type Exercise,
 } from './lessons';
 import type { SectionDef } from './types';
-import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, isVowelLetter, readLetters, wordVowelsNote } from './words';
+import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, isVowelLetter, readLetters, ROUND_SIZES, wordVowelsNote } from './words';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -67,7 +67,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 3, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 5, []],
+          ['1.3', 'Diacritics', 7, []],
         ],
       ],
     ]);
@@ -272,7 +272,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -490,6 +490,74 @@ describe('Vav Vowels', () => {
       ['r', true],
       ['o', false],
     ]);
+  });
+});
+
+describe('Review: Letter Variants', () => {
+  const review = lesson('letter-variants-review');
+  const variants = ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc);
+
+  it('comes straight after Vav, then Sight Reading Letter Variants ends Diacritics', () => {
+    expect(sections[1].sections[2].lessons.slice(-3).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants']);
+    expect(review.title).toBe('Review: Letter Variants');
+    expect(review.review).toBe(true);
+    expect(review.items).toEqual([]);
+  });
+
+  it('asks every letter variant the section practised, once each, all three ways', () => {
+    expect(review.practiceItems.map((i) => i.id)).toEqual(variants);
+    expect(review.asks).toEqual(DIRECTIONS);
+    const p = startPractice(review, LOOK_ALIKES, seeded(1));
+    expect(p.queue.map((q) => q.item.id).sort()).toEqual([...variants].sort());
+  });
+
+  it('asks each variant as the practice taught it: ב is Vet, v, and its wrong answers are Vet too', () => {
+    expect(review.practiceItems.find((i) => i.id === 'ב')).toMatchObject({ name: 'Vet', translit: 'v', also: [] });
+    expect(review.practiceItems.find((i) => i.id === nfc('וֹ'))?.translit).toBe('o');
+    expect(review.known.filter((k) => k.id === 'ב').map((k) => k.name)).toEqual(['Vet']);
+    // Two letters with the same name couldn't be told apart: a bare ש is left out once שׁ and שׂ are taught.
+    const names = review.known.map((k) => k.name);
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+    expect(review.known.some((k) => k.id === 'ש')).toBe(false);
+    for (let seed = 1; seed <= 200; seed++) {
+      const p = startPractice(review, LOOK_ALIKES, seeded(seed));
+      for (const q of p.queue) {
+        if (q.direction === 'translit') continue;
+        expect(q.options).toHaveLength(OPTION_COUNT);
+        const shown = q.options.map((o) => o.name);
+        expect(new Set(shown).size).toBe(shown.length);
+      }
+    }
+  });
+});
+
+describe('Practice: Sight Reading Letter Variants', () => {
+  const practice = lesson('sight-reading-variants');
+  const letterOf = (word: string, i: number) => practice.words.find((w) => w.word === nfc(word))!.letters[i];
+
+  it("reads Sight Reading Words' words, with their variants written in", () => {
+    expect(practice.title).toBe('Practice: Sight Reading Letter Variants');
+    const bare = new Set(practice.words.map((w) => stripPoints(w.word)));
+    expect([...bare].sort()).toEqual(lesson('transliteration').words.map((w) => w.word).sort());
+    const letters = new Set(practice.words.flatMap((w) => w.letters.map((l) => l.letter)));
+    for (const variant of ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc)) expect(letters.has(variant)).toBe(true);
+    expect(letters.has('ש')).toBe(false);
+  });
+
+  it('reads each letter as its dots say: ב is v and בּ is b, וֹ is o and וּ is u', () => {
+    expect(letterOf('בּרא', 0)).toMatchObject({ translit: 'b' });
+    expect(letterOf('ערב', 2)).toMatchObject({ translit: 'v' });
+    expect(letterOf('בּרא', 0).also ?? []).toEqual([]);
+    expect(letterOf('ערב', 2).also ?? []).toEqual([]);
+    expect(letterOf('טוֹב', 1).translit).toBe('o');
+    expect(letterOf('וּבין', 0).translit).toBe('u');
+    expect(practice.known.find((k) => k.id === nfc('שׂ'))?.name).toBe('Sin');
+  });
+
+  it("keeps every round at 25 words, Sight Reading Words' most, rather than starting at 10", () => {
+    expect(practice.rounds).toEqual({ toComplete: 2, lettersOnly: false, size: 25 });
+    expect(practice.rounds?.size).toBe(Math.max(...ROUND_SIZES.map((s) => s.words)));
+    expect(lesson('transliteration').rounds?.size).toBeUndefined();
   });
 });
 

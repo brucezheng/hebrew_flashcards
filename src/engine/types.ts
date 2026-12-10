@@ -155,6 +155,8 @@ export interface LessonDef {
   asks?: Direction[];
   /** 'words' lessons: rounds it takes to complete the lesson (default ROUNDS_TO_COMPLETE). */
   roundsToComplete?: number;
+  /** 'words' lessons: words in every round, when they don't grow as the rounds go on (ROUND_SIZES). */
+  roundSize?: number;
 }
 
 /** A section of the course: its own lessons, then its subsections. */

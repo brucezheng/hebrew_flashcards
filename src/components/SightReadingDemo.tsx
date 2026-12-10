@@ -5,12 +5,21 @@
 // view and stops on the finished picture, which is also the page's own layout:
 // every animation only plays from a starting state back to it. With reduced
 // motion it is that picture from the start and nothing moves.
+//
+// `demo:sight-reading?word=הכּוֹכבים` reads another word. A word with marks is
+// read as written, the way the Diacritics lessons teach it: a bare ב כ פ is
+// Vet, Khaf and Fe, and the letters with a mark on them (כּ, וֹ) stay red.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { letters as alphabet } from '../data/alphabet';
-import { letterTable, wordItem } from '../engine/words';
+import { courseLetters as alphabet } from '../data/alphabet';
+import { isMark, nfc } from '../engine/hebrew';
+import { letterTable, wordItem, type WordItem } from '../engine/words';
+import type { DemoProps } from './demos';
 
 const WORD = 'אלהים';
+/** Read as their own card, one sound, once a word has marks: ב is then v. */
+const AS_WRITTEN = new Set(['ב', 'כ', 'פ']);
+const hasMark = (letter: string) => Array.from(letter).some(isMark);
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const canAnimate = () => typeof Element !== 'undefined' && 'animate' in Element.prototype && !reducedMotion();
@@ -37,8 +46,23 @@ const box = (el: Element): Box => {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
 };
 
-export function SightReadingDemo({ alt }: { alt: string }) {
-  const item = useMemo(() => wordItem({ word: WORD, count: 0 }, letterTable(alphabet)), []);
+/**
+ * The word the demo reads, letter by letter, or null when it can't be read
+ * that way (a vowel point with no card of its own, like a patah).
+ */
+export function demoWordItem(word: string): WordItem | null {
+  const table = hasMark(word) ? letterTable(alphabet, AS_WRITTEN) : letterTable(alphabet);
+  try {
+    return wordItem({ word, count: 0 }, table);
+  } catch {
+    return null;
+  }
+}
+
+export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Partial<Pick<DemoProps, 'params'>>) {
+  const word = nfc(params?.word ?? WORD);
+  // A word it can't read falls back to the default rather than breaking the page (a test checks the lessons' words).
+  const item = useMemo(() => demoWordItem(word) ?? demoWordItem(WORD)!, [word]);
   const stage = useRef<HTMLDivElement>(null);
   // Waiting to play: the stage is hidden so the finished picture doesn't flash first.
   const [waiting, setWaiting] = useState(canAnimate);
@@ -99,9 +123,10 @@ export function SightReadingDemo({ alt }: { alt: string }) {
     });
 
     // Each letter, from the right, turns red while its sound appears under it.
+    // A letter with a mark is red all along, so it only gets its sound.
     letterEls.forEach((el, i) => {
       const at = SOUND_START + i * SOUND_STEP;
-      add(
+      if (!hasMark(item.letters[i].letter)) add(
         el,
         [
           { color: ink, offset: 0 },
@@ -185,10 +210,10 @@ export function SightReadingDemo({ alt }: { alt: string }) {
             <span key={i}>{l.letter}</span>
           ))}
         </div>
-        <div className="sr-columns" dir="rtl" aria-hidden="true">
+        <div className={`sr-columns${item.letters.length > 5 ? ' sr-long' : ''}`} dir="rtl" aria-hidden="true">
           {item.letters.map((l, i) => (
             <div key={i} className="sr-col">
-              <span className="sr-letter he">{l.letter}</span>
+              <span className={`sr-letter he${hasMark(l.letter) ? ' sr-marked' : ''}`}>{l.letter}</span>
               <span className="sr-sound">{l.translit}</span>
             </div>
           ))}

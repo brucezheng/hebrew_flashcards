@@ -1,3 +1,4 @@
+import { demoWordItem } from '../components/SightReadingDemo';
 import { describe, expect, it } from 'vitest';
 import { courseLetters, letters, vowels } from '../data/alphabet';
 import { nouns } from '../data/nouns';
@@ -64,6 +65,17 @@ describe('content files', () => {
       }
     }
     expect([...seen].sort()).toEqual(Object.keys(stops).sort());
+  });
+
+  it('give the sight-reading demo only words it can read letter by letter', () => {
+    const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
+    for (const [file, text] of Object.entries(files)) {
+      for (const [, params] of renderMarkdown(text).matchAll(/data-demo="sight-reading" data-params="([^"]*)"/g)) {
+        const word = new URLSearchParams(params.replaceAll('&amp;', '&')).get('word');
+        if (word) expect(demoWordItem(word), `${file}, ${word}`).not.toBeNull();
+      }
+    }
+    expect(demoWordItem('הַכּוֹכָבִים')).toBeNull();
   });
 
   it('spell the abjad steps\' sentence the same way at every step', () => {
