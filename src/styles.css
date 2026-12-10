@@ -2172,6 +2172,129 @@ button.sound:focus-visible {
   margin: 0;
 }
 
+/* The Vowel Marks demos (VowelMarks.tsx). A vowel mark in red: the letter with
+   its vowel in red, under the same letter without it in ink. */
+.red-vowel {
+  position: relative;
+  display: inline-block;
+}
+
+.red-vowel-form {
+  color: var(--mark);
+}
+
+.red-vowel-letter {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Eleven vowel marks, with longer names than the letters: fewer to a row than
+   the alphabet, and bigger, since the vowel mark is what to look at. */
+.vowel-chart .letter-chart.alphabet .letter-chart-grid {
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+}
+
+.vowel-chart .letter-chart.alphabet .letter-tile .he {
+  font-size: 2.8rem;
+  line-height: 1.35;
+}
+
+.vowel-builder {
+  margin: 1.25rem 0;
+}
+
+.vowel-builder-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.vowel-builder-hint p {
+  margin: 0 0 0.5rem;
+}
+
+.vowel-builder-picks {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.vowel-builder-vowels {
+  grid-template-columns: repeat(auto-fill, minmax(4.8rem, 1fr));
+}
+
+.vowel-builder-letters {
+  grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr));
+}
+
+.vowel-builder-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.3rem 0.2rem 0.4rem;
+  background: var(--surface);
+}
+
+.vowel-builder-pick:hover {
+  background: var(--surface-2);
+}
+
+.vowel-builder-pick .he {
+  font-size: 2.2rem;
+  line-height: 1.35;
+}
+
+/* Unlike ש in the Shin and Sin demo, the letter has a vowel mark under it to make room for. */
+.vowel-builder-result .shin-sin-glyph {
+  margin-bottom: 0.25em;
+  font-size: clamp(5rem, 26vw, 8rem);
+}
+
+.vowel-builder-pick-name {
+  font-size: 0.72rem;
+  line-height: 1.15;
+  color: var(--muted);
+}
+
+.vowel-builder-pick[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Room for a switch even when the letter has none, so the letter doesn't jump. */
+.vowel-builder-switch {
+  min-height: 2.3rem;
+}
+
+.vowel-builder-translit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.vowel-builder-parts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.3rem 0 0;
+}
+
+.vowel-builder-silent,
+.vowel-builder-note {
+  color: var(--muted);
+}
+
+.vowel-builder-note p {
+  margin: 0.4rem 0 0;
+}
+
 .letter-trees-stack {
   display: grid;
   grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;

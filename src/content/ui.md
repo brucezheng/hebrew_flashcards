@@ -235,3 +235,11 @@ Tap any letter in the tree to see what it was.
 ## sound-changes.hint
 
 Pick a time to watch the sounds shift, and tap a sound to see what its symbol means. The phonemes (sounds) that change are highlighted.
+
+## vowels.hint
+
+Pick a vowel mark, then a letter to put it on. Tap the speaker to hear it.
+
+## vowels.shewa-silent
+
+When Shewa is silent, it's just `{translit}`.

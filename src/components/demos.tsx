@@ -21,6 +21,7 @@ import { ShinSinDemo } from './ShinSinDemo';
 import { SightReadingDemo } from './SightReadingDemo';
 import { SoundChanges } from './SoundChanges';
 import { VavDemo } from './VavDemo';
+import { VowelChart, VowelOnLetter } from './VowelMarks';
 
 export interface DemoProps {
   alt: string;
@@ -43,4 +44,6 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'sound-changes': SoundChanges,
   'letter-sounds': LetterSounds,
   vav: VavDemo,
+  'vowel-chart': VowelChart,
+  'vowel-on-letter': VowelOnLetter,
 };

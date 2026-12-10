@@ -120,6 +120,8 @@ const OUTLINE: SectionOrder[] = [
           { id: 'letter-variants-review', kind: 'review', requires: 'transliteration' },
           // Sight Reading Words' words, with their letter variants (שׁ, בּ, וֹ…) written in. Every round is 25 words, as many as Sight Reading Words gets to.
           { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, requires: 'transliteration' },
+          // The vowel marks (niqqud), after the letter variants are done.
+          { id: 'vowel-marks', kind: 'reading', requires: 'transliteration' },
         ],
       },
     ],

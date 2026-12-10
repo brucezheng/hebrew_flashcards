@@ -96,6 +96,8 @@ export const UI_KEYS = [
   'trees.hint',
   'trees.hint-one',
   'sound-changes.hint',
+  'vowels.hint',
+  'vowels.shewa-silent',
 ] as const;
 
 export type UiKey = (typeof UI_KEYS)[number];
