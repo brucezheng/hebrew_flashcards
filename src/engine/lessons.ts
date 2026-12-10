@@ -234,7 +234,14 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
        */
       const knownAsTaught = (bank: WordItem[]): LessonItem[] => {
         const marked = bank.flatMap((w) => w.letters.map((l) => l.letter)).filter((l) => Array.from(l).some(isMark) || asWritten.has(l));
-        return [...new Map([...known, ...practised, ...marked.map(noted)].map((k) => [k.id, k])).values()];
+        const byId = new Map([...known, ...practised, ...marked.map(noted)].map((k) => [k.id, k]));
+        // A bare letter whose marked forms a practice taught, and not the bare one (ש, once שׁ and שׂ are),
+        // would be a second "Shin" among the options: the marked forms stand in for it.
+        for (const item of practised) {
+          const bare = stripPoints(item.id);
+          if (bare !== item.id && !practised.some((p) => p.id === bare)) byId.delete(bare);
+        }
+        return [...byId.values()];
       };
       return {
         id: lesson.id,

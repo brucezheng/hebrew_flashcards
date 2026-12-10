@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { courseLetters as alphabet } from '../data/alphabet';
 import { isMark, nfc } from '../engine/hebrew';
-import { letterTable, wordItem } from '../engine/words';
+import { letterTable, wordItem, type WordItem } from '../engine/words';
 import type { DemoProps } from './demos';
 
 const WORD = 'אלהים';
@@ -46,12 +46,23 @@ const box = (el: Element): Box => {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
 };
 
+/**
+ * The word the demo reads, letter by letter, or null when it can't be read
+ * that way (a vowel point with no card of its own, like a patah).
+ */
+export function demoWordItem(word: string): WordItem | null {
+  const table = hasMark(word) ? letterTable(alphabet, AS_WRITTEN) : letterTable(alphabet);
+  try {
+    return wordItem({ word, count: 0 }, table);
+  } catch {
+    return null;
+  }
+}
+
 export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Partial<Pick<DemoProps, 'params'>>) {
   const word = nfc(params?.word ?? WORD);
-  const item = useMemo(() => {
-    const table = hasMark(word) ? letterTable(alphabet, AS_WRITTEN) : letterTable(alphabet);
-    return wordItem({ word, count: 0 }, table);
-  }, [word]);
+  // A word it can't read falls back to the default rather than breaking the page (a test checks the lessons' words).
+  const item = useMemo(() => demoWordItem(word) ?? demoWordItem(WORD)!, [word]);
   const stage = useRef<HTMLDivElement>(null);
   // Waiting to play: the stage is hidden so the finished picture doesn't flash first.
   const [waiting, setWaiting] = useState(canAnimate);

@@ -514,13 +514,17 @@ describe('Review: Letter Variants', () => {
     expect(review.practiceItems.find((i) => i.id === 'ב')).toMatchObject({ name: 'Vet', translit: 'v', also: [] });
     expect(review.practiceItems.find((i) => i.id === nfc('וֹ'))?.translit).toBe('o');
     expect(review.known.filter((k) => k.id === 'ב').map((k) => k.name)).toEqual(['Vet']);
-    for (const seed of [1, 2, 3, 4, 5]) {
+    // Two letters with the same name couldn't be told apart: a bare ש is left out once שׁ and שׂ are taught.
+    const names = review.known.map((k) => k.name);
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+    expect(review.known.some((k) => k.id === 'ש')).toBe(false);
+    for (let seed = 1; seed <= 200; seed++) {
       const p = startPractice(review, LOOK_ALIKES, seeded(seed));
       for (const q of p.queue) {
-        const names = q.options.map((o) => o.name);
-        if (q.direction !== 'translit') expect(q.options).toHaveLength(OPTION_COUNT);
-        // Two options with the same name couldn't be told apart when asked by name.
-        if (q.direction === 'letter') expect(new Set(names).size).toBe(names.length);
+        if (q.direction === 'translit') continue;
+        expect(q.options).toHaveLength(OPTION_COUNT);
+        const shown = q.options.map((o) => o.name);
+        expect(new Set(shown).size).toBe(shown.length);
       }
     }
   });

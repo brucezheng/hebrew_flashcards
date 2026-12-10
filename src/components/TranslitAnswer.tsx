@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
-import { stripPoints } from '../engine/hebrew';
+import { isMark, stripPoints } from '../engine/hebrew';
 import { lookAlikeKey, readingsOf, type MixUp, type WordLetter } from '../engine/words';
 import { He } from './Hebrew';
 import { isTypingTarget } from './StudySession';
@@ -196,7 +196,10 @@ export function MixUpNote({ mixUp }: { mixUp: MixUp }) {
  * (בּ read as ב, שׂ as שׁ): once marks are written, the mark says which to type.
  */
 export const isVariantMixUp = (mixUp: MixUp) =>
-  mixUp.letter.letter !== mixUp.readAs.letter && stripPoints(mixUp.letter.letter) === stripPoints(mixUp.readAs.letter);
+  mixUp.letter.letter !== mixUp.readAs.letter &&
+  stripPoints(mixUp.letter.letter) === stripPoints(mixUp.readAs.letter) &&
+  // Only about a letter that has the diacritic: a bare ב read as בּ has nothing to point to.
+  Array.from(mixUp.letter.letter).some(isMark);
 
 /** "…you have to type `b` for Bet!", for a letter read as its own variant. Filled in, so not editable in place. */
 export function VariantNote({ mixUp }: { mixUp: MixUp }) {
