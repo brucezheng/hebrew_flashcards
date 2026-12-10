@@ -33,6 +33,8 @@ import {
   soundsOf,
   startPractice,
   startSoundsPractice,
+  tooLongForLetter,
+  typedBoth,
   typedName,
   type Exercise,
 } from './lessons';
@@ -716,6 +718,19 @@ describe('typed transliteration of a letter', () => {
     expect(typedName('alef', l.known)?.id).toBe('א');
     expect(typedName('v', l.known)).toBeNull();
     expect(hasVowels('a')).toBe(true);
+  });
+
+  it("spots both of a letter's transliterations typed at once, so they can type just one", () => {
+    for (const typed of ['b or v', 'B/V', 'v, b', 'b and v', 'b v', 'bv', 'vb', 'b-v']) expect(typedBoth(typed, item('ב')), typed).toBe(true);
+    for (const typed of ['b', 'v', 'b or d', 'bb', 'bet', 'b or v or g']) expect(typedBoth(typed, item('ב')), typed).toBe(false);
+    // A letter with one transliteration has no "both".
+    expect(typedBoth('g or g', item('ג'))).toBe(false);
+    expect(typedBoth("'", item('א'))).toBe(false);
+  });
+
+  it("spots an answer too long to be any letter's transliteration", () => {
+    for (const typed of ['aleph', 'silent', 'beth', 'xyz']) expect(tooLongForLetter(typed, l.known), typed).toBe(true);
+    for (const typed of ['b', "'", 'kh', ' g ', 'zz']) expect(tooLongForLetter(typed, l.known), typed).toBe(false);
   });
 
 

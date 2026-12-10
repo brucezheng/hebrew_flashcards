@@ -78,6 +78,18 @@ That's a letter's name. Here, type the letter's transliteration instead: what yo
 
 Just the letter here, no vowels. Type what you'd write for it in a word and try again.
 
+## quiz.letter-both
+
+Those are both right! Just type one of them, though, not both.
+
+## quiz.letter-both-other
+
+That's both of them! You've already typed one, so type just the other one.
+
+## quiz.letter-long
+
+That's a bit long for one letter. Just one or two characters!
+
 ## quiz.sound-one-prompt
 
 This letter has two sounds, so it has two transliterations. Type one of them. Either one is fine!

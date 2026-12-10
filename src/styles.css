@@ -1094,7 +1094,7 @@ html:has(.family) {
 
 .family-body {
   display: grid;
-  grid-template-columns: 10.5rem minmax(0, 1fr);
+  grid-template-columns: 11.5rem minmax(0, 1fr);
   gap: 1.25rem;
   align-items: start;
 }
@@ -1300,11 +1300,17 @@ svg.family-glyph {
   fill: currentColor;
 }
 
+/* The scroll's Lamed rises out of its box (data/scrollHebrewGlyphs.ts). */
+.script-scroll-hebrew svg.family-glyph {
+  overflow: visible;
+}
+
 .script-egyptian .family-glyph {
   font-family: 'Noto Sans Egyptian Hieroglyphs', sans-serif;
 }
 
 .script-greek .family-glyph,
+.script-latin .family-glyph,
 .script-english .family-glyph {
   font-family: Georgia, 'Times New Roman', serif;
 }
@@ -1389,16 +1395,19 @@ svg.family-glyph {
    space between them. On a narrow page the letters wrap. */
 .family-line {
   --line-row-gap: 0.35rem;
+  --line-col-gap: 0.45rem;
+  /* From the top of a row to the top of its letters: the name's line (0.72rem × 1.5) and the gap under it. */
+  --line-letters-top: 1.28rem;
   /* From the top of a row to the middle of its letters, where the arrows run. */
   --line-arrow-y: 2.38rem;
   display: grid;
   width: 100%;
-  grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;
+  grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;
   grid-template-areas:
-    'eg a1 ph a2 gr a3 en'
-    '. . . b1 pa . .'
-    '. . . b2 ar a4 he';
-  column-gap: 0.45rem;
+    'eg a1 ph a2 gr a3 la a6 en'
+    '. . . b1 pa . . . .'
+    '. . . b2 ar a4 hs a5 he';
+  column-gap: var(--line-col-gap);
   row-gap: var(--line-row-gap);
   margin: 0.85rem 0 0.35rem;
   align-items: start;
@@ -1412,6 +1421,7 @@ svg.family-glyph {
 
 .family-line-label {
   font-size: 0.72rem;
+  line-height: 1.5;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1420,6 +1430,26 @@ svg.family-glyph {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
+}
+
+/* One letter has nothing to wrap, and mustn't push the arrow's line (below) under it. */
+.family-line-letters:has(> :only-child) {
+  flex-wrap: nowrap;
+}
+
+/* An alphabet's column can be wider than its letter (its name is), which would
+   leave a gap before the arrow to the next alphabet. So the arrow's line starts
+   here, straight after the letter, and runs to the arrow. Only for one letter (or
+   "none"): several can wrap onto more rows, and the arrow leaves from the first. */
+.family-line-cell:is(.family-line-eg, .family-line-ph, .family-line-gr, .family-line-la, .family-line-ar, .family-line-hs)
+  .family-line-letters:has(> :only-child)::after {
+  content: '';
+  flex: 1;
+  /* On the arrow's own line, placed from the top of the row as it is. */
+  align-self: flex-start;
+  margin-top: calc(var(--line-arrow-y) - var(--line-letters-top) - 0.75px);
+  margin-right: calc(-1 * var(--line-col-gap));
+  border-top: 1.5px solid var(--muted);
 }
 
 .family-line-none {
@@ -2144,7 +2174,7 @@ button.sound:focus-visible {
 
 .letter-trees-stack {
   display: grid;
-  grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;
+  grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;
   column-gap: 0.45rem;
 }
 
@@ -2206,18 +2236,131 @@ button.sound:focus-visible {
 @container (max-width: 560px) {
   .family-body {
     grid-template-columns: minmax(0, 1fr);
+    /* The tree sits over the letters here, and needs less room under it than beside it. */
+    gap: 0.5rem;
   }
 
   .family-tree {
     position: static;
   }
 
+  /* The tree keeps its shape down to Phoenician's three branches, so they
+     plainly hang from Phoenician. Then each branch lies on its side, with what
+     came from it along the same row: five rows instead of one per alphabet.
+     The dates go too, but for the older Hebrew's, which tells the two apart;
+     the heading over the letters still gives the date of the one picked.
+     This follows the shape of the tree in SCRIPTS (data/letterHistory.ts): one
+     line down to Phoenician, a fork, and no forks after it. */
   .family-tree > ul {
-    max-width: 16rem;
+    --tree-arrow: 1rem;
+    --tree-indent: 0.7rem;
+    /* How tall an alphabet with no date is. */
+    --tree-row: 2rem;
+  }
+
+  /* Less of an indent than on a wide screen, to leave the rows their width. */
+  .family-tree ul ul {
+    margin-left: 0.4rem;
+    padding-left: var(--tree-indent);
+  }
+
+  /* The branch lines meet the middle of a one-line alphabet. */
+  .family-tree ul ul > li::before {
+    left: calc(-1 * var(--tree-indent));
+    width: calc(var(--tree-indent) - 0.15rem);
+    height: calc(var(--tree-row) / 2 + 1px);
+  }
+
+  .family-tree ul ul > li:not(:last-child)::after {
+    left: calc(-1 * var(--tree-indent));
+    top: calc(var(--tree-row) / 2);
+  }
+
+  .family-node {
+    width: fit-content;
+    min-width: 0;
+    min-height: var(--tree-row);
+    justify-content: center;
+    margin-bottom: 0.1rem;
+    padding: 0.25rem 0.3rem;
+  }
+
+  .family-node-date {
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .family-node:not(.family-node-dated) .family-node-date {
+    display: none;
+  }
+
+  /* A branch, and everything after it, run along one row: its alphabets and the
+     arrows between them all sit straight in the row, */
+  .family-tree ul ul ul > li {
+    display: flex;
+    /* From the top, so the names share a line whether or not one has a date under it. */
+    align-items: flex-start;
+  }
+
+  .family-tree ul ul ul ul,
+  .family-tree ul ul ul ul > li {
+    display: contents;
+  }
+
+  /* each alphabet a third of the row wide, so the rows fill the width and their
+     alphabets line up in columns. */
+  .family-tree ul ul ul .family-node {
+    flex: 0 1 calc((100% - 2 * var(--tree-arrow)) / 3);
+    width: auto;
+  }
+
+  /* Paleo-Hebrew has its row to itself, so its long name gets the room it needs. */
+  .family-tree ul ul ul > li > .family-node:only-child {
+    flex-basis: auto;
+  }
+
+  /* An arrow, in place of the branch line, into an alphabet that follows its parent along a row. */
+  .family-tree ul ul ul ul > li::before {
+    content: '→';
+    content: '→' / '';
+    position: static;
+    flex: none;
+    width: var(--tree-arrow);
+    height: var(--tree-row);
+    line-height: var(--tree-row);
+    border: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
   }
 
   .family-grid {
     grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
+  }
+
+  /* A letter's tree is five alphabets wide, so on a phone its arrows and gaps
+     are as short as they go, and the two Hebrews go without their dates. */
+  .family-line-date {
+    display: none;
+  }
+
+  .family-line {
+    --line-col-gap: 0.25rem;
+  }
+
+  .letter-trees-stack {
+    column-gap: 0.25rem;
+  }
+
+  .family-line:not(.letter-trees .family-line),
+  .letter-trees-stack {
+    grid-template-columns: auto minmax(1rem, 1fr) auto minmax(1rem, 1fr) auto minmax(1rem, 1fr) auto minmax(1rem, 1fr) auto;
+  }
+
+  /* "Paleo-Hebrew" is the widest name, with nothing to its right: it runs on
+     past its column rather than widening Greek's and Aramaic's. */
+  .family-line-pa .family-line-label {
+    width: 0;
   }
 }
 
@@ -2518,6 +2661,27 @@ button.link.give-up {
 .word-input.wrong {
   border-color: var(--again);
   background: color-mix(in srgb, var(--again) 14%, var(--surface));
+}
+
+/* Too long to be one letter's transliteration: not a miss, so not the miss's colours. */
+.word-input.too-long {
+  border-style: dashed;
+  border-color: var(--muted);
+  background: var(--surface-2);
+}
+
+/* What's off about what's typed so far, in small print right under the box. */
+.word-input-hint {
+  margin-top: -0.3rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-align: left;
+}
+
+.word-input-hint .markdown,
+.word-input-hint p {
+  margin: 0;
 }
 
 .special-keys {
@@ -3776,7 +3940,23 @@ tbody th {
   border-radius: 0;
 }
 
+/* The photo and its ring, which zoom in together on what's ringed when the
+   photo is small (on a phone; see zoomOn in ScrollTour.tsx). */
+.scroll-tour-zoom {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-tour-zoom {
+    transition: transform 0.5s ease;
+  }
+}
+
 .scroll-tour .card-tour-ring {
+  /* Drawn thinner and less round by as much as the photo is zoomed in, so it looks the same at any zoom. */
+  border-width: calc(2px / var(--zoom, 1));
+  border-radius: calc(10px / var(--zoom, 1));
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.4);
 }
 

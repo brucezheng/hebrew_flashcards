@@ -1,6 +1,6 @@
 # Letter history
 
-Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing system lesson). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first seven are the alphabets, shown under their letters. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
+Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing system lesson). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first nine are the alphabets, shown under their letters, each ending with a link to its Wikipedia page. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
 
 ## egyptian
 
@@ -8,9 +8,13 @@ Egyptian wasn't written with an alphabet, and had hundreds of glyphs. However, a
 
 Some of these matches are best guesses (they have a dashed border), and for three letters, no one knows the glyph.
 
+Wikipedia: [Egyptian hieroglyphs](https://en.wikipedia.org/wiki/Egyptian_hieroglyphs)
+
 ## phoenician
 
 The Phoenicians inherited the small set of Egyptian glyphs that had been used phonetically, and made it their own. You can see how the Egyptian glyphs, which were [skeuomorphic](https://en.wikipedia.org/wiki/Skeuomorph) and looked like the real thing, had started to become abstract. A similar thing has actually happened with the Instagram icon on your phone. It used to look much more like a camera, but now it's an abstraction, and harder to recognize as one.
+
+Wikipedia: [Phoenician alphabet](https://en.wikipedia.org/wiki/Phoenician_alphabet)
 
 ## greek
 
@@ -20,9 +24,21 @@ Greek also settled on writing left to right, and some letters, like Kappa, turne
 
 Three of these letters (Digamma, San and Qoppa) were dropped later on.
 
+Wikipedia: [Greek alphabet](https://en.wikipedia.org/wiki/Greek_alphabet)
+
+## latin
+
+Through commerce and imperialism, the Greek letters made their way to Rome, by way of the Etruscans, the Romans' neighbors in Italy. The Romans dropped a few and reshaped a few: Gamma became *C*, and *G* was made from *C* later on.
+
+There's no J, U or W yet. Latin used I and V for two sounds each (I for *i* and *y*, V for *u* and *w*).
+
+Wikipedia: [Latin alphabet](https://en.wikipedia.org/wiki/Latin_alphabet)
+
 ## english
 
-Through commerce and imperialism, the Greek letters eventually made their way to English, by way of the Etruscans and the Romans. Latin used I and V for two sounds each (I for *i* and *y*, V for *u* and *w*), so J, U and W were added much later to tell those sounds apart.
+English is written with the Latin letters, which spread across Europe with the Roman Empire. J, U and W were added much later, to tell apart the two sounds that I and V each stood for.
+
+Wikipedia: [English alphabet](https://en.wikipedia.org/wiki/English_alphabet)
 
 ## paleo-hebrew
 
@@ -30,17 +46,29 @@ The Hebrew of the kings and prophets. Around David's time, Israel and Judah were
 
 Here's the twist: the letters you're learning don't come from these! Pick Aramaic to see where they do come from.
 
+Wikipedia: [Paleo-Hebrew alphabet](https://en.wikipedia.org/wiki/Paleo-Hebrew_alphabet)
+
 ## aramaic
 
 The Arameans lived in what's now Syria, and they wrote the Phoenician letters too. Their language ended up everywhere: the Persian Empire ran on Aramaic, from Egypt to India. These are its letters as the empire wrote them, around 500 BCE.
 
 Look how far they've come. The loops on Bet, Dalet and Resh have opened up, Ayin's eye is open at the top, and Yod has gone small. A lot of them already look like the letters you're about to learn.
 
+Wikipedia: [Aramaic alphabet](https://en.wikipedia.org/wiki/Aramaic_alphabet)
+
+## scroll-hebrew
+
+After the exile in Babylon, Jewish scribes kept on writing with the Aramaic letters, Hebrew included. Over the next few centuries those letters squared up into the "square script". By Jesus' time, most Hebrew scrolls were written like this. These letters are in the handwriting of one of the Dead Sea Scrolls, a commentary on Habakkuk.
+
+It still has the same 22 letters, in the same order, with the same names! Pick the next Hebrew to see them today.
+
+Wikipedia: [Ktav Ashuri (the square script)](https://en.wikipedia.org/wiki/Ktav_Ashuri)
+
 ## hebrew
 
-After the exile in Babylon, Jewish scribes kept on writing with the Aramaic letters, Hebrew included. Over the next few centuries those letters squared up into the script you're learning. By Jesus' time, most Hebrew scrolls were written like this (minus the vowel points, which came much later).
+The same square script, 2,000 years later. These are the letters you're learning, the way a Bible prints them today. Nothing changed but the handwriting: a scribe's reed pen gave way to careful, even print, and every letter is still easy to match with the one on the scroll.
 
-It still has the same 22 letters, in the same order, with the same names!
+Wikipedia: [Hebrew alphabet](https://en.wikipedia.org/wiki/Hebrew_alphabet)
 
 ## א
 

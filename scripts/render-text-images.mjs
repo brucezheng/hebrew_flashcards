@@ -298,13 +298,6 @@ const IMAGES = [
       { text: 'אב', red: 1, translit: 'av', translitRed: 1, gloss: 'father' },
     ],
   },
-  {
-    file: 'bet-sounds-dagesh.png',
-    words: [
-      { text: 'בּן', red: 0, translit: 'ben', translitRed: 0, gloss: 'son' },
-      { text: 'אב', red: 1, translit: 'av', translitRed: 1, gloss: 'father' },
-    ],
-  },
   // A letter you write and don't say. English first, then Alef and Ayin in the
   // middle of a word, where every other letter has a sound to match.
   {

@@ -4,7 +4,7 @@ Remember Vav (ו)? In the Letters lessons it was `v`. But you might have spotted
 
 How does a letter end up spelling vowels? It's a fun story, and Hebrew isn't the only place it happened. Here's Vav's family:
 
-![The family tree of Vav, with Hebrew ו picked: an Egyptian mace (or hook), then Phoenician Waw, which became Greek Digamma and Upsilon and English F, U, V, W and Y, and, through Paleo-Hebrew and Aramaic, Hebrew ו. Tap any letter to see what it was and how it sounded.](demo:letter-trees?letters=ו)
+![The family tree of Vav, with Hebrew ו picked: an Egyptian mace (or hook), then Phoenician Waw, which became Greek Digamma and Upsilon, then Latin F, V and Y, then English F, U, V, W and Y, and, through Paleo-Hebrew and Aramaic, Hebrew ו. Tap any letter to see what it was and how it sounded.](demo:letter-trees?letters=ו)
 
 Vav started out as Waw, a Phoenician letter for a `w` sound, named for a hook (the Hebrew word וָו *vav* still means "hook"). One Phoenician letter, five English ones, and two of those, U and Y, are vowels!
 

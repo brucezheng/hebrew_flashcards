@@ -1,6 +1,7 @@
 // Where the letters came from: the Egyptian pictures the first alphabet
-// borrowed, the Phoenician letters, and what those became in Greek and English,
-// in Paleo-Hebrew, and in Aramaic and the square Hebrew that came from it. The
+// borrowed, the Phoenician letters, and what those became in Greek, Latin and English,
+// in Paleo-Hebrew, and in Aramaic and the square Hebrew that came from it (as a
+// scribe penned it about 2,000 years ago, and as it's printed today). The
 // alphabet family tree on a lesson page
 // (`![…](demo:alphabet-family)`, AlphabetFamily.tsx) draws it.
 //
@@ -15,10 +16,11 @@
 // `alt` names the main alternative; where no one knows the picture, there is no
 // glyph. The stories about each letter are copy, in src/content/letter-history.md.
 
-export type ScriptId = 'egyptian' | 'phoenician' | 'greek' | 'english' | 'paleo-hebrew' | 'aramaic' | 'hebrew';
+export type ScriptId = 'egyptian' | 'phoenician' | 'greek' | 'latin' | 'english' | 'paleo-hebrew' | 'aramaic' | 'scroll-hebrew' | 'hebrew';
 
 export interface ScriptDef {
   id: ScriptId;
+  /** Not always its own: the two square Hebrews share one, and are told apart by date (scriptLabel). */
   name: string;
   /** Roughly when it starts, or (Aramaic) when its letters looked like the ones shown. */
   date: string;
@@ -33,19 +35,28 @@ export const SCRIPTS: ScriptDef[] = [
   { id: 'egyptian', name: 'Egyptian', date: 'from c. 3200 BCE' },
   { id: 'phoenician', name: 'Phoenician', date: 'c. 1050 BCE', parent: 'egyptian' },
   { id: 'greek', name: 'Greek', date: 'c. 800 BCE', parent: 'phoenician' },
-  { id: 'english', name: 'English', date: 'today', parent: 'greek', via: 'Etruscan and Latin' },
+  { id: 'latin', name: 'Latin', date: 'c. 600 BCE', parent: 'greek', via: 'Etruscan' },
+  { id: 'english', name: 'English', date: 'today', parent: 'latin' },
   { id: 'paleo-hebrew', name: 'Paleo-Hebrew', date: 'c. 1000 BCE', parent: 'phoenician' },
   { id: 'aramaic', name: 'Aramaic', date: 'c. 500 BCE', parent: 'phoenician' },
-  { id: 'hebrew', name: 'Hebrew', date: 'c. 300 BCE', parent: 'aramaic' },
+  { id: 'scroll-hebrew', name: 'Hebrew', date: 'c. 1 CE', parent: 'aramaic' },
+  { id: 'hebrew', name: 'Hebrew', date: 'today', parent: 'scroll-hebrew' },
 ];
+
+/** Whether the alphabet that came from this one has the same name (the Hebrew of c. 1 CE), so it needs its date to tell them apart. */
+export const olderNamesake = (s: ScriptDef) => SCRIPTS.some((o) => o.parent === s.id && o.name === s.name);
+
+/** An alphabet's name, with its date for the older of two with the same name: "Hebrew, c. 1 CE", and plain "Hebrew" for today's. */
+export const scriptLabel = (s: ScriptDef) => (olderNamesake(s) ? `${s.name}, ${s.date}` : s.name);
 
 export interface HistoryLetter {
   /** `<script>:<key>`, unique across alphabets. */
   id: string;
   script: ScriptId;
   /**
-   * The character. Phoenician and Paleo-Hebrew have the Hebrew letter here, and are
-   * drawn from PHOENICIAN_GLYPHS and PALEO_HEBREW_GLYPHS. Egyptian is null where no
+   * The character. Phoenician, Paleo-Hebrew and the Hebrew of the scrolls have the
+   * Hebrew letter here, and are drawn from PHOENICIAN_GLYPHS, PALEO_HEBREW_GLYPHS and
+   * SCROLL_HEBREW_GLYPHS. Egyptian is null where no
    * one knows the picture.
    */
   glyph: string | null;
@@ -159,12 +170,22 @@ const GREEK: { glyph: string; name: string; sound: string; from?: string; droppe
   { glyph: 'Ω', name: 'Omega', sound: 'a long o', from: 'greek:Ο' },
 ];
 
-/** Each English letter and the letter it came from: a Greek letter, or (made later) another English one. */
-const ENGLISH: Record<string, string> = {
-  A: 'Α', B: 'Β', C: 'Γ', D: 'Δ', E: 'Ε', F: 'Ϝ', G: 'english:C', H: 'Η', I: 'Ι', J: 'english:I',
+/**
+ * Each Latin letter, as the Romans had them by about Jesus' time, and the letter it
+ * came from: a Greek letter, or (G, made from C) another Latin one. No J, U or W yet.
+ */
+const LATIN: Record<string, string> = {
+  A: 'Α', B: 'Β', C: 'Γ', D: 'Δ', E: 'Ε', F: 'Ϝ', G: 'latin:C', H: 'Η', I: 'Ι',
   K: 'Κ', L: 'Λ', M: 'Μ', N: 'Ν', O: 'Ο', P: 'Π', Q: 'Ϙ', R: 'Ρ', S: 'Σ', T: 'Τ',
-  U: 'english:V', V: 'Υ', W: 'english:V', X: 'Χ', Y: 'Υ', Z: 'Ζ',
+  V: 'Υ', X: 'Χ', Y: 'Υ', Z: 'Ζ',
 };
+
+/** The Latin letters that stood for two sounds each, which English later gave letters of their own (J, and U and W). */
+const LATIN_SOUNDS: Record<string, string> = { I: 'i or y', V: 'u or w' };
+
+/** The English letters made later, and the English letter each was made from. Every other one is the Latin letter. */
+const ENGLISH_ADDED: Record<string, string> = { J: 'I', U: 'V', W: 'V' };
+const ENGLISH = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
 
 const id = (script: ScriptId, key: string) => `${script}:${key}`;
 
@@ -190,12 +211,21 @@ const GREEK_LETTERS: HistoryLetter[] = GREEK.map((g) => ({
   dropped: g.dropped,
 }));
 
-const ENGLISH_LETTERS: HistoryLetter[] = Object.entries(ENGLISH).map(([letter, from]) => ({
+const LATIN_LETTERS: HistoryLetter[] = Object.entries(LATIN).map(([letter, from]) => ({
+  id: id('latin', letter),
+  script: 'latin',
+  glyph: letter,
+  name: letter,
+  sound: LATIN_SOUNDS[letter],
+  from: from.includes(':') ? from : id('greek', from),
+}));
+
+const ENGLISH_LETTERS: HistoryLetter[] = ENGLISH.map((letter) => ({
   id: id('english', letter),
   script: 'english',
   glyph: letter,
   name: letter,
-  from: from.includes(':') ? from : id('greek', from),
+  from: ENGLISH_ADDED[letter] ? id('english', ENGLISH_ADDED[letter]) : id('latin', letter),
 }));
 
 /** Paleo-Hebrew: the same 22 letters, as Israel and Judah wrote them. Names are filled in from the alphabet data. */
@@ -219,21 +249,35 @@ const ARAMAIC_LETTERS: HistoryLetter[] = KEYS.map((key, i) => ({
   from: id('phoenician', key),
 }));
 
-/** Square Hebrew, from Aramaic. Names and sounds are filled in from the alphabet data. */
+/**
+ * Square Hebrew, from Aramaic, as a scribe penned it around the turn of the era
+ * (the hand of a Dead Sea Scroll). Names and sounds are filled in from the alphabet data.
+ */
+const SCROLL_HEBREW_LETTERS: HistoryLetter[] = KEYS.map((key) => ({
+  id: id('scroll-hebrew', key),
+  script: 'scroll-hebrew',
+  glyph: key,
+  name: key,
+  from: id('aramaic', key),
+}));
+
+/** The same square Hebrew as it's printed today. Names and sounds are filled in from the alphabet data. */
 const HEBREW_LETTERS: HistoryLetter[] = KEYS.map((key) => ({
   id: id('hebrew', key),
   script: 'hebrew',
   glyph: key,
   name: key,
-  from: id('aramaic', key),
+  from: id('scroll-hebrew', key),
 }));
 
 export const HISTORY_LETTERS: Record<ScriptId, HistoryLetter[]> = {
   egyptian: EGYPTIAN_LETTERS,
   phoenician: PHOENICIAN_LETTERS,
   greek: GREEK_LETTERS,
+  latin: LATIN_LETTERS,
   english: ENGLISH_LETTERS,
   'paleo-hebrew': PALEO_HEBREW_LETTERS,
   aramaic: ARAMAIC_LETTERS,
+  'scroll-hebrew': SCROLL_HEBREW_LETTERS,
   hebrew: HEBREW_LETTERS,
 };

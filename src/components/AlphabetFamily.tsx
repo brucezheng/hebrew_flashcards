@@ -1,8 +1,9 @@
 // The alphabet family tree, for lesson pages: `![…](demo:alphabet-family)`, or
 // `demo:alphabet-family?start=phoenician` to open on another alphabet than
 // Egyptian. On the left, a short family tree of alphabets: Egyptian pictures,
-// Phoenician, then three branches: Greek and English, Paleo-Hebrew, and Aramaic
-// and the square Hebrew that came from it. Pick one and its letters fill the main
+// Phoenician, then three branches: Greek, Latin and English, Paleo-Hebrew, and Aramaic
+// and the square Hebrew that came from it (as the scrolls wrote it, then as it's
+// printed today). Pick one and its letters fill the main
 // panel, left to right in every alphabet. Hebrew, Aramaic, Paleo-Hebrew,
 // Phoenician and Egyptian were written the other way, but the chart stays
 // left to right so a letter stays near what it became: Alep and A share a place,
@@ -13,7 +14,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { copy, findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
-import { SCRIPTS, type HistoryLetter, type ScriptId } from '../data/letterHistory';
+import { SCRIPTS, olderNamesake, scriptLabel, type HistoryLetter, type ScriptId } from '../data/letterHistory';
 import { closest, familyKey, type LetterHistory } from '../engine/letterHistory';
 import { Glyph, LetterFacts, LetterTree, SCRIPT_BY_ID, sharedHistory } from './LetterTree';
 
@@ -128,7 +129,7 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
             </span>
           </div>
           <div className="family-stage" ref={stage}>
-            <ul className="family-grid" dir="ltr" aria-label={`${def.name} letters`}>
+            <ul className="family-grid" dir="ltr" aria-label={`${scriptLabel(def)} letters`}>
               {history.scripts[script].map((l) => (
                 <li key={l.id}>
                   <button
@@ -171,7 +172,13 @@ function TreeLevel({ parent, current, onPick }: { parent: ScriptId | undefined; 
     <ul>
       {level.map((s) => (
         <li key={s.id}>
-          <button type="button" className="family-node" aria-pressed={s.id === current} onClick={() => onPick(s.id)}>
+          <button
+            type="button"
+            // Where there's little room, only an alphabet that shares its name with the next one keeps its date (Hebrew, c. 1 CE).
+            className={`family-node${level.length === 1 && olderNamesake(s) ? ' family-node-dated' : ''}`}
+            aria-pressed={s.id === current}
+            onClick={() => onPick(s.id)}
+          >
             <span className="family-node-name">{s.name}</span>
             <span className="family-node-date">{s.via ? `via ${s.via}` : s.date}</span>
           </button>
