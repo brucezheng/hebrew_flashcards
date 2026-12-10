@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { letters, vowels } from '../data/alphabet';
 import { nfc } from './hebrew';
-import { GUTTURALS, lettersFor, pointed, syllable, takesVowel, vowelMarks } from './vowelMarks';
+import { GUTTURALS, lettersFor, pointed, spoken, syllable, takesVowel, vowelMarks } from './vowelMarks';
 
 const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
 const marks = vowelMarks(vowels);
@@ -38,6 +38,15 @@ describe('vowel marks', () => {
     expect(syllable('מ', {}, vowel('Shewa'), byLetter)).toMatchObject({ translit: 'me', silent: 'm' });
     expect(syllable('א', {}, vowel('Shewa'), byLetter).silent).toBeUndefined();
     expect(syllable('מ', {}, vowel('Patah'), byLetter).silent).toBeUndefined();
+  });
+
+  it('have the voice say Shewa and the hateph vowels as the full vowels they sound like', () => {
+    expect(spoken('אְ')).toBe(nfc('אֶ'));
+    expect(syllable('ב', { dagesh: true }, vowel('Shewa'), byLetter).speech).toBe(nfc('בֶּ'));
+    expect(spoken('חֲ')).toBe(nfc('חַ'));
+    expect(spoken('אֱ')).toBe(nfc('אֶ'));
+    expect(spoken('עֳ')).toBe(nfc('עֹ'));
+    expect(spoken('שִׂ')).toBe(nfc('שִׂ'));
   });
 
   it('can be written on every letter they go on', () => {

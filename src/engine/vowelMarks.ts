@@ -12,6 +12,26 @@ export const GUTTURALS = ['א', 'ה', 'ח', 'ע'];
 const SILENT = ['א', 'ע'];
 const HATEPH = ['ֱ', 'ֲ', 'ֳ'];
 const HOLEM = 'ֹ';
+const SEGOL = '\u05B6';
+const PATAH = '\u05B7';
+
+/**
+ * What the Hebrew voice says for a reduced vowel: the full vowel it sounds like.
+ * Said on its own, Shewa is often silent (on Alef, nothing at all), and a hateph
+ * vowel can be cut short, so Shewa is said as Segol (its `e`), Hateph patah as
+ * Patah, Hateph segol as Segol and Hateph qamets as Holem (its `o`).
+ */
+const SPOKEN_AS: Record<string, string> = {
+  [SHEWA]: SEGOL,
+  '\u05B2': PATAH,
+  '\u05B1': SEGOL,
+  '\u05B3': HOLEM,
+};
+
+/** A pointed form as the Hebrew voice should say it: its reduced vowels said as full ones. */
+export function spoken(form: string): string {
+  return nfc(Array.from(nfc(form), (c) => SPOKEN_AS[c] ?? c).join(''));
+}
 
 /** The vowel marks: every vowel but those written with a vowel letter (ִי, וֹ, וּ, ָה…). */
 export function vowelMarks(vowels: VowelEntry[]): VowelEntry[] {
@@ -50,6 +70,8 @@ export function pointed(letter: string, { dagesh = false, dot = 'shin' }: Letter
 export interface Syllable {
   /** The letter with its marks and the vowel mark: בַּ. */
   form: string;
+  /** What to have the Hebrew voice say for it (see `spoken`): בְּ is said as בֶּ. */
+  speech: string;
   /** The letter as written, without the vowel: בּ. */
   letterForm: string;
   /** The letter's own card: Bet, for בּ. */
@@ -70,6 +92,7 @@ export function syllable(letter: string, options: LetterOptions, vowel: VowelEnt
   const consonant = SILENT.includes(letter) ? '' : card.translit;
   return {
     form: pointed(letter, options, vowel),
+    speech: spoken(pointed(letter, options, vowel)),
     letterForm,
     card,
     consonant,

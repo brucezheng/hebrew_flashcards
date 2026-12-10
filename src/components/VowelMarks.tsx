@@ -12,14 +12,16 @@
 // The vowel mark is drawn in red: the letter with its vowel in red, under the
 // letter without it in ink, so only the vowel shows red (as in AbjadSteps).
 // The sound is the browser's Hebrew voice saying the syllable, like the Vowels
-// flashcards: there are no recordings of these.
+// flashcards: there are no recordings of these. Shewa and the hateph vowels are
+// said as the full vowel they sound like (`spoken`), since on its own a Shewa
+// is often said as nothing at all.
 
 import { useMemo, useState } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
 import { ui } from '../copy/content';
 import { letters, vowels } from '../data/alphabet';
 import { nfc } from '../engine/hebrew';
-import { lettersFor, pointed, syllable, takesVowel, vowelMarks } from '../engine/vowelMarks';
+import { lettersFor, pointed, spoken, syllable, takesVowel, vowelMarks } from '../engine/vowelMarks';
 import type { VowelEntry } from '../engine/types';
 import { DageshSwitch, HARDENED } from './DageshAlphabet';
 import type { DemoProps } from './demos';
@@ -50,7 +52,7 @@ export function VowelChart({ alt }: DemoProps) {
     () =>
       MARKS.map((v) => {
         const form = pointed(CARRIER, {}, v);
-        return { id: form, name: v.name, hebrewName: form, translit: v.translit, also: [], sound: v.sound };
+        return { id: form, name: v.name, hebrewName: spoken(form), translit: v.translit, also: [], sound: v.sound };
       }),
     [],
   );
@@ -128,7 +130,7 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
         </div>
         <p className="vowel-builder-translit" aria-live="polite">
           <span className="translit-word">{s.translit}</span>
-          <PlayButton text={s.form} label={`Say ${s.translit}`} />
+          <PlayButton text={s.speech} label={`Say ${s.translit}`} />
         </p>
         <p className="vowel-builder-parts">
           <span>
