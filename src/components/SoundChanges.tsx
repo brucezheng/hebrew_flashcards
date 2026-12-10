@@ -19,12 +19,17 @@
 // is its tab panel: Tab goes to the time picked, the arrow keys move to the time
 // before or after (picking it), Home and End to the first and last, and Tab
 // again into the word. A live region reads the word out when the time changes.
+//
+// At first it plays itself: every few seconds it moves down the timeline to the
+// next time, with a loading bar under the one picked, and stops on the last. It
+// stops for good as soon as the learner clicks, taps or presses a key (AutoPlay.tsx).
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { DEFAULT_SOUND_HISTORY, SOUND_HISTORIES } from '../data/soundChanges';
 import { changeSince, ipaText, keyTarget, symbolKeys, transition, type WordHistory } from '../engine/soundChanges';
+import { AutoPlayBar, useAutoPlay } from './AutoPlay';
 
 /** How long a sound takes to move to where it is in the new pronunciation, in ms. */
 const MOVE_MS = 800;
@@ -69,6 +74,7 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   const ghosts = useRef<HTMLDivElement>(null);
   const snapshot = useRef<Snapshot | null>(null);
   const timeline = useRef<HTMLOListElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const id = useId();
   const tabId = (i: number) => `${id}-time-${i}`;
   const panelId = `${id}-word`;
@@ -79,6 +85,9 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
     snapshot.current = takeSnapshot(index, sounds.current, stage.current, ghosts.current);
     setIndex(next);
   };
+
+  // Auto-play goes forward in time, one time after another, and stops on the last.
+  const auto = useAutoPlay(root, { count: stages.length, index, advance: pick });
 
   // Up and Left go back in time, Down and Right forward, whichever way the
   // timeline runs (a column on a wide page, a row on a narrow one). It stops at
@@ -122,7 +131,7 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   };
 
   return (
-    <div className="sound-changes" role="group" aria-label={alt}>
+    <div className="sound-changes" role="group" aria-label={alt} ref={root}>
       <Markdown copy={ui('sound-changes.hint')} className="sound-changes-hint" />
       <div className="sound-changes-body">
         <ol className="sound-timeline" role="tablist" aria-label="Points in time" ref={timeline} onKeyDown={onKeyDown}>
@@ -141,6 +150,7 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
               >
                 <span className="sound-timeline-era">{s.era}</span>
                 {s.date && <span className="sound-timeline-date">{s.date}</span>}
+                {i === index && <AutoPlayBar auto={auto} />}
               </button>
             </li>
           ))}
