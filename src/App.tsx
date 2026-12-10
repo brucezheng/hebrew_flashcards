@@ -276,6 +276,9 @@ export function App() {
   const roundsOf = (l: Lesson) => practice[l.id]?.rounds ?? 0;
   const practices = unlockAll ? allLessons.filter((l) => l.kind === 'words') : unlockedPractices(allLessons, lessons, roundsOf, lockOf);
   const morePractice = allLessons.some((l) => l.kind === 'words' && !practices.includes(l));
+  // Home's practice, at the top of Practice; when Home has none there, the furthest one unlocked.
+  const homePractice = nextPractice(allLessons, upNext, roundsOf, lockOf);
+  const recommendedPractice = homePractice && practices.includes(homePractice) ? homePractice : practices.at(-1);
 
   // The tab's title names the screen, for the history menu and bookmarks.
   const appName = ui('app.name').text.trim();
@@ -342,7 +345,7 @@ export function App() {
             <Home
               sections={sections}
               next={upNext}
-              practice={nextPractice(allLessons, upNext, roundsOf, lockOf)}
+              practice={homePractice}
               done={lessons}
               rounds={practice}
             />
@@ -355,7 +358,14 @@ export function App() {
           )}
 
           {route.name === 'practice' && (
-            <PracticeScreen sections={sections} practices={practices} more={morePractice} done={lessons} rounds={practice} />
+            <PracticeScreen
+              sections={sections}
+              practices={practices}
+              recommended={recommendedPractice}
+              more={morePractice}
+              done={lessons}
+              rounds={practice}
+            />
           )}
 
           {route.name === 'reference' && <Reference tab={route.tab} />}

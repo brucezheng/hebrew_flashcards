@@ -1,17 +1,22 @@
 // Practice: every practice the learner has unlocked (unlockedPractices), one
-// click from another round. The top bar only shows it once there's one; typed
-// in before then, it says practice opens up along the way.
+// click from another round. The recommended one comes first, as a big card
+// like Home's; the rest follow as tiles like the ones in Lessons. The top bar
+// only shows Practice once there's one; typed in before then, it says practice
+// opens up along the way.
 
 import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import type { Lesson, Section } from '../engine/lessons';
 import type { LessonProgress, PracticeProgress } from '../engine/storage';
+import { LessonTile } from './CourseOutline';
 import { HomeCard, roundsStatus } from './Home';
 
 interface Props {
   sections: Section[];
   /** The practices unlocked so far, in course order. */
   practices: Lesson[];
+  /** The one to do now, one of `practices`: the practice Home shows. */
+  recommended?: Lesson;
   /** Whether the course has practices not unlocked yet. */
   more: boolean;
   /** Finished lessons. */
@@ -20,35 +25,43 @@ interface Props {
   rounds: PracticeProgress;
 }
 
-export function PracticeScreen({ sections, practices, more, done, rounds }: Props) {
+export function PracticeScreen({ sections, practices, recommended, more, done, rounds }: Props) {
   const roundsOf = (lesson: Lesson) => rounds[lesson.id]?.rounds ?? 0;
+  const others = practices.filter((p) => p !== recommended);
+  // Every practice here is one, so its title needn't say so.
+  const titleOf = (p: Lesson) => p.title.replace(/^Practice:\s*/, '');
   return (
     <section className="home practice" data-testid="practice">
       <h2 className="home-title">{ui('title.practice').text.trim()}</h2>
-      {practices.length === 0 ? (
+      {practices.length === 0 && (
         <div className="home-card empty">
           <Markdown copy={ui('practice.none')} />
         </div>
-      ) : (
+      )}
+      {recommended && (
+        <HomeCard
+          label="Recommended"
+          lesson={recommended}
+          title={titleOf(recommended)}
+          sections={sections}
+          status={roundsStatus(recommended, !!done[recommended.id], roundsOf(recommended))}
+          go={roundsOf(recommended) === 0 ? 'Start practice' : 'Practice'}
+          testId="practice-recommended"
+        />
+      )}
+      {others.length > 0 && (
         <>
-          <Markdown copy={ui('practice.intro')} className="practice-intro" />
-          <div className="home-cards">
-            {practices.map((p) => (
-              <HomeCard
-                key={p.id}
-                lesson={p}
-                // Every card here is a practice, so its title needn't say so.
-                title={p.title.replace(/^Practice:\s*/, '')}
-                sections={sections}
-                status={roundsStatus(p, !!done[p.id], roundsOf(p))}
-                go={roundsOf(p) === 0 ? 'Start practice' : 'Practice'}
-                testId="practice-card"
-              />
+          <h3 className="practice-others">Other Practice Sessions</h3>
+          <ol className="lesson-list" data-testid="practice-others">
+            {others.map((p) => (
+              <li key={p.id}>
+                <LessonTile lesson={p} title={titleOf(p)} done={!!done[p.id]} rounds={roundsOf(p)} next={false} locked={false} />
+              </li>
             ))}
-          </div>
-          {more && <Markdown copy={ui('practice.more')} className="muted small practice-more" />}
+          </ol>
         </>
       )}
+      {practices.length > 0 && more && <Markdown copy={ui('practice.more')} className="muted small practice-more" />}
     </section>
   );
 }

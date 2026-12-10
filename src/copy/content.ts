@@ -79,7 +79,6 @@ export const UI_KEYS = [
   'practice.progress-started',
   'practice.round-one-done',
   'practice.progress-complete',
-  'practice.intro',
   'practice.more',
   'practice.none',
   'deck.practice-note',

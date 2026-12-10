@@ -652,14 +652,15 @@ a.home-card:hover {
   text-decoration: underline;
 }
 
-/* ---------- Practice: the practices unlocked so far, as Home's cards ---------- */
+/* ---------- Practice: the recommended practice as Home's card, then the others as Lessons' tiles ---------- */
 
-.practice-intro p {
-  margin: 0 0 1rem;
+.practice-others {
+  font-size: 1.05rem;
+  margin: 2rem 0 0.75rem;
 }
 
 .practice-more {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
 }
 
 /* ---------- Lessons ---------- */

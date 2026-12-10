@@ -152,13 +152,9 @@ Nice work! Do one more round to complete the lesson.
 
 You can repeat this as much as you want. My recommendation is to keep practicing occasionally until it's easy.
 
-## practice.intro
-
-Practice is the part you keep coming back to. Pick one and do a round whenever you've got a few minutes. A little and often beats a lot all at once.
-
 ## practice.more
 
-More practice opens up as you go through the lessons.
+Get farther in the class to unlock more practice sessions.
 
 ## practice.none
 
