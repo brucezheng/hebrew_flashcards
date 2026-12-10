@@ -412,15 +412,17 @@ describe('Dagesh', () => {
 
 describe('Vav Vowels', () => {
   const vav = lesson('vav-vowels');
-  const [practice, sight] = vav.exercises[1];
+  const [quizO, practice, sight] = vav.exercises[1];
+  const [quizU] = vav.exercises[0];
   const known = (items: { id: string; name: string; translit: string; also: string[] }[]) =>
     items.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
   if (practice.kind !== 'letters' || sight.kind !== 'words') throw new Error('no practice or sight reading');
 
-  it('has a page on how Vav became u, then one on how it became o, with a practice and six words to sight read after', () => {
+  it('has a page on how Vav became u, then one on how it became o, each with a quiz, the second with a practice and six words to sight read after', () => {
     expect(vav.introHeading).toBe('How Vav became U');
     expect(vav.pages.map((p) => p.section)).toEqual(['How Vav became O']);
-    expect(vav.exercises[0]).toEqual([]);
+    expect(quizU.kind === 'quiz' && quizU.questions).toHaveLength(4);
+    expect(quizO.kind === 'quiz' && quizO.questions).toHaveLength(3);
     expect(sight.words).toHaveLength(6);
     expect(vav.preview.map((i) => i.id)).toEqual(['וֹ', 'וּ'].map(nfc));
   });

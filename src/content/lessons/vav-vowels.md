@@ -28,6 +28,17 @@ You can watch that `w` turn into a *u* in the smallest word Hebrew has: ו, "and
 
 Take the vowel away from a `w` and all that's left is the "oo". That's why the ו for "and" is still said *u* in front of lots of words today. The spelling never changed, only the sound did.
 
+## Quiz: How Vav became U
+
+- True: Vav started out as a `w` sound.
+  It was Phoenician Waw, named for a hook, and Hebrew said it as `w` long before it shifted to `v`.
+- False: A `w` and a *u* are very different sounds.
+  They're next-door neighbors. A `w` is a semivowel: your lips and tongue are in almost the same spot as for *u*.
+- True: The ו for "and" in ובכל went from *wevekhol* to *uvekhol*.
+  The first *e* dropped out, and since Hebrew can't start a word with two consonants, the `w` became a *u*.
+- True: English U comes from the same Phoenician letter as Vav.
+  Waw became Greek Upsilon, then Latin V, and English later split V into U, V and W.
+
 ## How Vav became O
 
 Vav's other vowel, *o*, came about a different way. Here's how it played out in one word:
@@ -48,6 +59,15 @@ That left readers with a puzzle, though: is this ו a `v`, an `o` or a `u`? More
 ### Three Vavs
 
 ![A ו with a switch: Vav, Holem vav or Shuruk. The dot sits on top for Holem vav (o) and slides to the middle for Shuruk (u); for Vav (v) it fades out.](demo:vav)
+
+## Quiz: How Vav became O
+
+- True: יום, "day", was once said something like *yawm*.
+  The *aw* smoothed into a long *o*, but the spelling kept the ו.
+- False: Scholars got together and decided that Vav should stand for *o*.
+  Nobody decided it. The sound drifted while the spelling stayed put, so people came to read the ו in יום as *o*.
+- True: Scribes started writing ו for *o* and *u* even in words that never had a `w`.
+  A letter used like that is a *mater lectionis*, "mother of reading": it helps you read the word.
 
 ## Practice: Vav, Holem vav or Shuruk
 
