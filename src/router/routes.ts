@@ -1,7 +1,8 @@
 // Every screen's address: what a path shows, and the path for a screen.
 // Pure functions, no browser: the History API side is in router.tsx.
 //
-//   /                               Home: Lessons
+//   /                               Home: the next lesson and practice (sign-in, when signed out)
+//   /lessons                        The course: every lesson, by section
 //   /reference, /reference/:tab     Reference (Alphabet, or another table)
 //   /legacy                         The flashcard decks from an earlier version. Not in the top bar.
 //   /legacy/:deckId?group=…         A deck; ?group= is the drill chip
@@ -18,6 +19,7 @@ export type ReferenceTab = (typeof REFERENCE_TABS)[number];
 export type StudyMode = 'study' | 'practice';
 
 export type Route =
+  | { name: 'home' }
   | { name: 'lessons' }
   | { name: 'reference'; tab: ReferenceTab }
   | { name: 'legacy' }
@@ -34,7 +36,8 @@ export interface Known {
   deckGroups(id: string): readonly string[] | undefined;
 }
 
-const HOME: Route = { name: 'lessons' };
+const HOME: Route = { name: 'home' };
+const LESSONS: Route = { name: 'lessons' };
 
 // Colons are fine in a path, and deck IDs have them (verbs:qal.perf).
 const segment = (s: string) => encodeURIComponent(s).replaceAll('%3A', ':');
@@ -43,8 +46,10 @@ const groupQuery = (group: string | null) => (group === null ? '' : `?${new URLS
 /** The address of a screen: path and query, as it shows in the address bar. */
 export function routePath(route: Route): string {
   switch (route.name) {
-    case 'lessons':
+    case 'home':
       return '/';
+    case 'lessons':
+      return '/lessons';
     case 'reference':
       return route.tab === 'alphabet' ? '/reference' : `/reference/${route.tab}`;
     case 'legacy':
@@ -96,8 +101,10 @@ export function resolveRoute(pathname: string, search: string, known: Known): Ro
     return { name: 'deck', deckId: second, group };
   }
 
-  const pages = first === 'lessons' && second !== undefined ? known.lessonPages(second) : undefined;
-  if (second !== undefined && pages !== undefined) {
+  if (first === 'lessons') {
+    // A lesson that isn't there (renamed, removed, a typo): the list of lessons.
+    const pages = second === undefined ? undefined : known.lessonPages(second);
+    if (second === undefined || pages === undefined) return LESSONS;
     // A page the lesson doesn't have, or anything after it: the lesson's intro.
     const page = third !== undefined && /^\d+$/.test(third) && rest.length === 0 ? Number(third) : 1;
     return { name: 'lesson', lessonId: second, page: page >= 1 && page <= pages ? page : 1 };
@@ -106,18 +113,26 @@ export function resolveRoute(pathname: string, search: string, known: Known): Ro
   return HOME;
 }
 
-/** One level up, where Esc goes (and a Link with `up`, like the top bar's Lessons). None from Lessons or Reference. */
-export function parentOf(route: Route): Route | null {
+/**
+ * Where going up from a screen leads (Esc, and a Link with `up` like the brand
+ * or the top bar's Lessons): the screens it may go back to, the first being the
+ * one it opens when the screen wasn't opened from any of them. A lesson goes
+ * back to Home when that's where it was opened from, and to Lessons otherwise.
+ * Nothing from Home.
+ */
+export function upTargets(route: Route): Route[] {
   switch (route.name) {
+    case 'home':
+      return [];
     case 'lessons':
     case 'reference':
-      return null;
     case 'legacy':
+      return [HOME];
     case 'lesson':
-      return HOME;
+      return [LESSONS, HOME];
     case 'deck':
-      return { name: 'legacy' };
+      return [{ name: 'legacy' }];
     case 'session':
-      return { name: 'deck', deckId: route.deckId, group: route.group };
+      return [{ name: 'deck', deckId: route.deckId, group: route.group }];
   }
 }

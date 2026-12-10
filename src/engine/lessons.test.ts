@@ -21,6 +21,8 @@ import {
   lockedBy,
   markSounds,
   nextCheckStep,
+  nextLesson,
+  nextPractice,
   pageOf,
   pageWays,
   placeAt,
@@ -179,6 +181,44 @@ describe('pageWays', () => {
 
   it("finds the welcome lesson's first quiz", () => {
     expect(pageWays(lesson('welcome'), 0, false, false).main).toBe('ask');
+  });
+});
+
+describe('nextLesson and nextPractice', () => {
+  const done = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, { completedAt: 1 }]));
+  const lockOf = (completed: Record<string, unknown>) => (l: (typeof allLessons)[number]) => lockedBy(l, completed, allLessons);
+  const next = (completed: Record<string, unknown>) => nextLesson(allLessons, completed, lockOf(completed));
+  const practice = (completed: Record<string, unknown>) => nextPractice(allLessons, next(completed), lockOf(completed));
+
+  it('starts at the first lesson', () => {
+    expect(next({})?.id).toBe(allLessons[0].id);
+    expect(practice({})).toBeUndefined();
+  });
+
+  it('carries on after the furthest lesson finished, not the first one skipped', () => {
+    expect(next(done('welcome', 'alphabet-3'))?.id).toBe('alphabet-4');
+  });
+
+  it('goes back to the first unfinished lesson once the last one is finished', () => {
+    const last = allLessons.at(-1)!.id;
+    expect(next(done('welcome', 'sight-reading-letters', 'transliteration', last))?.id).toBe(allLessons[1].id);
+  });
+
+  it('gives the lesson that opens a locked one', () => {
+    expect(next(done('welcome', 'alphabet-review', 'alphabet-6', 'sight-reading-letters'))?.id).toBe('transliteration');
+    // Sight Reading Words is locked too: Sight Reading Letters opens it.
+    expect(next(done('alphabet-review'))?.id).toBe('sight-reading-letters');
+  });
+
+  it('is undefined once every lesson is finished', () => {
+    expect(next(done(...allLessons.map((l) => l.id)))).toBeUndefined();
+  });
+
+  it('offers the last open Sight Reading practice the learner has reached', () => {
+    expect(practice(done('alphabet-review'))).toBeUndefined();
+    expect(practice(done('sight-reading-letters'))?.id).toBe('sight-reading-letters');
+    expect(practice(done('sight-reading-letters', 'transliteration'))?.id).toBe('transliteration');
+    expect(practice(done(...allLessons.map((l) => l.id)))?.id).toBe('transliteration');
   });
 });
 

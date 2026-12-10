@@ -14,10 +14,6 @@ Read the Hebrew Bible for yourself, starting with the alphabet.
 
 Sign in to save your progress to your account and pick up where you left off on any device.
 
-## sign-in.skip-note
-
-Your progress will be saved on this device only. You can sign in later from Settings, under the gear at the top of the screen.
-
 ## sync.signed-out
 
 Sign in to sync your progress between devices. Without signing in, progress stays on this device.
@@ -41,6 +37,14 @@ Reference
 ## title.legacy
 
 Flashcards
+
+## home.all-done
+
+You've finished every lesson there is so far. Nice work! More are on the way. In the meantime, practice keeps it all fresh.
+
+## home.practice-later
+
+Practice shows up here once you've learned some letters. For now, the next lesson is the place to be.
 
 ## home.legacy-note
 

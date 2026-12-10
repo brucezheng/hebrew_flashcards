@@ -267,6 +267,43 @@ export function lockedBy(lesson: Lesson, completed: Record<string, unknown>, all
 }
 
 /**
+ * The lesson to do next, as Home and "Up next" show it: the one after the
+ * furthest lesson finished, so skipping ahead carries on from there rather than
+ * going back to what was skipped. Once the last lesson is finished, the first
+ * one still unfinished. A lesson that's locked gives the lesson that opens it
+ * (requirements come earlier in the course, so this ends). Undefined once every
+ * lesson is finished.
+ */
+export function nextLesson(
+  all: Lesson[],
+  completed: Record<string, unknown>,
+  lockOf: (lesson: Lesson) => Lesson | undefined,
+): Lesson | undefined {
+  let furthest = -1;
+  all.forEach((l, i) => {
+    if (completed[l.id]) furthest = i;
+  });
+  let next = all.slice(furthest + 1).find((l) => !completed[l.id]) ?? all.find((l) => !completed[l.id]);
+  for (let lock = next && lockOf(next); lock; lock = lockOf(lock)) next = lock;
+  return next;
+}
+
+/**
+ * The practice to come back to, as Home shows it: the last open words lesson
+ * (Sight Reading) the learner has reached, that is one before the next lesson
+ * (any, once every lesson is finished). Undefined before they reach one: a
+ * practice on letters they haven't learned yet would be no fun.
+ */
+export function nextPractice(
+  all: Lesson[],
+  next: Lesson | undefined,
+  lockOf: (lesson: Lesson) => Lesson | undefined,
+): Lesson | undefined {
+  const reached = next ? all.slice(0, all.indexOf(next)) : all;
+  return [...reached].reverse().find((l) => l.kind === 'words' && !lockOf(l));
+}
+
+/**
  * How many pages a lesson has, as its address counts them (/lessons/<id>/<page>):
  * the intro is page 1. A reading lesson then has a page per section of its
  * file; a letters lesson a page per letter, then the summary. A review or words

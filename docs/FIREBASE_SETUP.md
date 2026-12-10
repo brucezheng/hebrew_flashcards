@@ -4,7 +4,7 @@ Sign in with Google on each device, and your progress (card schedules and settin
 
 - **Offline first.** Progress is always saved in the browser first, so the app works offline and while signed out. Changes upload when you're back online, even if you closed the tab in the meantime.
 - **Optional.** Without the Firebase settings described below, the app runs local-only: no sign-in screen and no sign-in button.
-- **Sign-in screen.** With sync set up, a signed-out device opens on a fullscreen sign-in screen. **Continue without signing in** skips it and is remembered on that device; sign-in is then under Settings (the gear in the top bar).
+- **Sign-in screen.** With sync set up, a signed-out device shows only a fullscreen sign-in screen, at `/`: every other address goes there. There's no way to use the app without signing in.
 - **Free.** The no-cost Spark plan is far more than one learner needs, and you don't need a credit card.
 
 Setup takes about 15 minutes. You'll create a Firebase project, put four values in `.env.local`, and deploy with one command.
