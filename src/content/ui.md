@@ -247,3 +247,27 @@ Tap any letter in the tree to see what it was.
 ## sound-changes.hint
 
 Pick a time to watch the sounds shift, and tap a sound to see what its symbol means. The phonemes (sounds) that change are highlighted.
+
+## ra.not-pronounced
+
+not pronounced
+
+## ra.a-sound
+
+a sound
+
+## ra.only-meaning
+
+only a meaning
+
+## ra.sound
+
+sound
+
+## ra.brand
+
+NIKE
+
+## ra.brand-sound
+
+NY-kee
