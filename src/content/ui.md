@@ -82,9 +82,13 @@ Just the letter here, no vowels. Type what you'd write for it in a word and try 
 
 Those are both right! Just type one of them, though, not both.
 
+## quiz.letter-both-other
+
+That's both of them! You've already typed one, so type just the other one.
+
 ## quiz.letter-long
 
-That's more than one letter needs! A letter's transliteration is short, usually just one character. Type just that and try again.
+That's a bit long for one letter! A letter's transliteration is just one or two characters.
 
 ## quiz.sound-one-prompt
 

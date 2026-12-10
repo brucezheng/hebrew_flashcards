@@ -60,6 +60,7 @@ export const UI_KEYS = [
   'quiz.letter-name',
   'quiz.letter-vowels',
   'quiz.letter-both',
+  'quiz.letter-both-other',
   'quiz.letter-long',
   'quiz.sound-one-prompt',
   'quiz.sound-other-prompt',

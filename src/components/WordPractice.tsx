@@ -101,8 +101,8 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
 
   /**
    * Right but for vowels or the order (left to right), or (for a letter on
-   * its own) the letter's name, both of its transliterations at once, or
-   * something too long to be a letter's typed: say why, and they try again.
+   * its own) the letter's name or both of its transliterations at once typed:
+   * say why, and they try again.
    */
   const sendBack = (typed: string) => {
     if (letterOnly && isRight(item, typed)) return null;
@@ -120,7 +120,6 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
           <Markdown copy={ui('quiz.word-reversed')} />
         </div>
       );
-    if (letterOnly && tooLongForLetter(typed, knownItems)) return <Markdown copy={ui('quiz.letter-long')} />;
     return null;
   };
 
@@ -156,6 +155,7 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
           right={right}
           specials={specials}
           sendBack={sendBack}
+          tooLong={letterOnly ? (typed) => tooLongForLetter(typed, knownItems) : undefined}
           onAnswer={(typed) => {
             setReadMs(performance.now() - shownAt.current);
             setAnswer(typed);

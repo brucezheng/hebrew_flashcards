@@ -18,6 +18,12 @@ interface Props {
    * note means they try again, and it doesn't count.
    */
   sendBack: (typed: string) => ReactNode | null;
+  /**
+   * For a question about one letter: whether what's typed so far is too long to
+   * be a letter's transliteration. While it is, the box says so and there's
+   * nothing to check, so a word, a name or "b or v" never counts as an answer.
+   */
+  tooLong?: (typed: string) => boolean;
   onAnswer: (typed: string) => void;
   /** If given, an "I don't know" button: answers with nothing, so the answer is shown. */
   onGiveUp?: () => void;
@@ -31,18 +37,19 @@ interface Props {
  * A box to type a transliteration in. Enter checks, then Enter again
  * continues. Give it a new `key` for each question, so it starts empty.
  */
-export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit }: Props) {
+export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit }: Props) {
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<ReactNode | null>(null);
   const input = useRef<HTMLInputElement>(null);
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
   const answered = answer !== null;
+  const long = !answered && !!tooLong?.(typed);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (answered) return onContinue();
-    if (!typed.trim()) return;
+    if (!typed.trim() || long) return;
     const why = sendBack(typed);
     if (why) {
       setNote(why);
@@ -100,14 +107,19 @@ export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, on
         <input
           ref={input}
           // Nothing typed ("I don't know"): nothing to colour.
-          className={`word-input ${answered ? (right ? 'right' : answer ? 'wrong' : '') : ''}`}
+          className={`word-input ${answered ? (right ? 'right' : answer ? 'wrong' : '') : long ? 'too-long' : ''}`}
+          aria-invalid={long || undefined}
+          aria-describedby={long ? 'word-input-too-long' : undefined}
           data-testid="word-input"
           type="text"
           dir="ltr"
           lang="en"
           value={typed}
           readOnly={answered}
-          onChange={(e) => setTyped(e.target.value)}
+          onChange={(e) => {
+            setTyped(e.target.value);
+            setNote(null); // it was about what was typed before
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Escape') onExit();
           }}
@@ -137,7 +149,7 @@ export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, on
             ))}
           </div>
         )}
-        <button type="submit" className="primary wide" disabled={!answered && !typed.trim()}>
+        <button type="submit" className="primary wide" disabled={!answered && (!typed.trim() || long)}>
           {answered ? continueLabel : 'Check'} <kbd>Enter</kbd>
         </button>
         {onGiveUp && !answered && (
@@ -146,7 +158,12 @@ export function TranslitAnswer({ answer, right, specials, sendBack, onAnswer, on
           </button>
         )}
       </form>
-      {note && !answered && (
+      {long && (
+        <div id="word-input-too-long" className="feedback hint" data-testid="answer-too-long" role="status">
+          <Markdown copy={ui('quiz.letter-long')} />
+        </div>
+      )}
+      {note && !answered && !long && (
         <div className="feedback hint" data-testid="answer-note" role="status">
           {note}
         </div>

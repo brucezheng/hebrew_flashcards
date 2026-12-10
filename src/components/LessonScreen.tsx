@@ -956,9 +956,11 @@ const knownLetters = (lesson: Lesson) =>
 /**
  * A transliteration question: the letter is shown, and you type how it's
  * transliterated, in the same box as Sight Reading. Either transliteration of
- * a letter with two is right (b or v for ב). Typing a letter's name, vowels,
- * both of its transliterations at once or something too long to be a letter's
- * is misreading the task, not the letter: a note, and they try again.
+ * a letter with two is right (b or v for ב). Typing a letter's name, vowels
+ * or both of its transliterations at once is misreading the task, not the
+ * letter: a note, and they try again. Something too long to be a letter's
+ * can't be checked at all (TranslitAnswer's `tooLong`), and "I don't know"
+ * shows the answer.
  */
 function TypedQuestionCard({
   question,
@@ -983,9 +985,11 @@ function TypedQuestionCard({
   // Buttons for ' and ẖ, once a letter written with one has been taught.
   const specials = useMemo(() => specialCharacters(lesson.known.map(letterWord)), [lesson.known]);
   const answered = answer !== null;
+  // "I don't know" answers with nothing: the answer is shown, with nothing to compare it to.
+  const gaveUp = answered && !answer.trim();
   const right = answered && isRight(word, answer);
-  const mixUp = answered && !right ? findMixUp(word, answer, known, lookAlikes) : null;
-  const shapes = answered && !right && !mixUp ? findShapeReadings(word, answer) : null;
+  const mixUp = answered && !right && !gaveUp ? findMixUp(word, answer, known, lookAlikes) : null;
+  const shapes = answered && !right && !mixUp && !gaveUp ? findShapeReadings(word, answer) : null;
 
   const sendBack = (text: string) => {
     if (isRight(word, text)) return null;
@@ -993,7 +997,6 @@ function TypedQuestionCard({
     if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
     // A vowel letter (וֹ) is written with a vowel, so there's no "no vowels" note for it.
     if (!isVowelLetter(word.letters[0]) && hasVowels(text, known)) return <Markdown copy={ui('quiz.letter-vowels')} />;
-    if (tooLongForLetter(text, lesson.known)) return <Markdown copy={ui('quiz.letter-long')} />;
     return null;
   };
 
@@ -1009,18 +1012,20 @@ function TypedQuestionCard({
         right={right}
         specials={specials}
         sendBack={sendBack}
+        tooLong={(text) => tooLongForLetter(text, lesson.known)}
         onAnswer={onAnswer}
+        onGiveUp={() => onAnswer('')}
         onContinue={onContinue}
         onExit={onExit}
       />
       {answered && (
-        <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-          <p className="feedback-head">{feedbackHead(right, !!mixUp || !!shapes)}</p>
+        <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+          <p className="feedback-head">{gaveUp ? "Here's the answer" : feedbackHead(right, !!mixUp || !!shapes)}</p>
           {shapes && <YodNote />}
           {mixUp && <MixUpNote mixUp={mixUp} />}
           <p>
             <He className="inline-he">{item.id}</He> is {item.name}, written <Translits readings={readingsOf(item)} />: {item.sound}.
-            {!right && (
+            {!right && !gaveUp && (
               <span className="muted">
                 {' '}
                 (you typed <span className="word-translit">{answer.trim()}</span>)
@@ -1037,9 +1042,9 @@ function TypedQuestionCard({
 /**
  * A quick check's typed step, for a letter with two transliterations (ב b or
  * v): at 'one', type either; at 'other', the one not typed yet. Typing the
- * letter's name, vowels, both at once, something too long to be a letter's,
- * or at 'other' the one already typed, is misreading the question: a note,
- * and they try again.
+ * letter's name, vowels, both at once, or at 'other' the one already typed,
+ * is misreading the question: a note, and they try again. Something too long
+ * to be a letter's can't be checked at all, and "I don't know" shows the answer.
  */
 function SoundCheckCard({
   item,
@@ -1071,16 +1076,17 @@ function SoundCheckCard({
   const specials = useMemo(() => specialCharacters(lesson.known.map(letterWord)), [lesson.known]);
   const left = readingsLeft(item, step, first);
   const answered = answer !== null;
+  const gaveUp = answered && !answer.trim();
   const right = answered && left.includes(normalizeAnswer(answer));
-  const mixUp = answered && !right ? findMixUp(word, answer, known, lookAlikes) : null;
+  const mixUp = answered && !right && !gaveUp ? findMixUp(word, answer, known, lookAlikes) : null;
 
   const sendBack = (text: string) => {
     if (step === 'other' && isSameAsFirst(text, first)) return <Markdown copy={ui('quiz.sound-same')} />;
     if (left.includes(normalizeAnswer(text))) return null;
-    if (typedBoth(text, item)) return <Markdown copy={ui('quiz.letter-both')} />;
+    // Both at once has the right one in it, but they still type it on its own.
+    if (typedBoth(text, item)) return <Markdown copy={ui(step === 'other' ? 'quiz.letter-both-other' : 'quiz.letter-both')} />;
     if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
     if (hasVowels(text, known)) return <Markdown copy={ui('quiz.letter-vowels')} />;
-    if (tooLongForLetter(text, lesson.known)) return <Markdown copy={ui('quiz.letter-long')} />;
     return null;
   };
 
@@ -1102,14 +1108,16 @@ function SoundCheckCard({
         right={right}
         specials={specials}
         sendBack={sendBack}
+        tooLong={(text) => tooLongForLetter(text, lesson.known)}
         onAnswer={onAnswer}
+        onGiveUp={() => onAnswer('')}
         onContinue={onContinue}
         continueLabel={continueLabel}
         onExit={onExit}
       />
       {answered && (
-        <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-          <p className="feedback-head">{feedbackHead(right, !!mixUp)}</p>
+        <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+          <p className="feedback-head">{gaveUp ? "Here's the answer" : feedbackHead(right, !!mixUp)}</p>
           {mixUp && <MixUpNote mixUp={mixUp} />}
           {right && step === 'one' ? (
             <p>
@@ -1118,7 +1126,7 @@ function SoundCheckCard({
           ) : (
             <p>
               <He className="inline-he">{item.id}</He> is {item.name}, written <Translits readings={readingsOf(item)} />: {item.sound}.
-              {!right && (
+              {!right && !gaveUp && (
                 <span className="muted">
                   {' '}
                   (you typed <span className="word-translit">{answer.trim()}</span>)

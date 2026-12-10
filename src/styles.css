@@ -1432,6 +1432,11 @@ svg.family-glyph {
   gap: 0.25rem;
 }
 
+/* One letter has nothing to wrap, and mustn't push the arrow's line (below) under it. */
+.family-line-letters:has(> :only-child) {
+  flex-wrap: nowrap;
+}
+
 /* An alphabet's column can be wider than its letter (its name is), which would
    leave a gap before the arrow to the next alphabet. So the arrow's line starts
    here, straight after the letter, and runs to the arrow. Only for one letter (or
@@ -2288,6 +2293,7 @@ button.sound:focus-visible {
   /* Paleo-Hebrew has its row to itself, so its long name gets the room it needs. */
   .family-tree ul ul ul > li > .family-node:only-child {
     flex-basis: auto;
+    width: auto;
   }
 
   /* An arrow, in place of the branch line, into an alphabet that follows its parent along a row. */
@@ -2632,6 +2638,13 @@ button.link.give-up {
 .word-input.wrong {
   border-color: var(--again);
   background: color-mix(in srgb, var(--again) 14%, var(--surface));
+}
+
+/* Too long to be one letter's transliteration: not a miss, so not the miss's colours. */
+.word-input.too-long {
+  border-style: dashed;
+  border-color: var(--muted);
+  background: var(--surface-2);
 }
 
 .special-keys {
