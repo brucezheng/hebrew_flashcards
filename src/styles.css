@@ -4285,29 +4285,10 @@ tbody th {
   transform: translateY(-0.3em);
 }
 
-/* 1: the three characters, counted, each flashing red in turn. */
+/* 1: the three characters, counted. */
 .ra-stages[data-step='1'] .ra-count {
   opacity: 1;
   transform: none;
-}
-
-.ra-stages[data-step='1'] .ra-glyph {
-  animation: ra-flash 0.7s ease both;
-}
-
-.ra-stages[data-step='1'] .ra-glyph[data-ra='arm'] {
-  animation-delay: 0.45s;
-}
-
-.ra-stages[data-step='1'] .ra-glyph[data-ra='sun'] {
-  animation-delay: 0.9s;
-}
-
-@keyframes ra-flash {
-  30%,
-  60% {
-    color: var(--mark);
-  }
 }
 
 /* 2 to 4: one character at a time in red, the ones still to come faded back. */
@@ -4397,10 +4378,6 @@ tbody th {
   .ra-stages:not([data-step='6'], [data-step='7']) > .ra-logo,
   .ra-stage > * {
     transition: none;
-  }
-
-  .ra-stages[data-step='1'] .ra-glyph {
-    animation: none;
   }
 }
 

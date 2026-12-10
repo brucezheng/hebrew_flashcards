@@ -2,7 +2,8 @@
 // one character at a time. The name is three characters, a mouth, an arm and
 // the sun, left to right:
 //
-//   1. All three, counted 1, 2, 3 under them as each one flashes red in turn.
+//   1. All three, counted 1, 2, 3 under them. Nothing moves yet: the learner is
+//      likely still scrolling to it.
 //   2. The mouth in red, the others faded back, with its sound under it: r.
 //   3. The arm in red, with its sound: a. The mouth keeps its r.
 //   4. The sun in red, with its meaning, "sun", and "not pronounced".
