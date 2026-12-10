@@ -70,10 +70,11 @@ describe('letter sounds', () => {
     ).toEqual(['vs', 'l0', 'v0', 'v0-2']);
   });
 
-  it('keeps the vowels after one that drops out as they were', () => {
+  it('keeps the vowels after one that drops out as they were, and lets it fall away with no changed sound next to it', () => {
     const [then, now] = LETTER_SOUNDS.uvekhol.stages;
+    expect(shift(then.sounds, now.sounds).dropped).toEqual([{ id: 'v0', into: undefined }]);
     expect(shift(then.sounds, now.sounds).kept).toEqual([
-      { id: 'l0', changed: true },
+      { id: 'l0', changed: false },
       { id: 'l1', changed: false },
       { id: 'v1', changed: false },
       { id: 'l2', changed: false },
@@ -83,7 +84,7 @@ describe('letter sounds', () => {
   });
 
   it('merges a dropped vowel into the changed sound before it when the one after it stays the same, and splits it back out', () => {
-    const [then, now] = LETTER_SOUNDS.uvekhol.stages;
+    const [then, , now] = LETTER_SOUNDS.uvekhol.stages;
     expect(shift(then.sounds, now.sounds).dropped).toEqual([{ id: 'v0', into: 'l0' }]);
     expect(shift(now.sounds, then.sounds).added).toEqual([{ id: 'v0', from: 'l0' }]);
   });

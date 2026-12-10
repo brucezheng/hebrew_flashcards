@@ -42,8 +42,9 @@ const YOM: LetterSoundsWord = {
 
 /**
  * ובכל, "and over all" (וּבְכָל, Genesis 1:26): ו "and", said we, on בְּכָל
- * bekhol. Two vocal shewas can't come in a row, so the first dropped out, and the
- * w, with no vowel left to glide into, became a u. ב is v after a vowel either way.
+ * bekhol. Two vocal shewas can't come in a row, so the first dropped out, leaving
+ * wvekhol (a step worked out, never written), and since a Hebrew word can't start
+ * with two consonants, the w became a u. ב is v after a vowel either way.
  */
 const UVEKHOL: LetterSoundsWord = {
   id: 'uvekhol',
@@ -56,6 +57,17 @@ const UVEKHOL: LetterSoundsWord = {
       sounds: [
         ['w', 0],
         ['e', null],
+        ['v', 1],
+        ['e', null],
+        ['kh', 2],
+        ['o', null],
+        ['l', 3],
+      ],
+    },
+    {
+      id: 'wvekhol',
+      sounds: [
+        ['w', 0],
         ['v', 1],
         ['e', null],
         ['kh', 2],

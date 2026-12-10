@@ -18,12 +18,13 @@ Hebrew got there too. It was first written with no vowels at all, just consonant
 
 You can watch that `w` turn into a *u* in the smallest word Hebrew has: ו, "and". It's just the one letter, stuck onto the front of the next word.
 
-![ובכל, "and over all", step by step. First its four letters only. Then each letter's sound pops out under it, with an arrow from the letter to its sound, and the sounds line up left to right, wvkhl, so the arrows cross, since Hebrew reads right to left: ו to w (in red), ב to v, כ to kh, ל to l. Then the vowels no letter writes pop in, grey: wevekhol. Last, the first e slides into the w, which turns into a u, and the arrows follow: uvekhol, with ו to u (in red).](demo:letter-sounds?word=uvekhol)
+![ובכל, "and over all", step by step. First its four letters only. Then each letter's sound pops out under it, with an arrow from the letter to its sound, and the sounds line up left to right, wvkhl, so the arrows cross, since Hebrew reads right to left: ו to w (in red), ב to v, כ to kh, ל to l. Then the vowels no letter writes pop in, grey: wevekhol. Then the first e drops out: wvekhol. Last, the w turns into a u, and its arrow follows: uvekhol, with ו to u (in red).](demo:letter-sounds?word=uvekhol)
 
 1. "And over all" is written ובכל: ו "and", stuck onto בכל *bekhol*, "all".
 2. Letter by letter, it's *wvkhl*. Vav, in red, was a `w`.
 3. But it was said *wevekhol*, since the vowel sounds weren't written down.
-4. Hebrew doesn't like two of those quick *e*'s in a row, so the first one dropped out. That left the `w` with no vowel to slide into, so it became the vowel itself: *uvekhol*.
+4. Hebrew doesn't like two of those quick *e*'s in a row, so the first one dropped out: *wvekhol*. But a Hebrew word can't start with two consonants in a row.
+5. So the `w`, with no vowel to slide into, became the vowel itself: *uvekhol*.
 
 Take the vowel away from a `w` and all that's left is the "oo". That's why the ו for "and" is still said *u* in front of lots of words today. The spelling never changed, only the sound did.
 

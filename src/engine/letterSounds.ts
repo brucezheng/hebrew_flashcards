@@ -11,9 +11,10 @@
 // known by the letter before it, so it stays itself when a vowel before it drops
 // out. One that drops out merged into the sound next to it that changed: the one
 // after it first, the way the a of yawm went into the w (aw became o), else the
-// one before it, the way the e of wevekhol went into the w (we became u).
-// Otherwise it merges into the sound after it, or at the end of a word it just
-// falls away. Going back the other way, it splits back out of that sound.
+// one before it, the way the e of wevekhol would go into the w if they went
+// straight to uvekhol (we became u). With no changed sound next to it, it just
+// falls away, like that e on the way to wvekhol. Going back the other way, it
+// splits back out of that sound, or with none, just appears.
 
 /** One sound of a word as it's said: what it's written as, and the letter that writes it (its index, in reading order), or null for a vowel no letter writes. */
 export type LetterSound = readonly [text: string, letter: number | null];
@@ -87,9 +88,8 @@ export function shift(before: readonly LetterSound[], after: readonly LetterSoun
   const nowIds = new Set(now.map((s) => s.id));
   const kept = now.filter((s) => thenById.has(s.id)).map((s) => ({ id: s.id, changed: thenById.get(s.id)!.text !== s.text }));
   const changed = new Set(kept.filter((s) => s.changed).map((s) => s.id));
-  /** The sound that the one at `i` in `list` merges into or splits out of: a changed one right next to it, after it first, else the first one after it that's in both stages. */
-  const partner = (list: PlacedSound[], i: number) =>
-    [list[i + 1], list[i - 1]].find((s) => s && changed.has(s.id))?.id ?? list.slice(i + 1).find((s) => thenById.has(s.id) && nowIds.has(s.id))?.id;
+  /** The sound that the one at `i` in `list` merges into or splits out of: a changed one right next to it, after it first, if any. */
+  const partner = (list: PlacedSound[], i: number) => [list[i + 1], list[i - 1]].find((s) => s && changed.has(s.id))?.id;
   return {
     kept,
     added: now.flatMap((s, i) => (thenById.has(s.id) ? [] : [{ id: s.id, from: partner(now, i) }])),
