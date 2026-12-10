@@ -3657,6 +3657,10 @@ tbody th {
   gap: clamp(1.25rem, 6vw, 3.5rem);
 }
 
+.sr-columns.sr-long {
+  gap: clamp(0.5rem, 3vw, 2rem);
+}
+
 .sr-col {
   display: flex;
   flex-direction: column;
@@ -3671,6 +3675,11 @@ tbody th {
 
 .sr-letter {
   display: block;
+}
+
+/* A letter with a dagesh or other mark on it (כּ, וֹ), red throughout. */
+.sr-letter.sr-marked {
+  color: var(--mark);
 }
 
 /* The word as written, centred in the stage: where the letters start from. Measured, never seen. */
