@@ -8,7 +8,7 @@ Spoken language, like we said, is not invented. It exists more or less organical
 
 We'll investigate this in English before we explore it in Hebrew, by looking at three lines from Shakespeare.
 
-### The word "reason"
+### The word *reason*
 Here's a line from *Henry IV, Part 1* that contains a pun, but it doesn't make sense to us:
 
 > If reasons were as plentiful as blackberries, I would give no man a reason upon compulsion.
@@ -21,7 +21,7 @@ How did this happen? Let's look at how the word has changed over time:
 
 OK. How about another one?
 
-### The word "prove"
+### The word *prove*
 
 Here's a line from Sonnet 116 that would have landed better with the original audience:
 
@@ -34,7 +34,7 @@ Turns out, it's likely that the word *prove* used to rhyme with *love* as well, 
 
 One more, and you've seen this one before.
 
-### The word "knight"
+### The word *knight*
 
 Here's a Shakespeare line that does hold up, from a song in *Much Ado About Nothing*:
 

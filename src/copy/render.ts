@@ -1,4 +1,5 @@
 import { Marked, type Token, type Tokens } from 'marked';
+import { isTranslitSound } from './translit';
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESCAPES[c]);
@@ -61,6 +62,12 @@ const marked = new Marked({
     // Copy is Markdown only: raw HTML in it is shown as text, never inserted into the page.
     html({ text }) {
       return escapeHtml(text);
+    },
+    // `Backticks` in copy are always a transliteration (docs/FORMATTING.md), so they're
+    // styled as one, not as code. A single sound (`'`, `kh`) is boxed, as on the cards.
+    codespan({ text }) {
+      const kind = isTranslitSound(text) ? 'md-translit translit-symbol' : 'md-translit';
+      return `<span class="${kind}">${escapeHtml(text)}</span>`;
     },
     image({ href, title, text }) {
       const titled = title ? ` title="${escapeHtml(title)}"` : '';
