@@ -57,6 +57,10 @@
 // each letter's name (`names`, in reading order) underneath and a `caption` under
 // it all. A row with `paleo: true` draws the letters in Paleo-Hebrew, from the
 // outlines in src/data/paleoHebrewGlyphs.ts (no font draws them that way).
+// With `byLetter: true` it's turned on its side, for comparing letters rather than
+// reading a word: a row per letter (named on the left, from `names`) and a column
+// per alphabet (headed by its `label`), so each letter sits next to itself in the
+// other alphabet.
 
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
@@ -335,6 +339,17 @@ const IMAGES = [
       caption: "God's name, YHWH, read right to left",
     },
   },
+  // Yod and Alef in both alphabets, for the jot: Yod is as big as Alef in
+  // Paleo-Hebrew, and tiny next to it in square script.
+  {
+    file: 'yod-alef-paleo-square.png',
+    scripts: {
+      text: 'יא',
+      byLetter: true,
+      rows: [{ label: 'Paleo-Hebrew', paleo: true }, { label: 'Square script' }],
+      names: ['Yod', 'Alef'],
+    },
+  },
 ];
 
 /** Same width for every image, so text shows at the same size in all of them. */
@@ -471,19 +486,28 @@ function flowCard({ question, branches }) {
   return `<div class="card flow"><div class="box question">${escape(question)}</div>${fork}<div class="branches">${cells}</div></div>`;
 }
 
-function scriptsCard({ text, rows, names, caption }) {
+function scriptsCard({ text, rows, names, caption, byLetter }) {
   const letters = Array.from(text);
   const glyph = (letter, paleo) => {
     if (!paleo) return `<div class="he" lang="he">${escape(letter)}</div>`;
     const { viewBox, d } = PALEO_HEBREW_GLYPHS[letter];
     return `<svg class="paleo" viewBox="${viewBox}"><path d="${d}" fill="currentColor"/></svg>`;
   };
+  const captionDiv = caption ? `<div class="caption">${escape(caption)}</div>` : '';
+  if (byLetter) {
+    // Left to right: the letter's name, then the letter in each alphabet, under that alphabet's label.
+    const head = `<div></div>${rows.map(({ label }) => `<div class="head">${escape(label)}</div>`).join('')}`;
+    const body = letters
+      .map((l, i) => `<div class="label">${escape(names[i])}</div>${rows.map(({ paleo }) => `<div class="letter">${glyph(l, paleo)}</div>`).join('')}`)
+      .join('');
+    return `<div class="card scripts by-letter"><div class="grid" style="grid-template-columns: auto repeat(${rows.length}, 200px)">${head}${body}</div>${captionDiv}</div>`;
+  }
   // Right to left: each row's letters in reading order, then its label, which ends up on the left.
   const cells = rows
     .map(({ label, paleo }) => `${letters.map((l) => `<div class="letter">${glyph(l, paleo)}</div>`).join('')}<div class="label" dir="ltr">${escape(label)}</div>`)
     .join('');
   const nameRow = `${names.map((n) => `<div class="name" dir="ltr">${escape(n)}</div>`).join('')}<div></div>`;
-  return `<div class="card scripts"><div class="grid" dir="rtl" style="grid-template-columns: repeat(${letters.length}, 112px) auto">${cells}${nameRow}</div>${caption ? `<div class="caption">${escape(caption)}</div>` : ''}</div>`;
+  return `<div class="card scripts"><div class="grid" dir="rtl" style="grid-template-columns: repeat(${letters.length}, 112px) auto">${cells}${nameRow}</div>${captionDiv}</div>`;
 }
 
 function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes, flow, scripts }) {
@@ -645,6 +669,9 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .scripts .paleo { width: 112px; height: 112px; }
       .scripts .label { font-size: 24px; color: #6b665e; text-align: right; padding-left: 12px; }
       .scripts .name { font-size: 24px; color: #6b665e; text-align: center; }
+      .scripts .head { font-size: 24px; color: #6b665e; text-align: center; }
+      .by-letter .grid { row-gap: 16px; }
+      .by-letter .letter { border: 1.5px solid #d8d3ca; border-radius: 12px; height: 140px; align-items: center; }
       .scripts .caption { font-size: 26px; color: #6b665e; font-style: italic; margin-top: 20px; }
     </style></head><body>${card(image)}</body></html>`);
   await page.evaluate(() => document.fonts.ready);

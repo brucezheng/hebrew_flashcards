@@ -40,7 +40,7 @@ My North Macedonian friends would read their Bible in Cyrillic, then text each o
 
 **The jot.** One easy way to tell square script Hebrew apart from Paleo-Hebrew is Yod (י). In square script, Yod is tiny, the smallest letter of all. In Paleo-Hebrew, it was as big as any other letter:
 
-![The family tree of Yod, with Hebrew י picked: an Egyptian arm, then Phoenician Yod, which became Greek Iota, Latin I and English I and J. In Paleo-Hebrew it's as big as any other letter; in Aramaic and then Hebrew it shrinks to the smallest letter of all. Tap any letter to see what it was and how it sounded.](demo:letter-trees?letters=י)
+![Yod and Alef in Paleo-Hebrew and in square script, side by side. In Paleo-Hebrew, Yod is as big as Alef. In square script, Yod is a tiny hook at the top of the line, next to a full-size Alef.](images/ink/yod-alef-paleo-square.png)
 
 So when Jesus said "one jot or one tittle shall in no wise pass from the law" (Matthew 5:18), the jot is Yod. What he's saying wouldn't make sense unless Yod was already the smallest letter, so square script must have become standard by then.
 
