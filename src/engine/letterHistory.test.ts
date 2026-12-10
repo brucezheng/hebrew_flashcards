@@ -132,6 +132,8 @@ describe('family', () => {
     const waw = family(get('hebrew', 'ו'), history);
     expect(glyphs(waw.english)).toBe('FUVWY');
     expect(glyphs(waw.latin)).toBe('FVY');
+    // Latin I and V stood for two sounds each; no other Latin letter gives a sound.
+    expect(scripts.latin.filter((l) => l.sound).map((l) => `${l.glyph}: ${l.sound}`)).toEqual(['I: i or y', 'V: u or w']);
     expect(waw.english.every((r) => !r.direct)).toBe(true);
     expect(waw.aramaic.map((r) => r.direct)).toEqual([true]);
     expect(waw['paleo-hebrew'].map((r) => r.direct)).toEqual([false]);

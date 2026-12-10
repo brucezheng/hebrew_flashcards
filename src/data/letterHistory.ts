@@ -178,6 +178,9 @@ const LATIN: Record<string, string> = {
   V: 'Υ', X: 'Χ', Y: 'Υ', Z: 'Ζ',
 };
 
+/** The Latin letters that stood for two sounds each, which English later gave letters of their own (J, and U and W). */
+const LATIN_SOUNDS: Record<string, string> = { I: 'i or y', V: 'u or w' };
+
 /** The English letters made later, and the English letter each was made from. Every other one is the Latin letter. */
 const ENGLISH_ADDED: Record<string, string> = { J: 'I', U: 'V', W: 'V' };
 const ENGLISH = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
@@ -211,6 +214,7 @@ const LATIN_LETTERS: HistoryLetter[] = Object.entries(LATIN).map(([letter, from]
   script: 'latin',
   glyph: letter,
   name: letter,
+  sound: LATIN_SOUNDS[letter],
   from: from.includes(':') ? from : id('greek', from),
 }));
 
