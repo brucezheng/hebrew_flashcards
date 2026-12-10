@@ -26,7 +26,7 @@ Paleo-Hebrew didn't vanish. Some of the Dead Sea Scrolls write God's name in it,
 
 *Psalm 118 in the Great Psalms Scroll (11Q5). Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Psalm_118_11Q5.jpg) (cropped)*
 
-Here's God's name in both alphabets, letter by letter. Same four letters, drawn two different ways:
+Here's the divine name in both alphabets:
 
 ![God's name, YHWH, in Paleo-Hebrew and in square script, letter by letter: Yod, He, Vav and He](images/ink/yhwh-paleo-square.png)
 
