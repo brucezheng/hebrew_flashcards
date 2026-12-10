@@ -115,7 +115,7 @@ const OUTLINE: SectionOrder[] = [
           { id: 'fixing-spelling', kind: 'reading', requires: 'transliteration' },
           { id: 'shin-sin', kind: 'reading', requires: 'transliteration' },
           { id: 'dagesh', kind: 'reading', requires: 'transliteration' },
-          { id: 'holem-vav-shuruk', kind: 'reading', requires: 'transliteration' },
+          { id: 'vav-vowels', kind: 'reading', requires: 'transliteration' },
           // Every letter variant the section's pages practised: שׁ שׂ, בּ ב, כּ כ, פּ פ, ו וֹ וּ.
           { id: 'letter-variants-review', kind: 'review', requires: 'transliteration' },
           // Sight Reading Words' words, with their letter variants (שׁ, בּ, וֹ…) written in. Every round is 25 words, as many as Sight Reading Words gets to.

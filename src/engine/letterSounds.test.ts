@@ -58,8 +58,35 @@ describe('letter sounds', () => {
     expect([0, 1, 2, 3].map(said)).toEqual(['byt', 'byt', 'bayt', 'bet']);
   });
 
-  it('knows a sound by its letter, and a vowel no letter writes by its order', () => {
+  it('knows a sound by its letter, and a vowel no letter writes by the letter before it', () => {
     expect(placeSounds(BAYT.stages[0].sounds).map((s) => s.id)).toEqual(['l0', 'v0', 'l1', 'l2']);
+    expect(
+      placeSounds([
+        ['a', null],
+        ['m', 0],
+        ['e', null],
+        ['i', null],
+      ]).map((s) => s.id),
+    ).toEqual(['vs', 'l0', 'v0', 'v0-2']);
+  });
+
+  it('keeps the vowels after one that drops out as they were, and lets it fall away with no changed sound next to it', () => {
+    const [then, now] = LETTER_SOUNDS.uvekhol.stages;
+    expect(shift(then.sounds, now.sounds).dropped).toEqual([{ id: 'v0', into: undefined }]);
+    expect(shift(then.sounds, now.sounds).kept).toEqual([
+      { id: 'l0', changed: false },
+      { id: 'l1', changed: false },
+      { id: 'v1', changed: false },
+      { id: 'l2', changed: false },
+      { id: 'v2', changed: false },
+      { id: 'l3', changed: false },
+    ]);
+  });
+
+  it('merges a dropped vowel into the changed sound before it when the one after it stays the same, and splits it back out', () => {
+    const [then, , now] = LETTER_SOUNDS.uvekhol.stages;
+    expect(shift(then.sounds, now.sounds).dropped).toEqual([{ id: 'v0', into: 'l0' }]);
+    expect(shift(now.sounds, then.sounds).added).toEqual([{ id: 'v0', from: 'l0' }]);
   });
 
   it('turns a sound into what it became, and merges a dropped vowel into the sound after it', () => {
