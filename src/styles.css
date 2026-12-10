@@ -3941,6 +3941,12 @@ tbody th {
   font-size: 1.4em;
 }
 
+/* The tooltip is the accent colour, so a link there would vanish: it takes the tooltip's text colour, underlined. */
+.card-tour-tip a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* The tooltip is accent with light text, so a `backticks` chip there is a light
    tint of it, keeping the text readable, not the page's pale surface. */
 .card-tour-tip .md-translit {

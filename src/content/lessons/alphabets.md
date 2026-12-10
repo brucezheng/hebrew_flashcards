@@ -27,7 +27,7 @@ Written language eventually started capturing sounds. Egyptian shows how that co
 1. Here's how Egyptian wrote the name of Ra, the sun god. It takes three characters.
 2. The first one is a mouth. It's there for its sound, *r*.
 3. The second one is an arm. It's there for its sound too, a throaty sound English doesn't have, which we say as *a*. Together that's *ra*\*.
-4. The third one is the sun. It's there for its meaning, "sun", and it isn't pronounced at all.
+4. The third one is the sun. It's there for its meaning, "sun", and it isn't pronounced at all. A character that's there for its meaning like this is called a [logogram](https://en.wikipedia.org/wiki/Logogram). Sound familiar? *Logo* comes from the same Greek word, *logos* "word".
 5. So the mouth and the arm give the name its sound, and the sun just tells you it's about the sun. Ra's name is all three, even though the sun adds no sound, only meaning.
 6. You actually see this every day. When you read this logo out loud, do you pronounce the swoosh?
 7. Nope! You just say *Nike*. The swoosh doesn't make a sound, it's just there so you know whose logo it is. That's exactly what the sun is doing in Ra's name.
