@@ -274,11 +274,13 @@ export function App() {
   const upNext = nextLesson(allLessons, lessons, lockOf);
   // The practices on the Practice tab; with none, the top bar leaves it out. Dev tools' Unlock all shows every one.
   const roundsOf = (l: Lesson) => practice[l.id]?.rounds ?? 0;
-  const practices = unlockAll ? allLessons.filter((l) => l.kind === 'words') : unlockedPractices(allLessons, lessons, roundsOf, lockOf);
-  const morePractice = allLessons.some((l) => l.kind === 'words' && !practices.includes(l));
-  // Home's practice, at the top of Practice; when Home has none there, the furthest one unlocked.
   const homePractice = nextPractice(allLessons, upNext, roundsOf, lockOf);
-  const recommendedPractice = homePractice && practices.includes(homePractice) ? homePractice : practices.at(-1);
+  // Home's practice counts as unlocked too (it can be what's next before the lesson just before it is done), so the two agree.
+  const unlocked = unlockedPractices(allLessons, lessons, roundsOf, lockOf);
+  const practices = unlockAll ? allLessons.filter((l) => l.kind === 'words') : allLessons.filter((l) => l === homePractice || unlocked.includes(l));
+  const morePractice = allLessons.some((l) => l.kind === 'words' && !practices.includes(l));
+  // Home's practice, at the top of Practice; when Home has none, the furthest one unlocked.
+  const recommendedPractice = homePractice ?? practices.at(-1);
 
   // The tab's title names the screen, for the history menu and bookmarks.
   const appName = ui('app.name').text.trim();

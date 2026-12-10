@@ -66,7 +66,7 @@ export function HomeCard({
   testId,
   children,
 }: {
-  /** Over the card, like "Next lesson"; none on Practice, where every card is one. */
+  /** Over the card, like "Next lesson" or "Recommended". */
   label?: string;
   /** Instead of the lesson's own title. */
   title?: string;

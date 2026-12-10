@@ -3,6 +3,7 @@
 // how much has been read. Reps and speed only, never how many were right.
 
 import type { Lesson } from '../engine/lessons';
+import { addReading } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
 
 const count = (n: number) => n.toLocaleString('en');
@@ -11,7 +12,8 @@ export function PracticeStats({ lesson, record, completed }: { lesson: Lesson; r
   const rounds = record?.rounds ?? 0;
   if (rounds === 0) return null;
   const toComplete = lesson.rounds?.toComplete ?? rounds;
-  const totals = record?.reading;
+  // Saved totals as addReading cleans them, adding nothing: a count an older version saved as null (NaN) is 0, and a missing best is none.
+  const totals = record?.reading && addReading(record.reading, { words: 0, letters: 0, ms: 0 });
   const best = totals?.best[0];
   const stats: { value: string; label: string; id: string }[] = [
     { id: 'rounds', value: completed ? count(rounds) : `${rounds} of ${toComplete}`, label: `round${rounds === 1 && completed ? '' : 's'} done` },
