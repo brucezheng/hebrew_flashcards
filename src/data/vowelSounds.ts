@@ -7,7 +7,7 @@
 // - Tiberian: the Masoretes' own, as reconstructed by Geoffrey Khan (The
 //   Tiberian Pronunciation Tradition of Biblical Hebrew, 2020). Seven vowel
 //   qualities, so Qamets [ɔ] and Patah [a] differ, and so do Tsere [e] and
-//   Segol [ɛ]. Vocal Shewa was said like Patah.
+//   Segol [ɛ]. Vocal Shewa was said like a quick Patah [ă].
 //
 // Each sound plays a recording of the vowel on its own, from Wikimedia Commons
 // (the ones Wikipedia's IPA articles use), in public/audio/vowels/ as mp3.
@@ -72,7 +72,7 @@ export const VOWEL_SOUNDS: Record<Pronunciation, Record<string, VowelSound>> = {
     Hireq: { ipa: 'i', recording: 'closeFront' },
     Holem: { ipa: 'o', recording: 'closeMidBack' },
     Qibbuts: { ipa: 'u', recording: 'closeBack' },
-    Shewa: { ipa: 'a', recording: 'openFront' },
+    Shewa: { ipa: 'ă', recording: 'openFront' },
     'Hateph patah': { ipa: 'ă', recording: 'openFront' },
     'Hateph segol': { ipa: 'ɛ̆', recording: 'openMidFront' },
     'Hateph qamets': { ipa: 'ɔ̆', recording: 'openMidBack' },
