@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
+import { ui } from '../copy/content';
 import { letters } from '../data/alphabet';
 import { alphabetChart, chartMarks, soundLabel } from '../engine/chart';
 import type { TaughtLetter } from '../engine/lessons';
@@ -45,6 +46,8 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
   const [playingAll, setPlayingAll] = useState(false);
   /** Whether what's playing is this chart's, so leaving the page stops it. */
   const ours = useRef(false);
+  /** Whether this chart has played anything, so a voice failure shows under the chart that hit it. */
+  const [played, setPlayed] = useState(false);
   useEffect(
     () => () => {
       if (ours.current) speaker.stop();
@@ -55,6 +58,7 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
   const toPlay = marked.length ? items.filter((i) => marked.includes(i.id)) : items;
   const play = (list: ChartLetter[], all: boolean) => {
     ours.current = true;
+    setPlayed(true);
     setPlayingAll(all);
     sp.speakEach(
       list.map((i) => i.hebrewName),
@@ -107,6 +111,11 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
             {playingAll ? 'Stop' : marked.length ? "Play this lesson's letters" : 'Play all'}
           </button>
         </div>
+      )}
+      {played && sp.failed && !sp.stalled && (
+        <p className="letter-chart-failed muted small" role="status" data-testid="speech-failed">
+          {ui('speech.failed').text.trim()}
+        </p>
       )}
     </div>
   );

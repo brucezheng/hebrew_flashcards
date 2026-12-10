@@ -926,6 +926,11 @@ h4.section-title {
   margin-top: 0.6rem;
 }
 
+/* Under the chart when the Hebrew voice couldn't play what it was asked to. */
+.letter-chart-failed {
+  margin: 0.5rem 0 0;
+}
+
 .letter-chart-play {
   display: inline-flex;
   align-items: center;
