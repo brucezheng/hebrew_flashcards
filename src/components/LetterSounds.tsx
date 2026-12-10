@@ -62,11 +62,19 @@ interface Spot {
   top: number;
   x: number;
   y: number;
+  /** How visible it is: part way through popping in, it isn't yet. */
+  opacity: number;
   /** What it says and its classes, for a copy of it once it's gone. */
   text: string;
   className: string;
 }
 type Spots = Map<string, Spot>;
+
+/** Where everything was just before the step changed, and how visible the arrows were. */
+interface Snapshot {
+  spots: Spots;
+  arrows: number;
+}
 
 /** Every part's spot, by its key (like `sound-l1`), skipping parts that aren't shown. */
 function measure(root: HTMLElement): Spots {
@@ -74,10 +82,19 @@ function measure(root: HTMLElement): Spots {
   const spots: Spots = new Map();
   for (const el of root.querySelectorAll<HTMLElement>('[data-k]')) {
     const r = el.getBoundingClientRect();
-    if ((r.width === 0 && r.height === 0) || getComputedStyle(el).visibility === 'hidden') continue;
+    const style = getComputedStyle(el);
+    if ((r.width === 0 && r.height === 0) || style.visibility === 'hidden') continue;
     const left = r.left - origin.left;
     const top = r.top - origin.top;
-    spots.set(el.dataset.k!, { left, top, x: left + r.width / 2, y: top + r.height / 2, text: el.textContent ?? '', className: el.className });
+    spots.set(el.dataset.k!, {
+      left,
+      top,
+      x: left + r.width / 2,
+      y: top + r.height / 2,
+      opacity: parseFloat(style.opacity),
+      text: el.textContent ?? '',
+      className: el.className,
+    });
   }
   return spots;
 }
@@ -102,8 +119,7 @@ function WordSteps({ word, alt, steps }: { word: LetterSoundsWord; alt: string; 
   const stage = useRef<HTMLDivElement>(null);
   const fx = useRef<HTMLDivElement>(null);
   const arrows = useRef<SVGSVGElement>(null);
-  /** Where everything was just before the step changed. */
-  const before = useRef<Spots | null>(null);
+  const before = useRef<Snapshot | null>(null);
   const last = useRef(shown);
   const animations = useRef<Animation[]>([]);
   const frame = useRef(0);
@@ -134,7 +150,8 @@ function WordSteps({ word, alt, steps }: { word: LetterSoundsWord; alt: string; 
 
   // Before every change of step, note where everything is, to animate from.
   const snap = () => {
-    if (stage.current) before.current = measure(stage.current);
+    if (!stage.current || !arrows.current) return;
+    before.current = { spots: measure(stage.current), arrows: parseFloat(getComputedStyle(arrows.current).opacity) };
   };
   const goTo = (to: number) => {
     snap();
@@ -157,11 +174,18 @@ function WordSteps({ word, alt, steps }: { word: LetterSoundsWord; alt: string; 
     cancelAnimationFrame(frame.current);
     fx.current?.replaceChildren();
     const root = stage.current;
-    const old = before.current;
+    const snapshot = before.current;
     before.current = null;
-    draw();
-    if (!root || !old || shown === from || !canAnimate()) return;
+    // The arrows are hidden on the first step: going back to it, they stay where
+    // they were while they fade out (the sounds they'd point at now are hidden,
+    // and laid out as the second step's). Leaving it draws them again.
+    const drawn = shown > 0;
+    if (drawn) draw();
+    if (!root || !snapshot || shown === from || !canAnimate()) return;
 
+    const old = snapshot.spots;
+    /** How visible a part was: something that hadn't popped in yet shouldn't flash in as it goes. */
+    const seen = (k: string) => old.get(k)?.opacity ?? 1;
     const now = measure(root);
     const el = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`);
     const run: Animation[] = [];
@@ -190,7 +214,7 @@ function WordSteps({ word, alt, steps }: { word: LetterSoundsWord; alt: string; 
       play(
         ghost(k),
         [
-          { opacity: 1, transform: 'none' },
+          { opacity: seen(k), transform: 'none' },
           { opacity: 0, transform: to },
         ],
         delay,
@@ -209,9 +233,9 @@ function WordSteps({ word, alt, steps }: { word: LetterSoundsWord; alt: string; 
         add(row, [{ transform: `translateY(${was.y - is.y}px) ${base}`.trim() }, { transform: base || 'none' }], delay, RISE);
       }
     };
-    /** The arrows, in or out (they're hidden on the first step). */
+    /** The arrows, in or out (they're hidden on the first step); out from however visible they'd got. */
     const arrowsIn = (delay: number) => add(arrows.current, [{ opacity: 0 }, { opacity: 1 }], delay, ARROWS);
-    const arrowsOut = (delay: number) => play(arrows.current, [{ opacity: 1 }, { opacity: 0 }], delay, ARROWS, 'backwards');
+    const arrowsOut = (delay: number) => play(arrows.current, [{ opacity: snapshot.arrows }, { opacity: 0 }], delay, ARROWS, 'backwards');
     /** Each letter's sound, in reading order. */
     const byLetter = letters.map((_, i) => `sound-l${i}`);
 
@@ -261,13 +285,14 @@ function WordSteps({ word, alt, steps }: { word: LetterSoundsWord; alt: string; 
         const on = `translate(${letter.x - at.x}px, ${letter.y - at.y}px) scale(0.6)`;
         const start = ARROWS + LINE_UP + (letters.length - 1 - i) * (POP_STEP / 2);
         const total = start + POP;
+        const o = seen(k);
         play(
           ghost(k),
           [
-            { transform: 'none', opacity: 1, offset: 0 },
-            { transform: 'none', opacity: 1, offset: ARROWS / total },
-            { transform: under, opacity: 1, offset: (ARROWS + LINE_UP) / total },
-            { transform: under, opacity: 1, offset: start / total },
+            { transform: 'none', opacity: o, offset: 0 },
+            { transform: 'none', opacity: o, offset: ARROWS / total },
+            { transform: under, opacity: o, offset: (ARROWS + LINE_UP) / total },
+            { transform: under, opacity: o, offset: start / total },
             { transform: on, opacity: 0, offset: 1 },
           ],
           0,
@@ -316,7 +341,7 @@ function WordSteps({ word, alt, steps }: { word: LetterSoundsWord; alt: string; 
           add(el(k), [{ opacity: 0 }, { opacity: 1 }], 0, MOVE);
           const copy = ghost(k);
           play(copy, [{ transform: 'none' }, { transform: offset(at, was) }], 0, MOVE, 'both');
-          play(copy, [{ opacity: 1 }, { opacity: 0 }], 0, MOVE * 0.8, 'both');
+          play(copy, [{ opacity: was.opacity }, { opacity: 0 }], 0, MOVE * 0.8, 'both');
         }
         for (const { id, from: source } of added) {
           const k = `sound-${id}`;
@@ -337,7 +362,7 @@ function WordSteps({ word, alt, steps }: { word: LetterSoundsWord; alt: string; 
           }
           const copy = ghost(k);
           play(copy, [{ transform: 'none' }, { transform: offset(target, was) }], 0, MOVE, 'both');
-          play(copy, [{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], 0, MOVE, 'both');
+          play(copy, [{ opacity: was.opacity }, { opacity: was.opacity, offset: 0.3 }, { opacity: 0 }], 0, MOVE, 'both');
         }
       }
     } else {
@@ -362,6 +387,7 @@ function WordSteps({ word, alt, steps }: { word: LetterSoundsWord; alt: string; 
     animations.current = run;
 
     // Keep the arrows on their sounds until everything has landed.
+    if (!drawn) return;
     const until = performance.now() + end + 50;
     const tick = () => {
       draw();
