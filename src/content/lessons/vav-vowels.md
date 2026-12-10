@@ -58,6 +58,8 @@ Take טוב `tov` "good". It never had a *w*. It was originally written טב bec
 
 Here's a similar example in English. The word *isle* came from the Latin word *insula*, and the *s* became a silent letter, which you've now seen many times. There was another word, *island*, from Old English *iland*, that never had an *s* in it. But it looked like *isle*, a completely different word that came from Latin *insula*. So in the 1500s, writers started inserting an *s* to spell *island* in order to match *isle* and the silent *s* stuck. The spelling of one word rubbed off on another that had nothing to do with it.
 
+We're now in a situation where a single letter represents multiple sounds. Moreover, there are three sounds instead of two, so a simple dagesh will not work.
+
 ## Quiz: How Vav became O
 
 - True: יום, "day", was once said something like *yawm*.
@@ -70,8 +72,6 @@ Here's a similar example in English. The word *isle* came from the Latin word *i
   It never was. *Island* borrowed the *s* from *isle*, an unrelated word, the same way טוב borrowed its ו from words like יום.
 
 ## Three Vavs
-
-We're now in a situation where a single letter represents multiple sounds. Moreover, there are three sounds instead of two, so a simple dagesh will not work.
 
 ![A ו with a switch: Vav, Holem vav or Shuruk. The dot sits on top for Holem vav (o) and slides to the middle for Shuruk (u); for Vav (v) it fades out.](demo:vav)
 
