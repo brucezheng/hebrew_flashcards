@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keyTakesOver, nextStep } from './autoPlay';
+import { keyUsesControl, nextStep } from './autoPlay';
 
 describe('nextStep', () => {
   it('moves on one step at a time', () => {
@@ -22,20 +22,15 @@ describe('nextStep', () => {
   });
 });
 
-describe('keyTakesOver', () => {
-  it('counts any key on a control', () => {
-    expect(keyTakesOver('ArrowDown', true)).toBe(true);
-    expect(keyTakesOver('Enter', true)).toBe(true);
+describe('keyUsesControl', () => {
+  it('counts keys that work a control', () => {
+    expect(keyUsesControl('Enter')).toBe(true);
+    expect(keyUsesControl(' ')).toBe(true);
+    expect(keyUsesControl('ArrowDown')).toBe(true);
   });
 
-  it("doesn't count scrolling the page with nothing focused", () => {
-    expect(keyTakesOver('ArrowDown', false)).toBe(false);
-    expect(keyTakesOver('PageDown', false)).toBe(false);
-    expect(keyTakesOver(' ', false)).toBe(false);
-  });
-
-  it('counts other keys with nothing focused', () => {
-    expect(keyTakesOver('Tab', false)).toBe(true);
-    expect(keyTakesOver('a', false)).toBe(true);
+  it("doesn't count tabbing past a control", () => {
+    expect(keyUsesControl('Tab')).toBe(false);
+    expect(keyUsesControl('Shift')).toBe(false);
   });
 });

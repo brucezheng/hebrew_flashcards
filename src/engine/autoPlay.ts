@@ -14,14 +14,8 @@ export function nextStep(index: number, count: number, loop = false): number | n
   return loop ? 0 : null;
 }
 
-/** Keys that only scroll the page when nothing has focus. */
-const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+/** Keys that only move focus about (or do nothing alone), so pressing one on a demo's control isn't using it. */
+const PASSING_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Escape']);
 
-/**
- * Whether a key press means the learner is taking over. Any key on a focused
- * control does, and so does any key with nothing focused, but for one that just
- * scrolls the page down to (or past) the demo.
- */
-export function keyTakesOver(key: string, onControl: boolean): boolean {
-  return onControl || !SCROLL_KEYS.has(key);
-}
+/** Whether pressing `key` on one of a demo's controls is using it, which stops auto-play. */
+export const keyUsesControl = (key: string): boolean => !PASSING_KEYS.has(key);

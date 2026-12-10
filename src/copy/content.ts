@@ -93,6 +93,8 @@ export const UI_KEYS = [
   'family.debated',
   'family.dropped',
   'family.added',
+  'auto-play.pause',
+  'auto-play.continue',
   'trees.hint',
   'trees.hint-one',
   'sound-changes.hint',

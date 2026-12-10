@@ -12,7 +12,8 @@
 //
 // At first it plays itself: every few seconds it moves down the tree to the next
 // alphabet, with a loading bar under the one picked, and stops on today's Hebrew.
-// It stops for good as soon as the learner clicks, taps or presses a key (AutoPlay.tsx).
+// It stops for good as soon as the learner uses any button in it, and can be
+// paused with the Pause autoplay button beside the alphabet's name (AutoPlay.tsx).
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -20,7 +21,7 @@ import { copy, findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { SCRIPTS, olderNamesake, scriptLabel, type HistoryLetter, type ScriptId } from '../data/letterHistory';
 import { closest, familyKey, type LetterHistory } from '../engine/letterHistory';
-import { AutoPlayBar, useAutoPlay, type AutoPlay } from './AutoPlay';
+import { AutoPlayBar, AutoPlayToggle, useAutoPlay, type AutoPlay } from './AutoPlay';
 import { Glyph, LetterFacts, LetterTree, SCRIPT_BY_ID, sharedHistory } from './LetterTree';
 
 /** How long a letter takes to move to what it became, in ms. */
@@ -139,6 +140,7 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
               {def.via ? `via ${def.via} · ` : ''}
               {def.date}
             </span>
+            <AutoPlayToggle auto={auto} />
           </div>
           <div className="family-stage" ref={stage}>
             <ul className="family-grid" dir="ltr" aria-label={`${scriptLabel(def)} letters`}>
