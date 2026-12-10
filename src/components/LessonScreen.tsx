@@ -191,9 +191,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const [skippedAsk, setSkippedAsk] = useState(false);
 
   /**
-   * Reading lessons: the end. A time through that skipped what a page asks
-   * counts like the Skip button on page 1: the lesson is done, but there's no
-   * "Lesson complete" screen and no day of practice for the streak.
+   * Reading lessons: the end. After a time through that skipped what a page
+   * asks, the lesson is done, but there's no "Lesson complete" screen and no
+   * day of practice for the streak.
    */
   const finishReading = (skipped = skippedAsk) => {
     onComplete(lesson.id);
@@ -392,7 +392,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           else proceed();
         }
       } else if (go && phase.name !== 'done') {
-        if (isTabbedButton(e.target)) return; // Back, Start the quiz, Skip…: the button's own click
+        if (isTabbedButton(e.target)) return; // Back, Start the quiz…: the button's own click
         e.preventDefault();
         forward();
       }
@@ -536,19 +536,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           {lesson.kind === 'words' && completed && next && (
             <button type="button" className="secondary" onClick={() => onOpen(next.id)}>
               Next: {next.title}
-            </button>
-          )}
-          {lesson.kind === 'reading' && lesson.pages.length > 0 && (
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => {
-                // Skipping counts as reading it, so home moves on to the next lesson.
-                onComplete(lesson.id);
-                onExit();
-              }}
-            >
-              Skip
             </button>
           )}
         </div>

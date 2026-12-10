@@ -381,7 +381,9 @@ export type PageWay = 'ask' | 'next';
  * presses, and `other`, a second button beside it, if there is one. A page that
  * asks nothing just goes on. One that asks something asks it, with no way past,
  * until the lesson is complete; then going on comes first and asking second. On
- * the dev server (`dev`) going on is always offered, to get around while writing.
+ * the dev server (`dev`) going on to the next page is always offered, to get
+ * around while writing. The last page has no next page, so it offers no way
+ * past what it asks.
  */
 export function pageWays(
   lesson: Pick<Lesson, 'kind' | 'exercises'>,
@@ -391,7 +393,8 @@ export function pageWays(
 ): { main: PageWay; other: PageWay | null } {
   if (lesson.kind !== 'reading' || !lesson.exercises[page]?.[0]) return { main: 'next', other: null };
   if (completed) return { main: 'next', other: 'ask' };
-  return { main: 'ask', other: dev ? 'next' : null };
+  const last = page === lesson.exercises.length - 1;
+  return { main: 'ask', other: dev && !last ? 'next' : null };
 }
 
 /** Every lesson in a list of sections, in course order. */

@@ -165,6 +165,11 @@ describe('pageWays', () => {
     expect(pageWays(reading, 0, false, true)).toEqual({ main: 'ask', other: 'next' });
   });
 
+  it('offers no way past what the last page asks, even on the dev server', () => {
+    const endsWithQuiz = { kind: 'reading' as const, exercises: [[], [quiz]] };
+    expect(pageWays(endsWithQuiz, 1, false, true)).toEqual({ main: 'ask', other: null });
+  });
+
   it('goes on first once the lesson is complete, with asking second', () => {
     expect(pageWays(reading, 0, true, false)).toEqual({ main: 'next', other: 'ask' });
     expect(pageWays(reading, 0, true, true)).toEqual({ main: 'next', other: 'ask' });
