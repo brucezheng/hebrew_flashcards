@@ -422,7 +422,7 @@ describe('Vav Vowels', () => {
     expect(vav.introHeading).toBe('How Vav became U');
     expect(vav.pages.map((p) => p.section)).toEqual(['How Vav became O']);
     expect(quizU.kind === 'quiz' && quizU.questions).toHaveLength(4);
-    expect(quizO.kind === 'quiz' && quizO.questions).toHaveLength(3);
+    expect(quizO.kind === 'quiz' && quizO.questions).toHaveLength(4);
     expect(sight.words).toHaveLength(6);
     expect(vav.preview.map((i) => i.id)).toEqual(['וֹ', 'וּ'].map(nfc));
   });
