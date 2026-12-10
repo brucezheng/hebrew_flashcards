@@ -1070,6 +1070,39 @@ h4.section-title {
   }
 }
 
+/* The auto-play loading bar (AutoPlay.tsx), along the bottom of the step
+   picked: it fills up from the left, and when it's full the demo moves on. */
+.auto-play-bar {
+  position: absolute;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: 0.2rem;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  pointer-events: none;
+}
+
+.auto-play-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation-name: auto-play-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@keyframes auto-play-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* The alphabet family tree (AlphabetFamily.tsx): a tree of alphabets on the
    left, the picked alphabet's letters on the right, and the picked letter's
    family under them. On a narrow page the tree goes on top. */
@@ -1158,6 +1191,11 @@ html:has(.family) {
   background: transparent;
   border-color: transparent;
   line-height: 1.2;
+}
+
+.family-node {
+  /* For the auto-play bar (AutoPlay.tsx). */
+  position: relative;
 }
 
 .family-node:hover {
