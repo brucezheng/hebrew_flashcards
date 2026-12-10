@@ -6,6 +6,7 @@ import { useCloudStatus } from './cloud/useCloud';
 import { cardsInGroup, DeckScreen } from './components/DeckScreen';
 import { CourseOutline } from './components/CourseOutline';
 import { DevChips, useUnlockAll } from './components/DevChips';
+import { Home } from './components/Home';
 import { LessonScreen } from './components/LessonScreen';
 import { LockedLesson } from './components/LockedLesson';
 import { Reference } from './components/Reference';
@@ -24,10 +25,10 @@ import { courseLetters } from './data/alphabet';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
-import { buildCourse, lessonPageCount, lessonsIn, lockedBy, type Lesson } from './engine/lessons';
+import { buildCourse, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, type Lesson } from './engine/lessons';
 import { addReading, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
-import { loadSignInSkipped, loadState, saveSignInSkipped, saveState, type Settings } from './engine/storage';
+import { loadState, saveState, type Settings } from './engine/storage';
 import { dayKey, extendStreak, practicedToday, streakEvent, streakLength, type StreakEvent } from './engine/streak';
 import { mergeRemote } from './engine/sync';
 
@@ -46,7 +47,6 @@ export function App() {
   const run = router.state.run ?? 0;
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
-  const [signInSkipped, setSignInSkipped] = useState(loadSignInSkipped);
   const signedIn = 'user' in cloudStatus;
   const { progress, settings, lessons, practice } = saved;
   // Dev tools only: every lesson open, for testing.
@@ -103,14 +103,6 @@ export function App() {
   useEffect(() => {
     speaker.rate = settings.speechRate;
   }, [settings.speechRate]);
-  // Signing in undoes "continue without signing in", so signing out shows the sign-in screen again.
-  useEffect(() => {
-    if (signedIn && signInSkipped) {
-      saveSignInSkipped(false);
-      setSignInSkipped(false);
-    }
-  }, [signedIn, signInSkipped]);
-
   // ---------- Onboarding: sign in (screen 1), then straight into the first lesson ----------
   const onboardingPending = (saved.onboarding?.version ?? 0) < ONBOARDING.version;
   const startOnboarding = () => {
@@ -130,13 +122,19 @@ export function App() {
     return () => clearTimeout(timer);
   }, [onboardingPending, readyToOnboard]);
 
-  // The sign-in screen: for signed-out visitors who haven't chosen to continue
-  // without signing in, and for everyone signed out who hasn't onboarded at the
-  // current version. While a new sign-in is loading its synced state during
-  // onboarding, it stays up (as a splash) so the home screen doesn't flash past.
-  const signedOut = cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out';
+  // The sign-in screen: nothing else shows until someone signs in (when cloud
+  // sync is set up; without it there's nothing to sign in to). While the existing
+  // sign-in is checked, it shows only the brand. While a new sign-in is loading
+  // its synced state during onboarding, it stays up (as a splash) so the home
+  // screen doesn't flash past.
   const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
-  const showSignIn = (signedOut && (!signInSkipped || onboardingPending)) || loadingSignIn;
+  const showSignIn = cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out' || loadingSignIn;
+  // Signed out, every address goes to Home, where the sign-in screen is, in
+  // place of the one asked for. Not while the sign-in is still being checked:
+  // someone already signed in keeps the address they opened.
+  useLayoutEffect(() => {
+    if (cloudStatus.state === 'signed-out' && route.name !== 'home') navigate({ name: 'home' }, { replace: true });
+  }, [cloudStatus.state, route, navigate]);
 
   // Esc = up a level, from anywhere but the sign-in screen, which covers the screen it would leave.
   useEffect(() => {
@@ -272,17 +270,20 @@ export function App() {
   /** The lesson to complete before this one opens; none while dev tools unlock everything. */
   const lockOf = (lesson: Lesson) => (unlockAll ? undefined : lockedBy(lesson, lessons, allLessons));
   const lockedLesson = lessonIndex >= 0 ? lockOf(allLessons[lessonIndex]) : undefined;
+  const upNext = nextLesson(allLessons, lessons, lockOf);
 
   // The tab's title names the screen, for the history menu and bookmarks.
   const appName = ui('app.name').text.trim();
   const screenTitle =
     route.name === 'lesson'
       ? allLessons[lessonIndex]?.title
-      : route.name === 'reference'
-        ? ui('title.reference').text.trim()
-        : route.name === 'legacy'
-          ? ui('title.legacy').text.trim()
-          : deck?.title;
+      : route.name === 'lessons'
+        ? ui('nav.lessons').text.trim()
+        : route.name === 'reference'
+          ? ui('title.reference').text.trim()
+          : route.name === 'legacy'
+            ? ui('title.legacy').text.trim()
+            : deck?.title;
   useEffect(() => {
     document.title = screenTitle ? `${screenTitle} · ${appName}` : appName;
   }, [screenTitle, appName]);
@@ -293,23 +294,18 @@ export function App() {
         <SignInScreen
           checking={cloudStatus.state === 'loading' || loadingSignIn}
           error={cloudStatus.state === 'signed-out' ? cloudStatus.error : undefined}
-          onSkip={() => {
-            saveSignInSkipped(true);
-            setSignInSkipped(true);
-            if (onboardingPending) startOnboarding();
-          }}
         />
         <DevChips />
       </>
     );
   }
 
-  const home = route.name === 'lessons' || route.name === 'reference';
+  const home = route.name === 'home' || route.name === 'lessons' || route.name === 'reference';
   return (
     <RouterProvider router={router}>
       <div className="app">
         <header className="top">
-          <Link to={{ name: 'lessons' }} up className="brand" aria-label={appName}>
+          <Link to={{ name: 'home' }} up className="brand" aria-label={appName}>
             <span lang="he" dir="rtl" className="he">
               עִבְרִית
             </span>{' '}
@@ -329,21 +325,25 @@ export function App() {
               apps are silent too, your computer's audio output is stuck; restarting the browser or computer usually fixes it.
             </p>
           )}
-          {/* On Lessons too, not only Reference, since that's where most of the audio is. */}
+          {/* On Home and Lessons too, not only Reference, since that's where most of the audio is. */}
           {(home || route.name === 'legacy') && speakerState.noVoice && (
             <div className="notice" role="status" data-testid="no-voice">
               <Markdown copy={ui('speech.no-voice')} />
             </div>
           )}
+          {route.name === 'home' && (
+            <Home
+              sections={sections}
+              next={upNext}
+              practice={nextPractice(allLessons, upNext, (l) => practice[l.id]?.rounds ?? 0, lockOf)}
+              done={lessons}
+              rounds={practice}
+            />
+          )}
+
           {route.name === 'lessons' && (
             <section className="home-section">
-              <CourseOutline
-                sections={sections}
-                done={lessons}
-                practice={practice}
-                upNext={allLessons.find((l) => !lessons[l.id])?.id}
-                lockOf={lockOf}
-              />
+              <CourseOutline sections={sections} done={lessons} practice={practice} upNext={upNext?.id} lockOf={lockOf} />
             </section>
           )}
 

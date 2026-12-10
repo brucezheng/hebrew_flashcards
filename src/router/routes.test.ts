@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parentOf, resolveRoute, routePath, type Known, type Route } from './routes';
+import { resolveRoute, routePath, upTargets, type Known, type Route } from './routes';
 
 const known: Known = {
   lessonPages: (id) => ({ welcome: 4, 'alphabet-1': 6, 'sight-reading-letters': 1 })[id],
@@ -14,6 +14,7 @@ const at = (url: string) => {
 
 describe('routePath and resolveRoute', () => {
   const routes: Route[] = [
+    { name: 'home' },
     { name: 'lessons' },
     { name: 'reference', tab: 'alphabet' },
     { name: 'reference', tab: 'verbs' },
@@ -34,6 +35,7 @@ describe('routePath and resolveRoute', () => {
   it('gives each screen a clean, readable path', () => {
     expect(routes.map(routePath)).toEqual([
       '/',
+      '/lessons',
       '/reference',
       '/reference/verbs',
       '/legacy',
@@ -49,7 +51,7 @@ describe('routePath and resolveRoute', () => {
 });
 
 describe('resolveRoute: addresses that name nothing real', () => {
-  it('sends an unknown or removed lesson home', () => {
+  it('sends an unknown or removed lesson to the list of lessons', () => {
     expect(at('/lessons/an-old-lesson')).toEqual({ name: 'lessons' });
     expect(at('/lessons')).toEqual({ name: 'lessons' });
   });
@@ -90,12 +92,13 @@ describe('resolveRoute: addresses that name nothing real', () => {
   });
 
   it('sends paths the app has no screen for home, including the old Flashcards tab', () => {
-    expect(at('/flashcards')).toEqual({ name: 'lessons' });
-    expect(at('/nowhere/at/all')).toEqual({ name: 'lessons' });
+    expect(at('/flashcards')).toEqual({ name: 'home' });
+    expect(at('/nowhere/at/all')).toEqual({ name: 'home' });
   });
 
   it('tidies trailing slashes and index.html', () => {
     expect(routePath(at('/legacy/'))).toBe('/legacy');
+    expect(routePath(at('/lessons/'))).toBe('/lessons');
     expect(routePath(at('/index.html'))).toBe('/');
     expect(routePath(at('/lessons/welcome/'))).toBe('/lessons/welcome');
     expect(routePath(at('/lessons/welcome/3/'))).toBe('/lessons/welcome/3');
@@ -106,20 +109,22 @@ describe('resolveRoute: addresses that name nothing real', () => {
   });
 });
 
-describe('parentOf', () => {
-  it('goes up one level', () => {
-    expect(parentOf({ name: 'lessons' })).toBeNull();
-    expect(parentOf({ name: 'reference', tab: 'nouns' })).toBeNull();
-    expect(parentOf({ name: 'lesson', lessonId: 'welcome', page: 3 })).toEqual({ name: 'lessons' });
-    expect(parentOf({ name: 'legacy' })).toEqual({ name: 'lessons' });
-    expect(parentOf({ name: 'deck', deckId: 'letters', group: null })).toEqual({ name: 'legacy' });
+describe('upTargets', () => {
+  it('goes up one level, and nowhere from home', () => {
+    expect(upTargets({ name: 'home' })).toEqual([]);
+    expect(upTargets({ name: 'lessons' })).toEqual([{ name: 'home' }]);
+    expect(upTargets({ name: 'reference', tab: 'nouns' })).toEqual([{ name: 'home' }]);
+    expect(upTargets({ name: 'legacy' })).toEqual([{ name: 'home' }]);
+    expect(upTargets({ name: 'deck', deckId: 'letters', group: null })).toEqual([{ name: 'legacy' }]);
+  });
+
+  it('takes a lesson to Lessons, or back to Home when it was opened from there', () => {
+    expect(upTargets({ name: 'lesson', lessonId: 'welcome', page: 3 })).toEqual([{ name: 'lessons' }, { name: 'home' }]);
   });
 
   it('takes a session back to its deck with the same drill chip', () => {
-    expect(parentOf({ name: 'session', deckId: 'verbs:qal.perf', mode: 'study', group: 'קטל' })).toEqual({
-      name: 'deck',
-      deckId: 'verbs:qal.perf',
-      group: 'קטל',
-    });
+    expect(upTargets({ name: 'session', deckId: 'verbs:qal.perf', mode: 'study', group: 'קטל' })).toEqual([
+      { name: 'deck', deckId: 'verbs:qal.perf', group: 'קטל' },
+    ]);
   });
 });

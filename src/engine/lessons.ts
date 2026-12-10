@@ -267,6 +267,53 @@ export function lockedBy(lesson: Lesson, completed: Record<string, unknown>, all
 }
 
 /**
+ * What to do next, as Home and "Up next" show it: the first unfinished lesson
+ * after the furthest one finished, so skipping ahead carries on from there
+ * rather than going back to what was skipped. Once the last lesson is
+ * finished, the first one still unfinished. Undefined once every lesson is.
+ *
+ * If that one is locked: the closest open, unfinished lesson before it, not
+ * counting practices (words lessons). With none, the lesson that opens it
+ * (requirements come earlier in the course, so this ends), which so far is
+ * always a practice. So what's next can be a practice; Home then shows it as
+ * the practice, with no lesson beside it.
+ */
+export function nextLesson(
+  all: Lesson[],
+  completed: Record<string, unknown>,
+  lockOf: (lesson: Lesson) => Lesson | undefined,
+): Lesson | undefined {
+  let furthest = -1;
+  all.forEach((l, i) => {
+    if (completed[l.id]) furthest = i;
+  });
+  let next = all.slice(furthest + 1).find((l) => !completed[l.id]) ?? all.find((l) => !completed[l.id]);
+  if (!next || !lockOf(next)) return next;
+  const earlier = all
+    .slice(0, all.indexOf(next))
+    .reverse()
+    .find((l) => !completed[l.id] && l.kind !== 'words' && !lockOf(l));
+  if (earlier) return earlier;
+  for (let lock = lockOf(next); lock; lock = lockOf(lock)) next = lock;
+  return next;
+}
+
+/**
+ * The practice Home shows: what's next, when that's a practice. Otherwise the
+ * furthest open practice the learner has done a round of, so none until they've
+ * done one.
+ */
+export function nextPractice(
+  all: Lesson[],
+  next: Lesson | undefined,
+  rounds: (lesson: Lesson) => number,
+  lockOf: (lesson: Lesson) => Lesson | undefined,
+): Lesson | undefined {
+  if (next?.kind === 'words') return next;
+  return [...all].reverse().find((l) => l.kind === 'words' && rounds(l) > 0 && !lockOf(l));
+}
+
+/**
  * How many pages a lesson has, as its address counts them (/lessons/<id>/<page>):
  * the intro is page 1. A reading lesson then has a page per section of its
  * file; a letters lesson a page per letter, then the summary. A review or words

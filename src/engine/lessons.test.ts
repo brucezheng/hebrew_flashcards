@@ -21,6 +21,8 @@ import {
   lockedBy,
   markSounds,
   nextCheckStep,
+  nextLesson,
+  nextPractice,
   pageOf,
   pageWays,
   placeAt,
@@ -179,6 +181,62 @@ describe('pageWays', () => {
 
   it("finds the welcome lesson's first quiz", () => {
     expect(pageWays(lesson('welcome'), 0, false, false).main).toBe('ask');
+  });
+});
+
+describe('nextLesson and nextPractice', () => {
+  type Done = Record<string, unknown>;
+  const done = (...ids: string[]): Done => Object.fromEntries(ids.map((id) => [id, { completedAt: 1 }]));
+  const lockOf = (completed: Done) => (l: (typeof allLessons)[number]) => lockedBy(l, completed, allLessons);
+  const next = (completed: Done) => nextLesson(allLessons, completed, lockOf(completed));
+  const practice = (completed: Done, rounds: Record<string, number> = {}) =>
+    nextPractice(allLessons, next(completed), (l) => rounds[l.id] ?? 0, lockOf(completed));
+  /** Every lesson before the Sight Reading practices: the 0, 1.1 and 1.2 lessons. */
+  const beforePractice = allLessons.slice(0, allLessons.findIndex((l) => l.id === 'sight-reading-letters')).map((l) => l.id);
+
+  it('starts at the first lesson', () => {
+    expect(next({})?.id).toBe(allLessons[0].id);
+  });
+
+  it('carries on after the furthest lesson finished, not the first one skipped', () => {
+    expect(next(done('welcome', 'alphabet-3'))?.id).toBe('alphabet-4');
+  });
+
+  it('goes back to the first unfinished lesson once the last one is finished', () => {
+    const last = allLessons.at(-1)!.id;
+    expect(next(done('welcome', 'sight-reading-letters', 'transliteration', last))?.id).toBe(allLessons[1].id);
+  });
+
+  it('is undefined once every lesson is finished', () => {
+    expect(next(done(...allLessons.map((l) => l.id)))).toBeUndefined();
+  });
+
+  it('gives the closest open lesson before a locked one, not counting practices', () => {
+    // Dagesh is next, locked by Sight Reading Words; so are the Diacritics lessons before it.
+    expect(next(done('welcome', 'shin-sin'))?.id).toBe('alphabet-review');
+  });
+
+  it('gives the practice that opens a locked lesson when no lesson before it is open', () => {
+    expect(next(done(...beforePractice, 'shin-sin'))?.id).toBe('sight-reading-letters');
+    expect(next(done(...beforePractice, 'sight-reading-letters', 'shin-sin'))?.id).toBe('transliteration');
+  });
+
+  it('shows a practice that is next, even before any practice is done', () => {
+    expect(next(done(...beforePractice))?.id).toBe('sight-reading-letters');
+    expect(practice(done(...beforePractice))?.id).toBe('sight-reading-letters');
+  });
+
+  it('shows no practice until one has been done', () => {
+    expect(practice({})).toBeUndefined();
+    expect(practice(done('welcome', 'alphabet-3'))).toBeUndefined();
+    expect(practice(done('welcome', 'alphabet-3'), { 'sight-reading-letters': 1 })?.id).toBe('sight-reading-letters');
+  });
+
+  it('shows the furthest open practice done', () => {
+    const rounds = { 'sight-reading-letters': 2, transliteration: 1 };
+    expect(practice(done('sight-reading-letters', 'shin-sin'), rounds)?.id).toBe('transliteration');
+    // Rounds done while Sight Reading Words was open (dev tools), and now it's locked: the open one.
+    expect(practice(done('welcome', 'alphabet-3'), rounds)?.id).toBe('sight-reading-letters');
   });
 });
 

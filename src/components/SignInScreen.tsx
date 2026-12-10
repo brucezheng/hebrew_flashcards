@@ -10,16 +10,16 @@ interface Props {
   /** Still finding out whether this device is already signed in. */
   checking: boolean;
   error?: string;
-  onSkip: () => void;
 }
 
 /**
- * Fullscreen sign-in for signed-out visitors (only when cloud sync is set up).
+ * Fullscreen sign-in for signed-out visitors (only when cloud sync is set up),
+ * shown at Home: signed out, every other address goes there (App.tsx).
  * While the existing sign-in is being checked, only the brand shows, so someone
  * who is already signed in never sees the sign-in options flash past. If the
  * check is slow, the options appear anyway so nobody is stuck.
  */
-export function SignInScreen({ checking, error, onSkip }: Props) {
+export function SignInScreen({ checking, error }: Props) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!checking) return;
@@ -48,10 +48,6 @@ export function SignInScreen({ checking, error, onSkip }: Props) {
               </button>
             )}
             {error && <p className="small error">Sign-in failed: {error}</p>}
-            <button type="button" className="link signin-skip" onClick={onSkip}>
-              Continue without signing in
-            </button>
-            <Markdown copy={ui('sign-in.skip-note')} className="muted small" />
           </>
         )}
       </div>

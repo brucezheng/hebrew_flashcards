@@ -18,7 +18,7 @@ import {
   type ReactNode,
 } from 'react';
 import { backSteps, navigation, upSteps } from './history';
-import { parentOf, resolveRoute, routePath, type Known, type Route } from './routes';
+import { resolveRoute, routePath, upTargets, type Known, type Route } from './routes';
 
 /** What the app keeps with a history entry, beside its address. */
 export interface EntryState {
@@ -80,10 +80,11 @@ export interface Router {
   /** Open a screen: a new history entry, or in place of this one with `replace`. */
   navigate: (to: Route, options?: { replace?: boolean; state?: EntryState }) => void;
   /**
-   * Up a level (the header's ← Back, Esc): back in history when this screen was
-   * opened from there, as it usually was; otherwise open it.
+   * Up a level (Esc, a Link with `up`): back in history when this screen was
+   * opened from where going up leads, as it usually was; otherwise open it.
+   * `to` narrows it to one of the screens going up can lead to (see upTargets).
    */
-  up: () => void;
+  up: (to?: Route) => void;
 }
 
 export function useRouter(known: Known): Router {
@@ -150,16 +151,21 @@ export function useRouter(known: Known): Router {
     });
   }, []);
 
-  const up = useCallback(() => {
-    // From the address, not the last render: after a Back has just landed, the page may not show it yet.
-    whenSettled(() => {
-      const parent = parentOf(resolveRoute(window.location.pathname, window.location.search, knownRef.current));
-      if (!parent) return;
-      const back = upSteps(entryState(), routePath(parent));
-      if (back > 0) goBack(back);
-      else navigate(parent);
-    });
-  }, [navigate]);
+  const up = useCallback(
+    (to?: Route) => {
+      // From the address, not the last render: after a Back has just landed, the page may not show it yet.
+      whenSettled(() => {
+        const targets = to ? [to] : upTargets(resolveRoute(window.location.pathname, window.location.search, knownRef.current));
+        if (targets.length === 0) return;
+        for (const target of targets) {
+          const back = upSteps(entryState(), routePath(target));
+          if (back > 0) return goBack(back);
+        }
+        navigate(targets[0]);
+      });
+    },
+    [navigate],
+  );
 
   return { route, state: location.state, savedScroll: scrolls.get(location.state.key ?? ''), navigate, up };
 }
@@ -185,7 +191,7 @@ export function Link({
   to: Route;
   replace?: boolean;
   /**
-   * When `to` is one level up from the screen showing (home, from a lesson), go
+   * When `to` is where going up leads from the screen showing (Lessons, from a lesson), go
    * up as Esc does: back through history when that's where this screen was
    * opened from, rather than adding an entry.
    */
@@ -200,8 +206,8 @@ export function Link({
         onClick?.(e);
         if (!router || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        const parent = up ? parentOf(router.route) : null;
-        if (parent && routePath(parent) === routePath(to)) router.up();
+        const upward = up && upTargets(router.route).some((r) => routePath(r) === routePath(to));
+        if (upward) router.up(to);
         else router.navigate(to, { replace });
       }}
       // Space opens it too, as it did when these were buttons, rather than scrolling the page.

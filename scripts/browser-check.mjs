@@ -1,7 +1,9 @@
 // End-to-end check in real Google Chrome (headed, so the OS Hebrew voice is used).
 // Usage: npm run dev  (in another terminal), then npm run check:browser, or
 //        node scripts/browser-check.mjs [http://localhost:5173]
-// Starts at the sign-in screen (when cloud sync is configured), then drives a
+// With cloud sync configured, it checks only the sign-in screen (there's no way
+// in without a Google account), so run it against a dev server without the
+// VITE_FIREBASE_* settings for the rest. That drives onboarding, Home, a
 // multi-card study session with audio on every card, a practice
 // session, the alphabet decks (audio held back until the answer is shown), a
 // lesson from start to finish, the in-app copy editor (dev server only), the
@@ -81,22 +83,13 @@ async function waitForSpeech(text, from, timeout = 8000) {
   return { ok: false, log: (await speechLog()).slice(from) };
 }
 
-/**
- * Get a fresh profile to the home screen: past the sign-in screen (shown only when
- * cloud sync is configured) and out of the onboarding lesson it leads to.
- */
+/** Get a fresh profile to Lessons: out of the onboarding lesson the app opens on, then the top bar's Lessons. */
 async function enterApp(p) {
-  const skip = p.getByRole('button', { name: 'Continue without signing in' });
   const lesson = p.getByTestId('lesson-intro');
-  await skip.or(p.locator('.course')).or(lesson).first().waitFor();
-  if (await skip.isVisible()) {
-    await skip.click();
-    await lesson.or(p.locator('.course')).first().waitFor();
-  }
-  if (await lesson.isVisible()) {
-    await p.keyboard.press('Escape');
-    await p.locator('.course').waitFor();
-  }
+  await p.getByTestId('home').or(p.locator('.course')).or(lesson).first().waitFor();
+  if (await lesson.isVisible()) await p.keyboard.press('Escape');
+  await p.locator('.section-nav').getByRole('link', { name: 'Lessons' }).click();
+  await p.locator('.course').waitFor();
 }
 const savedState = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('hebrew-flashcards:v1') ?? '{}'));
 
@@ -117,18 +110,28 @@ await page.goto(APP);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
 
-// ---------- Onboarding: sign-in screen, then straight into the first lesson ----------
-const skipButton = page.getByRole('button', { name: 'Continue without signing in' });
+// ---------- Signed out: only the sign-in screen, at / ----------
+const signIn = page.getByRole('button', { name: 'Sign in with Google' });
 const onboardingLesson = page.getByTestId('lesson-intro');
-await skipButton.or(page.locator('.course')).or(onboardingLesson).first().waitFor();
-if (await skipButton.isVisible()) {
-  check(await page.getByRole('button', { name: 'Sign in with Google' }).isVisible(), 'onboarding screen 1: fullscreen sign-in');
-  check(!(await page.isVisible('.course')), 'the sign-in screen covers the app');
+await signIn.or(page.getByTestId('home')).or(onboardingLesson).first().waitFor();
+if (await signIn.isVisible()) {
+  check(!(await page.isVisible('.top')), 'the sign-in screen covers the app');
+  check(!(await page.getByText('Continue without signing in').count()), 'there is no way in without signing in');
   await page.screenshot({ path: SHOTS + '00-sign-in.png' });
-  await skipButton.click();
-} else {
-  console.log('SKIP  sign-in screen: cloud sync is not configured (no VITE_FIREBASE_* settings)');
+  for (const path of ['/lessons', '/reference', '/lessons/alphabet-1/2', '/legacy']) {
+    await page.goto(new URL(path, APP).href);
+    await page.waitForURL((url) => url.pathname === '/');
+    check(await signIn.isVisible(), `signed out, ${path} goes to the sign-in screen at /`);
+  }
+  await browser.close();
+  const failed = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+  console.log('STOP  cloud sync is configured, so the rest needs a signed-in account: run against a dev server without VITE_FIREBASE_* for it');
+  process.exit(failed.length ? 1 : 0);
 }
+console.log('SKIP  sign-in screen: cloud sync is not configured (no VITE_FIREBASE_* settings)');
+
+// ---------- Onboarding: straight into the first lesson ----------
 await onboardingLesson.waitFor({ timeout: 5000 }).catch(() => {});
 check(
   (await onboardingLesson.isVisible()) && /Welcome/.test(await page.textContent('h2')),
@@ -136,24 +139,26 @@ check(
 );
 const onboarded = (await savedState(page)).onboarding;
 check(onboarded?.version >= 1, `onboarding is saved with its version (${JSON.stringify(onboarded)})`);
-await page.keyboard.press('Escape');
-await page.reload();
-await page.locator('.course').waitFor();
+await page.goto(APP);
+await page.getByTestId('home').waitFor();
 await page.waitForTimeout(1500); // let the sign-in check finish
 check(
   !(await page.isVisible('[data-testid=sign-in-screen]')) && !(await onboardingLesson.isVisible()),
-  'after onboarding, a reload opens the home screen',
+  'after onboarding, the app opens on Home',
 );
-// A newer onboarding version brings it back, even after "Continue without signing in".
+check(
+  (await page.getByTestId('home-next').getAttribute('data-lesson')) === 'welcome',
+  'Home: the next lesson is Welcome, which onboarding opened but nobody finished',
+);
+// A newer onboarding version brings it back.
 await page.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('hebrew-flashcards:v1'));
   s.onboarding.version = 0;
   localStorage.setItem('hebrew-flashcards:v1', JSON.stringify(s));
 });
 await page.reload();
-await skipButton.or(onboardingLesson).first().waitFor();
-const shownAgain = (await skipButton.isVisible()) || (await onboardingLesson.isVisible());
-check(shownAgain, 'raising the onboarding version shows onboarding again');
+await onboardingLesson.waitFor({ timeout: 5000 }).catch(() => {});
+check(await onboardingLesson.isVisible(), 'raising the onboarding version shows onboarding again');
 await enterApp(page);
 
 await page.screenshot({ path: SHOTS + '01-home.png' });
@@ -354,10 +359,13 @@ await page.keyboard.press('Escape');
 await setAutoPlay(false);
 
 // ---------- Course outline, and the Welcome reading lesson ----------
-// Up from the deck list: home.
+// Up from the deck list: Home, then the top bar's Lessons.
 await page.keyboard.press('Escape');
-await page.locator('.course').waitFor();
+await page.getByTestId('home').waitFor();
 check(new URL(page.url()).pathname === '/', 'Esc from the deck list goes home');
+await page.locator('.section-nav').getByRole('link', { name: 'Lessons' }).click();
+await page.locator('.course').waitFor();
+check(new URL(page.url()).pathname === '/lessons', 'the top bar\'s Lessons opens /lessons');
 const outline = await page.locator('.course .section-title').allTextContents();
 const statuses = await page.locator('.course .section-title .section-status').allTextContents();
 check(
@@ -473,8 +481,8 @@ await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
   await page.waitForURL('**/lessons/alphabet-1/2');
   const atAlef = await entries();
   await page.keyboard.press('Escape');
-  await page.waitForURL((url) => url.pathname === '/');
-  check((await entries()) === atAlef, `Lesson 1: Esc from page 2 goes home through history (${path()})`);
+  await page.waitForURL((url) => url.pathname === '/lessons');
+  check((await entries()) === atAlef, `Lesson 1: Esc from page 2 goes back to Lessons through history (${path()})`);
   // There's no Back in the top bar: its Lessons link leaves a lesson the same way.
   check(!(await page.locator('.top').getByRole('button', { name: /Back/ }).count()), 'the top bar has no Back button');
   await page.click('[data-lesson=alphabet-1]');
@@ -482,16 +490,23 @@ await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
   await page.waitForURL('**/lessons/alphabet-1/2');
   const atAlefAgain = await entries();
   await page.locator('.section-nav').getByRole('link', { name: 'Lessons' }).click();
-  await page.waitForURL((url) => url.pathname === '/');
-  check((await entries()) === atAlefAgain, `Lesson 1: the top bar's Lessons link from page 2 goes home through history too (${path()})`);
-  // And so does the app's name beside it.
-  await page.click('[data-lesson=alphabet-1]');
+  await page.waitForURL((url) => url.pathname === '/lessons');
+  check((await entries()) === atAlefAgain, `Lesson 1: the top bar's Lessons link from page 2 goes back through history too (${path()})`);
+  // The app's name beside it opens Home, and a lesson opened from there goes back to it.
+  await page.locator('.top .brand').click();
+  await page.getByTestId('home').waitFor();
+  check(
+    (await page.getByTestId('home-next').getAttribute('data-lesson')) === 'alphabet-1',
+    'Home: the next lesson is the one after the furthest finished',
+  );
+  await page.getByTestId('home-next').click();
   await page.keyboard.press('Enter');
   await page.waitForURL('**/lessons/alphabet-1/2');
-  const atAlefOnceMore = await entries();
-  await page.locator('.top .brand').click();
+  const fromHome = await entries();
+  await page.keyboard.press('Escape');
   await page.waitForURL((url) => url.pathname === '/');
-  check((await entries()) === atAlefOnceMore, `Lesson 1: the app's name in the top bar goes home through history too (${path()})`);
+  check((await entries()) === fromHome, `Lesson 1: Esc from a lesson opened at Home goes back there through history (${path()})`);
+  await page.locator('.section-nav').getByRole('link', { name: 'Lessons' }).click();
   await page.click('[data-lesson=alphabet-1]');
   await page.getByTestId('lesson-intro').waitFor();
 }
@@ -720,15 +735,16 @@ const phone = await browser.newContext({ viewport: { width: 375, height: 760 }, 
 if (!AUDIO) await phone.addInitScript(FAKE_SPEECH);
 const p2 = await phone.newPage();
 await p2.goto(APP);
-const phoneSkip = p2.getByRole('button', { name: 'Continue without signing in' });
-await phoneSkip.or(p2.locator('.course')).or(p2.getByTestId('lesson-intro')).first().waitFor();
-if (await phoneSkip.isVisible()) {
-  check((await p2.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, 'phone width: no horizontal page scroll on the sign-in screen');
-  await p2.screenshot({ path: SHOTS + '06a-phone-dark-sign-in.png' });
-}
-await enterApp(p2);
 const overflow = async () => p2.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-check((await overflow()) <= 0, 'phone width: no horizontal page scroll on home');
+await p2.getByTestId('lesson-intro').waitFor();
+await p2.keyboard.press('Escape');
+await p2.getByTestId('home').or(p2.locator('.course')).first().waitFor();
+await p2.locator('.top .brand').click();
+await p2.getByTestId('home').waitFor();
+check((await overflow()) <= 0, 'phone width: no horizontal page scroll on Home');
+await p2.screenshot({ path: SHOTS + '06b-phone-dark-home.png' });
+await enterApp(p2);
+check((await overflow()) <= 0, 'phone width: no horizontal page scroll on Lessons');
 // The section links are icons here, and everything fits on one line.
 check(!(await p2.locator('.section-label').first().evaluate((el) => el.offsetWidth > 1)), 'phone width: the section links show only their icons');
 check((await p2.locator('.top').boundingBox()).height < 64, 'phone width: the top bar is one line');
@@ -745,7 +761,7 @@ await p2.screenshot({ path: SHOTS + '07-phone-dark-card.png' });
 await p2.keyboard.press('Escape');
 await p2.keyboard.press('Escape');
 await p2.keyboard.press('Escape');
-await p2.locator('.course').waitFor();
+await p2.getByTestId('home').waitFor();
 await p2.locator('.section-nav').getByRole('link', { name: 'Reference' }).click();
 await p2.getByRole('tab', { name: 'Possessive suffixes' }).click();
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on Reference (tables scroll inside their box)');
@@ -753,7 +769,7 @@ await p2.screenshot({ path: SHOTS + '08-phone-dark-reference.png' });
 await p2.getByRole('tab', { name: 'Alphabet' }).click();
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on the Alphabet tables');
 await p2.screenshot({ path: SHOTS + '12-phone-dark-alphabet.png', fullPage: true });
-await p2.goto(APP);
+await p2.goto(new URL('/lessons', APP).href);
 await p2.click('[data-lesson=alphabet-2]');
 await p2.keyboard.press('Enter');
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on a lesson page');
