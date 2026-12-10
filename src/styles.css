@@ -2236,6 +2236,8 @@ button.sound:focus-visible {
 @container (max-width: 560px) {
   .family-body {
     grid-template-columns: minmax(0, 1fr);
+    /* The tree sits over the letters here, and needs less room under it than beside it. */
+    gap: 0.5rem;
   }
 
   .family-tree {
