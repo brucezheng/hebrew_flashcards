@@ -176,4 +176,78 @@ describe('Speaker.speakEach', () => {
     await vi.runAllTimersAsync();
     expect(sp.failed).toBeNull();
   });
+
+  it("doesn't count speech blocked for want of a click as a broken voice", async () => {
+    class BlockedSynth extends FakeSynth {
+      speak(u: FakeUtterance) {
+        this.said.push(u.text);
+        setTimeout(() => u.onerror?.({ error: 'not-allowed' }), 0);
+      }
+    }
+    const sp = speakerWith(new BlockedSynth());
+    sp.speak('א');
+    await vi.runAllTimersAsync();
+    expect(sp.failed).toBeNull();
+  });
+
+  it('counts an end without a start as a failure only when it comes at once', async () => {
+    /** An engine that skips the start event but does say the text. */
+    class NoStartSynth extends FakeSynth {
+      speak(u: FakeUtterance) {
+        this.said.push(u.text);
+        setTimeout(() => u.onend?.(), 600);
+      }
+    }
+    const synth = new NoStartSynth();
+    const sp = speakerWith(synth);
+    const steps: (number | null)[] = [];
+    sp.speakEach(['א', 'ב'], (i) => steps.push(i));
+    await vi.runAllTimersAsync();
+    expect(sp.failed).toBeNull();
+    expect(steps).toEqual([0, 1, null]);
+  });
+
+  it("doesn't count the end of a text cut off by the next one", async () => {
+    /** Ends a cancelled utterance with an end event, not an error, as some browsers do. */
+    class EndOnCancelSynth extends FakeSynth {
+      private queued: FakeUtterance | null = null;
+      speak(u: FakeUtterance) {
+        this.said.push(u.text);
+        this.queued = u;
+        this.speaking = true;
+      }
+      cancel() {
+        const u = this.queued;
+        this.queued = null;
+        this.speaking = false;
+        if (u) setTimeout(() => u.onend?.(), 0);
+      }
+    }
+    const sp = speakerWith(new EndOnCancelSynth());
+    sp.speak('א');
+    sp.speak('ב');
+    await vi.advanceTimersByTimeAsync(200);
+    expect(sp.failed).toBeNull();
+  });
+
+  it('clears a voice failure once a recorded file plays', async () => {
+    class GoodAudio extends EventTarget {
+      pause() {}
+      play() {
+        setTimeout(() => this.dispatchEvent(new Event('playing')), 0);
+        setTimeout(() => this.dispatchEvent(new Event('ended')), 100);
+        return Promise.resolve();
+      }
+    }
+    vi.stubGlobal('Audio', GoodAudio);
+    const sp = speakerWith(new FakeSynth());
+    (sp as unknown as { manifest: Map<string, string> }).manifest.set('א', 'alef.mp3');
+    (sp as unknown as { manifest: Map<string, string> }).manifest.set('ב', 'bet.mp3');
+    sp.failed = 'synthesis-failed';
+    const steps: (number | null)[] = [];
+    sp.speakEach(['א', 'ב'], (i) => steps.push(i));
+    await vi.runAllTimersAsync();
+    expect(sp.failed).toBeNull();
+    expect(steps).toEqual([0, 1, null]);
+  });
 });

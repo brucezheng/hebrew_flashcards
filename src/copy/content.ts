@@ -46,6 +46,7 @@ export const UI_KEYS = [
   'sync.signed-out',
   'speech.no-voice',
   'speech.failed',
+  'settings.speech-log-empty',
   'title.reference',
   'nav.lessons',
   'nav.reference',

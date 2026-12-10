@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { Settings as SettingsValues } from '../engine/storage';
 import { speaker, type SpeechLogEntry } from '../audio/speaker';
+import { ui } from '../copy/content';
 import { entryState, goBack, whenSettled, type EntryState } from '../router/router';
 import { SyncPanel } from './SyncPanel';
 
@@ -214,22 +215,26 @@ function logLine(e: SpeechLogEntry): string {
 function SpeechLog() {
   const [lines, setLines] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
+  const pre = useRef<HTMLPreElement>(null);
   const refresh = () => {
     setLines(speaker.log.slice(-60).map(logLine));
     setCopied(false);
   };
   const copy = () => {
     const text = [`Voice: ${speaker.voiceName ?? 'none'}`, `Browser: ${navigator.userAgent}`, ...lines].join('\n');
-    navigator.clipboard?.writeText(text).then(
-      () => setCopied(true),
-      () => {},
-    );
+    // No clipboard (a page served over plain http, say a phone on the dev server):
+    // select the log so it can be copied by hand.
+    const selectLog = () => {
+      if (pre.current) window.getSelection()?.selectAllChildren(pre.current);
+    };
+    if (!navigator.clipboard) return selectLog();
+    navigator.clipboard.writeText(text).then(() => setCopied(true), selectLog);
   };
   return (
     <details className="speech-log" onToggle={(e) => e.currentTarget.open && refresh()}>
       <summary className="muted small">Speech log</summary>
-      <pre className="small" data-testid="speech-log">
-        {lines.length ? lines.join('\n') : 'Nothing played yet.'}
+      <pre ref={pre} className="small" data-testid="speech-log">
+        {lines.length ? lines.join('\n') : ui('settings.speech-log-empty').text.trim()}
       </pre>
       <div className="speech-log-actions">
         <button type="button" className="secondary small" onClick={refresh}>

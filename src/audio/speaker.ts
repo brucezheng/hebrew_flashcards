@@ -31,6 +31,14 @@ const SEQUENCE_GAP_MS = 350;
 const WATCHDOG_MS = 2500;
 const VOICE_POLL_MS = 250;
 const VOICE_POLL_LIMIT = 20;
+/**
+ * An utterance that ends without starting this soon after it was spoken made no
+ * sound: even a one-letter name takes longer to say. (Some engines skip the start
+ * event; their ends come later, after the audio.)
+ */
+const SILENT_END_MS = 250;
+/** Errors that say nothing about whether the voice works: a cancel, or speech without a click first. */
+const NOT_A_FAILURE = new Set(['interrupted', 'canceled', 'not-allowed']);
 
 function isHebrewVoice(v: SpeechSynthesisVoice): boolean {
   const lang = v.lang.toLowerCase().replace('_', '-');
@@ -203,7 +211,12 @@ export class Speaker {
       this.audio = null;
       this.speakTts(text, gen, wasBusy, 0, finish);
     };
-    audio.addEventListener('playing', () => this.record('start', text, file));
+    audio.addEventListener('playing', () => {
+      this.record('start', text, file);
+      // Audio is playing after all: a voice failure no longer stops anything.
+      this.setStalled(false);
+      this.setFailed(null);
+    });
     audio.addEventListener('ended', () => {
       this.record('end', text, file);
       if (this.audio === audio) this.audio = null;
@@ -229,6 +242,7 @@ export class Speaker {
       u.rate = this.rate;
       this.live.add(u);
       let started = false;
+      let spokenAt = 0;
       /** Given up on by the watchdog: its cancel's error event isn't this text failing. */
       let abandoned = false;
       const watchdog = this.later(WATCHDOG_MS, () => {
@@ -252,22 +266,24 @@ export class Speaker {
       u.onend = () => {
         this.live.delete(u);
         this.clear(watchdog);
-        this.record('end', text, started ? undefined : 'ended without starting');
-        if (abandoned) return;
-        if (!started) this.setFailed('ended without starting');
+        const silent = !started && Date.now() - spokenAt < SILENT_END_MS;
+        this.record('end', text, silent ? 'ended without starting' : undefined);
+        // Ended by our own cancel (something else was played): not this text failing.
+        if (abandoned || gen !== this.generation) return;
+        if (silent) this.setFailed('ended without starting');
         finish();
       };
       u.onerror = (e) => {
         this.live.delete(u);
         this.clear(watchdog);
         this.record('error', text, e.error);
-        if (abandoned) return;
-        // A cancel (ours, or the next text's) isn't this text failing.
-        if (e.error !== 'interrupted' && e.error !== 'canceled') this.setFailed(e.error);
+        if (abandoned || gen !== this.generation) return;
+        if (!NOT_A_FAILURE.has(e.error)) this.setFailed(e.error);
         finish();
       };
       if (synth.paused) synth.resume();
       this.record('tts', text, attempt ? `retry ${attempt}` : undefined);
+      spokenAt = Date.now();
       synth.speak(u);
     };
     // Speak synchronously when idle (keeps the user-gesture context that iOS
@@ -286,6 +302,8 @@ export class Speaker {
       null;
     if (best?.voiceURI !== this.voice?.voiceURI) {
       this.voice = best;
+      // A different voice may well work: let it try.
+      this.failed = null;
       this.notify();
     }
   }
