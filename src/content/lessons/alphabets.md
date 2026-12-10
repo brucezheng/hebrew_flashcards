@@ -24,7 +24,7 @@ Written language eventually started capturing sounds. Egyptian shows how that co
 
 ![The Egyptian sun means "sun" and is not pronounced. A mouth and an arm together are read ra*; the vowels are a guess. Ra's name writes the mouth, the arm and the sun, and the sun is still not pronounced.](images/ink/egyptian-ra.png)
 
-*\*These signs don't write the vowels, so we don't actually know if it's pronounced *rah*, just an educated guess.*
+\*These signs don't write the vowels, so we don't actually know if it's pronounced *rah*. It's just an educated guess.
 
 The sun is there for its meaning. It says "sun", and it isn't pronounced. The mouth and the arm are there for their sound, and together they say *ra*\*. Just the mouth and arm aren't Ra's name, it's all three, even though the sun character doesn't actually have a pronunciation.
 

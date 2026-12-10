@@ -2526,6 +2526,11 @@ button.sound:focus-visible {
   font-size: 1.05em;
 }
 
+/* The hint box is surface-2 already, so its chips take the page's surface. */
+.feedback.hint .md-translit {
+  background: var(--surface);
+}
+
 /* "I don't know": there when needed, without competing with Check. */
 button.link.give-up {
   align-self: center;
@@ -3466,7 +3471,6 @@ tbody th {
   padding: 0 0.25em;
   border-radius: 4px;
   background: var(--surface-2);
-  white-space: nowrap;
 }
 
 /* A single transliterated sound: boxed and enlarged so a lone ' can't be missed. */

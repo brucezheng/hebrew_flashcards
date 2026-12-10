@@ -21,8 +21,8 @@ describe('renderMarkdown', () => {
   });
 
   it('shows `backticks` as a transliteration, boxing a single sound', () => {
-    expect(renderMarkdown('`yom` and `kh` and `\'`')).toBe(
-      '<p><span class="md-translit">yom</span> and <span class="md-translit translit-symbol">kh</span> and <span class="md-translit translit-symbol">&#39;</span></p>\n',
+    expect(renderMarkdown('`yom` and `av` and `kh` and `\'`')).toBe(
+      '<p><span class="md-translit">yom</span> and <span class="md-translit">av</span> and <span class="md-translit translit-symbol">kh</span> and <span class="md-translit translit-symbol">&#39;</span></p>\n',
     );
   });
 
