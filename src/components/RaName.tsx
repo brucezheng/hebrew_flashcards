@@ -11,9 +11,11 @@
 //      is only a meaning.
 //   6. Something everyday that works the same way: a brand name next to its logo
 //      (Nike and its swoosh), with a ? under the swoosh. Is it pronounced?
-//   7. No: the name is the sound, NY-kee, and the swoosh is only a meaning.
-//   8. The two side by side: NIKE over the mouth and the arm, under "sound",
-//      and the swoosh over the sun, under "only a meaning".
+//   7. No: "sound" over the name, with NY-kee under it, and "only a meaning"
+//      over the swoosh.
+//   8. The two side by side: NY-kee gives way to the mouth and the arm under
+//      NIKE, and the sun comes in under the swoosh. Steps 6 to 8 share one
+//      layout, so each only fades parts in and out.
 //
 // The text for each step is the numbered list written straight after
 // `![…](demo:ra-name)` in the lesson. Like the abjad steps (AbjadSteps.tsx), it
@@ -80,25 +82,17 @@ export function RaName({ alt, steps }: DemoProps) {
           <div className="ra-note ra-kind ra-kind-sound">a sound</div>
           <div className="ra-note ra-kind ra-kind-meaning">only a meaning</div>
         </div>
-        {/* The same idea in a logo: the name is read out loud, the swoosh isn't. */}
+        {/* The same idea in a logo: the name is read out loud, the swoosh isn't. Steps
+            6 to 8 share this one layout, so going from one to the next only fades. */}
         <div className="ra-stage ra-logo">
-          <div className="ra-brand">NIKE</div>
-          <svg className="ra-swoosh" viewBox="0 0 100 40">
-            <path d={SWOOSH} fill="currentColor" />
-          </svg>
-          <div className="ra-sound ra-brand-sound">NY-kee</div>
-          <div className="ra-ask">?</div>
-          <div className="ra-note ra-brand-kind">a sound</div>
-          <div className="ra-note ra-swoosh-kind">only a meaning</div>
-        </div>
-        {/* Both together: the logo over Ra's name, the sound on one side, the meaning on the other. */}
-        <div className="ra-stage ra-compare">
           <div className="ra-head">sound</div>
           <div className="ra-head ra-right">only a meaning</div>
           <div className="ra-brand">NIKE</div>
           <svg className="ra-swoosh ra-right" viewBox="0 0 100 40">
             <path d={SWOOSH} fill="currentColor" />
           </svg>
+          <div className="ra-sound ra-brand-sound">NY-kee</div>
+          <div className="ra-ask ra-right">?</div>
           <div className="ra-pair">
             {RA_NAME.filter((c) => 'sound' in c).map((c) => (
               <span key={c.id} className="ra-glyph">
@@ -106,8 +100,7 @@ export function RaName({ alt, steps }: DemoProps) {
               </span>
             ))}
           </div>
-          <div className="ra-glyph ra-right">{RA_NAME[2].glyph}</div>
-          <div className="ra-divider" />
+          <div className="ra-glyph ra-right ra-sun">{RA_NAME[2].glyph}</div>
         </div>
       </div>
       {steps.length > 0 && (

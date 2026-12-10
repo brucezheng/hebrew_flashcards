@@ -4185,15 +4185,14 @@ tbody th {
   display: grid;
 }
 
-/* Ra's name, the logo, and the two together, one over the other, all but the one in its steps faded out. */
+/* Ra's name and the logo, one over the other, the one that isn't in its steps faded out. */
 .ra-stages > .ra-stage {
   grid-area: 1 / 1;
   transition: opacity var(--ra-fade) ease;
 }
 
 .ra-stages:is([data-step='6'], [data-step='7'], [data-step='8']) > .ra-glyphs,
-.ra-stages:not([data-step='6'], [data-step='7']) > .ra-logo,
-.ra-stages:not([data-step='8']) > .ra-compare {
+.ra-stages:not([data-step='6'], [data-step='7'], [data-step='8']) > .ra-logo {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -4320,18 +4319,36 @@ tbody th {
   transform: none;
 }
 
-/* 6 and 7: a brand name and its logo. Is the swoosh pronounced? (No.) */
+/* 6 to 8: a brand name and its logo, then the two under Ra's name. Is the
+   swoosh pronounced? (No.) Every part has its own cell, in every step. */
 .ra-logo {
   grid-template-columns: repeat(2, auto);
   align-content: center;
+  align-items: center;
+  column-gap: clamp(1.5rem, 8vw, 3.5rem);
+  row-gap: 0.25rem;
+}
+
+.ra-logo > * {
+  grid-column: 1;
+}
+
+.ra-logo > .ra-right {
+  grid-column: 2;
+}
+
+.ra-head {
+  grid-row: 1;
+  color: var(--muted);
+  font-size: 0.95rem;
+  opacity: 0;
+  transform: translateY(-0.3em);
 }
 
 .ra-brand {
-  grid-row: 1;
-  grid-column: 1;
-  align-self: center;
+  grid-row: 2;
   font-family: 'Arial Black', Arial, sans-serif;
-  font-size: calc(var(--ra-glyph) * 0.75);
+  font-size: calc(var(--ra-glyph) * 0.65);
   font-weight: 900;
   font-style: italic;
   letter-spacing: -0.02em;
@@ -4339,93 +4356,28 @@ tbody th {
 }
 
 .ra-swoosh {
-  grid-row: 1;
-  grid-column: 2;
-  align-self: center;
-  width: calc(var(--ra-glyph) * 2);
+  grid-row: 2;
+  width: calc(var(--ra-glyph) * 1.7);
   height: auto;
+}
+
+/* Under the logo, NY-kee and the ? share a row with Ra's name: only one shows at a time. */
+.ra-brand-sound,
+.ra-ask,
+.ra-pair,
+.ra-sun {
+  grid-row: 3;
+  opacity: 0;
 }
 
 .ra-brand-sound {
   font-size: calc(var(--ra-glyph) * 0.42);
 }
 
-.ra-brand-sound,
-.ra-brand-kind {
-  grid-column: 1;
-}
-
-.ra-ask,
-.ra-swoosh-kind {
-  grid-column: 2;
-}
-
 .ra-ask {
-  grid-row: 2;
   color: var(--mark);
   font-size: calc(var(--ra-glyph) * 0.5);
   line-height: 1.3;
-  opacity: 0;
-}
-
-.ra-stages[data-step='6'] .ra-ask,
-.ra-stages[data-step='7'] .ra-logo .ra-sound,
-.ra-stages[data-step='7'] .ra-logo .ra-note {
-  opacity: 1;
-  transform: none;
-}
-
-.ra-stages[data-step='6'] .ra-swoosh {
-  color: var(--mark);
-}
-
-/* 8: the logo over Ra's name, the sound on the left and the meaning on the right, with a line between. */
-.ra-compare {
-  grid-template-columns: repeat(2, auto);
-  align-content: center;
-  align-items: center;
-  column-gap: 0;
-  row-gap: 0.25rem;
-}
-
-.ra-compare > * {
-  grid-column: 1;
-  margin: 0 clamp(0.75rem, 4vw, 1.75rem);
-}
-
-.ra-compare > .ra-right {
-  grid-column: 2;
-}
-
-/* One line down between the two sides, the whole height. */
-.ra-compare > .ra-divider {
-  grid-column: 2;
-  grid-row: 1 / 4;
-  justify-self: start;
-  align-self: stretch;
-  margin: 0;
-  border-left: 1.5px solid var(--muted);
-}
-
-.ra-compare .ra-head {
-  grid-row: 1;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.ra-compare .ra-brand {
-  grid-row: 2;
-  font-size: calc(var(--ra-glyph) * 0.6);
-}
-
-.ra-compare .ra-swoosh {
-  grid-row: 2;
-  width: calc(var(--ra-glyph) * 1.6);
-}
-
-.ra-compare .ra-pair,
-.ra-compare > .ra-glyph {
-  grid-row: 3;
 }
 
 .ra-pair {
@@ -4434,15 +4386,26 @@ tbody th {
   align-items: flex-end;
 }
 
-.ra-compare .ra-glyph {
+.ra-logo .ra-glyph {
   font-size: calc(var(--ra-glyph) * 0.8);
+}
+
+.ra-stages[data-step='6'] .ra-swoosh {
+  color: var(--mark);
+}
+
+.ra-stages[data-step='6'] .ra-ask,
+.ra-stages:is([data-step='7'], [data-step='8']) .ra-head,
+.ra-stages[data-step='7'] .ra-brand-sound,
+.ra-stages[data-step='8'] :is(.ra-pair, .ra-sun) {
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ra-stages > .ra-stage,
   .ra-stages:is([data-step='6'], [data-step='7'], [data-step='8']) > .ra-glyphs,
-  .ra-stages:not([data-step='6'], [data-step='7']) > .ra-logo,
-  .ra-stages:not([data-step='8']) > .ra-compare,
+  .ra-stages:not([data-step='6'], [data-step='7'], [data-step='8']) > .ra-logo,
   .ra-stage > * {
     transition: none;
   }
