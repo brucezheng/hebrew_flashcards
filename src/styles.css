@@ -2242,34 +2242,62 @@ button.sound:focus-visible {
     position: static;
   }
 
-  /* The tree lies on its side, so it's four rows tall instead of one per
-     alphabet: Egyptian → Phoenician on the first, then Phoenician's three
-     branches, each with what came from it along the same row. This follows the
-     shape of the tree in SCRIPTS (data/letterHistory.ts): one line down to
-     Phoenician, a fork, and no forks after it. */
+  /* The tree keeps its shape down to Phoenician's three branches, so they
+     plainly hang from Phoenician. Then each branch lies on its side, with what
+     came from it along the same row: five rows instead of one per alphabet.
+     The dates go too, but for the older Hebrew's, which tells the two apart;
+     the heading over the letters still gives the date of the one picked.
+     This follows the shape of the tree in SCRIPTS (data/letterHistory.ts): one
+     line down to Phoenician, a fork, and no forks after it. */
   .family-tree > ul {
-    --tree-arrow: 1.1rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    --tree-arrow: 1rem;
+    --tree-indent: 0.7rem;
+    /* How tall an alphabet with no date is. */
+    --tree-row: 2rem;
   }
 
-  /* Egyptian and Phoenician sit side by side in that row, and the branches take the next. */
-  .family-tree > ul > li,
-  .family-tree > ul > li > ul,
-  .family-tree > ul > li > ul > li {
-    display: contents;
+  /* Less of an indent than on a wide screen, to leave the rows their width. */
+  .family-tree ul ul {
+    margin-left: 0.4rem;
+    padding-left: var(--tree-indent);
   }
 
-  .family-tree > ul > li > ul > li > ul {
-    flex-basis: 100%;
+  /* The branch lines meet the middle of a one-line alphabet. */
+  .family-tree ul ul > li::before {
+    left: calc(-1 * var(--tree-indent));
+    width: calc(var(--tree-indent) - 0.15rem);
+    height: calc(var(--tree-row) / 2 + 1px);
+  }
+
+  .family-tree ul ul > li:not(:last-child)::after {
+    left: calc(-1 * var(--tree-indent));
+    top: calc(var(--tree-row) / 2);
+  }
+
+  .family-node {
+    width: fit-content;
+    min-width: 0;
+    min-height: var(--tree-row);
+    justify-content: center;
+    margin-bottom: 0.1rem;
+    padding: 0.25rem 0.3rem;
+  }
+
+  .family-node-date {
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .family-node:not(.family-node-dated) .family-node-date {
+    display: none;
   }
 
   /* A branch, and everything after it, run along one row: its alphabets and the
      arrows between them all sit straight in the row, */
   .family-tree ul ul ul > li {
     display: flex;
-    align-items: center;
+    /* From the top, so the names share a line whether or not one has a date under it. */
+    align-items: flex-start;
   }
 
   .family-tree ul ul ul ul,
@@ -2278,33 +2306,26 @@ button.sound:focus-visible {
   }
 
   /* each alphabet a third of the row wide, so the rows fill the width and their
-     alphabets line up in columns. The first row's two share it evenly. */
-  .family-node {
-    flex: 1 1 0;
-    min-width: 0;
-    margin-bottom: 0.1rem;
-    padding: 0.25rem 0.5rem;
-  }
-
+     alphabets line up in columns. */
   .family-tree ul ul ul .family-node {
     flex: 0 1 calc((100% - 2 * var(--tree-arrow)) / 3);
+    width: auto;
   }
 
   /* Paleo-Hebrew has its row to itself, so its long name gets the room it needs. */
   .family-tree ul ul ul > li > .family-node:only-child {
     flex-basis: auto;
-    width: auto;
   }
 
   /* An arrow, in place of the branch line, into an alphabet that follows its parent along a row. */
-  .family-tree > ul > li > ul > li::before,
   .family-tree ul ul ul ul > li::before {
     content: '→';
     content: '→' / '';
     position: static;
     flex: none;
     width: var(--tree-arrow);
-    height: auto;
+    height: var(--tree-row);
+    line-height: var(--tree-row);
     border: 0;
     color: var(--muted);
     font-size: 0.9rem;

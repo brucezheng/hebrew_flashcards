@@ -172,7 +172,13 @@ function TreeLevel({ parent, current, onPick }: { parent: ScriptId | undefined; 
     <ul>
       {level.map((s) => (
         <li key={s.id}>
-          <button type="button" className="family-node" aria-pressed={s.id === current} onClick={() => onPick(s.id)}>
+          <button
+            type="button"
+            // Where there's little room, only an alphabet that shares its name with the next one keeps its date (Hebrew, c. 1 CE).
+            className={`family-node${level.length === 1 && SCRIPTS.some((o) => o.parent === s.id && o.name === s.name) ? ' family-node-dated' : ''}`}
+            aria-pressed={s.id === current}
+            onClick={() => onPick(s.id)}
+          >
             <span className="family-node-name">{s.name}</span>
             <span className="family-node-date">{s.via ? `via ${s.via}` : s.date}</span>
           </button>
