@@ -18,14 +18,10 @@ Here's how that played out in one word:
 
 ![יום, "day", step by step. First its three letters only. Then each letter's sound pops out under it, with an arrow from the letter to its sound, and the sounds line up left to right, ywm, so the arrows cross, since Hebrew reads right to left: י to y, ו to w (in red), ם to m. Then the a no letter writes pops in, grey: yawm. Last, the a slides into the w, which turns into an o, and the arrows follow: yom, with ו to o (in red).](demo:letter-sounds?word=yom)
 
-1. "Day" is written יום: three letters, and no vowels.
-2. Letter by letter, it's *ywm*. Hebrew reads right to left, so the first letter is the one on the right. Vav, in red, was a `w`.
-3. But it was said something like *yawm*. No letter writes the *a*: readers just knew it was there.
-4. Over the centuries, the way people talked changed. The *aw* slowly smoothed out into an *o*, so *yawm* became *yom*. But the spelling stayed put, so now the ו in יום stood for an *o*.
-
-Same letters, new sound! Here's how that went, step by step:
-
-![The word yom, day, from Proto-Semitic to today: a timeline of five points in time, and the word's pronunciation in IPA at the one picked, from Proto-Semitic jawmu to today's jom. Picking another time moves the sounds to their new places: the ending drops off, then the w merges into the vowel to make a long o, while the spelling keeps the Vav.](demo:sound-changes?word=yom)
+1. "Day" is written יום.
+2. Letter by letter, it's *ywm*. Vav, in red, was a `w`.
+3. But it was said something like *yawm*, since the vowel sound wasn't written down.
+4. Over the centuries, the *aw* smoothed into a long *o*. But the spelling stayed put, so now the ו in יום mapped onto an *o* sound.
 
 Scribes found this handy. They started writing ו for *o* and *u* in other words too, even ones that never had a `w`. A letter used like this is called a *mater lectionis*, Latin for "mother of reading": it helps you read the word. (Yod and He do the same job, but that's for another lesson.)
 

@@ -74,26 +74,6 @@ The [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shift): long *
 
 The long *oo* eventually won. Meanwhile *love*, *come* and *son* moved on to the *uh* of "strut" (the [foot–strut split](https://en.wikipedia.org/wiki/Foot%E2%80%93strut_split)), and the rhyme broke.
 
-## yom: proto-semitic
-
-The ancestor of Hebrew, Arabic and their cousins said something like *yawmu*, with a *w* sound in the middle. Arabic still says *yawm* today.
-
-## yom: early-hebrew
-
-The ending wore off. When Hebrew speakers wrote the word down, the *w* was still a sound, so it got a letter: Vav (ו), which back then said *w*.
-
-## yom: later-hebrew
-
-The *aw* smoothed out into one long *o*, the way *ai* did in *reason*. Nobody said the *w* any more, but scribes kept writing the Vav, just like the *k* in *knight*.
-
-## yom: masoretes
-
-The Masoretes, the scribes who added the diacritics, put a dot on top of the Vav: וֹ. It says "this Vav is an *o*, not a *v*". The letters stayed the same.
-
-## yom: today
-
-Modern Hebrew says *yom*, with a shorter *o*. Everyday Hebrew leaves the dots off, and readers just know.
-
 ## kokhav: before-hebrew
 
 Initially, it was something like *kawkabu*, "star". In Arabic today, it's *kawkab*. Every consonant is hard.
