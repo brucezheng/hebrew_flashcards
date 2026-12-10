@@ -24,7 +24,7 @@ The first time someone signs in (or opens the app, without cloud sync), it goes 
 
 ## Lessons
 
-The app opens on **Home** (`/`, and the brand in the top bar): the next lesson and a practice to come back to, each as a card, and a link to all the lessons. The top bar links to the app's sections. **Lessons** holds the course. **Practice** holds every practice the learner has unlocked, and only shows once there's one (below). On a phone they show as icons only (an open book and two arrows going round). The paradigm tables (**Reference**: the alphabet, nouns, verbs and suffixes) are at `/reference`, and the flashcard decks (below) from an earlier version of the app are at `/legacy`, both out of the top bar: nothing links there, so only someone who types it finds them. Settings open from the gear in the top bar, over whatever screen you're on. Lessons come in numbered sections:
+The app opens on **Home** (`/`, and the brand in the top bar): the next lesson and a practice to come back to, each as a card, and a link to all the lessons. The top bar links to the app's sections. **Lessons** holds the course. **Practice** holds every practice the learner has unlocked, and only shows once there's one (below). On a phone they show as icons only (an open book and a target). The paradigm tables (**Reference**: the alphabet, nouns, verbs and suffixes) are at `/reference`, and the flashcard decks (below) from an earlier version of the app are at `/legacy`, both out of the top bar: nothing links there, so only someone who types it finds them. Settings open from the gear in the top bar, over whatever screen you're on. Lessons come in numbered sections:
 
 - **Section 0, Introduction (Start here!):** *Welcome*, a reading lesson.
 - **Section 1, Writing system:**

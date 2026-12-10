@@ -19,7 +19,7 @@ type Section = 'lessons' | 'practice';
  */
 const SECTIONS: { id: Section; route: Route; label: () => string; icon: ReactNode }[] = [
   { id: 'lessons', route: { name: 'lessons' }, label: () => ui('nav.lessons').text.trim(), icon: <BookIcon /> },
-  { id: 'practice', route: { name: 'practice' }, label: () => ui('nav.practice').text.trim(), icon: <RepeatIcon /> },
+  { id: 'practice', route: { name: 'practice' }, label: () => ui('nav.practice').text.trim(), icon: <TargetIcon /> },
 ];
 
 /** The section a screen belongs to: a lesson (a practice too) is in Lessons; Reference and the screens at /legacy are in neither. */
@@ -59,14 +59,13 @@ function BookIcon() {
   );
 }
 
-/** Two arrows chasing each other round: practice, done again and again. */
-function RepeatIcon() {
+/** A target: practice aims at a skill. */
+function TargetIcon() {
   return (
     <svg className="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M17 2l4 4-4 4" />
-      <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
-      <path d="M7 22l-4-4 4-4" />
-      <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1" />
     </svg>
   );
 }
