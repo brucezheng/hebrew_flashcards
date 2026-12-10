@@ -47,9 +47,7 @@ How did Hebrew speakers know which is which? The same way you knew that Rose was
 
 Much later, readers who came long after the text was written added a dot (called a Dagesh) to tell the two sounds apart. You'll learn it in a later lesson.
 
-The words you'll practice with don't have that dot, so you can't always tell which sound Bet (ב) makes. So we'll take either one: when you transliterate Bet (ב), `b` and `v` are both right. Later, once you've learned the dot, you'll be able to tell which one a word actually uses.
-
-Bet isn't the only one. You'll meet three more letters with two sounds: Kaf (כ), Pe (פ) and Shin (ש). Same deal for each of them: either transliteration is right.
+Bet isn't the only one. You'll meet three more letters with two sounds: Kaf (כ), Pe (פ) and Shin (ש). For all four, either transliteration is right.
 
 ## Quiz: Letters with multiple sounds
 
