@@ -742,6 +742,11 @@ h4.section-title {
   border-color: var(--accent);
 }
 
+/* Hovered, like Home's and Practice's big cards (a.home-card:hover). */
+a.lesson-tile:hover {
+  border-color: var(--accent);
+}
+
 .lesson-number {
   flex: none;
   width: 2rem;
