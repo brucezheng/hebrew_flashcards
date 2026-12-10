@@ -4185,14 +4185,15 @@ tbody th {
   display: grid;
 }
 
-/* Ra's name and the logo, one over the other, the one that isn't in its steps faded out. */
+/* Ra's name, the logo, and the two together, one over the other, all but the one in its steps faded out. */
 .ra-stages > .ra-stage {
   grid-area: 1 / 1;
   transition: opacity var(--ra-fade) ease;
 }
 
-.ra-stages:is([data-step='6'], [data-step='7']) > .ra-stage:not(.ra-logo),
-.ra-stages:not([data-step='6'], [data-step='7']) > .ra-logo {
+.ra-stages:is([data-step='6'], [data-step='7'], [data-step='8']) > .ra-glyphs,
+.ra-stages:not([data-step='6'], [data-step='7']) > .ra-logo,
+.ra-stages:not([data-step='8']) > .ra-compare {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -4378,10 +4379,70 @@ tbody th {
   color: var(--mark);
 }
 
+/* 8: the logo over Ra's name, the sound on the left and the meaning on the right, with a line between. */
+.ra-compare {
+  grid-template-columns: repeat(2, auto);
+  align-content: center;
+  align-items: center;
+  column-gap: 0;
+  row-gap: 0.25rem;
+}
+
+.ra-compare > * {
+  grid-column: 1;
+  margin: 0 clamp(0.75rem, 4vw, 1.75rem);
+}
+
+.ra-compare > .ra-right {
+  grid-column: 2;
+}
+
+/* One line down between the two sides, the whole height. */
+.ra-compare > .ra-divider {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  justify-self: start;
+  align-self: stretch;
+  margin: 0;
+  border-left: 1.5px solid var(--muted);
+}
+
+.ra-compare .ra-head {
+  grid-row: 1;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.ra-compare .ra-brand {
+  grid-row: 2;
+  font-size: calc(var(--ra-glyph) * 0.6);
+}
+
+.ra-compare .ra-swoosh {
+  grid-row: 2;
+  width: calc(var(--ra-glyph) * 1.6);
+}
+
+.ra-compare .ra-pair,
+.ra-compare > .ra-glyph {
+  grid-row: 3;
+}
+
+.ra-pair {
+  display: flex;
+  gap: 0.15em;
+  align-items: flex-end;
+}
+
+.ra-compare .ra-glyph {
+  font-size: calc(var(--ra-glyph) * 0.8);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ra-stages > .ra-stage,
-  .ra-stages:is([data-step='6'], [data-step='7']) > .ra-stage:not(.ra-logo),
+  .ra-stages:is([data-step='6'], [data-step='7'], [data-step='8']) > .ra-glyphs,
   .ra-stages:not([data-step='6'], [data-step='7']) > .ra-logo,
+  .ra-stages:not([data-step='8']) > .ra-compare,
   .ra-stage > * {
     transition: none;
   }

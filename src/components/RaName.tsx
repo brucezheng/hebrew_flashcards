@@ -12,6 +12,8 @@
 //   6. Something everyday that works the same way: a brand name next to its logo
 //      (Nike and its swoosh), with a ? under the swoosh. Is it pronounced?
 //   7. No: the name is the sound, NY-kee, and the swoosh is only a meaning.
+//   8. The two side by side: NIKE over the mouth and the arm, under "sound",
+//      and the swoosh over the sun, under "only a meaning".
 //
 // The text for each step is the numbered list written straight after
 // `![…](demo:ra-name)` in the lesson. Like the abjad steps (AbjadSteps.tsx), it
@@ -32,8 +34,8 @@ export const RA_NAME = [
   { id: 'sun', glyph: '𓇳', meaning: 'sun' },
 ] as const;
 
-/** How many steps it has: the three characters, each one in turn, the point, then the logo and its answer. */
-export const RA_STEPS = 7;
+/** How many steps it has: the three characters, each one in turn, the point, the logo and its answer, then the two side by side. */
+export const RA_STEPS = 8;
 
 /** A swoosh, roughly like Nike's, in a 100 × 40 box. */
 const SWOOSH = 'M 12 14 C 2 26, 4 38, 22 36 C 34 35, 60 22, 99 4 C 62 18, 36 28, 26 29 C 14 30, 9 24, 12 14 Z';
@@ -49,7 +51,7 @@ export function RaName({ alt, steps }: DemoProps) {
     // Focusable, so ← and → work once it's clicked or tabbed to, not only from its buttons.
     <figure className="card-tour ra-name" aria-label={alt} tabIndex={steps.length ? 0 : undefined} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
       <div className="ra-stages" data-step={shown + 1} aria-hidden="true">
-        <div className="ra-stage">
+        <div className="ra-stage ra-glyphs">
           {RA_NAME.map((c, i) => (
             <div key={c.id} className="ra-glyph" data-ra={c.id} style={{ gridColumn: i + 1 }}>
               {c.glyph}
@@ -88,6 +90,24 @@ export function RaName({ alt, steps }: DemoProps) {
           <div className="ra-ask">?</div>
           <div className="ra-note ra-brand-kind">a sound</div>
           <div className="ra-note ra-swoosh-kind">only a meaning</div>
+        </div>
+        {/* Both together: the logo over Ra's name, the sound on one side, the meaning on the other. */}
+        <div className="ra-stage ra-compare">
+          <div className="ra-head">sound</div>
+          <div className="ra-head ra-right">only a meaning</div>
+          <div className="ra-brand">NIKE</div>
+          <svg className="ra-swoosh ra-right" viewBox="0 0 100 40">
+            <path d={SWOOSH} fill="currentColor" />
+          </svg>
+          <div className="ra-pair">
+            {RA_NAME.filter((c) => 'sound' in c).map((c) => (
+              <span key={c.id} className="ra-glyph">
+                {c.glyph}
+              </span>
+            ))}
+          </div>
+          <div className="ra-glyph ra-right">{RA_NAME[2].glyph}</div>
+          <div className="ra-divider" />
         </div>
       </div>
       {steps.length > 0 && (
