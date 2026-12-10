@@ -53,7 +53,11 @@ export interface Lesson {
    */
   preview: LessonItem[];
   review: boolean;
-  /** What the practice asks about: the lesson's letters, or for a review, the letters taught earlier in its section (from its `reviewFrom` lesson on, if it has one). */
+  /**
+   * What the practice asks about: the lesson's letters, or for a review, the
+   * letters taught earlier in its section (from its `reviewFrom` lesson on, if
+   * it has one), by letters lessons or by a reading page's practice (שׁ, בּ, וֹ).
+   */
   practiceItems: LessonItem[];
   /** Every letter taught so far in the course, this lesson included. Wrong answers come from here. */
   known: LessonItem[];
@@ -181,6 +185,12 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         if (exercise.kind === 'letters') {
           const items = exercise.letters.map(noted);
           practised.push(...items);
+          // A review later in the section asks these too, as the practice taught them.
+          for (const item of items) {
+            const at = taughtHere.findIndex((t) => t.id === item.id);
+            if (at >= 0) taughtHere[at] = item;
+            else taughtHere.push(item);
+          }
           for (const item of items) {
             const bare = stripPoints(item.id);
             if (bare !== item.id && byLetter.get(bare)?.taught) asWritten.add(bare);
@@ -228,7 +238,8 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         preview: items.length > 0 ? items : previewOf(exercises),
         review,
         practiceItems: review ? reviewed : items,
-        known: [...known],
+        // A review's wrong answers are its letters as the section taught them: ב is Vet once Dagesh has taught בּ.
+        known: review ? [...new Map([...known, ...practised].map((k) => [k.id, k])).values()] : [...known],
         asks: review ? (lesson.asks ?? DIRECTIONS) : [],
         words,
         rounds:

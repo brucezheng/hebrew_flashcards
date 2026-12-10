@@ -67,7 +67,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 3, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 5, []],
+          ['1.3', 'Diacritics', 6, []],
         ],
       ],
     ]);
@@ -272,7 +272,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'holem-vav-shuruk']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'holem-vav-shuruk', 'letter-variants-review']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -486,6 +486,40 @@ describe('Holem Vav and Shuruk', () => {
       ['r', true],
       ['o', false],
     ]);
+  });
+});
+
+describe('Review: Letter Variants', () => {
+  const review = lesson('letter-variants-review');
+  const variants = ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc);
+
+  it('comes straight after Vav, at the end of Diacritics', () => {
+    expect(sections[1].sections[2].lessons.at(-1)?.id).toBe('letter-variants-review');
+    expect(review.title).toBe('Review: Letter Variants');
+    expect(review.review).toBe(true);
+    expect(review.items).toEqual([]);
+  });
+
+  it('asks every letter variant the section practised, once each, all three ways', () => {
+    expect(review.practiceItems.map((i) => i.id)).toEqual(variants);
+    expect(review.asks).toEqual(DIRECTIONS);
+    const p = startPractice(review, LOOK_ALIKES, seeded(1));
+    expect(p.queue.map((q) => q.item.id).sort()).toEqual([...variants].sort());
+  });
+
+  it('asks each variant as the practice taught it: ב is Vet, v, and its wrong answers are Vet too', () => {
+    expect(review.practiceItems.find((i) => i.id === 'ב')).toMatchObject({ name: 'Vet', translit: 'v', also: [] });
+    expect(review.practiceItems.find((i) => i.id === nfc('וֹ'))?.translit).toBe('o');
+    expect(review.known.filter((k) => k.id === 'ב').map((k) => k.name)).toEqual(['Vet']);
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const p = startPractice(review, LOOK_ALIKES, seeded(seed));
+      for (const q of p.queue) {
+        const names = q.options.map((o) => o.name);
+        if (q.direction !== 'translit') expect(q.options).toHaveLength(OPTION_COUNT);
+        // Two options with the same name couldn't be told apart when asked by name.
+        if (q.direction === 'letter') expect(new Set(names).size).toBe(names.length);
+      }
+    }
   });
 });
 

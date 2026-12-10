@@ -30,8 +30,9 @@ import { PSALM_2 } from './psalm2';
 //                                    'letters' lessons: one section per letter
 //                                      taught, headed by the letter, holding its tip
 //                                    'review' lessons: no sections; they quiz the
-//                                      section's earlier letters, or those from
-//                                      the outline's `reviewFrom` on
+//                                      section's earlier letters (from letters
+//                                      lessons and pages' "## Practice"), or
+//                                      those from the outline's `reviewFrom` on
 //                                    'words' lessons: no sections; the words
 //                                      come from the outline's `words` (single
 //                                      letters, for a letters practice)
@@ -112,6 +113,8 @@ const OUTLINE: SectionOrder[] = [
           { id: 'shin-sin', kind: 'reading', requires: 'transliteration' },
           { id: 'dagesh', kind: 'reading', requires: 'transliteration' },
           { id: 'holem-vav-shuruk', kind: 'reading', requires: 'transliteration' },
+          // Every letter variant the section's pages practised: שׁ שׂ, בּ ב, כּ כ, פּ פ, ו וֹ וּ.
+          { id: 'letter-variants-review', kind: 'review', requires: 'transliteration' },
         ],
       },
     ],
