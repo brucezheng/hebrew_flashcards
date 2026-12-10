@@ -40,4 +40,41 @@ const YOM: LetterSoundsWord = {
   ],
 };
 
-export const LETTER_SOUNDS: Record<string, LetterSoundsWord> = { yom: YOM };
+/**
+ * ובכל, "and over all" (וּבְכָל, Genesis 1:26): ו "and", said we, on בְּכָל
+ * bekhol. Two vocal shewas can't come in a row, so the first dropped out, and the
+ * w, with no vowel left to glide into, became a u. ב is v after a vowel either way.
+ */
+const UVEKHOL: LetterSoundsWord = {
+  id: 'uvekhol',
+  spelling: 'ובכל',
+  red: 0,
+  gloss: 'and over all',
+  stages: [
+    {
+      id: 'wevekhol',
+      sounds: [
+        ['w', 0],
+        ['e', null],
+        ['v', 1],
+        ['e', null],
+        ['kh', 2],
+        ['o', null],
+        ['l', 3],
+      ],
+    },
+    {
+      id: 'uvekhol',
+      sounds: [
+        ['u', 0],
+        ['v', 1],
+        ['e', null],
+        ['kh', 2],
+        ['o', null],
+        ['l', 3],
+      ],
+    },
+  ],
+};
+
+export const LETTER_SOUNDS: Record<string, LetterSoundsWord> = { yom: YOM, uvekhol: UVEKHOL };

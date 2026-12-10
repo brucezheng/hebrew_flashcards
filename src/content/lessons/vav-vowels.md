@@ -1,6 +1,8 @@
-# Holem Vav and Shuruk
+# Vav Vowels
 
-Remember Vav (ו)? In the Letters lessons it was `v`. But you might have spotted it in words where a `v` doesn't really fit, like יום, *yom*, "day". That's because Vav does two jobs: sometimes it's a letter you say, and sometimes it spells a vowel.
+## When Vav is a U
+
+Remember Vav (ו)? In the Letters lessons it was `v`. But you might have spotted it in words where a `v` doesn't really fit, like יום, *yom*, "day". That's because Vav does two jobs: sometimes it's a letter you say, and sometimes it spells a vowel, *u* or *o*. Let's start with the *u*.
 
 How does a letter end up spelling vowels? It's a fun story, and Hebrew isn't the only place it happened. Here's Vav's family:
 
@@ -12,9 +14,22 @@ Why would a `w` turn into a vowel? Try this: say "oo", then slide into "ah", qui
 
 The Greeks made the most of that. When they borrowed Waw, they made two letters out of it: Digamma for the `w` and Upsilon for the vowel *u*. The Romans' V did both jobs at once. Julius Caesar wrote his name IVLIVS, and his famous VENI VIDI VICI was said "weni, widi, wiki". English later split V into U, V and W (which is why W is still called "double u"!), and borrowed Upsilon a second time as Y. Arabic's version of the letter, و, still does both jobs today: sometimes it's a `w`, and sometimes a long *u*.
 
-Hebrew got there its own way. It was first written with no vowels at all, just consonants. Readers filled the vowels in themselves. And Vav was a `w`, like in Phoenician (today we say `v`).
+Hebrew got there too. It was first written with no vowels at all, just consonants. Readers filled the vowels in themselves. And Vav was a `w`, like in Phoenician (today we say `v`).
 
-Here's how that played out in one word:
+You can watch that `w` turn into a *u* in the smallest word Hebrew has: ו, "and". It's just the one letter, stuck onto the front of the next word.
+
+![ובכל, "and over all", step by step. First its four letters only. Then each letter's sound pops out under it, with an arrow from the letter to its sound, and the sounds line up left to right, wvkhl, so the arrows cross, since Hebrew reads right to left: ו to w (in red), ב to v, כ to kh, ל to l. Then the vowels no letter writes pop in, grey: wevekhol. Last, the first e slides into the w, which turns into a u, and the arrows follow: uvekhol, with ו to u (in red).](demo:letter-sounds?word=uvekhol)
+
+1. "And over all" is written ובכל: ו "and", stuck onto בכל *bekhol*, "all".
+2. Letter by letter, it's *wvkhl*. Vav, in red, was a `w`.
+3. But it was said *wevekhol*, since the vowel sounds weren't written down.
+4. Hebrew doesn't like two of those quick *e*'s in a row, so the first one dropped out. That left the `w` with no vowel to slide into, so it became the vowel itself: *uvekhol*.
+
+Take the vowel away from a `w` and all that's left is the "oo". That's why the ו for "and" is still said *u* in front of lots of words today. The spelling never changed, only the sound did.
+
+## When Vav is an O
+
+Vav's other vowel, *o*, came about a different way. Here's how it played out in one word:
 
 ![יום, "day", step by step. First its three letters only. Then each letter's sound pops out under it, with an arrow from the letter to its sound, and the sounds line up left to right, ywm, so the arrows cross, since Hebrew reads right to left: י to y, ו to w (in red), ם to m. Then the a no letter writes pops in, grey: yawm. Last, the a slides into the w, which turns into an o, and the arrows follow: yom, with ו to o (in red).](demo:letter-sounds?word=yom)
 
@@ -29,7 +44,7 @@ Scribes found this handy. They started writing ו for *o* and *u* in other words
 
 That left readers with a puzzle, though: is this ו a `v`, an `o` or a `u`? More than a thousand years ago, scholars called the Masoretes settled it with a dot.
 
-## Three Vavs
+### Three Vavs
 
 ![A ו with a switch: Vav, Holem vav or Shuruk. The dot sits on top for Holem vav (o) and slides to the middle for Shuruk (u); for Vav (v) it fades out.](demo:vav)
 
@@ -39,7 +54,7 @@ That left readers with a puzzle, though: is this ו a `v`, an `o` or a `u`? More
 - וֹ
 - וּ
 
-## Sight Reading: Holem Vav and Shuruk
+## Sight Reading: Vav Vowels
 
 - יוֹם
 - ויאמר

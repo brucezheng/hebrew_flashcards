@@ -1,4 +1,4 @@
-// The `letter-sounds?word=yom` demo, for the Holem Vav and Shuruk lesson: which
+// The `letter-sounds?word=yom` demo, for the Vav Vowels lesson: which
 // sound each letter of a word stands for, and how that changed while the spelling
 // stayed put, step by step like the abjad steps (AbjadSteps.tsx). For יום:
 //

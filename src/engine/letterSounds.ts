@@ -8,10 +8,12 @@
 //
 // A sound a letter writes is the same sound at every step, whatever it turns into
 // (ו's w became o), so it's known by its letter. A vowel no letter writes is
-// matched by its order among those vowels. One that drops out merged into the
-// sound after it, the way the a of yawm went into the w (aw became o); at the end
-// of a word, it just falls away. Going back the other way, it splits back out of
-// that sound.
+// known by the letter before it, so it stays itself when a vowel before it drops
+// out. One that drops out merged into the sound next to it that changed: the one
+// after it first, the way the a of yawm went into the w (aw became o), else the
+// one before it, the way the e of wevekhol went into the w (we became u).
+// Otherwise it merges into the sound after it, or at the end of a word it just
+// falls away. Going back the other way, it splits back out of that sound.
 
 /** One sound of a word as it's said: what it's written as, and the letter that writes it (its index, in reading order), or null for a vowel no letter writes. */
 export type LetterSound = readonly [text: string, letter: number | null];
@@ -49,10 +51,23 @@ export interface PlacedSound {
   letter: number | null;
 }
 
-/** A stage's sounds, each with its id: `l1` for the sound ו (letter 1) writes, `v0` for the first vowel no letter writes. */
+/**
+ * A stage's sounds, each with its id: `l1` for the sound ו (letter 1) writes,
+ * `v0` for a vowel no letter writes straight after letter 0's sound (`vs` at the
+ * start of the word, and `v0-2` for a second one in a row).
+ */
 export function placeSounds(sounds: readonly LetterSound[]): PlacedSound[] {
-  let vowels = 0;
-  return sounds.map(([text, letter]) => ({ id: letter === null ? `v${vowels++}` : `l${letter}`, text, letter }));
+  let after = 's';
+  let inARow = 0;
+  return sounds.map(([text, letter]) => {
+    if (letter !== null) {
+      after = String(letter);
+      inARow = 0;
+      return { id: `l${letter}`, text, letter };
+    }
+    inARow++;
+    return { id: inARow === 1 ? `v${after}` : `v${after}-${inARow}`, text, letter };
+  });
 }
 
 export interface LetterSoundsShift {
@@ -70,12 +85,15 @@ export function shift(before: readonly LetterSound[], after: readonly LetterSoun
   const now = placeSounds(after);
   const thenById = new Map(then.map((s) => [s.id, s]));
   const nowIds = new Set(now.map((s) => s.id));
-  /** The first sound after `i` in `list` that's in both stages. */
-  const nextKept = (list: PlacedSound[], i: number) => list.slice(i + 1).find((s) => thenById.has(s.id) && nowIds.has(s.id))?.id;
+  const kept = now.filter((s) => thenById.has(s.id)).map((s) => ({ id: s.id, changed: thenById.get(s.id)!.text !== s.text }));
+  const changed = new Set(kept.filter((s) => s.changed).map((s) => s.id));
+  /** The sound that the one at `i` in `list` merges into or splits out of: a changed one right next to it, after it first, else the first one after it that's in both stages. */
+  const partner = (list: PlacedSound[], i: number) =>
+    [list[i + 1], list[i - 1]].find((s) => s && changed.has(s.id))?.id ?? list.slice(i + 1).find((s) => thenById.has(s.id) && nowIds.has(s.id))?.id;
   return {
-    kept: now.filter((s) => thenById.has(s.id)).map((s) => ({ id: s.id, changed: thenById.get(s.id)!.text !== s.text })),
-    added: now.flatMap((s, i) => (thenById.has(s.id) ? [] : [{ id: s.id, from: nextKept(now, i) }])),
-    dropped: then.flatMap((s, i) => (nowIds.has(s.id) ? [] : [{ id: s.id, into: nextKept(then, i) }])),
+    kept,
+    added: now.flatMap((s, i) => (thenById.has(s.id) ? [] : [{ id: s.id, from: partner(now, i) }])),
+    dropped: then.flatMap((s, i) => (nowIds.has(s.id) ? [] : [{ id: s.id, into: partner(then, i) }])),
   };
 }
 

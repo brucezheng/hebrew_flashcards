@@ -111,7 +111,7 @@ const OUTLINE: SectionOrder[] = [
           { id: 'fixing-spelling', kind: 'reading', requires: 'transliteration' },
           { id: 'shin-sin', kind: 'reading', requires: 'transliteration' },
           { id: 'dagesh', kind: 'reading', requires: 'transliteration' },
-          { id: 'holem-vav-shuruk', kind: 'reading', requires: 'transliteration' },
+          { id: 'vav-vowels', kind: 'reading', requires: 'transliteration' },
         ],
       },
     ],
