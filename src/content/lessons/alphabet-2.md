@@ -22,7 +22,7 @@ Like Dalet (ד), with a second, shorter leg on the left that does not touch the 
 
 ## ו
 
-This one is super important because it is literally how you write the word "And". Yes that is true.
+This one is super important because it is literally how you write the word *and*. Yes that is true.
 
 ## ז
 
@@ -30,4 +30,4 @@ Like Vav (ו), but the head sticks out on both sides instead of only to the left
 
 ## ח
 
-Another "h". Two legs joined by a roof, closed on both sides. ה has a gap at the top left; ח does not. It sounds like the ch in Scottish "loch".
+Another *h*. Two legs joined by a roof, closed on both sides. ה has a gap at the top left; ח does not. It sounds like the *ch* in Scottish *loch*.

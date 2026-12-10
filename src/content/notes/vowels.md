@@ -4,11 +4,11 @@ Notes on the back of the Vowels flashcards. Each `##` heading is the vowel's nam
 
 ## Qamets
 
-The same sign is qamets hatuf, a short o, in a closed unaccented syllable: כָּל־ kol "all".
+The same sign is qamets hatuf, a short *o*, in a closed unaccented syllable: כָּל־ `kol` "all".
 
 ## Patah
 
-Under a final ח, ע or הּ it can be a furtive patah, said before the letter: רוּחַ ruaẖ.
+Under a final ח, ע or הּ it can be a furtive patah, said before the letter: רוּחַ `ruaẖ`.
 
 ## Segol
 
@@ -28,7 +28,7 @@ Three slanting dots. The same sound written with a vav is shuruk (וּ).
 
 ## Shewa
 
-Vocal shewa starts a syllable and is transliterated e, as in בְּרִית berit. Silent shewa closes a syllable and is not transliterated: מִשְׁפָּט mishpat.
+Vocal shewa starts a syllable and is transliterated `e`, as in בְּרִית `berit`. Silent shewa closes a syllable and is not transliterated: מִשְׁפָּט `mishpat`.
 
 ## Hireq yod
 
@@ -40,11 +40,11 @@ Tsere followed by a silent י.
 
 ## Holem vav
 
-A vav with a dot on top is the vowel o, not the letter vav.
+A vav with a dot on top is the vowel *o*, not the letter vav.
 
 ## Shuruk
 
-A vav with a dot in it. When the letter before it has no vowel of its own, it is the vowel u, not vav with dagesh.
+A vav with a dot in it. When the letter before it has no vowel of its own, it is the vowel *u*, not vav with dagesh.
 
 ## Qamets he
 
@@ -64,4 +64,4 @@ Shewa + segol. Found under gutturals, most often א.
 
 ## Hateph qamets
 
-Shewa + qamets (here a short o). The rarest of the three hateph vowels.
+Shewa + qamets (here a short *o*). The rarest of the three hateph vowels.

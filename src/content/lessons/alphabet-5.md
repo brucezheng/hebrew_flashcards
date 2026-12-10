@@ -6,7 +6,7 @@ The last letters of the alphabet.
 
 ## צ
 
-A slanted stroke with a small arm on its right, sitting on a flat base. It sounds ts, as in "nets".
+A slanted stroke with a small arm on its right, sitting on a flat base. It sounds *ts*, as in *nets*.
 
 ## ק
 
@@ -18,7 +18,7 @@ A rounded corner with one leg. Compare ד, whose roof pokes out at a sharp corne
 
 ## ש
 
-Three arms rising from a base, like a crown. Most of the time it makes an "sh" sound, but sometimes an "s" sound. So `sh` and `s` are both right.
+Three arms rising from a base, like a crown. Most of the time it makes an *sh* sound, but sometimes an *s* sound. So `sh` and `s` are both right.
 
 ## ת
 

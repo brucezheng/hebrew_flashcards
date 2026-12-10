@@ -17,7 +17,7 @@ The smallest letter, and yet it is the start of God's name! It looks a lot like 
 
 Rounded on the right and open on the left. Compare ב, which has a square corner and a heel.
 
-Kaf has two sounds, like Bet: *k* as in "king", and *ch* as in Scottish "loch". That second one is the same sound as Het (ח)! It's written `kh` for Kaf and `ẖ` for Het, so you can still tell the two letters apart in a transliteration. For Kaf, `k` and `kh` are both right.
+Kaf has two sounds, like Bet: *k* as in *king*, and *ch* as in Scottish *loch*. That second one is the same sound as Het (ח)! It's written `kh` for Kaf and `ẖ` for Het, so you can still tell the two letters apart in a transliteration. For Kaf, `k` and `kh` are both right.
 
 ## ל
 
