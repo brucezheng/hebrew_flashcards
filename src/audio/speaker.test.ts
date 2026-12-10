@@ -131,4 +131,49 @@ describe('Speaker.speakEach', () => {
     expect(synth.said).toEqual(['א', 'ב']);
     expect(steps).toEqual([0, 1, null]);
   });
+
+  it('stops, and reports why, when the voice fails every text at once', async () => {
+    /** A voice that's listed but can't speak: each utterance errors straight away. */
+    class FailingSynth extends FakeSynth {
+      speak(u: FakeUtterance) {
+        this.said.push(u.text);
+        setTimeout(() => u.onerror?.({ error: 'synthesis-failed' }), 0);
+      }
+    }
+    const synth = new FailingSynth();
+    const sp = speakerWith(synth);
+    const steps: (number | null)[] = [];
+    sp.speakEach(['א', 'ב', 'ג'], (i) => steps.push(i));
+    await vi.runAllTimersAsync();
+    expect(synth.said).toEqual(['א']);
+    expect(steps).toEqual([0, null]);
+    expect(sp.failed).toBe('synthesis-failed');
+  });
+
+  it('counts a text that ends without starting as a failure', async () => {
+    class SilentSynth extends FakeSynth {
+      speak(u: FakeUtterance) {
+        this.said.push(u.text);
+        setTimeout(() => u.onend?.(), 0);
+      }
+    }
+    const sp = speakerWith(new SilentSynth());
+    const steps: (number | null)[] = [];
+    sp.speakEach(['א', 'ב'], (i) => steps.push(i));
+    await vi.runAllTimersAsync();
+    expect(steps).toEqual([0, null]);
+    expect(sp.failed).toBe('ended without starting');
+  });
+
+  it("doesn't count a cancel as a failure, and clears a failure once speech plays", async () => {
+    const synth = new FakeSynth();
+    const sp = speakerWith(synth);
+    sp.failed = 'synthesis-failed';
+    sp.speakEach(['א', 'ב'], () => {});
+    await vi.advanceTimersByTimeAsync(50);
+    expect(sp.failed).toBeNull();
+    sp.speak('ש');
+    await vi.runAllTimersAsync();
+    expect(sp.failed).toBeNull();
+  });
 });

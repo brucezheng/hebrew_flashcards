@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { Settings as SettingsValues } from '../engine/storage';
+import { speaker, type SpeechLogEntry } from '../audio/speaker';
 import { entryState, goBack, whenSettled, type EntryState } from '../router/router';
 import { SyncPanel } from './SyncPanel';
 
@@ -191,9 +192,53 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
                   ? 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files.'
                   : 'Looking for a Hebrew speech voice…'}
             </p>
+            <SpeechLog />
           </div>
         )}
       </dialog>
     </>
+  );
+}
+
+/** One log line: the time to the millisecond, what happened, the text, and any detail. */
+function logLine(e: SpeechLogEntry): string {
+  const d = new Date(e.t);
+  const time = `${d.toTimeString().slice(0, 8)}.${String(d.getMilliseconds()).padStart(3, '0')}`;
+  return [time, e.type, e.text, e.detail].filter(Boolean).join('  ');
+}
+
+/**
+ * What the speaker has done lately (requests, starts, ends, errors), to find out
+ * why audio isn't playing on someone's device. Read when opened, newest last.
+ */
+function SpeechLog() {
+  const [lines, setLines] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
+  const refresh = () => {
+    setLines(speaker.log.slice(-60).map(logLine));
+    setCopied(false);
+  };
+  const copy = () => {
+    const text = [`Voice: ${speaker.voiceName ?? 'none'}`, `Browser: ${navigator.userAgent}`, ...lines].join('\n');
+    navigator.clipboard?.writeText(text).then(
+      () => setCopied(true),
+      () => {},
+    );
+  };
+  return (
+    <details className="speech-log" onToggle={(e) => e.currentTarget.open && refresh()}>
+      <summary className="muted small">Speech log</summary>
+      <pre className="small" data-testid="speech-log">
+        {lines.length ? lines.join('\n') : 'Nothing played yet.'}
+      </pre>
+      <div className="speech-log-actions">
+        <button type="button" className="secondary small" onClick={refresh}>
+          Refresh
+        </button>
+        <button type="button" className="secondary small" onClick={copy} disabled={!lines.length}>
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </div>
+    </details>
   );
 }

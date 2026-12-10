@@ -325,6 +325,11 @@ export function App() {
               apps are silent too, your computer's audio output is stuck; restarting the browser or computer usually fixes it.
             </p>
           )}
+          {!speakerState.stalled && speakerState.failed && (
+            <p className="notice" role="status" data-testid="speech-failed">
+              {ui('speech.failed').text.trim().replaceAll('{error}', speakerState.failed)}
+            </p>
+          )}
           {/* On Home and Lessons too, not only Reference, since that's where most of the audio is. */}
           {(home || route.name === 'legacy') && speakerState.noVoice && (
             <div className="notice" role="status" data-testid="no-voice">

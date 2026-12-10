@@ -45,6 +45,7 @@ export const UI_KEYS = [
   'sign-in.body',
   'sync.signed-out',
   'speech.no-voice',
+  'speech.failed',
   'title.reference',
   'nav.lessons',
   'nav.reference',

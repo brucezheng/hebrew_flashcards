@@ -11,6 +11,10 @@
 // - speak() issued immediately after cancel() can be silently dropped. After a
 //   cancel we wait briefly before speaking, and a watchdog resets the queue and
 //   retries once if the utterance never starts.
+// - A Hebrew voice can be listed but unusable (not fully downloaded, say): each
+//   utterance then errors, or ends without starting, at once. We record that in
+//   `failed` so the app can say so, and a speakEach run stops rather than
+//   lighting up every letter in silence.
 
 import { nfc } from '../engine/hebrew';
 
@@ -37,6 +41,8 @@ export class Speaker {
   rate = 0.8;
   /** True after speech failed to start even after a retry; cleared when speech starts again. */
   stalled = false;
+  /** The error from the last utterance that failed to play (not one that was cancelled); cleared when speech starts again. */
+  failed: string | null = null;
   readonly log: SpeechLogEntry[] = [];
 
   private synth: SpeechSynthesis | null =
@@ -131,8 +137,8 @@ export class Speaker {
       if (ended) return;
       if (i >= texts.length) return end();
       onStep(i);
-      // If speech stalled (see speakTts), the rest would only stall too.
-      this.say(texts[i], () => this.later(SEQUENCE_GAP_MS, () => (this.stalled ? end() : step(i + 1))));
+      // If speech stalled or failed (see speakTts), the rest would only do the same.
+      this.say(texts[i], () => this.later(SEQUENCE_GAP_MS, () => (this.stalled || this.failed ? end() : step(i + 1))));
     };
     step(0);
   }
@@ -240,19 +246,25 @@ export class Speaker {
       u.onstart = () => {
         started = true;
         this.setStalled(false);
+        this.setFailed(null);
         this.record('start', text);
       };
       u.onend = () => {
         this.live.delete(u);
         this.clear(watchdog);
-        this.record('end', text);
-        if (!abandoned) finish();
+        this.record('end', text, started ? undefined : 'ended without starting');
+        if (abandoned) return;
+        if (!started) this.setFailed('ended without starting');
+        finish();
       };
       u.onerror = (e) => {
         this.live.delete(u);
         this.clear(watchdog);
         this.record('error', text, e.error);
-        if (!abandoned) finish();
+        if (abandoned) return;
+        // A cancel (ours, or the next text's) isn't this text failing.
+        if (e.error !== 'interrupted' && e.error !== 'canceled') this.setFailed(e.error);
+        finish();
       };
       if (synth.paused) synth.resume();
       this.record('tts', text, attempt ? `retry ${attempt}` : undefined);
@@ -287,6 +299,12 @@ export class Speaker {
   private setStalled(stalled: boolean): void {
     if (this.stalled === stalled) return;
     this.stalled = stalled;
+    this.notify();
+  }
+
+  private setFailed(failed: string | null): void {
+    if (this.failed === failed) return;
+    this.failed = failed;
     this.notify();
   }
 
