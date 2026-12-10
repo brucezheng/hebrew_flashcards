@@ -76,7 +76,7 @@ The long *oo* eventually won. Meanwhile *love*, *come* and *son* moved on to the
 
 ## kokhav: before-hebrew
 
-Initially, it was something like *kawkabu*, "star". In Arabic today, it's *kawkab*. Every consonant is hard.
+Initially, it was something like *kawkabu* "star". In Arabic today, it's *kawkab*. Every consonant is hard.
 
 ## kokhav: early-hebrew
 
@@ -84,7 +84,7 @@ The ending was lost. The word is written down, and the mapping is simple: *k* is
 
 ## kokhav: later-hebrew
 
-The *aw* smoothed out into a long *o*. The *w* was lost, but the Vav remained, just like the "k" in "knight".
+The *aw* smoothed out into a long *o*. The *w* was lost, but the Vav remained, just like the *k* in *knight*.
 
 ## kokhav: second-temple
 
@@ -100,7 +100,7 @@ Modern Hebrew says *kokhav*, with a shorter *o*, and doesn't use diacritics beca
 
 ## justice: latin
 
-The Romans wrote IVSTITIA: the first I represents a *y* sound instead of *i*. That's not that weird: *y* is kind of a sliding sound. Say *i*-*u* ("ee-oo") fast and you get "yoo". So writing "iu" for "yoo" works without having to introduce another letter. (And the V is the vowel *u*.)
+The Romans wrote IVSTITIA: the first I represents a *y* sound instead of *i*. That's not that weird: *y* is kind of a sliding sound. Say *i*-*u* (*ee-oo*) fast and you get *yoo*. So writing IU for *yoo* works without having to introduce another letter. (And the V is the vowel *u*.)
 
 ## justice: late-latin
 

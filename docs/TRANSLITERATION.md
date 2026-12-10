@@ -56,4 +56,4 @@ The table above is for pointed text, where the dot says which sound a letter mak
 
 ## When adding content
 
-Every `translit` and `nameTranslit` in `src/data/` follows these rules, and so does any transliteration inside a note or tip.
+Every `translit` and `nameTranslit` in `src/data/` follows these rules, and so does any transliteration inside a note or tip. In copy, a transliteration goes in `backticks`; see [FORMATTING.md](FORMATTING.md).
