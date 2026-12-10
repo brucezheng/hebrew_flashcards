@@ -1070,13 +1070,14 @@ h4.section-title {
   }
 }
 
-/* The auto-play loading bar (AutoPlay.tsx), along the bottom of the step
-   picked: it fills up from the left, and when it's full the demo moves on. */
+/* The auto-play loading bar (AutoPlay.tsx), along the bottom edge of the step
+   picked, inside its border: it fills up from the left, and when it's full the
+   demo moves on. */
 .auto-play-bar {
   position: absolute;
-  left: 0.55rem;
-  right: 0.55rem;
-  bottom: 0.2rem;
+  left: 0.4rem;
+  right: 0.4rem;
+  bottom: 0;
   height: 3px;
   border-radius: 2px;
   overflow: hidden;
