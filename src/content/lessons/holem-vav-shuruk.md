@@ -23,6 +23,8 @@ Here's how that played out in one word:
 3. But it was said something like *yawm*, since the vowel sound wasn't written down.
 4. Over the centuries, the *aw* smoothed into a long *o*. But the spelling stayed put, so now the ו in יום mapped onto an *o* sound.
 
+There was no council that decided that Vav (ו) should map on to *o*. The pronunciation drifted on its own while the spelling stayed the same. Then people naturally associated the Vav (ו) with the *o* sound in יום.
+
 Scribes found this handy. They started writing ו for *o* and *u* in other words too, even ones that never had a `w`. A letter used like this is called a *mater lectionis*, Latin for "mother of reading": it helps you read the word. (Yod and He do the same job, but that's for another lesson.)
 
 That left readers with a puzzle, though: is this ו a `v`, an `o` or a `u`? More than a thousand years ago, scholars called the Masoretes settled it with a dot.
