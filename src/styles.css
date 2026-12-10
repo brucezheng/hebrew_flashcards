@@ -3900,6 +3900,13 @@ tbody th {
   font-size: 1.4em;
 }
 
+/* The tooltip is accent with light text, so a `backticks` chip there is a light
+   tint of it, keeping the text readable, not the page's pale surface. */
+.card-tour-tip .md-translit {
+  background: rgb(255 255 255 / 0.2);
+  color: inherit;
+}
+
 /* Under the explanation, inside the tooltip: back, a dot per step, next. */
 .card-tour-nav {
   display: flex;

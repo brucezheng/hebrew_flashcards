@@ -10,7 +10,7 @@ How does that happen? Well, it may help to know that it happened multiple times 
 
 Vav was originally a *w* sound, named for the word for hook, Waw (the Hebrew word וָו `vav` still means "hook"). It eventually turned into *v* in Hebrew, but the divine name *Yahweh* is spelled with a *w* because scholars reconstruct it from when Vav still sounded like one. Vav made its way down to English as well, and you'll see that it also turned into U in English.
 
-Why would a *w* turn into a vowel? Well it's kind of in between a consonant and vowel to begin with. Linguists call it a [semivowel](https://en.wikipedia.org/wiki/Semivowel). Your lips and tongue are in almost the same spot for *w* as for *u*. Y and i are the same: you'll notice that the English vowel i was derived from Yod (yod character).
+Why would a *w* turn into a vowel? Well, it's kind of in between a consonant and vowel to begin with. Linguists call it a [semivowel](https://en.wikipedia.org/wiki/Semivowel). Your lips and tongue are in almost the same spot for *w* as for *u*. The same goes for *y* and *i*: you'll notice that the English vowel *i* was derived from Yod (י).
 
 If you slow down how you say *wah*, you'll see that it's really a quick slide between vowels *oo-ah*, where *oo* is the long sound that *u* makes. So *w* and *u* are already sitting extremely close to each other sonically. I mean *w* is named "double-u"!
 
@@ -26,7 +26,7 @@ In this example, we'll follow exactly how this happened in Hebrew.
 
 So the *w* turning into *u* is actually quite common.
 
-What we haven't mentioned is how *w* turned into *v*. In that case the sound hardened instead of degrading. Nobody knows exactly when Hebrew made that change, but plenty of languages have made it. Latin's w became a v in Italian, French and Spanish, and German did it too. That's why a German accent ends up pronouncing *w* like *v*.
+What we haven't mentioned is how *w* turned into *v*. In that case the sound hardened instead of degrading. Nobody knows exactly when Hebrew made that change, but plenty of languages have made it. Latin's *w* became a *v* in Italian, French and Spanish, and German did it too. That's why a German accent ends up pronouncing *w* like *v*.
 
 ## Quiz: How Vav became U
 
@@ -50,7 +50,7 @@ Vav's other vowel, *o*, came about a different way. We can see this in יום `y
 3. But it was said something like *yawm*, since the vowel sound wasn't written down.
 4. Over the centuries, the *aw* smoothed into a long *o*. But the spelling stayed put, so now the ו in יום mapped onto an *o* sound.
 
-There was no council that decided that Vav (ו) should map on to *o*. The pronunciation drifted on its own while the spelling stayed the same. Then people naturally associated the Vav (ו) with the *o* sound in יום.
+There was no council that decided that Vav (ו) should map onto *o*. The pronunciation drifted on its own while the spelling stayed the same. Then people naturally associated the Vav (ו) with the *o* sound in יום.
 
 Scribes then started writing ו for *o* and *u* in other words too, even ones that never had a *w*. A letter used like this is called a [*mater lectionis*](https://en.wikipedia.org/wiki/Mater_lectionis), Latin for "mother of reading".
 
@@ -58,13 +58,7 @@ Take טוב `tov` "good". It never had a *w*. It was originally written טב bec
 
 Here's a similar example in English. The word *isle* came from the Latin word *insula*, and the *s* became a silent letter, which you've now seen many times. There was another word, *island*, from Old English *iland*, that never had an *s* in it. But it looked like *isle*, a completely different word that came from Latin *insula*. So in the 1500s, writers started inserting an *s* to spell *island* in order to match *isle* and the silent *s* stuck. The spelling of one word rubbed off on another that had nothing to do with it.
 
-We're now in a situation where a single letter represented multiple sounds. Moreover, there are three sounds instead of two, so a simple Dagesh will not work.
-
-### Three Vavs
-
-![A ו with a switch: Vav, Holem vav or Shuruk. The dot sits on top for Holem vav (o) and slides to the middle for Shuruk (u); for Vav (v) it fades out.](demo:vav)
-
-**A final note:** Part of what makes Vav's vowel variants confusing is that it's totally possible for words to have the *u* or *o* sound without a Vav written down. For example, משה `Moshe` "Moses".
+We're now in a situation where a single letter represents multiple sounds. Moreover, there are three sounds instead of two, so a simple dagesh will not work.
 
 ## Quiz: How Vav became O
 
@@ -76,6 +70,12 @@ We're now in a situation where a single letter represented multiple sounds. More
   A letter used like that is a *mater lectionis*, "mother of reading": it helps you read the word.
 - False: The *s* in *island* was originally pronounced like the *k* in *knight*.
   It never was. *Island* borrowed the *s* from *isle*, an unrelated word, the same way טוב borrowed its ו from words like יום.
+
+## Three Vavs
+
+![A ו with a switch: Vav, Holem vav or Shuruk. The dot sits on top for Holem vav (o) and slides to the middle for Shuruk (u); for Vav (v) it fades out.](demo:vav)
+
+**A final note:** Part of what makes Vav's vowel variants confusing is that it's totally possible for words to have the *u* or *o* sound without a Vav written down. For example, משה `Moshe` "Moses".
 
 ## Practice: Vav, Holem vav or Shuruk
 
