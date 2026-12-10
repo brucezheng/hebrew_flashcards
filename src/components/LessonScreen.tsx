@@ -471,7 +471,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         start={() =>
           lesson.rounds?.lettersOnly
             ? startLetterPractice(lesson.words)
-            : startWordPractice(lesson.words, carried, Math.random, wordsInRound(round), plannedRounds(lesson.words)[round])
+            : startWordPractice(lesson.words, carried, Math.random, lesson.rounds?.size ?? wordsInRound(round), plannedRounds(lesson.words)[round])
         }
         words={lesson.words}
         known={lesson.known}

@@ -101,6 +101,8 @@ export interface Rounds {
   toComplete: number;
   /** A letters practice: its bank is single letters, and every round asks each of them on its own (no words). */
   lettersOnly: boolean;
+  /** Words in every round, when that doesn't grow as the rounds go on (wordsInRound). */
+  size?: number;
 }
 
 /** A letter as the lessons teach it: everything on its lesson page but the tip. */
@@ -163,9 +165,11 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         if (start === undefined) throw new Error(`Lesson ${lesson.id}: reviewFrom ${lesson.reviewFrom} isn't an earlier lesson in its section`);
         reviewed = before.slice(start);
       }
+      // Read as written once a practice has taught a letter's dagesh form: a bare ב is then Vet, v.
+      const lessonTable = asWritten.size ? letterTable(letters, asWritten) : table;
       const toWord = (w: WordBankEntry) => {
         try {
-          return wordItem(w, table);
+          return wordItem(w, lessonTable);
         } catch (e) {
           throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
         }
@@ -223,6 +227,15 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         const byId = new Map([...known, ...practised, ...marked.map(noted)].map((k) => [k.id, k]));
         return { kind: 'words', source: exercise.source, words: items, known: [...byId.values()] };
       }));
+      /**
+       * A review's or practice's letters as the section taught them, for wrong
+       * answers and notes: ב is Vet once Dagesh has taught בּ, and a marked
+       * letter in the words (שׁ, וֹ) is its own card.
+       */
+      const knownAsTaught = (bank: WordItem[]): LessonItem[] => {
+        const marked = bank.flatMap((w) => w.letters.map((l) => l.letter)).filter((l) => Array.from(l).some(isMark) || asWritten.has(l));
+        return [...new Map([...known, ...practised, ...marked.map(noted)].map((k) => [k.id, k])).values()];
+      };
       return {
         id: lesson.id,
         kind: lesson.kind,
@@ -238,8 +251,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         preview: items.length > 0 ? items : previewOf(exercises),
         review,
         practiceItems: review ? reviewed : items,
-        // A review's wrong answers are its letters as the section taught them: ב is Vet once Dagesh has taught בּ.
-        known: review ? [...new Map([...known, ...practised].map((k) => [k.id, k])).values()] : [...known],
+        known: review || lesson.kind === 'words' ? knownAsTaught(words) : [...known],
         asks: review ? (lesson.asks ?? DIRECTIONS) : [],
         words,
         rounds:
@@ -247,6 +259,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
             ? {
                 toComplete: lesson.roundsToComplete ?? ROUNDS_TO_COMPLETE,
                 lettersOnly: words.every((w) => w.letters.length === 1),
+                size: lesson.roundSize,
               }
             : undefined,
         requires: lesson.requires,
