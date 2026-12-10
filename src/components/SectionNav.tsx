@@ -1,5 +1,5 @@
-// The top bar's links to the app's two sections, Lessons and Reference. Each
-// has an icon, and on a narrow screen the icon is all that shows (the name is
+// The top bar's links to the app's sections: Lessons, and Practice once the
+// learner has unlocked a practice (unlockedPractices). Each has an icon, and on a narrow screen the icon is all that shows (the name is
 // still there for screen readers), so the bar never needs a menu.
 //
 // They're also the way out of a lesson: there's no Back button in the bar.
@@ -10,29 +10,31 @@ import { ui } from '../copy/content';
 import { Link } from '../router/router';
 import type { Route } from '../router/routes';
 
-type Section = 'lessons' | 'reference';
+type Section = 'lessons' | 'practice';
 
 /**
  * The flashcard decks from an earlier version of the app aren't one of these:
- * they're at /legacy, for anyone who types it.
+ * they're at /legacy, for anyone who types it. Nor is Reference (the alphabet
+ * and paradigm tables), at /reference.
  */
 const SECTIONS: { id: Section; route: Route; label: () => string; icon: ReactNode }[] = [
   { id: 'lessons', route: { name: 'lessons' }, label: () => ui('nav.lessons').text.trim(), icon: <BookIcon /> },
-  { id: 'reference', route: { name: 'reference', tab: 'alphabet' }, label: () => ui('nav.reference').text.trim(), icon: <TableIcon /> },
+  { id: 'practice', route: { name: 'practice' }, label: () => ui('nav.practice').text.trim(), icon: <RepeatIcon /> },
 ];
 
-/** The section a screen belongs to: a lesson is in Lessons, the screens at /legacy are in neither. */
+/** The section a screen belongs to: a lesson (a practice too) is in Lessons; Reference and the screens at /legacy are in neither. */
 function sectionOf(route: Route): Section | null {
   if (route.name === 'lessons' || route.name === 'lesson') return 'lessons';
-  if (route.name === 'reference') return 'reference';
+  if (route.name === 'practice') return 'practice';
   return null;
 }
 
-export function SectionNav({ route }: { route: Route }) {
+/** `practice`: whether to show Practice, which is there once a practice is unlocked. */
+export function SectionNav({ route, practice }: { route: Route; practice: boolean }) {
   const here = sectionOf(route);
   return (
     <nav className="section-nav">
-      {SECTIONS.map((s) => {
+      {SECTIONS.filter((s) => s.id !== 'practice' || practice).map((s) => {
         const on = here === s.id;
         // The section's own screen is the page; a lesson is only somewhere inside it.
         const current = on ? (route.name === s.route.name ? 'page' : 'true') : undefined;
@@ -57,12 +59,14 @@ function BookIcon() {
   );
 }
 
-/** A table: the reference holds tables (the alphabet, the paradigms). */
-function TableIcon() {
+/** Two arrows chasing each other round: practice, done again and again. */
+function RepeatIcon() {
   return (
     <svg className="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <path d="M3 9h18M3 15h18M10 3v18" />
+      <path d="M17 2l4 4-4 4" />
+      <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+      <path d="M7 22l-4-4 4-4" />
+      <path d="M21 13v1a4 4 0 0 1-4 4H3" />
     </svg>
   );
 }

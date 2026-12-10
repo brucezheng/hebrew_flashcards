@@ -54,15 +54,20 @@ export function Home({ sections, next, practice, done, rounds }: Props) {
   );
 }
 
-function HomeCard({
+/** A lesson as a card to open it, on Home and Practice. */
+export function HomeCard({
   label,
+  title,
   lesson,
   sections,
   status,
   go,
   testId,
 }: {
-  label: string;
+  /** Over the card, like "Next lesson"; none on Practice, where every card is one. */
+  label?: string;
+  /** Instead of the lesson's own title. */
+  title?: string;
   lesson: Lesson;
   sections: Section[];
   status: string;
@@ -73,14 +78,14 @@ function HomeCard({
   const section = sectionOf(sections, lesson.id);
   return (
     <Link to={{ name: 'lesson', lessonId: lesson.id, page: 1 }} className="home-card" data-testid={testId} data-lesson={lesson.id}>
-      <span className="home-card-label">{label}</span>
+      {label && <span className="home-card-label">{label}</span>}
       {section && (
         <span className="home-card-where">
           <span className="section-number">{section.number.includes('.') ? section.number : `Section ${section.number}`}</span>{' '}
           {section.title} · Lesson {lesson.number}
         </span>
       )}
-      <span className="home-card-title">{lesson.title}</span>
+      <span className="home-card-title">{title ?? lesson.title}</span>
       {lesson.preview.length > 0 && <LetterList items={lesson.preview} className="lesson-preview" />}
       {status && <span className="home-card-status">{status}</span>}
       <span className="home-card-go">{go} →</span>
@@ -89,7 +94,7 @@ function HomeCard({
 }
 
 /** A practice's rounds, as the course outline counts them. */
-function roundsStatus(lesson: Lesson, done: boolean, rounds: number): string {
+export function roundsStatus(lesson: Lesson, done: boolean, rounds: number): string {
   if (rounds === 0) return '';
   const plural = `${rounds} round${rounds === 1 ? '' : 's'}`;
   return done ? `Done · ${plural}` : `${rounds} of ${lesson.rounds?.toComplete} rounds done`;

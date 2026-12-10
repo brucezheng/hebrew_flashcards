@@ -345,6 +345,26 @@ export function nextPractice(
 }
 
 /**
+ * The practices (words lessons) the learner has unlocked, in course order, for
+ * the Practice tab. A practice is unlocked once it's open (the lesson it
+ * requires, if any, is complete) and the learner has got to it: the lesson
+ * just before it in the course is complete, or they've already done a round of
+ * it (or completed it). Unlocked stays unlocked as long as that's true.
+ */
+export function unlockedPractices(
+  all: Lesson[],
+  completed: Record<string, unknown>,
+  rounds: (lesson: Lesson) => number,
+  lockOf: (lesson: Lesson) => Lesson | undefined,
+): Lesson[] {
+  return all.filter((l, i) => {
+    if (l.kind !== 'words' || lockOf(l)) return false;
+    const before = all[i - 1];
+    return !before || !!completed[before.id] || !!completed[l.id] || rounds(l) > 0;
+  });
+}
+
+/**
  * How many pages a lesson has, as its address counts them (/lessons/<id>/<page>):
  * the intro is page 1. A reading lesson then has a page per section of its
  * file; a letters lesson a page per letter, then the summary. A review or words
