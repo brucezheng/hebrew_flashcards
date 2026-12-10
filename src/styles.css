@@ -1686,8 +1686,9 @@ svg.family-glyph {
   background: transparent;
   border-color: transparent;
   line-height: 1.2;
-  /* For the auto-play bar (AutoPlay.tsx). */
+  /* For the auto-play bar (AutoPlay.tsx), which the rounded corners clip. */
   position: relative;
+  overflow: hidden;
 }
 
 .sound-timeline-node:hover {
