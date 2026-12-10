@@ -4128,12 +4128,32 @@ tbody th {
 }
 
 /* How Egyptian wrote Ra's name (RaName.tsx): a mouth, an arm and the sun, with
-   what each one gives the name under it, which changes step by step. Its text
-   goes under it, like the abjad steps'. Every part is always there, in its own
-   grid cell, and each step only fades parts in and out, so nothing jumps. */
-.ra-stage {
+   what each one gives the name under it, which changes step by step, then a
+   brand name and its logo, which work the same way. Its text goes under it,
+   like the abjad steps'. Every part is always there, in its own grid cell, and
+   each step only fades parts in and out, so nothing jumps. */
+.ra-stages {
   --ra-glyph: clamp(3.25rem, 16vw, 5.5rem);
   --ra-fade: 0.35s;
+  display: grid;
+}
+
+/* Ra's name and the logo, one over the other, the one that isn't in its steps faded out. */
+.ra-stages > .ra-stage {
+  grid-area: 1 / 1;
+  transition: opacity var(--ra-fade) ease;
+}
+
+.ra-stages:is([data-step='6'], [data-step='7']) > .ra-stage:not(.ra-logo),
+.ra-stages:not([data-step='6'], [data-step='7']) > .ra-logo {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--ra-fade) ease,
+    visibility 0s var(--ra-fade);
+}
+
+.ra-stage {
   display: grid;
   grid-template-columns: repeat(3, auto);
   grid-template-rows: auto auto auto;
@@ -4225,20 +4245,20 @@ tbody th {
 }
 
 /* 1: the three characters, counted, each flashing red in turn. */
-.ra-stage[data-step='1'] .ra-count {
+.ra-stages[data-step='1'] .ra-count {
   opacity: 1;
   transform: none;
 }
 
-.ra-stage[data-step='1'] .ra-glyph {
+.ra-stages[data-step='1'] .ra-glyph {
   animation: ra-flash 0.7s ease both;
 }
 
-.ra-stage[data-step='1'] .ra-glyph[data-ra='arm'] {
+.ra-stages[data-step='1'] .ra-glyph[data-ra='arm'] {
   animation-delay: 0.45s;
 }
 
-.ra-stage[data-step='1'] .ra-glyph[data-ra='sun'] {
+.ra-stages[data-step='1'] .ra-glyph[data-ra='sun'] {
   animation-delay: 0.9s;
 }
 
@@ -4250,33 +4270,95 @@ tbody th {
 }
 
 /* 2 to 4: one character at a time in red, the ones still to come faded back. */
-.ra-stage[data-step='2'] .ra-glyph[data-ra='mouth'],
-.ra-stage[data-step='3'] .ra-glyph[data-ra='arm'],
-.ra-stage[data-step='4'] .ra-glyph[data-ra='sun'] {
+.ra-stages[data-step='2'] .ra-glyph[data-ra='mouth'],
+.ra-stages[data-step='3'] .ra-glyph[data-ra='arm'],
+.ra-stages[data-step='4'] .ra-glyph[data-ra='sun'] {
   color: var(--mark);
 }
 
-.ra-stage[data-step='2'] .ra-glyph:not([data-ra='mouth']),
-.ra-stage[data-step='3'] .ra-glyph[data-ra='sun'] {
+.ra-stages[data-step='2'] .ra-glyph:not([data-ra='mouth']),
+.ra-stages[data-step='3'] .ra-glyph[data-ra='sun'] {
   opacity: 0.25;
 }
 
 /* Each sound or meaning stays once it's come in, until the last step sums them up. */
-.ra-stage:is([data-step='2'], [data-step='3'], [data-step='4']) .ra-sound[data-ra='mouth'],
-.ra-stage:is([data-step='3'], [data-step='4']) .ra-sound[data-ra='arm'],
-.ra-stage:is([data-step='4'], [data-step='5']) .ra-meaning,
-.ra-stage[data-step='4'] .ra-silent,
-.ra-stage[data-step='5'] :is(.ra-whole, .ra-kind) {
+.ra-stages:is([data-step='2'], [data-step='3'], [data-step='4']) .ra-sound[data-ra='mouth'],
+.ra-stages:is([data-step='3'], [data-step='4']) .ra-sound[data-ra='arm'],
+.ra-stages:is([data-step='4'], [data-step='5']) .ra-meaning,
+.ra-stages[data-step='4'] .ra-silent,
+.ra-stages[data-step='5'] :is(.ra-whole, .ra-kind) {
   opacity: 1;
   transform: none;
 }
 
+/* 6 and 7: a brand name and its logo. Is the swoosh pronounced? (No.) */
+.ra-logo {
+  grid-template-columns: repeat(2, auto);
+  align-content: center;
+}
+
+.ra-brand {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: center;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: calc(var(--ra-glyph) * 0.75);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.ra-swoosh {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: center;
+  width: calc(var(--ra-glyph) * 2);
+  height: auto;
+}
+
+.ra-brand-sound {
+  font-size: calc(var(--ra-glyph) * 0.42);
+}
+
+.ra-brand-sound,
+.ra-brand-kind {
+  grid-column: 1;
+}
+
+.ra-ask,
+.ra-swoosh-kind {
+  grid-column: 2;
+}
+
+.ra-ask {
+  grid-row: 2;
+  color: var(--mark);
+  font-size: calc(var(--ra-glyph) * 0.5);
+  line-height: 1.3;
+  opacity: 0;
+}
+
+.ra-stages[data-step='6'] .ra-ask,
+.ra-stages[data-step='7'] .ra-logo .ra-sound,
+.ra-stages[data-step='7'] .ra-logo .ra-note {
+  opacity: 1;
+  transform: none;
+}
+
+.ra-stages[data-step='6'] .ra-swoosh {
+  color: var(--mark);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ra-stages > .ra-stage,
+  .ra-stages:is([data-step='6'], [data-step='7']) > .ra-stage:not(.ra-logo),
+  .ra-stages:not([data-step='6'], [data-step='7']) > .ra-logo,
   .ra-stage > * {
     transition: none;
   }
 
-  .ra-stage[data-step='1'] .ra-glyph {
+  .ra-stages[data-step='1'] .ra-glyph {
     animation: none;
   }
 }

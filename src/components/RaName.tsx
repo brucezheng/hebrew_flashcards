@@ -7,7 +7,10 @@
 //   3. The arm in red, with its sound: a. The mouth keeps its r.
 //   4. The sun in red, with its meaning, "sun", and "not pronounced".
 //   5. The point: the mouth and the arm together are the sound, ra*, and the sun
-//      is only meaning.
+//      is only a meaning.
+//   6. Something everyday that works the same way: a brand name next to its logo
+//      (Nike and its swoosh), with a ? under the swoosh. Is it pronounced?
+//   7. No: the name is the sound, NY-kee, and the swoosh is only a meaning.
 //
 // The text for each step is the numbered list written straight after
 // `![…](demo:ra-name)` in the lesson. Like the abjad steps (AbjadSteps.tsx), it
@@ -28,8 +31,11 @@ export const RA_NAME = [
   { id: 'sun', glyph: '𓇳', meaning: 'sun' },
 ] as const;
 
-/** How many steps it has: the three characters, each one in turn, then the point. */
-export const RA_STEPS = 5;
+/** How many steps it has: the three characters, each one in turn, the point, then the logo and its answer. */
+export const RA_STEPS = 7;
+
+/** A swoosh, roughly like Nike's, in a 100 × 40 box. */
+const SWOOSH = 'M 12 14 C 2 26, 4 38, 22 36 C 34 35, 60 22, 99 4 C 62 18, 36 28, 26 29 C 14 30, 9 24, 12 14 Z';
 
 export function RaName({ alt, steps }: DemoProps) {
   const count = steps.length || RA_STEPS;
@@ -41,34 +47,47 @@ export function RaName({ alt, steps }: DemoProps) {
   return (
     // Focusable, so ← and → work once it's clicked or tabbed to, not only from its buttons.
     <figure className="card-tour ra-name" aria-label={alt} tabIndex={steps.length ? 0 : undefined} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
-      <div className="ra-stage" data-step={shown + 1} aria-hidden="true">
-        {RA_NAME.map((c, i) => (
-          <div key={c.id} className="ra-glyph" data-ra={c.id} style={{ gridColumn: i + 1 }}>
-            {c.glyph}
-          </div>
-        ))}
-        {RA_NAME.map((c, i) => (
-          <div key={c.id} className="ra-count" data-ra={c.id} style={{ gridColumn: i + 1 }}>
-            {i + 1}
-          </div>
-        ))}
-        {RA_NAME.map((c, i) =>
-          'sound' in c ? (
-            <div key={c.id} className="ra-sound" data-ra={c.id} style={{ gridColumn: i + 1 }}>
-              {c.sound}
+      <div className="ra-stages" data-step={shown + 1} aria-hidden="true">
+        <div className="ra-stage">
+          {RA_NAME.map((c, i) => (
+            <div key={c.id} className="ra-glyph" data-ra={c.id} style={{ gridColumn: i + 1 }}>
+              {c.glyph}
             </div>
-          ) : (
-            <div key={c.id} className="ra-meaning" data-ra={c.id} style={{ gridColumn: i + 1 }}>
-              "{c.meaning}"
+          ))}
+          {RA_NAME.map((c, i) => (
+            <div key={c.id} className="ra-count" data-ra={c.id} style={{ gridColumn: i + 1 }}>
+              {i + 1}
             </div>
-          ),
-        )}
-        <div className="ra-sound ra-whole">
-          ra<sup>*</sup>
+          ))}
+          {RA_NAME.map((c, i) =>
+            'sound' in c ? (
+              <div key={c.id} className="ra-sound" data-ra={c.id} style={{ gridColumn: i + 1 }}>
+                {c.sound}
+              </div>
+            ) : (
+              <div key={c.id} className="ra-meaning" data-ra={c.id} style={{ gridColumn: i + 1 }}>
+                "{c.meaning}"
+              </div>
+            ),
+          )}
+          <div className="ra-sound ra-whole">
+            ra<sup>*</sup>
+          </div>
+          <div className="ra-note ra-silent">not pronounced</div>
+          <div className="ra-note ra-kind ra-kind-sound">a sound</div>
+          <div className="ra-note ra-kind ra-kind-meaning">only a meaning</div>
         </div>
-        <div className="ra-note ra-silent">not pronounced</div>
-        <div className="ra-note ra-kind ra-kind-sound">a sound</div>
-        <div className="ra-note ra-kind ra-kind-meaning">only a meaning</div>
+        {/* The same idea in a logo: the name is read out loud, the swoosh isn't. */}
+        <div className="ra-stage ra-logo">
+          <div className="ra-brand">NIKE</div>
+          <svg className="ra-swoosh" viewBox="0 0 100 40">
+            <path d={SWOOSH} fill="currentColor" />
+          </svg>
+          <div className="ra-sound ra-brand-sound">NY-kee</div>
+          <div className="ra-ask">?</div>
+          <div className="ra-note ra-brand-kind">a sound</div>
+          <div className="ra-note ra-swoosh-kind">only a meaning</div>
+        </div>
       </div>
       {steps.length > 0 && (
         <div className="card-tour-tip scroll-tour-under" data-side="under">
