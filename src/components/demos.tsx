@@ -16,6 +16,7 @@ import { LetterCardTour } from './LetterCardTour';
 import { AlphabetChart } from './LetterChart';
 import { LetterTrees } from './LetterTree';
 import { PhoenicianChart } from './PhoenicianChart';
+import { RaName } from './RaName';
 import { ScrollTour } from './ScrollTour';
 import { ShinSinDemo } from './ShinSinDemo';
 import { SightReadingDemo } from './SightReadingDemo';
@@ -37,6 +38,7 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'letter-card': LetterCardTour,
   'scroll-tour': ScrollTour,
   'abjad-steps': AbjadSteps,
+  'ra-name': RaName,
   'shin-sin': ShinSinDemo,
   'dagesh-alphabet': DageshAlphabet,
   'dagesh-letter': DageshLetter,

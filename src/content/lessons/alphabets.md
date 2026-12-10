@@ -22,11 +22,15 @@ Written language was not developed to capture spoken language. It seems to have 
 
 Written language eventually started capturing sounds. Egyptian shows how that could work: a word could mix a character for a meaning with characters for a sound.
 
-![The Egyptian sun means "sun" and is not pronounced. A mouth and an arm together are read ra*; the vowels are a guess. Ra's name writes the mouth, the arm and the sun, and the sun is still not pronounced.](images/ink/egyptian-ra.png)
+![Ra's name in Egyptian, step by step. First its three characters, left to right: a mouth, an arm and the sun. Then the mouth, in red, with its sound under it, r. Then the arm, in red, with its sound, a. Then the sun, in red, with its meaning, "sun", and not pronounced. Last, the mouth and the arm together are the sound, ra*, and the sun is only a meaning, with no sound.](demo:ra-name)
+
+1. Here's how Egyptian wrote the name of Ra, the sun god. It takes three characters.
+2. The first one is a mouth. It's there for its sound, *r*.
+3. The second one is an arm. It's there for its sound too, a throaty sound English doesn't have, which we say as *a*. Together that's *ra*\*.
+4. The third one is the sun. It's there for its meaning, "sun", and it isn't pronounced at all.
+5. So the mouth and the arm give the name its sound, and the sun just tells you it's about the sun. Ra's name is all three, even though the sun adds no sound, only meaning.
 
 \*These signs don't write the vowels, so we don't actually know if it's pronounced *rah*. It's just an educated guess.
-
-The sun is there for its meaning. It says "sun", and it isn't pronounced. The mouth and the arm are there for their sound, and together they say *ra*\*. Just the mouth and arm aren't Ra's name, it's all three, even though the sun character doesn't actually have a pronunciation.
 
 Eventually though, someone had a *huge* idea. What if we only had characters that made sounds, and then our entire writing system was that way?
 
