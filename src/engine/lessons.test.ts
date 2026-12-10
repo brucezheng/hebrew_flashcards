@@ -272,7 +272,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'holem-vav-shuruk']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -410,16 +410,19 @@ describe('Dagesh', () => {
   });
 });
 
-describe('Holem Vav and Shuruk', () => {
-  const vav = lesson('holem-vav-shuruk');
-  const [practice, sight] = vav.exercises[1];
+describe('Vav Vowels', () => {
+  const vav = lesson('vav-vowels');
+  const [quizO, practice, sight] = vav.exercises[1];
+  const [quizU] = vav.exercises[0];
   const known = (items: { id: string; name: string; translit: string; also: string[] }[]) =>
     items.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
   if (practice.kind !== 'letters' || sight.kind !== 'words') throw new Error('no practice or sight reading');
 
-  it('tells the story on its first page, then shows the three Vavs, with a practice and six words to sight read after', () => {
-    expect(vav.pages.map((p) => p.section)).toEqual(['Three Vavs']);
-    expect(vav.exercises[0]).toEqual([]);
+  it('has a page on how Vav became u, then one on how it became o, each with a quiz, the second with a practice and six words to sight read after', () => {
+    expect(vav.introHeading).toBe('How Vav became U');
+    expect(vav.pages.map((p) => p.section)).toEqual(['How Vav became O']);
+    expect(quizU.kind === 'quiz' && quizU.questions).toHaveLength(4);
+    expect(quizO.kind === 'quiz' && quizO.questions).toHaveLength(4);
     expect(sight.words).toHaveLength(6);
     expect(vav.preview.map((i) => i.id)).toEqual(['וֹ', 'וּ'].map(nfc));
   });

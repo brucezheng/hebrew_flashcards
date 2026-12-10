@@ -1,4 +1,4 @@
-// The `vav` demo, for the Holem Vav and Shuruk lesson: one big ו, and a switch
+// The `vav` demo, for the Vav Vowels lesson: one big ו, and a switch
 // between Vav, Holem vav and Shuruk. Between Holem vav and Shuruk the dot
 // slides from the top (o) to the middle (u) and back; to or from Vav it fades
 // out or in where it is (v). Under it, the letter picked: its name (to hear),
