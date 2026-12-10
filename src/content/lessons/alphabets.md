@@ -28,6 +28,8 @@ Written language eventually started capturing sounds. Egyptian shows how that co
 
 The sun is there for its meaning. It says "sun", and it isn't pronounced. The mouth and the arm are there for their sound, and together they say *ra*\*. Just the mouth and arm aren't Ra's name, it's all three, even though the sun character doesn't actually have a pronunciation.
 
+It's a bit like a store sign with a logo next to the name. You read the name out loud, but nobody pronounces the logo. It's just there to tell you what you're looking at, the same way the sun is.
+
 Eventually though, someone had a *huge* idea. What if we only had characters that made sounds, and then our entire writing system was that way?
 
 ![The Phoenician alphabet: 22 letters, each with its name and sound](demo:phoenician-chart)
@@ -36,7 +38,7 @@ Eventually though, someone had a *huge* idea. What if we only had characters tha
 
 ## Quiz: Invention of the Alphabets
 
-- True: Languages have come into existence almost spontaneously.
+- True: Languages have come into existence organically.
   Every human group has language. A full sign language emerged on its own among students at a deaf school in Nicaragua, without anyone teaching it.
 - True: Written language is invented.
   Writing is a tool: it's developed with intentional effort, and has to be learned with intentional effort.
