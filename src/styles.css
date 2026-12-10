@@ -3696,9 +3696,10 @@ tbody th {
   margin: 0;
 }
 
-/* Hebrew words in a scroll tour's (or the abjad steps') explanations, big enough to see their vowel marks. */
+/* Hebrew words in a scroll tour's (or the abjad or letter sounds steps') explanations, big enough to see their vowel marks. */
 .scroll-tour .card-tour-text .inline-he,
-.abjad-steps .card-tour-text .inline-he {
+.abjad-steps .card-tour-text .inline-he,
+.letter-sounds .card-tour-text .inline-he {
   font-size: 1.4em;
 }
 
@@ -3904,4 +3905,109 @@ tbody th {
 
 .ab-fx > * {
   position: absolute;
+}
+
+/* Which sound each letter of a word stands for, step by step (LetterSounds.tsx),
+   like the abjad steps: the letters over their sounds, with an arrow from each
+   letter to its sound, drawn from where the two are. */
+.ls-stage {
+  --ls-he: clamp(3rem, 14vw, 4.5rem);
+  --ls-tl: calc(var(--ls-he) * 0.62);
+  --ls-gap: calc(var(--ls-he) * 1.05);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0 0.25rem;
+  color: var(--ink);
+}
+
+.ls-letters {
+  display: flex;
+  justify-content: center;
+  gap: 0.7em;
+  margin-bottom: var(--ls-gap);
+  font-size: var(--ls-he);
+  line-height: 1;
+}
+
+.ls-sounds {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--ls-tl) * 0.12);
+}
+
+/* The size is on each sound, not the line: the copies animating out (.ls-fx) have the same classes. */
+.ls-sound {
+  display: inline-block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: var(--ls-tl);
+  line-height: 1;
+}
+
+.letter-sounds .is-red {
+  color: var(--mark);
+}
+
+.ls-sound.is-vowel {
+  color: var(--muted);
+}
+
+.ls-gloss {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 1.25rem;
+  font-style: italic;
+}
+
+.ls-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ls-shaft {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.ls-head {
+  fill: var(--muted);
+}
+
+.ls-arrows .is-red .ls-shaft {
+  stroke: var(--mark);
+}
+
+.ls-arrows .is-red .ls-head {
+  fill: var(--mark);
+}
+
+/* The first step is the letters only, in the middle of where the sounds will be.
+   Only in the stage itself: the copies animating out (.ls-fx) have the same classes. */
+.ls-stage[data-step='1'] > :is(.ls-sounds, .ls-gloss) {
+  visibility: hidden;
+}
+
+.ls-stage[data-step='1'] .ls-arrows {
+  opacity: 0;
+}
+
+.ls-stage[data-step='1'] .ls-letters {
+  transform: translateY(calc((var(--ls-gap) + var(--ls-tl)) / 2));
+}
+
+.ls-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ls-fx > * {
+  position: absolute;
+  margin: 0;
 }

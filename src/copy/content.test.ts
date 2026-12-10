@@ -7,6 +7,9 @@ import { DEFAULT_SCROLL_TOUR, SCROLL_TOURS } from '../components/ScrollTour';
 import { ABJAD_SENTENCE, ABJAD_STEPS } from '../components/AbjadSteps';
 import { HARDENED } from '../components/DageshAlphabet';
 import { noteKey, soundHistoryFor } from '../components/SoundChanges';
+import { letterSoundsFor } from '../components/LetterSounds';
+import { LETTER_SOUNDS } from '../data/letterSounds';
+import { letterSoundsSteps } from '../engine/letterSounds';
 import { SOUND_HISTORIES } from '../data/soundChanges';
 import { symbolKeys } from '../engine/soundChanges';
 import { chartMarks } from '../engine/chart';
@@ -39,15 +42,23 @@ describe('content files', () => {
   it('give every tour one step for each of its stops (the start, what it points out, the end), in a numbered list straight after it', () => {
     const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
     // Each scroll tour is its own: `scroll-tour?tour=vowels`, or `scroll-tour?tour=paleo-hebrew` for a bare `scroll-tour`.
+    // So is each word's letter sounds: `letter-sounds?word=yom`.
     const stops: Record<string, number> = {
       'letter-card': TOUR_STOPS.length,
       'abjad-steps': ABJAD_STEPS,
       ...Object.fromEntries(Object.entries(SCROLL_TOURS).map(([tour, s]) => [`scroll-tour?tour=${tour}`, s.length])),
+      ...Object.fromEntries(Object.entries(LETTER_SOUNDS).map(([word, w]) => [`letter-sounds?word=${word}`, letterSoundsSteps(w)])),
     };
     const seen = new Set<string>();
     for (const [file, text] of Object.entries(files)) {
-      for (const [, name, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour|abjad-steps)"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
-        const demo = name === 'scroll-tour' ? `scroll-tour?tour=${new URLSearchParams(params.replaceAll('&amp;', '&')).get('tour') ?? DEFAULT_SCROLL_TOUR}` : name;
+      for (const [, name, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour|abjad-steps|letter-sounds)"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
+        const query = new URLSearchParams(params.replaceAll('&amp;', '&'));
+        const demo =
+          name === 'scroll-tour'
+            ? `scroll-tour?tour=${query.get('tour') ?? DEFAULT_SCROLL_TOUR}`
+            : name === 'letter-sounds'
+              ? `letter-sounds?word=${query.get('word')}`
+              : name;
         seen.add(demo);
         expect(steps.match(/<li>/g)?.length ?? 0, `${file}, ${demo}`).toBe(stops[demo]);
       }
@@ -124,6 +135,22 @@ describe('content files', () => {
       const params = new URLSearchParams(rest.slice(1));
       expect([...params.keys()].filter((k) => k !== 'letters'), where).toEqual([]);
       expect(treeLetters(params.get('letters') ?? undefined, history).length, where).toBeGreaterThan(0);
+    }
+  });
+
+  it('give letter sounds a `word` parameter, one with letters and sounds', () => {
+    const demos = contentFiles.flatMap((file) => {
+      const doc = copyDoc(file);
+      const text = [doc.intro, ...doc.sections.map((sec) => sec.body)].join('\n');
+      return [...text.matchAll(/\(demo:letter-sounds\b([^)]*)\)/g)].map((m) => ({ file, rest: m[1] }));
+    });
+    expect(demos.length).toBeGreaterThan(0);
+    for (const { file, rest } of demos) {
+      const where = `src/content/${file}: demo:letter-sounds${rest}`;
+      expect(rest.startsWith('?'), where).toBe(true);
+      const params = Object.fromEntries(new URLSearchParams(rest.slice(1)));
+      expect(Object.keys(params), where).toEqual(['word']);
+      expect(letterSoundsFor(params), where).toBeDefined();
     }
   });
 

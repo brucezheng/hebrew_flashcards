@@ -11,6 +11,7 @@ import { AbjadSteps } from './AbjadSteps';
 import { AlphabetFamily } from './AlphabetFamily';
 import { DageshAlphabet } from './DageshAlphabet';
 import { DageshLetter } from './DageshLetter';
+import { LetterSounds } from './LetterSounds';
 import { LetterCardTour } from './LetterCardTour';
 import { AlphabetChart } from './LetterChart';
 import { LetterTrees } from './LetterTree';
@@ -40,5 +41,6 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'dagesh-alphabet': DageshAlphabet,
   'dagesh-letter': DageshLetter,
   'sound-changes': SoundChanges,
+  'letter-sounds': LetterSounds,
   vav: VavDemo,
 };
