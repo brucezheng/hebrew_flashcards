@@ -1,6 +1,7 @@
 // Home: the lesson to do next and the practice to come back to, so opening the
 // app is one click from carrying on. The whole course is a click away, in Lessons.
 
+import type { ReactNode } from 'react';
 import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import type { Lesson, Section } from '../engine/lessons';
@@ -63,6 +64,7 @@ export function HomeCard({
   status,
   go,
   testId,
+  children,
 }: {
   /** Over the card, like "Next lesson"; none on Practice, where every card is one. */
   label?: string;
@@ -74,6 +76,8 @@ export function HomeCard({
   /** What the card's button says. */
   go: string;
   testId: string;
+  /** More about the lesson, under its status. */
+  children?: ReactNode;
 }) {
   const section = sectionOf(sections, lesson.id);
   return (
@@ -88,6 +92,7 @@ export function HomeCard({
       <span className="home-card-title">{title ?? lesson.title}</span>
       {lesson.preview.length > 0 && <LetterList items={lesson.preview} className="lesson-preview" />}
       {status && <span className="home-card-status">{status}</span>}
+      {children}
       <span className="home-card-go">{go} →</span>
     </Link>
   );

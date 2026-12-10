@@ -1,0 +1,35 @@
+// A practice's record at a glance, on Practice's recommended card and above a
+// practice's intro: the rounds done, the fastest round's letters a minute, and
+// how much has been read. Reps and speed only, never how many were right.
+
+import type { Lesson } from '../engine/lessons';
+import type { PracticeRecord } from '../engine/storage';
+
+const count = (n: number) => n.toLocaleString('en');
+
+export function PracticeStats({ lesson, record, completed }: { lesson: Lesson; record?: PracticeRecord; completed: boolean }) {
+  const rounds = record?.rounds ?? 0;
+  if (rounds === 0) return null;
+  const toComplete = lesson.rounds?.toComplete ?? rounds;
+  const totals = record?.reading;
+  const best = totals?.best[0];
+  const stats: { value: string; label: string; id: string }[] = [
+    { id: 'rounds', value: completed ? count(rounds) : `${rounds} of ${toComplete}`, label: `round${rounds === 1 && completed ? '' : 's'} done` },
+  ];
+  if (best !== undefined) stats.push({ id: 'best', value: count(Math.round(best)), label: 'letters a minute, your best' });
+  if (totals && totals.letters > 0) {
+    // A letters practice reads no words.
+    if (!lesson.rounds?.lettersOnly) stats.push({ id: 'words', value: count(totals.words), label: 'words read' });
+    stats.push({ id: 'letters', value: count(totals.letters), label: 'letters read' });
+  }
+  return (
+    <dl className="practice-stats" data-testid="practice-stats">
+      {stats.map((s) => (
+        <div key={s.id} className="practice-stat" data-stat={s.id}>
+          <dt>{s.label}</dt>
+          <dd>{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

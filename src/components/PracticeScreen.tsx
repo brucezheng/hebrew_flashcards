@@ -9,7 +9,8 @@ import { Markdown } from '../copy/Markdown';
 import type { Lesson, Section } from '../engine/lessons';
 import type { LessonProgress, PracticeProgress } from '../engine/storage';
 import { LessonTile } from './CourseOutline';
-import { HomeCard, roundsStatus } from './Home';
+import { HomeCard } from './Home';
+import { PracticeStats } from './PracticeStats';
 
 interface Props {
   sections: Section[];
@@ -44,10 +45,12 @@ export function PracticeScreen({ sections, practices, recommended, more, done, r
           lesson={recommended}
           title={titleOf(recommended)}
           sections={sections}
-          status={roundsStatus(recommended, !!done[recommended.id], roundsOf(recommended))}
+          status={done[recommended.id] ? 'Done' : ''}
           go={roundsOf(recommended) === 0 ? 'Start practice' : 'Practice'}
           testId="practice-recommended"
-        />
+        >
+          <PracticeStats lesson={recommended} record={rounds[recommended.id]} completed={!!done[recommended.id]} />
+        </HomeCard>
       )}
       {others.length > 0 && (
         <>
