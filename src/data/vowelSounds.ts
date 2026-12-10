@@ -2,8 +2,8 @@
 // lesson's chart (`demo:vowel-chart`):
 //
 // - Modern: Israeli Hebrew, which the app's transliteration follows. Five
-//   vowels: a, e, i, o, u. Its e and o are between the close-mid and open-mid
-//   ones; they play the close-mid recordings, so one speaker says every vowel.
+//   vowels: a, e, i, o, u. Its e is the mid one, between close-mid and
+//   open-mid; its o plays the close-mid recording.
 // - Tiberian: the Masoretes' own, as reconstructed by Geoffrey Khan (The
 //   Tiberian Pronunciation Tradition of Biblical Hebrew, 2020). Seven vowel
 //   qualities, so Qamets [ɔ] and Patah [a] differ, and so do Tsere [e] and
@@ -33,6 +33,7 @@ const commons = (name: string) => `https://commons.wikimedia.org/wiki/File:${nam
 export const VOWEL_RECORDINGS = {
   openFront: { file: 'vowels/open-front-unrounded.mp3', source: commons('Open_front_unrounded_vowel'), author: 'Denelson83' },
   closeMidFront: { file: 'vowels/close-mid-front-unrounded.mp3', source: commons('Close-mid_front_unrounded_vowel'), author: 'Denelson83' },
+  midFront: { file: 'vowels/mid-front-unrounded.mp3', source: commons('Mid_front_unrounded_vowel'), author: 'TFighterPilot' },
   openMidFront: { file: 'vowels/open-mid-front-unrounded.mp3', source: commons('Open-mid_front_unrounded_vowel'), author: 'Denelson83' },
   closeFront: { file: 'vowels/close-front-unrounded.mp3', source: commons('Close_front_unrounded_vowel'), author: 'Denelson83' },
   closeMidBack: { file: 'vowels/close-mid-back-rounded.mp3', source: commons('Close-mid_back_rounded_vowel'), author: 'Denelson83' },
@@ -53,20 +54,20 @@ export const VOWEL_SOUNDS: Record<Pronunciation, Record<string, VowelSound>> = {
   modern: {
     Qamets: { ipa: 'a', recording: 'openFront' },
     Patah: { ipa: 'a', recording: 'openFront' },
-    Tsere: { ipa: 'e', recording: 'closeMidFront' },
-    Segol: { ipa: 'e', recording: 'closeMidFront' },
+    Tsere: { ipa: 'e', recording: 'midFront' },
+    Segol: { ipa: 'e', recording: 'midFront' },
     Hireq: { ipa: 'i', recording: 'closeFront' },
     Holem: { ipa: 'o', recording: 'closeMidBack' },
     Qibbuts: { ipa: 'u', recording: 'closeBack' },
-    Shewa: { ipa: 'e', recording: 'closeMidFront' },
+    Shewa: { ipa: 'e', recording: 'midFront' },
     'Hateph patah': { ipa: 'a', recording: 'openFront' },
-    'Hateph segol': { ipa: 'e', recording: 'closeMidFront' },
+    'Hateph segol': { ipa: 'e', recording: 'midFront' },
     'Hateph qamets': { ipa: 'o', recording: 'closeMidBack' },
   },
   tiberian: {
     Qamets: { ipa: 'ɔ', recording: 'openMidBack' },
     Patah: { ipa: 'a', recording: 'openFront' },
-    Tsere: { ipa: 'e', recording: 'closeMidFront' },
+    Tsere: { ipa: 'e', recording: 'midFront' },
     Segol: { ipa: 'ɛ', recording: 'openMidFront' },
     Hireq: { ipa: 'i', recording: 'closeFront' },
     Holem: { ipa: 'o', recording: 'closeMidBack' },
