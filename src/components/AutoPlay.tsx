@@ -10,7 +10,8 @@
 //
 // The bar keeps the time: the step moves on when its fill animation ends, so
 // the two can't drift apart, and holding is just holding the animation. The
-// element the bar goes in needs `position: relative`.
+// element the bar goes in needs `position: relative`, and `overflow: hidden` to
+// round the bar's ends off with its corners.
 
 import { useEffect, useState, type RefObject } from 'react';
 import { AUTO_PLAY_MS, keyTakesOver, nextStep } from '../engine/autoPlay';
