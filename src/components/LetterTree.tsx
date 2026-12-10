@@ -4,8 +4,8 @@
 // - LetterFacts: what a letter is (its picture, name, sound…), shown above its
 //   tree in the alphabet family tree (AlphabetFamily.tsx).
 // - LetterTree: the letter's family across the alphabets, Egyptian → Phoenician →
-//   Greek → English, with Paleo-Hebrew, and Aramaic → Hebrew, branching from
-//   Phoenician. Picking a relative is up to whoever uses it.
+//   Greek → Latin → English, with Paleo-Hebrew, and Aramaic → Hebrew (of the scrolls) →
+//   Hebrew (today), branching from Phoenician. Picking a relative is up to whoever uses it.
 // - LetterTrees, for lesson pages: `![…](demo:letter-trees?letters=AEIOU)`, a
 //   tree for each letter given (English, or Hebrew: `letters=ו`), one at a time
 //   with a switcher. Picking a letter opens its facts in a little popover, so the
@@ -17,9 +17,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { letters } from '../data/alphabet';
-import { SCRIPTS, type HistoryLetter, type ScriptDef, type ScriptId } from '../data/letterHistory';
+import { SCRIPTS, scriptLabel, type HistoryLetter, type ScriptDef, type ScriptId } from '../data/letterHistory';
 import { PALEO_HEBREW_GLYPHS } from '../data/paleoHebrewGlyphs';
 import { PHOENICIAN_GLYPHS, type Glyph as Outline } from '../data/phoenicianGlyphs';
+import { SCROLL_HEBREW_GLYPHS } from '../data/scrollHebrewGlyphs';
 import { family, letterHistory, treeLetters, type LetterHistory } from '../engine/letterHistory';
 
 export const SCRIPT_BY_ID = new Map(SCRIPTS.map((s) => [s.id, s]));
@@ -28,9 +29,10 @@ const LANG: Partial<Record<ScriptId, string>> = { greek: 'el', aramaic: 'arc', h
 const OUTLINES: Partial<Record<ScriptId, Record<string, Outline>>> = {
   phoenician: PHOENICIAN_GLYPHS,
   'paleo-hebrew': PALEO_HEBREW_GLYPHS,
+  'scroll-hebrew': SCROLL_HEBREW_GLYPHS,
 };
 
-/** A letter as its alphabet writes it. Phoenician and Paleo-Hebrew are drawn, since no font the app loads has them. */
+/** A letter as its alphabet writes it. Phoenician, Paleo-Hebrew and the Hebrew of the scrolls are drawn, since no font the app loads has them. */
 export function Glyph({ letter }: { letter: HistoryLetter }) {
   const outlines = OUTLINES[letter.script];
   if (outlines) {
@@ -75,7 +77,7 @@ export function LetterFacts({ letter }: { letter: HistoryLetter }) {
       </span>
       <div className="family-detail-facts">
         <div className="family-detail-name">
-          {letter.name} <span className="family-detail-script">· {script.name}</span>
+          {letter.name} <span className="family-detail-script">· {scriptLabel(script)}</span>
         </div>
         {letter.script === 'egyptian' && letter.meaning && (
           <div>
@@ -112,8 +114,12 @@ export function LetterTree({
   const relatives = family(letter, history);
   const scripts = Object.fromEntries(SCRIPTS.map((s) => [s.id, s])) as Record<ScriptId, ScriptDef>;
   const cell = (s: ScriptDef, area: string) => (
-    <div className="family-line-cell" style={{ gridArea: area }}>
-      <span className="family-line-label">{s.name}</span>
+    <div className={`family-line-cell family-line-${area}`} style={{ gridArea: area }}>
+      <span className="family-line-label">
+        {s.name}
+        {/* Hebrew is there twice: the older one says when, where there's room for it. */}
+        {SCRIPTS.some((o) => o.parent === s.id && o.name === s.name) && <span className="family-line-date">, {s.date}</span>}
+      </span>
       <span className="family-line-letters">
         {relatives[s.id].length ? (
           relatives[s.id].map(({ letter: l }) => (
@@ -122,8 +128,8 @@ export function LetterTree({
               type="button"
               data-letter={l.id}
               className={`family-chip script-${l.script}${l.id === letter.id ? ' current' : ''}${l.id === openId ? ' open' : ''}`}
-              title={`${l.name} (${s.name})`}
-              aria-label={`${l.name}, ${s.name}`}
+              title={`${l.name} (${scriptLabel(s)})`}
+              aria-label={`${l.name}, ${scriptLabel(s)}`}
               aria-current={l.id === letter.id ? 'true' : undefined}
               aria-haspopup={popover ? 'dialog' : undefined}
               aria-expanded={popover ? l.id === openId : undefined}
@@ -146,12 +152,16 @@ export function LetterTree({
       <FamilyArrow area="a2" fork="start" />
       {cell(scripts.greek, 'gr')}
       <FamilyArrow area="a3" />
+      {cell(scripts.latin, 'la')}
+      <FamilyArrow area="a6" />
       {cell(scripts.english, 'en')}
       <FamilyArrow area="b1" fork="through" />
       {cell(scripts['paleo-hebrew'], 'pa')}
       <FamilyArrow area="b2" fork="end" />
       {cell(scripts.aramaic, 'ar')}
       <FamilyArrow area="a4" />
+      {cell(scripts['scroll-hebrew'], 'hs')}
+      <FamilyArrow area="a5" />
       {cell(scripts.hebrew, 'he')}
     </div>
   );
@@ -299,7 +309,7 @@ function LetterPopover({ letter, onClose }: { letter: HistoryLetter; onClose: ()
   }, [letter.id, onClose]);
 
   return (
-    <div ref={box} className="letter-pop" role="dialog" tabIndex={-1} aria-label={`${letter.name}, ${SCRIPT_BY_ID.get(letter.script)!.name}`}>
+    <div ref={box} className="letter-pop" role="dialog" tabIndex={-1} aria-label={`${letter.name}, ${scriptLabel(SCRIPT_BY_ID.get(letter.script)!)}`}>
       <LetterFacts letter={letter} />
     </div>
   );

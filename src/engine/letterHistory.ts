@@ -15,7 +15,7 @@ export interface LetterHistory {
 
 /**
  * The letters of every alphabet, with Hebrew's names and sounds as the lessons teach
- * them. Paleo-Hebrew and Aramaic letters take the same names, with the sounds of
+ * them (for the Hebrew of the scrolls too: it's the same alphabet, in an older hand). Paleo-Hebrew and Aramaic letters take the same names, with the sounds of
  * the Phoenician letters they came from: they were still sounded much the same way.
  * Hebrew's ב/v, כ/kh and פ/f came later, and Vav was still a w. Shin was both sh
  * and s, since the dot that tells them apart wasn't invented yet.
@@ -23,12 +23,12 @@ export interface LetterHistory {
 export function letterHistory(letters: LetterEntry[]): LetterHistory {
   const taught = new Map(alphabetChart(letters).map((l) => [l.id, l]));
   const phoenician = new Map(HISTORY_LETTERS.phoenician.map((l) => [l.id, l]));
-  const named = (script: 'paleo-hebrew' | 'aramaic' | 'hebrew') =>
+  const named = (script: 'paleo-hebrew' | 'aramaic' | 'scroll-hebrew' | 'hebrew') =>
     HISTORY_LETTERS[script].map((l) => {
       const key = l.id.slice(l.id.indexOf(':') + 1);
       const t = taught.get(key);
       if (!t) throw new Error(`No letter ${key} in the alphabet data`);
-      if (script === 'hebrew') return { ...l, name: t.name, sound: soundLabel(t) };
+      if (script === 'hebrew' || script === 'scroll-hebrew') return { ...l, name: t.name, sound: soundLabel(t) };
       const parent = phoenician.get(l.from ?? '');
       if (!parent) throw new Error(`${l.id} doesn't come from a Phoenician letter`);
       return { ...l, name: t.name, sound: key === 'ש' ? 'sh or s' : parent.sound };
@@ -37,6 +37,7 @@ export function letterHistory(letters: LetterEntry[]): LetterHistory {
     ...HISTORY_LETTERS,
     'paleo-hebrew': named('paleo-hebrew'),
     aramaic: named('aramaic'),
+    'scroll-hebrew': named('scroll-hebrew'),
     hebrew: named('hebrew'),
   };
   const byId = new Map(SCRIPTS.flatMap((s) => scripts[s.id]).map((l) => [l.id, l]));

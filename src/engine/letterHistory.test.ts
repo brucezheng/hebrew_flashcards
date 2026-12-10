@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { copySections } from '../copy/content';
 import { letters } from '../data/alphabet';
-import { SCRIPTS, type ScriptId } from '../data/letterHistory';
+import { SCRIPTS, scriptLabel, type ScriptId } from '../data/letterHistory';
 import { PALEO_HEBREW_GLYPHS } from '../data/paleoHebrewGlyphs';
 import { PHOENICIAN_GLYPHS } from '../data/phoenicianGlyphs';
+import { SCROLL_HEBREW_GLYPHS } from '../data/scrollHebrewGlyphs';
 import { ALPHABET } from './chart';
 import { ancestry, closest, family, familyKey, kinship, letterHistory, treeLetters, type Relative } from './letterHistory';
 
@@ -25,6 +26,7 @@ describe('letter history data', () => {
     expect(scripts.aramaic.map((l) => l.glyph!.codePointAt(0))).toEqual(ALPHABET.map((_, i) => 0x10840 + i));
     expect(scripts.hebrew.map((l) => l.glyph).join('')).toBe(ALPHABET.join(''));
     expect(scripts.greek.map((l) => l.glyph).join('')).toBe('ΑΒΓΔΕϜΖΗΘΙΚΛΜΝΞΟΠϺϘΡΣΤΥΦΧΨΩ');
+    expect(scripts.latin.map((l) => l.glyph).join('')).toBe('ABCDEFGHIKLMNOPQRSTVXYZ');
     expect(scripts.english.map((l) => l.glyph).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
     const ids = SCRIPTS.flatMap((s) => scripts[s.id].map((l) => l.id));
     expect(new Set(ids).size).toBe(ids.length);
@@ -34,7 +36,7 @@ describe('letter history data', () => {
     for (const s of SCRIPTS) for (const l of scripts[s.id]) expect(() => ancestry(l, byId)).not.toThrow();
   });
 
-  it('comes from the alphabet above it in the tree (or its own, for English letters made later)', () => {
+  it('comes from the alphabet above it in the tree (or its own, for Latin and English letters made later)', () => {
     const parent = new Map(SCRIPTS.map((s) => [s.id, s.parent]));
     for (const s of SCRIPTS) {
       for (const l of scripts[s.id]) {
@@ -49,15 +51,26 @@ describe('letter history data', () => {
     expect(scripts.phoenician.map((l) => l.romanized).join(' ')).toBe('ʾ b g d h w z ḥ ṭ y k l m n s ʿ p ṣ q r š t');
   });
 
-  it('draws every Phoenician and Paleo-Hebrew letter', () => {
+  it('draws every Phoenician and Paleo-Hebrew letter, and every Hebrew letter of the scrolls', () => {
     for (const l of scripts.phoenician) expect(PHOENICIAN_GLYPHS[l.glyph!], l.name).toBeDefined();
     for (const l of scripts['paleo-hebrew']) expect(PALEO_HEBREW_GLYPHS[l.glyph!], l.name).toBeDefined();
+    for (const l of scripts['scroll-hebrew']) expect(SCROLL_HEBREW_GLYPHS[l.glyph!], l.name).toBeDefined();
   });
 
   it('names Hebrew letters as the lessons do', () => {
     expect(get('hebrew', 'א')).toMatchObject({ name: 'Alef', sound: 'silent' });
     expect(get('hebrew', 'ב')).toMatchObject({ name: 'Bet', sound: 'b/v' });
     expect(get('hebrew', 'ת').name).toBe('Tav');
+  });
+
+  it('names the Hebrew of the scrolls just as it names Hebrew today, and tells the two apart by date', () => {
+    const facts = (script: 'scroll-hebrew' | 'hebrew') => scripts[script].map((l) => [l.name, l.sound]);
+    expect(facts('scroll-hebrew')).toEqual(facts('hebrew'));
+    const label = (id: string) => scriptLabel(SCRIPTS.find((s) => s.id === id)!);
+    expect(label('scroll-hebrew')).toBe('Hebrew, c. 1 CE');
+    expect(label('hebrew')).toBe('Hebrew, today');
+    expect(label('aramaic')).toBe('Aramaic');
+    expect(label('english')).toBe('English');
   });
 
   it('names Paleo-Hebrew and Aramaic letters the same way, with the Phoenician sounds', () => {
@@ -70,8 +83,8 @@ describe('letter history data', () => {
     }
   });
 
-  it('brings Hebrew from Aramaic, and Paleo-Hebrew and Aramaic from Phoenician', () => {
-    expect(ancestry(get('hebrew', 'ש'), byId).map((l) => l.script)).toEqual(['hebrew', 'aramaic', 'phoenician', 'egyptian']);
+  it('brings Hebrew from Aramaic, by way of the scrolls, and Paleo-Hebrew and Aramaic from Phoenician', () => {
+    expect(ancestry(get('hebrew', 'ש'), byId).map((l) => l.script)).toEqual(['hebrew', 'scroll-hebrew', 'aramaic', 'phoenician', 'egyptian']);
     expect(ancestry(get('paleo-hebrew', 'ש'), byId).map((l) => l.script)).toEqual(['paleo-hebrew', 'phoenician', 'egyptian']);
   });
 });
@@ -103,12 +116,13 @@ describe('closest', () => {
 
   it('counts the steps to a shared ancestor', () => {
     expect(kinship(get('english', 'A'), get('english', 'A'), byId)).toBe(0);
-    expect(kinship(get('greek', 'Α'), get('english', 'A'), byId)).toBe(1);
+    expect(kinship(get('greek', 'Α'), get('latin', 'A'), byId)).toBe(1);
+    expect(kinship(get('greek', 'Α'), get('english', 'A'), byId)).toBe(2);
     expect(kinship(get('aramaic', 'א'), get('greek', 'Α'), byId)).toBe(2);
-    // Up through Aramaic to Phoenician, then down to Greek.
-    expect(kinship(get('hebrew', 'א'), get('greek', 'Α'), byId)).toBe(3);
+    // Up through the scrolls and Aramaic to Phoenician, then down to Greek.
+    expect(kinship(get('hebrew', 'א'), get('greek', 'Α'), byId)).toBe(4);
     // Cousins: Paleo-Hebrew is a sibling of Aramaic, not a parent of Hebrew.
-    expect(kinship(get('paleo-hebrew', 'א'), get('hebrew', 'א'), byId)).toBe(3);
+    expect(kinship(get('paleo-hebrew', 'א'), get('hebrew', 'א'), byId)).toBe(4);
     expect(kinship(get('english', 'X'), get('hebrew', 'א'), byId)).toBeNull();
   });
 });
@@ -117,6 +131,7 @@ describe('family', () => {
   it("is every letter that shares an ancestor, marking the ones in the letter's own line", () => {
     const waw = family(get('hebrew', 'ו'), history);
     expect(glyphs(waw.english)).toBe('FUVWY');
+    expect(glyphs(waw.latin)).toBe('FVY');
     expect(waw.english.every((r) => !r.direct)).toBe(true);
     expect(waw.aramaic.map((r) => r.direct)).toEqual([true]);
     expect(waw['paleo-hebrew'].map((r) => r.direct)).toEqual([false]);

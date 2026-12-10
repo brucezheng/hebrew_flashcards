@@ -7,7 +7,7 @@ import { isMark, nfc, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, WordBankEntry } from './types';
-import { BARE_SHIN, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type WordItem } from './words';
+import { BARE_SHIN, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type WordItem, type WordLetter } from './words';
 
 export type { Direction } from './types';
 
@@ -510,6 +510,36 @@ export function isSameAsFirst(answer: string, first: string | undefined): boolea
 export function typedName(answer: string, known: LessonItem[]): LessonItem | null {
   const typed = normalizeAnswer(answer);
   return known.find((k) => normalizeAnswer(k.name) === typed || normalizeAnswer(k.nameTranslit) === typed) ?? null;
+}
+
+/**
+ * Whether an answer is all of a letter's transliterations at once: "b or v",
+ * "b/v", "v, b" or "bv" for ב. They know the letter; the question wants just
+ * one of them. Never so for a letter with one transliteration.
+ */
+export function typedBoth(answer: string, letter: Pick<WordLetter, 'translit' | 'also'>): boolean {
+  const readings = readingsOf(letter);
+  if (readings.length < 2) return false;
+  const parts = answer
+    .toLowerCase()
+    .split(/[\s,;/\\|&+-]+|\b(?:or|and)\b/)
+    .map(normalizeAnswer)
+    .filter(Boolean);
+  // Each part one of them, and all of them there; or all of them run together.
+  if (parts.length > 1) return parts.every((p) => readings.includes(p)) && readings.every((r) => parts.includes(r));
+  const typed = normalizeAnswer(answer);
+  return typed.length === readings.join('').length && readings.every((r) => typed.includes(r)) && !readings.includes(typed);
+}
+
+/**
+ * Whether an answer is longer than any transliteration of a letter in play
+ * (`known`) could be: a word, a name spelled another way ("aleph"), "silent".
+ * A letter's own is a character or two, so this isn't a reading of the letter
+ * at all, but of the question.
+ */
+export function tooLongForLetter(answer: string, known: Pick<WordLetter, 'translit' | 'also'>[]): boolean {
+  const longest = Math.max(2, ...known.flatMap(readingsOf).map((r) => r.length));
+  return normalizeAnswer(answer).length > longest;
 }
 
 /**

@@ -14,6 +14,8 @@
 // the Paleo-Hebrew tour) sits in the top-left corner. Where the photo is too small
 // for that (on a phone), the tooltip goes under the photo instead, with no arrow,
 // as tall as the longest step so the page doesn't jump as you step through.
+// There the photo is also too small to read, so it zooms in on whatever the step
+// rings, and back out to the whole photo for a step that rings nothing.
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { imageSrc } from '../copy/render';
@@ -68,6 +70,28 @@ function areaAt(stops: readonly (Box | null)[], step: number): Box {
 }
 
 const percent = (n: number, of: number) => `${(n / of) * 100}%`;
+
+/** The most the photo zooms in on a small area: past this it's a blur. */
+const MAX_ZOOM = 3;
+/** How much of the frame's width and height the ringed area may fill, so the ring keeps some photo around it. */
+const FILL = { width: 0.92, height: 0.8 };
+
+/**
+ * How to zoom the photo in on an area, as a CSS transform of the photo from its
+ * top-left corner: as far in as keeps the whole area in the frame (at most
+ * MAX_ZOOM), centred on it, but never past the photo's edges. `zoom` is how many
+ * times bigger than the whole photo fitted to the frame.
+ */
+export function zoomOn(area: Box, photo: { width: number; height: number } = PHOTO): { zoom: number; transform: string } {
+  const fit = Math.min((FILL.width * photo.width) / area.width, (FILL.height * photo.height) / area.height);
+  const zoom = Math.max(1, Math.min(MAX_ZOOM, fit));
+  // Where the photo's corner goes, as a share of the frame: the area's middle lands in the frame's middle.
+  const shift = (middle: number, of: number) => Math.min(0, Math.max(1 - zoom, 0.5 - (middle / of) * zoom));
+  const x = shift(area.left + area.width / 2, photo.width);
+  const y = shift(area.top + area.height / 2, photo.height);
+  const pct = (n: number) => `${+(n * 100).toFixed(3)}%`;
+  return { zoom, transform: `translate(${pct(x)}, ${pct(y)}) scale(${+zoom.toFixed(4)})` };
+}
 
 export function ScrollTour({ alt, params, steps }: DemoProps) {
   const stops = scrollStops(params.tour);
@@ -127,6 +151,8 @@ export function ScrollTour({ alt, params, steps }: DemoProps) {
   const area = ringed ?? lastRing.current ?? areaAt(stops, step);
   lastRing.current = area;
   const tip = tips?.[step];
+  // With the tooltip under the photo, the photo is small: it zooms in on what's ringed.
+  const zoomed = !tips && ringed ? zoomOn(ringed) : null;
   const nav = <TourNav step={step} count={steps.length} go={go} move={move} />;
   const text = (html: string) => <div className="card-tour-text markdown" dangerouslySetInnerHTML={{ __html: html }} />;
 
@@ -135,17 +161,23 @@ export function ScrollTour({ alt, params, steps }: DemoProps) {
     <figure className="card-tour scroll-tour" aria-label={alt} tabIndex={0} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
       <div ref={stage} className="scroll-tour-stage">
         <div className="scroll-tour-photo">
-          <img src={src} alt="" width={PHOTO.width} height={PHOTO.height} />
           <div
-            className={`card-tour-ring${ringed ? '' : ' card-tour-ring-off'}`}
-            style={{
-              left: percent(area.left, PHOTO.width),
-              top: percent(area.top, PHOTO.height),
-              width: percent(area.width, PHOTO.width),
-              height: percent(area.height, PHOTO.height),
-            }}
-            aria-hidden="true"
-          />
+            className="scroll-tour-zoom"
+            data-zoomed={zoomed ? '' : undefined}
+            style={{ transform: zoomed?.transform, ['--zoom' as string]: zoomed?.zoom ?? 1 }}
+          >
+            <img src={src} alt="" width={PHOTO.width} height={PHOTO.height} />
+            <div
+              className={`card-tour-ring${ringed ? '' : ' card-tour-ring-off'}`}
+              style={{
+                left: percent(area.left, PHOTO.width),
+                top: percent(area.top, PHOTO.height),
+                width: percent(area.width, PHOTO.width),
+                height: percent(area.height, PHOTO.height),
+              }}
+              aria-hidden="true"
+            />
+          </div>
         </div>
         {tip && (
           <div

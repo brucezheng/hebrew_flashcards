@@ -59,6 +59,8 @@ export const UI_KEYS = [
   'quiz.translit-prompt',
   'quiz.letter-name',
   'quiz.letter-vowels',
+  'quiz.letter-both',
+  'quiz.letter-long',
   'quiz.sound-one-prompt',
   'quiz.sound-other-prompt',
   'quiz.sounds-prompt',

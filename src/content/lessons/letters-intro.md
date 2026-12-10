@@ -41,17 +41,13 @@ Hebrew is the same. We will demonstrate this with the letter Bet (ב):
 
 ![בן and אב with no dot. Each Bet is red. ben, "son", with the b in red, and av, "father", with the v in red.](images/ink/bet-sounds.png)
 
-So Bet (ב) can make either a "b" sound or a "v" sound. That's less random than it looks: *b* and *v* are made in nearly the same spot. Say them one after the other. For *b*, your lips close and pop open. For *v*, your bottom lip comes up to your top teeth and the air buzzes through. Sounds that close slide into each other easily, which is how one letter ended up carrying both.
+So Bet (ב) can make either a "b" sound or a "v" sound. That's less random than it looks: *b* and *v* are both made at the lips, and sounds that close slide into each other easily.
 
 How did Hebrew speakers know which is which? The same way you knew that Rose was pronounced *Roze*. It's just something they could handle, and probably not something they ever thought about.
 
-However, there is a system that does exist to distinguish the two sounds:
+Much later, readers who came long after the text was written added a dot (called a Dagesh) to tell the two sounds apart. You'll learn it in a later lesson.
 
-![The same words, and the Bet in בן has a dot. Each Bet is red, the b in ben is red, and the v in av is red.](images/ink/bet-sounds-dagesh.png)
-
-With this dot, that letter says *b*. Without it, *v*. I want you to understand that this dot was added *later* to help people who came much later than when the text was created. 
-
-The words you'll practice with don't have that dot, so you can't always tell which sound Bet (ב) makes. So we'll take either one: when you transliterate Bet (ב), `b` and `v` are both right. Later, once you've learned the dots, you'll be able to tell which one a word actually uses.
+The words you'll practice with don't have that dot, so you can't always tell which sound Bet (ב) makes. So we'll take either one: when you transliterate Bet (ב), `b` and `v` are both right. Later, once you've learned the dot, you'll be able to tell which one a word actually uses.
 
 Bet isn't the only one. You'll meet three more letters with two sounds: Kaf (כ), Pe (פ) and Shin (ש). Same deal for each of them: either transliteration is right.
 
@@ -61,12 +57,12 @@ Bet isn't the only one. You'll meet three more letters with two sounds: Kaf (כ)
   English does it too: the s in "sun" sounds like *s*, and the s in "rose" sounds like *z*.
 - True: Bet (ב) can make a *b* sound or a *v* sound.
   In בן *ben*, "son", it says *b*. In אב *av*, "father", it says *v*.
-- True: *b* and *v* are made in nearly the same spot.
-  Both are made at the lips, which is part of why one letter can carry both sounds.
+- True: *b* and *v* are both made at the lips.
+  That's part of why one letter can carry both sounds.
 - False: The dot that tells you when Bet (ב) makes a *b* sound existed when the text was first written.
   The dot was added much later, to help readers who came long after the text was written.
 - True: When you transliterate Bet (ב), you can write it as `b` or as `v`.
-  Either one is right. Later, once you've learned the dots, you'll be able to tell which one a word uses.
+  Either one is right. Later, once you've learned the dot, you'll be able to tell which one a word uses.
 
 ## Letters with no sounds
 

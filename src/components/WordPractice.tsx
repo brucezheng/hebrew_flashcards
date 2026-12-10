@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
-import { progressThrough, typedName, type LessonItem } from '../engine/lessons';
+import { progressThrough, tooLongForLetter, typedBoth, typedName, type LessonItem } from '../engine/lessons';
 import type { Copy } from '../engine/types';
 import {
   answerWord,
@@ -101,9 +101,12 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
 
   /**
    * Right but for vowels or the order (left to right), or (for a letter on
-   * its own) the letter's name typed: say why, and they try again.
+   * its own) the letter's name, both of its transliterations at once, or
+   * something too long to be a letter's typed: say why, and they try again.
    */
   const sendBack = (typed: string) => {
+    if (letterOnly && isRight(item, typed)) return null;
+    if (letterOnly && typedBoth(typed, item.letters[0])) return <Markdown copy={ui('quiz.letter-both')} />;
     const name = letterOnly ? typedName(typed, knownItems) : null;
     if (name) return <Markdown copy={ui('quiz.letter-name')} />;
     // A vowel letter on its own (וֹ) is written with a vowel, so there's no "no vowels" note for it.
@@ -117,6 +120,7 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
           <Markdown copy={ui('quiz.word-reversed')} />
         </div>
       );
+    if (letterOnly && tooLongForLetter(typed, knownItems)) return <Markdown copy={ui('quiz.letter-long')} />;
     return null;
   };
 

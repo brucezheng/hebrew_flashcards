@@ -1,6 +1,6 @@
 # Letter history
 
-Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing system lesson). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first seven are the alphabets, shown under their letters. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
+Shown in the alphabet family tree (`demo:alphabet-family`, the first Writing system lesson). The code looks each section up by its `##` heading, so change the text under a heading, not the heading. The first nine are the alphabets, shown under their letters. The rest are the stories of letter families, shown with whichever family member is picked: headed by the Hebrew letter the family's Phoenician letter became (א for Alpha and A), or by the Greek letter for a letter Greek added (Χ for Chi and X). A family with no section just shows its letters.
 
 ## egyptian
 
@@ -20,9 +20,15 @@ Greek also settled on writing left to right, and some letters, like Kappa, turne
 
 Three of these letters (Digamma, San and Qoppa) were dropped later on.
 
+## latin
+
+Through commerce and imperialism, the Greek letters made their way to Rome, by way of the Etruscans, the Romans' neighbors in Italy. The Romans dropped a few and reshaped a few: Gamma became *C*, and *G* was made from *C* later on.
+
+There's no J, U or W yet. Latin used I and V for two sounds each (I for *i* and *y*, V for *u* and *w*).
+
 ## english
 
-Through commerce and imperialism, the Greek letters eventually made their way to English, by way of the Etruscans and the Romans. Latin used I and V for two sounds each (I for *i* and *y*, V for *u* and *w*), so J, U and W were added much later to tell those sounds apart.
+English is written with the Latin letters, which spread across Europe with the Roman Empire. J, U and W were added much later, to tell apart the two sounds that I and V each stood for.
 
 ## paleo-hebrew
 
@@ -36,11 +42,15 @@ The Arameans lived in what's now Syria, and they wrote the Phoenician letters to
 
 Look how far they've come. The loops on Bet, Dalet and Resh have opened up, Ayin's eye is open at the top, and Yod has gone small. A lot of them already look like the letters you're about to learn.
 
+## scroll-hebrew
+
+After the exile in Babylon, Jewish scribes kept on writing with the Aramaic letters, Hebrew included. Over the next few centuries those letters squared up into the "square script". By Jesus' time, most Hebrew scrolls were written like this. These letters are in the handwriting of one of the Dead Sea Scrolls, a commentary on Habakkuk.
+
+It still has the same 22 letters, in the same order, with the same names! Pick the next Hebrew to see them today.
+
 ## hebrew
 
-After the exile in Babylon, Jewish scribes kept on writing with the Aramaic letters, Hebrew included. Over the next few centuries those letters squared up into the script you're learning. By Jesus' time, most Hebrew scrolls were written like this (minus the vowel points, which came much later).
-
-It still has the same 22 letters, in the same order, with the same names!
+The same square script, 2,000 years later. These are the letters you're learning, the way a Bible prints them today. Nothing changed but the handwriting: a scribe's reed pen gave way to careful, even print, and every letter is still easy to match with the one on the scroll.
 
 ## א
 

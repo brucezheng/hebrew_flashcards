@@ -2,11 +2,11 @@
 
 Here's something you may not know: because you know English, you already have a head start on the Hebrew alphabet. The Hebrew and English alphabets are related! They're both descended from the Phoenician alphabet. Here's a family tree you can explore:
 
-![The alphabet family tree: Egyptian glyphs, then Phoenician, which split three ways: Greek and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
+![The alphabet family tree: Egyptian glyphs, then Phoenician, which split three ways: Greek, Latin and English, Paleo-Hebrew, and Aramaic, which became Hebrew. Pick an alphabet to see its letters, and a letter to see its family.](demo:alphabet-family)
 
 ### One shall not use two alphabets
 
-You may have noticed that the family tree has two Hebrews in it: Paleo-Hebrew, and "Hebrew", which probably looks more familiar to you. And the Hebrew alphabet isn't descended from Paleo-Hebrew, but from Aramaic! What happened?
+You may have noticed that the family tree has more than one Hebrew in it: Paleo-Hebrew, and "Hebrew", which probably looks more familiar to you. (That one's in there twice: handwritten on a scroll 2,000 years ago, and printed today. It's the same alphabet both times.) And the Hebrew alphabet isn't descended from Paleo-Hebrew, but from Aramaic! What happened?
 
 **Hebrew's first alphabet.** Paleo-Hebrew is what Isaiah would have written with. It's carved into the wall of King Hezekiah's water tunnel under Jerusalem, around 700 BCE. It's also on two tiny silver scrolls from around 600 BCE, with "The LORD bless you and keep you" (Numbers 6:24). They're the oldest Bible verses ever found.
 
@@ -14,7 +14,7 @@ Meanwhile, Aramaic was the *lingua franca* of the Near East: the everyday langua
 
 **So what changed?** With lots of language questions, the answer is imperialism. In 586 BCE, Babylon destroyed Jerusalem and took many of its people into exile. Under the Babylonians and Persians, Jewish scribes did what everyone around them did: they wrote in Aramaic, using the Aramaic script. Before long they were writing Hebrew with those letters too, and that evolved into the "square script" Hebrew we recognize today.
 
-Paleo-Hebrew didn't vanish. The Samaritans still write with a descendant of it today. And some of the Dead Sea Scrolls write God's name in it, right in the middle of the new letters. Here's one:
+Paleo-Hebrew didn't vanish. Some of the Dead Sea Scrolls write God's name in it, right in the middle of the new letters. Here's one:
 
 ![Part of the Great Psalms Scroll, a Dead Sea Scroll written in square script, with God's name in Paleo-Hebrew. Each part is pointed out in turn.](demo:scroll-tour)
 

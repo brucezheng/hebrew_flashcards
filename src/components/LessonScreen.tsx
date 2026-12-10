@@ -18,6 +18,8 @@ import {
   soundsOf,
   startPractice,
   startSoundsPractice,
+  tooLongForLetter,
+  typedBoth,
   typedName,
   type CheckStep,
   type Lesson,
@@ -616,7 +618,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           {answered && (
             <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
               <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
-              <p>It's {tfQuestion.answer ? 'true' : 'false'}.</p>
+              {/* A right answer needs no telling which it was: "Correct" then "It's false" reads as a contradiction. */}
+              {!right && <p>It's {tfQuestion.answer ? 'true' : 'false'}.</p>}
               {tfQuestion.explanation && <RichText text={tfQuestion.explanation} className="note" />}
             </div>
           )}
@@ -953,7 +956,8 @@ const knownLetters = (lesson: Lesson) =>
 /**
  * A transliteration question: the letter is shown, and you type how it's
  * transliterated, in the same box as Sight Reading. Either transliteration of
- * a letter with two is right (b or v for ב). Typing a letter's name or vowels
+ * a letter with two is right (b or v for ב). Typing a letter's name, vowels,
+ * both of its transliterations at once or something too long to be a letter's
  * is misreading the task, not the letter: a note, and they try again.
  */
 function TypedQuestionCard({
@@ -985,9 +989,11 @@ function TypedQuestionCard({
 
   const sendBack = (text: string) => {
     if (isRight(word, text)) return null;
+    if (typedBoth(text, item)) return <Markdown copy={ui('quiz.letter-both')} />;
     if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
     // A vowel letter (וֹ) is written with a vowel, so there's no "no vowels" note for it.
     if (!isVowelLetter(word.letters[0]) && hasVowels(text, known)) return <Markdown copy={ui('quiz.letter-vowels')} />;
+    if (tooLongForLetter(text, lesson.known)) return <Markdown copy={ui('quiz.letter-long')} />;
     return null;
   };
 
@@ -1031,8 +1037,9 @@ function TypedQuestionCard({
 /**
  * A quick check's typed step, for a letter with two transliterations (ב b or
  * v): at 'one', type either; at 'other', the one not typed yet. Typing the
- * letter's name, vowels, or at 'other' the one already typed, is misreading
- * the question: a note, and they try again.
+ * letter's name, vowels, both at once, something too long to be a letter's,
+ * or at 'other' the one already typed, is misreading the question: a note,
+ * and they try again.
  */
 function SoundCheckCard({
   item,
@@ -1070,8 +1077,10 @@ function SoundCheckCard({
   const sendBack = (text: string) => {
     if (step === 'other' && isSameAsFirst(text, first)) return <Markdown copy={ui('quiz.sound-same')} />;
     if (left.includes(normalizeAnswer(text))) return null;
+    if (typedBoth(text, item)) return <Markdown copy={ui('quiz.letter-both')} />;
     if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
     if (hasVowels(text, known)) return <Markdown copy={ui('quiz.letter-vowels')} />;
+    if (tooLongForLetter(text, lesson.known)) return <Markdown copy={ui('quiz.letter-long')} />;
     return null;
   };
 
