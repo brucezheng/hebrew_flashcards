@@ -131,6 +131,12 @@ export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, onA
           spellCheck={false}
           enterKeyHint={answered ? 'next' : 'done'}
         />
+        {/* A validation line under the box, as a sign-up form has; the note below the form is for after Check. */}
+        {long && (
+          <div id="word-input-too-long" className="word-input-hint" data-testid="answer-too-long" role="status">
+            <Markdown copy={ui('quiz.letter-long')} />
+          </div>
+        )}
         {specials.length > 0 && (
           <div className="special-keys" role="group" aria-label="Special characters">
             {specials.map(({ char }) => (
@@ -158,11 +164,6 @@ export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, onA
           </button>
         )}
       </form>
-      {long && (
-        <div id="word-input-too-long" className="feedback hint" data-testid="answer-too-long" role="status">
-          <Markdown copy={ui('quiz.letter-long')} />
-        </div>
-      )}
       {note && !answered && !long && (
         <div className="feedback hint" data-testid="answer-note" role="status">
           {note}

@@ -88,7 +88,7 @@ That's both of them! You've already typed one, so type just the other one.
 
 ## quiz.letter-long
 
-That's a bit long for one letter! A letter's transliteration is just one or two characters.
+That's a bit long for one letter. Just one or two characters!
 
 ## quiz.sound-one-prompt
 

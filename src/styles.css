@@ -2670,6 +2670,20 @@ button.link.give-up {
   background: var(--surface-2);
 }
 
+/* What's off about what's typed so far, in small print right under the box. */
+.word-input-hint {
+  margin-top: -0.3rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-align: left;
+}
+
+.word-input-hint .markdown,
+.word-input-hint p {
+  margin: 0;
+}
+
 .special-keys {
   display: flex;
   justify-content: center;
