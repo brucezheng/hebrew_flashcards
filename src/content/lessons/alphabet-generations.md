@@ -30,7 +30,13 @@ Here's the divine name in both alphabets:
 
 ![God's name, YHWH, in Paleo-Hebrew and in square script, letter by letter: Yod, He, Vav and He](images/ink/yhwh-paleo-square.png)
 
-**Changing alphabets isn't that unusual.** It sounds like a big deal, but it happens more than you'd think. Serbian is written with two alphabets today, Cyrillic and Latin, and Serbs read both. Some newspapers are printed in one and some in the other, and Београд and Beograd are the same city (Belgrade).
+**Changing alphabets isn't that unusual.** It sounds like a big deal, but it happens more than you'd think. I've witnessed this personally. Many of the Slavic languages in the Balkan Peninsula are written with two alphabets today, Cyrillic and Latin. The adoption of the Latin alphabet was also partially motivated by political change: once Yugoslavia dissolved, there was more interest in using an alphabet that was more Latin-based, due to the influence of the EU. Today, in Serbia for example, some newspapers are printed in one and some in the other. In Belgrade you'd see Београд and Beograd both written.
+
+![A street sign on a wall in Belgrade. The street's name, Jelene Ćetković, is written twice: first in Cyrillic letters, then in Latin letters.](images/belgrade-street-sign.jpg)
+
+*A street sign in Belgrade, in Cyrillic and then in Latin letters. Image: "54.Jelena Cetkovic.MarijaD.4" by Marija Daković, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:54.Jelena_Cetkovic.MarijaD.4.jpg) (cropped)*
+
+My North Macedonian friends would read their Bible in Cyrillic, then text each other in all Latin characters. Due to the history of Church Slavonic, Cyrillic had a religious connotation that the Latin alphabet did not have, which they used mostly because of English keyboards and the internet. Their code-switching didn't seem to be something that added friction to their lives, and they didn't really think about it until I pointed it out. This experience leads me to think it's possible that a scribe in Jesus' time could have high awareness of both alphabets, one for everyday use, and one that was more liturgically colored.
 
 **The jot.** One easy way to tell square script Hebrew apart from Paleo-Hebrew is Yod (י). In square script, Yod is tiny, the smallest letter of all. In Paleo-Hebrew, it was as big as any other letter.
 
