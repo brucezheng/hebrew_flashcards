@@ -243,3 +243,7 @@ Pick a vowel mark, then a letter to put it on.
 ## vowels.shewa-silent
 
 When Shewa is silent, it's just `{translit}`.
+
+## vowels.credit
+
+Vowel recordings by Denelson83, via [Wikimedia Commons](https://commons.wikimedia.org/), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { letters, vowels } from '../data/alphabet';
+import { PRONUNCIATIONS, VOWEL_RECORDINGS, VOWEL_SOUNDS } from '../data/vowelSounds';
 import { nfc } from './hebrew';
-import { GUTTURALS, lettersFor, pointed, spoken, syllable, takesVowel, vowelMarks } from './vowelMarks';
+import { GUTTURALS, lettersFor, pointed, syllable, takesVowel, vowelMarks } from './vowelMarks';
 
 const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
 const marks = vowelMarks(vowels);
@@ -40,19 +41,16 @@ describe('vowel marks', () => {
     expect(syllable('מ', {}, vowel('Patah'), byLetter).silent).toBeUndefined();
   });
 
-  it('have the voice say Shewa and the hateph vowels as the full vowels they sound like', () => {
-    expect(spoken('אְ')).toBe(nfc('אֶ'));
-    expect(spoken('בְּ')).toBe(nfc('בֶּ'));
-    expect(spoken('חֲ')).toBe(nfc('חַ'));
-    expect(spoken('אֱ')).toBe(nfc('אֶ'));
-    expect(spoken('עֳ')).toBe(nfc('עֹ'));
-    expect(spoken('שִׂ')).toBe(nfc('שִׂ'));
-  });
-
   it('can be written on every letter they go on', () => {
     for (const v of marks)
       for (const l of lettersFor(v))
         for (const dot of ['shin', 'sin'] as const) expect(() => syllable(l, { dot }, v, byLetter), `${l} ${v.name}`).not.toThrow();
     expect(pointed('כ', { dagesh: true })).toBe(nfc('כּ'));
+  });
+
+  it('have a sound in each pronunciation, and every recording is in public/audio', () => {
+    for (const { id } of PRONUNCIATIONS) expect(Object.keys(VOWEL_SOUNDS[id]).sort(), id).toEqual(marks.map((v) => v.name).sort());
+    const inPublic = Object.keys(import.meta.glob('../../public/audio/vowels/*', { query: '?url', eager: true }));
+    for (const { file } of Object.values(VOWEL_RECORDINGS)) expect(inPublic, file).toContain(`../../public/audio/${file}`);
   });
 });

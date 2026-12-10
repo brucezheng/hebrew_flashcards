@@ -4,6 +4,9 @@
 //    that file from public/audio/.
 // 2. Otherwise use the browser's speech synthesis with a Hebrew (he-IL) voice.
 //
+// A sound added with addSounds (a recording that isn't of Hebrew text, like a
+// vowel on its own) plays its file, with no speech to fall back on.
+//
 // Chrome pitfalls handled here:
 // - An utterance that nothing references can be garbage-collected mid-queue;
 //   its events never fire and the synthesis queue hangs. We keep every live
@@ -43,6 +46,8 @@ export class Speaker {
     typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
   private voice: SpeechSynthesisVoice | null = null;
   private manifest = new Map<string, string>();
+  /** Recordings by key (addSounds): no speech synthesis for these. */
+  private sounds = new Map<string, string>();
   private listeners = new Set<() => void>();
   private live = new Set<SpeechSynthesisUtterance>();
   private audio: HTMLAudioElement | null = null;
@@ -100,7 +105,13 @@ export class Speaker {
   }
 
   hasFile(text: string): boolean {
-    return this.manifest.has(nfc(text));
+    return this.manifest.has(nfc(text)) || this.sounds.has(text);
+  }
+
+  /** Recordings to play by key (file paths in public/audio/), for sounds that aren't Hebrew text. */
+  addSounds(files: Record<string, string>): void {
+    for (const [key, file] of Object.entries(files)) this.sounds.set(key, file);
+    this.notify();
   }
 
   canPlay(text: string): boolean {
@@ -161,8 +172,9 @@ export class Speaker {
       onEnd?.();
     };
     this.record('request', key);
-    const file = this.manifest.get(key);
-    if (file) this.playFile(file, key, gen, wasBusy, finish);
+    const sound = this.sounds.get(text);
+    const file = sound ?? this.manifest.get(key);
+    if (file) this.playFile(file, key, gen, wasBusy, finish, !sound);
     else this.speakTts(key, gen, wasBusy, 0, finish);
   }
 
@@ -184,7 +196,8 @@ export class Speaker {
     return busy;
   }
 
-  private playFile(file: string, text: string, gen: number, wasBusy: boolean, finish: () => void): void {
+  /** `speakable`: whether `text` can be spoken instead if the file fails. */
+  private playFile(file: string, text: string, gen: number, wasBusy: boolean, finish: () => void, speakable = true): void {
     this.record('file', text, file);
     const audio = new Audio(`${import.meta.env.BASE_URL}audio/${file}`);
     this.audio = audio;
@@ -193,8 +206,13 @@ export class Speaker {
     const fallback = (why: string) => {
       if (fellBack || gen !== this.generation) return;
       fellBack = true;
-      this.record('error', text, `audio file failed (${why}); using speech synthesis`);
       this.audio = null;
+      if (!speakable) {
+        this.record('error', text, `audio file failed (${why})`);
+        finish();
+        return;
+      }
+      this.record('error', text, `audio file failed (${why}); using speech synthesis`);
       this.speakTts(text, gen, wasBusy, 0, finish);
     };
     audio.addEventListener('playing', () => this.record('start', text, file));

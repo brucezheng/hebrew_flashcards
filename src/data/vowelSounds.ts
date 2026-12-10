@@ -1,0 +1,90 @@
+// How each vowel mark sounds, in two pronunciations, for the Vowel Marks
+// lesson's chart (`demo:vowel-chart`):
+//
+// - Modern: Israeli Hebrew, which the app's transliteration follows. Five
+//   vowels: a, e, i, o, u. Its e and o are between the close-mid and open-mid
+//   ones; they play the close-mid recordings, so one speaker says every vowel.
+// - Tiberian: the Masoretes' own, as reconstructed by Geoffrey Khan (The
+//   Tiberian Pronunciation Tradition of Biblical Hebrew, 2020). Seven vowel
+//   qualities, so Qamets [ɔ] and Patah [a] differ, and so do Tsere [e] and
+//   Segol [ɛ]. Vocal Shewa was said like Patah.
+//
+// Each sound plays a recording of the vowel on its own, from Wikimedia Commons
+// (the ones Wikipedia's IPA articles use), in public/audio/vowels/ as mp3.
+// They're CC BY-SA 3.0, so the chart credits them (`vowels.credit` in ui.md).
+
+export type Pronunciation = 'modern' | 'tiberian';
+
+export const PRONUNCIATIONS: { id: Pronunciation; label: string }[] = [
+  { id: 'modern', label: 'Modern' },
+  { id: 'tiberian', label: 'Tiberian' },
+];
+
+export interface VowelRecording {
+  /** In public/audio/. */
+  file: string;
+  /** Its page on Wikimedia Commons. */
+  source: string;
+  author: string;
+}
+
+const commons = (name: string) => `https://commons.wikimedia.org/wiki/File:${name}.ogg`;
+
+export const VOWEL_RECORDINGS = {
+  openFront: { file: 'vowels/open-front-unrounded.mp3', source: commons('Open_front_unrounded_vowel'), author: 'Denelson83' },
+  closeMidFront: { file: 'vowels/close-mid-front-unrounded.mp3', source: commons('Close-mid_front_unrounded_vowel'), author: 'Denelson83' },
+  openMidFront: { file: 'vowels/open-mid-front-unrounded.mp3', source: commons('Open-mid_front_unrounded_vowel'), author: 'Denelson83' },
+  closeFront: { file: 'vowels/close-front-unrounded.mp3', source: commons('Close_front_unrounded_vowel'), author: 'Denelson83' },
+  closeMidBack: { file: 'vowels/close-mid-back-rounded.mp3', source: commons('Close-mid_back_rounded_vowel'), author: 'Denelson83' },
+  openMidBack: { file: 'vowels/open-mid-back-rounded.mp3', source: commons('Open-mid_back_rounded_vowel'), author: 'Denelson83' },
+  closeBack: { file: 'vowels/close-back-rounded.mp3', source: commons('Close_back_rounded_vowel'), author: 'Denelson83' },
+} satisfies Record<string, VowelRecording>;
+
+export type RecordingId = keyof typeof VOWEL_RECORDINGS;
+
+export interface VowelSound {
+  /** How it sounds, in IPA. */
+  ipa: string;
+  recording: RecordingId;
+}
+
+/** Each vowel mark's sound (by its name in alphabet.ts), in each pronunciation. */
+export const VOWEL_SOUNDS: Record<Pronunciation, Record<string, VowelSound>> = {
+  modern: {
+    Qamets: { ipa: 'a', recording: 'openFront' },
+    Patah: { ipa: 'a', recording: 'openFront' },
+    Tsere: { ipa: 'e', recording: 'closeMidFront' },
+    Segol: { ipa: 'e', recording: 'closeMidFront' },
+    Hireq: { ipa: 'i', recording: 'closeFront' },
+    Holem: { ipa: 'o', recording: 'closeMidBack' },
+    Qibbuts: { ipa: 'u', recording: 'closeBack' },
+    Shewa: { ipa: 'e', recording: 'closeMidFront' },
+    'Hateph patah': { ipa: 'a', recording: 'openFront' },
+    'Hateph segol': { ipa: 'e', recording: 'closeMidFront' },
+    'Hateph qamets': { ipa: 'o', recording: 'closeMidBack' },
+  },
+  tiberian: {
+    Qamets: { ipa: 'ɔ', recording: 'openMidBack' },
+    Patah: { ipa: 'a', recording: 'openFront' },
+    Tsere: { ipa: 'e', recording: 'closeMidFront' },
+    Segol: { ipa: 'ɛ', recording: 'openMidFront' },
+    Hireq: { ipa: 'i', recording: 'closeFront' },
+    Holem: { ipa: 'o', recording: 'closeMidBack' },
+    Qibbuts: { ipa: 'u', recording: 'closeBack' },
+    Shewa: { ipa: 'a', recording: 'openFront' },
+    'Hateph patah': { ipa: 'ă', recording: 'openFront' },
+    'Hateph segol': { ipa: 'ɛ̆', recording: 'openMidFront' },
+    'Hateph qamets': { ipa: 'ɔ̆', recording: 'openMidBack' },
+  },
+};
+
+/** What the speaker plays a vowel's recording by (see `speaker.addSounds`). */
+export const soundKey = (pronunciation: Pronunciation, vowel: string) => `vowel:${pronunciation}:${vowel}`;
+
+/** Every vowel's recording, by its sound key, for `speaker.addSounds`. */
+export function vowelSoundFiles(): Record<string, string> {
+  const files: Record<string, string> = {};
+  for (const { id } of PRONUNCIATIONS)
+    for (const [vowel, { recording }] of Object.entries(VOWEL_SOUNDS[id])) files[soundKey(id, vowel)] = VOWEL_RECORDINGS[recording].file;
+  return files;
+}

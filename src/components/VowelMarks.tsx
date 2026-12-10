@@ -1,8 +1,10 @@
 // The Vowel Marks lesson's demos.
 //
 // `vowel-chart`: every vowel mark as a tile, like the alphabet chart, each on
-// Alef, which is silent, so what you hear is just the vowel. Click a tile to
-// hear it; Play says them all in order.
+// Alef, which is silent, with its transliteration and its sound in IPA. A
+// Modern / Tiberian switch picks the pronunciation (src/data/vowelSounds.ts).
+// Click a tile to hear its vowel, a recording of the vowel on its own; Play
+// plays them all in order.
 //
 // `vowel-on-letter`: pick a vowel mark, then any letter it goes on, and see the
 // two together, big, with how it reads. It has no sound. Bet, Kaf and Pe
@@ -11,17 +13,15 @@
 //
 // The vowel mark is drawn in red: the letter with its vowel in red, under the
 // letter without it in ink, so only the vowel shows red (as in AbjadSteps).
-// The chart's sound is the browser's Hebrew voice saying the vowel on Alef, like
-// the Vowels flashcards: there are no recordings of these. Shewa and the hateph
-// vowels are said as the full vowel they sound like (`spoken`), since on its
-// own a Shewa is often said as nothing at all.
 
 import { useMemo, useState } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
 import { ui } from '../copy/content';
+import { speaker } from '../audio/speaker';
 import { letters, vowels } from '../data/alphabet';
+import { PRONUNCIATIONS, soundKey, VOWEL_SOUNDS, vowelSoundFiles, type Pronunciation } from '../data/vowelSounds';
 import { nfc } from '../engine/hebrew';
-import { lettersFor, pointed, spoken, syllable, takesVowel, vowelMarks } from '../engine/vowelMarks';
+import { lettersFor, pointed, syllable, takesVowel, vowelMarks } from '../engine/vowelMarks';
 import type { VowelEntry } from '../engine/types';
 import { DageshSwitch, HARDENED } from './DageshAlphabet';
 import type { DemoProps } from './demos';
@@ -47,18 +47,40 @@ export function RedVowel({ form, letter, className = '' }: { form: string; lette
   );
 }
 
+speaker.addSounds(vowelSoundFiles());
+
 export function VowelChart({ alt }: DemoProps) {
+  const [pronunciation, setPronunciation] = useState<Pronunciation>('modern');
   const items = useMemo(
     () =>
       MARKS.map((v) => {
         const form = pointed(CARRIER, {}, v);
-        return { id: form, name: v.name, hebrewName: spoken(form), translit: v.translit, also: [], sound: v.sound };
+        return { id: form, name: v.name, hebrewName: soundKey(pronunciation, v.name), translit: v.translit, also: [], sound: v.sound };
       }),
-    [],
+    [pronunciation],
   );
+  const ipa = (name: string) => VOWEL_SOUNDS[pronunciation][name]?.ipa;
   return (
-    <div className="vowel-chart">
-      <LetterChart items={items} alphabet label={alt} glyph={(item) => <RedVowel form={item.id} letter={CARRIER} />} />
+    <div className="vowel-chart" role="group" aria-label={alt} data-pronunciation={pronunciation}>
+      <div className="segmented" role="group" aria-label="Pronunciation">
+        {PRONUNCIATIONS.map((p) => (
+          <button key={p.id} type="button" aria-pressed={p.id === pronunciation} onClick={() => setPronunciation(p.id)}>
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <LetterChart
+        items={items}
+        alphabet
+        label={alt}
+        glyph={(item) => <RedVowel form={item.id} letter={CARRIER} />}
+        subtitle={(item) => (
+          <>
+            {item.translit} <span className="vowel-chart-ipa">[{ipa(item.name)}]</span>
+          </>
+        )}
+      />
+      <Markdown copy={ui('vowels.credit')} className="vowel-chart-credit" />
     </div>
   );
 }

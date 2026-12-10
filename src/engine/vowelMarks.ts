@@ -12,27 +12,6 @@ export const GUTTURALS = ['א', 'ה', 'ח', 'ע'];
 const SILENT = ['א', 'ע'];
 const HATEPH = ['ֱ', 'ֲ', 'ֳ'];
 const HOLEM = 'ֹ';
-const SEGOL = '\u05B6';
-const PATAH = '\u05B7';
-
-/**
- * What the Hebrew voice says for a reduced vowel: the full vowel it sounds like.
- * Said on its own, Shewa is often silent (on Alef, nothing at all), and a hateph
- * vowel can be cut short, so Shewa is said as Segol (its `e`), Hateph patah as
- * Patah, Hateph segol as Segol and Hateph qamets as Holem (its `o`).
- */
-const SPOKEN_AS: Record<string, string> = {
-  [SHEWA]: SEGOL,
-  '\u05B2': PATAH,
-  '\u05B1': SEGOL,
-  '\u05B3': HOLEM,
-};
-
-/** A pointed form as the Hebrew voice should say it: its reduced vowels said as full ones. */
-export function spoken(form: string): string {
-  return nfc(Array.from(nfc(form), (c) => SPOKEN_AS[c] ?? c).join(''));
-}
-
 /** The vowel marks: every vowel but those written with a vowel letter (ִי, וֹ, וּ, ָה…). */
 export function vowelMarks(vowels: VowelEntry[]): VowelEntry[] {
   return vowels.filter((v) => v.kind !== 'vowel letter');

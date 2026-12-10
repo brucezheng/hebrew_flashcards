@@ -98,6 +98,7 @@ export const UI_KEYS = [
   'sound-changes.hint',
   'vowels.hint',
   'vowels.shewa-silent',
+  'vowels.credit',
 ] as const;
 
 export type UiKey = (typeof UI_KEYS)[number];

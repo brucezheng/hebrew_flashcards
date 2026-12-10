@@ -2189,6 +2189,30 @@ button.sound:focus-visible {
   left: 0;
 }
 
+.vowel-chart {
+  margin: 1.25rem 0;
+  text-align: center;
+}
+
+.vowel-chart .letter-chart {
+  margin-top: 0.75rem;
+  text-align: initial;
+}
+
+.vowel-chart-ipa {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.vowel-chart-credit {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: initial;
+}
+
+.vowel-chart-credit p {
+  margin: 0.4rem 0 0;
+}
+
 /* Eleven vowel marks, with longer names than the letters: fewer to a row than
    the alphabet, and bigger, since the vowel mark is what to look at. */
 .vowel-chart .letter-chart.alphabet .letter-chart-grid {
