@@ -38,7 +38,7 @@ Here's the divine name in both alphabets:
 
 My North Macedonian friends would read their Bible in Cyrillic, then text each other in all Latin characters. Due to the history of Church Slavonic, Cyrillic had a religious connotation that the Latin alphabet did not have. They used Latin mostly because of English keyboards and the internet. Their code-switching didn't seem to be something that added friction to their lives, and they didn't really think about it until I pointed it out. This experience leads me to think it's possible that a scribe in Jesus' time could have high awareness of both alphabets, one for everyday use, and one that was more liturgically colored.
 
-**The jot.** One easy way to tell square script Hebrew apart from Paleo-Hebrew is Yod (י). In square script, Yod is tiny, the smallest letter of all. In Paleo-Hebrew, it was as big as any other letter. Here it is next to Alef in both alphabets:
+**The jot.** One easy way to tell square script Hebrew apart from Paleo-Hebrew is Yod (י). In square script, Yod is tiny, the smallest letter of all. In Paleo-Hebrew, it was as big as any other letter:
 
 ![Yod and Alef in Paleo-Hebrew and in square script, side by side. In Paleo-Hebrew, Yod is as big as Alef. In square script, Yod is a tiny hook at the top of the line, next to a full-size Alef.](images/ink/yod-alef-paleo-square.png)
 
