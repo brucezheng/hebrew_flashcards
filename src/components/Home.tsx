@@ -10,9 +10,9 @@ import { LetterList } from './LessonScreen';
 
 interface Props {
   sections: Section[];
-  /** The lesson to do next (nextLesson); none once every lesson is finished. */
+  /** What to do next (nextLesson). A practice shows as the practice, with no lesson beside it. None once every lesson is finished. */
   next?: Lesson;
-  /** The practice to come back to (nextPractice); none before the learner reaches one. */
+  /** The practice to show (nextPractice): none until one has been done, unless one is next. */
   practice?: Lesson;
   /** Finished lessons. */
   done: LessonProgress;
@@ -22,39 +22,29 @@ interface Props {
 
 export function Home({ sections, next, practice, done, rounds }: Props) {
   const started = Object.keys(done).length > 0;
+  const roundsOf = (lesson: Lesson) => rounds[lesson.id]?.rounds ?? 0;
   return (
     <section className="home" data-testid="home">
       <h2 className="home-title">{started ? 'Pick up where you left off' : "Let's get started"}</h2>
       <div className="home-cards">
-        {next ? (
-          <HomeCard
-            label="Next lesson"
-            lesson={next}
-            sections={sections}
-            status={roundsStatus(next, !!done[next.id], rounds[next.id]?.rounds ?? 0)}
-            go={(rounds[next.id]?.rounds ?? 0) > 0 ? 'Keep going' : 'Start lesson'}
-            testId="home-next"
-          />
-        ) : (
+        {!next && (
           <div className="home-card empty" data-testid="home-next">
             <span className="home-card-label">Next lesson</span>
             <Markdown copy={ui('home.all-done')} />
           </div>
         )}
-        {practice ? (
+        {next && next.kind !== 'words' && (
+          <HomeCard label="Next lesson" lesson={next} sections={sections} status="" go="Start lesson" testId="home-next" />
+        )}
+        {practice && (
           <HomeCard
             label="Practice"
             lesson={practice}
             sections={sections}
-            status={roundsStatus(practice, !!done[practice.id], rounds[practice.id]?.rounds ?? 0)}
-            go="Practice"
+            status={roundsStatus(practice, !!done[practice.id], roundsOf(practice))}
+            go={roundsOf(practice) === 0 ? 'Start practice' : 'Practice'}
             testId="home-practice"
           />
-        ) : (
-          <div className="home-card empty" data-testid="home-practice">
-            <span className="home-card-label">Practice</span>
-            <Markdown copy={ui('home.practice-later')} />
-          </div>
         )}
       </div>
       <Link to={{ name: 'lessons' }} className="home-all">
@@ -98,9 +88,9 @@ function HomeCard({
   );
 }
 
-/** A practice's rounds, as the course outline counts them; nothing for other lessons. */
+/** A practice's rounds, as the course outline counts them. */
 function roundsStatus(lesson: Lesson, done: boolean, rounds: number): string {
-  if (lesson.kind !== 'words' || rounds === 0) return '';
+  if (rounds === 0) return '';
   const plural = `${rounds} round${rounds === 1 ? '' : 's'}`;
   return done ? `Done · ${plural}` : `${rounds} of ${lesson.rounds?.toComplete} rounds done`;
 }

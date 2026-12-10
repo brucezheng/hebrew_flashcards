@@ -50,7 +50,6 @@ export const UI_KEYS = [
   'nav.reference',
   'title.legacy',
   'home.all-done',
-  'home.practice-later',
   'home.legacy-note',
   'lesson.letters-hint',
   'lesson.practice-intro',

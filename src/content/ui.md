@@ -42,10 +42,6 @@ Flashcards
 
 You've finished every lesson there is so far. Nice work! More are on the way. In the meantime, practice keeps it all fresh.
 
-## home.practice-later
-
-Practice shows up here once you've learned some letters. For now, the next lesson is the place to be.
-
 ## home.legacy-note
 
 These flashcard decks are from an earlier version of the app. They still work and keep your progress, but the lessons are where the course lives now.

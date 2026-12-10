@@ -335,7 +335,7 @@ export function App() {
             <Home
               sections={sections}
               next={upNext}
-              practice={nextPractice(allLessons, upNext, lockOf)}
+              practice={nextPractice(allLessons, upNext, (l) => practice[l.id]?.rounds ?? 0, lockOf)}
               done={lessons}
               rounds={practice}
             />

@@ -185,14 +185,17 @@ describe('pageWays', () => {
 });
 
 describe('nextLesson and nextPractice', () => {
-  const done = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, { completedAt: 1 }]));
-  const lockOf = (completed: Record<string, unknown>) => (l: (typeof allLessons)[number]) => lockedBy(l, completed, allLessons);
-  const next = (completed: Record<string, unknown>) => nextLesson(allLessons, completed, lockOf(completed));
-  const practice = (completed: Record<string, unknown>) => nextPractice(allLessons, next(completed), lockOf(completed));
+  type Done = Record<string, unknown>;
+  const done = (...ids: string[]): Done => Object.fromEntries(ids.map((id) => [id, { completedAt: 1 }]));
+  const lockOf = (completed: Done) => (l: (typeof allLessons)[number]) => lockedBy(l, completed, allLessons);
+  const next = (completed: Done) => nextLesson(allLessons, completed, lockOf(completed));
+  const practice = (completed: Done, rounds: Record<string, number> = {}) =>
+    nextPractice(allLessons, next(completed), (l) => rounds[l.id] ?? 0, lockOf(completed));
+  /** Every lesson before the Sight Reading practices: the 0, 1.1 and 1.2 lessons. */
+  const beforePractice = allLessons.slice(0, allLessons.findIndex((l) => l.id === 'sight-reading-letters')).map((l) => l.id);
 
   it('starts at the first lesson', () => {
     expect(next({})?.id).toBe(allLessons[0].id);
-    expect(practice({})).toBeUndefined();
   });
 
   it('carries on after the furthest lesson finished, not the first one skipped', () => {
@@ -204,21 +207,36 @@ describe('nextLesson and nextPractice', () => {
     expect(next(done('welcome', 'sight-reading-letters', 'transliteration', last))?.id).toBe(allLessons[1].id);
   });
 
-  it('gives the lesson that opens a locked one', () => {
-    expect(next(done('welcome', 'alphabet-review', 'alphabet-6', 'sight-reading-letters'))?.id).toBe('transliteration');
-    // Sight Reading Words is locked too: Sight Reading Letters opens it.
-    expect(next(done('alphabet-review'))?.id).toBe('sight-reading-letters');
-  });
-
   it('is undefined once every lesson is finished', () => {
     expect(next(done(...allLessons.map((l) => l.id)))).toBeUndefined();
   });
 
-  it('offers the last open Sight Reading practice the learner has reached', () => {
-    expect(practice(done('alphabet-review'))).toBeUndefined();
-    expect(practice(done('sight-reading-letters'))?.id).toBe('sight-reading-letters');
-    expect(practice(done('sight-reading-letters', 'transliteration'))?.id).toBe('transliteration');
-    expect(practice(done(...allLessons.map((l) => l.id)))?.id).toBe('transliteration');
+  it('gives the closest open lesson before a locked one, not counting practices', () => {
+    // Dagesh is next, locked by Sight Reading Words; so are the Diacritics lessons before it.
+    expect(next(done('welcome', 'shin-sin'))?.id).toBe('alphabet-review');
+  });
+
+  it('gives the practice that opens a locked lesson when no lesson before it is open', () => {
+    expect(next(done(...beforePractice, 'shin-sin'))?.id).toBe('sight-reading-letters');
+    expect(next(done(...beforePractice, 'sight-reading-letters', 'shin-sin'))?.id).toBe('transliteration');
+  });
+
+  it('shows a practice that is next, even before any practice is done', () => {
+    expect(next(done(...beforePractice))?.id).toBe('sight-reading-letters');
+    expect(practice(done(...beforePractice))?.id).toBe('sight-reading-letters');
+  });
+
+  it('shows no practice until one has been done', () => {
+    expect(practice({})).toBeUndefined();
+    expect(practice(done('welcome', 'alphabet-3'))).toBeUndefined();
+    expect(practice(done('welcome', 'alphabet-3'), { 'sight-reading-letters': 1 })?.id).toBe('sight-reading-letters');
+  });
+
+  it('shows the furthest open practice done', () => {
+    const rounds = { 'sight-reading-letters': 2, transliteration: 1 };
+    expect(practice(done('sight-reading-letters', 'shin-sin'), rounds)?.id).toBe('transliteration');
+    // Rounds done while Sight Reading Words was open (dev tools), and now it's locked: the open one.
+    expect(practice(done('welcome', 'alphabet-3'), rounds)?.id).toBe('sight-reading-letters');
   });
 });
 

@@ -267,12 +267,16 @@ export function lockedBy(lesson: Lesson, completed: Record<string, unknown>, all
 }
 
 /**
- * The lesson to do next, as Home and "Up next" show it: the one after the
- * furthest lesson finished, so skipping ahead carries on from there rather than
- * going back to what was skipped. Once the last lesson is finished, the first
- * one still unfinished. A lesson that's locked gives the lesson that opens it
- * (requirements come earlier in the course, so this ends). Undefined once every
- * lesson is finished.
+ * What to do next, as Home and "Up next" show it: the first unfinished lesson
+ * after the furthest one finished, so skipping ahead carries on from there
+ * rather than going back to what was skipped. Once the last lesson is
+ * finished, the first one still unfinished. Undefined once every lesson is.
+ *
+ * If that one is locked: the closest open, unfinished lesson before it, not
+ * counting practices (words lessons). With none, the lesson that opens it
+ * (requirements come earlier in the course, so this ends), which so far is
+ * always a practice. So what's next can be a practice; Home then shows it as
+ * the practice, with no lesson beside it.
  */
 export function nextLesson(
   all: Lesson[],
@@ -284,23 +288,29 @@ export function nextLesson(
     if (completed[l.id]) furthest = i;
   });
   let next = all.slice(furthest + 1).find((l) => !completed[l.id]) ?? all.find((l) => !completed[l.id]);
-  for (let lock = next && lockOf(next); lock; lock = lockOf(lock)) next = lock;
+  if (!next || !lockOf(next)) return next;
+  const earlier = all
+    .slice(0, all.indexOf(next))
+    .reverse()
+    .find((l) => !completed[l.id] && l.kind !== 'words' && !lockOf(l));
+  if (earlier) return earlier;
+  for (let lock = lockOf(next); lock; lock = lockOf(lock)) next = lock;
   return next;
 }
 
 /**
- * The practice to come back to, as Home shows it: the last open words lesson
- * (Sight Reading) the learner has reached, that is one before the next lesson
- * (any, once every lesson is finished). Undefined before they reach one: a
- * practice on letters they haven't learned yet would be no fun.
+ * The practice Home shows: what's next, when that's a practice. Otherwise the
+ * furthest open practice the learner has done a round of, so none until they've
+ * done one.
  */
 export function nextPractice(
   all: Lesson[],
   next: Lesson | undefined,
+  rounds: (lesson: Lesson) => number,
   lockOf: (lesson: Lesson) => Lesson | undefined,
 ): Lesson | undefined {
-  const reached = next ? all.slice(0, all.indexOf(next)) : all;
-  return [...reached].reverse().find((l) => l.kind === 'words' && !lockOf(l));
+  if (next?.kind === 'words') return next;
+  return [...all].reverse().find((l) => l.kind === 'words' && rounds(l) > 0 && !lockOf(l));
 }
 
 /**
