@@ -36,7 +36,7 @@ Eventually though, someone had a *huge* idea. What if we only had characters tha
 
 ## Quiz: Invention of the Alphabets
 
-- True: Languages have come into existence almost spontaneously.
+- True: Languages have come into existence organically, without intervention.
   Every human group has language. A full sign language emerged on its own among students at a deaf school in Nicaragua, without anyone teaching it.
 - True: Written language is invented.
   Writing is a tool: it's developed with intentional effort, and has to be learned with intentional effort.

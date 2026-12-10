@@ -96,7 +96,7 @@ The purpose of lessons is to *introduce* ideas. You're not expected to have abso
 
 The purpose of practice is to *internalize* ideas. You try to use what you know (*doing the thing*), and over time the idea sinks in deeper. How long that takes varies, and it can't happen all at once. We learn best when we come back to something again and again over a long stretch of time.
 
-Here's how I'd use this app. Go through the lessons and pay attention to everything, but without any "is this going to be on the test?" anxiety. Lessons have their own questions along the way, so it'd be pretty hard to get through them without picking up what you're supposed to. Once you're done with a lesson, it's there as a reference. Use it like a dictionary: look something up if you think you've forgotten it, but otherwise let it sit on the shelf, gathering dust.
+Here's how I'd use this app. Go through the lessons and pay attention to everything, but without any "is this going to be on the test?" anxiety. Lessons do have quizzes along the way, but they're just practice: nothing gets graded, and they make it pretty hard to get through a lesson without picking up what you're supposed to. Once you're done with a lesson, it's there as a reference. Use it like a dictionary: look something up if you think you've forgotten it, but otherwise let it sit on the shelf, gathering dust.
 
 Practice is not supposed to gather dust. It's something you want to keep doing. If you skip practice for a long stretch, you're going to get rusty! But the job of practice isn't for you to get everything right. It's like lifting weights: once a weight feels too easy, it's time to move up. So practice is designed to be repeated, and also to lead into harder practice as you go.
 
@@ -110,7 +110,7 @@ That's it for the intro! Next up is an introduction to the Hebrew writing system
 
 - True: Learning a language is a skill, like playing an instrument or a sport.
   And skills take practice. Instruction helps, but most of the skill gets built while you're *doing the thing*.
-- False: Watching enough videos on running form will make you a better runner.
+- False: Only watching videos on running form will make you a better runner.
   They help, but you don't build up your fitness until you actually go running. Running is *doing the thing*.
 - True: Practice is where most of the learning happens.
   In this app, practice is *doing the thing*. The lessons are there to set it up and guide it.
