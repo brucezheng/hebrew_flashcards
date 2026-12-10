@@ -119,7 +119,7 @@ const OUTLINE: SectionOrder[] = [
           // Every letter variant the section's pages practised: שׁ שׂ, בּ ב, כּ כ, פּ פ, ו וֹ וּ.
           { id: 'letter-variants-review', kind: 'review', requires: 'transliteration' },
           // Sight Reading Words' words, with their letter variants (שׁ, בּ, וֹ…) written in. Every round is 25 words, as many as Sight Reading Words gets to.
-          { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, requires: 'transliteration' },
+          { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, requires: 'transliteration' },
         ],
       },
     ],

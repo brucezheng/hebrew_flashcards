@@ -39,7 +39,7 @@ import {
   type Exercise,
 } from './lessons';
 import type { SectionDef } from './types';
-import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, isVowelLetter, readLetters, ROUND_SIZES, ROUNDS_TO_COMPLETE, wordVowelsNote } from './words';
+import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, isVowelLetter, readLetters, ROUND_SIZES, wordVowelsNote } from './words';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -547,7 +547,7 @@ describe('Practice: Sight Reading Letter Variants', () => {
   });
 
   it("keeps every round at 25 words, Sight Reading Words' most, rather than starting at 10", () => {
-    expect(practice.rounds).toEqual({ toComplete: ROUNDS_TO_COMPLETE, lettersOnly: false, size: 25 });
+    expect(practice.rounds).toEqual({ toComplete: 2, lettersOnly: false, size: 25 });
     expect(practice.rounds?.size).toBe(Math.max(...ROUND_SIZES.map((s) => s.words)));
     expect(lesson('transliteration').rounds?.size).toBeUndefined();
   });
