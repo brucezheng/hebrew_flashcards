@@ -405,6 +405,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         }
       } else if (go && phase.name !== 'done') {
         if (isTabbedButton(e.target)) return; // Back, Start the quiz…: the button's own click
+        if (e.target instanceof HTMLAnchorElement) return; // a link in the text: Enter opens it
         e.preventDefault();
         forward();
       }

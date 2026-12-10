@@ -99,6 +99,12 @@ export const UI_KEYS = [
   'trees.hint',
   'trees.hint-one',
   'sound-changes.hint',
+  'ra.not-pronounced',
+  'ra.a-sound',
+  'ra.only-meaning',
+  'ra.sound',
+  'ra.brand',
+  'ra.brand-sound',
 ] as const;
 
 export type UiKey = (typeof UI_KEYS)[number];

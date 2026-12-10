@@ -26,6 +26,7 @@
 // shows.
 
 import '@fontsource/noto-sans-egyptian-hieroglyphs/egyptian-hieroglyphs-400.css';
+import { ui, type UiKey } from '../copy/content';
 import type { DemoProps } from './demos';
 import { TourNav, useTourSteps } from './tour';
 
@@ -40,6 +41,9 @@ export const RA_NAME = [
 export const RA_STEPS = 8;
 
 /** A swoosh, roughly like Nike's, in a 100 × 40 box. */
+/** A label from src/content/ui.md. */
+const label = (key: UiKey) => ui(key).text.trim();
+
 const SWOOSH = 'M 12 14 C 2 26, 4 38, 22 36 C 34 35, 60 22, 99 4 C 62 18, 36 28, 26 29 C 14 30, 9 24, 12 14 Z';
 
 export function RaName({ alt, steps }: DemoProps) {
@@ -78,20 +82,20 @@ export function RaName({ alt, steps }: DemoProps) {
           <div className="ra-sound ra-whole">
             ra<sup>*</sup>
           </div>
-          <div className="ra-note ra-silent">not pronounced</div>
-          <div className="ra-note ra-kind ra-kind-sound">a sound</div>
-          <div className="ra-note ra-kind ra-kind-meaning">only a meaning</div>
+          <div className="ra-note ra-silent">{label('ra.not-pronounced')}</div>
+          <div className="ra-note ra-kind ra-kind-sound">{label('ra.a-sound')}</div>
+          <div className="ra-note ra-kind ra-kind-meaning">{label('ra.only-meaning')}</div>
         </div>
         {/* The same idea in a logo: the name is read out loud, the swoosh isn't. Steps
             6 to 8 share this one layout, so going from one to the next only fades. */}
         <div className="ra-stage ra-logo">
-          <div className="ra-head">sound</div>
-          <div className="ra-head ra-right">only a meaning</div>
-          <div className="ra-brand">NIKE</div>
+          <div className="ra-head">{label('ra.sound')}</div>
+          <div className="ra-head ra-right">{label('ra.only-meaning')}</div>
+          <div className="ra-brand">{label('ra.brand')}</div>
           <svg className="ra-swoosh ra-right" viewBox="0 0 100 40">
             <path d={SWOOSH} fill="currentColor" />
           </svg>
-          <div className="ra-sound ra-brand-sound">NY-kee</div>
+          <div className="ra-sound ra-brand-sound">{label('ra.brand-sound')}</div>
           <div className="ra-ask ra-right">?</div>
           <div className="ra-pair">
             {RA_NAME.filter((c) => 'sound' in c).map((c) => (
