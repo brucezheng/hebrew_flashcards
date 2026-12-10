@@ -652,6 +652,17 @@ a.home-card:hover {
   text-decoration: underline;
 }
 
+/* ---------- Practice: the recommended practice as Home's card, then the others as Lessons' tiles ---------- */
+
+.practice-others {
+  font-size: 1.05rem;
+  margin: 2rem 0 0.75rem;
+}
+
+.practice-more {
+  margin-top: 1.5rem;
+}
+
 /* ---------- Lessons ---------- */
 
 .home-section {
@@ -2504,6 +2515,36 @@ button.sound:focus-visible {
 
 .practice-progress p {
   margin: 0.15rem 0;
+}
+
+/* A practice's record (PracticeStats): each number big, with what it counts under it. */
+.practice-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0.6rem 0 0.2rem;
+}
+
+.practice-stat {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.practice-stat dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-stat dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.practice-stat[data-stat='best'] dd {
+  color: var(--accent);
 }
 
 /* An answer sent back to try again (vowels, dots, a letter's name): why, big enough to read at a glance. */

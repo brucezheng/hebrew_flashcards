@@ -7,7 +7,7 @@
 // multi-card study session with audio on every card, a practice
 // session, the alphabet decks (audio held back until the answer is shown), a
 // lesson from start to finish, the in-app copy editor (dev server only), the
-// Reference tab, phone width and dark mode. Screenshots go to
+// Reference tables, phone width and dark mode. Screenshots go to
 // scripts/screenshots/.
 
 import { chromium } from 'playwright';
@@ -118,7 +118,7 @@ if (await signIn.isVisible()) {
   check(!(await page.isVisible('.top')), 'the sign-in screen covers the app');
   check(!(await page.getByText('Continue without signing in').count()), 'there is no way in without signing in');
   await page.screenshot({ path: SHOTS + '00-sign-in.png' });
-  for (const path of ['/lessons', '/reference', '/lessons/alphabet-1/2', '/legacy']) {
+  for (const path of ['/lessons', '/practice', '/reference', '/lessons/alphabet-1/2', '/legacy']) {
     await page.goto(new URL(path, APP).href);
     await page.waitForURL((url) => url.pathname === '/');
     check(await signIn.isVisible(), `signed out, ${path} goes to the sign-in screen at /`);
@@ -172,8 +172,12 @@ await page.screenshot({ path: SHOTS + '01b-settings.png' });
 await page.keyboard.press('Escape');
 check(!(await page.getByTestId('voice-status').isVisible()), 'Esc closes the settings dialog');
 
-// The flashcard decks from an earlier version are at /legacy, out of the top bar.
-check((await page.locator('.section-nav a').allTextContents()).join('|') === 'Lessons|Reference', 'top bar sections: Lessons and Reference only');
+// The flashcard decks from an earlier version are at /legacy, and the Reference tables at /reference, out of the top bar.
+// Practice is there once a practice is unlocked (unlockedPractices), which a new learner hasn't yet.
+check(
+  ['Lessons', 'Lessons|Practice'].includes((await page.locator('.section-nav a').allTextContents()).join('|')),
+  'top bar sections: Lessons, and Practice once one is unlocked',
+);
 // Typed into the address bar, as a learner would: a page load, so wait for the voice again.
 await page.goto(new URL('/legacy', APP).href);
 await page.locator('.deck-list').waitFor();
@@ -705,9 +709,10 @@ if (copyEndpoint === 405) {
 }
 
 // ---------- Reference ----------
-// Back on the home screen (Esc above), with the voice found again after /legacy loaded.
-await page.locator('.course').waitFor();
-await page.locator('.section-nav').getByRole('link', { name: 'Reference' }).click();
+// Out of the top bar: typed into the address bar, so wait for the voice again.
+await page.goto(new URL('/reference', APP).href);
+await page.locator('.reference').waitFor();
+await page.waitForFunction(() => window.__speaker?.hasVoice, null, { timeout: 8000 }).catch(() => {});
 for (const tab of ['Alphabet', 'Nouns', 'Verbs', 'Possessive suffixes', 'Object suffixes']) {
   await page.getByRole('tab', { name: tab }).click();
   const words = page.locator('main button.spoken');
@@ -762,7 +767,7 @@ await p2.keyboard.press('Escape');
 await p2.keyboard.press('Escape');
 await p2.keyboard.press('Escape');
 await p2.getByTestId('home').waitFor();
-await p2.locator('.section-nav').getByRole('link', { name: 'Reference' }).click();
+await p2.goto(new URL('/reference', APP).href);
 await p2.getByRole('tab', { name: 'Possessive suffixes' }).click();
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on Reference (tables scroll inside their box)');
 await p2.screenshot({ path: SHOTS + '08-phone-dark-reference.png' });

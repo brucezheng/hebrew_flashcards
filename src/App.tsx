@@ -9,6 +9,7 @@ import { DevChips, useUnlockAll } from './components/DevChips';
 import { Home } from './components/Home';
 import { LessonScreen } from './components/LessonScreen';
 import { LockedLesson } from './components/LockedLesson';
+import { PracticeScreen } from './components/PracticeScreen';
 import { Reference } from './components/Reference';
 import { SectionNav } from './components/SectionNav';
 import { SettingsMenu } from './components/Settings';
@@ -25,7 +26,7 @@ import { courseLetters } from './data/alphabet';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
-import { buildCourse, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, type Lesson } from './engine/lessons';
+import { buildCourse, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
 import { addReading, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadState, saveState, type Settings } from './engine/storage';
@@ -271,6 +272,15 @@ export function App() {
   const lockOf = (lesson: Lesson) => (unlockAll ? undefined : lockedBy(lesson, lessons, allLessons));
   const lockedLesson = lessonIndex >= 0 ? lockOf(allLessons[lessonIndex]) : undefined;
   const upNext = nextLesson(allLessons, lessons, lockOf);
+  // The practices on the Practice tab; with none, the top bar leaves it out. Dev tools' Unlock all shows every one.
+  const roundsOf = (l: Lesson) => practice[l.id]?.rounds ?? 0;
+  const homePractice = nextPractice(allLessons, upNext, roundsOf, lockOf);
+  // Home's practice counts as unlocked too (it can be what's next before the lesson just before it is done), so the two agree.
+  const unlocked = unlockedPractices(allLessons, lessons, roundsOf, lockOf);
+  const practices = unlockAll ? allLessons.filter((l) => l.kind === 'words') : allLessons.filter((l) => l === homePractice || unlocked.includes(l));
+  const morePractice = allLessons.some((l) => l.kind === 'words' && !practices.includes(l));
+  // Home's practice, at the top of Practice; when Home has none, the furthest one unlocked.
+  const recommendedPractice = homePractice ?? practices.at(-1);
 
   // The tab's title names the screen, for the history menu and bookmarks.
   const appName = ui('app.name').text.trim();
@@ -279,7 +289,9 @@ export function App() {
       ? allLessons[lessonIndex]?.title
       : route.name === 'lessons'
         ? ui('nav.lessons').text.trim()
-        : route.name === 'reference'
+        : route.name === 'practice'
+          ? ui('title.practice').text.trim()
+          : route.name === 'reference'
           ? ui('title.reference').text.trim()
           : route.name === 'legacy'
             ? ui('title.legacy').text.trim()
@@ -300,7 +312,7 @@ export function App() {
     );
   }
 
-  const home = route.name === 'home' || route.name === 'lessons' || route.name === 'reference';
+  const home = route.name === 'home' || route.name === 'lessons' || route.name === 'practice' || route.name === 'reference';
   return (
     <RouterProvider router={router}>
       <div className="app">
@@ -311,7 +323,7 @@ export function App() {
             </span>{' '}
             <span className="brand-text">{appName}</span>
           </Link>
-          <SectionNav route={route} />
+          <SectionNav route={route} practice={practices.length > 0} />
           <div className="top-actions">
             <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
@@ -325,7 +337,7 @@ export function App() {
               apps are silent too, your computer's audio output is stuck; restarting the browser or computer usually fixes it.
             </p>
           )}
-          {/* On Home and Lessons too, not only Reference, since that's where most of the audio is. */}
+          {/* On Home, Lessons and Practice too, not only Reference, since that's where most of the audio is. */}
           {(home || route.name === 'legacy') && speakerState.noVoice && (
             <div className="notice" role="status" data-testid="no-voice">
               <Markdown copy={ui('speech.no-voice')} />
@@ -335,7 +347,7 @@ export function App() {
             <Home
               sections={sections}
               next={upNext}
-              practice={nextPractice(allLessons, upNext, (l) => practice[l.id]?.rounds ?? 0, lockOf)}
+              practice={homePractice}
               done={lessons}
               rounds={practice}
             />
@@ -345,6 +357,17 @@ export function App() {
             <section className="home-section">
               <CourseOutline sections={sections} done={lessons} practice={practice} upNext={upNext?.id} lockOf={lockOf} />
             </section>
+          )}
+
+          {route.name === 'practice' && (
+            <PracticeScreen
+              sections={sections}
+              practices={practices}
+              recommended={recommendedPractice}
+              more={morePractice}
+              done={lessons}
+              rounds={practice}
+            />
           )}
 
           {route.name === 'reference' && <Reference tab={route.tab} />}
