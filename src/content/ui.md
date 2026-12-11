@@ -260,6 +260,14 @@ Greek later stopped using this letter.
 
 Greek added this letter. It doesn't come from a Phoenician one.
 
+## auto-play.pause
+
+Pause autoplay
+
+## auto-play.continue
+
+Continue autoplay
+
 ## trees.hint
 
 Switch letters with the buttons, and tap any letter in a tree to see what it was.

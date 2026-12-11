@@ -9,6 +9,12 @@
 // left to right so a letter stays near what it became: Alep and A share a place,
 // and Waw only has a short way to go as it splits into F, U, V, W and Y. Pick a
 // letter to see its family in every alphabet, and its story (src/content/letter-history.md).
+//
+// At first it plays itself: every few seconds it moves down the tree to the next
+// alphabet, with a loading bar under the one picked, and stops on today's Hebrew.
+// It stops as soon as the learner uses any button in it, and carries on once
+// they've left it alone for 30 seconds. The Pause autoplay button beside the
+// alphabet's name pauses it (AutoPlay.tsx).
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -16,6 +22,7 @@ import { copy, findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { SCRIPTS, olderNamesake, scriptLabel, type HistoryLetter, type ScriptId } from '../data/letterHistory';
 import { closest, familyKey, type LetterHistory } from '../engine/letterHistory';
+import { AutoPlayBar, AutoPlayToggle, useAutoPlay, type AutoPlay } from './AutoPlay';
 import { Glyph, LetterFacts, LetterTree, SCRIPT_BY_ID, sharedHistory } from './LetterTree';
 
 /** How long a letter takes to move to what it became, in ms. */
@@ -57,6 +64,13 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
     const relative = current && closest(current, history.scripts[next], history.byId);
     setSelected(pick ?? relative?.id ?? history.scripts[next][0].id);
   };
+
+  // Auto-play goes through the alphabets in the tree's order, top to bottom, ending on today's Hebrew.
+  const auto = useAutoPlay(root, {
+    count: SCRIPTS.length,
+    index: SCRIPTS.findIndex((s) => s.id === script),
+    advance: (next) => show(SCRIPTS[next].id),
+  });
 
   useLayoutEffect(() => {
     const snap = snapshot.current;
@@ -118,7 +132,7 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
       <Markdown copy={ui('family.hint')} className="family-hint" />
       <div className="family-body">
         <nav className="family-tree" aria-label="Alphabets">
-          <TreeLevel parent={undefined} current={script} onPick={(id) => show(id)} />
+          <TreeLevel parent={undefined} current={script} onPick={(id) => show(id)} auto={auto} />
         </nav>
         <div className="family-main">
           <div className="family-heading">
@@ -127,6 +141,7 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
               {def.via ? `via ${def.via} · ` : ''}
               {def.date}
             </span>
+            <AutoPlayToggle auto={auto} />
           </div>
           <div className="family-stage" ref={stage}>
             <ul className="family-grid" dir="ltr" aria-label={`${scriptLabel(def)} letters`}>
@@ -156,7 +171,7 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
           </div>
           {/* Under the letters, so its length never moves them about. */}
           <Markdown copy={copy('letter-history.md', script)} className="family-about" />
-          <LetterDetail letter={picked} history={history} onPick={show} />
+          <LetterDetail letter={picked} history={history} onPick={show} announce={!auto.playing} />
         </div>
       </div>
       {createPortal(<div className="family-spacer" aria-hidden="true" ref={spacer} />, document.body)}
@@ -165,7 +180,17 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
 }
 
 /** One generation of the tree: the alphabets that came from `parent`, each with its own children under it. */
-function TreeLevel({ parent, current, onPick }: { parent: ScriptId | undefined; current: ScriptId; onPick: (id: ScriptId) => void }) {
+function TreeLevel({
+  parent,
+  current,
+  onPick,
+  auto,
+}: {
+  parent: ScriptId | undefined;
+  current: ScriptId;
+  onPick: (id: ScriptId) => void;
+  auto: AutoPlay;
+}) {
   const level = SCRIPTS.filter((s) => s.parent === parent);
   if (!level.length) return null;
   return (
@@ -181,8 +206,9 @@ function TreeLevel({ parent, current, onPick }: { parent: ScriptId | undefined; 
           >
             <span className="family-node-name">{s.name}</span>
             <span className="family-node-date">{s.via ? `via ${s.via}` : s.date}</span>
+            {s.id === current && <AutoPlayBar auto={auto} />}
           </button>
-          <TreeLevel parent={s.id} current={current} onPick={onPick} />
+          <TreeLevel parent={s.id} current={current} onPick={onPick} auto={auto} />
         </li>
       ))}
     </ul>
@@ -228,16 +254,19 @@ function LetterDetail({
   letter,
   history,
   onPick,
+  announce,
 }: {
   letter: HistoryLetter;
   history: LetterHistory;
   onPick: (script: ScriptId, id: string) => void;
+  /** Reads the facts out when the letter changes: off while auto-play changes it every few seconds. */
+  announce: boolean;
 }) {
   const story = findCopy('letter-history.md', familyKey(letter, history.byId));
   return (
     <section className="family-detail">
       {/* Only the facts are read out when the letter changes, not the whole tree and story. */}
-      <div aria-live="polite">
+      <div aria-live={announce ? 'polite' : 'off'}>
         <LetterFacts letter={letter} />
       </div>
       <LetterTree letter={letter} history={history} onPick={(l) => onPick(l.script, l.id)} />

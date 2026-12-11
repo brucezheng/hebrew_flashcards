@@ -19,12 +19,19 @@
 // is its tab panel: Tab goes to the time picked, the arrow keys move to the time
 // before or after (picking it), Home and End to the first and last, and Tab
 // again into the word. A live region reads the word out when the time changes.
+//
+// At first it plays itself: every few seconds it moves down the timeline to the
+// next time, with a loading bar under the one picked, and stops on the last. It
+// stops as soon as the learner uses any button in it, and carries on once
+// they've left it alone for 30 seconds. The Pause autoplay button beside the
+// time's name pauses it (AutoPlay.tsx).
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { DEFAULT_SOUND_HISTORY, SOUND_HISTORIES } from '../data/soundChanges';
 import { changeSince, ipaText, keyTarget, symbolKeys, transition, type WordHistory } from '../engine/soundChanges';
+import { AutoPlayBar, AutoPlayToggle, useAutoPlay } from './AutoPlay';
 
 /** How long a sound takes to move to where it is in the new pronunciation, in ms. */
 const MOVE_MS = 800;
@@ -69,6 +76,7 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   const ghosts = useRef<HTMLDivElement>(null);
   const snapshot = useRef<Snapshot | null>(null);
   const timeline = useRef<HTMLOListElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const id = useId();
   const tabId = (i: number) => `${id}-time-${i}`;
   const panelId = `${id}-word`;
@@ -80,11 +88,17 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
     setIndex(next);
   };
 
+  // Auto-play goes forward in time, one time after another, and stops on the last.
+  // It holds while a symbol's popover is open, since moving on would close it.
+  const auto = useAutoPlay(root, { count: stages.length, index, advance: pick, hold: picked !== null });
+
   // Up and Left go back in time, Down and Right forward, whichever way the
   // timeline runs (a column on a wide page, a row on a narrow one). It stops at
   // either end: going on from today back to the start isn't how time works.
+  // It goes from the time that has focus, which auto-play may have moved on from.
   const onKeyDown = (e: ReactKeyboardEvent<HTMLOListElement>) => {
-    const next = keyTarget(e.key, index, stages.length);
+    const focused = stages.findIndex((_, i) => document.getElementById(tabId(i)) === e.target);
+    const next = keyTarget(e.key, focused === -1 ? index : focused, stages.length);
     if (next === undefined) return;
     e.preventDefault();
     pick(next);
@@ -122,7 +136,7 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   };
 
   return (
-    <div className="sound-changes" role="group" aria-label={alt}>
+    <div className="sound-changes" role="group" aria-label={alt} ref={root}>
       <Markdown copy={ui('sound-changes.hint')} className="sound-changes-hint" />
       <div className="sound-changes-body">
         <ol className="sound-timeline" role="tablist" aria-label="Points in time" ref={timeline} onKeyDown={onKeyDown}>
@@ -141,14 +155,22 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
               >
                 <span className="sound-timeline-era">{s.era}</span>
                 {s.date && <span className="sound-timeline-date">{s.date}</span>}
+                {i === index && <AutoPlayBar auto={auto} />}
               </button>
             </li>
           ))}
         </ol>
         <div className="sound-changes-main" role="tabpanel" id={panelId} aria-labelledby={tabId(index)} tabIndex={0}>
-          <div className="sound-changes-heading" aria-hidden="true">
-            <span className="sound-changes-era">{current.era}</span>
-            {current.date && <span className="sound-changes-date">{current.date}</span>}
+          <div className="sound-changes-heading">
+            <span className="sound-changes-era" aria-hidden="true">
+              {current.era}
+            </span>
+            {current.date && (
+              <span className="sound-changes-date" aria-hidden="true">
+                {current.date}
+              </span>
+            )}
+            <AutoPlayToggle auto={auto} />
           </div>
           <div className="sound-stage" ref={stage}>
             <div className="sound-ipa" role="group" aria-label="Sounds">
@@ -181,7 +203,8 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
             <div className="sound-ghosts" ref={ghosts} aria-hidden="true" />
             {pickedSound && <SymbolPopover soundId={pickedSound.id} ipa={pickedSound.ipa} onClose={closeSymbol} />}
           </div>
-          <p className="visually-hidden" aria-live="polite">
+          {/* Quiet while auto-play is going, rather than reading out a new word every few seconds. */}
+          <p className="visually-hidden" aria-live={auto.playing ? 'off' : 'polite'}>
             {`${current.era}: spelled ${current.spelling}, pronounced ${ipaText(current)}, roughly "${current.soundsLike}".`}
           </p>
           <dl className="sound-facts" aria-hidden="true">
