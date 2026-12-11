@@ -574,16 +574,20 @@ export function parseReadingTotals(v: unknown): ReadingTotals | undefined {
 type Random = () => number;
 
 /**
- * How likely a word is to be picked, from how often it occurs. The square root
- * keeps the most common words coming up often without crowding out the rest.
+ * How likely a word is to be picked: a root of how often it occurs. The square
+ * root (2, the default) keeps the most common words coming up often without
+ * crowding out the rest. A practice can take a higher root, such as the cube
+ * root (3), to even things out more, so the rarer words come up more.
  */
-const weight = (item: WordItem) => Math.sqrt(item.count);
+export const FREQUENCY_ROOT = 2;
 
-/** Up to `count` different words, picked at random in proportion to their weight. */
-export function pickWords(bank: WordItem[], count: number, random: Random = Math.random): WordItem[] {
+const weight = (item: WordItem, root: number) => Math.pow(item.count, 1 / root);
+
+/** Up to `count` different words, picked at random in proportion to their weight (the `root` of their count). */
+export function pickWords(bank: WordItem[], count: number, random: Random = Math.random, root = FREQUENCY_ROOT): WordItem[] {
   // Weighted sampling without replacement (Efraimidis–Spirakis): sort by random^(1/weight).
   return bank
-    .map((item) => ({ item, key: Math.pow(random(), 1 / weight(item)) }))
+    .map((item) => ({ item, key: Math.pow(random(), 1 / weight(item, root)) }))
     .sort((a, b) => b.key - a.key)
     .slice(0, count)
     .map(({ item }) => item);
@@ -646,7 +650,8 @@ export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count =
 /**
  * A round of words, easiest first (see easiestFirst) or shuffled (`order`). With a plan: its
  * required words, then words missed earlier (as many as fit), then its filler.
- * Without one: the missed words, then fresh ones picked from the bank.
+ * Without one: the missed words, then fresh ones picked from the bank, by the
+ * `root` of how often they occur (see pickWords).
  */
 export function startWordPractice(
   bank: WordItem[],
@@ -654,7 +659,7 @@ export function startWordPractice(
   random: Random = Math.random,
   count = WORDS_PER_SESSION,
   plan?: PlannedRound,
-  order: WordOrder = 'easiest-first',
+  { order = 'easiest-first', root = FREQUENCY_ROOT }: { order?: WordOrder; root?: number } = {},
 ): WordPractice {
   const byWord = new Map(bank.map((item) => [item.word, item]));
   const required = plan?.required ?? [];
@@ -665,7 +670,7 @@ export function startWordPractice(
   const filler = (plan?.filler ?? []).filter((w) => !again.includes(w));
   const chosen = [...required, ...again, ...filler].slice(0, count);
   const rest = bank.filter((item) => !chosen.includes(item));
-  const picked = [...chosen, ...pickWords(rest, count - chosen.length, random)];
+  const picked = [...chosen, ...pickWords(rest, count - chosen.length, random, root)];
   const words = order === 'shuffled' ? shuffle(picked, random) : picked.sort(easiestFirst);
   return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
 }

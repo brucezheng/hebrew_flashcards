@@ -54,6 +54,8 @@ interface LessonOrder {
   roundSize?: number;
   /** 'words' lessons: 'shuffled' asks each round's words in a random order, rather than shortest first (the default, 'easiest-first'). */
   wordOrder?: 'easiest-first' | 'shuffled';
+  /** 'words' lessons: words are picked in proportion to this root of how often they occur: 3 for the cube root, which brings up rare words more than the default square root (FREQUENCY_ROOT). */
+  frequencyRoot?: number;
   /** An earlier lesson that has to be complete before this one opens (locked until then). */
   requires?: string;
   /** 'review' lessons: the earlier lesson in its section the review starts from (default: the section's first). */
@@ -122,7 +124,8 @@ const OUTLINE: SectionOrder[] = [
           { id: 'letter-variants-review', kind: 'review', requires: 'transliteration' },
           // Sight Reading Words' words, with their letter variants (שׁ, בּ, וֹ…) written in. Every round is 25 words, as many as Sight Reading Words gets to.
           // Shuffled: by now short words like על are old friends, and shortest first put them at the start of every round.
-          { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, wordOrder: 'shuffled', requires: 'transliteration' },
+          // Cube root: common words still come up more, but less than in Sight Reading Words, so more of the rare ones get a turn.
+          { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
         ],
       },
     ],
@@ -248,7 +251,7 @@ export function readingPages(
   return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, exercises };
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize, wordOrder }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize, wordOrder, frequencyRoot }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -265,6 +268,8 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   if (roundsToComplete !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundsToComplete\``);
   if (roundsToComplete !== undefined && !(Number.isInteger(roundsToComplete) && roundsToComplete > 0)) throw new Error(`Lesson ${id}: \`roundsToComplete\` needs a whole number above 0, not ${roundsToComplete}`);
   if (roundSize !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundSize\``);
+  if (frequencyRoot !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`frequencyRoot\``);
+  if (frequencyRoot !== undefined && !(Number.isFinite(frequencyRoot) && frequencyRoot >= 1)) throw new Error(`Lesson ${id}: \`frequencyRoot\` needs a number of 1 or more, not ${frequencyRoot}`);
   if (wordOrder !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`wordOrder\``);
   if (roundSize !== undefined && !(Number.isInteger(roundSize) && roundSize > 0)) throw new Error(`Lesson ${id}: \`roundSize\` needs a whole number above 0, not ${roundSize}`);
   const intro = copy(file, null);
@@ -286,6 +291,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
     roundsToComplete,
     roundSize,
     wordOrder,
+    frequencyRoot,
   };
 }
 

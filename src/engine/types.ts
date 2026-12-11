@@ -159,6 +159,8 @@ export interface LessonDef {
   roundSize?: number;
   /** 'words' lessons: how each round orders its words (default 'easiest-first'; see WordOrder in words.ts). */
   wordOrder?: 'easiest-first' | 'shuffled';
+  /** 'words' lessons: words are picked in proportion to this root of how often they occur (default FREQUENCY_ROOT, the square root; see pickWords). */
+  frequencyRoot?: number;
 }
 
 /** A section of the course: its own lessons, then its subsections. */

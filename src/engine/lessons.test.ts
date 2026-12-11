@@ -564,6 +564,11 @@ describe('Practice: Sight Reading Letter Variants', () => {
     expect(practice.rounds?.order).toBe('shuffled');
     expect(lesson('transliteration').rounds?.order).toBe('easiest-first');
   });
+
+  it('picks words by the cube root of how often they occur, where Sight Reading Words takes the square root', () => {
+    expect(practice.rounds?.frequencyRoot).toBe(3);
+    expect(lesson('transliteration').rounds?.frequencyRoot).toBe(2);
+  });
 });
 
 describe('alphabet lessons', () => {

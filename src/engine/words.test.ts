@@ -423,6 +423,19 @@ describe('word practice', () => {
     expect(once.filter((w) => seen.has(w.word)).length).toBeGreaterThan(once.length * 0.9);
   });
 
+  it('brings up rare words more with the cube root than the square root', () => {
+    const bank = words.words;
+    const times = (root: number) => {
+      const seen = new Map<string, number>();
+      for (let seed = 1; seed <= 400; seed++) for (const w of pickWords(bank, WORDS_PER_SESSION, seeded(seed), root)) seen.set(w.word, (seen.get(w.word) ?? 0) + 1);
+      return seen;
+    };
+    const [square, cube] = [times(2), times(3)];
+    const rare = (seen: Map<string, number>) => bank.filter((w) => w.count === 1).reduce((n, w) => n + (seen.get(w.word) ?? 0), 0);
+    expect(cube.get('אלהים')!).toBeLessThan(square.get('אלהים')!);
+    expect(rare(cube)).toBeGreaterThan(rare(square));
+  });
+
   it('starts with short, common words and works up to longer ones', () => {
     for (let seed = 1; seed <= 50; seed++) {
       const { words: round } = startWordPractice(words.words, [], seeded(seed));
@@ -609,7 +622,7 @@ describe('word practice', () => {
       const firsts = new Set<string>();
       let shortestFirst = 0;
       for (let seed = 1; seed <= 50; seed++) {
-        const { words: round } = startWordPractice(variants.words, [], seeded(seed), size, undefined, 'shuffled');
+        const { words: round } = startWordPractice(variants.words, [], seeded(seed), size, undefined, { order: 'shuffled' });
         expect(round).toHaveLength(size);
         expect(new Set(round).size).toBe(size);
         firsts.add(round[0].word);

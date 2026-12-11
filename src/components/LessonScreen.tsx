@@ -479,7 +479,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
                 Math.random,
                 lesson.rounds?.size ?? wordsInRound(round),
                 plannedRounds(lesson.words, undefined, lesson.rounds?.size, lesson.rounds?.order)[round],
-                lesson.rounds?.order,
+                { order: lesson.rounds?.order, root: lesson.rounds?.frequencyRoot },
               )
         }
         words={lesson.words}
