@@ -8,8 +8,9 @@
 // carry on. Clicking elsewhere in the demo or on the page doesn't stop it. A
 // "Pause autoplay" button holds it (for good, until they press "Continue
 // autoplay"), and while it's stopped, "Continue autoplay" carries on at once.
-// It also holds while one of the demo's controls has keyboard focus, so a step
-// never changes under someone tabbing through it. With reduced motion asked for,
+// It also holds while anything in the demo has keyboard focus, so a step never
+// changes under someone tabbing through it, and while the demo says to hold
+// (`hold`), like while a popover is open. With reduced motion asked for,
 // it doesn't play at all.
 //
 //   const auto = useAutoPlay(rootRef, { count: steps.length, index, advance: setIndex });
@@ -38,6 +39,12 @@ export interface AutoPlayOptions {
   loop?: boolean;
   /** How long the learner leaves the demo alone, after using it, before it carries on, in ms. */
   resumeMs?: number;
+  /**
+   * Holds while true, as if the learner were still using the demo, like while a
+   * popover the step change would close is open. The wait to carry on starts
+   * once it's false again.
+   */
+  hold?: boolean;
 }
 
 export interface AutoPlay {
@@ -62,9 +69,9 @@ export interface AutoPlay {
 }
 
 /**
- * What counts as one of a demo's own controls. A tab panel can take focus, so
- * the keyboard can get to it, but it's a region to read, not a control: a click
- * on its text isn't using the demo.
+ * What counts as one of a demo's own controls, for a click or a key. A tab panel
+ * can take focus, so the keyboard can get to it, but it's a region to read, not
+ * a control: a click on its text isn't using the demo.
  */
 const CONTROLS =
   'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="slider"], [tabindex]:not([tabindex="-1"]):not([role="tabpanel"])';
@@ -79,9 +86,20 @@ function controlIn(root: Element | null, target: EventTarget | null): boolean {
   return !!control && root.contains(control) && !control.hasAttribute(TOGGLE);
 }
 
+/**
+ * Whether keyboard focus on `target` holds auto-play: anything in `root` that
+ * can take focus, a tab panel or a popover included, since the step changing
+ * would change what's being read. But for the Pause autoplay button.
+ */
+function focusHolds(root: Element, target: EventTarget | null): boolean {
+  return (
+    target instanceof Element && root.contains(target) && !target.closest(`[${TOGGLE}]`) && target.matches(':focus-visible')
+  );
+}
+
 export function useAutoPlay(
   ref: RefObject<Element | null>,
-  { count, index, advance, ms = AUTO_PLAY_MS, loop = false, resumeMs = AUTO_PLAY_RESUME_MS }: AutoPlayOptions,
+  { count, index, advance, ms = AUTO_PLAY_MS, loop = false, resumeMs = AUTO_PLAY_RESUME_MS, hold = false }: AutoPlayOptions,
 ): AutoPlay {
   const off = useReducedMotion();
   /** The learner pressed Pause autoplay. */
@@ -97,10 +115,10 @@ export function useAutoPlay(
 
   // Carries on once the learner has left the demo alone long enough. Using it again starts the wait over.
   useEffect(() => {
-    if (usedAt === null || paused) return;
+    if (usedAt === null || paused || hold) return;
     const timer = setTimeout(() => setUsedAt(null), resumeMs);
     return () => clearTimeout(timer);
-  }, [usedAt, paused, resumeMs]);
+  }, [usedAt, paused, hold, resumeMs]);
 
   useEffect(() => {
     const root = ref.current;
@@ -117,7 +135,7 @@ export function useAutoPlay(
     // control that stops the event still stops auto-play first.
     // Keyboard focus only (:focus-visible): a click leaves focus on the button
     // in some browsers, and that mustn't hold it past the 30 seconds.
-    const onFocus = (e: Event) => setFocused(controlIn(root, e.target) && (e.target as Element).matches(':focus-visible'));
+    const onFocus = (e: Event) => setFocused(focusHolds(root, e.target));
     const onBlur = (e: Event) => {
       if (!root.contains((e as FocusEvent).relatedTarget as Node | null)) setFocused(false);
     };
@@ -138,7 +156,7 @@ export function useAutoPlay(
     stop: () => setUsedAt(Date.now()),
     index,
     ms,
-    paused: !onScreen || paused || focused,
+    paused: !onScreen || paused || focused || hold,
     done: () => {
       if (next !== null) advance(next);
     },

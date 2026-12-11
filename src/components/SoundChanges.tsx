@@ -89,13 +89,16 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
   };
 
   // Auto-play goes forward in time, one time after another, and stops on the last.
-  const auto = useAutoPlay(root, { count: stages.length, index, advance: pick });
+  // It holds while a symbol's popover is open, since moving on would close it.
+  const auto = useAutoPlay(root, { count: stages.length, index, advance: pick, hold: picked !== null });
 
   // Up and Left go back in time, Down and Right forward, whichever way the
   // timeline runs (a column on a wide page, a row on a narrow one). It stops at
   // either end: going on from today back to the start isn't how time works.
+  // It goes from the time that has focus, which auto-play may have moved on from.
   const onKeyDown = (e: ReactKeyboardEvent<HTMLOListElement>) => {
-    const next = keyTarget(e.key, index, stages.length);
+    const focused = stages.findIndex((_, i) => document.getElementById(tabId(i)) === e.target);
+    const next = keyTarget(e.key, focused === -1 ? index : focused, stages.length);
     if (next === undefined) return;
     e.preventDefault();
     pick(next);
@@ -200,7 +203,8 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
             <div className="sound-ghosts" ref={ghosts} aria-hidden="true" />
             {pickedSound && <SymbolPopover soundId={pickedSound.id} ipa={pickedSound.ipa} onClose={closeSymbol} />}
           </div>
-          <p className="visually-hidden" aria-live="polite">
+          {/* Quiet while auto-play is going, rather than reading out a new word every few seconds. */}
+          <p className="visually-hidden" aria-live={auto.playing ? 'off' : 'polite'}>
             {`${current.era}: spelled ${current.spelling}, pronounced ${ipaText(current)}, roughly "${current.soundsLike}".`}
           </p>
           <dl className="sound-facts" aria-hidden="true">
