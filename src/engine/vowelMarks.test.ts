@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { letters, vowels } from '../data/alphabet';
-import { PRONUNCIATIONS, VOWEL_RECORDINGS, VOWEL_SOUNDS } from '../data/vowelSounds';
+import { PRONUNCIATIONS, stepPronunciations, VOWEL_RECORDINGS, VOWEL_SOUNDS } from '../data/vowelSounds';
 import { nfc } from './hebrew';
 import { GUTTURALS, lettersFor, pointed, syllable, takesVowel, vowelMarks } from './vowelMarks';
 
@@ -49,8 +49,16 @@ describe('vowel marks', () => {
   });
 
   it('have a sound in each pronunciation, and every recording is in public/audio', () => {
-    for (const { id } of PRONUNCIATIONS) expect(Object.keys(VOWEL_SOUNDS[id]).sort(), id).toEqual(marks.map((v) => v.name).sort());
+    for (const id of PRONUNCIATIONS) expect(Object.keys(VOWEL_SOUNDS[id]).sort(), id).toEqual(marks.map((v) => v.name).sort());
     const inPublic = Object.keys(import.meta.glob('../../public/audio/vowels/*', { query: '?url', eager: true }));
     for (const { file } of Object.values(VOWEL_RECORDINGS)) expect(inPublic, file).toContain(`../../public/audio/${file}`);
+  });
+
+  it("take each chart step's pronunciation from the demo's parameter", () => {
+    expect(stepPronunciations('tiberian, Tiberian,modern', 3)).toEqual(['tiberian', 'tiberian', 'modern']);
+    expect(stepPronunciations('tiberian,modern', 4)).toEqual(['tiberian', 'modern', 'modern', 'modern']);
+    expect(stepPronunciations(undefined, 2)).toEqual(['modern', 'modern']);
+    expect(stepPronunciations('tiberian', 0)).toEqual(['tiberian']);
+    expect(() => stepPronunciations('ashkenazi', 1)).toThrow();
   });
 });

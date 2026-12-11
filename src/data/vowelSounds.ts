@@ -15,10 +15,26 @@
 
 export type Pronunciation = 'modern' | 'tiberian';
 
-export const PRONUNCIATIONS: { id: Pronunciation; label: string }[] = [
-  { id: 'modern', label: 'Modern' },
-  { id: 'tiberian', label: 'Tiberian' },
-];
+export const PRONUNCIATIONS: Pronunciation[] = ['modern', 'tiberian'];
+
+const isPronunciation = (p: string): p is Pronunciation => (PRONUNCIATIONS as string[]).includes(p);
+
+/**
+ * Which pronunciation each step of the chart shows, from the demo's
+ * `pronunciation` parameter: one per step, separated by commas
+ * (`tiberian,tiberian,modern`). Steps past the end of the list keep the last
+ * one; with none given, it's Modern. Throws on a name it doesn't know, which the
+ * content tests catch.
+ */
+export function stepPronunciations(param: string | undefined, count: number): Pronunciation[] {
+  const given = (param ?? '')
+    .split(',')
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+  for (const p of given) if (!isPronunciation(p)) throw new Error(`Unknown pronunciation "${p}"`);
+  const list = given as Pronunciation[];
+  return Array.from({ length: Math.max(1, count) }, (_, i) => list[Math.min(i, list.length - 1)] ?? 'modern');
+}
 
 export interface VowelRecording {
   /** In public/audio/. */
@@ -90,7 +106,7 @@ export const soundKey = (pronunciation: Pronunciation, vowel: string) => `vowel:
 /** Every vowel's recording, by its sound key, for `speaker.addSounds`. */
 export function vowelSoundFiles(): Record<string, string> {
   const files: Record<string, string> = {};
-  for (const { id } of PRONUNCIATIONS)
+  for (const id of PRONUNCIATIONS)
     for (const [vowel, { recording }] of Object.entries(VOWEL_SOUNDS[id])) files[soundKey(id, vowel)] = VOWEL_RECORDINGS[recording].file;
   return files;
 }

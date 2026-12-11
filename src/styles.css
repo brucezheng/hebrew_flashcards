@@ -2222,8 +2222,94 @@ button.sound:focus-visible {
   text-align: initial;
 }
 
+/* Which pronunciation the chart shows, over it. It fades in afresh when a step
+   changes the pronunciation. */
+.vowel-chart-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.vowel-chart-name {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.vowel-chart-when {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.vowel-chart-heading.is-new {
+  animation: vowel-chart-in 0.5s ease both;
+}
+
+/* The sound is what the steps are about: on its own line, under the
+   transliteration, and bigger. */
 .vowel-chart-ipa {
+  position: relative;
+  display: block;
+  margin-top: 0.2rem;
   font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* A sound that changed with the pronunciation: the old one rises and fades out
+   as the new one rises into its place, highlighted like the sound changes demo's. */
+.vowel-chart-ipa-was {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: vowel-ipa-out 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+.vowel-chart-ipa-now.is-changed {
+  display: inline-block;
+  margin: 0 -0.15em;
+  padding: 0 0.15em;
+  border-radius: 4px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  animation: vowel-ipa-in 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+@keyframes vowel-chart-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vowel-ipa-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.9em);
+  }
+}
+
+@keyframes vowel-ipa-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.9em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vowel-chart-heading.is-new,
+  .vowel-chart-ipa-now.is-changed {
+    animation: none;
+  }
+
+  .vowel-chart-ipa-was {
+    display: none;
+  }
 }
 
 .vowel-chart-credit {

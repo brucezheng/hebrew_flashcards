@@ -256,6 +256,22 @@ Pick a vowel mark, then a letter to put it on.
 
 When Shewa is silent, it's just `{translit}`.
 
+## vowels.modern
+
+Modern
+
+## vowels.modern-when
+
+Israeli Hebrew today
+
+## vowels.tiberian
+
+Tiberian
+
+## vowels.tiberian-when
+
+The Masoretes of Tiberias, around 900 CE
+
 ## vowels.credit
 
 Vowel recordings by Denelson83 and TFighterPilot, via [Wikimedia Commons](https://commons.wikimedia.org/), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

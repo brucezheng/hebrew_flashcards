@@ -1,10 +1,15 @@
 // The Vowel Marks lesson's demos.
 //
 // `vowel-chart`: every vowel mark as a tile, like the alphabet chart, each on
-// Alef, which is silent, with its transliteration and its sound in IPA. A
-// Modern / Tiberian switch picks the pronunciation (src/data/vowelSounds.ts).
+// Alef, which is silent, with its transliteration and its sound in IPA, under a
+// header naming the pronunciation, Modern or Tiberian (src/data/vowelSounds.ts).
 // Click a tile to hear its vowel, a recording of the vowel on its own; Play
-// plays them all in order.
+// plays them all in order. It's a stepped explainer, like the abjad steps: the
+// numbered list written straight after it is its steps, and
+// `?pronunciation=tiberian,tiberian,modern` says which pronunciation each step
+// shows (the last one carries on). When a step changes the pronunciation, the
+// header fades over and each sound that changed rises out as the new one rises
+// in, highlighted. With no steps written, a Modern / Tiberian switch picks it.
 //
 // `vowel-on-letter`: pick a vowel mark, then any letter it goes on, and see the
 // two together, big, with how it reads. It has no sound. Bet, Kaf and Pe
@@ -16,10 +21,10 @@
 
 import { useMemo, useState } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
-import { ui } from '../copy/content';
+import { ui, type UiKey } from '../copy/content';
 import { speaker } from '../audio/speaker';
 import { letters, vowels } from '../data/alphabet';
-import { PRONUNCIATIONS, soundKey, VOWEL_SOUNDS, vowelSoundFiles, type Pronunciation } from '../data/vowelSounds';
+import { PRONUNCIATIONS, soundKey, stepPronunciations, VOWEL_SOUNDS, vowelSoundFiles, type Pronunciation } from '../data/vowelSounds';
 import { nfc } from '../engine/hebrew';
 import { lettersFor, pointed, syllable, takesVowel, vowelMarks } from '../engine/vowelMarks';
 import type { VowelEntry } from '../engine/types';
@@ -27,6 +32,7 @@ import { DageshSwitch, HARDENED } from './DageshAlphabet';
 import type { DemoProps } from './demos';
 import { He } from './Hebrew';
 import { LetterChart } from './LetterChart';
+import { TourNav, useTourSteps } from './tour';
 import { Translit } from './Translit';
 
 const MARKS = vowelMarks(vowels);
@@ -49,8 +55,36 @@ export function RedVowel({ form, letter, className = '' }: { form: string; lette
 
 speaker.addSounds(vowelSoundFiles());
 
-export function VowelChart({ alt }: DemoProps) {
-  const [pronunciation, setPronunciation] = useState<Pronunciation>('modern');
+/** A label from src/content/ui.md. */
+const label = (key: UiKey) => ui(key).text.trim();
+const PRONUNCIATION_KEYS: Record<Pronunciation, { name: UiKey; when: UiKey }> = {
+  modern: { name: 'vowels.modern', when: 'vowels.modern-when' },
+  tiberian: { name: 'vowels.tiberian', when: 'vowels.tiberian-when' },
+};
+const ipaOf = (pronunciation: Pronunciation, name: string) => VOWEL_SOUNDS[pronunciation][name]?.ipa ?? '';
+
+export function VowelChart({ alt, params = {}, steps = [] }: DemoProps) {
+  const stepped = steps.length > 0;
+  const plan = useMemo(() => {
+    try {
+      return stepPronunciations(params.pronunciation, steps.length);
+    } catch {
+      return stepPronunciations(undefined, steps.length); // a typo in the copy: the content tests catch it
+    }
+  }, [params.pronunciation, steps.length]);
+  const { step, go, move, onKeyDown, onKeyUp } = useTourSteps(steps.length || 1);
+  const [switched, setSwitched] = useState<Pronunciation>('modern');
+  const pronunciation = stepped ? plan[step] : switched;
+
+  // The pronunciation shown before this one, while its sounds animate into this
+  // one's; the ones that changed stay highlighted until the next change.
+  const [shown, setShown] = useState(pronunciation);
+  const [from, setFrom] = useState<Pronunciation | null>(null);
+  if (shown !== pronunciation) {
+    setFrom(shown);
+    setShown(pronunciation);
+  }
+
   const items = useMemo(
     () =>
       MARKS.map((v) => {
@@ -59,29 +93,81 @@ export function VowelChart({ alt }: DemoProps) {
       }),
     [pronunciation],
   );
-  const ipa = (name: string) => VOWEL_SOUNDS[pronunciation][name]?.ipa;
+  const { name, when } = PRONUNCIATION_KEYS[pronunciation];
+  const text = (html: string) => <div className="card-tour-text markdown" dangerouslySetInnerHTML={{ __html: html }} />;
+
   return (
-    <div className="vowel-chart" role="group" aria-label={alt} data-pronunciation={pronunciation}>
-      <div className="segmented" role="group" aria-label="Pronunciation">
-        {PRONUNCIATIONS.map((p) => (
-          <button key={p.id} type="button" aria-pressed={p.id === pronunciation} onClick={() => setPronunciation(p.id)}>
-            {p.label}
-          </button>
-        ))}
+    // Focusable when it has steps, so ← and → work once it's clicked or tabbed to.
+    <figure
+      className={`vowel-chart${stepped ? ' card-tour' : ''}`}
+      aria-label={alt}
+      data-pronunciation={pronunciation}
+      tabIndex={stepped ? 0 : undefined}
+      onKeyDown={stepped ? onKeyDown : undefined}
+      onKeyUp={stepped ? onKeyUp : undefined}
+    >
+      {/* Keyed on the pronunciation, so it fades in afresh when that changes. */}
+      <div key={pronunciation} className={`vowel-chart-heading${from ? ' is-new' : ''}`} aria-live="polite">
+        <span className="vowel-chart-name">{label(name)}</span>
+        <span className="vowel-chart-when">{label(when)}</span>
       </div>
+      {!stepped && (
+        <div className="segmented" role="group" aria-label="Pronunciation">
+          {PRONUNCIATIONS.map((p) => (
+            <button key={p} type="button" aria-pressed={p === pronunciation} onClick={() => setSwitched(p)}>
+              {label(PRONUNCIATION_KEYS[p].name)}
+            </button>
+          ))}
+        </div>
+      )}
       <LetterChart
         items={items}
         alphabet
         label={alt}
         glyph={(item) => <RedVowel form={item.id} letter={CARRIER} />}
-        subtitle={(item) => (
-          <>
-            {item.translit} <span className="vowel-chart-ipa">[{ipa(item.name)}]</span>
-          </>
-        )}
+        subtitle={(item) => <VowelIpa translit={item.translit} ipa={ipaOf(pronunciation, item.name)} was={from ? ipaOf(from, item.name) : undefined} />}
       />
       <Markdown copy={ui('vowels.credit')} className="vowel-chart-credit" />
-    </div>
+      {stepped && (
+        <div className="card-tour-tip scroll-tour-under" data-side="under">
+          {/* Every step's text takes up the same place, all but this one unseen, so the page doesn't jump. */}
+          <div className="scroll-tour-texts">
+            <div aria-live="polite">{text(steps[step] ?? '')}</div>
+            {steps.map((html, n) => (
+              <div key={n} className="scroll-tour-sizer" aria-hidden="true" inert>
+                {text(html)}
+              </div>
+            ))}
+          </div>
+          <TourNav step={step} count={steps.length} go={go} move={move} />
+        </div>
+      )}
+    </figure>
+  );
+}
+
+/**
+ * A tile's transliteration and its sound in IPA. When the pronunciation has
+ * just changed and the sound with it, the old sound rises and fades out as the
+ * new one rises into its place, highlighted (like the sound changes demo), and
+ * stays highlighted until the next change.
+ */
+function VowelIpa({ translit, ipa, was }: { translit: string; ipa: string; was?: string }) {
+  const changed = was !== undefined && was !== ipa;
+  return (
+    <>
+      {translit}{' '}
+      <span className="vowel-chart-ipa">
+        {changed && (
+          <span key={`was-${was}`} className="vowel-chart-ipa-was" aria-hidden="true">
+            [{was}]
+          </span>
+        )}
+        <span key={`${was ?? ''}-${ipa}`} className={changed ? 'vowel-chart-ipa-now is-changed' : 'vowel-chart-ipa-now'}>
+          [{ipa}]
+        </span>
+      </span>
+    </>
   );
 }
 
