@@ -7,7 +7,7 @@ import { isMark, nfc, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, WordBankEntry } from './types';
-import { BARE_SHIN, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type WordItem, type WordLetter, type WordOrder } from './words';
+import { BARE_SHIN, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
 export type { Direction } from './types';
 
@@ -107,6 +107,8 @@ export interface Rounds {
   order: WordOrder;
   /** The root of a word's count that it's picked in proportion to (FREQUENCY_ROOT unless the lesson says otherwise; see pickWords). */
   frequencyRoot: number;
+  /** Words new to the learner that the planned rounds make room for (see plannedRounds). */
+  fresh?: FreshWords;
 }
 
 /** A letter as the lessons teach it: everything on its lesson page but the tip. */
@@ -273,6 +275,10 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
                 size: lesson.roundSize,
                 order: lesson.wordOrder ?? 'easiest-first',
                 frequencyRoot: lesson.frequencyRoot ?? FREQUENCY_ROOT,
+                fresh: lesson.freshInPlan && {
+                  words: words.filter((w) => !lesson.freshInPlan!.seen.some((s) => stripPoints(nfc(s.word)) === stripPoints(w.word))).map((w) => w.word),
+                  count: lesson.freshInPlan.count,
+                },
               }
             : undefined,
         requires: lesson.requires,

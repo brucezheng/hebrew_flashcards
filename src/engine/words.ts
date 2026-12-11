@@ -603,6 +603,13 @@ export function easiestFirst(a: WordItem, b: WordItem): number {
 /** The round the `j`th card goes to, dealing back and forth: 0, 1, 1, 0, 0, 1… for two rounds. */
 const dealtTo = (j: number, rounds: number) => (Math.floor(j / rounds) % 2 === 0 ? j % rounds : rounds - 1 - (j % rounds));
 
+/** New words in a practice, and how many of them its planned rounds ask (see plannedRounds). */
+export interface FreshWords {
+  /** The words, NFC, as in the bank. */
+  words: string[];
+  count: number;
+}
+
 /**
  * A round chosen ahead of time. `required` words are always asked; `filler`
  * words make way for words missed earlier.
@@ -620,10 +627,22 @@ export interface PlannedRound {
  * out, and all of them are split easiest first, so the first round is the
  * easiest. 'shuffled' deals them out by how common they are instead, back
  * and forth (1, 2, 2, 1, 1, 2…) so neither round gets the short ones or the
- * common ones. The same for everyone; later rounds are
- * drawn at random.
+ * common ones. The same for everyone; later rounds are drawn at random.
+ *
+ * `fresh`: words the learner hasn't practised before (by word, NFC), and how
+ * many of them the planned rounds ask, counting any required ones. They come
+ * before the common filler, so a practice that adds new words to old ones
+ * gets to them before it's complete, rather than only in later rounds. Those
+ * that occur more than once are taken first; the rest are spread evenly
+ * through the ones that occur once, shortest to longest, so they aren't all
+ * the shortest.
  */
-export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count = WORDS_PER_SESSION, order: WordOrder = 'easiest-first'): PlannedRound[] {
+export function plannedRounds(
+  bank: WordItem[],
+  rounds = PLANNED_ROUNDS,
+  count = WORDS_PER_SESSION,
+  { order = 'easiest-first', fresh }: { order?: WordOrder; fresh?: FreshWords } = {},
+): PlannedRound[] {
   const has = (w: WordItem, letter: string) => w.letters.some((l) => l.letter === letter);
   const letters = [...new Set(bank.flatMap((w) => w.letters.map((l) => l.letter)))];
   const rarity = (letter: string) => bank.filter((w) => has(w, letter)).length;
@@ -634,10 +653,21 @@ export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count =
     required.push(bank.filter((w) => has(w, letter)).sort(commonest)[0]);
   }
   if (required.length > rounds * count) throw new Error(`Covering every letter takes ${required.length} words, more than ${rounds} rounds hold`);
-  const filler = bank
-    .filter((w) => !required.includes(w))
-    .sort(commonest)
-    .slice(0, rounds * count - required.length);
+  const slots = rounds * count - required.length;
+  const isFresh = (w: WordItem) => fresh?.words.includes(w.word) ?? false;
+  const freshLeft = bank.filter((w) => isFresh(w) && !required.includes(w)).sort(commonest);
+  const take = Math.min(slots, freshLeft.length, Math.max(0, (fresh?.count ?? 0) - required.filter(isFresh).length));
+  const repeated = freshLeft.filter((w) => w.count > 1).slice(0, take);
+  const once = freshLeft.filter((w) => !repeated.includes(w));
+  const spread = take - repeated.length;
+  const freshFiller = [...repeated, ...Array.from({ length: spread }, (_, i) => once[Math.floor((i * once.length) / spread)])];
+  const filler = [
+    ...freshFiller,
+    ...bank
+      .filter((w) => !required.includes(w) && !freshFiller.includes(w))
+      .sort(commonest)
+      .slice(0, slots - take),
+  ];
   const all = [...required, ...filler].sort(order === 'shuffled' ? commonest : easiestFirst);
   return Array.from({ length: rounds }, (_, i) => {
     const words = order === 'shuffled' ? all.filter((_, j) => dealtTo(j, rounds) === i) : all.slice(i * count, (i + 1) * count);

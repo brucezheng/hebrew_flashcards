@@ -634,7 +634,7 @@ describe('word practice', () => {
     });
 
     it('plans the first two rounds to cover every letter, without giving the first the short words', () => {
-      const plan = plannedRounds(variants.words, PLANNED_ROUNDS, size, 'shuffled');
+      const plan = plannedRounds(variants.words, PLANNED_ROUNDS, size, { order: 'shuffled', fresh: variants.rounds!.fresh });
       const asked = plan.map((r) => [...r.required, ...r.filler]);
       expect(asked.map((r) => r.length)).toEqual([size, size]);
       expect(new Set(asked.flat()).size).toBe(2 * size);
@@ -647,6 +647,21 @@ describe('word practice', () => {
       // Easiest first, the first round would get the short half.
       const easy = plannedRounds(variants.words, PLANNED_ROUNDS, size).map((r) => [...r.required, ...r.filler]);
       expect(length(easy[1]) - length(easy[0])).toBeGreaterThan(1);
+    });
+
+    it("asks 20 of Psalm 1's new words in the two rounds that complete it, spread over both and over their lengths", () => {
+      const fresh = variants.rounds!.fresh!;
+      expect(fresh.words).toHaveLength(42);
+      expect(fresh.count).toBe(20);
+      const plan = plannedRounds(variants.words, PLANNED_ROUNDS, size, { order: 'shuffled', fresh }).map((r) => [...r.required, ...r.filler]);
+      const isFresh = (w: WordItem) => fresh.words.includes(w.word);
+      expect(plan.flat().filter(isFresh)).toHaveLength(20);
+      for (const r of plan) expect(r.filter(isFresh).length).toBeGreaterThanOrEqual(8);
+      const lengths = new Set(plan.flat().filter(isFresh).map((w) => w.letters.length));
+      expect(lengths.size).toBeGreaterThanOrEqual(4);
+      // Without it, only the few common ones make it in.
+      const without = plannedRounds(variants.words, PLANNED_ROUNDS, size, { order: 'shuffled' }).flatMap((r) => [...r.required, ...r.filler]);
+      expect(without.filter(isFresh).length).toBeLessThan(5);
     });
   });
 

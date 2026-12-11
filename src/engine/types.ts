@@ -161,6 +161,12 @@ export interface LessonDef {
   wordOrder?: WordOrder;
   /** 'words' lessons: words are picked in proportion to this root of how often they occur (default FREQUENCY_ROOT, the square root; see pickWords). */
   frequencyRoot?: number;
+  /**
+   * 'words' lessons: make room in the planned rounds for `count` words that
+   * aren't in `seen` (an earlier practice's bank; compared without points),
+   * so a learner meets the new words before the lesson is complete.
+   */
+  freshInPlan?: { seen: WordBankEntry[]; count: number };
 }
 
 /**
