@@ -2338,6 +2338,66 @@ button.sound:focus-visible {
   line-height: 1.35;
 }
 
+/* The vowel marks sorted by quality and length (VowelGroups): the switch and the
+   two toggles, then the tiles in a grid whose rows and columns are the groups. */
+.vowel-groups-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 1.25rem;
+}
+
+.vowel-groups-sorts {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.vowel-groups-toggle {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.vowel-groups-toggle[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.vowel-groups-grid {
+  display: grid;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vowel-groups-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  animation: vowel-chart-in 0.4s ease both;
+}
+
+.vowel-groups-label.is-length {
+  text-align: center;
+}
+
+.vowel-groups-label.is-quality {
+  padding-right: 0.25rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.25rem;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vowel-groups-label {
+    animation: none;
+  }
+}
+
 .vowel-builder {
   margin: 1.25rem 0;
 }

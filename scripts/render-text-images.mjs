@@ -42,7 +42,8 @@
 // draws the top line and the baseline of the first character across the set, so
 // a difference in height shows. `caption` goes underneath. A group can also be
 // `{ label, items }`, with one label under the whole set. `size` sets the
-// characters' font size, for sets that need to fit more in.
+// characters' font size, for sets that need to fit more in. `marks: 'red'` on an
+// item colours only its marks (vowel marks, dagesh), and the letter stays in ink.
 //
 // An image with `flow` is a yes/no flow chart: a `question` in a box, splitting
 // into two `branches`, each an `answer` (with its `sound` in brackets) leading to
@@ -66,6 +67,30 @@ import { fileURLToPath } from 'node:url';
 import { PALEO_HEBREW_GLYPHS } from '../src/data/paleoHebrewGlyphs.ts';
 
 const IMAGES = [
+  // Vowel Marks: a vowel mark sits under its letter the way a superscript sits on x.
+  {
+    file: 'vowel-mark-superscript.png',
+    lookalikes: {
+      groups: [
+        [{ text: 'V²', name: 'V squared', sub: 'math' }],
+        [{ text: 'בַ', name: 'Vet + Patah', sub: 'va', marks: 'red' }],
+      ],
+    },
+  },
+  // Vowel Marks: a vowel mark on top of a dagesh, one step at a time.
+  {
+    file: 'dagesh-and-vowel.png',
+    lookalikes: {
+      hebrew: true,
+      groups: [
+        [
+          { text: 'ב', name: 'Vet', sub: 'v' },
+          { text: 'בּ', name: 'Bet', sub: 'b', marks: 'red' },
+          { text: 'בַּ', name: 'Bet + Patah', sub: 'ba', marks: 'red' },
+        ],
+      ],
+    },
+  },
   // English with the vowels left out, then filled back in.
   { file: 'no-vowels-english.png', filled: { short: 'Lrg Drnk n Hmbrgr', full: 'Large Drink and Hamburger' } },
   {
@@ -390,6 +415,9 @@ function paintBase(text, index) {
     .join('');
 }
 
+/** Red marks: the pointed text in red, with the bare letters in ink exactly on top, so only the marks show red. */
+const redMarks = (text) => `<span class="stack"><span style="color:${RED}">${escape(text)}</span><span class="top">${escape(stripMarks(text))}</span></span>`;
+
 /** Colour every letter of `full` that `short` leaves out (matched in order, ignoring case). */
 function paintFilled(short, full) {
   const kept = Array.from(short.toLowerCase());
@@ -476,8 +504,8 @@ function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, f
         const { label, items } = Array.isArray(group) ? { items: group } : group;
         const cells = items
           .map(
-            ({ text, name, sub }) =>
-              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
+            ({ text, name, sub, marks }) =>
+              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${marks === 'red' ? redMarks(text) : escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
           )
           .join('');
         return label
@@ -534,10 +562,7 @@ function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, f
   const size = hebrew ? 64 : 48;
   // Red marks: the pointed text in red, with the bare letters in black exactly on
   // top. Marks have no width, so the letters line up and only the marks show red.
-  const body =
-    marks === 'red'
-      ? `<div class="stack"><div style="color:${RED}">${escape(text)}</div><div class="top">${escape(stripMarks(text))}</div></div>`
-      : `<div>${escape(text)}</div>`;
+  const body = marks === 'red' ? `<div>${redMarks(text)}</div>` : `<div>${escape(text)}</div>`;
   return `<div class="card" dir="${dir}" lang="${hebrew ? 'he' : 'en'}" style="font-size:${size}px">${body}</div>`;
 }
 
@@ -555,6 +580,7 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
               font-family: 'Noto Serif Hebrew', serif; line-height: 1.6; text-align: center; }
       .stack { display: grid; }
       .stack > * { grid-area: 1 / 1; }
+      .lookalikes .stack { display: inline-grid; }
       .top { color: #1f1d1a; }
       .pairs { line-height: 1.2; }
       .row { display: flex; justify-content: center; gap: 28px; }

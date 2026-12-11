@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { letters, vowels } from '../data/alphabet';
+import { groupLayout, VOWEL_GROUPS } from '../data/vowelGroups';
 import { PRONUNCIATIONS, stepPronunciations, VOWEL_RECORDINGS, VOWEL_SOUNDS } from '../data/vowelSounds';
 import { nfc } from './hebrew';
 import { GUTTURALS, lettersFor, pointed, syllable, takesVowel, vowelMarks } from './vowelMarks';
@@ -60,5 +61,27 @@ describe('vowel marks', () => {
     expect(stepPronunciations(undefined, 2)).toEqual(['modern', 'modern']);
     expect(stepPronunciations('tiberian', 0)).toEqual(['tiberian']);
     expect(() => stepPronunciations('ashkenazi', 1)).toThrow();
+  });
+
+  it('each have a quality and a length, and sort into a grid with one mark to a cell', () => {
+    const names = marks.map((v) => v.name);
+    expect(Object.keys(VOWEL_GROUPS).sort()).toEqual([...names].sort());
+    for (const quality of [false, true])
+      for (const length of [false, true]) {
+        const { cells } = groupLayout(names, { quality, length });
+        const spots = names.map((n) => `${cells[n].row},${cells[n].col}`);
+        expect(new Set(spots).size, `quality ${quality}, length ${length}`).toBe(names.length);
+      }
+    const both = groupLayout(names, { quality: true, length: true });
+    expect(both.rows.map((r) => r.quality)).toEqual(['a', 'e', 'i', 'o', 'u', 'none']);
+    expect(both.cols.map((c) => c.length)).toEqual(['long', 'short', 'reduced']);
+    // Qamets: the a row (2, under the labels) and the long column (2, after the labels).
+    expect(both.cells.Qamets).toEqual({ row: 2, col: 2 });
+    expect(both.cells.Shewa).toEqual({ row: 7, col: 4 });
+    const byQuality = groupLayout(names, { quality: true, length: false });
+    expect(byQuality.cells.Hireq).toEqual({ row: 3, col: 2 });
+    expect(byQuality.width).toBe(3);
+    const byLength = groupLayout(names, { quality: false, length: true });
+    expect(byLength.cells['Hateph qamets']).toEqual({ row: 4, col: 3 });
   });
 });

@@ -11,6 +11,9 @@
 // header fades over and each sound that changed rises out as the new one rises
 // in, highlighted. With no steps written, a Modern / Tiberian switch picks it.
 //
+// `vowel-groups`: the same tiles, with Quality and Length toggles that sort them
+// into rows and columns the way grammar books do (see VowelGroups below).
+//
 // `vowel-on-letter`: pick a vowel mark, then any letter it goes on, and see the
 // two together, big, with how it reads. It has no sound. Bet, Kaf and Pe
 // get the Without dagesh / With dagesh switch, and Shin the Shin / Sin one.
@@ -19,11 +22,13 @@
 // The vowel mark is drawn in red: the letter with its vowel in red, under the
 // letter without it in ink, so only the vowel shows red (as in AbjadSteps).
 
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
 import { speaker } from '../audio/speaker';
+import { useSpeaker } from '../audio/useSpeaker';
 import { letters, vowels } from '../data/alphabet';
+import { groupLayout, type Length } from '../data/vowelGroups';
 import { PRONUNCIATIONS, soundKey, stepPronunciations, VOWEL_SOUNDS, vowelSoundFiles, type Pronunciation } from '../data/vowelSounds';
 import { nfc } from '../engine/hebrew';
 import { lettersFor, pointed, syllable, takesVowel, vowelMarks } from '../engine/vowelMarks';
@@ -76,14 +81,7 @@ export function VowelChart({ alt, params = {}, steps = [] }: DemoProps) {
   const [switched, setSwitched] = useState<Pronunciation>('modern');
   const pronunciation = stepped ? plan[step] : switched;
 
-  // The pronunciation shown before this one, while its sounds animate into this
-  // one's; the ones that changed stay highlighted until the next change.
-  const [shown, setShown] = useState(pronunciation);
-  const [from, setFrom] = useState<Pronunciation | null>(null);
-  if (shown !== pronunciation) {
-    setFrom(shown);
-    setShown(pronunciation);
-  }
+  const from = usePreviousPronunciation(pronunciation);
 
   const items = useMemo(
     () =>
@@ -147,6 +145,21 @@ export function VowelChart({ alt, params = {}, steps = [] }: DemoProps) {
 }
 
 /**
+ * The pronunciation shown before this one, while its sounds animate into this
+ * one's; the ones that changed stay highlighted until the next change. Null
+ * until the pronunciation first changes.
+ */
+function usePreviousPronunciation(pronunciation: Pronunciation): Pronunciation | null {
+  const [shown, setShown] = useState(pronunciation);
+  const [from, setFrom] = useState<Pronunciation | null>(null);
+  if (shown !== pronunciation) {
+    setFrom(shown);
+    setShown(pronunciation);
+  }
+  return from;
+}
+
+/**
  * A tile's transliteration and its sound in IPA. When the pronunciation has
  * just changed and the sound with it, the old sound rises and fades out as the
  * new one rises into its place, highlighted (like the sound changes demo), and
@@ -168,6 +181,137 @@ function VowelIpa({ translit, ipa, was }: { translit: string; ipa: string; was?:
         </span>
       </span>
     </>
+  );
+}
+
+const LENGTH_KEYS: Record<Length, UiKey> = { long: 'vowels.long', short: 'vowels.short', reduced: 'vowels.reduced' };
+/** How long the vowel marks take to slide to their new places when the sorting changes, in ms. */
+const SORT_MS = 600;
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+/**
+ * `vowel-groups`: the vowel mark tiles again, with the Modern / Tiberian
+ * switch, and two toggles that sort them the way grammar books do
+ * (src/data/vowelGroups.ts): Quality puts them in a row per vowel (a, e, i, o,
+ * u, and Shewa, which has none), Length in a column each for long, short and
+ * extra-short, and both together make a table. The tiles slide to their new
+ * places. Click a tile to hear it, as on the chart.
+ */
+export function VowelGroups({ alt }: DemoProps) {
+  const sp = useSpeaker();
+  const [pronunciation, setPronunciation] = useState<Pronunciation>('modern');
+  const from = usePreviousPronunciation(pronunciation);
+  const [byQuality, setByQuality] = useState(false);
+  const [byLength, setByLength] = useState(false);
+  const layout = useMemo(() => groupLayout(MARKS.map((v) => v.name), { quality: byQuality, length: byLength }), [byQuality, byLength]);
+  // In reading order, row by row, so a screen reader goes through them as they're laid out.
+  const ordered = useMemo(
+    () => [...MARKS].sort((a, b) => layout.cells[a.name].row - layout.cells[b.name].row || layout.cells[a.name].col - layout.cells[b.name].col),
+    [layout],
+  );
+
+  const tiles = useRef(new Map<string, HTMLElement>());
+  /** Where each tile was just before the sorting changed. */
+  const before = useRef<Map<string, DOMRect> | null>(null);
+  const sortBy = (change: () => void) => {
+    before.current = new Map([...tiles.current].map(([name, el]) => [name, el.getBoundingClientRect()]));
+    change();
+  };
+  useLayoutEffect(() => {
+    const rects = before.current;
+    before.current = null;
+    if (!rects || reducedMotion() || typeof Element.prototype.animate !== 'function') return;
+    for (const [name, el] of tiles.current) {
+      const was = rects.get(name);
+      if (!was) continue;
+      const now = el.getBoundingClientRect();
+      const dx = was.left - now.left;
+      const dy = was.top - now.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: SORT_MS, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' });
+    }
+  }, [layout]);
+
+  /** The tile being played, while one is. */
+  const [playing, setPlaying] = useState<string | null>(null);
+  const ours = useRef(false);
+  useEffect(
+    () => () => {
+      if (ours.current) speaker.stop();
+    },
+    [],
+  );
+  const play = (name: string) => {
+    ours.current = true;
+    sp.speakEach([soundKey(pronunciation, name)], (index) => {
+      if (index === null) ours.current = false;
+      setPlaying(index === null ? null : name);
+    });
+  };
+
+  const columns = `${byQuality ? 'auto ' : ''}repeat(${layout.width}, minmax(0, 6.5rem))`;
+  return (
+    <div className="vowel-chart vowel-groups" role="group" aria-label={alt} data-pronunciation={pronunciation}>
+      <Markdown copy={ui('vowels.groups-hint')} className="vowel-builder-hint" />
+      <div className="vowel-groups-controls">
+        <div className="segmented" role="group" aria-label="Pronunciation">
+          {PRONUNCIATIONS.map((p) => (
+            <button key={p} type="button" aria-pressed={p === pronunciation} onClick={() => setPronunciation(p)}>
+              {label(PRONUNCIATION_KEYS[p].name)}
+            </button>
+          ))}
+        </div>
+        <div className="vowel-groups-sorts" role="group" aria-label="Sort by">
+          <button type="button" className="vowel-groups-toggle" aria-pressed={byQuality} onClick={() => sortBy(() => setByQuality((q) => !q))}>
+            {label('vowels.quality')}
+          </button>
+          <button type="button" className="vowel-groups-toggle" aria-pressed={byLength} onClick={() => sortBy(() => setByLength((l) => !l))}>
+            {label('vowels.length')}
+          </button>
+        </div>
+      </div>
+      <div className="letter-chart alphabet">
+        <div className="vowel-groups-grid" style={{ gridTemplateColumns: columns }}>
+          {layout.cols.map((c) => (
+            <div key={`length-${c.length}`} className="vowel-groups-label is-length" style={{ gridRow: 1, gridColumn: c.col }}>
+              {label(LENGTH_KEYS[c.length])}
+            </div>
+          ))}
+          {layout.rows.map((r) => (
+            <div key={`quality-${r.quality}`} className="vowel-groups-label is-quality" style={{ gridRow: r.row, gridColumn: 1 }}>
+              {r.quality === 'none' ? label('vowels.no-quality') : r.quality}
+            </div>
+          ))}
+          {ordered.map((v) => {
+            const { row, col } = layout.cells[v.name];
+            const key = soundKey(pronunciation, v.name);
+            return (
+              <button
+                key={v.name}
+                ref={(el) => {
+                  if (el) tiles.current.set(v.name, el);
+                  else tiles.current.delete(v.name);
+                }}
+                type="button"
+                className={playing === v.name ? 'letter-tile playing' : 'letter-tile'}
+                style={{ gridRow: row, gridColumn: col }}
+                disabled={!sp.canPlay(key)}
+                title={`Hear "${v.name}"`}
+                aria-current={playing === v.name ? 'true' : undefined}
+                onClick={() => play(v.name)}
+              >
+                <RedVowel form={pointed(CARRIER, {}, v)} letter={CARRIER} />
+                <span className="letter-tile-name">{v.name}</span>
+                <span className="letter-tile-sound">
+                  <VowelIpa translit={v.translit} ipa={ipaOf(pronunciation, v.name)} was={from ? ipaOf(from, v.name) : undefined} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <Markdown copy={ui('vowels.credit')} className="vowel-chart-credit" />
+    </div>
   );
 }
 

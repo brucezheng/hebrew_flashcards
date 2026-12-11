@@ -296,6 +296,34 @@ Tiberian
 
 The Masoretes of Tiberias, around 900 CE
 
+## vowels.groups-hint
+
+Turn on Quality, Length or both to sort the vowel marks. Tap one to hear it.
+
+## vowels.quality
+
+Quality
+
+## vowels.length
+
+Length
+
+## vowels.long
+
+Long
+
+## vowels.short
+
+Short
+
+## vowels.reduced
+
+Extra-short
+
+## vowels.no-quality
+
+None
+
 ## vowels.credit
 
 Vowel recordings by Denelson83 and TFighterPilot, via [Wikimedia Commons](https://commons.wikimedia.org/), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
