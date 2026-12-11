@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { Settings as SettingsValues } from '../engine/storage';
 import { speaker, type SpeechLogEntry } from '../audio/speaker';
-import { ui } from '../copy/content';
+import { ui, type UiKey } from '../copy/content';
 import { entryState, goBack, whenSettled, type EntryState } from '../router/router';
 import { SyncPanel } from './SyncPanel';
 
@@ -220,8 +220,10 @@ function SpeechLog() {
     setLines(speaker.log.slice(-60).map(logLine));
     setCopied(false);
   };
+  const t = (key: UiKey) => ui(key).text.trim();
+  // The voice and browser go first, so a log copied by hand has them too.
+  const text = [`Voice: ${speaker.voiceName ?? 'none'}`, `Browser: ${navigator.userAgent}`, ...lines].join('\n');
   const copy = () => {
-    const text = [`Voice: ${speaker.voiceName ?? 'none'}`, `Browser: ${navigator.userAgent}`, ...lines].join('\n');
     // No clipboard (a page served over plain http, say a phone on the dev server):
     // select the log so it can be copied by hand.
     const selectLog = () => {
@@ -232,16 +234,16 @@ function SpeechLog() {
   };
   return (
     <details className="speech-log" onToggle={(e) => e.currentTarget.open && refresh()}>
-      <summary className="muted small">Speech log</summary>
+      <summary className="muted small">{t('settings.speech-log')}</summary>
       <pre ref={pre} className="small" data-testid="speech-log">
-        {lines.length ? lines.join('\n') : ui('settings.speech-log-empty').text.trim()}
+        {lines.length ? text : t('settings.speech-log-empty')}
       </pre>
       <div className="speech-log-actions">
         <button type="button" className="secondary small" onClick={refresh}>
-          Refresh
+          {t('settings.speech-log-refresh')}
         </button>
         <button type="button" className="secondary small" onClick={copy} disabled={!lines.length}>
-          {copied ? 'Copied' : 'Copy'}
+          {t(copied ? 'settings.speech-log-copied' : 'settings.speech-log-copy')}
         </button>
       </div>
     </details>

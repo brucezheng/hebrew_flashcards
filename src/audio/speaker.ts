@@ -51,6 +51,12 @@ export class Speaker {
   stalled = false;
   /** The error from the last utterance that failed to play (not one that was cancelled); cleared when speech starts again. */
   failed: string | null = null;
+  /**
+   * How many times speech has failed or stalled. `failed` and `stalled` hold on
+   * until speech next starts; this tells whether a failure happened since a
+   * given moment, so an old one doesn't count against what plays now.
+   */
+  failures = 0;
   readonly log: SpeechLogEntry[] = [];
 
   private synth: SpeechSynthesis | null =
@@ -145,8 +151,9 @@ export class Speaker {
       if (ended) return;
       if (i >= texts.length) return end();
       onStep(i);
-      // If speech stalled or failed (see speakTts), the rest would only do the same.
-      this.say(texts[i], () => this.later(SEQUENCE_GAP_MS, () => (this.stalled || this.failed ? end() : step(i + 1))));
+      const failuresBefore = this.failures;
+      // If this text stalled or failed (see speakTts), the rest would only do the same.
+      this.say(texts[i], () => this.later(SEQUENCE_GAP_MS, () => (this.failures !== failuresBefore ? end() : step(i + 1))));
     };
     step(0);
   }
@@ -270,7 +277,12 @@ export class Speaker {
         this.record('end', text, silent ? 'ended without starting' : undefined);
         // Ended by our own cancel (something else was played): not this text failing.
         if (abandoned || gen !== this.generation) return;
-        if (silent) this.setFailed('ended without starting');
+        if (silent) {
+          // Chrome can drop a speak() and end it at once, and an engine can end early
+          // without a start event: try once more before calling the voice broken.
+          if (attempt < 1) return this.speakTts(text, gen, true, attempt + 1, finish);
+          this.setFailed('ended without starting');
+        }
         finish();
       };
       u.onerror = (e) => {
@@ -315,12 +327,14 @@ export class Speaker {
   }
 
   private setStalled(stalled: boolean): void {
+    if (stalled) this.failures++;
     if (this.stalled === stalled) return;
     this.stalled = stalled;
     this.notify();
   }
 
   private setFailed(failed: string | null): void {
+    if (failed) this.failures++;
     if (this.failed === failed) return;
     this.failed = failed;
     this.notify();

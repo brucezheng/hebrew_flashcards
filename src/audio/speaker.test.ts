@@ -165,6 +165,43 @@ describe('Speaker.speakEach', () => {
     expect(sp.failed).toBe('ended without starting');
   });
 
+  it('tries a text that ends without starting once more before calling it a failure', async () => {
+    /** Drops the first speak() at once (as Chrome can), then speaks normally. */
+    class DropsFirstSynth extends FakeSynth {
+      dropped = false;
+      speak(u: FakeUtterance) {
+        if (this.dropped) return super.speak(u);
+        this.dropped = true;
+        this.said.push(u.text);
+        setTimeout(() => u.onend?.(), 0);
+      }
+    }
+    const synth = new DropsFirstSynth();
+    const sp = speakerWith(synth);
+    const steps: (number | null)[] = [];
+    sp.speakEach(['א', 'ב'], (i) => steps.push(i));
+    await vi.runAllTimersAsync();
+    expect(synth.said).toEqual(['א', 'א', 'ב']);
+    expect(steps).toEqual([0, 1, null]);
+    expect(sp.failed).toBeNull();
+  });
+
+  it("doesn't stop a run for a failure from before it started", async () => {
+    /** Every utterance is blocked (no click yet): not a failure, and no start to clear the old one. */
+    class BlockedSynth extends FakeSynth {
+      speak(u: FakeUtterance) {
+        this.said.push(u.text);
+        setTimeout(() => u.onerror?.({ error: 'not-allowed' }), 0);
+      }
+    }
+    const sp = speakerWith(new BlockedSynth());
+    sp.failed = 'synthesis-failed';
+    const steps: (number | null)[] = [];
+    sp.speakEach(['א', 'ב'], (i) => steps.push(i));
+    await vi.runAllTimersAsync();
+    expect(steps).toEqual([0, 1, null]);
+  });
+
   it("doesn't count a cancel as a failure, and clears a failure once speech plays", async () => {
     const synth = new FakeSynth();
     const sp = speakerWith(synth);

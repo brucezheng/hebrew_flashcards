@@ -46,8 +46,8 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
   const [playingAll, setPlayingAll] = useState(false);
   /** Whether what's playing is this chart's, so leaving the page stops it. */
   const ours = useRef(false);
-  /** Whether this chart has played anything, so a voice failure shows under the chart that hit it. */
-  const [played, setPlayed] = useState(false);
+  /** Whether this chart's last run hit a voice failure, so the notice shows under the chart that hit it. */
+  const [failedHere, setFailedHere] = useState(false);
   useEffect(
     () => () => {
       if (ours.current) speaker.stop();
@@ -58,14 +58,16 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
   const toPlay = marked.length ? items.filter((i) => marked.includes(i.id)) : items;
   const play = (list: ChartLetter[], all: boolean) => {
     ours.current = true;
-    setPlayed(true);
     setPlayingAll(all);
+    setFailedHere(false);
+    const failuresBefore = speaker.failures;
     sp.speakEach(
       list.map((i) => i.hebrewName),
       (index) => {
         if (index === null) {
           ours.current = false;
           setPlayingAll(false);
+          setFailedHere(speaker.failures !== failuresBefore);
         }
         setCurrent(index === null ? null : tile(list[index]));
       },
@@ -112,7 +114,8 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
           </button>
         </div>
       )}
-      {played && sp.failed && !sp.stalled && (
+      {/* Gone again once anything plays (sp.failed clears when speech starts). */}
+      {failedHere && sp.failed && !sp.stalled && (
         <p className="letter-chart-failed muted small" role="status" data-testid="speech-failed">
           {ui('speech.failed').text.trim()}
         </p>
