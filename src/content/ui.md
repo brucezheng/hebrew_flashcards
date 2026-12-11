@@ -30,9 +30,13 @@ Reference
 
 Lessons
 
-## nav.reference
+## nav.practice
 
-Reference
+Practice
+
+## title.practice
+
+Practice
 
 ## title.legacy
 
@@ -148,6 +152,14 @@ Nice work! Do one more round to complete the lesson.
 
 You can repeat this as much as you want. My recommendation is to keep practicing occasionally until it's easy.
 
+## practice.more
+
+Get farther in the class to unlock more practice sessions.
+
+## practice.none
+
+Nothing to practice yet. Practice opens up as you go through the lessons, so keep going and it'll be waiting for you here.
+
 ## quiz.word-yod-apostrophe
 
 Doesn't י look a lot like an apostrophe? However, it's Yod (`y`)! The transliterated character `'` is used for Alef (א) and Ayin (ע).
@@ -247,3 +259,27 @@ When Shewa is silent, it's just `{translit}`.
 ## vowels.credit
 
 Vowel recordings by Denelson83 and TFighterPilot, via [Wikimedia Commons](https://commons.wikimedia.org/), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+## ra.not-pronounced
+
+not pronounced
+
+## ra.a-sound
+
+a sound
+
+## ra.only-meaning
+
+only a meaning
+
+## ra.sound
+
+sound
+
+## ra.brand
+
+NIKE
+
+## ra.brand-sound
+
+NY-kee

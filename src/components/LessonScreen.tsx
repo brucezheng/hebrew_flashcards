@@ -61,6 +61,7 @@ import { CopyHeading, Markdown, RichText } from '../copy/Markdown';
 import { pageHeadingProblem } from '../data/course';
 import { He, PlayButton } from './Hebrew';
 import { LetterChart } from './LetterChart';
+import { PracticeStats } from './PracticeStats';
 import { Confetti } from './Confetti';
 import { StreakUp } from './Streak';
 import { TeachCard } from './TeachCard';
@@ -404,6 +405,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         }
       } else if (go && phase.name !== 'done') {
         if (isTabbedButton(e.target)) return; // Back, Start the quiz…: the button's own click
+        if (e.target instanceof HTMLAnchorElement) return; // a link in the text: Enter opens it
         e.preventDefault();
         forward();
       }
@@ -532,7 +534,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           problem={lesson.introHeading ? pageHeadingProblem : undefined}
         />
         {lesson.kind === 'reading' && pageCount > 1 && <p className="muted small">Page 1 of {pageCount}</p>}
-        {lesson.rounds && <PracticeProgress rounds={record?.rounds ?? 0} toComplete={lesson.rounds.toComplete} completed={completed} />}
+        {lesson.rounds && <PracticeProgress lesson={lesson} record={record} completed={completed} />}
         <Markdown copy={lesson.intro} className="prose" />
         <div className="row">
           <button type="button" className="primary" onClick={forward}>
@@ -1459,21 +1461,14 @@ function ProgressBar({ answered, left }: { answered: number; left: number }) {
  * Above a words lesson's intro: how far along it is. Before the first round it
  * says up front that the practice is done more than once.
  */
-function PracticeProgress({ rounds, toComplete, completed }: { rounds: number; toComplete: number; completed: boolean }) {
+function PracticeProgress({ lesson, record, completed }: { lesson: Lesson; record?: PracticeRecord; completed: boolean }) {
+  const rounds = record?.rounds ?? 0;
   const key = completed ? 'practice.progress-complete' : rounds === 0 ? 'practice.progress-new' : 'practice.progress-started';
   return (
     <div className="practice-progress" data-testid="practice-progress">
       <Markdown copy={ui(key)} />
-      {completed && rounds > 0 && (
-        <p className="muted small">
-          {rounds} round{rounds === 1 ? '' : 's'} done
-        </p>
-      )}
-      {!completed && rounds > 0 && (
-        <p className="muted small">
-          {rounds} of {toComplete} rounds done
-        </p>
-      )}
+      {/* Rounds done, best speed and how much has been read, as Practice's recommended card shows them. */}
+      <PracticeStats lesson={lesson} record={record} completed={completed} />
     </div>
   );
 }

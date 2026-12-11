@@ -47,7 +47,8 @@ export const UI_KEYS = [
   'speech.no-voice',
   'title.reference',
   'nav.lessons',
-  'nav.reference',
+  'nav.practice',
+  'title.practice',
   'title.legacy',
   'home.all-done',
   'home.legacy-note',
@@ -78,6 +79,8 @@ export const UI_KEYS = [
   'practice.progress-started',
   'practice.round-one-done',
   'practice.progress-complete',
+  'practice.more',
+  'practice.none',
   'deck.practice-note',
   'study.nothing-due',
   'reference.hint',
@@ -99,6 +102,12 @@ export const UI_KEYS = [
   'vowels.hint',
   'vowels.shewa-silent',
   'vowels.credit',
+  'ra.not-pronounced',
+  'ra.a-sound',
+  'ra.only-meaning',
+  'ra.sound',
+  'ra.brand',
+  'ra.brand-sound',
 ] as const;
 
 export type UiKey = (typeof UI_KEYS)[number];

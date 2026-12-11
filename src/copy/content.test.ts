@@ -6,6 +6,7 @@ import { suffixedNouns } from '../data/suffixes';
 import { TOUR_STOPS } from '../components/LetterCardTour';
 import { DEFAULT_SCROLL_TOUR, SCROLL_TOURS } from '../components/ScrollTour';
 import { ABJAD_SENTENCE, ABJAD_STEPS } from '../components/AbjadSteps';
+import { RA_STEPS } from '../components/RaName';
 import { HARDENED } from '../components/DageshAlphabet';
 import { noteKey, soundHistoryFor } from '../components/SoundChanges';
 import { letterSoundsFor } from '../components/LetterSounds';
@@ -47,12 +48,13 @@ describe('content files', () => {
     const stops: Record<string, number> = {
       'letter-card': TOUR_STOPS.length,
       'abjad-steps': ABJAD_STEPS,
+      'ra-name': RA_STEPS,
       ...Object.fromEntries(Object.entries(SCROLL_TOURS).map(([tour, s]) => [`scroll-tour?tour=${tour}`, s.length])),
       ...Object.fromEntries(Object.entries(LETTER_SOUNDS).map(([word, w]) => [`letter-sounds?word=${word}`, letterSoundsSteps(w)])),
     };
     const seen = new Set<string>();
     for (const [file, text] of Object.entries(files)) {
-      for (const [, name, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour|abjad-steps|letter-sounds)"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
+      for (const [, name, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour|abjad-steps|letter-sounds|ra-name)"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
         const query = new URLSearchParams(params.replaceAll('&amp;', '&'));
         const demo =
           name === 'scroll-tour'

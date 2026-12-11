@@ -652,6 +652,17 @@ a.home-card:hover {
   text-decoration: underline;
 }
 
+/* ---------- Practice: the recommended practice as Home's card, then the others as Lessons' tiles ---------- */
+
+.practice-others {
+  font-size: 1.05rem;
+  margin: 2rem 0 0.75rem;
+}
+
+.practice-more {
+  margin-top: 1.5rem;
+}
+
 /* ---------- Lessons ---------- */
 
 .home-section {
@@ -728,6 +739,11 @@ h4.section-title {
 }
 
 .lesson-tile.next {
+  border-color: var(--accent);
+}
+
+/* Hovered, like Home's and Practice's big cards (a.home-card:hover). */
+a.lesson-tile:hover {
   border-color: var(--accent);
 }
 
@@ -2653,6 +2669,36 @@ button.sound:focus-visible {
   margin: 0.15rem 0;
 }
 
+/* A practice's record (PracticeStats): each number big, with what it counts under it. */
+.practice-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0.6rem 0 0.2rem;
+}
+
+.practice-stat {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.practice-stat dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-stat dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.practice-stat[data-stat='best'] dd {
+  color: var(--accent);
+}
+
 /* An answer sent back to try again (vowels, dots, a letter's name): why, big enough to read at a glance. */
 .feedback.hint {
   margin-top: 0.9rem;
@@ -4047,6 +4093,12 @@ tbody th {
   font-size: 1.4em;
 }
 
+/* The tooltip is the accent colour, so a link there would vanish: it takes the tooltip's text colour, underlined. */
+.card-tour-tip a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* The tooltip is accent with light text, so a `backticks` chip there is a light
    tint of it, keeping the text readable, not the page's pale surface. */
 .card-tour-tip .md-translit {
@@ -4272,6 +4324,243 @@ tbody th {
 
 .ab-fx > * {
   position: absolute;
+}
+
+/* How Egyptian wrote Ra's name (RaName.tsx): a mouth, an arm and the sun, with
+   what each one gives the name under it, which changes step by step, then a
+   brand name and its logo, which work the same way. Its text goes under it,
+   like the abjad steps'. Every part is always there, in its own grid cell, and
+   each step only fades parts in and out, so nothing jumps. */
+.ra-stages {
+  --ra-glyph: clamp(3.25rem, 16vw, 5.5rem);
+  --ra-fade: 0.35s;
+  display: grid;
+}
+
+/* Ra's name and the logo, one over the other, the one that isn't in its steps faded out. */
+.ra-stages > .ra-stage {
+  grid-area: 1 / 1;
+  transition: opacity var(--ra-fade) ease;
+}
+
+.ra-stages:is([data-step='6'], [data-step='7'], [data-step='8']) > .ra-glyphs,
+.ra-stages:not([data-step='6'], [data-step='7'], [data-step='8']) > .ra-logo {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--ra-fade) ease,
+    visibility 0s var(--ra-fade);
+}
+
+.ra-stage {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-template-rows: auto auto auto;
+  justify-content: center;
+  justify-items: center;
+  column-gap: clamp(0.75rem, 4vw, 1.75rem);
+  padding: 0.5rem 0 0.75rem;
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.ra-stage > * {
+  transition:
+    opacity var(--ra-fade) ease,
+    transform var(--ra-fade) ease,
+    color var(--ra-fade) ease;
+}
+
+.ra-glyph {
+  grid-row: 1;
+  align-self: end;
+  font-family: 'Noto Sans Egyptian Hieroglyphs', sans-serif;
+  font-size: var(--ra-glyph);
+  line-height: 1.1;
+}
+
+/* What's under each character: its count, its sound, its meaning, or the whole sound, all in one row. */
+.ra-count,
+.ra-sound,
+.ra-meaning,
+.ra-whole {
+  grid-row: 2;
+  font-size: calc(var(--ra-glyph) * 0.5);
+  line-height: 1.3;
+}
+
+.ra-count {
+  color: var(--muted);
+  font-size: calc(var(--ra-glyph) * 0.35);
+  align-self: center;
+}
+
+.ra-sound,
+.ra-whole {
+  font-style: italic;
+}
+
+.ra-whole {
+  grid-column: 1 / 3;
+}
+
+.ra-meaning {
+  font-size: calc(var(--ra-glyph) * 0.4);
+  align-self: center;
+}
+
+.ra-whole sup {
+  font-size: 0.55em;
+  font-style: normal;
+}
+
+.ra-note {
+  grid-row: 3;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: center;
+  /* Wraps rather than widening its column, on a narrow phone. */
+  max-width: 8em;
+}
+
+.ra-silent,
+.ra-kind-meaning {
+  grid-column: 3;
+}
+
+.ra-kind-sound {
+  grid-column: 1 / 3;
+}
+
+/* Hidden until its step, coming in from a little above. */
+.ra-count,
+.ra-sound,
+.ra-meaning,
+.ra-whole,
+.ra-note {
+  opacity: 0;
+  transform: translateY(-0.3em);
+}
+
+/* 1: the three characters, counted. */
+.ra-stages[data-step='1'] .ra-count {
+  opacity: 1;
+  transform: none;
+}
+
+/* 2 to 4: one character at a time in red, the ones still to come faded back. */
+.ra-stages[data-step='2'] .ra-glyph[data-ra='mouth'],
+.ra-stages[data-step='3'] .ra-glyph[data-ra='arm'],
+.ra-stages[data-step='4'] .ra-glyph[data-ra='sun'] {
+  color: var(--mark);
+}
+
+.ra-stages[data-step='2'] .ra-glyph:not([data-ra='mouth']),
+.ra-stages[data-step='3'] .ra-glyph[data-ra='sun'] {
+  opacity: 0.25;
+}
+
+/* Each sound or meaning stays once it's come in, until the last step sums them up. */
+.ra-stages:is([data-step='2'], [data-step='3'], [data-step='4']) .ra-sound[data-ra='mouth'],
+.ra-stages:is([data-step='3'], [data-step='4']) .ra-sound[data-ra='arm'],
+.ra-stages:is([data-step='4'], [data-step='5']) .ra-meaning,
+.ra-stages[data-step='4'] .ra-silent,
+.ra-stages[data-step='5'] :is(.ra-whole, .ra-kind) {
+  opacity: 1;
+  transform: none;
+}
+
+/* 6 to 8: a brand name and its logo, then the two under Ra's name. Is the
+   swoosh pronounced? (No.) Every part has its own cell, in every step. */
+.ra-logo {
+  grid-template-columns: repeat(2, auto);
+  align-content: center;
+  align-items: center;
+  column-gap: clamp(1.5rem, 8vw, 3.5rem);
+  row-gap: 0.25rem;
+}
+
+.ra-logo > * {
+  grid-column: 1;
+}
+
+.ra-logo > .ra-right {
+  grid-column: 2;
+}
+
+.ra-head {
+  grid-row: 1;
+  color: var(--muted);
+  font-size: 0.95rem;
+  opacity: 0;
+  transform: translateY(-0.3em);
+}
+
+.ra-brand {
+  grid-row: 2;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: calc(var(--ra-glyph) * 0.65);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.ra-swoosh {
+  grid-row: 2;
+  width: calc(var(--ra-glyph) * 1.7);
+  height: auto;
+}
+
+/* Under the logo, NY-kee and the ? share a row with Ra's name: only one shows at a time. */
+.ra-brand-sound,
+.ra-ask,
+.ra-pair,
+.ra-sun {
+  grid-row: 3;
+  opacity: 0;
+}
+
+.ra-brand-sound {
+  font-size: calc(var(--ra-glyph) * 0.42);
+}
+
+.ra-ask {
+  color: var(--mark);
+  font-size: calc(var(--ra-glyph) * 0.5);
+  line-height: 1.3;
+}
+
+.ra-pair {
+  display: flex;
+  gap: 0.15em;
+  align-items: flex-end;
+}
+
+.ra-logo .ra-glyph {
+  font-size: calc(var(--ra-glyph) * 0.8);
+}
+
+.ra-stages[data-step='6'] .ra-swoosh {
+  color: var(--mark);
+}
+
+.ra-stages[data-step='6'] .ra-ask,
+.ra-stages:is([data-step='7'], [data-step='8']) .ra-head,
+.ra-stages[data-step='7'] .ra-brand-sound,
+.ra-stages[data-step='8'] :is(.ra-pair, .ra-sun) {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ra-stages > .ra-stage,
+  .ra-stages:is([data-step='6'], [data-step='7'], [data-step='8']) > .ra-glyphs,
+  .ra-stages:not([data-step='6'], [data-step='7'], [data-step='8']) > .ra-logo,
+  .ra-stage > * {
+    transition: none;
+  }
 }
 
 /* Which sound each letter of a word stands for, step by step (LetterSounds.tsx),

@@ -3,7 +3,8 @@
 //
 //   /                               Home: the next lesson and practice (sign-in, when signed out)
 //   /lessons                        The course: every lesson, by section
-//   /reference, /reference/:tab     Reference (Alphabet, or another table)
+//   /practice                       Practice: the practices the learner has unlocked
+//   /reference, /reference/:tab     Reference (Alphabet, or another table). Not in the top bar.
 //   /legacy                         The flashcard decks from an earlier version. Not in the top bar.
 //   /legacy/:deckId?group=…         A deck; ?group= is the drill chip
 //   /legacy/:deckId/study|practice  A study session, or Practice all
@@ -21,6 +22,7 @@ export type StudyMode = 'study' | 'practice';
 export type Route =
   | { name: 'home' }
   | { name: 'lessons' }
+  | { name: 'practice' }
   | { name: 'reference'; tab: ReferenceTab }
   | { name: 'legacy' }
   | { name: 'deck'; deckId: string; group: string | null }
@@ -38,6 +40,7 @@ export interface Known {
 
 const HOME: Route = { name: 'home' };
 const LESSONS: Route = { name: 'lessons' };
+const PRACTICE: Route = { name: 'practice' };
 
 // Colons are fine in a path, and deck IDs have them (verbs:qal.perf).
 const segment = (s: string) => encodeURIComponent(s).replaceAll('%3A', ':');
@@ -50,6 +53,8 @@ export function routePath(route: Route): string {
       return '/';
     case 'lessons':
       return '/lessons';
+    case 'practice':
+      return '/practice';
     case 'reference':
       return route.tab === 'alphabet' ? '/reference' : `/reference/${route.tab}`;
     case 'legacy':
@@ -86,6 +91,8 @@ export function resolveRoute(pathname: string, search: string, known: Known): Ro
     .map(decode);
   if (!first) return HOME;
 
+  if (first === 'practice') return PRACTICE;
+
   if (first === 'reference') {
     return { name: 'reference', tab: isReferenceTab(second) && !third ? second : 'alphabet' };
   }
@@ -117,7 +124,7 @@ export function resolveRoute(pathname: string, search: string, known: Known): Ro
  * Where going up from a screen leads (Esc, and a Link with `up` like the brand
  * or the top bar's Lessons): the screens it may go back to, the first being the
  * one it opens when the screen wasn't opened from any of them. A lesson goes
- * back to Home when that's where it was opened from, and to Lessons otherwise.
+ * back to Home or Practice when that's where it was opened from, and to Lessons otherwise.
  * Nothing from Home.
  */
 export function upTargets(route: Route): Route[] {
@@ -125,11 +132,12 @@ export function upTargets(route: Route): Route[] {
     case 'home':
       return [];
     case 'lessons':
+    case 'practice':
     case 'reference':
     case 'legacy':
       return [HOME];
     case 'lesson':
-      return [LESSONS, HOME];
+      return [LESSONS, HOME, PRACTICE];
     case 'deck':
       return [{ name: 'legacy' }];
     case 'session':

@@ -72,12 +72,14 @@ function SectionView({ section, depth, done, practice, upNext, lockOf }: Props &
   );
 }
 
-function LessonTile({
+/** A lesson in a list, as Lessons shows it (and Practice, for the practices past the recommended one). */
+export function LessonTile({
   lesson,
   done,
   rounds,
   next,
   locked,
+  title = lesson.title,
 }: {
   lesson: Lesson;
   done: boolean;
@@ -86,6 +88,8 @@ function LessonTile({
   next: boolean;
   /** Opens once an earlier lesson is complete. It can still be opened, to see what that is. */
   locked: boolean;
+  /** Instead of the lesson's own title. */
+  title?: string;
 }) {
   const plural = (n: number) => `${n} round${n === 1 ? '' : 's'}`;
   const status = locked
@@ -115,7 +119,7 @@ function LessonTile({
         {locked ? <LockIcon /> : done ? '✓' : lesson.number}
       </span>
       <span className="lesson-text">
-        <span className="deck-title">{lesson.title}</span>
+        <span className="deck-title">{title}</span>
         {lesson.preview.length > 0 && <LetterList items={lesson.preview} className="lesson-preview" />}
         <span className="lesson-status">{status}</span>
       </span>

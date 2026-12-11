@@ -35,8 +35,6 @@
 // An image with `filled` shows a short spelling (`short`), an arrow, and the
 // whole words (`full`) with every letter the short one left out in red.
 //
-// An image with `egyptian: true` is the Egyptian figure: a meaning sign, sound signs, and both in a name.
-//
 // An image with `lookalikes` shows characters that are easy to mix up, big and
 // side by side, each over its name (and `sub`, in grey). `groups` is a list of
 // sets shown next to each other. `sans: true` draws them in Arial, where English
@@ -57,6 +55,10 @@
 // each letter's name (`names`, in reading order) underneath and a `caption` under
 // it all. A row with `paleo: true` draws the letters in Paleo-Hebrew, from the
 // outlines in src/data/paleoHebrewGlyphs.ts (no font draws them that way).
+// With `byLetter: true` it's turned on its side, for comparing letters rather than
+// reading a word: a row per letter (named on the left, from `names`) and a column
+// per alphabet (headed by its `label`), so each letter sits next to itself in the
+// other alphabet.
 
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
@@ -64,8 +66,6 @@ import { fileURLToPath } from 'node:url';
 import { PALEO_HEBREW_GLYPHS } from '../src/data/paleoHebrewGlyphs.ts';
 
 const IMAGES = [
-  // Egyptian: a meaning sign (the sun) and sound signs (mouth + arm), then both in Ra's name.
-  { file: 'egyptian-ra.png', egyptian: true },
   // English with the vowels left out, then filled back in.
   { file: 'no-vowels-english.png', filled: { short: 'Lrg Drnk n Hmbrgr', full: 'Large Drink and Hamburger' } },
   {
@@ -335,6 +335,17 @@ const IMAGES = [
       caption: "God's name, YHWH, read right to left",
     },
   },
+  // Yod and Alef in both alphabets, for the jot: Yod is as big as Alef in
+  // Paleo-Hebrew, and tiny next to it in square script.
+  {
+    file: 'yod-alef-paleo-square.png',
+    scripts: {
+      text: 'יא',
+      byLetter: true,
+      rows: [{ label: 'Paleo-Hebrew', paleo: true }, { label: 'Square script' }],
+      names: ['Yod', 'Alef'],
+    },
+  },
 ];
 
 /** Same width for every image, so text shows at the same size in all of them. */
@@ -354,51 +365,10 @@ function inlineFonts(cssPath) {
   });
 }
 const fontCss = inlineFonts('../node_modules/@fontsource/noto-serif-hebrew/400.css');
-const egyCss = inlineFonts('../node_modules/@fontsource/noto-sans-egyptian-hieroglyphs/egyptian-hieroglyphs-400.css');
 const out = (file) => fileURLToPath(new URL(`../public/images/ink/${file}`, import.meta.url));
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Hebrew points, cantillation and dots (U+0591–U+05C7, minus maqaf, paseq and sof pasuq).
 const stripMarks = (s) => s.normalize('NFD').replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, '');
-
-// The sun is a meaning ("sun", not pronounced). The mouth and arm are a sound, read ra.
-const SUN = '𓇳';
-const MOUTH = '𓂋';
-const ARM = '𓂝';
-
-function egyptianCard() {
-  const glyph = (ch) => `<div class="glyph">${ch}</div>`;
-  return `<div class="card egy">
-    <div class="kinds">
-      <div class="kind">
-        <div class="kicker">a meaning</div>
-        ${glyph(SUN)}
-        <div class="lat">"sun"</div>
-        <div class="note">not pronounced</div>
-      </div>
-      <div class="plus">+</div>
-      <div class="kind">
-        <div class="kicker">a sound</div>
-        <div class="pair">${glyph(MOUTH)}${glyph(ARM)}</div>
-        <div class="lat">ra<sup>*</sup></div>
-      </div>
-    </div>
-    <div class="arrow">↓</div>
-    <div class="kind">
-      <div class="kicker">Ra's name</div>
-      <div class="name">
-        <div class="cluster">
-          <div class="pair">${glyph(MOUTH)}${glyph(ARM)}</div>
-          <div class="lat">ra<sup>*</sup></div>
-        </div>
-        <div class="cluster">
-          ${glyph(SUN)}
-          <div class="lat">"sun"</div>
-          <div class="note">not pronounced</div>
-        </div>
-      </div>
-    </div>
-  </div>`;
-}
 
 /** One grapheme per item, so a letter and its dagesh stay together. */
 const graphemes = (s) => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].map((part) => part.segment);
@@ -471,23 +441,31 @@ function flowCard({ question, branches }) {
   return `<div class="card flow"><div class="box question">${escape(question)}</div>${fork}<div class="branches">${cells}</div></div>`;
 }
 
-function scriptsCard({ text, rows, names, caption }) {
+function scriptsCard({ text, rows, names, caption, byLetter }) {
   const letters = Array.from(text);
   const glyph = (letter, paleo) => {
     if (!paleo) return `<div class="he" lang="he">${escape(letter)}</div>`;
     const { viewBox, d } = PALEO_HEBREW_GLYPHS[letter];
     return `<svg class="paleo" viewBox="${viewBox}"><path d="${d}" fill="currentColor"/></svg>`;
   };
+  const captionDiv = caption ? `<div class="caption">${escape(caption)}</div>` : '';
+  if (byLetter) {
+    // Left to right: the letter's name, then the letter in each alphabet, under that alphabet's label.
+    const head = `<div></div>${rows.map(({ label }) => `<div class="head">${escape(label)}</div>`).join('')}`;
+    const body = letters
+      .map((l, i) => `<div class="label">${escape(names[i])}</div>${rows.map(({ paleo }) => `<div class="letter">${glyph(l, paleo)}</div>`).join('')}`)
+      .join('');
+    return `<div class="card scripts by-letter"><div class="grid" style="grid-template-columns: auto repeat(${rows.length}, 200px)">${head}${body}</div>${captionDiv}</div>`;
+  }
   // Right to left: each row's letters in reading order, then its label, which ends up on the left.
   const cells = rows
     .map(({ label, paleo }) => `${letters.map((l) => `<div class="letter">${glyph(l, paleo)}</div>`).join('')}<div class="label" dir="ltr">${escape(label)}</div>`)
     .join('');
   const nameRow = `${names.map((n) => `<div class="name" dir="ltr">${escape(n)}</div>`).join('')}<div></div>`;
-  return `<div class="card scripts"><div class="grid" dir="rtl" style="grid-template-columns: repeat(${letters.length}, 112px) auto">${cells}${nameRow}</div>${caption ? `<div class="caption">${escape(caption)}</div>` : ''}</div>`;
+  return `<div class="card scripts"><div class="grid" dir="rtl" style="grid-template-columns: repeat(${letters.length}, 112px) auto">${cells}${nameRow}</div>${captionDiv}</div>`;
 }
 
-function card({ text, hebrew, marks, pairs, words, sounds, egyptian, filled, lookalikes, flow, scripts }) {
-  if (egyptian) return egyptianCard();
+function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, flow, scripts }) {
   if (scripts) return scriptsCard(scripts);
   if (flow) return flowCard(flow);
   if (lookalikes) {
@@ -570,7 +548,7 @@ const unknown = only.filter((file) => !IMAGES.some((image) => image.file === fil
 if (unknown.length) throw new Error(`No image named ${unknown.join(', ')} in IMAGES`);
 for (const image of IMAGES.filter((image) => !only.length || only.includes(image.file))) {
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
-    <style>${fontCss}${egyCss}</style>
+    <style>${fontCss}</style>
     <style>
       body { margin: 0; padding: 20px; background: transparent; }
       .card { width: ${WIDTH}px; box-sizing: border-box; padding: 20px 32px; color: #1f1d1a;
@@ -594,20 +572,6 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .gloss { font-size: 28px; color: #6b665e; font-style: italic; }
       .filled { line-height: 1.3; }
       .filled .short, .filled .full { font-size: 48px; }
-      .egy { line-height: 1.25; }
-      .egy .kinds { display: flex; justify-content: center; align-items: center; gap: 48px; }
-      .egy .kind { display: flex; flex-direction: column; align-items: center; }
-      .egy .kicker { font-size: 22px; color: #6b665e; margin-bottom: 6px; }
-      .egy .glyph { font-family: 'Noto Sans Egyptian Hieroglyphs', sans-serif; font-size: 108px; line-height: 1;
-                    height: 118px; display: flex; align-items: flex-end; justify-content: center; }
-      .egy .pair { display: flex; gap: 14px; align-items: flex-end; }
-      .egy .lat { font-size: 32px; font-style: italic; margin-top: 2px; }
-      .egy .lat sup { font-size: 0.55em; font-style: normal; }
-      .egy .note { font-size: 20px; color: #6b665e; }
-      .egy .plus { font-size: 42px; color: #6b665e; }
-      .egy .arrow { font-size: 34px; color: #6b665e; margin: 6px 0 2px; }
-      .egy .name { display: flex; align-items: flex-start; gap: 40px; }
-      .egy .cluster { display: flex; flex-direction: column; align-items: center; }
       .lookalikes { line-height: 1.2; }
       .lookalikes .sets { position: relative; display: flex; justify-content: center; gap: 120px; }
       .lookalikes .set { display: flex; gap: 48px; }
@@ -645,6 +609,9 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .scripts .paleo { width: 112px; height: 112px; }
       .scripts .label { font-size: 24px; color: #6b665e; text-align: right; padding-left: 12px; }
       .scripts .name { font-size: 24px; color: #6b665e; text-align: center; }
+      .scripts .head { font-size: 24px; color: #6b665e; text-align: center; }
+      .by-letter .grid { row-gap: 16px; }
+      .by-letter .letter { border: 1.5px solid #d8d3ca; border-radius: 12px; height: 140px; align-items: center; }
       .scripts .caption { font-size: 26px; color: #6b665e; font-style: italic; margin-top: 20px; }
     </style></head><body>${card(image)}</body></html>`);
   await page.evaluate(() => document.fonts.ready);
