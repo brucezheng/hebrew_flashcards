@@ -47,7 +47,7 @@ Here's how each vowel mark goes on the letters.
 
 ![A letter with a vowel mark on it, big, and how the two read together. Under it, the letter and the vowel mark are buttons that each open a picker of every letter or every vowel mark.](demo:vowel-on-letter)
 
-You'll notice that not every vowel mark is found on every letter. For example, the hateph vowels almost always go on the throat letters א ה ח ע.
+You'll notice that not every vowel mark is found on every letter. For example, the hateph vowels almost always go on the throat letters א ה ח ע, also called *gutturals*.
 
 Next, we'll consider some characteristics of vowels that will make them easier to understand.
 
