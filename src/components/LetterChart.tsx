@@ -56,7 +56,10 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
   );
 
   const toPlay = marked.length ? items.filter((i) => marked.includes(i.id)) : items;
+  /** Counts this chart's runs, so the end of one that a new one replaced changes nothing. */
+  const runs = useRef(0);
   const play = (list: ChartLetter[], all: boolean) => {
+    const run = ++runs.current;
     ours.current = true;
     setPlayingAll(all);
     setFailedHere(false);
@@ -64,6 +67,7 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
     sp.speakEach(
       list.map((i) => i.hebrewName),
       (index) => {
+        if (run !== runs.current) return;
         if (index === null) {
           ours.current = false;
           setPlayingAll(false);

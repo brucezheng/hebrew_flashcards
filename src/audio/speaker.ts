@@ -273,10 +273,10 @@ export class Speaker {
       u.onend = () => {
         this.live.delete(u);
         this.clear(watchdog);
+        // Ended by our own cancel (something else was played): not this text failing.
+        if (abandoned || gen !== this.generation) return this.record('end', text, 'cancelled');
         const silent = !started && Date.now() - spokenAt < SILENT_END_MS;
         this.record('end', text, silent ? 'ended without starting' : undefined);
-        // Ended by our own cancel (something else was played): not this text failing.
-        if (abandoned || gen !== this.generation) return;
         if (silent) {
           // Chrome can drop a speak() and end it at once, and an engine can end early
           // without a start event: try once more before calling the voice broken.
@@ -316,6 +316,7 @@ export class Speaker {
       this.voice = best;
       // A different voice may well work: let it try.
       this.failed = null;
+      this.stalled = false;
       this.notify();
     }
   }
