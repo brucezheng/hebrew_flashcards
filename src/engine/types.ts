@@ -157,7 +157,25 @@ export interface LessonDef {
   roundsToComplete?: number;
   /** 'words' lessons: words in every round, when they don't grow as the rounds go on (ROUND_SIZES). */
   roundSize?: number;
+  /** 'words' lessons: how each round orders its words (default 'easiest-first'). */
+  wordOrder?: WordOrder;
+  /** 'words' lessons: words are picked in proportion to this root of how often they occur (default FREQUENCY_ROOT, the square root; see pickWords). */
+  frequencyRoot?: number;
+  /**
+   * 'words' lessons: make room in the planned rounds for `count` words that
+   * aren't in `seen` (an earlier practice's bank; compared without points),
+   * so a learner meets the new words before the lesson is complete.
+   */
+  freshInPlan?: { seen: WordBankEntry[]; count: number };
 }
+
+/**
+ * How a words practice orders each round. 'easiest-first' (easiestFirst in
+ * words.ts) eases someone in with short words; 'shuffled' is a random order,
+ * for a practice whose learners are past that and would otherwise meet the
+ * same short words first every round.
+ */
+export type WordOrder = 'easiest-first' | 'shuffled';
 
 /** A section of the course: its own lessons, then its subsections. */
 export interface SectionDef {

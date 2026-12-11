@@ -535,10 +535,17 @@ describe('Practice: Sight Reading Letter Variants', () => {
   const practice = lesson('sight-reading-variants');
   const letterOf = (word: string, i: number) => practice.words.find((w) => w.word === nfc(word))!.letters[i];
 
-  it("reads Sight Reading Words' words, with their variants written in", () => {
+  it("reads Sight Reading Words' words, with their variants written in, and Psalm 1's", () => {
     expect(practice.title).toBe('Practice: Sight Reading Letter Variants');
     const bare = new Set(practice.words.map((w) => stripPoints(w.word)));
-    expect([...bare].sort()).toEqual(lesson('transliteration').words.map((w) => w.word).sort());
+    const earlier = lesson('transliteration').words.map((w) => w.word);
+    expect(earlier.filter((w) => !bare.has(w))).toEqual([]);
+    // Psalm 1: words Sight Reading Words never asks, from אשׁרי האישׁ "blessed is the man" on.
+    const fresh = [...bare].filter((w) => !earlier.includes(w));
+    expect(fresh).toHaveLength(42);
+    expect(fresh).toEqual(expect.arrayContaining(['האיש', 'צדיקים', 'רשעים', 'ובתורתו']));
+    expect(practice.words.find((w) => w.word === nfc('אשׁר'))?.count).toBe(13); // 9 in Genesis 1 and Psalm 2, 4 in Psalm 1
+    for (const w of practice.words) expect(w.gloss, w.word).toBeTruthy();
     const letters = new Set(practice.words.flatMap((w) => w.letters.map((l) => l.letter)));
     for (const variant of ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc)) expect(letters.has(variant)).toBe(true);
     expect(letters.has('ש')).toBe(false);
@@ -555,9 +562,19 @@ describe('Practice: Sight Reading Letter Variants', () => {
   });
 
   it("keeps every round at 25 words, Sight Reading Words' most, rather than starting at 10", () => {
-    expect(practice.rounds).toEqual({ toComplete: 2, lettersOnly: false, size: 25 });
+    expect(practice.rounds).toMatchObject({ toComplete: 2, lettersOnly: false, size: 25 });
     expect(practice.rounds?.size).toBe(Math.max(...ROUND_SIZES.map((s) => s.words)));
     expect(lesson('transliteration').rounds?.size).toBeUndefined();
+  });
+
+  it('asks each round in a random order, where the other word practices go shortest first', () => {
+    expect(practice.rounds?.order).toBe('shuffled');
+    expect(lesson('transliteration').rounds?.order).toBe('easiest-first');
+  });
+
+  it('picks words by the cube root of how often they occur, where Sight Reading Words takes the square root', () => {
+    expect(practice.rounds?.frequencyRoot).toBe(3);
+    expect(lesson('transliteration').rounds?.frequencyRoot).toBe(2);
   });
 });
 
@@ -626,12 +643,12 @@ describe('alphabet lessons', () => {
   it('end with two Sight Reading practices: letters on their own (two rounds), then words (five)', () => {
     const letters = lesson('sight-reading-letters');
     expect(letters.title).toBe('Practice: Sight Reading Letters');
-    expect(letters.rounds).toEqual({ toComplete: 2, lettersOnly: true });
+    expect(letters.rounds).toMatchObject({ toComplete: 2, lettersOnly: true });
     // Every letter and final form, each on its own.
     expect(letters.words.map((w) => w.word).sort()).toEqual(lesson('alphabet-review').practiceItems.map((i) => i.id).sort());
     const words = lesson('transliteration');
     expect(words.title).toBe('Practice: Sight Reading Words');
-    expect(words.rounds).toEqual({ toComplete: 5, lettersOnly: false });
+    expect(words.rounds).toMatchObject({ toComplete: 5, lettersOnly: false });
     expect(lesson('alphabet-1').rounds).toBeUndefined();
   });
 

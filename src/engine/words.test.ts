@@ -6,7 +6,7 @@ import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
 import { GLOSSES } from '../data/glosses';
 import { PSALM_2 } from '../data/psalm2';
-import { isMark, nfc } from './hebrew';
+import { isMark, nfc, stripPoints } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import {
   MAX_READING_MS,
@@ -108,8 +108,9 @@ describe('the word banks', () => {
     expect(words.words.find((w) => w.word === 'בראשית')?.gloss).toBe('in the beginning');
   });
 
-  it('glosses only words in the bank', () => {
-    const bank = new Set(words.words.map((w) => w.word));
+  it('glosses only words in the banks (Letter Variants adds Psalm 1)', () => {
+    const variants = lessonsIn(buildCourse(course, courseLetters)).find((l) => l.id === 'sight-reading-variants')!;
+    const bank = new Set([...words.words, ...variants.words].map((w) => stripPoints(w.word)));
     expect(Object.keys(GLOSSES).filter((w) => !bank.has(w))).toEqual([]);
   });
 
@@ -423,6 +424,19 @@ describe('word practice', () => {
     expect(once.filter((w) => seen.has(w.word)).length).toBeGreaterThan(once.length * 0.9);
   });
 
+  it('brings up rare words more with the cube root than the square root', () => {
+    const bank = words.words;
+    const times = (root: number) => {
+      const seen = new Map<string, number>();
+      for (let seed = 1; seed <= 400; seed++) for (const w of pickWords(bank, WORDS_PER_SESSION, seeded(seed), root)) seen.set(w.word, (seen.get(w.word) ?? 0) + 1);
+      return seen;
+    };
+    const [square, cube] = [times(2), times(3)];
+    const rare = (seen: Map<string, number>) => bank.filter((w) => w.count === 1).reduce((n, w) => n + (seen.get(w.word) ?? 0), 0);
+    expect(cube.get('אלהים')!).toBeLessThan(square.get('אלהים')!);
+    expect(rare(cube)).toBeGreaterThan(rare(square));
+  });
+
   it('starts with short, common words and works up to longer ones', () => {
     for (let seed = 1; seed <= 50; seed++) {
       const { words: round } = startWordPractice(words.words, [], seeded(seed));
@@ -598,6 +612,57 @@ describe('word practice', () => {
     expect([...every].filter((l) => !required.has(l))).toEqual([]);
     const longest = (r: (typeof plan)[0]) => Math.max(...[...r.required, ...r.filler].map((w) => w.letters.length));
     expect(longest(plan[0])).toBeLessThanOrEqual(longest(plan[1]));
+  });
+
+  describe("shuffled, as in Sight Reading Letter Variants", () => {
+    const variants = lessonsIn(buildCourse(course, courseLetters)).find((l) => l.id === 'sight-reading-variants')!;
+    const size = variants.rounds!.size!;
+    const length = (ws: WordItem[]) => ws.reduce((n, w) => n + w.letters.length, 0) / ws.length;
+
+    it("doesn't start every round with its shortest words", () => {
+      const firsts = new Set<string>();
+      let shortestFirst = 0;
+      for (let seed = 1; seed <= 50; seed++) {
+        const { words: round } = startWordPractice(variants.words, [], seeded(seed), size, undefined, { order: 'shuffled' });
+        expect(round).toHaveLength(size);
+        expect(new Set(round).size).toBe(size);
+        firsts.add(round[0].word);
+        if (round[0].letters.length === Math.min(...round.map((w) => w.letters.length))) shortestFirst++;
+      }
+      expect(firsts.size).toBeGreaterThan(20);
+      expect(shortestFirst).toBeLessThan(25);
+    });
+
+    it('plans the first two rounds to cover every letter, without giving the first the short words', () => {
+      const plan = plannedRounds(variants.words, PLANNED_ROUNDS, size, { order: 'shuffled', fresh: variants.rounds!.fresh });
+      const asked = plan.map((r) => [...r.required, ...r.filler]);
+      expect(asked.map((r) => r.length)).toEqual([size, size]);
+      expect(new Set(asked.flat()).size).toBe(2 * size);
+      const every = new Set(variants.words.flatMap((w) => w.letters.map((l) => l.letter)));
+      const required = new Set(plan.flatMap((r) => r.required).flatMap((w) => w.letters.map((l) => l.letter)));
+      expect([...every].filter((l) => !required.has(l))).toEqual([]);
+      expect(Math.abs(length(asked[0]) - length(asked[1]))).toBeLessThan(0.5);
+      const counts = (ws: WordItem[]) => ws.reduce((n, w) => n + w.count, 0);
+      expect(Math.abs(counts(asked[0]) - counts(asked[1]))).toBeLessThan(0.1 * counts(asked.flat()));
+      // Easiest first, the first round would get the short half.
+      const easy = plannedRounds(variants.words, PLANNED_ROUNDS, size).map((r) => [...r.required, ...r.filler]);
+      expect(length(easy[1]) - length(easy[0])).toBeGreaterThan(1);
+    });
+
+    it("asks 20 of Psalm 1's new words in the two rounds that complete it, spread over both and over their lengths", () => {
+      const fresh = variants.rounds!.fresh!;
+      expect(fresh.words).toHaveLength(42);
+      expect(fresh.count).toBe(20);
+      const plan = plannedRounds(variants.words, PLANNED_ROUNDS, size, { order: 'shuffled', fresh }).map((r) => [...r.required, ...r.filler]);
+      const isFresh = (w: WordItem) => fresh.words.includes(w.word);
+      expect(plan.flat().filter(isFresh)).toHaveLength(20);
+      for (const r of plan) expect(r.filter(isFresh).length).toBeGreaterThanOrEqual(8);
+      const lengths = new Set(plan.flat().filter(isFresh).map((w) => w.letters.length));
+      expect(lengths.size).toBeGreaterThanOrEqual(4);
+      // Without it, only the few common ones make it in.
+      const without = plannedRounds(variants.words, PLANNED_ROUNDS, size, { order: 'shuffled' }).flatMap((r) => [...r.required, ...r.filler]);
+      expect(without.filter(isFresh).length).toBeLessThan(5);
+    });
   });
 
   it("keeps a planned round's required words when missed words come back, giving up filler instead", () => {
