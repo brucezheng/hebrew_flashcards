@@ -19,7 +19,7 @@
 // letter + the vowel mark (just its dots, named). Each opens a big popover of
 // choices: every letter with the vowel on it, or every vowel mark on its own.
 // Letters the vowel doesn't go on are faded. It has no sound. Bet, Kaf and Pe
-// get a Dagesh switch, and Shin a Sin / Shin one, to the right of the buttons.
+// get a Dagesh switch, and Shin a Sin / Shin one, at the card's top right.
 // `?vowel=Patah` picks the vowel it starts on.
 //
 // The vowel mark is drawn in red: the letter with its vowel in red, under the

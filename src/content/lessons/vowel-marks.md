@@ -67,3 +67,24 @@ The two different characteristics are:
 Ok. That wasn't that hard. There are some exceptions of course, but we will cover those separately.
 
 One of those exceptions I will call out is Shewa. It's supposed to make a super short sound, and sometimes it makes no sound at all and marks a letter with no vowel after it, closing the syllable.
+
+## Quiz: Vowel Marks
+
+- True: The vowel marks were added by the Masoretes of Tiberias, long after the letters.
+  The Aleppo Codex, from around 920 CE, is one of the oldest Bibles we have with them in it.
+- False: The Dead Sea Scrolls are written with vowel marks.
+  The scrolls are about a thousand years older than the Aleppo Codex, and they're unpointed. It's just the letters.
+- True: Modern Hebrew has fewer vowel sounds than the Tiberians wrote down.
+  Modern Hebrew only has five. Some sounds the Tiberians kept apart have merged, so Qamets and Patah are both `a` now, and Tsere and Segol are both `e`.
+- False: Every vowel mark goes under its letter.
+  Most of them do, but Holem is a dot that goes above the letter, up and to its left.
+- True: A letter can have a dagesh and a vowel mark at the same time.
+  בַּ is Bet with a dagesh and a Patah, and it reads `ba`. This layering is part of what makes it hard to read!
+- False: Qamets and Patah have different qualities.
+  They're both *a* vowels. The difference is length: grammar books call Qamets long and Patah short.
+- True: Sometimes Shewa makes no sound at all.
+  When it's silent, it just marks a letter with no vowel after it, closing the syllable.
+
+## Complete
+
+That's all eleven vowel marks! They'll probably still look really similar to each other, and that's fine. It just takes a lot of repetition, and we'll get plenty of that in the next few sessions.

@@ -2408,7 +2408,7 @@ button.sound:focus-visible {
 
 /* The letter and its vowel mark on one card. At its top left, the letter + the
    vowel mark, small square buttons that each open a big popover of choices
-   under them, then the Dagesh or Shin / Sin switch. */
+   under them, and at its top right the Dagesh or Shin / Sin switch. */
 .vowel-picker {
   position: relative;
   max-width: 26rem;
@@ -2439,6 +2439,11 @@ button.sound:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.3rem;
+}
+
+/* The switch sits at the bar's right end. */
+.vowel-picker-bar > .vowel-switch {
+  margin-left: auto;
 }
 
 .vowel-picker-plus {
