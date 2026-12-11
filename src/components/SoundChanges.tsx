@@ -22,8 +22,9 @@
 //
 // At first it plays itself: every few seconds it moves down the timeline to the
 // next time, with a loading bar under the one picked, and stops on the last. It
-// stops for good as soon as the learner uses any button in it, and can be paused
-// with the Pause autoplay button beside the time's name (AutoPlay.tsx).
+// stops as soon as the learner uses any button in it, and carries on once
+// they've left it alone for 30 seconds. The Pause autoplay button beside the
+// time's name pauses it (AutoPlay.tsx).
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { findCopy, ui } from '../copy/content';
