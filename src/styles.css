@@ -2060,9 +2060,15 @@ button.sound:focus-visible {
 /* Letter trees on a lesson page, one at a time, with a switcher above. Every
    tree is laid out in the same grid cell, sharing columns, so switching doesn't
    move letters sideways. Picking a letter opens its facts
-   in a popover over the page, so nothing below moves. */
+   in a popover over the page, so nothing below moves. Its width sets when the
+   tree goes narrow (the @container rules), as the family tree's does. Being a
+   container also makes it a stacking context, so it's lifted above what comes
+   after it, or a letter's popover could be drawn under the next demo. */
 .letter-trees {
+  position: relative;
+  z-index: 1;
   margin: 1.25rem 0;
+  container-type: inline-size;
 }
 
 .letter-trees-switch {
@@ -2502,6 +2508,35 @@ button.sound:focus-visible {
      past its column rather than widening Greek's and Aramaic's. */
   .family-line-pa .family-line-label {
     width: 0;
+  }
+}
+
+/* On the narrowest phones (320px wide, which leaves the tree about 290px) even
+   that is too wide, so the names, the letter chips' padding, the arrows and the
+   gaps all shrink a little more. The name keeps its line's height, so the arrows
+   still meet the letters' middles. */
+@container (max-width: 310px) {
+  .family-line {
+    --line-col-gap: 0.15rem;
+  }
+
+  .letter-trees-stack {
+    column-gap: 0.15rem;
+  }
+
+  .family-line:not(.letter-trees .family-line),
+  .letter-trees-stack {
+    grid-template-columns: auto minmax(0.75rem, 1fr) auto minmax(0.75rem, 1fr) auto minmax(0.75rem, 1fr) auto minmax(0.75rem, 1fr) auto;
+  }
+
+  .family-line-label {
+    font-size: 0.66rem;
+    line-height: 1.08rem;
+  }
+
+  .family-chip {
+    min-width: 2rem;
+    padding-inline: 0.2rem;
   }
 }
 
