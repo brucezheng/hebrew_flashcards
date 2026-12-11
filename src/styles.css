@@ -1103,9 +1103,8 @@ h4.section-title {
   }
 }
 
-/* Pause autoplay / Continue autoplay (AutoPlay.tsx): shows while the pointer
-   is over the demo, when it has focus, and while paused, and always where
-   there's no hover. Hidden, it keeps its place, so nothing moves. */
+/* Pause autoplay / Continue autoplay (AutoPlay.tsx): always there while
+   auto-play is going. Hidden once it stops, it keeps its place, so nothing moves. */
 .auto-play-toggle {
   display: inline-flex;
   align-items: center;
@@ -1115,24 +1114,11 @@ h4.section-title {
   font-size: 0.8rem;
   color: var(--muted);
   white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.auto-play-toggle.shown,
-.auto-play-toggle:focus-visible {
-  opacity: 1;
 }
 
 .auto-play-toggle:hover {
   color: var(--accent);
   border-color: var(--accent);
-}
-
-@media (hover: none) {
-  .auto-play-toggle {
-    opacity: 1;
-  }
 }
 
 .auto-play-toggle.gone {
