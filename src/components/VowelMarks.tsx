@@ -252,7 +252,8 @@ export function VowelGroups({ alt }: DemoProps) {
     });
   };
 
-  const columns = `${byQuality ? 'auto ' : ''}repeat(${layout.width}, minmax(0, 6.5rem))`;
+  // Every tile is the same width however they're sorted (--vowel-tile in styles.css), so they don't grow or shrink.
+  const columns = `${byQuality ? 'auto ' : ''}repeat(${layout.width}, var(--vowel-tile))`;
   return (
     <div className="vowel-chart vowel-groups" role="group" aria-label={alt} data-pronunciation={pronunciation}>
       <Markdown copy={ui('vowels.groups-hint')} className="vowel-builder-hint" />

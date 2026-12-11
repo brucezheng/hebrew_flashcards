@@ -2352,11 +2352,22 @@ button.sound:focus-visible {
   gap: 0.25rem 0.75rem;
 }
 
+/* One tile width for every sort: as wide as six fit across (the unsorted rows), up to 6.5rem. */
+.vowel-groups {
+  container-type: inline-size;
+}
+
 .vowel-groups-grid {
+  --vowel-tile: min(6.5rem, (100cqi - 2.5rem) / 6);
   display: grid;
   justify-content: center;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* Tiles in a row are as tall as the tallest (a two-line name), so they line up. */
+.vowel-groups-grid .letter-tile {
+  align-self: stretch;
 }
 
 .vowel-groups-label {
