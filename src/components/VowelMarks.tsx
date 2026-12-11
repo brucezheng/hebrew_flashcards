@@ -15,16 +15,17 @@
 // into rows and columns the way grammar books do (see VowelGroups below).
 //
 // `vowel-on-letter`: one card with a letter and a vowel mark on it, big, and how
-// they read. Arrows on either side of the letter step through the letters the
-// vowel goes on (and a swipe, or ← and →), and arrows under it step through the
-// vowel marks (or ↑ and ↓). It has no sound. Bet, Kaf and Pe
-// get the Without dagesh / With dagesh switch, and Shin the Shin / Sin one.
-// `?vowel=Patah` picks the vowel it starts on.
+// they read. Under it, the two parts are buttons, the letter + the vowel mark:
+// each opens a big popover of choices, every letter (with the vowel on it) or
+// every vowel mark (on the letter), so you see what you'd get before picking.
+// Letters the vowel doesn't go on are faded. It has no sound. Bet, Kaf and Pe
+// get a Dagesh switch, and Shin a Sin / Shin one. `?vowel=Patah` picks the
+// vowel it starts on.
 //
 // The vowel mark is drawn in red: the letter with its vowel in red, under the
 // letter without it in ink, so only the vowel shows red (as in AbjadSteps).
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
 import { speaker } from '../audio/speaker';
@@ -32,9 +33,11 @@ import { useSpeaker } from '../audio/useSpeaker';
 import { letters, vowels } from '../data/alphabet';
 import { groupLayout, type Length } from '../data/vowelGroups';
 import { PRONUNCIATIONS, soundKey, stepPronunciations, VOWEL_SOUNDS, vowelSoundFiles, type Pronunciation } from '../data/vowelSounds';
+import { ALPHABET } from '../engine/chart';
 import { nfc } from '../engine/hebrew';
+import type { VowelEntry } from '../engine/types';
 import { lettersFor, pointed, syllable, takesVowel, vowelMarks } from '../engine/vowelMarks';
-import { DageshSwitch, HARDENED } from './DageshAlphabet';
+import { HARDENED } from './DageshAlphabet';
 import type { DemoProps } from './demos';
 import { He } from './Hebrew';
 import { LetterChart } from './LetterChart';
@@ -318,140 +321,275 @@ export function VowelGroups({ alt }: DemoProps) {
 
 const startVowel = (name: string | undefined) => Math.max(0, MARKS.findIndex((v) => v.name.toLowerCase() === name?.toLowerCase()));
 
+type Picker = 'letter' | 'vowel';
+
 export function VowelOnLetter({ alt, params }: DemoProps) {
   const [vowelIndex, setVowelIndex] = useState(() => startVowel(params.vowel));
   const [chosen, setLetter] = useState('ב');
   const [dagesh, setDagesh] = useState(true);
   const [dot, setDot] = useState<'shin' | 'sin'>('shin');
-  /** Which way the last step went, so the new syllable slides in from that side. */
-  const [slide, setSlide] = useState<'left' | 'right' | 'up' | 'down' | null>(null);
+  const [open, setOpen] = useState<Picker | null>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const triggers = useRef<Record<Picker, HTMLButtonElement | null>>({ letter: null, vowel: null });
   const vowel = MARKS[vowelIndex];
   // A letter the vowel doesn't go on (Bet, after picking a hateph vowel) gives way to the first one it does.
-  const letter = takesVowel(chosen, vowel) ? chosen : lettersFor(vowel)[0];
+  const fit = (l: string, v: VowelEntry) => (takesVowel(l, v) ? l : lettersFor(v)[0]);
+  const letter = fit(chosen, vowel);
   const options = (l: string) => ({ dagesh: dagesh && HARDENED.includes(l), dot });
   const s = syllable(letter, options(letter), vowel, byLetter);
-
-  // The letters this vowel goes on, in alphabet order, which runs right to left:
-  // the next letter is on the left, as on a page of Hebrew.
-  const valid = lettersFor(vowel);
-  const at = valid.indexOf(letter);
-  const around = <T,>(list: readonly T[], i: number) => list[(i + list.length) % list.length];
-  const next = around(valid, at + 1);
-  const previous = around(valid, at - 1);
-  const nextVowel = around(MARKS, vowelIndex + 1);
-  const previousVowel = around(MARKS, vowelIndex - 1);
   const nameOf = (l: string) => byLetter.get(pointed(l, options(l)))?.name ?? l;
 
-  const stepLetter = (by: 1 | -1) => {
-    setSlide(by === 1 ? 'left' : 'right');
-    setLetter(around(valid, at + by));
+  const close = (refocus: boolean) => {
+    if (refocus && open) triggers.current[open]?.focus({ preventScroll: true });
+    setOpen(null);
   };
-  const stepVowel = (by: 1 | -1) => {
-    setSlide(by === 1 ? 'up' : 'down');
-    setVowelIndex((vowelIndex + by + MARKS.length) % MARKS.length);
+  const pickLetter = (l: string) => {
+    setLetter(l);
+    close(true);
+  };
+  const pickVowel = (i: number) => {
+    setVowelIndex(i);
     setLetter(letter);
+    close(true);
   };
 
-  // ← and → step through the letters (← to the next, the way Hebrew reads), ↑ and ↓ through the vowels.
-  const onKeyDown = (e: ReactKeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const step = { ArrowLeft: () => stepLetter(1), ArrowRight: () => stepLetter(-1), ArrowUp: () => stepVowel(-1), ArrowDown: () => stepVowel(1) }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    e.stopPropagation(); // not the lesson's ← and → between pages
-    step();
-  };
-
-  // A swipe across the letter steps it too: swiping right brings in the letter on the left, the next one.
-  const swipeFrom = useRef<number | null>(null);
-  const onPointerDown = (e: ReactPointerEvent) => (swipeFrom.current = e.clientX);
-  const onPointerUp = (e: ReactPointerEvent) => {
-    const from = swipeFrom.current;
-    swipeFrom.current = null;
-    if (from === null || Math.abs(e.clientX - from) < 40) return;
-    stepLetter(e.clientX > from ? 1 : -1);
-  };
-
-  const chevron = (d: string) => (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path d={d} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+  const caret = (
+    <svg className="vowel-picker-caret" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
-  const LEFT = 'M15 5l-7 7 7 7';
-  const RIGHT = 'M9 5l7 7-7 7';
+  const trigger = (kind: Picker, glyph: ReactNode, name: string, translit: ReactNode, label: string) => (
+    <button
+      ref={(el) => {
+        triggers.current[kind] = el;
+      }}
+      type="button"
+      className="vowel-picker-trigger"
+      aria-haspopup="dialog"
+      aria-expanded={open === kind}
+      aria-label={`${label}: ${name}`}
+      onClick={() => setOpen(open === kind ? null : kind)}
+    >
+      <span className="vowel-picker-trigger-glyph">{glyph}</span>
+      <span className="vowel-picker-trigger-text">
+        <span className="vowel-picker-trigger-name">{name}</span>
+        {translit}
+      </span>
+      {caret}
+    </button>
+  );
+
+  const unfit = ALPHABET.filter((l) => !takesVowel(l, vowel));
 
   return (
     <div className="vowel-builder" role="group" aria-label={alt}>
       <Markdown copy={ui('vowels.hint')} className="vowel-builder-hint" />
-      {/* Focusable, so the arrow keys work once it's clicked or tabbed to. */}
-      <div className="shin-sin vowel-stepper" tabIndex={0} onKeyDown={onKeyDown}>
+      <div ref={card} className="shin-sin vowel-picker">
         <div className="vowel-builder-switch">
-          {HARDENED.includes(letter) && <DageshSwitch dagesh={dagesh} onChange={setDagesh} />}
+          {HARDENED.includes(letter) && (
+            <Switch on={dagesh} onChange={setDagesh} label={ui('vowels.dagesh').text}>
+              {ui('vowels.dagesh').text}
+            </Switch>
+          )}
           {letter === 'ש' && (
-            // Sin on the left, the side its dot is on, as in the Shin and Sin demo.
-            <div className="segmented" role="group" aria-label="Letter">
-              {(['sin', 'shin'] as const).map((d) => (
-                <button key={d} type="button" aria-pressed={d === dot} onClick={() => setDot(d)}>
-                  {byLetter.get(pointed('ש', { dot: d }))?.name}
-                </button>
-              ))}
-            </div>
+            // Sin on the left, the side its dot is on, as in the Shin and Sin demo: on is Shin, the dot on the right.
+            <Switch on={dot === 'shin'} onChange={(on) => setDot(on ? 'shin' : 'sin')} label={ui('vowels.shin-dot').text} before={byLetter.get(pointed('ש', { dot: 'sin' }))?.name}>
+              {byLetter.get(pointed('ש', { dot: 'shin' }))?.name}
+            </Switch>
           )}
         </div>
-        <div className="vowel-stepper-row">
-          <button type="button" className="vowel-stepper-arrow" aria-label={`Next letter, ${nameOf(next)}`} title="Next letter (←)" onClick={() => stepLetter(1)}>
-            {chevron(LEFT)}
-            <He className="vowel-stepper-peek">{pointed(next, options(next))}</He>
-          </button>
-          <div className="vowel-stepper-stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
-            <div key={s.form} className={`shin-sin-glyph${slide ? ` is-from-${slide}` : ''}`}>
-              <RedVowel form={s.form} letter={s.letterForm} className="shin-sin-letter" />
-            </div>
-          </div>
-          <button
-            type="button"
-            className="vowel-stepper-arrow"
-            aria-label={`Previous letter, ${nameOf(previous)}`}
-            title="Previous letter (→)"
-            onClick={() => stepLetter(-1)}
-          >
-            <He className="vowel-stepper-peek">{pointed(previous, options(previous))}</He>
-            {chevron(RIGHT)}
-          </button>
-        </div>
-        <div className="vowel-stepper-row vowel-stepper-vowels" role="group" aria-label="Vowel mark">
-          <button
-            type="button"
-            className="vowel-stepper-arrow"
-            aria-label={`Previous vowel mark, ${previousVowel.name}`}
-            title="Previous vowel mark (↑)"
-            onClick={() => stepVowel(-1)}
-          >
-            {chevron(LEFT)}
-            <span className="vowel-stepper-peek-name">{previousVowel.name}</span>
-          </button>
-          <span className="vowel-stepper-vowel" aria-live="polite">
-            {vowel.name}
-          </span>
-          <button type="button" className="vowel-stepper-arrow" aria-label={`Next vowel mark, ${nextVowel.name}`} title="Next vowel mark (↓)" onClick={() => stepVowel(1)}>
-            <span className="vowel-stepper-peek-name">{nextVowel.name}</span>
-            {chevron(RIGHT)}
-          </button>
+        <div key={s.form} className="shin-sin-glyph">
+          <RedVowel form={s.form} letter={s.letterForm} className="shin-sin-letter" />
         </div>
         <p className="vowel-builder-translit" aria-live="polite">
           <span className="translit-word">{s.translit}</span>
         </p>
-        <p className="vowel-builder-parts">
-          <span>
-            {s.card.name} {s.consonant ? <Translit text={s.consonant} /> : <span className="vowel-builder-silent">silent</span>}
+        <div className="vowel-picker-parts">
+          {trigger(
+            'letter',
+            <He>{s.letterForm}</He>,
+            s.card.name,
+            s.consonant ? <Translit text={s.consonant} /> : <span className="vowel-builder-silent">silent</span>,
+            ui('vowels.letter').text,
+          )}
+          <span className="vowel-picker-plus" aria-hidden="true">
+            +
           </span>
-          <span aria-hidden="true">+</span>
-          <span>
-            {vowel.name} <Translit text={vowel.translit} />
-          </span>
-        </p>
+          {trigger(
+            'vowel',
+            <RedVowel form={pointed(DOTTED_CIRCLE, {}, vowel)} letter={DOTTED_CIRCLE} />,
+            vowel.name,
+            <Translit text={vowel.translit} />,
+            ui('vowels.vowel-mark').text,
+          )}
+        </div>
         {s.silent && <RichText text={ui('vowels.shewa-silent').text.replaceAll('{translit}', s.silent)} className="vowel-builder-note" />}
+
+        {open === 'letter' && (
+          <PickerPopover
+            title={ui('vowels.pick-letter').text}
+            card={card}
+            anchor={triggers.current.letter}
+            onClose={close}
+            rtl
+            note={unfit.length > 0 && <RichText text={ui('vowels.not-on').text.replaceAll('{vowel}', vowel.name)} className="vowel-picker-note" />}
+          >
+            {ALPHABET.map((l) => (
+              <button
+                key={l}
+                type="button"
+                className="letter-tile vowel-picker-tile"
+                aria-pressed={l === letter}
+                disabled={!takesVowel(l, vowel)}
+                onClick={() => pickLetter(l)}
+              >
+                <RedVowel form={pointed(l, options(l), vowel)} letter={pointed(l, options(l))} />
+                <span className="letter-tile-name">{nameOf(l)}</span>
+              </button>
+            ))}
+          </PickerPopover>
+        )}
+        {open === 'vowel' && (
+          <PickerPopover title={ui('vowels.pick-vowel').text} card={card} anchor={triggers.current.vowel} onClose={close}>
+            {MARKS.map((v, i) => {
+              // Each vowel shown on the letter it would go on: this one, or the first it takes.
+              const on = fit(letter, v);
+              const t = syllable(on, options(on), v, byLetter);
+              return (
+                <button key={v.name} type="button" className="letter-tile vowel-picker-tile" aria-pressed={i === vowelIndex} onClick={() => pickVowel(i)}>
+                  <RedVowel form={t.form} letter={t.letterForm} />
+                  <span className="letter-tile-name">{v.name}</span>
+                  <span className="letter-tile-sound">
+                    <Translit text={t.translit} />
+                  </span>
+                </button>
+              );
+            })}
+          </PickerPopover>
+        )}
       </div>
+    </div>
+  );
+}
+
+/** A dotted circle, the usual stand-in for "a letter" when a mark is shown on its own. */
+const DOTTED_CIRCLE = '◌';
+
+/**
+ * An on/off switch: a track with a thumb that slides. `children` names the on
+ * side, on the right; `before`, when given, names the off side, on the left.
+ */
+function Switch({ on, onChange, label, before, children }: { on: boolean; onChange: (on: boolean) => void; label: string; before?: string; children: ReactNode }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} className="vowel-switch" onClick={() => onChange(!on)}>
+      {before && <span className={on ? 'vowel-switch-label' : 'vowel-switch-label is-on'}>{before}</span>}
+      <span className="vowel-switch-track" aria-hidden="true">
+        <span className="vowel-switch-thumb" />
+      </span>
+      <span className={on || !before ? 'vowel-switch-label is-on' : 'vowel-switch-label'}>{children}</span>
+    </button>
+  );
+}
+
+/**
+ * A big panel of choices under the card's picker buttons, pointing at the one
+ * that opened it. Like the sound changes' popover (SoundChanges.tsx), it closes
+ * on Escape (which then doesn't leave the lesson) or a click outside it, and
+ * picking a choice closes it too, with focus back on its button. Focus starts on
+ * the choice that's picked; the arrow keys move between choices (in reading
+ * order, so ← is the next letter, as Hebrew reads), not the lesson's pages.
+ */
+function PickerPopover({
+  title,
+  card,
+  anchor,
+  onClose,
+  rtl = false,
+  note,
+  children,
+}: {
+  title: string;
+  card: RefObject<HTMLDivElement | null>;
+  anchor: HTMLElement | null;
+  onClose: (refocus: boolean) => void;
+  rtl?: boolean;
+  note?: ReactNode;
+  children: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
+
+  // Under its button, centered on the card but kept on screen, with its arrow on the button.
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = box.current;
+      const area = card.current?.getBoundingClientRect();
+      const at = anchor?.getBoundingClientRect();
+      if (!el || !area || !at) return;
+      const margin = 8;
+      const width = el.offsetWidth;
+      const centered = area.width / 2 - width / 2;
+      const left = Math.max(margin - area.left, Math.min(centered, window.innerWidth - margin - area.left - width));
+      el.style.left = `${left}px`;
+      el.style.top = `${at.bottom - area.top + 10}px`;
+      el.style.setProperty('--arrow-x', `${at.left - area.left + at.width / 2 - left}px`);
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  });
+
+  useEffect(() => {
+    const picked = grid.current?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? grid.current?.querySelector<HTMLElement>('button:not(:disabled)');
+    picked?.focus({ preventScroll: true });
+    box.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation(); // caught on the way down, before the app's Esc = back
+      onClose(true);
+    };
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      // Its button's own click opens or closes it.
+      if (box.current?.contains(target) || anchor?.contains(target)) return;
+      onClose(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  });
+
+  const onKeyDown = (e: ReactKeyboardEvent) => {
+    const tiles = Array.from(grid.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+    const at = tiles.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0) return;
+    const cols = Math.max(1, tiles.filter((t) => t.offsetTop === tiles[0].offsetTop).length);
+    const by = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+    if (by === undefined) return;
+    e.preventDefault();
+    e.stopPropagation(); // not the lesson's ← and → between pages
+    // Skip the letters this vowel doesn't go on.
+    for (let i = at + by; i >= 0 && i < tiles.length; i += by) {
+      if (!tiles[i].disabled) {
+        tiles[i].focus();
+        return;
+      }
+    }
+  };
+
+  return (
+    <div ref={box} className="vowel-picker-pop" role="dialog" aria-label={title}>
+      <p className="vowel-picker-pop-title">{title}</p>
+      <div ref={grid} className={rtl ? 'vowel-picker-grid is-letters' : 'vowel-picker-grid'} dir={rtl ? 'rtl' : undefined} onKeyDown={onKeyDown}>
+        {children}
+      </div>
+      {note}
     </div>
   );
 }

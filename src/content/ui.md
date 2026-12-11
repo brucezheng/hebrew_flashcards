@@ -274,7 +274,35 @@ Pick a time to watch the sounds shift, and tap a sound to see what its symbol me
 
 ## vowels.hint
 
-Use the arrows beside the letter to change it, and the ones under it to change the vowel mark.
+Tap the letter or the vowel mark under the big letter to pick another one.
+
+## vowels.letter
+
+Letter
+
+## vowels.vowel-mark
+
+Vowel mark
+
+## vowels.pick-letter
+
+Pick a letter
+
+## vowels.pick-vowel
+
+Pick a vowel mark
+
+## vowels.not-on
+
+{vowel} doesn't go on the faded letters.
+
+## vowels.dagesh
+
+Dagesh
+
+## vowels.shin-dot
+
+Shin dot
 
 ## vowels.shewa-silent
 

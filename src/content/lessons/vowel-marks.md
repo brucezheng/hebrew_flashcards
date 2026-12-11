@@ -45,7 +45,7 @@ The fact that multiple diacritics can be on a single layer is part of what makes
 
 Here's how each vowel mark goes on the letters.
 
-![A letter with a vowel mark on it, big, and how the two read together. Arrows on either side of the letter step to the next or previous letter, and arrows under it step through the vowel marks.](demo:vowel-on-letter)
+![A letter with a vowel mark on it, big, and how the two read together. Under it, the letter and the vowel mark are buttons that each open a picker of every letter or every vowel mark.](demo:vowel-on-letter)
 
 You'll notice that not every vowel mark is found on every letter. For example, the hateph vowels almost always go on the throat letters א ה ח ע.
 
