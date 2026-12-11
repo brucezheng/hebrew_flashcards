@@ -1271,23 +1271,6 @@ html:has(.family) {
   align-self: center;
 }
 
-/* Where the longest heading (Paleo-Hebrew, c. 1000 BCE) and the button's words
-   wouldn't fit on one row, the button is just its icon, so the heading never
-   takes a second line partway through and pushes the letters down. */
-@container (max-width: 22.5rem) {
-  .family-heading .auto-play-toggle {
-    padding: 0.3rem 0.5rem;
-  }
-
-  .family-heading .auto-play-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
 
 .family-heading-name {
   font-size: 1.2rem;
@@ -2366,6 +2349,17 @@ button.sound:focus-visible {
     grid-template-columns: minmax(0, 1fr);
     /* The tree sits over the letters here, and needs less room under it than beside it. */
     gap: 0.5rem;
+    /* For Pause autoplay, at its top right. */
+    position: relative;
+  }
+
+  /* Pause autoplay moves out of the heading to the top right corner, beside
+     Egyptian, which has its row of the tree to itself. There it never crowds
+     the heading onto a second line. */
+  .family-heading .auto-play-toggle {
+    position: absolute;
+    top: 0.2rem;
+    right: 0;
   }
 
   .family-tree {
