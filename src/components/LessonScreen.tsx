@@ -1180,6 +1180,20 @@ function RoundDone({
   const rate = reading ? lettersPerMinute(reading) : null;
   /** The fastest round's letters a minute, this one included. */
   const best = totals?.best[0];
+  const statCard = reading !== undefined && rate !== null;
+  /** How many rounds so far and the best rate, once the lesson is done (it goes in the stat card when there is one). */
+  const roundsDone = left <= 0 && !justCompleted && (
+    <p className="rounds-done" data-testid="rounds-done">
+      You've done {rounds} round{rounds === 1 ? '' : 's'}.
+      {/* Not when this round was the best: the card already says so. */}
+      {best !== undefined && rank !== 1 && (
+        <>
+          <br />
+          Your best performance is {plural(Math.round(best), 'letter')} a minute.
+        </>
+      )}
+    </p>
+  );
   return (
     <div className="session-done" data-testid="lesson-done" data-rounds={rounds}>
       {left <= 0 && <Confetti variant="fall" />}
@@ -1197,13 +1211,18 @@ function RoundDone({
               That's your {rank === 1 ? 'best' : `${ordinal(rank)} best`} performance!
             </p>
           )}
-          {totals && (
-            <p className="reading-totals" data-testid="reading-totals">
-              {/* A letters practice reads no words. */}
-              {lesson.rounds?.lettersOnly
-                ? `You have sight read ${plural(totals.letters, 'letter')}.`
-                : `You have sight read ${plural(totals.words, 'word')} and ${plural(totals.letters, 'letter')}.`}
-            </p>
+          {(totals || roundsDone) && (
+            <div className="reading-totals" data-testid="reading-totals">
+              {totals && (
+                <p>
+                  {/* A letters practice reads no words. */}
+                  {lesson.rounds?.lettersOnly
+                    ? `You have sight read ${plural(totals.letters, 'letter')}.`
+                    : `You have sight read ${plural(totals.words, 'word')} and ${plural(totals.letters, 'letter')}.`}
+                </p>
+              )}
+              {roundsDone}
+            </div>
           )}
         </div>
       )}
@@ -1213,17 +1232,7 @@ function RoundDone({
         <p>{left} more rounds to complete the lesson.</p>
       ) : (
         <>
-          {!justCompleted && (
-            <p className="rounds-done">
-              You've done {rounds} round{rounds === 1 ? '' : 's'}.
-              {best !== undefined && (
-                <>
-                  <br />
-                  Your best performance is {plural(Math.round(best), 'letter')} a minute.
-                </>
-              )}
-            </p>
-          )}
+          {!statCard && roundsDone}
           <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
         </>
       )}

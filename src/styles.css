@@ -3396,6 +3396,11 @@ button.streak-badge.lit {
   color: var(--muted);
 }
 
+/* Rounds done and the best rate, under the totals. */
+.reading-stat .reading-totals p + p {
+  margin-top: 0.35rem;
+}
+
 @media (hover: none) {
   .keys-hint,
   .actions kbd,
