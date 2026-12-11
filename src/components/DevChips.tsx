@@ -5,6 +5,11 @@
 //
 // Unlock all opens every locked lesson, for testing. It's kept in this browser
 // only (localStorage) and changes no progress: turn it off and the locks are back.
+//
+// The sign-in screen also gets "Continue without signing in" in the same builds
+// (SignInScreen.tsx), so a slow or failing sign-in check never blocks testing.
+// Skipping lasts for this tab (sessionStorage), and progress stays on this
+// device, as it does for anyone signed out.
 
 import { useSyncExternalStore } from 'react';
 import { CopyEditToggle } from '../copy/editor';
@@ -46,6 +51,38 @@ const subscribe = (listener: () => void) => {
 /** Whether every lesson is open regardless of locks. Always false outside dev tools. */
 export function useUnlockAll(): boolean {
   const on = useSyncExternalStore(subscribe, getUnlockAll);
+  return DEV_TOOLS && on;
+}
+
+const SKIP_SIGN_IN_KEY = 'hebrew-flashcards:skip-sign-in';
+let signInSkipped: boolean | undefined;
+
+function getSignInSkipped(): boolean {
+  if (signInSkipped === undefined) {
+    try {
+      signInSkipped = sessionStorage.getItem(SKIP_SIGN_IN_KEY) === '1';
+    } catch {
+      signInSkipped = false;
+    }
+  }
+  return signInSkipped;
+}
+
+/** Dev tools only: leave the sign-in screen for the app, signed out, for the rest of this tab's life. */
+export function skipSignIn(): void {
+  if (!DEV_TOOLS) return;
+  signInSkipped = true;
+  try {
+    sessionStorage.setItem(SKIP_SIGN_IN_KEY, '1');
+  } catch {
+    // not remembered across reloads
+  }
+  for (const l of listeners) l();
+}
+
+/** Whether the sign-in screen was skipped in this tab. Always false outside dev tools. */
+export function useSignInSkipped(): boolean {
+  const on = useSyncExternalStore(subscribe, getSignInSkipped);
   return DEV_TOOLS && on;
 }
 

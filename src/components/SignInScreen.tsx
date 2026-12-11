@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { cloud } from '../cloud/cloud';
 import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
+import { DEV_TOOLS, skipSignIn } from './DevChips';
 
 /** How long to show only the brand while checking for an existing sign-in. */
 const SPLASH_MS = 2000;
@@ -18,6 +19,10 @@ interface Props {
  * While the existing sign-in is being checked, only the brand shows, so someone
  * who is already signed in never sees the sign-in options flash past. If the
  * check is slow, the options appear anyway so nobody is stuck.
+ *
+ * In dev tools builds (npm run dev and the PR previews, never production) the
+ * options also include "Continue without signing in", even while the check is
+ * still running, for testing without an account or a working sign-in.
  */
 export function SignInScreen({ checking, error }: Props) {
   const [slow, setSlow] = useState(false);
@@ -48,6 +53,14 @@ export function SignInScreen({ checking, error }: Props) {
               </button>
             )}
             {error && <p className="small error">Sign-in failed: {error}</p>}
+            {DEV_TOOLS && (
+              <div className="signin-skip">
+                <button type="button" onClick={skipSignIn}>
+                  Continue without signing in
+                </button>
+                <p className="small muted">Previews and local dev only. Progress stays on this device.</p>
+              </div>
+            )}
           </>
         )}
       </div>
