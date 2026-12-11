@@ -274,7 +274,7 @@ Pick a time to watch the sounds shift, and tap a sound to see what its symbol me
 
 ## vowels.hint
 
-Pick a vowel mark, then a letter to put it on.
+Use the arrows beside the letter to change it, and the ones under it to change the vowel mark.
 
 ## vowels.shewa-silent
 

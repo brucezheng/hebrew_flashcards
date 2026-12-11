@@ -14,15 +14,17 @@
 // `vowel-groups`: the same tiles, with Quality and Length toggles that sort them
 // into rows and columns the way grammar books do (see VowelGroups below).
 //
-// `vowel-on-letter`: pick a vowel mark, then any letter it goes on, and see the
-// two together, big, with how it reads. It has no sound. Bet, Kaf and Pe
+// `vowel-on-letter`: one card with a letter and a vowel mark on it, big, and how
+// they read. Arrows on either side of the letter step through the letters the
+// vowel goes on (and a swipe, or ← and →), and arrows under it step through the
+// vowel marks (or ↑ and ↓). It has no sound. Bet, Kaf and Pe
 // get the Without dagesh / With dagesh switch, and Shin the Shin / Sin one.
 // `?vowel=Patah` picks the vowel it starts on.
 //
 // The vowel mark is drawn in red: the letter with its vowel in red, under the
 // letter without it in ink, so only the vowel shows red (as in AbjadSteps).
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
 import { speaker } from '../audio/speaker';
@@ -32,7 +34,6 @@ import { groupLayout, type Length } from '../data/vowelGroups';
 import { PRONUNCIATIONS, soundKey, stepPronunciations, VOWEL_SOUNDS, vowelSoundFiles, type Pronunciation } from '../data/vowelSounds';
 import { nfc } from '../engine/hebrew';
 import { lettersFor, pointed, syllable, takesVowel, vowelMarks } from '../engine/vowelMarks';
-import type { VowelEntry } from '../engine/types';
 import { DageshSwitch, HARDENED } from './DageshAlphabet';
 import type { DemoProps } from './demos';
 import { He } from './Hebrew';
@@ -322,48 +323,68 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
   const [chosen, setLetter] = useState('ב');
   const [dagesh, setDagesh] = useState(true);
   const [dot, setDot] = useState<'shin' | 'sin'>('shin');
+  /** Which way the last step went, so the new syllable slides in from that side. */
+  const [slide, setSlide] = useState<'left' | 'right' | 'up' | 'down' | null>(null);
   const vowel = MARKS[vowelIndex];
   // A letter the vowel doesn't go on (Bet, after picking a hateph vowel) gives way to the first one it does.
   const letter = takesVowel(chosen, vowel) ? chosen : lettersFor(vowel)[0];
   const options = (l: string) => ({ dagesh: dagesh && HARDENED.includes(l), dot });
   const s = syllable(letter, options(letter), vowel, byLetter);
 
-  const pickVowel = (i: number) => {
-    setVowelIndex(i);
+  // The letters this vowel goes on, in alphabet order, which runs right to left:
+  // the next letter is on the left, as on a page of Hebrew.
+  const valid = lettersFor(vowel);
+  const at = valid.indexOf(letter);
+  const around = <T,>(list: readonly T[], i: number) => list[(i + list.length) % list.length];
+  const next = around(valid, at + 1);
+  const previous = around(valid, at - 1);
+  const nextVowel = around(MARKS, vowelIndex + 1);
+  const previousVowel = around(MARKS, vowelIndex - 1);
+  const nameOf = (l: string) => byLetter.get(pointed(l, options(l)))?.name ?? l;
+
+  const stepLetter = (by: 1 | -1) => {
+    setSlide(by === 1 ? 'left' : 'right');
+    setLetter(around(valid, at + by));
+  };
+  const stepVowel = (by: 1 | -1) => {
+    setSlide(by === 1 ? 'up' : 'down');
+    setVowelIndex((vowelIndex + by + MARKS.length) % MARKS.length);
     setLetter(letter);
   };
-  /** A vowel's button shows it on the letter picked, or on Alef if it doesn't go there. */
-  const onLetter = (v: VowelEntry) => (takesVowel(letter, v) ? letter : CARRIER);
+
+  // ← and → step through the letters (← to the next, the way Hebrew reads), ↑ and ↓ through the vowels.
+  const onKeyDown = (e: ReactKeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const step = { ArrowLeft: () => stepLetter(1), ArrowRight: () => stepLetter(-1), ArrowUp: () => stepVowel(-1), ArrowDown: () => stepVowel(1) }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    e.stopPropagation(); // not the lesson's ← and → between pages
+    step();
+  };
+
+  // A swipe across the letter steps it too: swiping right brings in the letter on the left, the next one.
+  const swipeFrom = useRef<number | null>(null);
+  const onPointerDown = (e: ReactPointerEvent) => (swipeFrom.current = e.clientX);
+  const onPointerUp = (e: ReactPointerEvent) => {
+    const from = swipeFrom.current;
+    swipeFrom.current = null;
+    if (from === null || Math.abs(e.clientX - from) < 40) return;
+    stepLetter(e.clientX > from ? 1 : -1);
+  };
+
+  const chevron = (d: string) => (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+  const LEFT = 'M15 5l-7 7 7 7';
+  const RIGHT = 'M9 5l7 7-7 7';
 
   return (
     <div className="vowel-builder" role="group" aria-label={alt}>
       <Markdown copy={ui('vowels.hint')} className="vowel-builder-hint" />
-      <div className="vowel-builder-picks vowel-builder-vowels" role="group" aria-label="Vowel mark">
-        {MARKS.map((v, i) => {
-          const l = onLetter(v);
-          return (
-            <button key={v.name} type="button" className="vowel-builder-pick" aria-pressed={i === vowelIndex} onClick={() => pickVowel(i)}>
-              <RedVowel form={pointed(l, options(l), v)} letter={pointed(l, options(l))} />
-              <span className="vowel-builder-pick-name">{v.name}</span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="vowel-builder-picks vowel-builder-letters" role="group" aria-label="Letter">
-        {lettersFor(vowel).map((l) => (
-          <button
-            key={l}
-            type="button"
-            className="vowel-builder-pick"
-            aria-pressed={l === letter}
-            title={byLetter.get(pointed(l, options(l)))?.name}
-            onClick={() => setLetter(l)}
-          >
-            <RedVowel form={pointed(l, options(l), vowel)} letter={pointed(l, options(l))} />
-          </button>
-        ))}
-      </div>
-      <div className="shin-sin vowel-builder-result">
+      {/* Focusable, so the arrow keys work once it's clicked or tabbed to. */}
+      <div className="shin-sin vowel-stepper" tabIndex={0} onKeyDown={onKeyDown}>
         <div className="vowel-builder-switch">
           {HARDENED.includes(letter) && <DageshSwitch dagesh={dagesh} onChange={setDagesh} />}
           {letter === 'ש' && (
@@ -377,8 +398,45 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
             </div>
           )}
         </div>
-        <div className="shin-sin-glyph">
-          <RedVowel form={s.form} letter={s.letterForm} className="shin-sin-letter" />
+        <div className="vowel-stepper-row">
+          <button type="button" className="vowel-stepper-arrow" aria-label={`Next letter, ${nameOf(next)}`} title="Next letter (←)" onClick={() => stepLetter(1)}>
+            {chevron(LEFT)}
+            <He className="vowel-stepper-peek">{pointed(next, options(next))}</He>
+          </button>
+          <div className="vowel-stepper-stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
+            <div key={s.form} className={`shin-sin-glyph${slide ? ` is-from-${slide}` : ''}`}>
+              <RedVowel form={s.form} letter={s.letterForm} className="shin-sin-letter" />
+            </div>
+          </div>
+          <button
+            type="button"
+            className="vowel-stepper-arrow"
+            aria-label={`Previous letter, ${nameOf(previous)}`}
+            title="Previous letter (→)"
+            onClick={() => stepLetter(-1)}
+          >
+            <He className="vowel-stepper-peek">{pointed(previous, options(previous))}</He>
+            {chevron(RIGHT)}
+          </button>
+        </div>
+        <div className="vowel-stepper-row vowel-stepper-vowels" role="group" aria-label="Vowel mark">
+          <button
+            type="button"
+            className="vowel-stepper-arrow"
+            aria-label={`Previous vowel mark, ${previousVowel.name}`}
+            title="Previous vowel mark (↑)"
+            onClick={() => stepVowel(-1)}
+          >
+            {chevron(LEFT)}
+            <span className="vowel-stepper-peek-name">{previousVowel.name}</span>
+          </button>
+          <span className="vowel-stepper-vowel" aria-live="polite">
+            {vowel.name}
+          </span>
+          <button type="button" className="vowel-stepper-arrow" aria-label={`Next vowel mark, ${nextVowel.name}`} title="Next vowel mark (↓)" onClick={() => stepVowel(1)}>
+            <span className="vowel-stepper-peek-name">{nextVowel.name}</span>
+            {chevron(RIGHT)}
+          </button>
         </div>
         <p className="vowel-builder-translit" aria-live="polite">
           <span className="translit-word">{s.translit}</span>
