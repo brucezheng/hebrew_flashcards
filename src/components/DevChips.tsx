@@ -8,8 +8,9 @@
 //
 // The sign-in screen also gets "Continue without signing in" in the same builds
 // (SignInScreen.tsx), so a slow or failing sign-in check never blocks testing.
-// Skipping lasts for this tab (sessionStorage), and progress stays on this
-// device, as it does for anyone signed out.
+// Skipping lasts for this tab (sessionStorage). It only hides the sign-in
+// screen: signed out, progress stays on this device, and if the check finds
+// this browser already signed in, sync carries on as usual.
 
 import { useSyncExternalStore } from 'react';
 import { CopyEditToggle } from '../copy/editor';

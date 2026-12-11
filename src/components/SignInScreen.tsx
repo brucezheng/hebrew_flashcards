@@ -21,8 +21,9 @@ interface Props {
  * check is slow, the options appear anyway so nobody is stuck.
  *
  * In dev tools builds (npm run dev and the PR previews, never production) the
- * options also include "Continue without signing in", even while the check is
- * still running, for testing without an account or a working sign-in.
+ * options also include "Continue without signing in", which shows with them
+ * after the splash even if the check is still running, for testing without an
+ * account or a working sign-in.
  */
 export function SignInScreen({ checking, error }: Props) {
   const [slow, setSlow] = useState(false);
@@ -58,7 +59,7 @@ export function SignInScreen({ checking, error }: Props) {
                 <button type="button" onClick={skipSignIn}>
                   Continue without signing in
                 </button>
-                <p className="small muted">Previews and local dev only. Progress stays on this device.</p>
+                <p className="small muted">Previews and local dev only.</p>
               </div>
             )}
           </>

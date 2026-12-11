@@ -114,8 +114,10 @@ export function App() {
   };
   // Signed in (or no cloud sync): open the lesson. After signing in, wait for the
   // synced state first: an account that already went through onboarding skips it.
-  // Skipped sign-in (dev tools only): open it right away, as with no cloud sync.
-  const readyToOnboard = cloudStatus.state === 'off' || signInSkipped || (signedIn && cloudStatus.state !== 'connecting');
+  // Skipped sign-in (dev tools only): as with no cloud sync, once the check finds
+  // nobody signed in. If it finds someone, wait for their synced state as usual.
+  const skippedSignedOut = signInSkipped && cloudStatus.state === 'signed-out';
+  const readyToOnboard = cloudStatus.state === 'off' || skippedSignedOut || (signedIn && cloudStatus.state !== 'connecting');
   useEffect(() => {
     if (!onboardingPending || !readyToOnboard) return;
     // A tick later, so state merged from the cloud in the same update has landed.

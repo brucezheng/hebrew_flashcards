@@ -148,7 +148,7 @@ Each open pull request gets its own copy of the app on a Firebase Hosting [previ
 
 If Google sign-in on a preview fails with `unauthorized-domain`, add that preview's domain under **Authentication → Settings → Authorized domains**. Wildcards aren't accepted, so each PR's domain has to be added separately. Everything except sign-in works without this.
 
-To try a preview (or `npm run dev`) without signing in, use **Continue without signing in** on the sign-in screen. It's there even while the sign-in check is still running, and it lasts until the tab is closed. Progress stays in that browser, as it does for anyone signed out. It comes with the other dev tools (`VITE_DEV_TOOLS=true`), so production builds leave it out.
+To try a preview (or `npm run dev`) without signing in, use **Continue without signing in** on the sign-in screen. It appears after the 2-second splash, even if the sign-in check is still running, and lasts until the tab is closed. Signed out, progress stays in that browser. It only skips the screen: if the browser turns out to be signed in already, sync carries on as usual. It comes with the other dev tools (`VITE_DEV_TOOLS=true`), so production builds leave it out.
 
 ## Hosting somewhere else
 
