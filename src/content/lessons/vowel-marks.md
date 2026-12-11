@@ -31,6 +31,13 @@ Here's each vowel marking (in red). The Alef (א) is used as an example, which i
 
 Now we've been introduced to the Tiberian vowel marking system. We'll next see how they apply to letters.
 
+## Quiz: Where the vowel marks came from
+
+- False: The Tiberian vowel marks show how the vowels sounded in Jesus' time.
+  The Tiberians wrote down how they said them around 900 CE, centuries later, and sounds change over time. The Secunda gives us a clue that they were different back then, like full vowels or none where the Tiberians wrote a Shewa. That's why I don't fixate on the vowel sounds too much.
+- True: Modern Hebrew has fewer vowel sounds than the Tiberians wrote down.
+  Modern Hebrew only has five. Some sounds the Tiberians kept apart have merged, so Qamets and Patah are both `a` now, and Tsere and Segol are both `e`.
+
 ## Vowel marks on letters
 
 You saw that vowel marks go under (or over) the letter. This is kind of like a subscript or superscript in English.
@@ -70,10 +77,6 @@ One of those exceptions I will call out is Shewa. It's supposed to make a super 
 
 ## Quiz: Vowel Marks
 
-- False: The Tiberian vowel marks show how the vowels sounded in Jesus' time.
-  The Tiberians wrote down how they said them around 900 CE, centuries later, and sounds change over time. The Secunda gives us a clue that they were different back then, like full vowels or none where the Tiberians wrote a Shewa. That's why I don't fixate on the vowel sounds too much.
-- True: Modern Hebrew has fewer vowel sounds than the Tiberians wrote down.
-  Modern Hebrew only has five. Some sounds the Tiberians kept apart have merged, so Qamets and Patah are both `a` now, and Tsere and Segol are both `e`.
 - False: Every vowel mark goes under its letter.
   Most of them do, but Holem is a dot that goes above the letter, up and to its left.
 - True: A letter can have a dagesh and a vowel mark at the same time.
