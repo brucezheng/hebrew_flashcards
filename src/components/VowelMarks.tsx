@@ -15,10 +15,10 @@
 // into rows and columns the way grammar books do (see VowelGroups below).
 //
 // `vowel-on-letter`: one card with a letter and a vowel mark on it, big, and how
-// they read. Under it, the two parts are buttons, the letter + the vowel mark:
-// each opens a big popover of choices, every letter (with the vowel on it) or
-// every vowel mark (on the letter), so you see what you'd get before picking.
-// Letters the vowel doesn't go on are faded. It has no sound. Bet, Kaf and Pe
+// they read. Under it, the two parts are buttons, the letter + the vowel mark
+// (just its dots, named): each opens a big popover of choices, every letter
+// with the vowel on it, or every vowel mark on its own. Letters the vowel
+// doesn't go on are faded. It has no sound. Bet, Kaf and Pe
 // get a Dagesh switch, and Shin a Sin / Shin one. `?vowel=Patah` picks the
 // vowel it starts on.
 //
@@ -42,7 +42,6 @@ import type { DemoProps } from './demos';
 import { He } from './Hebrew';
 import { LetterChart } from './LetterChart';
 import { TourNav, useTourSteps } from './tour';
-import { Translit } from './Translit';
 
 const MARKS = vowelMarks(vowels);
 const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
@@ -358,7 +357,7 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
       <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
-  const trigger = (kind: Picker, glyph: ReactNode, name: string, translit: ReactNode, label: string) => (
+  const trigger = (kind: Picker, glyph: ReactNode, name: string, label: string) => (
     <button
       ref={(el) => {
         triggers.current[kind] = el;
@@ -371,10 +370,6 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
       onClick={() => setOpen(open === kind ? null : kind)}
     >
       <span className="vowel-picker-trigger-glyph">{glyph}</span>
-      <span className="vowel-picker-trigger-text">
-        <span className="vowel-picker-trigger-name">{name}</span>
-        {translit}
-      </span>
       {caret}
     </button>
   );
@@ -405,23 +400,11 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
           <span className="translit-word">{s.translit}</span>
         </p>
         <div className="vowel-picker-parts">
-          {trigger(
-            'letter',
-            <He>{s.letterForm}</He>,
-            s.card.name,
-            s.consonant ? <Translit text={s.consonant} /> : <span className="vowel-builder-silent">silent</span>,
-            ui('vowels.letter').text,
-          )}
+          {trigger('letter', <He>{s.letterForm}</He>, s.card.name, ui('vowels.letter').text)}
           <span className="vowel-picker-plus" aria-hidden="true">
             +
           </span>
-          {trigger(
-            'vowel',
-            <RedVowel form={pointed(DOTTED_CIRCLE, {}, vowel)} letter={DOTTED_CIRCLE} />,
-            vowel.name,
-            <Translit text={vowel.translit} />,
-            ui('vowels.vowel-mark').text,
-          )}
+          {trigger('vowel', <VowelDots vowel={vowel} />, vowel.name, ui('vowels.vowel-mark').text)}
         </div>
         {s.silent && <RichText text={ui('vowels.shewa-silent').text.replaceAll('{translit}', s.silent)} className="vowel-builder-note" />}
 
@@ -441,30 +424,22 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
                 className="letter-tile vowel-picker-tile"
                 aria-pressed={l === letter}
                 disabled={!takesVowel(l, vowel)}
+                aria-label={nameOf(l)}
+                title={nameOf(l)}
                 onClick={() => pickLetter(l)}
               >
                 <RedVowel form={pointed(l, options(l), vowel)} letter={pointed(l, options(l))} />
-                <span className="letter-tile-name">{nameOf(l)}</span>
               </button>
             ))}
           </PickerPopover>
         )}
         {open === 'vowel' && (
           <PickerPopover title={ui('vowels.pick-vowel').text} card={card} anchor={triggers.current.vowel} onClose={close}>
-            {MARKS.map((v, i) => {
-              // Each vowel shown on the letter it would go on: this one, or the first it takes.
-              const on = fit(letter, v);
-              const t = syllable(on, options(on), v, byLetter);
-              return (
-                <button key={v.name} type="button" className="letter-tile vowel-picker-tile" aria-pressed={i === vowelIndex} onClick={() => pickVowel(i)}>
-                  <RedVowel form={t.form} letter={t.letterForm} />
-                  <span className="letter-tile-name">{v.name}</span>
-                  <span className="letter-tile-sound">
-                    <Translit text={t.translit} />
-                  </span>
-                </button>
-              );
-            })}
+            {MARKS.map((v, i) => (
+              <button key={v.name} type="button" className="letter-tile vowel-picker-tile" aria-pressed={i === vowelIndex} onClick={() => pickVowel(i)}>
+                <VowelDots vowel={v} />
+              </button>
+            ))}
           </PickerPopover>
         )}
       </div>
@@ -472,8 +447,25 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
   );
 }
 
-/** A dotted circle, the usual stand-in for "a letter" when a mark is shown on its own. */
-const DOTTED_CIRCLE = '◌';
+const HOLEM = 'ֹ';
+
+/**
+ * A vowel mark on its own, just its dots, in red, with its name over them. Holem
+ * sits above its letter, so its name goes under it: where the name is shows
+ * where the mark goes. The dots are drawn on Bet and cropped to just the dots
+ * (see .vowel-dots-mark in styles.css).
+ */
+function VowelDots({ vowel }: { vowel: VowelEntry }) {
+  const above = vowel.sign === HOLEM;
+  return (
+    <span className={above ? 'vowel-dots is-above' : 'vowel-dots'}>
+      <span className="vowel-dots-name">{vowel.name}</span>
+      <span className="vowel-dots-mark" aria-hidden="true">
+        <He>{pointed('ב', {}, vowel)}</He>
+      </span>
+    </span>
+  );
+}
 
 /**
  * An on/off switch: a track with a thumb that slides. `children` names the on

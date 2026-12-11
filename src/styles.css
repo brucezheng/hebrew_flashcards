@@ -2432,13 +2432,14 @@ button.sound:focus-visible {
 
 .vowel-picker-parts {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: 0.4rem;
   margin: 0.6rem 0 0.5rem;
 }
 
 .vowel-picker-plus {
+  align-self: center;
   color: var(--muted);
   font-weight: 600;
 }
@@ -2447,7 +2448,7 @@ button.sound:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 3.25rem;
+  min-height: 4rem;
   padding: 0.3rem 0.5rem 0.3rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -2467,20 +2468,67 @@ button.sound:focus-visible {
 }
 
 .vowel-picker-trigger-glyph {
-  font-size: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4rem;
+  font-size: 2.6rem;
   line-height: 1.1;
-  min-width: 1.4em;
-  text-align: center;
 }
 
-.vowel-picker-trigger-text {
-  display: flex;
+/* A vowel mark's dots on their own (VowelDots): the mark drawn on Bet, in a
+   window that shows only the dots. The windows are measured in Noto Serif
+   Hebrew with line-height 1: the letter runs 0.155-0.795em from the top of the
+   line, the marks under it 0.87-1.08em, and Holem 0.045-0.125em, 0.27em left
+   of the letter's middle. */
+.vowel-dots {
+  display: inline-flex;
   flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
   line-height: 1.2;
 }
 
-.vowel-picker-trigger-name {
-  font-weight: 600;
+.vowel-dots.is-above {
+  flex-direction: column-reverse;
+}
+
+.vowel-dots-mark {
+  position: relative;
+  display: block;
+  width: 0.5em;
+  height: 0.26em;
+  overflow: hidden;
+  font-size: var(--dots-size, 5rem);
+  color: var(--mark);
+}
+
+.vowel-dots .vowel-dots-mark > .he {
+  position: absolute;
+  font-size: inherit;
+  top: -0.85em;
+  left: 50%;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.vowel-dots.is-above .vowel-dots-mark {
+  height: 0.13em;
+}
+
+.vowel-dots.is-above .vowel-dots-mark > .he {
+  top: -0.02em;
+  transform: translateX(calc(-50% + 0.27em));
+}
+
+.vowel-picker-tile .vowel-dots {
+  --dots-size: 5.5rem;
+  padding: 0.3rem 0;
+  font-weight: 400;
+  font-size: 0.8rem;
 }
 
 .vowel-picker-caret {
@@ -2574,7 +2622,7 @@ button.sound:focus-visible {
   box-shadow: none;
 }
 
-.vowel-picker-tile .he {
+.vowel-picker-tile > .he {
   font-size: 2rem;
   line-height: 1.35;
 }
@@ -2682,7 +2730,6 @@ button.sound:focus-visible {
   margin: 0.3rem 0 0;
 }
 
-.vowel-builder-silent,
 .vowel-builder-note {
   color: var(--muted);
 }
