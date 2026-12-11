@@ -274,7 +274,7 @@ Pick a time to watch the sounds shift, and tap a sound to see what its symbol me
 
 ## vowels.hint
 
-Tap the letter or the vowel mark under the big letter to pick another one.
+Tap the letter or the vowel mark at the top of the card to pick another one.
 
 ## vowels.letter
 

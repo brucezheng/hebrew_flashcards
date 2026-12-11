@@ -15,12 +15,12 @@
 // into rows and columns the way grammar books do (see VowelGroups below).
 //
 // `vowel-on-letter`: one card with a letter and a vowel mark on it, big, and how
-// they read. Under it, the two parts are buttons, the letter + the vowel mark
-// (just its dots, named): each opens a big popover of choices, every letter
-// with the vowel on it, or every vowel mark on its own. Letters the vowel
-// doesn't go on are faded. It has no sound. Bet, Kaf and Pe
-// get a Dagesh switch, and Shin a Sin / Shin one. `?vowel=Patah` picks the
-// vowel it starts on.
+// they read. At its top left, the two parts are small square buttons, the
+// letter + the vowel mark (just its dots, named). Each opens a big popover of
+// choices: every letter with the vowel on it, or every vowel mark on its own.
+// Letters the vowel doesn't go on are faded. It has no sound. Bet, Kaf and Pe
+// get a Dagesh switch, and Shin a Sin / Shin one, to the right of the buttons.
+// `?vowel=Patah` picks the vowel it starts on.
 //
 // The vowel mark is drawn in red: the letter with its vowel in red, under the
 // letter without it in ink, so only the vowel shows red (as in AbjadSteps).
@@ -352,11 +352,6 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
     close(true);
   };
 
-  const caret = (
-    <svg className="vowel-picker-caret" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
   const trigger = (kind: Picker, glyph: ReactNode, name: string, label: string) => (
     <button
       ref={(el) => {
@@ -370,7 +365,6 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
       onClick={() => setOpen(open === kind ? null : kind)}
     >
       <span className="vowel-picker-trigger-glyph">{glyph}</span>
-      {caret}
     </button>
   );
 
@@ -380,7 +374,14 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
     <div className="vowel-builder" role="group" aria-label={alt}>
       <Markdown copy={ui('vowels.hint')} className="vowel-builder-hint" />
       <div ref={card} className="shin-sin vowel-picker">
-        <div className="vowel-builder-switch">
+        <div className="vowel-picker-bar">
+          <div className="vowel-picker-parts">
+            {trigger('letter', <He>{s.letterForm}</He>, s.card.name, ui('vowels.letter').text)}
+            <span className="vowel-picker-plus" aria-hidden="true">
+              +
+            </span>
+            {trigger('vowel', <VowelDots vowel={vowel} />, vowel.name, ui('vowels.vowel-mark').text)}
+          </div>
           {HARDENED.includes(letter) && (
             <Switch on={dagesh} onChange={setDagesh} label={ui('vowels.dagesh').text}>
               {ui('vowels.dagesh').text}
@@ -399,13 +400,6 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
         <p className="vowel-builder-translit" aria-live="polite">
           <span className="translit-word">{s.translit}</span>
         </p>
-        <div className="vowel-picker-parts">
-          {trigger('letter', <He>{s.letterForm}</He>, s.card.name, ui('vowels.letter').text)}
-          <span className="vowel-picker-plus" aria-hidden="true">
-            +
-          </span>
-          {trigger('vowel', <VowelDots vowel={vowel} />, vowel.name, ui('vowels.vowel-mark').text)}
-        </div>
         {s.silent && <RichText text={ui('vowels.shewa-silent').text.replaceAll('{translit}', s.silent)} className="vowel-builder-note" />}
 
         {open === 'letter' && (
