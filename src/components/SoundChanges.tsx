@@ -22,14 +22,15 @@
 //
 // At first it plays itself: every few seconds it moves down the timeline to the
 // next time, with a loading bar under the one picked, and stops on the last. It
-// stops for good as soon as the learner clicks, taps or presses a key (AutoPlay.tsx).
+// stops for good as soon as the learner uses any button in it, and can be paused
+// with the Pause autoplay button beside the time's name (AutoPlay.tsx).
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { DEFAULT_SOUND_HISTORY, SOUND_HISTORIES } from '../data/soundChanges';
 import { changeSince, ipaText, keyTarget, symbolKeys, transition, type WordHistory } from '../engine/soundChanges';
-import { AutoPlayBar, useAutoPlay } from './AutoPlay';
+import { AutoPlayBar, AutoPlayToggle, useAutoPlay } from './AutoPlay';
 
 /** How long a sound takes to move to where it is in the new pronunciation, in ms. */
 const MOVE_MS = 800;
@@ -156,9 +157,16 @@ function WordTimeline({ word, alt }: { word: WordHistory; alt: string }) {
           ))}
         </ol>
         <div className="sound-changes-main" role="tabpanel" id={panelId} aria-labelledby={tabId(index)} tabIndex={0}>
-          <div className="sound-changes-heading" aria-hidden="true">
-            <span className="sound-changes-era">{current.era}</span>
-            {current.date && <span className="sound-changes-date">{current.date}</span>}
+          <div className="sound-changes-heading">
+            <span className="sound-changes-era" aria-hidden="true">
+              {current.era}
+            </span>
+            {current.date && (
+              <span className="sound-changes-date" aria-hidden="true">
+                {current.date}
+              </span>
+            )}
+            <AutoPlayToggle auto={auto} />
           </div>
           <div className="sound-stage" ref={stage}>
             <div className="sound-ipa" role="group" aria-label="Sounds">

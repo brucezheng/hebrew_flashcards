@@ -1775,6 +1775,8 @@ svg.family-glyph {
 
 .sound-changes-main {
   border-radius: 8px;
+  /* For the heading's Pause autoplay button, which needs room beside the time's name. */
+  container: sound-word / inline-size;
 }
 
 .sound-changes-main:focus-visible {
@@ -1787,6 +1789,30 @@ svg.family-glyph {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.5rem;
+}
+
+/* Pause autoplay, at the far end of the heading's row. */
+.sound-changes-heading .auto-play-toggle {
+  margin-left: auto;
+  align-self: center;
+}
+
+/* Where a long heading (Early Modern English, c. 1400–1600) and the button's
+   words wouldn't fit on one row, the button is just its icon, so the heading
+   doesn't take a second line and push the word down partway through. */
+@container sound-word (max-width: 27rem) {
+  .sound-changes-heading .auto-play-toggle {
+    padding: 0.3rem 0.5rem;
+  }
+
+  .sound-changes-heading .auto-play-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .sound-changes-era {

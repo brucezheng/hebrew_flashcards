@@ -55,8 +55,13 @@ export interface AutoPlay {
   hovered: boolean;
 }
 
-/** What counts as one of a demo's own controls. */
-const CONTROLS = 'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="slider"], [tabindex]:not([tabindex="-1"])';
+/**
+ * What counts as one of a demo's own controls. A tab panel can take focus, so
+ * the keyboard can get to it, but it's a region to read, not a control: a click
+ * on its text isn't using the demo.
+ */
+const CONTROLS =
+  'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="slider"], [tabindex]:not([tabindex="-1"]):not([role="tabpanel"])';
 
 /** The Pause autoplay button isn't using the demo. */
 const TOGGLE = 'data-auto-play-toggle';
