@@ -18,7 +18,8 @@ In copy, write Hebrew as is, transliteration in `backticks`, pronunciation (and 
 Name a new branch with a prefix for the kind of work, then what it's for:
 - `feature/` for something new or changed in the app, like `feature/dagesh-lesson`
 - `bugfix/` for fixing something broken, like `bugfix/quiz-skip`
-- `chore/` for everything else (tooling, docs, tests, cleanup), like `chore/branch-naming`
+- `docs/` for documentation only, like `docs/verse-of-the-day`
+- `chore/` for everything else (tooling, tests, cleanup), like `chore/branch-naming`
 
 The part after the prefix is lowercase words joined by hyphens, at most 20 characters. It describes what the first request in the session asks for, even if the work grows from there. Use this instead of a generated name like `claude/keen-galileo-hkk4qc`.
 
