@@ -4,6 +4,9 @@
 /** How long auto-play stays on each step, in ms. */
 export const AUTO_PLAY_MS = 5000;
 
+/** How long the learner leaves a demo alone, after using it, before auto-play carries on, in ms. */
+export const AUTO_PLAY_RESUME_MS = 30_000;
+
 /**
  * The step after `index` of `count`, or null where auto-play ends: after the
  * last step, unless it loops back to the first.

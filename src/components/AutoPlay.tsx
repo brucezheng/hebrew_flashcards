@@ -2,10 +2,13 @@
 // moves to the next step every few seconds, with a loading bar under the step
 // picked that fills up until it moves. It waits until the demo is on screen,
 // and holds while it's scrolled away. The moment the learner uses one of the
-// demo's own buttons (a click, a tap, or a key on one), it stops for good, so it
-// never fights them. Clicking elsewhere in the demo or on the page doesn't stop
-// it. A "Pause autoplay" button holds it, and once paused, "Continue autoplay"
-// carries on. With reduced motion asked for, it doesn't play at all.
+// demo's own buttons (a click, a tap, or a key on one), it stops, so it never
+// fights them, and stays stopped until they've left the demo alone for 30
+// seconds. Then the bar starts filling again, so they can see it's about to
+// carry on. Clicking elsewhere in the demo or on the page doesn't stop it. A
+// "Pause autoplay" button holds it (for good, until they press "Continue
+// autoplay"), and while it's stopped, "Continue autoplay" carries on at once.
+// With reduced motion asked for, it doesn't play at all.
 //
 //   const auto = useAutoPlay(rootRef, { count: steps.length, index, advance: setIndex });
 //   …inside the button of the step picked: <AutoPlayBar auto={auto} />
@@ -18,7 +21,7 @@
 
 import { useEffect, useState, type RefObject } from 'react';
 import { ui } from '../copy/content';
-import { AUTO_PLAY_MS, keyUsesControl, nextStep } from '../engine/autoPlay';
+import { AUTO_PLAY_MS, AUTO_PLAY_RESUME_MS, keyUsesControl, nextStep } from '../engine/autoPlay';
 
 export interface AutoPlayOptions {
   /** How many steps there are. */
@@ -31,12 +34,14 @@ export interface AutoPlayOptions {
   ms?: number;
   /** Goes back to the first step after the last, instead of stopping there. */
   loop?: boolean;
+  /** How long the learner leaves the demo alone, after using it, before it carries on, in ms. */
+  resumeMs?: number;
 }
 
 export interface AutoPlay {
-  /** Still going: show the bar. False once stopped, or on the last step when it doesn't loop. */
+  /** Going: show the bar. False while stopped after the learner used the demo, or on the last step when it doesn't loop. */
   playing: boolean;
-  /** Stops for good. */
+  /** Stops, as if the learner used the demo: it carries on after they leave it alone a while. */
   stop: () => void;
   // For AutoPlayBar.
   index: number;
@@ -46,9 +51,11 @@ export interface AutoPlay {
   /** The bar has filled up: moves to the next step. */
   done: () => void;
   // For AutoPlayToggle.
-  /** The learner pressed Pause autoplay. */
+  /** There's somewhere left to go: the toggle shows. */
+  active: boolean;
+  /** Paused or stopped: the toggle offers to carry on. */
   held: boolean;
-  /** Pauses, or carries on after a pause. */
+  /** Pauses, or carries on at once. */
   toggle: () => void;
 }
 
@@ -70,17 +77,31 @@ function controlIn(root: Element | null, target: EventTarget | null): boolean {
   return !!control && root.contains(control) && !control.hasAttribute(TOGGLE);
 }
 
-export function useAutoPlay(ref: RefObject<Element | null>, { count, index, advance, ms = AUTO_PLAY_MS, loop = false }: AutoPlayOptions): AutoPlay {
-  const [stopped, setStopped] = useState(prefersReducedMotion);
-  const [held, setHeld] = useState(false);
-  const onScreen = useOnScreen(ref, !stopped);
+export function useAutoPlay(
+  ref: RefObject<Element | null>,
+  { count, index, advance, ms = AUTO_PLAY_MS, loop = false, resumeMs = AUTO_PLAY_RESUME_MS }: AutoPlayOptions,
+): AutoPlay {
+  const [off] = useState(prefersReducedMotion);
+  /** The learner pressed Pause autoplay. */
+  const [paused, setPaused] = useState(false);
+  /** When the learner last used the demo, while it's waiting to carry on after that. */
+  const [usedAt, setUsedAt] = useState<number | null>(null);
+  const onScreen = useOnScreen(ref, !off);
   const next = nextStep(index, count, loop);
-  const playing = !stopped && next !== null;
+  const active = !off && next !== null;
+  const playing = active && usedAt === null;
+
+  // Carries on once the learner has left the demo alone long enough. Using it again starts the wait over.
+  useEffect(() => {
+    if (usedAt === null || paused) return;
+    const timer = setTimeout(() => setUsedAt(null), resumeMs);
+    return () => clearTimeout(timer);
+  }, [usedAt, paused, resumeMs]);
 
   useEffect(() => {
     const root = ref.current;
-    if (stopped || !root) return;
-    const stop = () => setStopped(true);
+    if (off || !root) return;
+    const stop = () => setUsedAt(Date.now());
     const onClick = (e: Event) => {
       if (controlIn(root, e.target)) stop();
     };
@@ -96,39 +117,44 @@ export function useAutoPlay(ref: RefObject<Element | null>, { count, index, adva
       root.removeEventListener('click', onClick, true);
       root.removeEventListener('keydown', onKey, true);
     };
-  }, [ref, stopped]);
+  }, [ref, off]);
 
   return {
     playing,
-    stop: () => setStopped(true),
+    stop: () => setUsedAt(Date.now()),
     index,
     ms,
-    paused: !onScreen || held,
+    paused: !onScreen || paused,
     done: () => {
-      if (next === null) setStopped(true);
-      else advance(next);
+      if (next !== null) advance(next);
     },
-    held,
-    toggle: () => setHeld((h) => !h),
+    active,
+    held: paused || usedAt !== null,
+    toggle: () => {
+      if (paused || usedAt !== null) {
+        setPaused(false);
+        setUsedAt(null);
+      } else setPaused(true);
+    },
   };
 }
 
 /**
- * Pause autoplay, or Continue autoplay once paused, always there while
- * auto-play is going (a phone has no pointer to hover with). Once auto-play has
- * stopped it's hidden, but keeps its place, so nothing around it moves.
+ * Pause autoplay, or Continue autoplay while paused or stopped, always there
+ * while there's somewhere left to go (a phone has no pointer to hover with).
+ * Once there isn't, it's hidden, but keeps its place, so nothing around it moves.
  */
 export function AutoPlayToggle({ auto }: { auto: AutoPlay }) {
-  const classes = auto.playing ? 'auto-play-toggle' : 'auto-play-toggle gone';
+  const classes = auto.active ? 'auto-play-toggle' : 'auto-play-toggle gone';
   return (
     <button
       type="button"
       {...{ [TOGGLE]: '' }}
       className={classes}
       onClick={auto.toggle}
-      disabled={!auto.playing}
-      aria-hidden={!auto.playing || undefined}
-      tabIndex={auto.playing ? undefined : -1}
+      disabled={!auto.active}
+      aria-hidden={!auto.active || undefined}
+      tabIndex={auto.active ? undefined : -1}
     >
       {auto.held ? <PlayIcon /> : <PauseIcon />}
       {/* Its own element, so a demo short of room can hide it from sight (not from screen readers) and keep the icon. */}
