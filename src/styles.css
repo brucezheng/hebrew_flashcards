@@ -559,6 +559,13 @@ button.settings-button {
   margin-top: 0.25rem;
 }
 
+/* Dev tools builds only (SignInScreen.tsx). */
+.signin-skip {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+}
+
 /* ---------- Home: the next lesson and practice ---------- */
 
 .home {
@@ -3541,6 +3548,11 @@ button.streak-badge.lit {
   border-top: 1px solid var(--line);
   font-size: 1rem;
   color: var(--muted);
+}
+
+/* Rounds done and the best rate, under the totals. */
+.reading-stat .reading-totals p + p {
+  margin-top: 0.35rem;
 }
 
 @media (hover: none) {

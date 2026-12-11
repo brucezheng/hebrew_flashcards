@@ -5,7 +5,7 @@ import { cloud } from './cloud/cloud';
 import { useCloudStatus } from './cloud/useCloud';
 import { cardsInGroup, DeckScreen } from './components/DeckScreen';
 import { CourseOutline } from './components/CourseOutline';
-import { DevChips, useUnlockAll } from './components/DevChips';
+import { DevChips, useSignInSkipped, useUnlockAll } from './components/DevChips';
 import { Home } from './components/Home';
 import { LessonScreen } from './components/LessonScreen';
 import { LockedLesson } from './components/LockedLesson';
@@ -52,6 +52,7 @@ export function App() {
   const { progress, settings, lessons, practice } = saved;
   // Dev tools only: every lesson open, for testing.
   const unlockAll = useUnlockAll();
+  const signInSkipped = useSignInSkipped();
   // Bumped at local midnight and on coming back to the tab, so "today" (the streak, cards due) is redrawn.
   const [, setClock] = useState(0);
   const now = Date.now();
@@ -113,7 +114,10 @@ export function App() {
   };
   // Signed in (or no cloud sync): open the lesson. After signing in, wait for the
   // synced state first: an account that already went through onboarding skips it.
-  const readyToOnboard = cloudStatus.state === 'off' || (signedIn && cloudStatus.state !== 'connecting');
+  // Skipped sign-in (dev tools only): as with no cloud sync, once the check finds
+  // nobody signed in. If it finds someone, wait for their synced state as usual.
+  const skippedSignedOut = signInSkipped && cloudStatus.state === 'signed-out';
+  const readyToOnboard = cloudStatus.state === 'off' || skippedSignedOut || (signedIn && cloudStatus.state !== 'connecting');
   useEffect(() => {
     if (!onboardingPending || !readyToOnboard) return;
     // A tick later, so state merged from the cloud in the same update has landed.
@@ -128,14 +132,15 @@ export function App() {
   // sign-in is checked, it shows only the brand. While a new sign-in is loading
   // its synced state during onboarding, it stays up (as a splash) so the home
   // screen doesn't flash past.
+  // In dev tools builds (npm run dev, PR previews) it can be skipped; see DevChips.tsx.
   const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
-  const showSignIn = cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out' || loadingSignIn;
+  const showSignIn = !signInSkipped && (cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out' || loadingSignIn);
   // Signed out, every address goes to Home, where the sign-in screen is, in
   // place of the one asked for. Not while the sign-in is still being checked:
   // someone already signed in keeps the address they opened.
   useLayoutEffect(() => {
-    if (cloudStatus.state === 'signed-out' && route.name !== 'home') navigate({ name: 'home' }, { replace: true });
-  }, [cloudStatus.state, route, navigate]);
+    if (!signInSkipped && cloudStatus.state === 'signed-out' && route.name !== 'home') navigate({ name: 'home' }, { replace: true });
+  }, [signInSkipped, cloudStatus.state, route, navigate]);
 
   // Esc = up a level, from anywhere but the sign-in screen, which covers the screen it would leave.
   useEffect(() => {
