@@ -22,6 +22,30 @@ Sign in to sync your progress between devices. Without signing in, progress stay
 
 There's no Hebrew voice on this device, so most audio buttons won't play yet. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content, then reload the page.
 
+## speech.failed
+
+Sorry! Something went wrong with audio playback.
+
+## settings.speech-log
+
+Speech log
+
+## settings.speech-log-empty
+
+Nothing played yet.
+
+## settings.speech-log-refresh
+
+Refresh
+
+## settings.speech-log-copy
+
+Copy
+
+## settings.speech-log-copied
+
+Copied
+
 ## title.reference
 
 Reference
