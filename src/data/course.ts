@@ -1,7 +1,7 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { parseTrueFalse } from '../engine/quiz';
 import { nfc, stripPoints } from '../engine/hebrew';
-import type { Copy, Direction, LessonDef, LessonKind, PageExercise, SectionDef, WordBankEntry } from '../engine/types';
+import type { Copy, Direction, LessonDef, LessonKind, PageExercise, SectionDef, WordBankEntry, WordOrder } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
 import { GLOSSES } from './glosses';
@@ -53,7 +53,7 @@ interface LessonOrder {
   /** 'words' lessons: every round has this many words, rather than more as the rounds go on (ROUND_SIZES). */
   roundSize?: number;
   /** 'words' lessons: 'shuffled' asks each round's words in a random order, rather than shortest first (the default, 'easiest-first'). */
-  wordOrder?: 'easiest-first' | 'shuffled';
+  wordOrder?: WordOrder;
   /** 'words' lessons: words are picked in proportion to this root of how often they occur: 3 for the cube root, which brings up rare words more than the default square root (FREQUENCY_ROOT). */
   frequencyRoot?: number;
   /** An earlier lesson that has to be complete before this one opens (locked until then). */
@@ -271,6 +271,9 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   if (frequencyRoot !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`frequencyRoot\``);
   if (frequencyRoot !== undefined && !(Number.isFinite(frequencyRoot) && frequencyRoot >= 1)) throw new Error(`Lesson ${id}: \`frequencyRoot\` needs a number of 1 or more, not ${frequencyRoot}`);
   if (wordOrder !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`wordOrder\``);
+  // A letters practice asks every letter each round, in a random order, unweighted: it has no use for either.
+  const lettersOnly = words.length > 0 && words.every((w) => Array.from(w.word).length === 1);
+  if (lettersOnly && (wordOrder !== undefined || frequencyRoot !== undefined)) throw new Error(`Lesson ${id}: a letters practice asks every letter in a random order, so \`wordOrder\` and \`frequencyRoot\` do nothing there`);
   if (roundSize !== undefined && !(Number.isInteger(roundSize) && roundSize > 0)) throw new Error(`Lesson ${id}: \`roundSize\` needs a whole number above 0, not ${roundSize}`);
   const intro = copy(file, null);
   const reading = kind === 'reading' ? readingPages(file, intro, sections) : undefined;
