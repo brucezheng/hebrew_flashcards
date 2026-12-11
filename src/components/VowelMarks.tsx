@@ -11,7 +11,7 @@
 // header fades over and each sound that changed rises out as the new one rises
 // in, highlighted. With no steps written, a Modern / Tiberian switch picks it.
 //
-// `vowel-groups`: the same tiles, with Quality and Length toggles that sort them
+// `vowel-groups`: the same tiles, with Quality and Length switches that sort them
 // into rows and columns the way grammar books do (see VowelGroups below).
 //
 // `vowel-on-letter`: one card with a letter and a vowel mark on it, big, and how
@@ -194,7 +194,7 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 
 /**
  * `vowel-groups`: the vowel mark tiles again, with the Modern / Tiberian
- * switch, and two toggles that sort them the way grammar books do
+ * switch, and two on/off switches that sort them the way grammar books do
  * (src/data/vowelGroups.ts): Quality puts them in a row per vowel (a, e, i, o,
  * u, and Shewa, which has none), Length in a column each for long, short and
  * extra-short, and both together make a table. The tiles slide to their new
@@ -265,12 +265,12 @@ export function VowelGroups({ alt }: DemoProps) {
           ))}
         </div>
         <div className="vowel-groups-sorts" role="group" aria-label="Sort by">
-          <button type="button" className="vowel-groups-toggle" aria-pressed={byQuality} onClick={() => sortBy(() => setByQuality((q) => !q))}>
+          <Switch on={byQuality} onChange={(on) => sortBy(() => setByQuality(on))} label={label('vowels.quality')}>
             {label('vowels.quality')}
-          </button>
-          <button type="button" className="vowel-groups-toggle" aria-pressed={byLength} onClick={() => sortBy(() => setByLength((l) => !l))}>
+          </Switch>
+          <Switch on={byLength} onChange={(on) => sortBy(() => setByLength(on))} label={label('vowels.length')}>
             {label('vowels.length')}
-          </button>
+          </Switch>
         </div>
       </div>
       <div className="letter-chart alphabet">
