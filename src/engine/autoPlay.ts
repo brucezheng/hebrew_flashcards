@@ -17,8 +17,12 @@ export function nextStep(index: number, count: number, loop = false): number | n
   return loop ? 0 : null;
 }
 
-/** Keys that only move focus about (or do nothing alone), so pressing one on a demo's control isn't using it. */
-const PASSING_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Escape']);
+/**
+ * Keys that only move focus about, scroll the page, or do nothing alone, so
+ * pressing one on a demo's control isn't using it. (Arrows, Home and End can
+ * work a control, like a tab list, so they count.)
+ */
+const PASSING_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Escape', 'PageUp', 'PageDown']);
 
 /** Whether pressing `key` on one of a demo's controls is using it, which stops auto-play. */
 export const keyUsesControl = (key: string): boolean => !PASSING_KEYS.has(key);

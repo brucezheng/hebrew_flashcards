@@ -8,7 +8,9 @@
 // carry on. Clicking elsewhere in the demo or on the page doesn't stop it. A
 // "Pause autoplay" button holds it (for good, until they press "Continue
 // autoplay"), and while it's stopped, "Continue autoplay" carries on at once.
-// With reduced motion asked for, it doesn't play at all.
+// It also holds while one of the demo's controls has keyboard focus, so a step
+// never changes under someone tabbing through it. With reduced motion asked for,
+// it doesn't play at all.
 //
 //   const auto = useAutoPlay(rootRef, { count: steps.length, index, advance: setIndex });
 //   …inside the button of the step picked: <AutoPlayBar auto={auto} />
@@ -81,11 +83,13 @@ export function useAutoPlay(
   ref: RefObject<Element | null>,
   { count, index, advance, ms = AUTO_PLAY_MS, loop = false, resumeMs = AUTO_PLAY_RESUME_MS }: AutoPlayOptions,
 ): AutoPlay {
-  const [off] = useState(prefersReducedMotion);
+  const off = useReducedMotion();
   /** The learner pressed Pause autoplay. */
   const [paused, setPaused] = useState(false);
   /** When the learner last used the demo, while it's waiting to carry on after that. */
   const [usedAt, setUsedAt] = useState<number | null>(null);
+  /** One of the demo's controls has keyboard focus. */
+  const [focused, setFocused] = useState(false);
   const onScreen = useOnScreen(ref, !off);
   const next = nextStep(index, count, loop);
   const active = !off && next !== null;
@@ -111,11 +115,21 @@ export function useAutoPlay(
     // Click rather than pointerdown, so a swipe across the demo to scroll a
     // phone's page isn't using it, but a tap on a button is. Capture, so a
     // control that stops the event still stops auto-play first.
+    // Keyboard focus only (:focus-visible): a click leaves focus on the button
+    // in some browsers, and that mustn't hold it past the 30 seconds.
+    const onFocus = (e: Event) => setFocused(controlIn(root, e.target) && (e.target as Element).matches(':focus-visible'));
+    const onBlur = (e: Event) => {
+      if (!root.contains((e as FocusEvent).relatedTarget as Node | null)) setFocused(false);
+    };
     root.addEventListener('click', onClick, true);
     root.addEventListener('keydown', onKey, true);
+    root.addEventListener('focusin', onFocus);
+    root.addEventListener('focusout', onBlur);
     return () => {
       root.removeEventListener('click', onClick, true);
       root.removeEventListener('keydown', onKey, true);
+      root.removeEventListener('focusin', onFocus);
+      root.removeEventListener('focusout', onBlur);
     };
   }, [ref, off]);
 
@@ -124,7 +138,7 @@ export function useAutoPlay(
     stop: () => setUsedAt(Date.now()),
     index,
     ms,
-    paused: !onScreen || paused,
+    paused: !onScreen || paused || focused,
     done: () => {
       if (next !== null) advance(next);
     },
@@ -194,7 +208,17 @@ export function AutoPlayBar({ auto }: { auto: AutoPlay }) {
   );
 }
 
-const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+/** Whether reduced motion is asked for, following the setting if it changes while the page is open. */
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  useEffect(() => {
+    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReduced(query.matches);
+    query?.addEventListener('change', onChange);
+    return () => query?.removeEventListener('change', onChange);
+  }, []);
+  return reduced;
+}
 
 /**
  * Whether enough of the element is on screen to watch: half of it, or for one

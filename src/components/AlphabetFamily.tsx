@@ -171,7 +171,7 @@ export function AlphabetFamily({ alt, params = {} }: { alt: string; params?: Rec
           </div>
           {/* Under the letters, so its length never moves them about. */}
           <Markdown copy={copy('letter-history.md', script)} className="family-about" />
-          <LetterDetail letter={picked} history={history} onPick={show} />
+          <LetterDetail letter={picked} history={history} onPick={show} announce={!auto.playing} />
         </div>
       </div>
       {createPortal(<div className="family-spacer" aria-hidden="true" ref={spacer} />, document.body)}
@@ -254,16 +254,19 @@ function LetterDetail({
   letter,
   history,
   onPick,
+  announce,
 }: {
   letter: HistoryLetter;
   history: LetterHistory;
   onPick: (script: ScriptId, id: string) => void;
+  /** Reads the facts out when the letter changes: off while auto-play changes it every few seconds. */
+  announce: boolean;
 }) {
   const story = findCopy('letter-history.md', familyKey(letter, history.byId));
   return (
     <section className="family-detail">
       {/* Only the facts are read out when the letter changes, not the whole tree and story. */}
-      <div aria-live="polite">
+      <div aria-live={announce ? 'polite' : 'off'}>
         <LetterFacts letter={letter} />
       </div>
       <LetterTree letter={letter} history={history} onPick={(l) => onPick(l.script, l.id)} />
