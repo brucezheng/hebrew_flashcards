@@ -12,8 +12,9 @@
 //
 // At first it plays itself: every few seconds it moves down the tree to the next
 // alphabet, with a loading bar under the one picked, and stops on today's Hebrew.
-// It stops for good as soon as the learner uses any button in it, and can be
-// paused with the Pause autoplay button beside the alphabet's name (AutoPlay.tsx).
+// It stops as soon as the learner uses any button in it, and carries on once
+// they've left it alone for 30 seconds. The Pause autoplay button beside the
+// alphabet's name pauses it (AutoPlay.tsx).
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
