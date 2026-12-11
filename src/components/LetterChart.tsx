@@ -55,6 +55,11 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
     [],
   );
 
+  // Once audio plays again the failure is over: a later one elsewhere isn't this chart's.
+  useEffect(() => {
+    if (!sp.failed) setFailedHere(false);
+  }, [sp.failed]);
+
   const toPlay = marked.length ? items.filter((i) => marked.includes(i.id)) : items;
   /** Counts this chart's runs, so the end of one that a new one replaced changes nothing. */
   const runs = useRef(0);

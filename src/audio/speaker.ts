@@ -62,6 +62,8 @@ export class Speaker {
   private synth: SpeechSynthesis | null =
     typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
   private voice: SpeechSynthesisVoice | null = null;
+  /** The last Hebrew voice picked, kept while the list is empty. */
+  private lastVoiceURI: string | null = null;
   private manifest = new Map<string, string>();
   private listeners = new Set<() => void>();
   private live = new Set<SpeechSynthesisUtterance>();
@@ -280,7 +282,9 @@ export class Speaker {
         if (silent) {
           // Chrome can drop a speak() and end it at once, and an engine can end early
           // without a start event: try once more before calling the voice broken.
-          if (attempt < 1) return this.speakTts(text, gen, true, attempt + 1, finish);
+          // Right away, not after the post-cancel pause: nothing was cancelled, and a
+          // delay would lose the tap iOS Safari needs.
+          if (attempt < 1) return this.speakTts(text, gen, false, attempt + 1, finish);
           this.setFailed('ended without starting');
         }
         finish();
@@ -314,9 +318,13 @@ export class Speaker {
       null;
     if (best?.voiceURI !== this.voice?.voiceURI) {
       this.voice = best;
-      // A different voice may well work: let it try.
-      this.failed = null;
-      this.stalled = false;
+      // A different voice may well work: let it try. (Not the same one back after
+      // the list was briefly empty, as Chrome's can be.)
+      if (best && best.voiceURI !== this.lastVoiceURI) {
+        this.lastVoiceURI = best.voiceURI;
+        this.failed = null;
+        this.stalled = false;
+      }
       this.notify();
     }
   }
