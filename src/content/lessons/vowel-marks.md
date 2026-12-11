@@ -14,6 +14,10 @@ The Tiberians wrote down distinct marks for each sound based on what they used a
 
 This means that the Tiberians also wrote down different sounds than those spoken by first-century Jews. It's impossible to know for sure, but Origen, in his six-column Bible, the Hexapla, included a copy of the Hebrew Bible spelled out in Greek letters (called the Secunda because it was the second column of the Hexapla). This gives us a clue about how the vowels sounded in the centuries around Jesus' time, because Greek encodes vowels. For example, where the Tiberians wrote a Shewa (a reduced vowel), the Secunda sometimes has a full vowel and sometimes none at all.
 
+![A page of the Hexapla from the Cairo Genizah: faded Greek columns of Psalm 22, under later Hebrew writing. The column on the left is the Secunda, the Hebrew spelled out in Greek letters.](images/hexapla-psalm-22.jpg)
+
+*Psalm 22 in Origen's Hexapla, from the Cairo Genizah: the Secunda is the column on the left, with Aquila's and Symmachus' Greek translations beside it. A later scribe wrote Hebrew over it. Cambridge University Library, T-S 12.182. Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cambridge,_University_Library_Taylor-Schechter_Collection_12.182.jpg)*
+
 For that reason, I'm not too keen about fixating on the vowel marks. Also, because nobody speaks the Tiberian pronunciation natively anymore, we're going to be using a pronunciation closer to Modern Hebrew for all of our voice files.
 
 We will still learn the Tiberian system, because it's going to help you read a Hebrew Bible manuscript out loud. But you will notice that I care much less about the vowel marks than a seminary Hebrew textbook, and I think you should as well.
