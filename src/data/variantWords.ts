@@ -1,4 +1,5 @@
 import type { WordBankEntry } from '../engine/types';
+import { isMark } from '../engine/hebrew';
 import { mergeWordBanks } from '../engine/words';
 
 // Every distinct word in Genesis 1 and Psalm 2, the words Sight Reading Words
@@ -74,4 +75,9 @@ const PSALM_1: [word: string, count: number][] = [
 
 const bank = (words: [string, number][]) => words.map(([word, count]) => ({ word, count }));
 
-export const VARIANT_WORDS: WordBankEntry[] = mergeWordBanks(bank(GENESIS_1_PSALM_2), bank(PSALM_1));
+const letters = (word: string) => Array.from(word).filter((ch) => !isMark(ch)).length;
+
+/** Both lists as one, most frequent first, then shortest first, as above. */
+export const VARIANT_WORDS: WordBankEntry[] = mergeWordBanks(bank(GENESIS_1_PSALM_2), bank(PSALM_1)).sort(
+  (a, b) => b.count - a.count || letters(a.word) - letters(b.word),
+);
