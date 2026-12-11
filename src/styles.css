@@ -2465,6 +2465,13 @@ button.sound:focus-visible {
   }
 }
 
+/* Six letters to a row still fit inside the popover on the narrowest phones. */
+@media (max-width: 380px) {
+  .vowel-picker {
+    --pick-size: 3.05rem;
+  }
+}
+
 .vowel-picker-square {
   display: inline-flex;
   align-items: center;

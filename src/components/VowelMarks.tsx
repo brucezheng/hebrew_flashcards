@@ -94,6 +94,13 @@ export function VowelChart({ alt, params = {}, steps = [] }: DemoProps) {
       }),
     [pronunciation],
   );
+  // Play all queues one pronunciation's recordings, so a step to the other one stops it.
+  const shown = useRef(pronunciation);
+  useEffect(() => {
+    if (shown.current === pronunciation) return;
+    shown.current = pronunciation;
+    speaker.stop();
+  }, [pronunciation]);
   const { name, when } = PRONUNCIATION_KEYS[pronunciation];
   const text = (html: string) => <div className="card-tour-text markdown" dangerouslySetInnerHTML={{ __html: html }} />;
 
@@ -237,6 +244,9 @@ export function VowelGroups({ alt }: DemoProps) {
 
   /** The tile being played, while one is. */
   const [playing, setPlaying] = useState<string | null>(null);
+  // Which tap is playing: a tap that replaces another ends the old run, and that
+  // run's end mustn't mark nothing as playing, or leaving the page wouldn't stop the new one.
+  const runs = useRef(0);
   const ours = useRef(false);
   useEffect(
     () => () => {
@@ -245,8 +255,10 @@ export function VowelGroups({ alt }: DemoProps) {
     [],
   );
   const play = (name: string) => {
+    const run = ++runs.current;
     ours.current = true;
     sp.speakEach([soundKey(pronunciation, name)], (index) => {
+      if (run !== runs.current) return;
       if (index === null) ours.current = false;
       setPlaying(index === null ? null : name);
     });
@@ -538,6 +550,9 @@ function PickerPopover({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      // Only when focus is in the card (or nowhere): elsewhere on the page Escape is the app's.
+      const active = document.activeElement;
+      if (active && active !== document.body && !card.current?.contains(active)) return;
       e.stopPropagation(); // caught on the way down, before the app's Esc = back
       onClose(true);
     };

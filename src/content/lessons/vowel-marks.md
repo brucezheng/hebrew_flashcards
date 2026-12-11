@@ -8,7 +8,7 @@ In the next few sessions, we're going to learn about all of the remaining vowel 
 
 *Joshua 1:1 in the Aleppo Codex. Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Aleppo_Codex_Joshua_1_1.jpg)*
 
-There were multiple attempts to annotate the Hebrew text with vowel information. The system that persisted was called the Tiberian system. It came from the Masoretes (Masorah "tradition") of Tiberias, a city near Galilee. The Aleppo Codex, pictured above, is one of the oldest surviving Hebrew Bibles that contained these marks. In fact, it's also one of the oldest copies of the whole Hebrew Bible, from around 920 CE. Until the Dead Sea Scrolls turned up in 1947, the oldest Hebrew Bibles we had were pointed copies from around this time. The scrolls are about a thousand years older, and they're unpointed (without diacritics).
+There were multiple attempts to annotate the Hebrew text with vowel information. The system that persisted was called the Tiberian system. It came from the Masoretes of Tiberias, a city near Galilee. Their name comes from מסורה `masorah` "tradition". The Aleppo Codex, pictured above, is one of the oldest surviving Hebrew Bibles that contained these marks. In fact, it's also one of the oldest copies of the whole Hebrew Bible, from around 920 CE. Until the Dead Sea Scrolls turned up in 1947, the oldest Hebrew Bibles we had were pointed copies from around this time. The scrolls are about a thousand years older, and they're unpointed (without diacritics).
 
 The Tiberians wrote down distinct marks for each sound based on what they used at the time. From what you know about pronunciation, you know that sounds change over time, so what Modern Hebrew speakers use is actually more simplified than what the Tiberians used. In Modern Hebrew, there are only five vowel sounds.
 
@@ -81,8 +81,8 @@ One of those exceptions I will call out is Shewa. It's supposed to make a super 
   Most of them do, but Holem is a dot that goes above the letter, up and to its left.
 - True: A letter can have a dagesh and a vowel mark at the same time.
   בַּ is Bet with a dagesh and a Patah, and it reads `ba`. This layering is part of what makes it hard to read!
-- False: Qamets and Patah have different qualities.
-  They're both *a* vowels. The difference is length: grammar books call Qamets long and Patah short.
+- False: Grammar books put Qamets and Patah in different quality groups.
+  They're both in the *a* group, even though the Tiberians said Qamets a little differently. What sets them apart is length: grammar books call Qamets long and Patah short.
 - True: Sometimes Shewa makes no sound at all.
   When it's silent, it just marks a letter with no vowel after it, closing the syllable.
 

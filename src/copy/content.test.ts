@@ -72,14 +72,18 @@ describe('content files', () => {
 
   it("give the vowel chart a pronunciation it knows for each of its steps", () => {
     const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
+    let charts = 0;
     for (const [file, text] of Object.entries(files)) {
       for (const [, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="vowel-chart"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
+        charts++;
         const given = new URLSearchParams(params.replaceAll('&amp;', '&')).get('pronunciation');
         const count = steps.match(/<li>/g)?.length ?? 0;
         expect(() => stepPronunciations(given ?? undefined, count), file).not.toThrow();
-        if (given) expect(given.split(',').length, `${file}: one pronunciation per step`).toBe(count);
+        // Fewer than the steps is fine (the last one carries on); more would never be shown.
+        if (given) expect(given.split(',').length, `${file}: no more pronunciations than steps`).toBeLessThanOrEqual(Math.max(count, 1));
       }
     }
+    expect(charts, 'a vowel chart in the lessons').toBeGreaterThan(0);
   });
 
   it('give the sight-reading demo only words it can read letter by letter', () => {
