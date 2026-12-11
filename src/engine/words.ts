@@ -1,12 +1,13 @@
 // Word practice: words from a word bank, unpointed, and you type each one's
 // transliteration letter by letter (אלהים → 'lhym). It goes in rounds of a few
-// words, asked once each, short and common ones first. Each round draws fresh
+// words, asked once each, short and common ones first (or shuffled, for a
+// practice that asks for it; see WordOrder). Each round draws fresh
 // words, more common words more often, after any missed in earlier rounds:
-// a missed word comes back at the start of the next round.
+// a missed word comes back in the next round, in that round's order.
 
 import { isMark, nfc } from './hebrew';
 import { shuffle } from './srs';
-import type { LetterEntry, WordBankEntry } from './types';
+import type { LetterEntry, WordBankEntry, WordOrder } from './types';
 
 export interface WordLetter {
   /** The letter as written in the word: bare, or with the mark that says how it's read (שׁ). */
@@ -573,24 +574,40 @@ export function parseReadingTotals(v: unknown): ReadingTotals | undefined {
 type Random = () => number;
 
 /**
- * How likely a word is to be picked, from how often it occurs. The square root
- * keeps the most common words coming up often without crowding out the rest.
+ * How likely a word is to be picked: a root of how often it occurs. The square
+ * root (2, the default) keeps the most common words coming up often without
+ * crowding out the rest. A practice can take a higher root, such as the cube
+ * root (3), to even things out more, so the rarer words come up more.
  */
-const weight = (item: WordItem) => Math.sqrt(item.count);
+export const FREQUENCY_ROOT = 2;
 
-/** Up to `count` different words, picked at random in proportion to their weight. */
-export function pickWords(bank: WordItem[], count: number, random: Random = Math.random): WordItem[] {
+const weight = (item: WordItem, root: number) => Math.pow(item.count, 1 / root);
+
+/** Up to `count` different words, picked at random in proportion to their weight (the `root` of their count). */
+export function pickWords(bank: WordItem[], count: number, random: Random = Math.random, root = FREQUENCY_ROOT): WordItem[] {
   // Weighted sampling without replacement (Efraimidis–Spirakis): sort by random^(1/weight).
   return bank
-    .map((item) => ({ item, key: Math.pow(random(), 1 / weight(item)) }))
+    .map((item) => ({ item, key: Math.pow(random(), 1 / weight(item, root)) }))
     .sort((a, b) => b.key - a.key)
     .slice(0, count)
     .map(({ item }) => item);
 }
 
+export type { WordOrder };
+
 /** Easiest first: shorter words, then (at the same length) more common words. */
 export function easiestFirst(a: WordItem, b: WordItem): number {
   return a.letters.length - b.letters.length || b.count - a.count;
+}
+
+/** The round the `j`th card goes to, dealing back and forth: 0, 1, 1, 0, 0, 1… for two rounds. */
+const dealtTo = (j: number, rounds: number) => (Math.floor(j / rounds) % 2 === 0 ? j % rounds : rounds - 1 - (j % rounds));
+
+/** New words in a practice, and how many of them its planned rounds ask (see plannedRounds). */
+export interface FreshWords {
+  /** The words, NFC, as in the bank. */
+  words: string[];
+  count: number;
 }
 
 /**
@@ -608,9 +625,24 @@ export interface PlannedRound {
  * letter not yet covered brings in the most common (then shortest) word that
  * has it. Those are required. The most common other words fill the rounds
  * out, and all of them are split easiest first, so the first round is the
- * easiest. The same for everyone; later rounds are drawn at random.
+ * easiest. 'shuffled' deals them out by how common they are instead, back
+ * and forth (1, 2, 2, 1, 1, 2…) so neither round gets the short ones or the
+ * common ones. The same for everyone; later rounds are drawn at random.
+ *
+ * `fresh`: words the learner hasn't practised before (by word, NFC), and how
+ * many of them the planned rounds ask, counting any required ones. They come
+ * before the common filler, so a practice that adds new words to old ones
+ * gets to them before it's complete, rather than only in later rounds. Those
+ * that occur more than once are taken first; the rest are spread evenly
+ * through the ones that occur once, shortest to longest, so they aren't all
+ * the shortest.
  */
-export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count = WORDS_PER_SESSION): PlannedRound[] {
+export function plannedRounds(
+  bank: WordItem[],
+  rounds = PLANNED_ROUNDS,
+  count = WORDS_PER_SESSION,
+  { order = 'easiest-first', fresh }: { order?: WordOrder; fresh?: FreshWords } = {},
+): PlannedRound[] {
   const has = (w: WordItem, letter: string) => w.letters.some((l) => l.letter === letter);
   const letters = [...new Set(bank.flatMap((w) => w.letters.map((l) => l.letter)))];
   const rarity = (letter: string) => bank.filter((w) => has(w, letter)).length;
@@ -621,21 +653,33 @@ export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count =
     required.push(bank.filter((w) => has(w, letter)).sort(commonest)[0]);
   }
   if (required.length > rounds * count) throw new Error(`Covering every letter takes ${required.length} words, more than ${rounds} rounds hold`);
-  const filler = bank
-    .filter((w) => !required.includes(w))
-    .sort(commonest)
-    .slice(0, rounds * count - required.length);
-  const all = [...required, ...filler].sort(easiestFirst);
+  const slots = rounds * count - required.length;
+  const isFresh = (w: WordItem) => fresh?.words.includes(w.word) ?? false;
+  const freshLeft = bank.filter((w) => isFresh(w) && !required.includes(w)).sort(commonest);
+  const take = Math.min(slots, freshLeft.length, Math.max(0, (fresh?.count ?? 0) - required.filter(isFresh).length));
+  const repeated = freshLeft.filter((w) => w.count > 1).slice(0, take);
+  const once = freshLeft.filter((w) => !repeated.includes(w));
+  const spread = take - repeated.length;
+  const freshFiller = [...repeated, ...Array.from({ length: spread }, (_, i) => once[Math.floor((i * once.length) / spread)])];
+  const filler = [
+    ...freshFiller,
+    ...bank
+      .filter((w) => !required.includes(w) && !freshFiller.includes(w))
+      .sort(commonest)
+      .slice(0, slots - take),
+  ];
+  const all = [...required, ...filler].sort(order === 'shuffled' ? commonest : easiestFirst);
   return Array.from({ length: rounds }, (_, i) => {
-    const words = all.slice(i * count, (i + 1) * count);
+    const words = order === 'shuffled' ? all.filter((_, j) => dealtTo(j, rounds) === i) : all.slice(i * count, (i + 1) * count);
     return { required: words.filter((w) => required.includes(w)), filler: words.filter((w) => !required.includes(w)) };
   });
 }
 
 /**
- * A round of words, easiest first (see easiestFirst). With a plan: its
+ * A round of words, easiest first (see easiestFirst) or shuffled (`order`). With a plan: its
  * required words, then words missed earlier (as many as fit), then its filler.
- * Without one: the missed words, then fresh ones picked from the bank.
+ * Without one: the missed words, then fresh ones picked from the bank, by the
+ * `root` of how often they occur (see pickWords).
  */
 export function startWordPractice(
   bank: WordItem[],
@@ -643,6 +687,7 @@ export function startWordPractice(
   random: Random = Math.random,
   count = WORDS_PER_SESSION,
   plan?: PlannedRound,
+  { order = 'easiest-first', root = FREQUENCY_ROOT }: { order?: WordOrder; root?: number } = {},
 ): WordPractice {
   const byWord = new Map(bank.map((item) => [item.word, item]));
   const required = plan?.required ?? [];
@@ -653,7 +698,8 @@ export function startWordPractice(
   const filler = (plan?.filler ?? []).filter((w) => !again.includes(w));
   const chosen = [...required, ...again, ...filler].slice(0, count);
   const rest = bank.filter((item) => !chosen.includes(item));
-  const words = [...chosen, ...pickWords(rest, count - chosen.length, random)].sort(easiestFirst);
+  const picked = [...chosen, ...pickWords(rest, count - chosen.length, random, root)];
+  const words = order === 'shuffled' ? shuffle(picked, random) : picked.sort(easiestFirst);
   return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
 }
 

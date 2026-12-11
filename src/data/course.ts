@@ -1,7 +1,7 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { parseTrueFalse } from '../engine/quiz';
 import { nfc, stripPoints } from '../engine/hebrew';
-import type { Copy, Direction, LessonDef, LessonKind, PageExercise, SectionDef, WordBankEntry } from '../engine/types';
+import type { Copy, Direction, LessonDef, LessonKind, PageExercise, SectionDef, WordBankEntry, WordOrder } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
 import { GLOSSES } from './glosses';
@@ -52,6 +52,12 @@ interface LessonOrder {
   roundsToComplete?: number;
   /** 'words' lessons: every round has this many words, rather than more as the rounds go on (ROUND_SIZES). */
   roundSize?: number;
+  /** 'words' lessons: 'shuffled' asks each round's words in a random order, rather than shortest first (the default, 'easiest-first'). */
+  wordOrder?: WordOrder;
+  /** 'words' lessons: words are picked in proportion to this root of how often they occur: 3 for the cube root, which brings up rare words more than the default square root (FREQUENCY_ROOT). */
+  frequencyRoot?: number;
+  /** 'words' lessons: the planned rounds ask `count` words that aren't in `seen` (an earlier practice's bank), so the new words come up before the lesson is complete. */
+  freshInPlan?: { seen: WordBankEntry[]; count: number };
   /** An earlier lesson that has to be complete before this one opens (locked until then). */
   requires?: string;
   /** 'review' lessons: the earlier lesson in its section the review starts from (default: the section's first). */
@@ -118,8 +124,11 @@ const OUTLINE: SectionOrder[] = [
           { id: 'vav-vowels', kind: 'reading', requires: 'transliteration' },
           // Every letter variant the section's pages practised: שׁ שׂ, בּ ב, כּ כ, פּ פ, ו וֹ וּ.
           { id: 'letter-variants-review', kind: 'review', requires: 'transliteration' },
-          // Sight Reading Words' words, with their letter variants (שׁ, בּ, וֹ…) written in. Every round is 25 words, as many as Sight Reading Words gets to.
-          { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, requires: 'transliteration' },
+          // Sight Reading Words' words plus Psalm 1's, with their letter variants (שׁ, בּ, וֹ…) written in. Every round is 25 words, as many as Sight Reading Words gets to.
+          // Shuffled: by now short words like על are old friends, and shortest first put them at the start of every round.
+          // Cube root: common words still come up more, but less than in Sight Reading Words, so more of the rare ones get a turn.
+          // freshInPlan: the two rounds that complete it ask 20 of Psalm 1's words, which Sight Reading Words doesn't have; most occur once, so otherwise they'd wait for later rounds.
+          { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, wordOrder: 'shuffled', frequencyRoot: 3, freshInPlan: { seen: SIGHT_READING, count: 20 }, requires: 'transliteration' },
           // The vowel marks (niqqud), after the letter variants are done.
           { id: 'vowel-marks', kind: 'reading', requires: 'transliteration' },
         ],
@@ -247,7 +256,7 @@ export function readingPages(
   return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, exercises };
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -264,6 +273,14 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   if (roundsToComplete !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundsToComplete\``);
   if (roundsToComplete !== undefined && !(Number.isInteger(roundsToComplete) && roundsToComplete > 0)) throw new Error(`Lesson ${id}: \`roundsToComplete\` needs a whole number above 0, not ${roundsToComplete}`);
   if (roundSize !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundSize\``);
+  if (frequencyRoot !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`frequencyRoot\``);
+  if (frequencyRoot !== undefined && !(Number.isFinite(frequencyRoot) && frequencyRoot >= 1)) throw new Error(`Lesson ${id}: \`frequencyRoot\` needs a number of 1 or more, not ${frequencyRoot}`);
+  if (wordOrder !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`wordOrder\``);
+  // A letters practice asks every letter each round, in a random order, unweighted: it has no use for either.
+  const lettersOnly = words.length > 0 && words.every((w) => Array.from(w.word).length === 1);
+  if (freshInPlan !== undefined && (kind !== 'words' || lettersOnly)) throw new Error(`Lesson ${id}: only a words practice has \`freshInPlan\``);
+  if (freshInPlan !== undefined && !(Number.isInteger(freshInPlan.count) && freshInPlan.count > 0)) throw new Error(`Lesson ${id}: \`freshInPlan.count\` needs a whole number above 0, not ${freshInPlan.count}`);
+  if (lettersOnly && (wordOrder !== undefined || frequencyRoot !== undefined)) throw new Error(`Lesson ${id}: a letters practice asks every letter in a random order, so \`wordOrder\` and \`frequencyRoot\` do nothing there`);
   if (roundSize !== undefined && !(Number.isInteger(roundSize) && roundSize > 0)) throw new Error(`Lesson ${id}: \`roundSize\` needs a whole number above 0, not ${roundSize}`);
   const intro = copy(file, null);
   const reading = kind === 'reading' ? readingPages(file, intro, sections) : undefined;
@@ -283,6 +300,9 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
     asks,
     roundsToComplete,
     roundSize,
+    wordOrder,
+    frequencyRoot,
+    freshInPlan,
   };
 }
 

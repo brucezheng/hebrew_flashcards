@@ -1,6 +1,7 @@
 // A short English gloss for every word in Sight Reading's word bank (Genesis 1
-// and Psalm 2, unpointed: src/data/genesis1.ts and psalm2.ts), as it's used
-// there. Shown under the word after a right answer, so the meanings sink in
+// and Psalm 2, unpointed: src/data/genesis1.ts and psalm2.ts), and in Sight
+// Reading Letter Variants' (which adds Psalm 1: src/data/variantWords.ts), as
+// it's used there. Shown under the word after a right answer, so the meanings sink in
 // without being drilled.
 //
 // A gloss is a word-for-word reading, not a smooth translation: "and he said",
@@ -16,8 +17,8 @@
 // "kings of", מַלְכִּי "my king"); otherwise give the common one (ויהי is "and
 // there was", though וִיהִי "and let it be" is once in Genesis 1).
 //
-// Keyed by the word as written in the word bank (NFC, no diacritics). A test
-// checks every word in the bank has one.
+// Keyed by the word as written in the word bank (NFC, no diacritics; a variant
+// word by its letters alone). A test checks every word in the banks has one.
 
 export const GLOSSES: Record<string, string> = {
   // Genesis 1
@@ -267,4 +268,47 @@ export const GLOSSES: Record<string, string> = {
   'ונשליכה': "and let's throw off",
   'ובחרונו': 'and in his fury',
   'מוסרותימו': 'their chains',
+  // Psalm 1, in Sight Reading Letter Variants only (src/data/variantWords.ts)
+  'לא': 'not',
+  'רשעים': 'wicked ones',
+  'אם': 'if; but',
+  'צדיקים': 'righteous ones',
+  'הלך': 'he walked',
+  'עמד': 'he stood',
+  'ישב': 'he sat',
+  'כעץ': 'like a tree',
+  'יתן': 'gives',
+  'וכל': 'and all',
+  'כמץ': 'like the chaff',
+  'רוח': 'wind',
+  'האיש': 'the man',
+  'בעצת': 'in the counsel of',
+  'לצים': 'scoffers',
+  'חפצו': 'his delight',
+  'יהגה': 'he meditates',
+  'יומם': 'by day',
+  'והיה': 'and he will be',
+  'שתול': 'planted',
+  'פלגי': 'streams of',
+  'פריו': 'its fruit',
+  'בעתו': 'in its season',
+  'יבול': 'withers',
+  'יעשה': 'he does',
+  'יקמו': 'they will stand',
+  'בעדת': 'in the assembly of',
+  'יודע': 'knows',
+  'ודרך': 'and the way of',
+  'תאבד': 'will perish',
+  'ובדרך': 'and in the way of',
+  'חטאים': 'sinners',
+  'בתורת': 'in the law of',
+  'ולילה': 'and night',
+  'ועלהו': 'and its leaf',
+  'יצליח': 'prospers',
+  'תדפנו': 'drives it away',
+  'במשפט': 'in the judgment',
+  'ובמושב': 'and in the seat of',
+  'הרשעים': 'the wicked',
+  'וחטאים': 'and sinners',
+  'ובתורתו': 'and in his law',
 };

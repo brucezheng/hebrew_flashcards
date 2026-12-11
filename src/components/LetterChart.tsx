@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
+import { ui } from '../copy/content';
 import { letters } from '../data/alphabet';
 import { alphabetChart, chartMarks, soundLabel } from '../engine/chart';
 import type { TaughtLetter } from '../engine/lessons';
@@ -47,6 +48,8 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
   const [playingAll, setPlayingAll] = useState(false);
   /** Whether what's playing is this chart's, so leaving the page stops it. */
   const ours = useRef(false);
+  /** Whether this chart's last run hit a voice failure, so the notice shows under the chart that hit it. */
+  const [failedHere, setFailedHere] = useState(false);
   useEffect(
     () => () => {
       if (ours.current) speaker.stop();
@@ -54,16 +57,28 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
     [],
   );
 
+  // Once audio plays again the failure is over: a later one elsewhere isn't this chart's.
+  useEffect(() => {
+    if (!sp.failed) setFailedHere(false);
+  }, [sp.failed]);
+
   const toPlay = marked.length ? items.filter((i) => marked.includes(i.id)) : items;
+  /** Counts this chart's runs, so the end of one that a new one replaced changes nothing. */
+  const runs = useRef(0);
   const play = (list: ChartLetter[], all: boolean) => {
+    const run = ++runs.current;
     ours.current = true;
     setPlayingAll(all);
+    setFailedHere(false);
+    const failuresBefore = speaker.failures;
     sp.speakEach(
       list.map((i) => i.hebrewName),
       (index) => {
+        if (run !== runs.current) return;
         if (index === null) {
           ours.current = false;
           setPlayingAll(false);
+          setFailedHere(speaker.failures !== failuresBefore);
         }
         setCurrent(index === null ? null : tile(list[index]));
       },
@@ -109,6 +124,12 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
             {playingAll ? 'Stop' : marked.length ? "Play this lesson's letters" : 'Play all'}
           </button>
         </div>
+      )}
+      {/* Gone again once anything plays (sp.failed clears when speech starts). */}
+      {failedHere && sp.failed && !sp.stalled && (
+        <p className="letter-chart-failed muted small" role="status" data-testid="speech-failed">
+          {ui('speech.failed').text.trim()}
+        </p>
       )}
     </div>
   );

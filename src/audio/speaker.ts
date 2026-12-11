@@ -14,6 +14,10 @@
 // - speak() issued immediately after cancel() can be silently dropped. After a
 //   cancel we wait briefly before speaking, and a watchdog resets the queue and
 //   retries once if the utterance never starts.
+// - A Hebrew voice can be listed but unusable (not fully downloaded, say): each
+//   utterance then errors, or ends without starting, at once. We record that in
+//   `failed` so the app can say so, and a speakEach run stops rather than
+//   lighting up every letter in silence.
 
 import { nfc } from '../engine/hebrew';
 
@@ -30,6 +34,14 @@ const SEQUENCE_GAP_MS = 350;
 const WATCHDOG_MS = 2500;
 const VOICE_POLL_MS = 250;
 const VOICE_POLL_LIMIT = 20;
+/**
+ * An utterance that ends without starting this soon after it was spoken made no
+ * sound: even a one-letter name takes longer to say. (Some engines skip the start
+ * event; their ends come later, after the audio.)
+ */
+const SILENT_END_MS = 250;
+/** Errors that say nothing about whether the voice works: a cancel, or speech without a click first. */
+const NOT_A_FAILURE = new Set(['interrupted', 'canceled', 'not-allowed']);
 
 function isHebrewVoice(v: SpeechSynthesisVoice): boolean {
   const lang = v.lang.toLowerCase().replace('_', '-');
@@ -40,11 +52,21 @@ export class Speaker {
   rate = 0.8;
   /** True after speech failed to start even after a retry; cleared when speech starts again. */
   stalled = false;
+  /** The error from the last utterance that failed to play (not one that was cancelled); cleared when speech starts again. */
+  failed: string | null = null;
+  /**
+   * How many times speech has failed or stalled. `failed` and `stalled` hold on
+   * until speech next starts; this tells whether a failure happened since a
+   * given moment, so an old one doesn't count against what plays now.
+   */
+  failures = 0;
   readonly log: SpeechLogEntry[] = [];
 
   private synth: SpeechSynthesis | null =
     typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
   private voice: SpeechSynthesisVoice | null = null;
+  /** The last Hebrew voice picked, kept while the list is empty. */
+  private lastVoiceURI: string | null = null;
   private manifest = new Map<string, string>();
   /** Recordings by key (addSounds): no speech synthesis for these. */
   private sounds = new Map<string, string>();
@@ -142,8 +164,9 @@ export class Speaker {
       if (ended) return;
       if (i >= texts.length) return end();
       onStep(i);
-      // If speech stalled (see speakTts), the rest would only stall too.
-      this.say(texts[i], () => this.later(SEQUENCE_GAP_MS, () => (this.stalled ? end() : step(i + 1))));
+      const failuresBefore = this.failures;
+      // If this text stalled or failed (see speakTts), the rest would only do the same.
+      this.say(texts[i], () => this.later(SEQUENCE_GAP_MS, () => (this.failures !== failuresBefore ? end() : step(i + 1))));
     };
     step(0);
   }
@@ -215,7 +238,12 @@ export class Speaker {
       this.record('error', text, `audio file failed (${why}); using speech synthesis`);
       this.speakTts(text, gen, wasBusy, 0, finish);
     };
-    audio.addEventListener('playing', () => this.record('start', text, file));
+    audio.addEventListener('playing', () => {
+      this.record('start', text, file);
+      // Audio is playing after all: a voice failure no longer stops anything.
+      this.setStalled(false);
+      this.setFailed(null);
+    });
     audio.addEventListener('ended', () => {
       this.record('end', text, file);
       if (this.audio === audio) this.audio = null;
@@ -241,6 +269,7 @@ export class Speaker {
       u.rate = this.rate;
       this.live.add(u);
       let started = false;
+      let spokenAt = 0;
       /** Given up on by the watchdog: its cancel's error event isn't this text failing. */
       let abandoned = false;
       const watchdog = this.later(WATCHDOG_MS, () => {
@@ -258,22 +287,37 @@ export class Speaker {
       u.onstart = () => {
         started = true;
         this.setStalled(false);
+        this.setFailed(null);
         this.record('start', text);
       };
       u.onend = () => {
         this.live.delete(u);
         this.clear(watchdog);
-        this.record('end', text);
-        if (!abandoned) finish();
+        // Ended by our own cancel (something else was played): not this text failing.
+        if (abandoned || gen !== this.generation) return this.record('end', text, 'cancelled');
+        const silent = !started && Date.now() - spokenAt < SILENT_END_MS;
+        this.record('end', text, silent ? 'ended without starting' : undefined);
+        if (silent) {
+          // Chrome can drop a speak() and end it at once, and an engine can end early
+          // without a start event: try once more before calling the voice broken.
+          // Right away, not after the post-cancel pause: nothing was cancelled, and a
+          // delay would lose the tap iOS Safari needs.
+          if (attempt < 1) return this.speakTts(text, gen, false, attempt + 1, finish);
+          this.setFailed('ended without starting');
+        }
+        finish();
       };
       u.onerror = (e) => {
         this.live.delete(u);
         this.clear(watchdog);
         this.record('error', text, e.error);
-        if (!abandoned) finish();
+        if (abandoned || gen !== this.generation) return;
+        if (!NOT_A_FAILURE.has(e.error)) this.setFailed(e.error);
+        finish();
       };
       if (synth.paused) synth.resume();
       this.record('tts', text, attempt ? `retry ${attempt}` : undefined);
+      spokenAt = Date.now();
       synth.speak(u);
     };
     // Speak synchronously when idle (keeps the user-gesture context that iOS
@@ -292,6 +336,13 @@ export class Speaker {
       null;
     if (best?.voiceURI !== this.voice?.voiceURI) {
       this.voice = best;
+      // A different voice may well work: let it try. (Not the same one back after
+      // the list was briefly empty, as Chrome's can be.)
+      if (best && best.voiceURI !== this.lastVoiceURI) {
+        this.lastVoiceURI = best.voiceURI;
+        this.failed = null;
+        this.stalled = false;
+      }
       this.notify();
     }
   }
@@ -303,8 +354,16 @@ export class Speaker {
   }
 
   private setStalled(stalled: boolean): void {
+    if (stalled) this.failures++;
     if (this.stalled === stalled) return;
     this.stalled = stalled;
+    this.notify();
+  }
+
+  private setFailed(failed: string | null): void {
+    if (failed) this.failures++;
+    if (this.failed === failed) return;
+    this.failed = failed;
     this.notify();
   }
 

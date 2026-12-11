@@ -949,6 +949,11 @@ a.lesson-tile:hover {
   margin-top: 0.6rem;
 }
 
+/* Under the chart when the Hebrew voice couldn't play what it was asked to. */
+.letter-chart-failed {
+  margin: 0.5rem 0 0;
+}
+
 .letter-chart-play {
   display: inline-flex;
   align-items: center;
@@ -4764,4 +4769,23 @@ tbody th {
 .ls-fx > * {
   position: absolute;
   margin: 0;
+}
+
+/* Settings → Speech log: what the speaker did lately, for working out why audio is silent. */
+.speech-log summary {
+  cursor: pointer;
+}
+.speech-log pre {
+  max-height: 12rem;
+  overflow: auto;
+  margin: 0.5rem 0;
+  padding: 0.5rem;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.speech-log-actions {
+  display: flex;
+  gap: 0.5rem;
 }
