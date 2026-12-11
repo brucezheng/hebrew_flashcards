@@ -641,6 +641,8 @@ describe('word practice', () => {
       const required = new Set(plan.flatMap((r) => r.required).flatMap((w) => w.letters.map((l) => l.letter)));
       expect([...every].filter((l) => !required.has(l))).toEqual([]);
       expect(Math.abs(length(asked[0]) - length(asked[1]))).toBeLessThan(0.5);
+      const counts = (ws: WordItem[]) => ws.reduce((n, w) => n + w.count, 0);
+      expect(Math.abs(counts(asked[0]) - counts(asked[1]))).toBeLessThan(0.1 * counts(asked.flat()));
       // Easiest first, the first round would get the short half.
       const easy = plannedRounds(variants.words, PLANNED_ROUNDS, size).map((r) => [...r.required, ...r.filler]);
       expect(length(easy[1]) - length(easy[0])).toBeGreaterThan(1);

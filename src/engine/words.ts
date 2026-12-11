@@ -3,11 +3,11 @@
 // words, asked once each, short and common ones first (or shuffled, for a
 // practice that asks for it; see WordOrder). Each round draws fresh
 // words, more common words more often, after any missed in earlier rounds:
-// a missed word comes back at the start of the next round.
+// a missed word comes back in the next round, in that round's order.
 
 import { isMark, nfc } from './hebrew';
 import { shuffle } from './srs';
-import type { LetterEntry, WordBankEntry } from './types';
+import type { LetterEntry, WordBankEntry, WordOrder } from './types';
 
 export interface WordLetter {
   /** The letter as written in the word: bare, or with the mark that says how it's read (שׁ). */
@@ -593,18 +593,15 @@ export function pickWords(bank: WordItem[], count: number, random: Random = Math
     .map(({ item }) => item);
 }
 
-/**
- * How a round orders its words. 'easiest-first' (easiestFirst) eases someone
- * in with short words; 'shuffled' is a random order, for a practice whose
- * learners are past that and would otherwise meet the same short words first
- * every round.
- */
-export type WordOrder = 'easiest-first' | 'shuffled';
+export type { WordOrder };
 
 /** Easiest first: shorter words, then (at the same length) more common words. */
 export function easiestFirst(a: WordItem, b: WordItem): number {
   return a.letters.length - b.letters.length || b.count - a.count;
 }
+
+/** The round the `j`th card goes to, dealing back and forth: 0, 1, 1, 0, 0, 1… for two rounds. */
+const dealtTo = (j: number, rounds: number) => (Math.floor(j / rounds) % 2 === 0 ? j % rounds : rounds - 1 - (j % rounds));
 
 /**
  * A round chosen ahead of time. `required` words are always asked; `filler`
@@ -621,8 +618,9 @@ export interface PlannedRound {
  * letter not yet covered brings in the most common (then shortest) word that
  * has it. Those are required. The most common other words fill the rounds
  * out, and all of them are split easiest first, so the first round is the
- * easiest. 'shuffled' deals them out by how common they are instead, so
- * neither round gets the short ones. The same for everyone; later rounds are
+ * easiest. 'shuffled' deals them out by how common they are instead, back
+ * and forth (1, 2, 2, 1, 1, 2…) so neither round gets the short ones or the
+ * common ones. The same for everyone; later rounds are
  * drawn at random.
  */
 export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count = WORDS_PER_SESSION, order: WordOrder = 'easiest-first'): PlannedRound[] {
@@ -642,7 +640,7 @@ export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count =
     .slice(0, rounds * count - required.length);
   const all = [...required, ...filler].sort(order === 'shuffled' ? commonest : easiestFirst);
   return Array.from({ length: rounds }, (_, i) => {
-    const words = order === 'shuffled' ? all.filter((_, j) => j % rounds === i) : all.slice(i * count, (i + 1) * count);
+    const words = order === 'shuffled' ? all.filter((_, j) => dealtTo(j, rounds) === i) : all.slice(i * count, (i + 1) * count);
     return { required: words.filter((w) => required.includes(w)), filler: words.filter((w) => !required.includes(w)) };
   });
 }
