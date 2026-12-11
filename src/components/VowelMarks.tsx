@@ -359,13 +359,13 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
         triggers.current[kind] = el;
       }}
       type="button"
-      className="vowel-picker-trigger"
+      className="vowel-picker-square vowel-picker-trigger"
       aria-haspopup="dialog"
       aria-expanded={open === kind}
       aria-label={`${label}: ${name}`}
       onClick={() => setOpen(open === kind ? null : kind)}
     >
-      <span className="vowel-picker-trigger-glyph">{glyph}</span>
+      {glyph}
     </button>
   );
 
@@ -409,14 +409,14 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
             card={card}
             anchor={triggers.current.letter}
             onClose={close}
-            rtl
+            letters
             note={unfit.length > 0 && <RichText text={ui('vowels.not-on').text.replaceAll('{vowel}', vowel.name)} className="vowel-picker-note" />}
           >
             {ALPHABET.map((l) => (
               <button
                 key={l}
                 type="button"
-                className="letter-tile vowel-picker-tile"
+                className="vowel-picker-square vowel-picker-tile"
                 aria-pressed={l === letter}
                 disabled={!takesVowel(l, vowel)}
                 aria-label={nameOf(l)}
@@ -431,7 +431,7 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
         {open === 'vowel' && (
           <PickerPopover title={ui('vowels.pick-vowel').text} card={card} anchor={triggers.current.vowel} onClose={close}>
             {MARKS.map((v, i) => (
-              <button key={v.name} type="button" className="letter-tile vowel-picker-tile" aria-pressed={i === vowelIndex} onClick={() => pickVowel(i)}>
+              <button key={v.name} type="button" className="vowel-picker-square vowel-picker-tile" aria-pressed={i === vowelIndex} onClick={() => pickVowel(i)}>
                 <VowelDots vowel={v} />
               </button>
             ))}
@@ -483,15 +483,15 @@ function Switch({ on, onChange, label, before, children }: { on: boolean; onChan
  * that opened it. Like the sound changes' popover (SoundChanges.tsx), it closes
  * on Escape (which then doesn't leave the lesson) or a click outside it, and
  * picking a choice closes it too, with focus back on its button. Focus starts on
- * the choice that's picked; the arrow keys move between choices (in reading
- * order, so ← is the next letter, as Hebrew reads), not the lesson's pages.
+ * the choice that's picked; the arrow keys move between choices, not the
+ * lesson's pages. The letters run left to right, like the alphabet chart.
  */
 function PickerPopover({
   title,
   card,
   anchor,
   onClose,
-  rtl = false,
+  letters = false,
   note,
   children,
 }: {
@@ -499,7 +499,8 @@ function PickerPopover({
   card: RefObject<HTMLDivElement | null>;
   anchor: HTMLElement | null;
   onClose: (refocus: boolean) => void;
-  rtl?: boolean;
+  /** The letter choices: more of them to a row. */
+  letters?: boolean;
   note?: ReactNode;
   children: ReactNode;
 }) {
@@ -557,7 +558,7 @@ function PickerPopover({
     const at = tiles.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
     const cols = Math.max(1, tiles.filter((t) => t.offsetTop === tiles[0].offsetTop).length);
-    const by = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
     if (by === undefined) return;
     e.preventDefault();
     e.stopPropagation(); // not the lesson's ← and → between pages
@@ -573,7 +574,7 @@ function PickerPopover({
   return (
     <div ref={box} className="vowel-picker-pop" role="dialog" aria-label={title}>
       <p className="vowel-picker-pop-title">{title}</p>
-      <div ref={grid} className={rtl ? 'vowel-picker-grid is-letters' : 'vowel-picker-grid'} dir={rtl ? 'rtl' : undefined} onKeyDown={onKeyDown}>
+      <div ref={grid} className={letters ? 'vowel-picker-grid is-letters' : 'vowel-picker-grid'} onKeyDown={onKeyDown}>
         {children}
       </div>
       {note}

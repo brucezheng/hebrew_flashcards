@@ -2451,46 +2451,58 @@ button.sound:focus-visible {
   font-weight: 600;
 }
 
-.vowel-picker-trigger {
+/* The buttons and every choice in their popovers are the same square
+   (--pick-size), with what's in them centered. */
+.vowel-picker {
+  --pick-size: 4rem;
+}
+
+@media (max-width: 480px) {
+  .vowel-picker {
+    --pick-size: 3.375rem;
+  }
+}
+
+.vowel-picker-square {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 4rem;
-  aspect-ratio: 1;
-  padding: 0.15rem;
+  width: var(--pick-size);
+  height: var(--pick-size);
+  padding: 0.1rem;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
   color: var(--ink);
   box-shadow: none;
+  overflow: hidden;
 }
 
-.vowel-picker-trigger:hover {
+.vowel-picker-square > .he {
+  font-size: calc(var(--pick-size) * 0.6);
+  line-height: 1.3;
+}
+
+.vowel-picker-square .vowel-dots {
+  --dots-size: var(--pick-size);
+  font-size: calc(var(--pick-size) * 0.17);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.vowel-picker-square:not(:disabled):hover {
   background: var(--surface-2);
 }
 
-.vowel-picker-trigger[aria-expanded='true'] {
+.vowel-picker-trigger[aria-expanded='true'],
+.vowel-picker-tile[aria-pressed='true'] {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
 }
 
-.vowel-picker-trigger-glyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.4rem;
-  line-height: 1;
-}
-
-.vowel-picker-trigger-glyph > .he {
-  line-height: 1.3;
-}
-
-.vowel-picker-trigger .vowel-dots {
-  --dots-size: 4rem;
-  font-size: 0.68rem;
-  line-height: 1.1;
-  text-align: center;
+.vowel-picker-tile:disabled {
+  opacity: 0.35;
 }
 
 /* A vowel mark's dots on their own (VowelDots): the mark drawn on Bet, in a
@@ -2545,7 +2557,8 @@ button.sound:focus-visible {
 .vowel-picker-pop {
   position: absolute;
   z-index: 20;
-  width: min(32rem, calc(100vw - 16px));
+  width: max-content;
+  max-width: calc(100vw - 16px);
   padding: 0.75rem;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -2590,62 +2603,29 @@ button.sound:focus-visible {
 
 /* 11 vowel marks in rows of 4, and 22 letters in rows of 8 (6 on a phone), so no row is left with one. */
 .vowel-picker-grid {
+  --cols: 4;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols), var(--pick-size));
+  justify-content: center;
   gap: 0.35rem;
 }
 
 .vowel-picker-grid.is-letters {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  --cols: 8;
 }
 
 @media (max-width: 480px) {
+  .vowel-picker-pop {
+    padding: 0.6rem;
+  }
+
+  .vowel-picker-grid {
+    gap: 0.25rem;
+  }
+
   .vowel-picker-grid.is-letters {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    --cols: 6;
   }
-
-  .vowel-picker-grid.is-letters .letter-tile-name {
-    font-size: 0.7rem;
-    overflow-wrap: normal;
-  }
-}
-
-.vowel-picker-tile .letter-tile-name {
-  font-size: 0.78rem;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.vowel-picker-tile {
-  gap: 0.1rem;
-  padding: 0.35rem 0.2rem 0.45rem;
-  background: var(--surface);
-  box-shadow: none;
-}
-
-.vowel-picker-tile > .he {
-  font-size: 2rem;
-  line-height: 1.35;
-}
-
-.vowel-picker-tile .vowel-dots {
-  --dots-size: 5.5rem;
-  padding: 0.3rem 0;
-  font-weight: 400;
-  font-size: 0.8rem;
-}
-
-.vowel-picker-tile:not(:disabled):hover {
-  background: var(--surface-2);
-}
-
-.vowel-picker-tile[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-}
-
-.vowel-picker-tile:disabled {
-  opacity: 0.35;
 }
 
 .vowel-picker-note {
