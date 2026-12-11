@@ -70,10 +70,8 @@ One of those exceptions I will call out is Shewa. It's supposed to make a super 
 
 ## Quiz: Vowel Marks
 
-- True: The vowel marks were added by the Masoretes of Tiberias, long after the letters.
-  The Aleppo Codex, from around 920 CE, is one of the oldest Bibles we have with them in it.
-- False: The Dead Sea Scrolls are written with vowel marks.
-  The scrolls are about a thousand years older than the Aleppo Codex, and they're unpointed. It's just the letters.
+- False: The Tiberian vowel marks show how the vowels sounded in Jesus' time.
+  The Tiberians wrote down how they said them around 900 CE, centuries later, and sounds change over time. The Secunda gives us a clue that they were different back then, like full vowels or none where the Tiberians wrote a Shewa. That's why I don't fixate on the vowel sounds too much.
 - True: Modern Hebrew has fewer vowel sounds than the Tiberians wrote down.
   Modern Hebrew only has five. Some sounds the Tiberians kept apart have merged, so Qamets and Patah are both `a` now, and Tsere and Segol are both `e`.
 - False: Every vowel mark goes under its letter.
