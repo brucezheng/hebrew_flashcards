@@ -600,6 +600,40 @@ describe('word practice', () => {
     expect(longest(plan[0])).toBeLessThanOrEqual(longest(plan[1]));
   });
 
+  describe("shuffled, as in Sight Reading Letter Variants", () => {
+    const variants = lessonsIn(buildCourse(course, courseLetters)).find((l) => l.id === 'sight-reading-variants')!;
+    const size = variants.rounds!.size!;
+    const length = (ws: WordItem[]) => ws.reduce((n, w) => n + w.letters.length, 0) / ws.length;
+
+    it("doesn't start every round with its shortest words", () => {
+      const firsts = new Set<string>();
+      let shortestFirst = 0;
+      for (let seed = 1; seed <= 50; seed++) {
+        const { words: round } = startWordPractice(variants.words, [], seeded(seed), size, undefined, 'shuffled');
+        expect(round).toHaveLength(size);
+        expect(new Set(round).size).toBe(size);
+        firsts.add(round[0].word);
+        if (round[0].letters.length === Math.min(...round.map((w) => w.letters.length))) shortestFirst++;
+      }
+      expect(firsts.size).toBeGreaterThan(20);
+      expect(shortestFirst).toBeLessThan(25);
+    });
+
+    it('plans the first two rounds to cover every letter, without giving the first the short words', () => {
+      const plan = plannedRounds(variants.words, PLANNED_ROUNDS, size, 'shuffled');
+      const asked = plan.map((r) => [...r.required, ...r.filler]);
+      expect(asked.map((r) => r.length)).toEqual([size, size]);
+      expect(new Set(asked.flat()).size).toBe(2 * size);
+      const every = new Set(variants.words.flatMap((w) => w.letters.map((l) => l.letter)));
+      const required = new Set(plan.flatMap((r) => r.required).flatMap((w) => w.letters.map((l) => l.letter)));
+      expect([...every].filter((l) => !required.has(l))).toEqual([]);
+      expect(Math.abs(length(asked[0]) - length(asked[1]))).toBeLessThan(0.5);
+      // Easiest first, the first round would get the short half.
+      const easy = plannedRounds(variants.words, PLANNED_ROUNDS, size).map((r) => [...r.required, ...r.filler]);
+      expect(length(easy[1]) - length(easy[0])).toBeGreaterThan(1);
+    });
+  });
+
   it("keeps a planned round's required words when missed words come back, giving up filler instead", () => {
     const [, second] = plannedRounds(words.words);
     const missed = words.words.filter((w) => !second.required.includes(w) && !second.filler.includes(w)).slice(0, 4);

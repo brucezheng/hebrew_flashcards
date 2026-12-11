@@ -157,6 +157,8 @@ export interface LessonDef {
   roundsToComplete?: number;
   /** 'words' lessons: words in every round, when they don't grow as the rounds go on (ROUND_SIZES). */
   roundSize?: number;
+  /** 'words' lessons: how each round orders its words (default 'easiest-first'; see WordOrder in words.ts). */
+  wordOrder?: 'easiest-first' | 'shuffled';
 }
 
 /** A section of the course: its own lessons, then its subsections. */

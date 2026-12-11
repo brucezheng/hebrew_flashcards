@@ -1,6 +1,7 @@
 // Word practice: words from a word bank, unpointed, and you type each one's
 // transliteration letter by letter (אלהים → 'lhym). It goes in rounds of a few
-// words, asked once each, short and common ones first. Each round draws fresh
+// words, asked once each, short and common ones first (or shuffled, for a
+// practice that asks for it; see WordOrder). Each round draws fresh
 // words, more common words more often, after any missed in earlier rounds:
 // a missed word comes back at the start of the next round.
 
@@ -588,6 +589,14 @@ export function pickWords(bank: WordItem[], count: number, random: Random = Math
     .map(({ item }) => item);
 }
 
+/**
+ * How a round orders its words. 'easiest-first' (easiestFirst) eases someone
+ * in with short words; 'shuffled' is a random order, for a practice whose
+ * learners are past that and would otherwise meet the same short words first
+ * every round.
+ */
+export type WordOrder = 'easiest-first' | 'shuffled';
+
 /** Easiest first: shorter words, then (at the same length) more common words. */
 export function easiestFirst(a: WordItem, b: WordItem): number {
   return a.letters.length - b.letters.length || b.count - a.count;
@@ -608,9 +617,11 @@ export interface PlannedRound {
  * letter not yet covered brings in the most common (then shortest) word that
  * has it. Those are required. The most common other words fill the rounds
  * out, and all of them are split easiest first, so the first round is the
- * easiest. The same for everyone; later rounds are drawn at random.
+ * easiest. 'shuffled' deals them out by how common they are instead, so
+ * neither round gets the short ones. The same for everyone; later rounds are
+ * drawn at random.
  */
-export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count = WORDS_PER_SESSION): PlannedRound[] {
+export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count = WORDS_PER_SESSION, order: WordOrder = 'easiest-first'): PlannedRound[] {
   const has = (w: WordItem, letter: string) => w.letters.some((l) => l.letter === letter);
   const letters = [...new Set(bank.flatMap((w) => w.letters.map((l) => l.letter)))];
   const rarity = (letter: string) => bank.filter((w) => has(w, letter)).length;
@@ -625,15 +636,15 @@ export function plannedRounds(bank: WordItem[], rounds = PLANNED_ROUNDS, count =
     .filter((w) => !required.includes(w))
     .sort(commonest)
     .slice(0, rounds * count - required.length);
-  const all = [...required, ...filler].sort(easiestFirst);
+  const all = [...required, ...filler].sort(order === 'shuffled' ? commonest : easiestFirst);
   return Array.from({ length: rounds }, (_, i) => {
-    const words = all.slice(i * count, (i + 1) * count);
+    const words = order === 'shuffled' ? all.filter((_, j) => j % rounds === i) : all.slice(i * count, (i + 1) * count);
     return { required: words.filter((w) => required.includes(w)), filler: words.filter((w) => !required.includes(w)) };
   });
 }
 
 /**
- * A round of words, easiest first (see easiestFirst). With a plan: its
+ * A round of words, easiest first (see easiestFirst) or shuffled (`order`). With a plan: its
  * required words, then words missed earlier (as many as fit), then its filler.
  * Without one: the missed words, then fresh ones picked from the bank.
  */
@@ -643,6 +654,7 @@ export function startWordPractice(
   random: Random = Math.random,
   count = WORDS_PER_SESSION,
   plan?: PlannedRound,
+  order: WordOrder = 'easiest-first',
 ): WordPractice {
   const byWord = new Map(bank.map((item) => [item.word, item]));
   const required = plan?.required ?? [];
@@ -653,7 +665,8 @@ export function startWordPractice(
   const filler = (plan?.filler ?? []).filter((w) => !again.includes(w));
   const chosen = [...required, ...again, ...filler].slice(0, count);
   const rest = bank.filter((item) => !chosen.includes(item));
-  const words = [...chosen, ...pickWords(rest, count - chosen.length, random)].sort(easiestFirst);
+  const picked = [...chosen, ...pickWords(rest, count - chosen.length, random)];
+  const words = order === 'shuffled' ? shuffle(picked, random) : picked.sort(easiestFirst);
   return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
 }
 

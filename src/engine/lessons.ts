@@ -7,7 +7,7 @@ import { isMark, nfc, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, WordBankEntry } from './types';
-import { BARE_SHIN, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type WordItem, type WordLetter } from './words';
+import { BARE_SHIN, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type WordItem, type WordLetter, type WordOrder } from './words';
 
 export type { Direction } from './types';
 
@@ -103,6 +103,8 @@ export interface Rounds {
   lettersOnly: boolean;
   /** Words in every round, when that doesn't grow as the rounds go on (wordsInRound). */
   size?: number;
+  /** How each round orders its words (WordOrder): shortest first unless the lesson says otherwise. */
+  order: WordOrder;
 }
 
 /** A letter as the lessons teach it: everything on its lesson page but the tip. */
@@ -267,6 +269,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
                 toComplete: lesson.roundsToComplete ?? ROUNDS_TO_COMPLETE,
                 lettersOnly: words.every((w) => w.letters.length === 1),
                 size: lesson.roundSize,
+                order: lesson.wordOrder ?? 'easiest-first',
               }
             : undefined,
         requires: lesson.requires,

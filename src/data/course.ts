@@ -52,6 +52,8 @@ interface LessonOrder {
   roundsToComplete?: number;
   /** 'words' lessons: every round has this many words, rather than more as the rounds go on (ROUND_SIZES). */
   roundSize?: number;
+  /** 'words' lessons: 'shuffled' asks each round's words in a random order, rather than shortest first (the default, 'easiest-first'). */
+  wordOrder?: 'easiest-first' | 'shuffled';
   /** An earlier lesson that has to be complete before this one opens (locked until then). */
   requires?: string;
   /** 'review' lessons: the earlier lesson in its section the review starts from (default: the section's first). */
@@ -119,7 +121,8 @@ const OUTLINE: SectionOrder[] = [
           // Every letter variant the section's pages practised: שׁ שׂ, בּ ב, כּ כ, פּ פ, ו וֹ וּ.
           { id: 'letter-variants-review', kind: 'review', requires: 'transliteration' },
           // Sight Reading Words' words, with their letter variants (שׁ, בּ, וֹ…) written in. Every round is 25 words, as many as Sight Reading Words gets to.
-          { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, requires: 'transliteration' },
+          // Shuffled: by now short words like על are old friends, and shortest first put them at the start of every round.
+          { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, wordOrder: 'shuffled', requires: 'transliteration' },
         ],
       },
     ],
@@ -245,7 +248,7 @@ export function readingPages(
   return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, exercises };
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize, wordOrder }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -262,6 +265,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   if (roundsToComplete !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundsToComplete\``);
   if (roundsToComplete !== undefined && !(Number.isInteger(roundsToComplete) && roundsToComplete > 0)) throw new Error(`Lesson ${id}: \`roundsToComplete\` needs a whole number above 0, not ${roundsToComplete}`);
   if (roundSize !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundSize\``);
+  if (wordOrder !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`wordOrder\``);
   if (roundSize !== undefined && !(Number.isInteger(roundSize) && roundSize > 0)) throw new Error(`Lesson ${id}: \`roundSize\` needs a whole number above 0, not ${roundSize}`);
   const intro = copy(file, null);
   const reading = kind === 'reading' ? readingPages(file, intro, sections) : undefined;
@@ -281,6 +285,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
     asks,
     roundsToComplete,
     roundSize,
+    wordOrder,
   };
 }
 
