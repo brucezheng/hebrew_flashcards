@@ -535,10 +535,17 @@ describe('Practice: Sight Reading Letter Variants', () => {
   const practice = lesson('sight-reading-variants');
   const letterOf = (word: string, i: number) => practice.words.find((w) => w.word === nfc(word))!.letters[i];
 
-  it("reads Sight Reading Words' words, with their variants written in", () => {
+  it("reads Sight Reading Words' words, with their variants written in, and Psalm 1's", () => {
     expect(practice.title).toBe('Practice: Sight Reading Letter Variants');
     const bare = new Set(practice.words.map((w) => stripPoints(w.word)));
-    expect([...bare].sort()).toEqual(lesson('transliteration').words.map((w) => w.word).sort());
+    const earlier = lesson('transliteration').words.map((w) => w.word);
+    expect(earlier.filter((w) => !bare.has(w))).toEqual([]);
+    // Psalm 1: words Sight Reading Words never asks, from אשׁרי האישׁ "blessed is the man" on.
+    const fresh = [...bare].filter((w) => !earlier.includes(w));
+    expect(fresh).toHaveLength(42);
+    expect(fresh).toEqual(expect.arrayContaining(['האיש', 'צדיקים', 'רשעים', 'ובתורתו']));
+    expect(practice.words.find((w) => w.word === nfc('אשׁר'))?.count).toBe(13); // 9 in Genesis 1 and Psalm 2, 4 in Psalm 1
+    for (const w of practice.words) expect(w.gloss, w.word).toBeTruthy();
     const letters = new Set(practice.words.flatMap((w) => w.letters.map((l) => l.letter)));
     for (const variant of ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc)) expect(letters.has(variant)).toBe(true);
     expect(letters.has('ש')).toBe(false);

@@ -122,7 +122,7 @@ const OUTLINE: SectionOrder[] = [
           { id: 'vav-vowels', kind: 'reading', requires: 'transliteration' },
           // Every letter variant the section's pages practised: שׁ שׂ, בּ ב, כּ כ, פּ פ, ו וֹ וּ.
           { id: 'letter-variants-review', kind: 'review', requires: 'transliteration' },
-          // Sight Reading Words' words, with their letter variants (שׁ, בּ, וֹ…) written in. Every round is 25 words, as many as Sight Reading Words gets to.
+          // Sight Reading Words' words plus Psalm 1's, with their letter variants (שׁ, בּ, וֹ…) written in. Every round is 25 words, as many as Sight Reading Words gets to.
           // Shuffled: by now short words like על are old friends, and shortest first put them at the start of every round.
           // Cube root: common words still come up more, but less than in Sight Reading Words, so more of the rare ones get a turn.
           { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },

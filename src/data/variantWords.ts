@@ -1,10 +1,11 @@
 import type { WordBankEntry } from '../engine/types';
+import { mergeWordBanks } from '../engine/words';
 
 // Every distinct word in Genesis 1 and Psalm 2, the words Sight Reading Words
 // reads, written with the diacritics that make a letter variant and nothing
 // else: the shin and sin dots, a dagesh in ב כ פ, and Vav as וֹ (holam male)
 // or וּ (shuruk). Other vowel points, other dageshes, and accents are left out.
-// Most frequent first, then shortest first.
+// Most frequent first, then shortest first. Psalm 1 is added below.
 //
 // Source: the Westminster Leningrad Codex as published by the Open Scriptures
 // Hebrew Bible (OSHB, wlc/Gen.xml and wlc/Ps.xml), Gen 1:1–31 and Ps 2:1–12,
@@ -12,7 +13,7 @@ import type { WordBankEntry } from '../engine/types';
 // prefixes and suffixes included; words joined by a maqaf (־) count
 // separately. A word can be in here twice (בּוֹ, בוֹ) when its dagesh differs.
 
-const WORDS: [word: string, count: number][] = [
+const GENESIS_1_PSALM_2: [word: string, count: number][] = [
   ['אלהים', 32], ['ויהי', 20], ['הארץ', 16], ['את', 15], ['על', 13], ['ויאמר', 10], ['אשׁר', 9],
   ['המים', 9], ['השׁמים', 9], ['ואת', 8], ['כּל', 8], ['כּי', 7], ['וירא', 7], ['טוֹב', 7],
   ['יוֹם', 7], ['כן', 6], ['בקר', 6], ['זרע', 6], ['ערב', 6], ['ארץ', 5], ['בּין', 5], ['אתם', 4],
@@ -53,4 +54,24 @@ const WORDS: [word: string, count: number][] = [
   ['כּדמוּתנוּ', 1], ['מוֹסרוֹתימוֹ', 1],
 ];
 
-export const VARIANT_WORDS: WordBankEntry[] = WORDS.map(([word, count]) => ({ word, count }));
+// Every distinct word in Psalm 1, taken the same way. Sight Reading Words
+// doesn't read Psalm 1, so most of these are new by the time someone gets to
+// Letter Variants: fresh words to read, not just the ones they've drilled.
+// A word that's in the list above too adds its count to it (mergeWordBanks).
+//
+// Source: OSHB wlc/Ps.xml, Ps 1:1–6.
+
+const PSALM_1: [word: string, count: number][] = [
+  ['לא', 6], ['אשׁר', 4], ['כּי', 3], ['רשׁעים', 3], ['אם', 2], ['על', 2], ['יהוה', 2],
+  ['צדיקים', 2], ['כן', 1], ['כּן', 1], ['הלך', 1], ['עמד', 1], ['ישׁב', 1], ['כּעץ', 1],
+  ['מים', 1], ['יתן', 1], ['וכל', 1], ['כּמץ', 1], ['רוּח', 1], ['דרך', 1], ['אשׁרי', 1],
+  ['האישׁ', 1], ['בּעצת', 1], ['לצים', 1], ['חפצוֹ', 1], ['יהגה', 1], ['יוֹמם', 1], ['והיה', 1],
+  ['שׁתוּל', 1], ['פּלגי', 1], ['פּריוֹ', 1], ['בּעתוֹ', 1], ['יבּוֹל', 1], ['יעשׂה', 1],
+  ['יקמוּ', 1], ['בּעדת', 1], ['יוֹדע', 1], ['ודרך', 1], ['תאבד', 1], ['וּבדרך', 1], ['חטאים', 1],
+  ['בּתוֹרת', 1], ['ולילה', 1], ['ועלהוּ', 1], ['יצליח', 1], ['תדפנוּ', 1], ['בּמשׁפּט', 1],
+  ['וּבמוֹשׁב', 1], ['הרשׁעים', 1], ['וחטאים', 1], ['וּבתוֹרתוֹ', 1],
+];
+
+const bank = (words: [string, number][]) => words.map(([word, count]) => ({ word, count }));
+
+export const VARIANT_WORDS: WordBankEntry[] = mergeWordBanks(bank(GENESIS_1_PSALM_2), bank(PSALM_1));

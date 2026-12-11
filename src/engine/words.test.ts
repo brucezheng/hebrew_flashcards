@@ -6,7 +6,7 @@ import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
 import { GLOSSES } from '../data/glosses';
 import { PSALM_2 } from '../data/psalm2';
-import { isMark, nfc } from './hebrew';
+import { isMark, nfc, stripPoints } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import {
   MAX_READING_MS,
@@ -108,8 +108,9 @@ describe('the word banks', () => {
     expect(words.words.find((w) => w.word === 'בראשית')?.gloss).toBe('in the beginning');
   });
 
-  it('glosses only words in the bank', () => {
-    const bank = new Set(words.words.map((w) => w.word));
+  it('glosses only words in the banks (Letter Variants adds Psalm 1)', () => {
+    const variants = lessonsIn(buildCourse(course, courseLetters)).find((l) => l.id === 'sight-reading-variants')!;
+    const bank = new Set([...words.words, ...variants.words].map((w) => stripPoints(w.word)));
     expect(Object.keys(GLOSSES).filter((w) => !bank.has(w))).toEqual([]);
   });
 
