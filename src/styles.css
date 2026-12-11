@@ -1213,11 +1213,13 @@ html:has(.family) {
   background: transparent;
   border-color: transparent;
   line-height: 1.2;
-}
-
-.family-node {
   /* For the auto-play bar (AutoPlay.tsx). */
   position: relative;
+}
+
+/* Only the node with the bar clips, to round the bar's ends off with its
+   corners, so no other node's text is ever cut off. */
+.family-node:has(.auto-play-bar) {
   overflow: hidden;
 }
 

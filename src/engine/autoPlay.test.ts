@@ -29,8 +29,9 @@ describe('keyUsesControl', () => {
     expect(keyUsesControl('ArrowDown')).toBe(true);
   });
 
-  it("doesn't count tabbing past a control", () => {
+  it("doesn't count tabbing past a control, or scrolling the page from one", () => {
     expect(keyUsesControl('Tab')).toBe(false);
     expect(keyUsesControl('Shift')).toBe(false);
+    expect(keyUsesControl('PageDown')).toBe(false);
   });
 });
