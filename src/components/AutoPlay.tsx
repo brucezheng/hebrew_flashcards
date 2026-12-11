@@ -4,9 +4,8 @@
 // and holds while it's scrolled away. The moment the learner uses one of the
 // demo's own buttons (a click, a tap, or a key on one), it stops for good, so it
 // never fights them. Clicking elsewhere in the demo or on the page doesn't stop
-// it. While the pointer is over the demo, a "Pause autoplay" button shows, and
-// once paused, "Continue autoplay" (always shown where there's no hover, like a
-// phone). With reduced motion asked for, it doesn't play at all.
+// it. A "Pause autoplay" button holds it, and once paused, "Continue autoplay"
+// carries on. With reduced motion asked for, it doesn't play at all.
 //
 //   const auto = useAutoPlay(rootRef, { count: steps.length, index, advance: setIndex });
 //   …inside the button of the step picked: <AutoPlayBar auto={auto} />
@@ -51,8 +50,6 @@ export interface AutoPlay {
   held: boolean;
   /** Pauses, or carries on after a pause. */
   toggle: () => void;
-  /** The pointer is over the demo. */
-  hovered: boolean;
 }
 
 /** What counts as one of a demo's own controls. */
@@ -71,7 +68,6 @@ function controlIn(root: Element | null, target: EventTarget | null): boolean {
 export function useAutoPlay(ref: RefObject<Element | null>, { count, index, advance, ms = AUTO_PLAY_MS, loop = false }: AutoPlayOptions): AutoPlay {
   const [stopped, setStopped] = useState(prefersReducedMotion);
   const [held, setHeld] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const onScreen = useOnScreen(ref, !stopped);
   const next = nextStep(index, count, loop);
   const playing = !stopped && next !== null;
@@ -86,20 +82,14 @@ export function useAutoPlay(ref: RefObject<Element | null>, { count, index, adva
     const onKey = (e: Event) => {
       if (keyUsesControl((e as KeyboardEvent).key) && controlIn(root, e.target)) stop();
     };
-    const enter = () => setHovered(true);
-    const leave = () => setHovered(false);
     // Click rather than pointerdown, so a swipe across the demo to scroll a
     // phone's page isn't using it, but a tap on a button is. Capture, so a
     // control that stops the event still stops auto-play first.
     root.addEventListener('click', onClick, true);
     root.addEventListener('keydown', onKey, true);
-    root.addEventListener('mouseenter', enter);
-    root.addEventListener('mouseleave', leave);
     return () => {
       root.removeEventListener('click', onClick, true);
       root.removeEventListener('keydown', onKey, true);
-      root.removeEventListener('mouseenter', enter);
-      root.removeEventListener('mouseleave', leave);
     };
   }, [ref, stopped]);
 
@@ -115,19 +105,16 @@ export function useAutoPlay(ref: RefObject<Element | null>, { count, index, adva
     },
     held,
     toggle: () => setHeld((h) => !h),
-    hovered,
   };
 }
 
 /**
- * Pause autoplay, or Continue autoplay once paused. It shows while the pointer
- * is over the demo, when it has focus, while paused, and always where there's no
- * hover. Once auto-play has stopped it's hidden, but keeps its place, so nothing
- * around it moves.
+ * Pause autoplay, or Continue autoplay once paused, always there while
+ * auto-play is going (a phone has no pointer to hover with). Once auto-play has
+ * stopped it's hidden, but keeps its place, so nothing around it moves.
  */
 export function AutoPlayToggle({ auto }: { auto: AutoPlay }) {
-  const shown = auto.playing && (auto.hovered || auto.held);
-  const classes = ['auto-play-toggle', shown && 'shown', !auto.playing && 'gone'].filter(Boolean).join(' ');
+  const classes = auto.playing ? 'auto-play-toggle' : 'auto-play-toggle gone';
   return (
     <button
       type="button"
