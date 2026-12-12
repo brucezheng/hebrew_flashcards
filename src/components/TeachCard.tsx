@@ -4,7 +4,7 @@ import { Markdown } from '../copy/Markdown';
 import { isMark } from '../engine/hebrew';
 import type { LessonItem } from '../engine/lessons';
 import { readingsOf } from '../engine/words';
-import { He, PlayButton } from './Hebrew';
+import { He, ItemGlyph, PlayButton } from './Hebrew';
 import type { CardPart } from './cardParts';
 import { Translits } from './Translit';
 
@@ -18,7 +18,8 @@ function splitFirst(word: string): [string, string] {
 /**
  * A letter's page in a lesson: its name (in Hebrew, starting with the letter
  * itself in red, then in English), the letter, how it sounds and is written, and
- * a tip. With `focus`, the other parts are dimmed.
+ * a tip. With `focus`, the other parts are dimmed. A vowel mark's page is the
+ * same, with the mark on Alef; its Hebrew name starts with the mark, too (קָמָץ).
  */
 export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPlay: boolean; focus?: CardPart }) {
   // Read through a ref: turning auto-play on in Settings applies from the next
@@ -43,7 +44,7 @@ export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPla
         <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
       </div>
       <div className="teach-front" {...part('letter')}>
-        <He className="teach-glyph">{item.id}</He>
+        <ItemGlyph item={item} className="teach-glyph" />
       </div>
       <div className="card-back">
         <dl className="details">

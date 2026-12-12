@@ -31,7 +31,7 @@ import { ui, type UiKey } from '../copy/content';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
 import { letters, vowels } from '../data/alphabet';
-import { groupLayout, type Length } from '../data/vowelGroups';
+import { groupLayout, QUALITIES, VOWEL_GROUPS, type Length } from '../data/vowelGroups';
 import { PRONUNCIATIONS, soundKey, stepPronunciations, VOWEL_SOUNDS, vowelSoundFiles, type Pronunciation } from '../data/vowelSounds';
 import { ALPHABET } from '../engine/chart';
 import { nfc } from '../engine/hebrew';
@@ -39,7 +39,7 @@ import type { VowelEntry } from '../engine/types';
 import { lettersFor, pointed, syllable, takesVowel, vowelMarks } from '../engine/vowelMarks';
 import { HARDENED } from './DageshAlphabet';
 import type { DemoProps } from './demos';
-import { He } from './Hebrew';
+import { He, RedVowel } from './Hebrew';
 import { LetterChart } from './LetterChart';
 import { TourNav, useTourSteps } from './tour';
 
@@ -47,19 +47,6 @@ const MARKS = vowelMarks(vowels);
 const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
 /** Alef is silent, so on it a vowel mark sounds like the vowel alone. */
 const CARRIER = 'א';
-
-/** `form` (a letter with its vowel mark) with the vowel in red; `letter` is the same letter without the vowel. */
-export function RedVowel({ form, letter, className = '' }: { form: string; letter: string; className?: string }) {
-  return (
-    <He className={className}>
-      <span className="red-vowel" aria-hidden="true">
-        <span className="red-vowel-form">{form}</span>
-        <span className="red-vowel-letter">{letter}</span>
-      </span>
-      <span className="visually-hidden">{form}</span>
-    </He>
-  );
-}
 
 speaker.addSounds(vowelSoundFiles());
 
@@ -206,12 +193,17 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
  * u, and Shewa, which has none), Length in a column each for long, short and
  * extra-short, and both together make a table. The tiles slide to their new
  * places. Click a tile to hear it, as on the chart.
+ *
+ * `?quality=a` picks out a lesson's group: it starts sorted by quality, with
+ * that group's tiles tinted, like a lesson's letters on the alphabet chart.
  */
-export function VowelGroups({ alt }: DemoProps) {
+export function VowelGroups({ alt, params = {} }: DemoProps) {
   const sp = useSpeaker();
   const [pronunciation, setPronunciation] = useState<Pronunciation>('modern');
   const from = usePreviousPronunciation(pronunciation);
-  const [byQuality, setByQuality] = useState(false);
+  const marked = params.quality?.trim().toLowerCase();
+  if (marked && !(QUALITIES as readonly string[]).includes(marked)) throw new Error(`vowel-groups: no quality "${params.quality}"`);
+  const [byQuality, setByQuality] = useState(!!marked);
   const [byLength, setByLength] = useState(false);
   const layout = useMemo(() => groupLayout(MARKS.map((v) => v.name), { quality: byQuality, length: byLength }), [byQuality, byLength]);
   // In reading order, row by row, so a screen reader goes through them as they're laid out.
@@ -311,7 +303,7 @@ export function VowelGroups({ alt }: DemoProps) {
                   else tiles.current.delete(v.name);
                 }}
                 type="button"
-                className={playing === v.name ? 'letter-tile playing' : 'letter-tile'}
+                className={['letter-tile', playing === v.name && 'playing', marked && VOWEL_GROUPS[v.name].quality === marked && 'marked'].filter(Boolean).join(' ')}
                 style={{ gridRow: row, gridColumn: col }}
                 disabled={!sp.canPlay(key)}
                 title={`Hear "${v.name}"`}

@@ -6,8 +6,9 @@
 import { isMark, nfc, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
-import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, WordBankEntry } from './types';
-import { BARE_SHIN, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
+import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, WordBankEntry } from './types';
+import { lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
+import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
 export type { Direction } from './types';
 
@@ -25,7 +26,18 @@ export interface LessonItem {
   sound: string;
   /** How to recognize it. */
   tip: Copy;
+  /**
+   * A vowel mark, not a letter: its `id` is the mark alone, and it's shown on
+   * this letter, Alef, which is silent (see `shownAs`).
+   */
+  carrier?: string;
 }
+
+/** The letter a vowel mark is shown on, on its own: Alef is silent, so אָ sounds like the vowel alone. */
+export const VOWEL_CARRIER = 'א';
+
+/** How an item is written: a letter as itself, a vowel mark on its carrier (אָ). */
+export const shownAs = (item: Pick<LessonItem, 'id' | 'carrier'>): string => (item.carrier ? nfc(item.carrier + item.id) : item.id);
 
 export interface Lesson {
   id: string;
@@ -45,7 +57,7 @@ export interface Lesson {
   exercises: Exercise[][];
   /** Shown on the "Lesson complete" screen; may be empty. */
   complete: Copy;
-  /** Letters taught on their own pages; empty except in letters lessons. */
+  /** Letters (or vowel marks) taught on their own pages; empty except in letters and vowels lessons. */
   items: LessonItem[];
   /**
    * The letters shown on the lesson's card in the course: its letters, or for a
@@ -65,6 +77,11 @@ export interface Lesson {
   asks: Direction[];
   /** Words lessons: the word bank practice draws from. */
   words: WordItem[];
+  /**
+   * Vowels lessons: every syllable each vowel mark makes (by the mark's id), on
+   * every letter it goes on, for the practice's typed questions. Empty otherwise.
+   */
+  syllables: Record<string, Syllable[]>;
   /** Words lessons: how its rounds go. */
   rounds?: Rounds;
   /** ID of an earlier lesson that has to be complete before this one opens. */
@@ -138,8 +155,47 @@ export function taughtLetter(letter: string, byLetter: Map<string, LetterEntry>,
   };
 }
 
-export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section[] {
+/** The letters with a dagesh form that sounds different (בּ b, ב v): a syllable on one is read both ways. */
+const HARDENED = ['ב', 'כ', 'פ'];
+
+/**
+ * Every syllable a vowel mark makes, on every letter it goes on (lettersFor):
+ * ב כ פ with and without their dagesh, ש as Shin and as Sin.
+ */
+export function syllablesOf(vowel: VowelEntry, byLetter: Map<string, LetterEntry>): Syllable[] {
+  return lettersFor(vowel).flatMap((letter) => {
+    if (HARDENED.includes(letter)) return [false, true].map((dagesh) => syllable(letter, { dagesh }, vowel, byLetter));
+    if (letter === 'ש') return (['shin', 'sin'] as const).map((dot) => syllable(letter, { dot }, vowel, byLetter));
+    return [syllable(letter, {}, vowel, byLetter)];
+  });
+}
+
+/**
+ * The course, ready to teach: `letters` are the letter cards it reads, and
+ * `vowels` the vowel cards, for the vowels lessons (only their vowel marks are
+ * taught; see vowelMarks).
+ */
+export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: VowelEntry[] = []): Section[] {
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
+  const marks = vowelMarks(vowels);
+  /** A vowel mark as a lesson item, shown on Alef, with `tip` (by default its card's note). */
+  const vowelItem = (vowel: VowelEntry, tip: Copy = vowel.note ?? { text: '', file: 'notes/vowels.md', section: vowel.name }): LessonItem => ({
+    id: nfc(vowel.sign),
+    name: vowel.name,
+    hebrewName: nfc(vowel.hebrewName ?? ''),
+    nameTranslit: vowel.nameTranslit ?? '',
+    translit: vowel.translit,
+    also: [],
+    sound: vowel.sound,
+    tip,
+    carrier: VOWEL_CARRIER,
+  });
+  /**
+   * Every vowel mark, for a vowels lesson's wrong answers: Vowel Marks
+   * introduced them all, and the look-alikes (Qamets and Hateph qamets) are
+   * what's worth telling apart.
+   */
+  const allVowels = marks.map((v) => vowelItem(v));
   const table = letterTable(letters);
   const known: LessonItem[] = []; // in course order: a section's lessons, then its subsections
   /** Letters a page's practice has taught as their own card (בּ, ב Vet), in course order. */
@@ -156,14 +212,28 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
     const startsAt = new Map<string, number>();
     const lessons = def.lessons.map((lesson, i): Lesson => {
       startsAt.set(lesson.id, taughtHere.length);
-      const items = lesson.letters.map(({ letter, tip }): LessonItem => {
-        const taught = taughtLetter(letter, byLetter);
-        if (!taught) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
-        return { ...taught, tip };
-      });
+      const vowelLesson = lesson.kind === 'vowels';
+      const lessonVowels = vowelLesson
+        ? lesson.letters.map(({ letter: name, tip }) => {
+            const vowel = marks.find((v) => v.name === name);
+            if (!vowel) throw new Error(`Lesson ${lesson.id}: no vowel mark named "${name}" in the alphabet data`);
+            if (!vowel.hebrewName) throw new Error(`Lesson ${lesson.id}: ${name} needs its \`hebrewName\` in the alphabet data, for its audio`);
+            return { vowel, item: vowelItem(vowel, tip) };
+          })
+        : [];
+      const items = vowelLesson
+        ? lessonVowels.map((v) => v.item)
+        : lesson.letters.map(({ letter, tip }): LessonItem => {
+            const taught = taughtLetter(letter, byLetter);
+            if (!taught) throw new Error(`Lesson ${lesson.id}: no letter ${letter} in the alphabet data`);
+            return { ...taught, tip };
+          });
       const before = [...taughtHere];
-      taughtHere.push(...items);
-      known.push(...items);
+      // Vowel marks aren't letters: they stay out of the letters' wrong answers and reviews.
+      if (!vowelLesson) {
+        taughtHere.push(...items);
+        known.push(...items);
+      }
       const review = lesson.kind === 'review';
       let reviewed = before;
       if (review && lesson.reviewFrom) {
@@ -264,9 +334,14 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[]): Section
         preview: items.length > 0 ? items : previewOf(exercises),
         review,
         practiceItems: review ? reviewed : items,
-        known: review || lesson.kind === 'words' ? knownAsTaught(words) : [...known],
+        known: vowelLesson
+          ? [...items, ...allVowels.filter((v) => !items.some((i) => i.id === v.id))]
+          : review || lesson.kind === 'words'
+            ? knownAsTaught(words)
+            : [...known],
         asks: review ? (lesson.asks ?? DIRECTIONS) : [],
         words,
+        syllables: Object.fromEntries(lessonVowels.map(({ vowel, item }) => [item.id, syllablesOf(vowel, byLetter)])),
         rounds:
           lesson.kind === 'words'
             ? {
@@ -475,6 +550,11 @@ export interface Question {
   direction: Direction;
   /** The answer plus wrong answers, in display order. Empty for 'translit', which is typed. */
   options: LessonItem[];
+  /**
+   * A vowel mark's 'translit' question: the mark on a letter, to read as a
+   * syllable (בָּ, `ba`). The mark alone would just be its vowel, `a`.
+   */
+  syllable?: Syllable;
 }
 
 export interface Practice {
@@ -614,11 +694,12 @@ export function tooLongForLetter(answer: string, known: Pick<WordLetter, 'transl
  * letter once, in a random one of the ways it asks (`asks`).
  */
 export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Random = Math.random): Practice {
-  const ask = (item: LessonItem, direction: Direction): Question => ({
-    item,
-    direction,
-    options: optionsFor(item, direction, lesson.known, lookAlikes, random),
-  });
+  const ask = (item: LessonItem, direction: Direction): Question => {
+    const question: Question = { item, direction, options: optionsFor(item, direction, lesson.known, lookAlikes, random) };
+    const syllables = lesson.syllables[item.id];
+    if (direction === 'translit' && syllables?.length) question.syllable = syllables[Math.floor(random() * syllables.length)];
+    return question;
+  };
   let queue: Question[];
   if (lesson.review) {
     queue = shuffle(lesson.practiceItems, random).map((item) =>
@@ -730,3 +811,78 @@ export function advance(practice: Practice, wasCorrect: boolean, lesson: Lesson,
   const at = Math.min(RETRY_GAP, rest.length);
   return { ...practice, queue: [...rest.slice(0, at), retry, ...rest.slice(at)], missed: practice.missed + 1 };
 }
+
+// ---------- Reading a vowel mark on a letter ----------
+
+/** The vowel a syllable reads with: `a` for בַּ. */
+const vowelOf = (s: Syllable) => s.translit.slice(s.consonant.length);
+
+/**
+ * The letter's transliterations at the start of a syllable: its own, or for a
+ * silent letter nothing, or the `'` it has inside a word (`'a` for אַ is right too).
+ */
+const consonantsOf = (s: Syllable) => (s.consonant ? [s.consonant] : ['', s.card.translit]);
+
+/** The ways a syllable can be typed: the letter, as written, then its vowel (בַּ `ba`, אַ `a` or `'a`). */
+export function syllableReadings(s: Syllable): string[] {
+  return consonantsOf(s).map((c) => c + vowelOf(s));
+}
+
+export function isSyllableRight(s: Syllable, answer: string): boolean {
+  return syllableReadings(s).includes(normalizeAnswer(answer));
+}
+
+/** The syllable's letter as a one-letter word, to check the letter's part of an answer like a word's. */
+export function syllableLetter(s: Syllable): WordLetter {
+  return { letter: s.letterForm, name: s.card.name, translit: s.card.translit, also: [] };
+}
+
+/**
+ * How an answer misread the task rather than the syllable, so it gets a note
+ * and another try: 'no-vowel', just the letter (`b` for בַּ: until now, every
+ * practice was letters only); 'no-letter', just the vowel (`a` for בַּ);
+ * 'name', a name (the vowel mark's or the letter's). Null for any other answer.
+ */
+export type SyllableSlip = 'no-vowel' | 'no-letter' | 'name';
+
+export function syllableSlip(s: Syllable, answer: string, names: Pick<LessonItem, 'name' | 'nameTranslit'>[]): SyllableSlip | null {
+  if (isSyllableRight(s, answer)) return null;
+  const typed = normalizeAnswer(answer);
+  if (!typed) return null;
+  if (consonantsOf(s).filter(Boolean).includes(typed)) return 'no-vowel';
+  if (s.consonant && typed === vowelOf(s)) return 'no-letter';
+  const letterName = { name: s.card.name, nameTranslit: s.card.nameTranslit };
+  const named = [...names, letterName].some((n) => [n.name, n.nameTranslit].some((x) => x && normalizeAnswer(x) === typed));
+  return named ? 'name' : null;
+}
+
+/**
+ * What a wrong answer to a syllable got right: the letter (`be` for בַּ), the
+ * vowel (`ka` for בַּ), or neither. When it's the vowel and the letter was
+ * read as a look-alike (`ka` for בַּ, Bet read as Kaf), `mixUp` says which.
+ */
+export interface SyllableMiss {
+  letterRight: boolean;
+  vowelRight: boolean;
+  mixUp: MixUp | null;
+}
+
+export function syllableMiss(s: Syllable, answer: string, letters: WordLetter[], lookAlikes: string[][]): SyllableMiss {
+  const typed = normalizeAnswer(answer);
+  const vowel = vowelOf(s);
+  const vowelRight = typed.endsWith(vowel) && typed.length > 0;
+  // The letter's part: what comes before the vowel, when the vowel's right. Otherwise the letter's right
+  // when the answer is one of its readings and then just a vowel (`be` for בַּ; `o` for אַ, whose letter is silent).
+  const letterPart = vowelRight ? typed.slice(0, typed.length - vowel.length) : null;
+  const letterRight =
+    letterPart !== null
+      ? consonantsOf(s).includes(letterPart)
+      : consonantsOf(s).some((c) => typed.startsWith(c) && /^[aeiou]+$/.test(typed.slice(c.length)));
+  const letter = syllableLetter(s);
+  const word: WordItem = { word: s.letterForm, count: 0, letters: [letter], translit: s.card.translit };
+  const mixUp = vowelRight && !letterRight && letterPart ? findMixUp(word, letterPart, letters, lookAlikes) : null;
+  return { letterRight, vowelRight, mixUp };
+}
+
+/** Whether a wrong answer to a syllable is a near miss ("Close!"): the letter right and the vowel not, or the vowel right and the letter read as a look-alike. */
+export const isNearSyllable = (miss: SyllableMiss) => (miss.letterRight && !miss.vowelRight) || (miss.vowelRight && miss.mixUp !== null);

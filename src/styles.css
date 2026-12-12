@@ -3148,6 +3148,12 @@ button.sound:focus-visible {
   line-height: 1.3;
 }
 
+/* A vowel mark on Alef (ItemGlyph): the mark is what tells them apart, and it's small, so bigger. */
+.options-letters .option .vowel-glyph {
+  font-size: 3.2rem;
+  line-height: 1.25;
+}
+
 .option:disabled {
   opacity: 1;
   cursor: default;
@@ -3301,6 +3307,11 @@ button.link.give-up {
 .compare .he {
   font-size: 3rem;
   line-height: 1.3;
+}
+
+.compare .vowel-glyph {
+  font-size: 4rem;
+  line-height: 1.25;
 }
 
 .compare .yours .he {
