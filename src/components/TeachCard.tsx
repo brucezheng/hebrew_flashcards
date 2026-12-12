@@ -19,7 +19,8 @@ function splitFirst(word: string): [string, string] {
  * A letter's page in a lesson: its name (in Hebrew, starting with the letter
  * itself in red, then in English), the letter, how it sounds and is written, and
  * a tip. With `focus`, the other parts are dimmed. A vowel mark's page is the
- * same, with the mark on Alef; its Hebrew name starts with the mark, too (קָמָץ).
+ * same, with the mark on Alef; its Hebrew name starts with the mark, too (קָמָץ),
+ * and there only the mark is red.
  */
 export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPlay: boolean; focus?: CardPart }) {
   // Read through a ref: turning auto-play on in Settings applies from the next
@@ -36,7 +37,18 @@ export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPla
       <div className="card-front teach-name" {...part('name')}>
         <p className="gloss">
           <He className="teach-hebrew-name">
-            <span className="teach-name-first">{first}</span>
+            {item.carrier ? (
+              // A vowel mark's name starts with that mark: only the mark is red.
+              <>
+                <span className="red-vowel" aria-hidden="true">
+                  <span className="red-vowel-form">{first}</span>
+                  <span className="red-vowel-letter">{first.replace(item.id, '')}</span>
+                </span>
+                <span className="visually-hidden">{first}</span>
+              </>
+            ) : (
+              <span className="teach-name-first">{first}</span>
+            )}
             {rest}
           </He>{' '}
           {item.name}
