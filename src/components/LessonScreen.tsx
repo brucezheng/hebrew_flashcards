@@ -1032,7 +1032,10 @@ function Feedback({ question, chosen }: { question: Question; chosen: string }) 
             </figure>
             <figure className="yours">
               <ItemGlyph item={picked} plain />
-              <figcaption>{caption(picked)} (your answer)</figcaption>
+              <figcaption>
+                {caption(picked)}
+                <span className="compare-yours-label">(your answer)</span>
+              </figcaption>
             </figure>
           </div>
           <Markdown copy={item.tip} className="note" />
