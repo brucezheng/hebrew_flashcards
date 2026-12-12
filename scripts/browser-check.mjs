@@ -619,7 +619,9 @@ await page.screenshot({ path: SHOTS + '15b-lesson-done-confetti.png' });
 const savedLessons = await page.evaluate(() => JSON.parse(localStorage.getItem('hebrew-flashcards:v1')).lessons);
 check(!!savedLessons['alphabet-1'], 'finishing the lesson is saved');
 await page.screenshot({ path: SHOTS + '15-lesson-done.png' });
-await page.keyboard.press('Escape');
+// The Home button, not Esc: it goes up the same way.
+await page.getByTestId('lesson-done').getByRole('button', { name: /^Home/ }).click();
+await page.locator('.course').waitFor({ timeout: 3000 }).catch(() => {});
 check(
   (await page.isVisible('.lesson-tile.done[data-lesson=alphabet-1]')) &&
     (await page.isVisible('.lesson-tile.next[data-lesson=alphabet-2]')),

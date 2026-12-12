@@ -1314,7 +1314,7 @@ function DoneActions({
         <button type="button" className={next ? 'secondary' : 'primary'} onClick={onAgain}>
           {again} <kbd>{next ? 'R' : 'Enter'}</kbd>
         </button>
-        <button type="button" className="secondary" onClick={onExit}>
+        <button type="button" className="secondary" onClick={() => onExit()}>
           Home <kbd>Esc</kbd>
         </button>
       </div>
