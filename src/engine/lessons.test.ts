@@ -67,7 +67,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 3, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 7, []],
+          ['1.3', 'Diacritics', 8, []],
         ],
       ],
     ]);
@@ -272,7 +272,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -497,8 +497,8 @@ describe('Review: Letter Variants', () => {
   const review = lesson('letter-variants-review');
   const variants = ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc);
 
-  it('comes straight after Vav, then Sight Reading Letter Variants ends Diacritics', () => {
-    expect(sections[1].sections[2].lessons.slice(-3).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants']);
+  it('comes straight after Vav, then Sight Reading Letter Variants, then Vowel Marks ends Diacritics', () => {
+    expect(sections[1].sections[2].lessons.slice(-4).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks']);
     expect(review.title).toBe('Review: Letter Variants');
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);

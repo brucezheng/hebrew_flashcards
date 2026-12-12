@@ -280,6 +280,90 @@ Tap any letter in the tree to see what it was.
 
 Pick a time to watch the sounds shift, and tap a sound to see what its symbol means. The phonemes (sounds) that change are highlighted.
 
+## vowels.hint
+
+Tap the letter or the vowel mark up top to try a different one.
+
+## vowels.letter
+
+Letter
+
+## vowels.vowel-mark
+
+Vowel mark
+
+## vowels.pick-letter
+
+Pick a letter
+
+## vowels.pick-vowel
+
+Pick a vowel mark
+
+## vowels.not-on
+
+{vowel} doesn't go on the faded letters.
+
+## vowels.dagesh
+
+Dagesh
+
+## vowels.shin-dot
+
+Shin dot
+
+## vowels.shewa-silent
+
+When Shewa is silent, it's just `{translit}`.
+
+## vowels.modern
+
+Modern
+
+## vowels.modern-when
+
+Israeli Hebrew today
+
+## vowels.tiberian
+
+Tiberian
+
+## vowels.tiberian-when
+
+The Masoretes of Tiberias, around 900 CE
+
+## vowels.groups-hint
+
+Turn on Quality, Length or both to sort the vowel marks. Tap one to hear it.
+
+## vowels.quality
+
+Quality
+
+## vowels.length
+
+Length
+
+## vowels.long
+
+Long
+
+## vowels.short
+
+Short
+
+## vowels.reduced
+
+Extra-short
+
+## vowels.no-quality
+
+None
+
+## vowels.credit
+
+Vowel recordings by Denelson83 and TFighterPilot, via [Wikimedia Commons](https://commons.wikimedia.org/), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
 ## ra.not-pronounced
 
 not pronounced

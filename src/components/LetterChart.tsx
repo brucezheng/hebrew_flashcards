@@ -36,9 +36,11 @@ interface Props {
   sounds?: boolean;
   /** Whether there's a Play button to say them all. */
   playAll?: boolean;
+  /** What to show under a tile's name, in place of its sound ("b/v"). */
+  subtitle?: (item: ChartLetter) => ReactNode;
 }
 
-export function LetterChart({ items, marked = [], alphabet = false, label, glyph, tile = (item) => item.id, sounds = true, playAll = true }: Props) {
+export function LetterChart({ items, marked = [], alphabet = false, label, glyph, tile = (item) => item.id, sounds = true, playAll = true, subtitle }: Props) {
   const sp = useSpeaker();
   /** The tile being said, while one is (by `tile`, so it stays lit if the tile's letter changes). */
   const [current, setCurrent] = useState<string | null>(null);
@@ -101,7 +103,7 @@ export function LetterChart({ items, marked = [], alphabet = false, label, glyph
               >
                 {glyph ? glyph(item) : <He>{item.id}</He>}
                 <span className="letter-tile-name">{item.name}</span>
-                {sounds && <span className="letter-tile-sound">{soundLabel(item)}</span>}
+                {sounds && <span className="letter-tile-sound">{subtitle ? subtitle(item) : soundLabel(item)}</span>}
               </button>
             </li>
           );

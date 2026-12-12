@@ -129,6 +129,8 @@ const OUTLINE: SectionOrder[] = [
           // Cube root: common words still come up more, but less than in Sight Reading Words, so more of the rare ones get a turn.
           // freshInPlan: the two rounds that complete it ask 20 of Psalm 1's words, which Sight Reading Words doesn't have; most occur once, so otherwise they'd wait for later rounds.
           { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, wordOrder: 'shuffled', frequencyRoot: 3, freshInPlan: { seen: SIGHT_READING, count: 20 }, requires: 'transliteration' },
+          // The vowel marks (niqqud), after the letter variants are done.
+          { id: 'vowel-marks', kind: 'reading', requires: 'transliteration' },
         ],
       },
     ],

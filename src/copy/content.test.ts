@@ -13,6 +13,7 @@ import { letterSoundsFor } from '../components/LetterSounds';
 import { LETTER_SOUNDS } from '../data/letterSounds';
 import { letterSoundsSteps } from '../engine/letterSounds';
 import { SOUND_HISTORIES } from '../data/soundChanges';
+import { stepPronunciations } from '../data/vowelSounds';
 import { symbolKeys } from '../engine/soundChanges';
 import { chartMarks } from '../engine/chart';
 import { letterHistory, treeLetters } from '../engine/letterHistory';
@@ -67,6 +68,22 @@ describe('content files', () => {
       }
     }
     expect([...seen].sort()).toEqual(Object.keys(stops).sort());
+  });
+
+  it("give the vowel chart a pronunciation it knows for each of its steps", () => {
+    const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
+    let charts = 0;
+    for (const [file, text] of Object.entries(files)) {
+      for (const [, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="vowel-chart"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
+        charts++;
+        const given = new URLSearchParams(params.replaceAll('&amp;', '&')).get('pronunciation');
+        const count = steps.match(/<li>/g)?.length ?? 0;
+        expect(() => stepPronunciations(given ?? undefined, count), file).not.toThrow();
+        // Fewer than the steps is fine (the last one carries on); more would never be shown.
+        if (given) expect(given.split(',').length, `${file}: no more pronunciations than steps`).toBeLessThanOrEqual(Math.max(count, 1));
+      }
+    }
+    expect(charts, 'a vowel chart in the lessons').toBeGreaterThan(0);
   });
 
   it('give the sight-reading demo only words it can read letter by letter', () => {
