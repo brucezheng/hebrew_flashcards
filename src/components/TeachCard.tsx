@@ -51,7 +51,7 @@ export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPla
             )}
             {rest}
           </He>{' '}
-          {item.name}
+          <span className="teach-english-name">{item.name}</span>
         </p>
         <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
       </div>

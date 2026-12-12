@@ -904,17 +904,28 @@ a.lesson-tile:hover {
   padding-bottom: 0;
 }
 
+.card-front.teach-name {
+  align-items: center;
+}
+
 .teach-name .gloss {
   font-size: 1.5rem;
   font-weight: 600;
   margin: 0;
+  text-align: center;
 }
 
-/* The name in Hebrew, beside the English one. */
+/* The name in Hebrew, beside the English one. Neither breaks: a long pair
+   (חֲטַף פַּתַח Hateph patah) goes onto two lines, Hebrew over English. */
 .teach-hebrew-name {
   font-size: 1.25em;
   font-weight: 400;
   margin-inline-end: 0.2em;
+  white-space: nowrap;
+}
+
+.teach-english-name {
+  white-space: nowrap;
 }
 
 /* Every letter's name starts with the letter itself. */
