@@ -198,7 +198,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
   });
   /**
    * Every vowel mark, for a vowels lesson's wrong answers: Vowel Marks
-   * introduced them all, and the look-alikes (Qamets and Hateph qamets) are
+   * introduced them all, and the look-alikes (Kamats and Hataf kamats) are
    * what's worth telling apart.
    */
   const allVowels = marks.map((v) => vowelItem(v));

@@ -358,9 +358,9 @@ Dagesh
 
 Shin dot
 
-## vowels.shewa-silent
+## vowels.sheva-silent
 
-When Shewa is silent, it's just `{translit}`.
+When Sheva is silent, it's just `{translit}`.
 
 ## vowels.modern
 

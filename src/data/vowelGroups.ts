@@ -6,11 +6,11 @@
 // in the Tiberian pronunciation a vowel's length came from where it stood in
 // the word (stress, an open syllable), not from its mark. The labels still
 // matter, because they say how a vowel behaves: a "long" vowel can shrink to
-// Shewa when a suffix moves the stress (דָּבָר davar, דְּבַר devar). The one
-// place the marks do write length is Shewa and the hateph vowels, which are
-// extra-short. Hireq is short here: it's long only with a Yod after it (ִי),
-// a vowel letter, which this chart leaves out. Qamets is long here, as Qamets
-// gadol; as Qamets hatuf (a short o) it's an exception the lesson covers later.
+// Sheva when a suffix moves the stress (דָּבָר davar, דְּבַר devar). The one
+// place the marks do write length is Sheva and the hataf vowels, which are
+// extra-short. Hirik is short here: it's long only with a Yod after it (ִי),
+// a vowel letter, which this chart leaves out. Kamats is long here, as Kamats
+// gadol; as Kamats hatuf (a short o) it's an exception the lesson covers later.
 
 export const QUALITIES = ['a', 'e', 'i', 'o', 'u', 'none'] as const;
 export type Quality = (typeof QUALITIES)[number];
@@ -18,19 +18,19 @@ export type Quality = (typeof QUALITIES)[number];
 export const LENGTHS = ['long', 'short', 'reduced'] as const;
 export type Length = (typeof LENGTHS)[number];
 
-/** Each vowel mark's quality and length, by its name in alphabet.ts. Shewa has no quality of its own. */
+/** Each vowel mark's quality and length, by its name in alphabet.ts. Sheva has no quality of its own. */
 export const VOWEL_GROUPS: Record<string, { quality: Quality; length: Length }> = {
-  Qamets: { quality: 'a', length: 'long' },
+  Kamats: { quality: 'a', length: 'long' },
   Patah: { quality: 'a', length: 'short' },
-  'Hateph patah': { quality: 'a', length: 'reduced' },
+  'Hataf patah': { quality: 'a', length: 'reduced' },
   Tsere: { quality: 'e', length: 'long' },
-  Segol: { quality: 'e', length: 'short' },
-  'Hateph segol': { quality: 'e', length: 'reduced' },
-  Hireq: { quality: 'i', length: 'short' },
-  Holem: { quality: 'o', length: 'long' },
-  'Hateph qamets': { quality: 'o', length: 'reduced' },
-  Qibbuts: { quality: 'u', length: 'short' },
-  Shewa: { quality: 'none', length: 'reduced' },
+  Seggol: { quality: 'e', length: 'short' },
+  'Hataf seggol': { quality: 'e', length: 'reduced' },
+  Hirik: { quality: 'i', length: 'short' },
+  Holam: { quality: 'o', length: 'long' },
+  'Hataf kamats': { quality: 'o', length: 'reduced' },
+  Kubbuts: { quality: 'u', length: 'short' },
+  Sheva: { quality: 'none', length: 'reduced' },
 };
 
 export interface GroupLayout {

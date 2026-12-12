@@ -69,7 +69,7 @@ export interface VowelEntry {
   hebrewName?: string;
   /** Transliteration of the Hebrew name: 'kamats'. */
   nameTranslit?: string;
-  /** Vowel class; shewa has none. */
+  /** Vowel class; sheva has none. */
   vowelClass?: VowelClass;
   /** 'vowel letter' = long vowel written with a mater lectionis (ִי, וֹ, ָה…). */
   kind: 'long' | 'short' | 'reduced' | 'vowel letter';
@@ -118,7 +118,7 @@ export type LessonKind = 'reading' | 'letters' | 'vowels' | 'review' | 'words';
  */
 export type Direction = 'name' | 'letter' | 'translit' | 'length';
 
-/** A vowel mark's length, as grammar books label it: Shewa and the hateph vowels are extra-short ('reduced'). */
+/** A vowel mark's length, as grammar books label it: Sheva and the hataf vowels are extra-short ('reduced'). */
 export type VowelLength = 'long' | 'short' | 'reduced';
 
 /** A word in a word bank: unpointed letters, and how often it occurs in the text it comes from. */
@@ -138,7 +138,7 @@ export interface LessonDef {
   intro: Copy;
   /** Heading of the first page, when the file starts with a "##" section instead of intro text. */
   introHeading?: string;
-  /** 'letters' lessons: the letters taught, in order. `letter` matches an entry in `letters`. 'vowels' lessons: the vowel marks, by name ('Qamets'). */
+  /** 'letters' lessons: the letters taught, in order. `letter` matches an entry in `letters`. 'vowels' lessons: the vowel marks, by name ('Kamats'). */
   letters: { letter: string; tip: Copy }[];
   /** 'reading' lessons: the pages after the first, one per `##` section of the file. */
   pages: Copy[];

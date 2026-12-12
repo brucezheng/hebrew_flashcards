@@ -923,7 +923,7 @@ a.lesson-tile:hover {
 }
 
 /* The name in Hebrew, beside the English one. Neither breaks: a long pair
-   (חֲטַף פַּתַח Hateph patah) goes onto two lines, Hebrew over English. */
+   (חֲטַף פַּתַח Hataf patah) goes onto two lines, Hebrew over English. */
 .teach-hebrew-name {
   font-size: 1.25em;
   font-weight: 400;
@@ -2156,7 +2156,7 @@ button.sound:focus-visible {
   font-weight: 600;
 }
 
-/* Three to a switch (Vav, Holem vav, Shuruk): a little narrower, so they fit on one line on a phone. */
+/* Three to a switch (Vav, Holam vav, Shuruk): a little narrower, so they fit on one line on a phone. */
 .vav-demo .segmented button {
   min-width: 4rem;
   padding-inline: 0.65rem;
@@ -2271,7 +2271,7 @@ button.sound:focus-visible {
   transition: left 0.45s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
-/* The Holem vav and Shuruk dot: it fades in and out where it is, and slides only between the two (top, middle). */
+/* The Holam vav and Shuruk dot: it fades in and out where it is, and slides only between the two (top, middle). */
 .shin-sin-dot.vav-dot {
   transition: opacity 0.4s ease;
 }
@@ -2644,7 +2644,7 @@ button.sound:focus-visible {
 /* A vowel mark's dots on their own (VowelDots): the mark drawn on Bet, in a
    window that shows only the dots. The windows are measured in Noto Serif
    Hebrew with line-height 1: the letter runs 0.155-0.795em from the top of the
-   line, the marks under it 0.87-1.08em, and Holem 0.045-0.125em, 0.27em left
+   line, the marks under it 0.87-1.08em, and Holam 0.045-0.125em, 0.27em left
    of the letter's middle. */
 .vowel-dots {
   display: inline-flex;

@@ -190,7 +190,7 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
  * `vowel-groups`: the vowel mark tiles again, with the Modern / Tiberian
  * switch, and two on/off switches that sort them the way grammar books do
  * (src/data/vowelGroups.ts): Quality puts them in a row per vowel (a, e, i, o,
- * u, and Shewa, which has none), Length in a column each for long, short and
+ * u, and Sheva, which has none), Length in a column each for long, short and
  * extra-short, and both together make a table. The tiles slide to their new
  * places. Click a tile to hear it, as on the chart.
  *
@@ -338,7 +338,7 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
   const card = useRef<HTMLDivElement>(null);
   const triggers = useRef<Record<Picker, HTMLButtonElement | null>>({ letter: null, vowel: null });
   const vowel = MARKS[vowelIndex];
-  // A letter the vowel doesn't go on (Bet, after picking a hateph vowel) gives way to the first one it does.
+  // A letter the vowel doesn't go on (Bet, after picking a hataf vowel) gives way to the first one it does.
   const fit = (l: string, v: VowelEntry) => (takesVowel(l, v) ? l : lettersFor(v)[0]);
   const letter = fit(chosen, vowel);
   const options = (l: string) => ({ dagesh: dagesh && HARDENED.includes(l), dot });
@@ -407,7 +407,7 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
         <p className="vowel-builder-translit" aria-live="polite">
           <span className="translit-word">{s.translit}</span>
         </p>
-        {s.silent && <RichText text={ui('vowels.shewa-silent').text.replaceAll('{translit}', s.silent)} className="vowel-builder-note" />}
+        {s.silent && <RichText text={ui('vowels.sheva-silent').text.replaceAll('{translit}', s.silent)} className="vowel-builder-note" />}
 
         {open === 'letter' && (
           <PickerPopover
@@ -451,7 +451,7 @@ export function VowelOnLetter({ alt, params }: DemoProps) {
 const HOLEM = 'ֹ';
 
 /**
- * A vowel mark on its own, just its dots, in red, with its name over them. Holem
+ * A vowel mark on its own, just its dots, in red, with its name over them. Holam
  * sits above its letter, so its name goes under it: where the name is shows
  * where the mark goes. The dots are drawn on Bet and cropped to just the dots
  * (see .vowel-dots-mark in styles.css).

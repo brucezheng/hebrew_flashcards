@@ -63,7 +63,7 @@ describe('begadkefat dagesh lene', () => {
     expect(p['2fp']).toBe(nfc('כְּתַבְתֶּן'));
   });
 
-  it('כָּתַב imperfect: תּ after silent shewa', () => {
+  it('כָּתַב imperfect: תּ after silent sheva', () => {
     const p = paradigm('כתב', 'qal.impf');
     expect(p['3ms']).toBe(nfc('יִכְתֹּב'));
     expect(p['2fs']).toBe(nfc('תִּכְתְּבִי'));
@@ -71,7 +71,7 @@ describe('begadkefat dagesh lene', () => {
     expect(p['3fp']).toBe(nfc('תִּכְתֹּבְנָה'));
   });
 
-  it('זָכַר imperfect: כּ after silent shewa', () => {
+  it('זָכַר imperfect: כּ after silent sheva', () => {
     const p = paradigm('זכר', 'qal.impf');
     expect(p['3ms']).toBe(nfc('יִזְכֹּר'));
     expect(p['2fs']).toBe(nfc('תִּזְכְּרִי'));
@@ -104,7 +104,7 @@ describe('final letter forms', () => {
   });
 
   it('templates produce final forms for final radicals', () => {
-    // final ך gets its silent shewa automatically
+    // final ך gets its silent sheva automatically
     expect(applyTemplate('1*ָ2ַ3', parseRoot('מלכ'))).toBe(nfc('מָלַךְ'));
     expect(applyTemplate('יִ1ְ2*ֹ3', parseRoot('שׁפט'))).toBe(nfc('יִשְׁפֹּט'));
     expect(applyTemplate('1*ָ2ַ3', parseRoot('קבצ'))).toBe(nfc('קָבַץ'));
@@ -295,12 +295,12 @@ describe('alphabet decks', () => {
     }
   });
 
-  it('shows vowels on בּ, and hateph vowels under א', () => {
+  it('shows vowels on בּ, and hataf vowels under א', () => {
     const card = (name: string) => vowels.cards.find((c) => c.gloss === name)!;
     expect(card('Patah').hebrew).toBe(nfc('בַּ'));
-    expect(card('Holem vav').hebrew).toBe(nfc('בּוֹ'));
-    expect(card('Hireq yod').hebrew).toBe(nfc('בִּי'));
-    expect(card('Hateph segol').hebrew).toBe(nfc('אֱ'));
+    expect(card('Holam vav').hebrew).toBe(nfc('בּוֹ'));
+    expect(card('Hirik yod').hebrew).toBe(nfc('בִּי'));
+    expect(card('Hataf seggol').hebrew).toBe(nfc('אֱ'));
   });
 
   it('holds back audio that gives the answer away until the card is revealed', () => {

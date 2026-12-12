@@ -126,7 +126,7 @@ export const UI_KEYS = [
   'vowels.not-on',
   'vowels.dagesh',
   'vowels.shin-dot',
-  'vowels.shewa-silent',
+  'vowels.sheva-silent',
   'vowels.modern',
   'vowels.modern-when',
   'vowels.tiberian',

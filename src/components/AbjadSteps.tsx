@@ -22,7 +22,7 @@ import { TourNav, useTourSteps } from './tour';
 /** One letter of the sentence, with what it has at each step. */
 export interface AbjadLetter {
   letter: string;
-  /** Its vowel marks (and shewa), in the last step. */
+  /** Its vowel marks (and sheva), in the last step. */
   marks: string;
   /** Its transliteration as a letter alone, in the second step. */
   bare: string;
@@ -30,7 +30,7 @@ export interface AbjadLetter {
   sound: string;
   /** The vowel said after it, which its marks write: '' for none. */
   vowel: string;
-  /** Whether its mark sits above it (holem), not below. */
+  /** Whether its mark sits above it (holam), not below. */
   above?: boolean;
 }
 
@@ -209,13 +209,13 @@ export function AbjadSteps({ alt, steps }: DemoProps) {
         add(he, [{ transform: `translateY(${was.y - is.y}px) ${base}`.trim() }, { transform: base || 'none' }], delay, RISE);
       }
     };
-    /** Where a vowel goes on its letter: above it for holem, otherwise under it. */
+    /** Where a vowel goes on its letter: above it for holam, otherwise under it. */
     const onLetter = (l: AbjadLetter, letter: Spot, vowel: Spot) => {
       const y = l.above ? letter.top + letter.height * 0.22 : letter.top + letter.height * 0.82;
       return `translate(${letter.x - vowel.x}px, ${y - vowel.y}px) scale(0.45)`;
     };
     const vowels = letters.flatMap((l, i) => (l.vowel ? [i] : []));
-    /** When each letter's marks come or go: with its vowel, or a mark with no vowel (a silent shewa) with the vowel before it. */
+    /** When each letter's marks come or go: with its vowel, or a mark with no vowel (a silent sheva) with the vowel before it. */
     const markTimes = (at: (n: number) => number) => {
       let time = 0;
       return letters.map((_, i) => {

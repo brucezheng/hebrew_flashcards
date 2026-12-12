@@ -441,7 +441,7 @@ describe('Vav Vowels', () => {
   it('practices Vav and Vav as a vowel letter, each by its own name and sound', () => {
     expect(practice.items.map((i) => [i.id, i.name, i.translit, i.also])).toEqual([
       ['ו', 'Vav', 'v', []],
-      [nfc('וֹ'), 'Holem vav', 'o', []],
+      [nfc('וֹ'), 'Holam vav', 'o', []],
       [nfc('וּ'), 'Shuruk', 'u', []],
     ]);
   });
@@ -461,8 +461,8 @@ describe('Vav Vowels', () => {
     const letters = known(sight.known);
     expect(findMixUp(word('יוֹם'), 'yvm', letters, LOOK_ALIKES)?.readAs.name).toBe('Vav');
     expect(findMixUp(word('יוֹם'), 'yum', letters, LOOK_ALIKES)?.readAs.name).toBe('Shuruk');
-    expect(findMixUp(word('פּרוּ'), 'pro', letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav');
-    expect(findMixUp(word('ויאמר'), "oy'mr", letters, LOOK_ALIKES)?.readAs.name).toBe('Holem vav');
+    expect(findMixUp(word('פּרוּ'), 'pro', letters, LOOK_ALIKES)?.readAs.name).toBe('Holam vav');
+    expect(findMixUp(word('ויאמר'), "oy'mr", letters, LOOK_ALIKES)?.readAs.name).toBe('Holam vav');
   });
 
   it("doesn't take an o or u for sounding out once they're letters, but still an a, e or i", () => {
@@ -481,7 +481,7 @@ describe('Vav Vowels', () => {
     expect(wordVowelsNote(lesson('transliteration').words)).toBe('quiz.word-vowels');
   });
 
-  it('knows Holem vav and Shuruk are written with a vowel, and Vav is not', () => {
+  it('knows Holam vav and Shuruk are written with a vowel, and Vav is not', () => {
     expect(practice.items.map((i) => isVowelLetter(i))).toEqual([false, true, true]);
   });
 
@@ -946,10 +946,10 @@ describe('the a vowels', () => {
   const patah = vowels.find((v) => v.name === 'Patah')!;
   const on = (form: string) => syllablesOf(patah, byLetter).find((x) => x.form === nfc(form))!;
 
-  it('teaches Qamets, Patah and Hateph patah, each on Alef, all read a', () => {
+  it('teaches Kamats, Patah and Hataf patah, each on Alef, all read a', () => {
     expect(a.kind).toBe('vowels');
     expect(a.requires).toBe('transliteration');
-    expect(a.items.map((i) => i.name)).toEqual(['Qamets', 'Patah', 'Hateph patah']);
+    expect(a.items.map((i) => i.name)).toEqual(['Kamats', 'Patah', 'Hataf patah']);
     for (const item of a.items) {
       expect(item.carrier).toBe('א');
       expect(item.translit).toBe('a');
@@ -995,7 +995,7 @@ describe('the a vowels', () => {
       }
       expect(q.syllable).toBeDefined();
       expect(q.syllable!.form.normalize('NFD')).toContain(q.item.id);
-      if (q.item.name === 'Hateph patah') expect(['א', 'ה', 'ח', 'ע']).toContain(stripPoints(q.syllable!.letterForm));
+      if (q.item.name === 'Hataf patah') expect(['א', 'ה', 'ח', 'ע']).toContain(stripPoints(q.syllable!.letterForm));
     }
   });
 
@@ -1009,7 +1009,7 @@ describe('the a vowels', () => {
 
   it('makes a syllable on every letter a mark goes on: ב כ פ both ways, ש as Shin and Sin', () => {
     expect(syllablesOf(patah, byLetter)).toHaveLength(22 + 4);
-    expect(syllablesOf(vowels.find((v) => v.name === 'Hateph patah')!, byLetter).map((x) => x.translit)).toEqual(['a', 'ha', 'ẖa', 'a']);
+    expect(syllablesOf(vowels.find((v) => v.name === 'Hataf patah')!, byLetter).map((x) => x.translit)).toEqual(['a', 'ha', 'ẖa', 'a']);
   });
 
   it('reads a syllable as the letter, as written, then its vowel', () => {

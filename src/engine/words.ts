@@ -144,7 +144,7 @@ export function isRight(item: WordItem, answer: string): boolean {
 
 /**
  * The vowels (a e i o u) that none of `letters` is written with. No consonant
- * is, but a vowel letter is: וֹ Holem vav is o, וּ Shuruk u. Null when there are
+ * is, but a vowel letter is: וֹ Holam vav is o, וּ Shuruk u. Null when there are
  * none.
  */
 function extraVowels(letters: Pick<WordLetter, 'translit' | 'also'>[]): RegExp | null {
@@ -247,7 +247,7 @@ function editDistance(a: string[], b: string[]): number {
  * are left out first, since no consonant is written with one (hayah for חיה
  * reads ח as h, and the rest right), except those a vowel letter in the word
  * or one of `letters` is written with (the o of yom for יוֹם, or of pro for
- * פּרוּ, a Shuruk read as Holem vav). An empty answer (I don't know) reads none
+ * פּרוּ, a Shuruk read as Holam vav). An empty answer (I don't know) reads none
  * of them.
  */
 export function readLetters(item: WordItem, answer: string, letters: WordLetter[]): LetterReading[] {

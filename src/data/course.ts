@@ -344,9 +344,9 @@ export const LOOK_ALIKES: string[][] = [
   // Vav, and Vav as a vowel letter: a dot on top (o) or in it (u)
   ['ו', 'וֹ', 'וּ'],
   ['ך', 'ן'],
-  // Vowel marks: the a vowels and Hateph qamets, which is Qamets with a Shewa beside it
+  // Vowel marks: the a vowels and Hataf kamats, which is Kamats with a Sheva beside it
   ['ָ', 'ַ', 'ֲ', 'ֳ'],
-  // Shewa, and the hateph vowels that have one in them
+  // Sheva, and the hataf vowels that have one in them
   ['ְ', 'ֲ', 'ֱ', 'ֳ'],
   // A final form and its ordinary form
   ['כ', 'ך'],
