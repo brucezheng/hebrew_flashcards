@@ -51,9 +51,12 @@ export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPla
             )}
             {rest}
           </He>{' '}
-          <span className="teach-english-name">{item.name}</span>
+          {/* The play button hangs just after the English name, so the name itself stays centered, on one line or two. */}
+          <span className="teach-english-name">
+            {item.name}
+            <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
+          </span>
         </p>
-        <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
       </div>
       <div className="teach-front" {...part('letter')}>
         <ItemGlyph item={item} className="teach-glyph" />

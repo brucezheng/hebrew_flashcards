@@ -898,17 +898,21 @@ a.lesson-tile:hover {
 }
 
 /* A lesson's letter page: the name and its play button sit together in the middle. */
-/* The name in the middle of the card, the play button just after it. The side
-   columns are at least the button's width, so the name stays centered on the
-   card even when it's long enough to go onto two lines. */
+/* The name centered on the card, with the play button hanging just after the
+   English name (.teach-english-name > .play), outside the centering. The
+   padding keeps room for the button on either side, so it never runs off the
+   card and the name stays centered when it goes onto two lines. */
 .card-front.teach-name {
-  grid-template-columns: minmax(2.6rem, 1fr) auto minmax(2.6rem, 1fr);
-  gap: 0.75rem;
+  display: block;
+  padding-inline: 3.4rem;
   padding-bottom: 0;
 }
 
-.card-front.teach-name > .play {
-  justify-self: start;
+.teach-english-name > .play {
+  position: absolute;
+  left: calc(100% + 0.6rem);
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .teach-name .gloss {
@@ -928,6 +932,7 @@ a.lesson-tile:hover {
 }
 
 .teach-english-name {
+  position: relative;
   white-space: nowrap;
 }
 

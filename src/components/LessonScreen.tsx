@@ -910,7 +910,7 @@ function QuestionCard({ question, chosen, onChoose }: { question: Question; chos
         <>
           <Markdown copy={ui(vowel ? 'quiz.vowel-name-prompt' : 'quiz.name-prompt')} className="quiz-prompt" />
           <div className="card-front">
-            <ItemGlyph item={item} className="quiz-glyph" />
+            <ItemGlyph item={item} className="quiz-glyph" plain />
             {chosen && <PlayButton text={item.hebrewName} />}
           </div>
         </>
@@ -936,7 +936,7 @@ function QuestionCard({ question, chosen, onChoose }: { question: Question; chos
               onClick={() => onChoose(o.id)}
             >
               <kbd>{i + 1}</kbd>
-              {direction === 'name' ? o.name : <ItemGlyph item={o} />}
+              {direction === 'name' ? o.name : <ItemGlyph item={o} plain />}
             </button>
           );
         })}
@@ -956,17 +956,17 @@ function Feedback({ question, chosen }: { question: Question; chosen: string }) 
       <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
       {right ? (
         <p>
-          <ItemGlyph item={item} className="inline-he" /> is {item.name}: {item.sound}.
+          <ItemGlyph item={item} className="inline-he" plain /> is {item.name}: {item.sound}.
         </p>
       ) : (
         <>
           <div className="compare">
             <figure>
-              <ItemGlyph item={item} />
+              <ItemGlyph item={item} plain />
               <figcaption>{caption(item)}</figcaption>
             </figure>
             <figure className="yours">
-              <ItemGlyph item={picked} />
+              <ItemGlyph item={picked} plain />
               <figcaption>{caption(picked)} (your answer)</figcaption>
             </figure>
           </div>

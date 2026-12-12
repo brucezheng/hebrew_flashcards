@@ -23,8 +23,13 @@ export function RedVowel({ form, letter, className = '' }: { form: string; lette
   );
 }
 
-/** A lesson's letter as itself, or its vowel mark on Alef with the mark in red (אָ). */
-export function ItemGlyph({ item, className = '' }: { item: Pick<LessonItem, 'id' | 'carrier'>; className?: string }) {
+/**
+ * A lesson's letter as itself, or its vowel mark on Alef with the mark in red
+ * (אָ). `plain` leaves the mark black, for questions and their feedback, where
+ * red means a wrong answer.
+ */
+export function ItemGlyph({ item, className = '', plain = false }: { item: Pick<LessonItem, 'id' | 'carrier'>; className?: string; plain?: boolean }) {
+  if (item.carrier && plain) return <He className={`vowel-glyph ${className}`}>{shownAs(item)}</He>;
   return item.carrier ? <RedVowel form={shownAs(item)} letter={item.carrier} className={`vowel-glyph ${className}`} /> : <He className={className}>{item.id}</He>;
 }
 
