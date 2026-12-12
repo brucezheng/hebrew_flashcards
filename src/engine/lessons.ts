@@ -6,7 +6,7 @@
 import { isMark, nfc, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
-import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, WordBankEntry } from './types';
+import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, WordBankEntry } from './types';
 import { lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
 import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
@@ -31,7 +31,12 @@ export interface LessonItem {
    * this letter, Alef, which is silent (see `shownAs`).
    */
   carrier?: string;
+  /** A vowel mark's length, as grammar books label it (its card's `kind`). */
+  length?: VowelLength;
 }
+
+/** The vowel lengths, in the order a length question offers them. */
+export const VOWEL_LENGTHS: VowelLength[] = ['long', 'short', 'reduced'];
 
 /** The letter a vowel mark is shown on, on its own: Alef is silent, so אָ sounds like the vowel alone. */
 export const VOWEL_CARRIER = 'א';
@@ -189,6 +194,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
     sound: vowel.sound,
     tip,
     carrier: VOWEL_CARRIER,
+    length: vowel.kind === 'vowel letter' ? undefined : vowel.kind,
   });
   /**
    * Every vowel mark, for a vowels lesson's wrong answers: Vowel Marks
@@ -544,11 +550,13 @@ export function lessonsIn(sections: Section[]): Lesson[] {
 
 /** Practice rounds in a letters lesson, in order. */
 export const DIRECTIONS: Direction[] = ['name', 'letter', 'translit'];
+/** Practice rounds in a vowels lesson, in order: a round on each vowel mark's length before reading them on letters. */
+export const VOWEL_DIRECTIONS: Direction[] = ['name', 'letter', 'length', 'translit'];
 
 export interface Question {
   item: LessonItem;
   direction: Direction;
-  /** The answer plus wrong answers, in display order. Empty for 'translit', which is typed. */
+  /** The answer plus wrong answers, in display order. Empty for 'translit', which is typed, and 'length', which offers VOWEL_LENGTHS. */
   options: LessonItem[];
   /**
    * A vowel mark's 'translit' question: the mark on a letter, to read as a
@@ -599,7 +607,14 @@ export function chooseOptions(item: LessonItem, known: LessonItem[], lookAlikes:
 
 /** A question's options: none for a transliteration, which is typed. */
 const optionsFor = (item: LessonItem, direction: Direction, known: LessonItem[], lookAlikes: string[][], random: Random) =>
-  direction === 'translit' ? [] : chooseOptions(item, known, lookAlikes, random);
+  direction === 'translit' || direction === 'length' ? [] : chooseOptions(item, known, lookAlikes, random);
+
+/** What a multiple-choice question offers, by id: letters (or vowel marks) for most, the lengths for a length question. */
+export const choicesOf = (question: Question): string[] =>
+  question.direction === 'length' ? VOWEL_LENGTHS : question.options.map((o) => o.id);
+
+/** The id of a multiple-choice question's right answer: the item's, or for a length question, its length. */
+export const answerOf = (question: Question): string => (question.direction === 'length' ? (question.item.length ?? '') : question.item.id);
 
 /**
  * A letter as a one-letter word, so a typed transliteration can be checked
@@ -616,12 +631,14 @@ export function letterWord(item: LessonItem): WordItem {
 /**
  * The quick check straight after a letter's page. 'letter': pick it by its
  * name. Then, for a letter with two transliterations (ב b or v), 'one': type
- * either of them, and 'other': type the one not typed yet.
+ * either of them, and 'other': type the one not typed yet. For a vowel mark,
+ * 'length': pick its length.
  */
-export type CheckStep = 'letter' | 'one' | 'other';
+export type CheckStep = 'letter' | 'one' | 'other' | 'length';
 
-/** The steps of a letter's quick check, in order. */
+/** The steps of a letter's (or vowel mark's) quick check, in order. */
 export function checkSteps(item: LessonItem): CheckStep[] {
+  if (item.length) return ['letter', 'length'];
   return item.also.length > 0 ? ['letter', 'one', 'other'] : ['letter'];
 }
 
@@ -707,7 +724,7 @@ export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Ra
     );
   } else {
     queue = [];
-    for (const direction of DIRECTIONS) {
+    for (const direction of lesson.kind === 'vowels' ? VOWEL_DIRECTIONS : DIRECTIONS) {
       const round = shuffle(lesson.practiceItems, random).map((item) => ask(item, direction));
       // Don't ask about the same letter twice in a row where two rounds meet.
       if (round.length > 1 && round[0].item === queue.at(-1)?.item) [round[0], round[1]] = [round[1], round[0]];

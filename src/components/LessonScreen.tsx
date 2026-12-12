@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
 import {
   advance,
+  answerOf,
+  choicesOf,
   advanceSounds,
   chooseOptions,
   exerciseLesson,
@@ -25,6 +27,7 @@ import {
   syllableReadings,
   syllableSlip,
   tooLongForLetter,
+  VOWEL_LENGTHS,
   typedBoth,
   typedName,
   type CheckStep,
@@ -71,7 +74,7 @@ import { LetterChart } from './LetterChart';
 import { PracticeStats } from './PracticeStats';
 import { Confetti } from './Confetti';
 import { StreakUp } from './Streak';
-import { TeachCard } from './TeachCard';
+import { lengthLabel, TeachCard } from './TeachCard';
 import { isTypingTarget } from './StudySession';
 import { Translit, Translits } from './Translit';
 import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
@@ -176,13 +179,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const question =
     phase.name === 'practice' || pageLetters
       ? practice?.queue[0]
-      : phase.name === 'check' && phase.step === 'letter'
+      : phase.name === 'check' && (phase.step === 'letter' || phase.step === 'length')
         ? (checkQuestion ?? undefined)
         : undefined;
   /** A quick check's typed step: one of a letter's two transliterations, or the other. */
   const soundCheck =
-    phase.name === 'check' && phase.step !== 'letter'
-      ? { index: phase.index, step: phase.step as 'one' | 'other', first: phase.first }
+    phase.name === 'check' && (phase.step === 'one' || phase.step === 'other')
+      ? { index: phase.index, step: phase.step, first: phase.first }
       : null;
 
   const beginPractice = () => {
@@ -301,7 +304,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
    */
   const beginCheck = (index: number, at: CheckAt = { step: 'letter' }) => {
     const item = lesson.items[index];
-    setCheckQuestion(at.step === 'letter' ? { item, direction: 'letter', options: chooseOptions(item, lesson.known, lookAlikes) } : null);
+    setCheckQuestion(
+      at.step === 'letter'
+        ? { item, direction: 'letter', options: chooseOptions(item, lesson.known, lookAlikes) }
+        : at.step === 'length'
+          ? { item, direction: 'length', options: [] }
+          : null,
+    );
     setChosen(null);
     setTyped(null);
     setPhase({ name: 'check', index, ...at });
@@ -326,7 +335,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   const proceedCheck = () => {
     if (phase.name !== 'check' || !checkQuestion || !chosen) return;
-    finishCheckStep(chosen === checkQuestion.item.id);
+    finishCheckStep(chosen === answerOf(checkQuestion));
   };
 
   const proceedSoundCheck = () => {
@@ -354,7 +363,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     const right =
       question.direction === 'translit'
         ? typed !== null && (question.syllable ? isSyllableRight(question.syllable, typed) : isRight(letterWord(question.item), typed))
-        : chosen === question.item.id;
+        : chosen === answerOf(question);
     if (question.direction === 'translit' ? typed === null : !chosen) return;
     const after = advance(practice, right, practiced, lookAlikes);
     setPractice(after);
@@ -403,9 +412,10 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         // The answer box handles its own keys.
       } else if (question) {
         const n = Number(e.key);
-        if (!chosen && n >= 1 && n <= question.options.length) {
+        const choices = choicesOf(question);
+        if (!chosen && n >= 1 && n <= choices.length) {
           e.preventDefault();
-          choose(question.options[n - 1].id);
+          choose(choices[n - 1]);
         } else if (chosen && go) {
           e.preventDefault(); // don't also "click" a focused button
           if (phase.name === 'check') proceedCheck();
@@ -654,7 +664,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   }
 
   if (phase.name === 'check' && question) {
-    const right = chosen === question.item.id;
+    const right = chosen === answerOf(question);
     const last = phase.index === lesson.items.length - 1;
     return (
       <div className="lesson" data-testid="lesson-check">
@@ -662,7 +672,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         <p className="muted small">
           {capitalize(noun)} {phase.index + 1} of {lesson.items.length} · quick check
         </p>
-        <QuestionCard key={question.options.map((o) => o.id).join()} question={question} chosen={chosen} onChoose={choose} />
+        <QuestionCard key={`${question.direction}:${choicesOf(question).join()}`} question={question} chosen={chosen} onChoose={choose} lesson={lesson} />
         {chosen && (
           <div className="actions">
             <button type="button" className="primary wide" onClick={proceedCheck}>
@@ -671,7 +681,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           </div>
         )}
         <p className="keys-hint">
-          <kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
+          <kbd>1</kbd>–<kbd>{choicesOf(question).length}</kbd> answer · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
         </p>
       </div>
     );
@@ -832,7 +842,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           onExit={onExit}
         />
       ) : (
-        <QuestionCard key={`${practice.correct + practice.missed}`} question={question} chosen={chosen} onChoose={choose} />
+        <QuestionCard key={`${practice.correct + practice.missed}`} question={question} chosen={chosen} onChoose={choose} lesson={practiced} />
       )}
       {chosen && (
         <div className="actions">
@@ -848,7 +858,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           </>
         ) : (
           <>
-            <kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> continue · <kbd>S</kbd> audio · <kbd>Esc</kbd> leave
+            <kbd>1</kbd>–<kbd>{choicesOf(question).length}</kbd> answer · <kbd>Enter</kbd> continue · <kbd>S</kbd> audio · <kbd>Esc</kbd> leave
           </>
         )}
       </p>
@@ -901,8 +911,9 @@ export function LetterList({ items, className }: { items: LessonItem[]; classNam
   );
 }
 
-function QuestionCard({ question, chosen, onChoose }: { question: Question; chosen: string | null; onChoose: (id: string) => void }) {
+function QuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
   const { item, direction, options } = question;
+  if (direction === 'length') return <LengthQuestionCard question={question} chosen={chosen} onChoose={onChoose} lesson={lesson} />;
   const vowel = !!item.carrier;
   return (
     <div className="card quiz-card" data-answer={item.id} data-direction={direction}>
@@ -942,6 +953,60 @@ function QuestionCard({ question, chosen, onChoose }: { question: Question; chos
         })}
       </div>
       {chosen && <Feedback question={question} chosen={chosen} />}
+    </div>
+  );
+}
+
+/**
+ * A vowel mark's length: it's shown, with its name, and you pick long, short
+ * or extra-short. A miss shows each of the lesson's vowel marks with its
+ * length, so the difference is right there.
+ */
+function LengthQuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
+  const { item } = question;
+  const answer = answerOf(question);
+  const right = chosen === answer;
+  return (
+    <div className="card quiz-card" data-answer={answer} data-direction="length">
+      <Markdown copy={ui('quiz.length-prompt')} className="quiz-prompt" />
+      <div className="card-front">
+        <ItemGlyph item={item} className="quiz-glyph" plain />
+        {chosen && <PlayButton text={item.hebrewName} />}
+      </div>
+      <p className="quiz-length-name">{item.name}</p>
+      <div className="options options-lengths">
+        {VOWEL_LENGTHS.map((length, i) => {
+          const state = !chosen ? '' : length === answer ? 'right' : length === chosen ? 'wrong' : 'dim';
+          return (
+            <button key={length} type="button" className={`option ${state}`} data-item={length} disabled={chosen !== null} onClick={() => onChoose(length)}>
+              <kbd>{i + 1}</kbd>
+              {lengthLabel(length)}
+            </button>
+          );
+        })}
+      </div>
+      {chosen && (
+        <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+          <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
+          <p>
+            {item.name} is {lengthLabel(item.length!).toLowerCase()}.
+          </p>
+          {!right && (
+            <div className="compare">
+              {lesson.items
+                .filter((i) => i.length)
+                .map((i) => (
+                  <figure key={i.id}>
+                    <ItemGlyph item={i} plain />
+                    <figcaption>
+                      {i.name}: {lengthLabel(i.length!).toLowerCase()}
+                    </figcaption>
+                  </figure>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

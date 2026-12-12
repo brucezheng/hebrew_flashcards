@@ -3167,6 +3167,23 @@ button.sound:focus-visible {
   line-height: 1.3;
 }
 
+/* A vowel mark's length question: its name under it, and the three lengths in a row. */
+.quiz-length-name {
+  margin: -0.5rem 0 0.75rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.options.options-lengths {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 520px) {
+  .options.options-lengths {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* A vowel mark on Alef (ItemGlyph): the mark is what tells them apart, and it's small, so bigger. */
 .options-letters .option .vowel-glyph {
   font-size: 3.2rem;

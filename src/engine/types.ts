@@ -113,9 +113,13 @@ export type LessonKind = 'reading' | 'letters' | 'vowels' | 'review' | 'words';
 /**
  * How a practice question asks about a letter. 'name': the letter is shown,
  * choose its name. 'letter': the name is given, choose the letter. 'translit':
- * the letter is shown, type its transliteration.
+ * the letter is shown, type its transliteration. 'length', for a vowel mark
+ * only: it's shown, choose its length (long, short or extra-short).
  */
-export type Direction = 'name' | 'letter' | 'translit';
+export type Direction = 'name' | 'letter' | 'translit' | 'length';
+
+/** A vowel mark's length, as grammar books label it: Shewa and the hateph vowels are extra-short ('reduced'). */
+export type VowelLength = 'long' | 'short' | 'reduced';
 
 /** A word in a word bank: unpointed letters, and how often it occurs in the text it comes from. */
 export interface WordBankEntry {

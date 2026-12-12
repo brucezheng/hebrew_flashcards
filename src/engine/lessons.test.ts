@@ -8,8 +8,11 @@ import {
   OPTION_COUNT,
   RETRY_GAP,
   SOUND_OPTIONS,
+  VOWEL_DIRECTIONS,
   advance,
   advanceSounds,
+  answerOf,
+  choicesOf,
   buildCourse,
   checkSteps,
   chooseOptions,
@@ -850,7 +853,7 @@ describe('quick check after a letter page', () => {
   });
 
   it('every letter with two sounds in the course gets the typed steps', () => {
-    const twoSounds = allLessons.flatMap((l) => l.items).filter((i) => checkSteps(i).length > 1);
+    const twoSounds = allLessons.flatMap((l) => l.items).filter((i) => checkSteps(i).includes('one'));
     expect(twoSounds.map((i) => i.id)).toEqual(['ב', 'כ', 'פ', 'ש']);
   });
 
@@ -971,13 +974,20 @@ describe('the a vowels', () => {
     }
   });
 
-  it('has no typed steps in its quick check: each reads one way', () => {
-    for (const item of a.items) expect(checkSteps(item)).toEqual(['letter']);
+  it('checks each vowel mark by its name, then its length: no typed steps, as each reads one way', () => {
+    for (const item of a.items) expect(checkSteps(item)).toEqual(['letter', 'length']);
+    expect(a.items.map((i) => i.length)).toEqual(['long', 'short', 'reduced']);
   });
 
-  it('asks each vowel mark three ways, the typed way on a letter it goes on', () => {
+  it('asks each vowel mark four ways: its name, by its name, its length, then on a letter it goes on', () => {
     const practice = startPractice(a, LOOK_ALIKES, seeded(3));
-    expect(practice.queue).toHaveLength(9);
+    expect(practice.queue).toHaveLength(12);
+    expect(practice.queue.map((q) => q.direction)).toEqual(VOWEL_DIRECTIONS.flatMap((d) => [d, d, d]));
+    for (const q of practice.queue.filter((q) => q.direction === 'length')) {
+      expect(q.options).toEqual([]);
+      expect(choicesOf(q)).toEqual(['long', 'short', 'reduced']);
+      expect(answerOf(q)).toBe(q.item.length);
+    }
     for (const q of practice.queue) {
       if (q.direction !== 'translit') {
         expect(q.syllable).toBeUndefined();
