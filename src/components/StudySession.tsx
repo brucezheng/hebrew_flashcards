@@ -88,7 +88,7 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
     return (
       <div className="session-done">
         <Markdown copy={ui('study.nothing-due')} />
-        <button type="button" onClick={onExit}>
+        <button type="button" onClick={() => onExit()}>
           Back
         </button>
       </div>
@@ -108,7 +108,7 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
           <button type="button" onClick={onRestart}>
             {mode === 'practice' ? 'Practice again' : 'Study again'}
           </button>
-          <button type="button" className="secondary" onClick={onExit}>
+          <button type="button" className="secondary" onClick={() => onExit()}>
             Back to deck
           </button>
         </div>
