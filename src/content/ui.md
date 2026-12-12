@@ -82,6 +82,16 @@ Click a letter to hear its name.
 
 Now it's time to practice! Take your time and don't beat yourself up if you don't get it right away.
 
+## lesson.vowels-hint
+
+Click a vowel mark to hear its name.
+
+## lesson.vowels-practice-intro
+
+Now let's practice! First you'll name each vowel mark, then pick each one by its name, then say how long each one is, and last, read each one on a letter.
+
+That last part is new. Until now we've only typed the letters, but this time the vowel counts too: type the letter and its vowel together, like `ba` for בַּ.
+
 ## lesson.locked
 
 Reading the letters quickly makes everything here a lot easier, so this one opens once you've finished that practice. Come back when it's done!
@@ -117,6 +127,42 @@ That's both of them! You've already typed one, so type just the other one.
 ## quiz.letter-long
 
 That's a bit long for one letter. Just one or two characters!
+
+## quiz.vowel-name-prompt
+
+What is this vowel mark called?
+
+## quiz.vowel-prompt
+
+Which vowel mark is this?
+
+## quiz.length-prompt
+
+What's the length of this vowel?
+
+## quiz.syllable-prompt
+
+How does this read? Type the letter and its vowel together.
+
+## quiz.syllable-no-vowel
+
+That's the letter! This time the vowel counts too, so type them together, like `ba`, and try again.
+
+## quiz.syllable-no-letter
+
+That's the vowel! Type the letter in front of it too, like `ba`, and try again.
+
+## quiz.syllable-name
+
+That's a name. Here, type how the letter and its vowel read together, like `ba`.
+
+## quiz.syllable-long
+
+That's a bit long for one letter and a vowel. Just a few characters, like `ba`!
+
+## quiz.syllable-vowel-off
+
+You read the letter right! The vowel is {vowel}, which reads `{translit}`.
 
 ## quiz.sound-one-prompt
 
@@ -312,9 +358,9 @@ Dagesh
 
 Shin dot
 
-## vowels.shewa-silent
+## vowels.sheva-silent
 
-When Shewa is silent, it's just `{translit}`.
+When Sheva is silent, it's just `{translit}`.
 
 ## vowels.modern
 

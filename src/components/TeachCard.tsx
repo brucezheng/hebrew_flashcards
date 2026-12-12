@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { speaker } from '../audio/speaker';
+import { ui, type UiKey } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { isMark } from '../engine/hebrew';
 import type { LessonItem } from '../engine/lessons';
+import type { VowelLength } from '../engine/types';
 import { readingsOf } from '../engine/words';
-import { He, PlayButton } from './Hebrew';
+import { He, ItemGlyph, PlayButton } from './Hebrew';
 import type { CardPart } from './cardParts';
 import { Translits } from './Translit';
+
+const LENGTH_KEYS: Record<VowelLength, UiKey> = { long: 'vowels.long', short: 'vowels.short', reduced: 'vowels.reduced' };
+/** A vowel length as the grammar books' label: Long, Short, Extra-short. */
+export const lengthLabel = (length: VowelLength) => ui(LENGTH_KEYS[length]).text.trim();
 
 /** A word's first letter, with its points, and the rest of it. */
 function splitFirst(word: string): [string, string] {
@@ -18,7 +24,9 @@ function splitFirst(word: string): [string, string] {
 /**
  * A letter's page in a lesson: its name (in Hebrew, starting with the letter
  * itself in red, then in English), the letter, how it sounds and is written, and
- * a tip. With `focus`, the other parts are dimmed.
+ * a tip. With `focus`, the other parts are dimmed. A vowel mark's page is the
+ * same, with the mark on Alef; its Hebrew name starts with the mark, too (קָמָץ),
+ * and there only the mark is red.
  */
 export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPlay: boolean; focus?: CardPart }) {
   // Read through a ref: turning auto-play on in Settings applies from the next
@@ -35,15 +43,29 @@ export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPla
       <div className="card-front teach-name" {...part('name')}>
         <p className="gloss">
           <He className="teach-hebrew-name">
-            <span className="teach-name-first">{first}</span>
+            {item.carrier ? (
+              // A vowel mark's name starts with that mark: only the mark is red.
+              <>
+                <span className="red-vowel" aria-hidden="true">
+                  <span className="red-vowel-form">{first}</span>
+                  <span className="red-vowel-letter">{first.replace(item.id, '')}</span>
+                </span>
+                <span className="visually-hidden">{first}</span>
+              </>
+            ) : (
+              <span className="teach-name-first">{first}</span>
+            )}
             {rest}
           </He>{' '}
-          {item.name}
+          {/* The play button hangs just after the English name, so the name itself stays centered, on one line or two. */}
+          <span className="teach-english-name">
+            {item.name}
+            <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
+          </span>
         </p>
-        <PlayButton text={item.hebrewName} label={`Say ${item.name}`} />
       </div>
       <div className="teach-front" {...part('letter')}>
-        <He className="teach-glyph">{item.id}</He>
+        <ItemGlyph item={item} className="teach-glyph" />
       </div>
       <div className="card-back">
         <dl className="details">
@@ -57,6 +79,12 @@ export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPla
               <Translits readings={readingsOf(item)} />
             </dd>
           </div>
+          {item.length && (
+            <div>
+              <dt>Length</dt>
+              <dd>{lengthLabel(item.length)}</dd>
+            </div>
+          )}
         </dl>
         <div {...part('tip')}>
           <Markdown copy={item.tip} className="teach-tip" />

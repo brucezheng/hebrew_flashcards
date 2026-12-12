@@ -54,7 +54,7 @@ function Cell({ form }: { form?: GeneratedForm }) {
   );
 }
 
-// Vowel chart order: by class, then long, long with a vowel letter, short, reduced. Shewa last.
+// Vowel chart order: by class, then long, long with a vowel letter, short, reduced. Sheva last.
 const CLASS_ORDER = ['A', 'E', 'I', 'O', 'U', undefined];
 const KIND_ORDER: VowelEntry['kind'][] = ['long', 'vowel letter', 'short', 'reduced'];
 

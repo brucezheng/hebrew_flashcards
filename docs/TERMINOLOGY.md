@@ -16,7 +16,7 @@ Roots are written with letters. In a root, ש is written שׁ or שׂ so the let
 
 A diacritic is a mark written on or beside a letter. It is not a letter. The Diacritics section of the course is where they are taught. `isMark` in `src/engine/hebrew.ts` matches this set.
 
-- **Vowel points:** patah, qamets, tsere, segol, hireq, holem, qibbuts, shewa, and the hateph vowels. The Vowels deck drills these. On a card, a vowel point sits on a carrier letter (usually בּ) so it can be read as a syllable.
+- **Vowel points:** patah, kamats, tsere, seggol, hirik, holam, kubbuts, sheva, and the hataf vowels. The Vowels deck drills these. On a card, a vowel point sits on a carrier letter (usually בּ) so it can be read as a syllable.
 - **Dagesh:** the dot inside a letter. Dagesh lene marks the hard sound of a begadkefat letter (בּ beside ב). Dagesh forte doubles a letter (בָּתִּים battim). The dot is a diacritic either way. Bet is still one letter; the Letters deck shows both shapes because the sound changes.
 - **The shin dot and the sin dot.**
 - **Cantillation** and the other chanting marks, when they come up.

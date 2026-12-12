@@ -36,7 +36,7 @@ export function applyTemplate(template: string, radicals: Radical[]): string {
   return nfc(addFinalKafShewa(applyFinalForms(out)));
 }
 
-/** Word-final ך with no vowel is written with a silent shewa: מָלַךְ. */
+/** Word-final ך with no vowel is written with a silent sheva: מָלַךְ. */
 function addFinalKafShewa(s: string): string {
   return s.replace(/ך(?![\u0591-\u05C7])/g, `ך${SHEWA}`);
 }

@@ -2,10 +2,14 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
 import {
   advance,
+  answerOf,
+  choicesOf,
   advanceSounds,
   chooseOptions,
   exerciseLesson,
+  isNearSyllable,
   isSameAsFirst,
+  isSyllableRight,
   letterWord,
   markSounds,
   nextCheckStep,
@@ -18,7 +22,12 @@ import {
   soundsOf,
   startPractice,
   startSoundsPractice,
+  syllableLetter,
+  syllableMiss,
+  syllableReadings,
+  syllableSlip,
   tooLongForLetter,
+  VOWEL_LENGTHS,
   typedBoth,
   typedName,
   type CheckStep,
@@ -29,6 +38,7 @@ import {
   type Question,
   type TaughtLetter,
 } from '../engine/lessons';
+import type { Syllable } from '../engine/vowelMarks';
 import { answerQuiz, startQuiz, type Quiz } from '../engine/quiz';
 import {
   findMixUp,
@@ -59,12 +69,12 @@ import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { CopyHeading, Markdown, RichText } from '../copy/Markdown';
 import { pageHeadingProblem } from '../data/course';
-import { He, PlayButton } from './Hebrew';
+import { He, ItemGlyph, PlayButton } from './Hebrew';
 import { LetterChart } from './LetterChart';
 import { PracticeStats } from './PracticeStats';
 import { Confetti } from './Confetti';
 import { StreakUp } from './Streak';
-import { TeachCard } from './TeachCard';
+import { lengthLabel, TeachCard } from './TeachCard';
 import { isTypingTarget } from './StudySession';
 import { Translit, Translits } from './Translit';
 import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
@@ -169,13 +179,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const question =
     phase.name === 'practice' || pageLetters
       ? practice?.queue[0]
-      : phase.name === 'check' && phase.step === 'letter'
+      : phase.name === 'check' && (phase.step === 'letter' || phase.step === 'length')
         ? (checkQuestion ?? undefined)
         : undefined;
   /** A quick check's typed step: one of a letter's two transliterations, or the other. */
   const soundCheck =
-    phase.name === 'check' && phase.step !== 'letter'
-      ? { index: phase.index, step: phase.step as 'one' | 'other', first: phase.first }
+    phase.name === 'check' && (phase.step === 'one' || phase.step === 'other')
+      ? { index: phase.index, step: phase.step, first: phase.first }
       : null;
 
   const beginPractice = () => {
@@ -294,7 +304,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
    */
   const beginCheck = (index: number, at: CheckAt = { step: 'letter' }) => {
     const item = lesson.items[index];
-    setCheckQuestion(at.step === 'letter' ? { item, direction: 'letter', options: chooseOptions(item, lesson.known, lookAlikes) } : null);
+    setCheckQuestion(
+      at.step === 'letter'
+        ? { item, direction: 'letter', options: chooseOptions(item, lesson.known, lookAlikes) }
+        : at.step === 'length'
+          ? { item, direction: 'length', options: [] }
+          : null,
+    );
     setChosen(null);
     setTyped(null);
     setPhase({ name: 'check', index, ...at });
@@ -319,7 +335,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   const proceedCheck = () => {
     if (phase.name !== 'check' || !checkQuestion || !chosen) return;
-    finishCheckStep(chosen === checkQuestion.item.id);
+    finishCheckStep(chosen === answerOf(checkQuestion));
   };
 
   const proceedSoundCheck = () => {
@@ -338,15 +354,16 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     const item = question?.item ?? (soundCheck ? lesson.items[soundCheck.index] : undefined);
     if (!item || typed !== null) return;
     setTyped(answer);
-    if (autoPlay) speaker.speak(item.hebrewName);
+    // A syllable's answer is how it reads, not the vowel mark's name.
+    if (autoPlay && !question?.syllable) speaker.speak(item.hebrewName);
   };
 
   const proceed = () => {
     if (!practice || !question) return;
     const right =
       question.direction === 'translit'
-        ? typed !== null && isRight(letterWord(question.item), typed)
-        : chosen === question.item.id;
+        ? typed !== null && (question.syllable ? isSyllableRight(question.syllable, typed) : isRight(letterWord(question.item), typed))
+        : chosen === answerOf(question);
     if (question.direction === 'translit' ? typed === null : !chosen) return;
     const after = advance(practice, right, practiced, lookAlikes);
     setPractice(after);
@@ -395,9 +412,10 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         // The answer box handles its own keys.
       } else if (question) {
         const n = Number(e.key);
-        if (!chosen && n >= 1 && n <= question.options.length) {
+        const choices = choicesOf(question);
+        if (!chosen && n >= 1 && n <= choices.length) {
           e.preventDefault();
-          choose(question.options[n - 1].id);
+          choose(choices[n - 1]);
         } else if (chosen && go) {
           e.preventDefault(); // don't also "click" a focused button
           if (phase.name === 'check') proceedCheck();
@@ -427,6 +445,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   });
 
   const where = `${lesson.sectionTitle} · Lesson ${lesson.number}`;
+  /** What the lesson teaches one of a page: a letter, or a vowel mark. */
+  const noun = lesson.kind === 'vowels' ? 'vowel' : 'letter';
   const heading = (
     <p className="lesson-kicker">
       {where} · {lesson.title}
@@ -644,24 +664,24 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   }
 
   if (phase.name === 'check' && question) {
-    const right = chosen === question.item.id;
+    const right = chosen === answerOf(question);
     const last = phase.index === lesson.items.length - 1;
     return (
       <div className="lesson" data-testid="lesson-check">
         {heading}
         <p className="muted small">
-          Letter {phase.index + 1} of {lesson.items.length} · quick check
+          {capitalize(noun)} {phase.index + 1} of {lesson.items.length} · quick check
         </p>
-        <QuestionCard key={question.options.map((o) => o.id).join()} question={question} chosen={chosen} onChoose={choose} />
+        <QuestionCard key={`${question.direction}:${choicesOf(question).join()}`} question={question} chosen={chosen} onChoose={choose} lesson={lesson} />
         {chosen && (
           <div className="actions">
             <button type="button" className="primary wide" onClick={proceedCheck}>
-              {right ? (last ? 'See all the letters' : 'Next letter') : 'Look at it again'} <kbd>Enter</kbd>
+              {right ? (last ? `See all the ${noun}s` : `Next ${noun}`) : 'Look at it again'} <kbd>Enter</kbd>
             </button>
           </div>
         )}
         <p className="keys-hint">
-          <kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
+          <kbd>1</kbd>–<kbd>{choicesOf(question).length}</kbd> answer · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
         </p>
       </div>
     );
@@ -704,7 +724,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <div className="lesson" data-testid="lesson-teach">
         {heading}
         <p className="muted small">
-          Letter {phase.index + 1} of {lesson.items.length}
+          {capitalize(noun)} {phase.index + 1} of {lesson.items.length}
         </p>
         <TeachCard key={item.id} item={item} autoPlay={autoPlay} />
         <div className="row lesson-nav">
@@ -718,12 +738,12 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
               </button>
             )}
             <button type="button" className="primary" onClick={forward}>
-              {skipCheck ? (last ? 'See all the letters' : 'Next letter') : 'Review'} <kbd>Enter</kbd>
+              {skipCheck ? (last ? `See all the ${noun}s` : `Next ${noun}`) : 'Review'} <kbd>Enter</kbd>
             </button>
           </span>
         </div>
         <p className="keys-hint">
-          <kbd>Enter</kbd> {skipCheck ? (last ? 'see all the letters' : 'next letter') : 'review'} · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
+          <kbd>Enter</kbd> {skipCheck ? (last ? `see all the ${noun}s` : `next ${noun}`) : 'review'} · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
         </p>
       </div>
     );
@@ -733,10 +753,10 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     return (
       <div className="lesson" data-testid="lesson-ready">
         {heading}
-        <h2>Your letters</h2>
-        <Markdown copy={ui('lesson.letters-hint')} className="muted" />
-        <LetterChart items={lesson.items} />
-        <Markdown copy={ui('lesson.practice-intro')} className="prose" />
+        <h2>Your {noun}s</h2>
+        <Markdown copy={ui(lesson.kind === 'vowels' ? 'lesson.vowels-hint' : 'lesson.letters-hint')} className="muted" />
+        <LetterChart items={lesson.items} glyph={lesson.kind === 'vowels' ? (item) => <ItemGlyph item={lesson.items.find((i) => i.id === item.id)!} /> : undefined} />
+        <Markdown copy={ui(lesson.kind === 'vowels' ? 'lesson.vowels-practice-intro' : 'lesson.practice-intro')} className="prose" />
         <div className="row">
           <button type="button" className="secondary" onClick={back}>
             Back
@@ -798,7 +818,19 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       </div>
       <ProgressBar answered={practice.correct + practice.missed} left={practice.queue.length} />
       {exercise?.kind === 'letters' && <ExerciseSource source={exercise.source} />}
-      {question.direction === 'translit' ? (
+      {question.syllable ? (
+        <SyllableQuestionCard
+          key={`${practice.correct + practice.missed}`}
+          question={question}
+          syllable={question.syllable}
+          answer={typed}
+          lesson={practiced}
+          lookAlikes={lookAlikes}
+          onAnswer={answerTyped}
+          onContinue={proceed}
+          onExit={onExit}
+        />
+      ) : question.direction === 'translit' ? (
         <TypedQuestionCard
           key={`${practice.correct + practice.missed}`}
           question={question}
@@ -810,7 +842,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           onExit={onExit}
         />
       ) : (
-        <QuestionCard key={`${practice.correct + practice.missed}`} question={question} chosen={chosen} onChoose={choose} />
+        <QuestionCard key={`${practice.correct + practice.missed}`} question={question} chosen={chosen} onChoose={choose} lesson={practiced} />
       )}
       {chosen && (
         <div className="actions">
@@ -826,7 +858,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           </>
         ) : (
           <>
-            <kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> continue · <kbd>S</kbd> audio · <kbd>Esc</kbd> leave
+            <kbd>1</kbd>–<kbd>{choicesOf(question).length}</kbd> answer · <kbd>Enter</kbd> continue · <kbd>S</kbd> audio · <kbd>Esc</kbd> leave
           </>
         )}
       </p>
@@ -873,27 +905,29 @@ export function LetterList({ items, className }: { items: LessonItem[]; classNam
   return (
     <span className={className}>
       {items.map((i) => (
-        <He key={i.id}>{i.id}</He>
+        <ItemGlyph key={i.id} item={i} />
       ))}
     </span>
   );
 }
 
-function QuestionCard({ question, chosen, onChoose }: { question: Question; chosen: string | null; onChoose: (id: string) => void }) {
+function QuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
   const { item, direction, options } = question;
+  if (direction === 'length') return <LengthQuestionCard question={question} chosen={chosen} onChoose={onChoose} lesson={lesson} />;
+  const vowel = !!item.carrier;
   return (
     <div className="card quiz-card" data-answer={item.id} data-direction={direction}>
       {direction !== 'letter' ? (
         <>
-          <Markdown copy={ui('quiz.name-prompt')} className="quiz-prompt" />
+          <Markdown copy={ui(vowel ? 'quiz.vowel-name-prompt' : 'quiz.name-prompt')} className="quiz-prompt" />
           <div className="card-front">
-            <He className="quiz-glyph">{item.id}</He>
+            <ItemGlyph item={item} className="quiz-glyph" plain />
             {chosen && <PlayButton text={item.hebrewName} />}
           </div>
         </>
       ) : (
         <>
-          <Markdown copy={ui('quiz.letter-prompt')} className="quiz-prompt" />
+          <Markdown copy={ui(vowel ? 'quiz.vowel-prompt' : 'quiz.letter-prompt')} className="quiz-prompt" />
           <div className="card-front">
             <span className="quiz-name">{item.name}</span>
             <PlayButton text={item.hebrewName} />
@@ -913,12 +947,66 @@ function QuestionCard({ question, chosen, onChoose }: { question: Question; chos
               onClick={() => onChoose(o.id)}
             >
               <kbd>{i + 1}</kbd>
-              {direction === 'name' ? o.name : <He>{o.id}</He>}
+              {direction === 'name' ? o.name : <ItemGlyph item={o} plain />}
             </button>
           );
         })}
       </div>
       {chosen && <Feedback question={question} chosen={chosen} />}
+    </div>
+  );
+}
+
+/**
+ * A vowel mark's length: it's shown, with its name, and you pick long, short
+ * or extra-short. A miss shows each of the lesson's vowel marks with its
+ * length, so the difference is right there.
+ */
+function LengthQuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
+  const { item } = question;
+  const answer = answerOf(question);
+  const right = chosen === answer;
+  return (
+    <div className="card quiz-card" data-answer={answer} data-direction="length">
+      <Markdown copy={ui('quiz.length-prompt')} className="quiz-prompt" />
+      <div className="card-front">
+        <ItemGlyph item={item} className="quiz-glyph" plain />
+        {chosen && <PlayButton text={item.hebrewName} />}
+      </div>
+      <p className="quiz-length-name">{item.name}</p>
+      <div className="options options-lengths">
+        {VOWEL_LENGTHS.map((length, i) => {
+          const state = !chosen ? '' : length === answer ? 'right' : length === chosen ? 'wrong' : 'dim';
+          return (
+            <button key={length} type="button" className={`option ${state}`} data-item={length} disabled={chosen !== null} onClick={() => onChoose(length)}>
+              <kbd>{i + 1}</kbd>
+              {lengthLabel(length)}
+            </button>
+          );
+        })}
+      </div>
+      {chosen && (
+        <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+          <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
+          <p>
+            {item.name} is {lengthLabel(item.length!).toLowerCase()}.
+          </p>
+          {!right && (
+            <div className="compare">
+              {lesson.items
+                .filter((i) => i.length)
+                .map((i) => (
+                  <figure key={i.id}>
+                    <ItemGlyph item={i} plain />
+                    <figcaption>
+                      {i.name}: {lengthLabel(i.length!).toLowerCase()}
+                    </figcaption>
+                  </figure>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -933,18 +1021,21 @@ function Feedback({ question, chosen }: { question: Question; chosen: string }) 
       <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
       {right ? (
         <p>
-          <He className="inline-he">{item.id}</He> is {item.name}: {item.sound}.
+          <ItemGlyph item={item} className="inline-he" plain /> is {item.name}: {item.sound}.
         </p>
       ) : (
         <>
           <div className="compare">
             <figure>
-              <He>{item.id}</He>
+              <ItemGlyph item={item} plain />
               <figcaption>{caption(item)}</figcaption>
             </figure>
             <figure className="yours">
-              <He>{picked.id}</He>
-              <figcaption>{caption(picked)} (your answer)</figcaption>
+              <ItemGlyph item={picked} plain />
+              <figcaption>
+                {caption(picked)}
+                <span className="compare-yours-label">(your answer)</span>
+              </figcaption>
             </figure>
           </div>
           <Markdown copy={item.tip} className="note" />
@@ -1038,6 +1129,93 @@ function TypedQuestionCard({
             )}
           </p>
           {!right && <Markdown copy={item.tip} className="note" />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A vowels lesson's typed question: a vowel mark on a letter (בָּ), to read as
+ * a syllable, letter and vowel together (`ba`). Just the letter, just the
+ * vowel, or a name is misreading the task: a note, and they try again. A miss
+ * shows how it reads, letter by vowel; with the letter right and the vowel not,
+ * or the vowel right and the letter read as a look-alike, it's "Close!".
+ */
+function SyllableQuestionCard({
+  question,
+  syllable: s,
+  answer,
+  lesson,
+  lookAlikes,
+  onAnswer,
+  onContinue,
+  onExit,
+}: {
+  question: Question;
+  syllable: Syllable;
+  answer: string | null;
+  lesson: Lesson;
+  lookAlikes: string[][];
+  onAnswer: (answer: string) => void;
+  onContinue: () => void;
+  onExit: () => void;
+}) {
+  const { item } = question;
+  /** Every letter a syllable in the lesson is on, for look-alikes and the ' and ẖ buttons. */
+  const letters = useMemo(() => {
+    const byId = new Map(Object.values(lesson.syllables).flat().map((x) => [x.letterForm, syllableLetter(x)]));
+    return [...byId.values()];
+  }, [lesson.syllables]);
+  const specials = useMemo(() => specialCharacters(letters.map((l) => ({ word: l.letter, count: 0, letters: [l], translit: l.translit }))), [letters]);
+  const answered = answer !== null;
+  const gaveUp = answered && !answer.trim();
+  const right = answered && isSyllableRight(s, answer);
+  const miss = answered && !right && !gaveUp ? syllableMiss(s, answer, letters, lookAlikes) : null;
+  const vowelOff = miss && miss.letterRight && !miss.vowelRight;
+  const vowelTranslit = s.translit.slice(s.consonant.length);
+
+  const sendBack = (text: string) => {
+    const slip = syllableSlip(s, text, lesson.known);
+    if (!slip) return null;
+    return <Markdown copy={ui(({ 'no-vowel': 'quiz.syllable-no-vowel', 'no-letter': 'quiz.syllable-no-letter', name: 'quiz.syllable-name' } as const)[slip])} />;
+  };
+
+  return (
+    <div className="card quiz-card word-card" data-answer={s.form} data-direction="translit" data-translit={s.translit}>
+      <Markdown copy={ui('quiz.syllable-prompt')} className="quiz-prompt" />
+      <div className="card-front">
+        <He className="quiz-glyph">{s.form}</He>
+      </div>
+      <TranslitAnswer
+        answer={answer}
+        right={right}
+        specials={specials}
+        sendBack={sendBack}
+        tooLong={(text) => normalizeAnswer(text).length > Math.max(...syllableReadings(s).map((r) => r.length)) + 2}
+        longNote="quiz.syllable-long"
+        onAnswer={onAnswer}
+        onGiveUp={() => onAnswer('')}
+        onContinue={onContinue}
+        onExit={onExit}
+      />
+      {answered && (
+        <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+          <p className="feedback-head">{gaveUp ? "Here's the answer" : feedbackHead(right, !!miss && isNearSyllable(miss))}</p>
+          {miss?.mixUp && <MixUpNote mixUp={miss.mixUp} />}
+          {vowelOff && <RichText text={ui('quiz.syllable-vowel-off').text.replaceAll('{vowel}', item.name).replaceAll('{translit}', vowelTranslit)} />}
+          <p>
+            <He className="inline-he">{s.form}</He> reads <Translits readings={syllableReadings(s).slice(0, 1)} />: <He className="inline-he">{s.letterForm}</He> {s.card.name}{' '}
+            {s.consonant ? <Translit text={s.consonant} /> : <span className="muted">(silent at the start)</span>}, then {item.name} <Translit text={vowelTranslit} />.
+            {!right && !gaveUp && (
+              <span className="muted">
+                {' '}
+                (you typed <span className="word-translit">{answer.trim()}</span>)
+              </span>
+            )}
+          </p>
+          {!right && (!miss || !miss.vowelRight) && <Markdown copy={item.tip} className="note" />}
+          {!right && miss && !miss.letterRight && !miss.mixUp && s.card.note && <Markdown copy={s.card.note} className="note" />}
         </div>
       )}
     </div>
@@ -1488,3 +1666,5 @@ function PracticeProgress({ lesson, record, completed }: { lesson: Lesson; recor
     </div>
   );
 }
+
+const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);

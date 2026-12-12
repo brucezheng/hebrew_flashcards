@@ -30,6 +30,8 @@ import { VARIANT_WORDS } from './variantWords';
 //                                      "## Quiz: <page>" for several.
 //                                    'letters' lessons: one section per letter
 //                                      taught, headed by the letter, holding its tip
+//                                    'vowels' lessons: the same, one section per
+//                                      vowel mark, headed by its name ("## Patah")
 //                                    'review' lessons: no sections; they quiz the
 //                                      section's earlier letters (from letters
 //                                      lessons and pages' "## Practice"), or
@@ -131,6 +133,8 @@ const OUTLINE: SectionOrder[] = [
           { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, wordOrder: 'shuffled', frequencyRoot: 3, freshInPlan: { seen: SIGHT_READING, count: 20 }, requires: 'transliteration' },
           // The vowel marks (niqqud), after the letter variants are done.
           { id: 'vowel-marks', kind: 'reading', requires: 'transliteration' },
+          // Then the vowel marks a group at a time, by quality (VOWEL_GROUPS): the a vowels first.
+          { id: 'a-vowels', kind: 'vowels', requires: 'transliteration' },
         ],
       },
     ],
@@ -266,6 +270,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   const complete = all.find((s) => s.section === COMPLETE_SECTION) ?? { text: '', file, section: COMPLETE_SECTION };
   const sections = all.filter((s) => s.section !== COMPLETE_SECTION);
   if (kind === 'letters' && sections.length === 0) throw new Error(`src/content/${file}: a letters lesson needs a "## letter" section per letter`);
+  if (kind === 'vowels' && sections.length === 0) throw new Error(`src/content/${file}: a vowels lesson needs a "## <vowel name>" section per vowel mark`);
   if ((kind === 'review' || kind === 'words') && sections.length > 0) throw new Error(`src/content/${file}: a ${kind} lesson has no sections`);
   if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
   if ((reviewFrom || asks) && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`reviewFrom\` or \`asks\``);
@@ -290,7 +295,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
     title: title(file),
     intro: reading ? reading.pages[0] : intro,
     introHeading: reading?.introHeading,
-    letters: kind === 'letters' ? sections.map((tip) => ({ letter: tip.section!, tip })) : [],
+    letters: kind === 'letters' || kind === 'vowels' ? sections.map((tip) => ({ letter: tip.section!, tip })) : [],
     pages: reading ? reading.pages.slice(1) : [],
     exercises: reading ? reading.exercises : [],
     words: kind === 'words' ? words : [],
@@ -320,8 +325,8 @@ function sectionFromFile({ id, lessons = [], sections = [] }: SectionOrder): Sec
 export const course: SectionDef[] = OUTLINE.map(sectionFromFile);
 
 /**
- * Letters that are easy to confuse. Practice prefers these as wrong answers,
- * so you learn to tell them apart.
+ * Letters, and vowel marks, that are easy to confuse. Practice prefers these
+ * as wrong answers, so you learn to tell them apart.
  */
 export const LOOK_ALIKES: string[][] = [
   ['ב', 'כ', 'פ'],
@@ -339,6 +344,10 @@ export const LOOK_ALIKES: string[][] = [
   // Vav, and Vav as a vowel letter: a dot on top (o) or in it (u)
   ['ו', 'וֹ', 'וּ'],
   ['ך', 'ן'],
+  // Vowel marks: the a vowels and Hataf kamats, which is Kamats with a Sheva beside it
+  ['ָ', 'ַ', 'ֲ', 'ֳ'],
+  // Sheva, and the hataf vowels that have one in them
+  ['ְ', 'ֲ', 'ֱ', 'ֳ'],
   // A final form and its ordinary form
   ['כ', 'ך'],
   ['נ', 'ן'],

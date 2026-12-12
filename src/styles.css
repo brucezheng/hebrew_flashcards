@@ -898,23 +898,42 @@ a.lesson-tile:hover {
 }
 
 /* A lesson's letter page: the name and its play button sit together in the middle. */
+/* The name centered on the card, with the play button hanging just after the
+   English name (.teach-english-name > .play), outside the centering. The
+   padding keeps room for the button on either side, so it never runs off the
+   card and the name stays centered when it goes onto two lines. */
 .card-front.teach-name {
-  display: flex;
-  justify-content: center;
+  display: block;
+  padding-inline: 3.4rem;
   padding-bottom: 0;
+}
+
+.teach-english-name > .play {
+  position: absolute;
+  left: calc(100% + 0.6rem);
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .teach-name .gloss {
   font-size: 1.5rem;
   font-weight: 600;
   margin: 0;
+  text-align: center;
 }
 
-/* The name in Hebrew, beside the English one. */
+/* The name in Hebrew, beside the English one. Neither breaks: a long pair
+   (חֲטַף פַּתַח Hataf patah) goes onto two lines, Hebrew over English. */
 .teach-hebrew-name {
   font-size: 1.25em;
   font-weight: 400;
   margin-inline-end: 0.2em;
+  white-space: nowrap;
+}
+
+.teach-english-name {
+  position: relative;
+  white-space: nowrap;
 }
 
 /* Every letter's name starts with the letter itself. */
@@ -2137,7 +2156,7 @@ button.sound:focus-visible {
   font-weight: 600;
 }
 
-/* Three to a switch (Vav, Holem vav, Shuruk): a little narrower, so they fit on one line on a phone. */
+/* Three to a switch (Vav, Holam vav, Shuruk): a little narrower, so they fit on one line on a phone. */
 .vav-demo .segmented button {
   min-width: 4rem;
   padding-inline: 0.65rem;
@@ -2252,7 +2271,7 @@ button.sound:focus-visible {
   transition: left 0.45s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
-/* The Holem vav and Shuruk dot: it fades in and out where it is, and slides only between the two (top, middle). */
+/* The Holam vav and Shuruk dot: it fades in and out where it is, and slides only between the two (top, middle). */
 .shin-sin-dot.vav-dot {
   transition: opacity 0.4s ease;
 }
@@ -2625,7 +2644,7 @@ button.sound:focus-visible {
 /* A vowel mark's dots on their own (VowelDots): the mark drawn on Bet, in a
    window that shows only the dots. The windows are measured in Noto Serif
    Hebrew with line-height 1: the letter runs 0.155-0.795em from the top of the
-   line, the marks under it 0.87-1.08em, and Holem 0.045-0.125em, 0.27em left
+   line, the marks under it 0.87-1.08em, and Holam 0.045-0.125em, 0.27em left
    of the letter's middle. */
 .vowel-dots {
   display: inline-flex;
@@ -3148,6 +3167,29 @@ button.sound:focus-visible {
   line-height: 1.3;
 }
 
+/* A vowel mark's length question: its name under it, and the three lengths in a row. */
+.quiz-length-name {
+  margin: -0.5rem 0 0.75rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.options.options-lengths {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 520px) {
+  .options.options-lengths {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* A vowel mark on Alef (ItemGlyph): the mark is what tells them apart, and it's small, so bigger. */
+.options-letters .option .vowel-glyph {
+  font-size: 3.2rem;
+  line-height: 1.25;
+}
+
 .option:disabled {
   opacity: 1;
   cursor: default;
@@ -3303,6 +3345,11 @@ button.link.give-up {
   line-height: 1.3;
 }
 
+.compare .vowel-glyph {
+  font-size: 4rem;
+  line-height: 1.25;
+}
+
 .compare .yours .he {
   color: var(--again);
 }
@@ -3310,6 +3357,16 @@ button.link.give-up {
 .compare figcaption {
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* On a line of its own under the name, so the glyph stays centred over the name. */
+.compare-yours-label {
+  display: block;
+  text-align: center;
+}
+
+.compare figcaption {
+  text-align: center;
 }
 
 /* ---------- Word practice ---------- */

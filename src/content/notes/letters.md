@@ -40,7 +40,7 @@ Also a vowel letter: וֹ is o and וּ is u.
 
 ## וֹ
 
-Holem vav: Vav with a dot on top is the vowel o. No dot, and it's Vav, `v`.
+Holam vav: Vav with a dot on top is the vowel o. No dot, and it's Vav, `v`.
 
 ## וּ
 
@@ -72,7 +72,7 @@ Khaf: Kaf with no dagesh, the soft sound, `kh`. With the dot it's Kaf (כּ), `k
 
 ## ך
 
-The form of כ at the end of a word, as in מֶלֶךְ `melekh` "king". It reaches below the line and usually carries a shewa (ךְ) or qamets (ךָ).
+The form of כ at the end of a word, as in מֶלֶךְ `melekh` "king". It reaches below the line and usually carries a sheva (ךְ) or kamats (ךָ).
 
 ## ל
 

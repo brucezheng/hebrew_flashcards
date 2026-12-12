@@ -73,11 +73,11 @@ We're now in a situation where a single letter represents multiple sounds. Moreo
 
 ## Three Vavs
 
-![A ו with a switch: Vav, Holem vav or Shuruk. The dot sits on top for Holem vav (o) and slides to the middle for Shuruk (u); for Vav (v) it fades out.](demo:vav)
+![A ו with a switch: Vav, Holam vav or Shuruk. The dot sits on top for Holam vav (o) and slides to the middle for Shuruk (u); for Vav (v) it fades out.](demo:vav)
 
 **A final note:** Part of what makes Vav's vowel variants confusing is that it's totally possible for words to have the *u* or *o* sound without a Vav written down. For example, משה `Moshe` "Moses".
 
-## Practice: Vav, Holem vav or Shuruk
+## Practice: Vav, Holam vav or Shuruk
 
 - ו
 - וֹ

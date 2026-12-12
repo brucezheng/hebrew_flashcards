@@ -6,7 +6,7 @@ import { ALPHABET } from './chart';
 import { DAGESH, nfc, SHEWA, SHIN_DOT, SIN_DOT } from './hebrew';
 import type { LetterEntry, VowelEntry } from './types';
 
-/** The letters made in the throat. The hateph vowels go (almost) only under these. */
+/** The letters made in the throat. The hataf vowels go (almost) only under these. */
 export const GUTTURALS = ['א', 'ה', 'ח', 'ע'];
 /** The silent letters: at the start of a word their `'` isn't written (TRANSLITERATION.md), so אַ is `a`. */
 const SILENT = ['א', 'ע'];
@@ -18,9 +18,9 @@ export function vowelMarks(vowels: VowelEntry[]): VowelEntry[] {
 }
 
 /**
- * Whether a vowel mark goes on a letter (one of the 22): the hateph vowels only
- * on the throat letters, and any other on any letter, except Holem on Vav,
- * which is Holem vav, a vowel letter.
+ * Whether a vowel mark goes on a letter (one of the 22): the hataf vowels only
+ * on the throat letters, and any other on any letter, except Holam on Vav,
+ * which is Holam vav, a vowel letter.
  */
 export function takesVowel(letter: string, vowel: VowelEntry): boolean {
   if (HATEPH.includes(vowel.sign)) return GUTTURALS.includes(letter);
@@ -57,7 +57,7 @@ export interface Syllable {
   consonant: string;
   /** The two together: `ba`. */
   translit: string;
-  /** With Shewa, which can also be silent: the reading then (`b`). Not for a silent letter, which would read as nothing. */
+  /** With Sheva, which can also be silent: the reading then (`b`). Not for a silent letter, which would read as nothing. */
   silent?: string;
 }
 

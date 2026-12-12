@@ -12,7 +12,7 @@ There were multiple attempts to annotate the Hebrew text with vowel information.
 
 The Tiberians wrote down distinct marks for each sound based on what they used at the time. From what you know about pronunciation, you know that sounds change over time, so what Modern Hebrew speakers use is actually more simplified than what the Tiberians used. In Modern Hebrew, there are only five vowel sounds.
 
-This means that the Tiberians also wrote down different sounds than those spoken by first-century Jews. It's impossible to know for sure, but Origen, in his six-column Bible, the Hexapla, included a copy of the Hebrew Bible spelled out in Greek letters (called the Secunda because it was the second column of the Hexapla). This gives us a clue about how the vowels sounded in the centuries around Jesus' time, because Greek encodes vowels. For example, where the Tiberians wrote a Shewa (a reduced vowel), the Secunda sometimes has a full vowel and sometimes none at all.
+This means that the Tiberians also wrote down different sounds than those spoken by first-century Jews. It's impossible to know for sure, but Origen, in his six-column Bible, the Hexapla, included a copy of the Hebrew Bible spelled out in Greek letters (called the Secunda because it was the second column of the Hexapla). This gives us a clue about how the vowels sounded in the centuries around Jesus' time, because Greek encodes vowels. For example, where the Tiberians wrote a Sheva (a reduced vowel), the Secunda sometimes has a full vowel and sometimes none at all.
 
 ![A page of the Hexapla from the Cairo Genizah: faded Greek columns of Psalm 22, under later Hebrew writing. The column on the left is the Secunda, the Hebrew spelled out in Greek letters.](images/hexapla-psalm-22.jpg)
 
@@ -24,19 +24,19 @@ We will still learn the Tiberian system, because it's going to help you read a H
 
 Here's each vowel marking (in red). The Alef (א) is used as an example, which is helpful because in Modern Hebrew it's silent.
 
-![Every vowel mark, in red on Alef, with its name and sound: Qamets, Patah, Tsere, Segol, Hireq, Holem, Qibbuts, Shewa, Hateph patah, Hateph segol and Hateph qamets. Tap one to hear it. A header says which pronunciation the sounds are in. It starts with Tiberian, the Masoretes' own, then changes to Modern, and the sounds that changed are highlighted: Qamets and Patah are both a, Tsere and Segol both e, and Shewa and the hateph vowels lose their extra-short sounds.](demo:vowel-chart?pronunciation=tiberian,modern)
+![Every vowel mark, in red on Alef, with its name and sound: Kamats, Patah, Tsere, Seggol, Hirik, Holam, Kubbuts, Sheva, Hataf patah, Hataf seggol and Hataf kamats. Tap one to hear it. A header says which pronunciation the sounds are in. It starts with Tiberian, the Masoretes' own, then changes to Modern, and the sounds that changed are highlighted: Kamats and Patah are both a, Tsere and Seggol both e, and Sheva and the hataf vowels lose their extra-short sounds.](demo:vowel-chart?pronunciation=tiberian,modern)
 
-1. This is how the Masoretes of Tiberias said each vowel mark, around 900 CE: seven full vowel sounds, plus extra-short ones for Shewa and the hateph vowels.
-2. Modern Hebrew has just five, so the highlighted sounds merged: Qamets and Patah are both `a`, and Tsere and Segol are both `e`. This course uses the Modern sounds.
+1. This is how the Masoretes of Tiberias said each vowel mark, around 900 CE: seven full vowel sounds, plus extra-short ones for Sheva and the hataf vowels.
+2. Modern Hebrew has just five, so the highlighted sounds merged: Kamats and Patah are both `a`, and Tsere and Seggol are both `e`. This course uses the Modern sounds.
 
 Now we've been introduced to the Tiberian vowel marking system. We'll next see how they apply to letters.
 
 ## Quiz: Where the vowel marks came from
 
 - False: The Tiberian vowel marks show how the vowels sounded in Jesus' time.
-  The Tiberians wrote down how they said them around 900 CE, centuries later, and sounds change over time. The Secunda gives us a clue that they were different back then, like full vowels or none where the Tiberians wrote a Shewa. That's why I don't fixate on the vowel sounds too much.
+  The Tiberians wrote down how they said them around 900 CE, centuries later, and sounds change over time. The Secunda gives us a clue that they were different back then, like full vowels or none where the Tiberians wrote a Sheva. That's why I don't fixate on the vowel sounds too much.
 - True: Modern Hebrew has fewer vowel sounds than the Tiberians wrote down.
-  Modern Hebrew only has five. Some sounds the Tiberians kept apart have merged, so Qamets and Patah are both `a` now, and Tsere and Segol are both `e`.
+  Modern Hebrew only has five. Some sounds the Tiberians kept apart have merged, so Kamats and Patah are both `a` now, and Tsere and Seggol are both `e`.
 
 ## Vowel marks on letters
 
@@ -54,7 +54,7 @@ Here's how each vowel mark goes on the letters.
 
 ![A letter with a vowel mark on it, big, and how the two read together. Under it, the letter and the vowel mark are buttons that each open a picker of every letter or every vowel mark.](demo:vowel-on-letter)
 
-You'll notice that not every vowel mark is found on every letter. For example, the hateph vowels almost always go on the throat letters א ה ח ע, also called *gutturals*.
+You'll notice that not every vowel mark is found on every letter. For example, the hataf vowels almost always go on the throat letters א ה ח ע, also called *gutturals*.
 
 Next, we'll consider some characteristics of vowels that will make them easier to understand.
 
@@ -69,21 +69,21 @@ The two different characteristics are:
 - **Quality:** *a* vowels make an *a* sound, more or less.
 - **Length:** grammar books label each vowel long or short.
 
-![The vowel marks as tiles, with a Modern / Tiberian switch and two toggles. Quality sorts them into a row each for a, e, i, o and u, with Shewa, which has no vowel of its own, last. Length sorts them into columns: long (Qamets, Tsere, Holem), short (Patah, Segol, Hireq, Qibbuts) and extra-short (Shewa and the three hateph vowels). Both together make a table. Tap a tile to hear it.](demo:vowel-groups)
+![The vowel marks as tiles, with a Modern / Tiberian switch and two toggles. Quality sorts them into a row each for a, e, i, o and u, with Sheva, which has no vowel of its own, last. Length sorts them into columns: long (Kamats, Tsere, Holam), short (Patah, Seggol, Hirik, Kubbuts) and extra-short (Sheva and the three hataf vowels). Both together make a table. Tap a tile to hear it.](demo:vowel-groups)
 
 Ok. That wasn't that hard. There are some exceptions of course, but we will cover those separately.
 
-One of those exceptions I will call out is Shewa. It's supposed to make a super short sound, and sometimes it makes no sound at all and marks a letter with no vowel after it, closing the syllable.
+One of those exceptions I will call out is Sheva. It's supposed to make a super short sound, and sometimes it makes no sound at all and marks a letter with no vowel after it, closing the syllable.
 
 ## Quiz: Vowel Marks
 
 - False: Every vowel mark goes under its letter.
-  Most of them do, but Holem is a dot that goes above the letter, up and to its left.
+  Most of them do, but Holam is a dot that goes above the letter, up and to its left.
 - True: A letter can have a dagesh and a vowel mark at the same time.
   בַּ is Bet with a dagesh and a Patah, and it reads `ba`. This layering is part of what makes it hard to read!
-- False: Grammar books put Qamets and Patah in different quality groups.
-  They're both in the *a* group, even though the Tiberians said Qamets a little differently. What sets them apart is length: grammar books call Qamets long and Patah short.
-- True: Sometimes Shewa makes no sound at all.
+- False: Grammar books put Kamats and Patah in different quality groups.
+  They're both in the *a* group, even though the Tiberians said Kamats a little differently. What sets them apart is length: grammar books call Kamats long and Patah short.
+- True: Sometimes Sheva makes no sound at all.
   When it's silent, it just marks a letter with no vowel after it, closing the syllable.
 
 ## Complete
