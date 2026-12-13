@@ -992,7 +992,6 @@ a.lesson-tile:hover {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
   gap: 0.6rem;
-  direction: rtl;
 }
 
 .letter-tile {
