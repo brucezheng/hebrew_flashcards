@@ -6,7 +6,7 @@ We're starting with the vowels that make an `a` sound. There are three of them: 
 
 Here's the good news: these are all transliterated the same way, as `a`. In the pronunciation we're using, all three of them also sound the same, `a` as in *father*.
 
-The Tiberians did hear a small difference.
+What's the point of length then? It matters for syllabification rules, and for some grammatical reasons. I get that it's confusing to use *length* when the vowel that's actually said out loud is identical. There's probably a better word we could use, but this is also fairly conventional in how Biblical Hebrew is taught, not that I'm a huge fan of teaching convention for convention's sake.
 
 ## Kamats
 
