@@ -975,7 +975,6 @@ function LengthQuestionCard({ question, chosen, onChoose, lesson }: { question: 
         <ItemGlyph item={item} className="quiz-glyph" plain />
         {chosen && <PlayButton text={item.hebrewName} />}
       </div>
-      <p className="quiz-length-name">{item.name}</p>
       <div className="options options-lengths">
         {VOWEL_LENGTHS.map((length, i) => {
           const state = !chosen ? '' : length === answer ? 'right' : length === chosen ? 'wrong' : 'dim';
