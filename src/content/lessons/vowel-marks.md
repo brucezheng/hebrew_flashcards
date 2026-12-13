@@ -50,7 +50,7 @@ The vowel mark is also applied layered on top of other diacritics. For example:
 
 ![Three letters side by side: Vet, read v; Bet, with a dagesh in red, read b; and Bet with a dagesh and a Patah under it, both in red, read ba](images/ink/dagesh-and-vowel.png)
 
-The fact that multiple diacritics can be on a single layer is part of what makes them so difficult to read to me.
+The fact that multiple diacritics can be layered on top of each other is part of what makes them so difficult to read to me.
 
 Here's how each vowel mark is layered on top of the letters to make different sounds.
 
