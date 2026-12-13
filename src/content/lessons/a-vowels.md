@@ -2,7 +2,7 @@
 
 We're starting with the vowels that make an `a` sound. There are three of them: Kamats, Patah and Hataf patah.
 
-![The vowel marks as tiles, sorted into a row for each quality, with the a row picked out: Kamats, Patah and Hataf patah. Tap a tile to hear it.](demo:vowel-groups?quality=a)
+![The vowel marks as tiles, sorted into a row for each quality and a column for each length, with the a row picked out: Kamats, Patah and Hataf patah. Tap a tile to hear it.](demo:vowel-groups?quality=a)
 
 Here's the good news: these are all transliterated the same way, as `a`. In the pronunciation we're using, all three of them also sound the same, `a` as in *father*.
 

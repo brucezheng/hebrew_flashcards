@@ -204,7 +204,8 @@ export function VowelGroups({ alt, params = {} }: DemoProps) {
   const marked = params.quality?.trim().toLowerCase();
   if (marked && !(QUALITIES as readonly string[]).includes(marked)) throw new Error(`vowel-groups: no quality "${params.quality}"`);
   const [byQuality, setByQuality] = useState(!!marked);
-  const [byLength, setByLength] = useState(false);
+  // A lesson on one quality starts as the full table, so its vowels' lengths show too.
+  const [byLength, setByLength] = useState(!!marked);
   const layout = useMemo(() => groupLayout(MARKS.map((v) => v.name), { quality: byQuality, length: byLength }), [byQuality, byLength]);
   // In reading order, row by row, so a screen reader goes through them as they're laid out.
   const ordered = useMemo(
