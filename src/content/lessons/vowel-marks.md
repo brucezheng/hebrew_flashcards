@@ -68,8 +68,8 @@ The difference is that the Tiberians did distinguish those sounds with marks. So
 
 The two different characteristics are:
 
-- **Quality:** *a* vowels make an *a* sound, more or less.
-- **Length:** grammar books label each vowel long or short.
+- **Quality:** The type of vowel sound the mark makes. *a* vowels make an *a* sound, more or less.
+- **Length:** The *length* of the vowel. This is more of a concept that has become standard in Biblical Hebrew education for grammatical reasons, because in the Tiberian pronunciation different marks often made different (but related) sounds rather than a longer sound.
 
 ![The vowel marks as tiles, with a Modern / Tiberian switch and two toggles. Quality sorts them into a row each for a, e, i, o and u, with Sheva, which has no vowel of its own, last. Length sorts them into columns: long (Kamats, Tsere, Holam), short (Patah, Seggol, Hirik, Kubbuts) and extra-short (Sheva and the three hataf vowels). Both together make a table. Tap a tile to hear it.](demo:vowel-groups)
 
