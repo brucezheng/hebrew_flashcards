@@ -3166,13 +3166,7 @@ button.sound:focus-visible {
   line-height: 1.3;
 }
 
-/* A vowel mark's length question: its name under it, and the three lengths in a row. */
-.quiz-length-name {
-  margin: -0.5rem 0 0.75rem;
-  text-align: center;
-  color: var(--muted);
-}
-
+/* A vowel mark's length question: the three lengths in a row. */
 .options.options-lengths {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
