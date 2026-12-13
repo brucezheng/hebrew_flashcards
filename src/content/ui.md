@@ -88,9 +88,7 @@ Click a vowel mark to hear its name.
 
 ## lesson.vowels-practice-intro
 
-Now let's practice! First you'll name each vowel mark, then pick each one by its name, then say how long each one is, and last, read each one on a letter.
-
-That last part is new. Until now we've only typed the letters, but this time the vowel counts too: type the letter and its vowel together, like `ba` for בַּ.
+Now let's practice!
 
 ## lesson.locked
 
