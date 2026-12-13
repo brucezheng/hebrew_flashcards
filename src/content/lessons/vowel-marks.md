@@ -52,7 +52,7 @@ The vowel mark is also applied layered on top of other diacritics. For example:
 
 The fact that multiple diacritics can be on a single layer is part of what makes them so difficult to read to me.
 
-Here's how each vowel mark goes on the letters.
+Here's how each vowel mark is layered on top of the letters to make different sounds.
 
 ![A letter with a vowel mark on it, big, and how the two read together. Under it, the letter and the vowel mark are buttons that each open a picker of every letter or every vowel mark.](demo:vowel-on-letter)
 
