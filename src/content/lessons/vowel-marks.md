@@ -77,7 +77,13 @@ Ok. That wasn't that hard. There are some exceptions of course, but we will cove
 
 One of those exceptions I will call out is Sheva. It's supposed to make a super short sound, and sometimes it makes no sound at all and marks a letter with no vowel after it, closing the syllable.
 
-Remember when I said the vowel marks weren't part of the original writing system? I promise not to spend too much time on my soapbox. However, there's a level of frustration I experience from spending so much time learning a system that's complex, difficult to internalize, and doesn't fully reflect what Hebrew speakers said during the Second Temple period. My solution is to not stress too much about getting everything right with them. This is probably the main thing that makes my course different from how Hebrew is taught in the academy, but it's also why I think having an alternative approach is helpful.
+### A small rant from Bruce
+
+Remember when I said the vowel marks weren't part of the original writing system? I promise not to spend too much time on my soapbox. However, writing that explanation for *length* got me thinking.
+
+There's a level of frustration I experience from spending so much time learning a system that's complex, difficult to internalize, and doesn't fully reflect what Hebrew speakers said during the Second Temple period. The vowel marks are really helpful for disambiguating things, but I don't think they're worth stressing over. My solution is to not worry too much about getting everything right with them.
+
+This is probably the main thing that makes my course different from how Hebrew is taught in the academy, but it's also why I think having an alternative approach is helpful.
 
 ## Quiz: Vowel Marks
 
