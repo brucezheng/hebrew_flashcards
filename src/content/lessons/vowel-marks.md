@@ -1,6 +1,15 @@
 # Vowel Marks
 
-In the next few sessions, we're going to learn about all of the remaining vowel marks used to indicate vowel sounds. There are eleven of them! Also, they mostly look very similar to each other. It will just take a lot of repetition to differentiate them, but also as you get more familiar with the language, you'll start to develop an intuition for which sound makes sense where. That's the actual goal!
+In the next few sessions, we're going to learn about all of the remaining vowel marks used to indicate vowel sounds. There are eleven of them and they look similar to each other. It will take a lot of repetition to differentiate them, but also as you get more familiar with the language, you'll start to develop an intuition for what sounds words make even without the marks. That's the actual goal!
+
+Here's each vowel marking (in red). The Alef (א) is used as an example, which is helpful because it's silent in Modern Hebrew.
+
+![Every vowel mark, in red on Alef, with its name and sound: Kamats, Patah, Tsere, Seggol, Hirik, Holam, Kubbuts, Sheva, Hataf patah, Hataf seggol and Hataf kamats. Tap one to hear it. A header says which pronunciation the sounds are in. It starts with Tiberian, the Masoretes' own, then changes to Modern, and the sounds that changed are highlighted: Kamats and Patah are both a, Tsere and Seggol both e, and Sheva and the hataf vowels lose their extra-short sounds.](demo:vowel-chart?pronunciation=tiberian,modern)
+
+1. This is how each vowel mark was said around 900 CE, when they were first written down: seven full vowel sounds, plus extra-short ones for Sheva and the hataf vowels. This is called the Tiberian pronunciation.
+2. However, Modern Hebrew has just five, so the highlighted sounds merged: Kamats and Patah are both `a`, and Tsere and Seggol are both `e`. This course uses the Modern sounds.
+
+I'm showing you both pronunciations because I think it will help you understand why they are the way they are, because having three different marks make the same sound is fairly confusing.
 
 ### Where did these come from?
 
@@ -10,9 +19,9 @@ In the next few sessions, we're going to learn about all of the remaining vowel 
 
 There were multiple attempts to annotate the Hebrew text with vowel information. The system that persisted was called the Tiberian system. It came from the Masoretes of Tiberias, a city near Galilee. Their name comes from מסורה `masorah` "tradition". The Aleppo Codex, pictured above, is one of the oldest surviving Hebrew Bibles that contained these marks. In fact, it's also one of the oldest copies of the whole Hebrew Bible, from around 920 CE. Until the Dead Sea Scrolls turned up in 1947, the oldest Hebrew Bibles we had were pointed copies from around this time. The scrolls are about a thousand years older, and they're unpointed (without diacritics).
 
-The Tiberians wrote down distinct marks for each sound based on what they used at the time. From what you know about pronunciation, you know that sounds change over time, so what Modern Hebrew speakers use is actually more simplified than what the Tiberians used. In Modern Hebrew, there are only five vowel sounds.
+The Tiberians wrote down distinct marks for each sound based on what they used at the time. From what you know about pronunciation, you know that sounds change over time, so what Modern Hebrew speakers use is actually more simplified than what the Tiberians used, as you've seen in the chart above.
 
-This means that the Tiberians also wrote down different sounds than those spoken by first-century Jews. It's impossible to know for sure, but Origen, in his six-column Bible, the Hexapla, included a copy of the Hebrew Bible spelled out in Greek letters (called the Secunda because it was the second column of the Hexapla). This gives us a clue about how the vowels sounded in the centuries around Jesus' time, because Greek encodes vowels. For example, where the Tiberians wrote a Sheva (a reduced vowel), the Secunda sometimes has a full vowel and sometimes none at all.
+We also know the Tiberians wrote down different sounds than first-century Jews used. We can't know exactly how those sounded, but Origen, in his six-column Bible, the Hexapla, included a copy of the Hebrew Bible spelled out in Greek letters (called the Secunda because it was the second column of the Hexapla). This gives us a clue about how the vowels sounded in the centuries around Jesus' time, because Greek encodes vowels. For example, where the Tiberians wrote a Sheva (a reduced vowel), the Secunda sometimes has a full vowel and sometimes none at all.
 
 ![A page of the Hexapla from the Cairo Genizah: faded Greek columns of Psalm 22, under later Hebrew writing. The column on the left is the Secunda, the Hebrew spelled out in Greek letters.](images/hexapla-psalm-22.jpg)
 
@@ -20,14 +29,7 @@ This means that the Tiberians also wrote down different sounds than those spoken
 
 For that reason, I'm not too keen about fixating on the vowel marks. Also, because nobody speaks the Tiberian pronunciation natively anymore, we're going to be using a pronunciation closer to Modern Hebrew for all of our voice files.
 
-We will still learn the Tiberian system, because it's going to help you read a Hebrew Bible manuscript out loud. But you will notice that I care much less about the vowel marks than a seminary Hebrew textbook, and I think you should as well.
-
-Here's each vowel marking (in red). The Alef (א) is used as an example, which is helpful because in Modern Hebrew it's silent.
-
-![Every vowel mark, in red on Alef, with its name and sound: Kamats, Patah, Tsere, Seggol, Hirik, Holam, Kubbuts, Sheva, Hataf patah, Hataf seggol and Hataf kamats. Tap one to hear it. A header says which pronunciation the sounds are in. It starts with Tiberian, the Masoretes' own, then changes to Modern, and the sounds that changed are highlighted: Kamats and Patah are both a, Tsere and Seggol both e, and Sheva and the hataf vowels lose their extra-short sounds.](demo:vowel-chart?pronunciation=tiberian,modern)
-
-1. This is how the Masoretes of Tiberias said each vowel mark, around 900 CE: seven full vowel sounds, plus extra-short ones for Sheva and the hataf vowels.
-2. Modern Hebrew has just five, so the highlighted sounds merged: Kamats and Patah are both `a`, and Tsere and Seggol are both `e`. This course uses the Modern sounds.
+We will still learn the Tiberian system, because in the end it will help you learn how to read the Hebrew Bible. The only real alternative is to not teach diacritics at all, and I think that the utility of the Tiberian system is worth the pain of learning them. I'll be clear, though, that I find the system to be fairly flawed, and I'd use a different vowel marking system if a better one existed. So I'm holding the system fairly lightly, and I think you should too.
 
 Now we've been introduced to the Tiberian vowel marking system. We'll next see how they apply to letters.
 
