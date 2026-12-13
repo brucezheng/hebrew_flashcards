@@ -444,8 +444,8 @@ export type PageWay = 'ask' | 'next';
  * presses, and `other`, a second button beside it, if there is one. A page that
  * asks nothing just goes on. One that asks something asks it, with no way past,
  * until the lesson is complete; then going on comes first and asking second. On
- * the dev server (`dev`) going on to the next page is always offered, to get
- * around while writing. The last page has no next page, so it offers no way
+ * the dev server, or with Unlock all lessons on (`dev`), going on to the next
+ * page is always offered, to get around while writing and testing. The last page has no next page, so it offers no way
  * past what it asks.
  */
 export function pageWays(

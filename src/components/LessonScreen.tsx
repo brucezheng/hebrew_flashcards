@@ -63,6 +63,7 @@ import { He, PlayButton } from './Hebrew';
 import { LetterChart } from './LetterChart';
 import { PracticeStats } from './PracticeStats';
 import { Confetti } from './Confetti';
+import { useUnlockAll } from './DevChips';
 import { StreakUp } from './Streak';
 import { TeachCard } from './TeachCard';
 import { isTypingTarget } from './StudySession';
@@ -222,7 +223,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const finishPage = (page: number) => beginExercise(page, 0);
 
   /** Reading lessons: page `page`'s main way on (Enter) and the other, if any (see pageWays). */
-  const ways = (page: number) => pageWays(lesson, page, completed, import.meta.env.DEV);
+  const unlockAll = useUnlockAll();
+  const ways = (page: number) => pageWays(lesson, page, completed, import.meta.env.DEV || unlockAll);
 
   /** Reading lessons: on from page `page` by `way`. Going on past something the page asks skips it. */
   const goOn = (page: number, way: PageWay) => {
@@ -446,8 +448,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const otherPageButton = (page: number) => {
     const { main, other } = ways(page);
     if (!other) return null;
-    // Going on is second only on the dev server, before the lesson is complete.
-    const title = other === 'next' && main === 'ask' ? 'Dev only: skip what this page asks' : undefined;
+    // Going on is second only on the dev server or with Unlock all lessons on, before the lesson is complete.
+    const title = other === 'next' && main === 'ask' ? 'For testing: skip what this page asks' : undefined;
     return (
       <button type="button" className="secondary" title={title} onClick={() => goOn(page, other)}>
         {wayLabel(page, other)}
