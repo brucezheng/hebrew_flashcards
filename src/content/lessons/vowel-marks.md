@@ -44,7 +44,7 @@ Now we've been introduced to the Tiberian vowel marking system. We'll next see h
 
 You saw that vowel marks go under (or over) the letter. This is kind of like a subscript or superscript in English.
 
-![V squared, V with a small 2 up and to its right, next to Vet with a Patah under it, read va, with the Patah in red](images/ink/vowel-mark-superscript.png)
+![H₂O with the small 2 below the line in red, labelled 2 (Subscript), next to Vet with a Patah under it in red, labelled Patah (Diacritic)](images/ink/vowel-mark-subscript.png)
 
 The vowel mark is also applied layered on top of other diacritics. For example:
 
