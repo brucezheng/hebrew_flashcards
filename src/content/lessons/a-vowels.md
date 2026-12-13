@@ -22,6 +22,8 @@ Patah is just a flat line under the letter. It looks like the Kamats but with a 
 
 Hataf patah is a Patah with two dots next to it. The two dots mean that the vowel they're next to is reduced.
 
+The name says so too: חֲטַף `ẖataf` means "snatched", because the vowel is said so quickly it's snatched away. So Hataf patah is a snatched Patah.
+
 You'll almost only see this under specific letters, א ה ח ע. These are called the gutturals, because they're made with the throat (Alef and Ayin used to make throat-y sounds).
 
 ## Complete
