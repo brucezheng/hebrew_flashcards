@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from './audio/speaker';
 import { useSpeaker } from './audio/useSpeaker';
 import { cloud } from './cloud/cloud';
@@ -45,6 +45,9 @@ export function App() {
   }, [allLessons, decks]);
   const router = useRouter(known);
   const { route, navigate, up } = router;
+  // Up a level from a screen's own Home button. Not `up` itself: a click handler
+  // would pass it the click event, which it would take for the screen to go to.
+  const exit = useCallback(() => up(), [up]);
   const run = router.state.run ?? 0;
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
@@ -422,7 +425,7 @@ export function App() {
               mode={route.mode}
               autoPlay={settings.autoPlay}
               onGrade={onGrade}
-              onExit={up}
+              onExit={exit}
               onRestart={() => navigate(route, { replace: true, state: { run: run + 1, queue: planQueue(deck.id, route.mode, route.group) } })}
             />
           )}
@@ -450,7 +453,7 @@ export function App() {
               onPractice={recordPractice}
               streak={streak}
               onOpen={openLesson}
-              onExit={up}
+              onExit={exit}
               page={route.page}
               onPage={openPage}
             />
