@@ -1141,5 +1141,8 @@ describe('the o and u vowels', () => {
     for (const q of practice.queue.filter((q) => q.syllable && q.item.name === 'Hataf kamats')) expect(['א', 'ה', 'ח', 'ע']).toContain(stripPoints(q.syllable!.letterForm));
     // Holam never goes on Vav: that's Holam vav, a vowel letter.
     expect(ou.syllables[ou.items[0].id].some((x) => stripPoints(x.letterForm) === 'ו')).toBe(false);
+    // Nor on Sin, whose dot would hide it: only on Shin.
+    expect(ou.syllables[ou.items[0].id].filter((x) => stripPoints(x.letterForm) === 'ש').map((x) => x.card.name)).toEqual(['Shin']);
+    expect(ou.syllables[ou.items[2].id].filter((x) => stripPoints(x.letterForm) === 'ש').map((x) => x.card.name)).toEqual(['Shin', 'Sin']);
   });
 });

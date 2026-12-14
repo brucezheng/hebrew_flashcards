@@ -12,7 +12,7 @@ The rows look a bit gappy this time. There's no short *o* mark and no long *u* m
 
 Holam is a single dot above the letter, up at its top left. It's the long *o* vowel.
 
-That's the same dot as the one on top of Holam vav (וֹ). You can even see it in Holam's own name: חוֹלָם `ẖolam`.
+That's the same dot as the one on top of Holam vav (וֹ), which is how Holam's own name is spelled: חוֹלָם `ẖolam`.
 
 ## Hataf kamats
 

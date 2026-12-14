@@ -170,17 +170,21 @@ export function taughtLetter(letter: string, byLetter: Map<string, LetterEntry>,
   };
 }
 
+/** Holam, whose dot above the letter would hide in Sin's. */
+const HOLAM = '\u05B9';
+
 /** The letters with a dagesh form that sounds different (בּ b, ב v): a syllable on one is read both ways. */
 const HARDENED = ['ב', 'כ', 'פ'];
 
 /**
  * Every syllable a vowel mark makes, on every letter it goes on (lettersFor):
- * ב כ פ with and without their dagesh, ש as Shin and as Sin.
+ * ב כ פ with and without their dagesh, ש as Shin and as Sin (Holam only on Shin).
  */
 export function syllablesOf(vowel: VowelEntry, byLetter: Map<string, LetterEntry>): Syllable[] {
   return lettersFor(vowel).flatMap((letter) => {
     if (HARDENED.includes(letter)) return [false, true].map((dagesh) => syllable(letter, { dagesh }, vowel, byLetter));
-    if (letter === 'ש') return (['shin', 'sin'] as const).map((dot) => syllable(letter, { dot }, vowel, byLetter));
+    // Holam's dot sits where Sin's does, so שׂ with Holam looks like a bare שׂ: it's only asked on Shin.
+    if (letter === 'ש') return (vowel.sign === HOLAM ? (['shin'] as const) : (['shin', 'sin'] as const)).map((dot) => syllable(letter, { dot }, vowel, byLetter));
     return [syllable(letter, {}, vowel, byLetter)];
   });
 }
