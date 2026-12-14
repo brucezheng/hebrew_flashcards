@@ -668,6 +668,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   if (phase.name === 'check' && question) {
     const right = chosen === answerOf(question);
     const last = phase.index === lesson.items.length - 1;
+    // Right, with another step to go for this letter or vowel mark (its other sound, or its length): just "Next".
+    const moreSteps = nextCheckStep(lesson.items[phase.index], phase.step) !== null;
     return (
       <div className="lesson" data-testid="lesson-check">
         {heading}
@@ -678,7 +680,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         {chosen && (
           <div className="actions">
             <button type="button" className="primary wide" onClick={proceedCheck}>
-              {right ? (last ? `See all the ${noun}s` : `Next ${noun}`) : 'Look at it again'} <kbd>Enter</kbd>
+              {right ? (moreSteps ? 'Next' : last ? `See all the ${noun}s` : `Next ${noun}`) : 'Look at it again'} <kbd>Enter</kbd>
             </button>
           </div>
         )}
@@ -960,8 +962,8 @@ function QuestionCard({ question, chosen, onChoose, lesson }: { question: Questi
 }
 
 /**
- * A vowel mark's length: it's shown, with its name, and you pick long, short
- * or extra-short. A miss shows each of the lesson's vowel marks with its
+ * A vowel mark's length: the mark is shown (not its name), and you pick long,
+ * short or extra-short. A miss shows each of the lesson's vowel marks with its
  * length, so the difference is right there.
  */
 function LengthQuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
@@ -989,9 +991,7 @@ function LengthQuestionCard({ question, chosen, onChoose, lesson }: { question: 
       {chosen && (
         <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
           <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
-          <p>
-            {item.name} is {lengthLabel(item.length!).toLowerCase()}.
-          </p>
+          <p>{ui('quiz.length-answer').text.trim().replaceAll('{name}', item.name).replaceAll('{length}', lengthLabel(item.length!).toLowerCase())}</p>
           {!right && (
             <div className="compare">
               {lesson.items
@@ -1193,7 +1193,8 @@ function SyllableQuestionCard({
         right={right}
         specials={specials}
         sendBack={sendBack}
-        tooLong={(text) => normalizeAnswer(text).length > Math.max(...syllableReadings(s).map((r) => r.length)) + 2}
+        // A name (`kamats`) is long too, but it gets its own note on Check, so it isn't held back here.
+        tooLong={(text) => normalizeAnswer(text).length > Math.max(...syllableReadings(s).map((r) => r.length)) + 2 && syllableSlip(s, text, lesson.known) !== 'name'}
         longNote="quiz.syllable-long"
         onAnswer={onAnswer}
         onGiveUp={() => onAnswer('')}
@@ -1207,7 +1208,7 @@ function SyllableQuestionCard({
           {vowelOff && <RichText text={ui('quiz.syllable-vowel-off').text.replaceAll('{vowel}', item.name).replaceAll('{translit}', vowelTranslit)} />}
           <p>
             <He className="inline-he">{s.form}</He> reads <Translits readings={syllableReadings(s).slice(0, 1)} />: <He className="inline-he">{s.letterForm}</He> {s.card.name}{' '}
-            {s.consonant ? <Translit text={s.consonant} /> : <span className="muted">(silent at the start)</span>}, then {item.name} <Translit text={vowelTranslit} />.
+            {s.consonant ? <Translit text={s.consonant} /> : <span className="muted">{ui('quiz.syllable-silent').text.trim()}</span>}, then {item.name} <Translit text={vowelTranslit} />.
             {!right && !gaveUp && (
               <span className="muted">
                 {' '}

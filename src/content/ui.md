@@ -142,6 +142,10 @@ Which vowel mark is this?
 
 What's the length of this vowel?
 
+## quiz.length-answer
+
+{name} is {length}.
+
 ## quiz.syllable-prompt
 
 How does this read? Type the letter and its vowel together.
@@ -165,6 +169,10 @@ That's a bit long for one letter and a vowel. Just a few characters, like `ba`!
 ## quiz.syllable-vowel-off
 
 You read the letter right! The vowel is {vowel}, which reads `{translit}`.
+
+## quiz.syllable-silent
+
+(silent at the start)
 
 ## quiz.sound-one-prompt
 
