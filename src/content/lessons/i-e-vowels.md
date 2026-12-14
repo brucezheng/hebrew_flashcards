@@ -6,15 +6,9 @@ Next up are the vowels that make an `i` or an `e` sound. There are four of them:
 
 This time there are two qualities to keep apart. Hirik is the only *i* vowel. Tsere, Seggol and Hataf seggol are all *e* vowels, and they line up just like the *a* vowels did: one long, one short and one extra-short.
 
-In the pronunciation we're using, all three *e* vowels sound the same, `e` as in *bed*. The Tiberians did say them differently, though: Tsere was a closed *e*, a bit like the vowel in *they*, and Seggol an open *ɛ*, like the one in *bed*. That's where the two marks came from, even though most people today don't tell them apart.
-
-Since there's more than one quality now, the quick checks will ask one new thing: whether each vowel is an *i* or an *e*.
-
 ## Hirik
 
 Hirik is a single dot under the letter. It makes an `i` sound, like the *i* in *machine*, and it's short.
-
-Later on you'll see it with a Yod after it (ִי), and then grammar books call it long. That Yod is a vowel letter, which we'll get to in another lesson.
 
 ## Tsere
 
