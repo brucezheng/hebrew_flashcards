@@ -22,7 +22,7 @@ import { StreakBadge } from './components/Streak';
 import { entryState, goBack, Link, RouterProvider, useRouter, whenSettled } from './router/router';
 import { resolveRoute, routePath, type Known, type Route } from './router/routes';
 import { content } from './data';
-import { courseLetters } from './data/alphabet';
+import { courseLetters, vowels } from './data/alphabet';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
@@ -35,7 +35,7 @@ import { mergeRemote } from './engine/sync';
 
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
-  const sections = useMemo(() => buildCourse(course, courseLetters), []);
+  const sections = useMemo(() => buildCourse(course, courseLetters, vowels), []);
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
   const [saved, setSaved] = useState(loadState);
   const known = useMemo<Known>(() => {

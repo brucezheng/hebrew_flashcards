@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { findCopy, ui } from '../copy/content';
+import { findCopy, ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { isMark, stripPoints } from '../engine/hebrew';
 import { lookAlikeKey, readingsOf, type MixUp, type WordLetter } from '../engine/words';
@@ -25,6 +25,8 @@ interface Props {
    * nothing to check, so a word, a name or "b or v" never counts as an answer.
    */
   tooLong?: (typed: string) => boolean;
+  /** What the box says while the answer is too long (default: too long for one letter). */
+  longNote?: UiKey;
   onAnswer: (typed: string) => void;
   /** If given, an "I don't know" button: answers with nothing, so the answer is shown. */
   onGiveUp?: () => void;
@@ -38,7 +40,7 @@ interface Props {
  * A box to type a transliteration in. Enter checks, then Enter again
  * continues. Give it a new `key` for each question, so it starts empty.
  */
-export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit }: Props) {
+export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, longNote = 'quiz.letter-long', onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit }: Props) {
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<ReactNode | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -135,7 +137,7 @@ export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, onA
         {/* A validation line under the box, as a sign-up form has; the note below the form is for after Check. */}
         {long && (
           <div id="word-input-too-long" className="word-input-hint" data-testid="answer-too-long" role="status">
-            <Markdown copy={ui('quiz.letter-long')} />
+            <Markdown copy={ui(longNote)} />
           </div>
         )}
         {specials.length > 0 && (

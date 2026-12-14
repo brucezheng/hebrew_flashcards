@@ -35,20 +35,21 @@ Source: the "2006" column of the comparison table in Wikipedia's [Romanization o
 
 | Written | Vowels |
 |---|---|
-| a | patah, qamets, hateph patah, qamets he (ָה, the ה not written) |
-| e | segol, tsere, hateph segol, tsere yod (ֵי), segol yod (ֶי), vocal shewa |
-| i | hireq, hireq yod (ִי) |
-| o | holem, holem vav (וֹ), qamets hatuf, hateph qamets |
-| u | qibbuts, shuruk (וּ) |
-| not written | silent shewa: מִשְׁפָּט mishpat |
+| a | patah, kamats, hataf patah, kamats he (ָה, the ה not written) |
+| e | seggol, tsere, hataf seggol, tsere yod (ֵי), seggol yod (ֶי), vocal sheva |
+| i | hirik, hirik yod (ִי) |
+| o | holam, holam vav (וֹ), kamats hatuf, hataf kamats |
+| u | kubbuts, shuruk (וּ) |
+| not written | silent sheva: מִשְׁפָּט mishpat |
 
 ## Other rules
 
 - **Vowel length isn't marked.** On the vowel cards, the Type line (long, short, reduced) carries it.
-- **Vocal shewa is always e** (בְּרִית berit), even where everyday speech drops it.
+- **Vocal sheva is always e** (בְּרִית berit), even where everyday speech drops it.
 - **Doubled letters** (dagesh forte) are written twice: בָּתִּים battim. Two-letter spellings aren't doubled: אִשָּׁה isha.
 - **Furtive patah** is written where it's said, before the final letter: רוּחַ ruaẖ.
 - **Letter names** use the same spelling: Vav, Samekh, Kof. Het keeps its usual English name; its Hebrew name is transliterated ẖet.
+- **Vowel names** do too, with ẖ written h as in Het: Kamats, Patah, Seggol, Hirik, Holam, Kubbuts, Sheva, Hataf patah (Hebrew names kamats, pataẖ, seggol, ẖirik, ẖolam, kubbuts, sheva, ẖataf pataẖ).
 
 ## Letters with two sounds in the lessons and practice
 

@@ -99,7 +99,7 @@ export function vowelOnCarrier(vowel: VowelEntry, content: Content): string {
   return nfc((vowel.carrier ?? content.vowelCarrier) + vowel.sign);
 }
 
-/** e.g. 'A-class, long'; shewa is just 'reduced'. */
+/** e.g. 'A-class, long'; sheva is just 'reduced'. */
 export function vowelKindLabel(vowel: VowelEntry): string {
   const kind = vowel.kind === 'vowel letter' ? 'long, with a vowel letter' : vowel.kind;
   return vowel.vowelClass ? `${vowel.vowelClass}-class, ${kind}` : kind;

@@ -65,7 +65,11 @@ export interface VowelEntry {
   /** Transliteration of the vowel alone: 'a', 'e'. */
   translit: string;
   sound: string;
-  /** Vowel class; shewa has none. */
+  /** Its Hebrew name, pointed: the audio button speaks it. Needed for a vowel a lesson teaches. */
+  hebrewName?: string;
+  /** Transliteration of the Hebrew name: 'kamats'. */
+  nameTranslit?: string;
+  /** Vowel class; sheva has none. */
   vowelClass?: VowelClass;
   /** 'vowel letter' = long vowel written with a mater lectionis (ִי, וֹ, ָה…). */
   kind: 'long' | 'short' | 'reduced' | 'vowel letter';
@@ -97,20 +101,25 @@ export type PageExercise =
 
 /**
  * 'reading': pages of text, each optionally followed by true/false questions.
- * 'letters': teaches letters, then quizzes them. 'review': quizzes every letter
+ * 'letters': teaches letters, then quizzes them. 'vowels': the same for vowel
+ * marks, whose practice reads each one on a letter. 'review': quizzes every letter
  * from the earlier lessons of its section, or from `reviewFrom` on.
  * 'words': type the transliteration of words drawn from a word bank; meant to
  * be repeated, in rounds, with different words each time. A bank of single
  * letters makes it a letters practice: every round asks each letter on its own.
  */
-export type LessonKind = 'reading' | 'letters' | 'review' | 'words';
+export type LessonKind = 'reading' | 'letters' | 'vowels' | 'review' | 'words';
 
 /**
  * How a practice question asks about a letter. 'name': the letter is shown,
  * choose its name. 'letter': the name is given, choose the letter. 'translit':
- * the letter is shown, type its transliteration.
+ * the letter is shown, type its transliteration. 'length', for a vowel mark
+ * only: it's shown, choose its length (long, short or extra-short).
  */
-export type Direction = 'name' | 'letter' | 'translit';
+export type Direction = 'name' | 'letter' | 'translit' | 'length';
+
+/** A vowel mark's length, as grammar books label it: Sheva and the hataf vowels are extra-short ('reduced'). */
+export type VowelLength = 'long' | 'short' | 'reduced';
 
 /** A word in a word bank: unpointed letters, and how often it occurs in the text it comes from. */
 export interface WordBankEntry {
@@ -129,7 +138,7 @@ export interface LessonDef {
   intro: Copy;
   /** Heading of the first page, when the file starts with a "##" section instead of intro text. */
   introHeading?: string;
-  /** 'letters' lessons: the letters taught, in order. `letter` matches an entry in `letters`. */
+  /** 'letters' lessons: the letters taught, in order. `letter` matches an entry in `letters`. 'vowels' lessons: the vowel marks, by name ('Kamats'). */
   letters: { letter: string; tip: Copy }[];
   /** 'reading' lessons: the pages after the first, one per `##` section of the file. */
   pages: Copy[];

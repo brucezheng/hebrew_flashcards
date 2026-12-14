@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { copySections } from '../copy/content';
 import { content } from '../data';
-import { courseLetters } from '../data/alphabet';
+import { courseLetters, vowels } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
 import { GENESIS_1 } from '../data/genesis1';
 import { GLOSSES } from '../data/glosses';
@@ -64,7 +64,7 @@ function seeded(seed: number) {
 
 const table = letterTable(content.letters);
 const item = (word: string, count = 1) => wordItem({ word, count }, table);
-const words = lessonsIn(buildCourse(course, courseLetters)).find((l) => l.id === 'transliteration')!;
+const words = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'transliteration')!;
 
 describe('the word banks', () => {
   it('has every distinct word of the chapter, unpointed', () => {
@@ -109,7 +109,7 @@ describe('the word banks', () => {
   });
 
   it('glosses only words in the banks (Letter Variants adds Psalm 1)', () => {
-    const variants = lessonsIn(buildCourse(course, courseLetters)).find((l) => l.id === 'sight-reading-variants')!;
+    const variants = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-variants')!;
     const bank = new Set([...words.words, ...variants.words].map((w) => stripPoints(w.word)));
     expect(Object.keys(GLOSSES).filter((w) => !bank.has(w))).toEqual([]);
   });
@@ -615,7 +615,7 @@ describe('word practice', () => {
   });
 
   describe("shuffled, as in Sight Reading Letter Variants", () => {
-    const variants = lessonsIn(buildCourse(course, courseLetters)).find((l) => l.id === 'sight-reading-variants')!;
+    const variants = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-variants')!;
     const size = variants.rounds!.size!;
     const length = (ws: WordItem[]) => ws.reduce((n, w) => n + w.letters.length, 0) / ws.length;
 
@@ -680,7 +680,7 @@ describe('word practice', () => {
 });
 
 describe('letters practice (Sight Reading Letters)', () => {
-  const letters = lessonsIn(buildCourse(course, courseLetters)).find((l) => l.id === 'sight-reading-letters')!;
+  const letters = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-letters')!;
 
   it('asks every letter and final form each round, in a different order', () => {
     const all = letters.words.map((w) => w.word).sort();

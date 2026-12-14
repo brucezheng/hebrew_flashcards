@@ -44,6 +44,7 @@
 // `{ label, items }`, with one label under the whole set. `size` sets the
 // characters' font size, for sets that need to fit more in. `marks: 'red'` on an
 // item colours only its marks (vowel marks, dagesh), and the letter stays in ink.
+// `red` (a character index) on an item colours just that character, like the 2 in H₂O.
 //
 // An image with `flow` is a yes/no flow chart: a `question` in a box, splitting
 // into two `branches`, each an `answer` (with its `sound` in brackets) leading to
@@ -67,13 +68,13 @@ import { fileURLToPath } from 'node:url';
 import { PALEO_HEBREW_GLYPHS } from '../src/data/paleoHebrewGlyphs.ts';
 
 const IMAGES = [
-  // Vowel Marks: a vowel mark sits under its letter the way a superscript sits on x.
+  // Vowel Marks: a vowel mark sits under its letter the way the subscript 2 sits in H₂O.
   {
-    file: 'vowel-mark-superscript.png',
+    file: 'vowel-mark-subscript.png',
     lookalikes: {
       groups: [
-        [{ text: 'V²', name: 'V squared', sub: 'math' }],
-        [{ text: 'בַ', name: 'Vet + Patah', sub: 'va', marks: 'red' }],
+        [{ text: 'H₂O', name: '2 (Subscript)', red: 1 }],
+        [{ text: 'בַ', name: 'Patah (Diacritic)', marks: 'red' }],
       ],
     },
   },
@@ -504,8 +505,8 @@ function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, f
         const { label, items } = Array.isArray(group) ? { items: group } : group;
         const cells = items
           .map(
-            ({ text, name, sub, marks }) =>
-              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${marks === 'red' ? redMarks(text) : escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
+            ({ text, name, sub, marks, red }) =>
+              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${marks === 'red' ? redMarks(text) : red !== undefined ? paint(text, red, false) : escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
           )
           .join('');
         return label

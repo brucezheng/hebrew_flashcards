@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { courseLetters } from '../data/alphabet';
+import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
 import { buildCourse, lessonsIn, lockedBy, unlockedPractices } from './lessons';
 
-const allLessons = lessonsIn(buildCourse(course, courseLetters));
+const allLessons = lessonsIn(buildCourse(course, courseLetters, vowels));
 
 describe('unlockedPractices', () => {
   type Done = Record<string, unknown>;
