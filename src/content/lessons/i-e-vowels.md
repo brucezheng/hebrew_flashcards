@@ -26,7 +26,7 @@ Its name comes from an Aramaic word for "cluster of grapes", because that's what
 
 Hataf seggol is a Seggol with two dots next to it. Just like with Hataf patah, the two dots mean the vowel is reduced, so this is a snatched Seggol, the extra-short *e*.
 
-Like Hataf patah, you'll almost only see it under the gutturals, א ה ח ע. You've already seen one: אֱלֹהִים `elohim` "God" starts with it.
+Like Hataf patah, you'll almost only see it under the gutturals, א ה ח ע. You've already read one word that has it, without its vowels: אֱלֹהִים `elohim` "God" starts with one.
 
 Its Hebrew name doesn't start with a Hataf seggol, since חֲטַף `ẖataf` itself has a Hataf patah.
 
