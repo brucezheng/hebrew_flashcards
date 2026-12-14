@@ -63,6 +63,7 @@ export const UI_KEYS = [
   'lesson.vowels-hint',
   'lesson.vowels-practice-intro',
   'lesson.locked',
+  'lesson.skip-ask',
   'quiz.name-prompt',
   'quiz.letter-prompt',
   'quiz.translit-prompt',

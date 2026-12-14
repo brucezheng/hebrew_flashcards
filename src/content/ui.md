@@ -94,6 +94,10 @@ Now let's practice!
 
 Reading the letters quickly makes everything here a lot easier, so this one opens once you've finished that practice. Come back when it's done!
 
+## lesson.skip-ask
+
+For testing: skip what this page asks
+
 ## quiz.name-prompt
 
 What is this letter called?
