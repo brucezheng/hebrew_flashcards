@@ -27,7 +27,6 @@ import {
   syllableReadings,
   syllableSlip,
   tooLongForLetter,
-  VOWEL_LENGTHS,
   typedBoth,
   typedName,
   type CheckStep,
@@ -62,7 +61,7 @@ import {
   type WordPractice,
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
-import type { Copy } from '../engine/types';
+import type { Copy, VowelLength, VowelQuality } from '../engine/types';
 import type { StreakEvent } from '../engine/streak';
 import { useGoingBack } from '../router/router';
 import { ui } from '../copy/content';
@@ -75,7 +74,7 @@ import { PracticeStats } from './PracticeStats';
 import { Confetti } from './Confetti';
 import { useUnlockAll } from './DevChips';
 import { StreakUp } from './Streak';
-import { lengthLabel, TeachCard } from './TeachCard';
+import { lengthLabel, QualityLabel, TeachCard } from './TeachCard';
 import { isTypingTarget } from './StudySession';
 import { Translit, Translits } from './Translit';
 import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
@@ -180,7 +179,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const question =
     phase.name === 'practice' || pageLetters
       ? practice?.queue[0]
-      : phase.name === 'check' && (phase.step === 'letter' || phase.step === 'length')
+      : phase.name === 'check' && (phase.step === 'letter' || phase.step === 'quality' || phase.step === 'length')
         ? (checkQuestion ?? undefined)
         : undefined;
   /** A quick check's typed step: one of a letter's two transliterations, or the other. */
@@ -311,7 +310,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         ? { item, direction: 'letter', options: chooseOptions(item, lesson.known, lookAlikes) }
         : at.step === 'length'
           ? { item, direction: 'length', options: [] }
-          : null,
+          : at.step === 'quality'
+            ? { item, direction: 'quality', options: [], qualities: lesson.qualities }
+            : null,
     );
     setChosen(null);
     setTyped(null);
@@ -917,7 +918,7 @@ export function LetterList({ items, className }: { items: LessonItem[]; classNam
 
 function QuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
   const { item, direction, options } = question;
-  if (direction === 'length') return <LengthQuestionCard question={question} chosen={chosen} onChoose={onChoose} lesson={lesson} />;
+  if (direction === 'length' || direction === 'quality') return <GroupQuestionCard question={question} chosen={chosen} onChoose={onChoose} lesson={lesson} />;
   const vowel = !!item.carrier;
   return (
     <div className="card quiz-card" data-answer={item.id} data-direction={direction}>
@@ -962,28 +963,37 @@ function QuestionCard({ question, chosen, onChoose, lesson }: { question: Questi
 }
 
 /**
- * A vowel mark's length: the mark is shown (not its name), and you pick long,
- * short or extra-short. A miss shows each of the lesson's vowel marks with its
- * length, so the difference is right there.
+ * A vowel mark's length or quality: the mark is shown (not its name), and you
+ * pick long, short or extra-short, or one of the lesson's qualities (`i` or
+ * `e`). A miss shows each of the lesson's vowel marks with its length or
+ * quality, so the difference is right there.
  */
-function LengthQuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
+function GroupQuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
   const { item } = question;
+  const quality = question.direction === 'quality';
   const answer = answerOf(question);
   const right = chosen === answer;
+  /** An option's label: Long, or an italic *e*. */
+  const label = (choice: string) => (quality ? <QualityLabel quality={choice as VowelQuality} /> : lengthLabel(choice as VowelLength));
+  /** What a vowel mark is, in a sentence: "extra-short", or "*e*". */
+  const groupOf = (i: LessonItem) => (quality ? `*${i.quality}*` : lengthLabel(i.length!).toLowerCase());
+  const answerText = quality
+    ? ui('quiz.quality-answer').text.trim().replaceAll('{name}', item.name).replaceAll('{quality}', item.quality!)
+    : ui('quiz.length-answer').text.trim().replaceAll('{name}', item.name).replaceAll('{length}', groupOf(item));
   return (
-    <div className="card quiz-card" data-answer={answer} data-direction="length">
-      <Markdown copy={ui('quiz.length-prompt')} className="quiz-prompt" />
+    <div className="card quiz-card" data-answer={answer} data-direction={question.direction}>
+      <Markdown copy={ui(quality ? 'quiz.quality-prompt' : 'quiz.length-prompt')} className="quiz-prompt" />
       <div className="card-front">
         <ItemGlyph item={item} className="quiz-glyph" plain />
         {chosen && <PlayButton text={item.hebrewName} />}
       </div>
-      <div className="options options-lengths">
-        {VOWEL_LENGTHS.map((length, i) => {
-          const state = !chosen ? '' : length === answer ? 'right' : length === chosen ? 'wrong' : 'dim';
+      <div className={`options ${quality ? 'options-qualities' : 'options-lengths'}`}>
+        {choicesOf(question).map((choice, i) => {
+          const state = !chosen ? '' : choice === answer ? 'right' : choice === chosen ? 'wrong' : 'dim';
           return (
-            <button key={length} type="button" className={`option ${state}`} data-item={length} disabled={chosen !== null} onClick={() => onChoose(length)}>
+            <button key={choice} type="button" className={`option ${state}`} data-item={choice} disabled={chosen !== null} onClick={() => onChoose(choice)}>
               <kbd>{i + 1}</kbd>
-              {lengthLabel(length)}
+              {label(choice)}
             </button>
           );
         })}
@@ -991,16 +1001,16 @@ function LengthQuestionCard({ question, chosen, onChoose, lesson }: { question: 
       {chosen && (
         <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
           <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
-          <p>{ui('quiz.length-answer').text.trim().replaceAll('{name}', item.name).replaceAll('{length}', lengthLabel(item.length!).toLowerCase())}</p>
+          <RichText text={answerText} />
           {!right && (
             <div className="compare">
               {lesson.items
-                .filter((i) => i.length)
+                .filter((i) => (quality ? i.quality : i.length))
                 .map((i) => (
                   <figure key={i.id}>
                     <ItemGlyph item={i} plain />
                     <figcaption>
-                      {i.name}: {lengthLabel(i.length!).toLowerCase()}
+                      {i.name}: {quality ? <QualityLabel quality={i.quality!} /> : groupOf(i)}
                     </figcaption>
                   </figure>
                 ))}

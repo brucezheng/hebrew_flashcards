@@ -6,7 +6,7 @@
 import { isMark, nfc, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
-import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, WordBankEntry } from './types';
+import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
 import { lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
 import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
@@ -33,6 +33,11 @@ export interface LessonItem {
   carrier?: string;
   /** A vowel mark's length, as grammar books label it (its card's `kind`). */
   length?: VowelLength;
+  /**
+   * A vowel mark's quality (its card's `vowelClass`), only in a vowels lesson
+   * that teaches more than one, where it's asked: the a vowels are all `a`.
+   */
+  quality?: VowelQuality;
 }
 
 /** The vowel lengths, in the order a length question offers them. */
@@ -87,6 +92,11 @@ export interface Lesson {
    * every letter it goes on, for the practice's typed questions. Empty otherwise.
    */
   syllables: Record<string, Syllable[]>;
+  /**
+   * Vowels lessons: the qualities its vowel marks have, in the order they're
+   * taught (`i`, `e`), when there's more than one to tell apart. Empty otherwise.
+   */
+  qualities: VowelQuality[];
   /** Words lessons: how its rounds go. */
   rounds?: Rounds;
   /** ID of an earlier lesson that has to be complete before this one opens. */
@@ -160,19 +170,29 @@ export function taughtLetter(letter: string, byLetter: Map<string, LetterEntry>,
   };
 }
 
+/** Holam, whose dot above the letter would hide in Sin's. */
+const HOLAM = '\u05B9';
+
 /** The letters with a dagesh form that sounds different (בּ b, ב v): a syllable on one is read both ways. */
 const HARDENED = ['ב', 'כ', 'פ'];
 
 /**
  * Every syllable a vowel mark makes, on every letter it goes on (lettersFor):
- * ב כ פ with and without their dagesh, ש as Shin and as Sin.
+ * ב כ פ with and without their dagesh, ש as Shin and as Sin (Holam only on Shin).
  */
 export function syllablesOf(vowel: VowelEntry, byLetter: Map<string, LetterEntry>): Syllable[] {
   return lettersFor(vowel).flatMap((letter) => {
     if (HARDENED.includes(letter)) return [false, true].map((dagesh) => syllable(letter, { dagesh }, vowel, byLetter));
-    if (letter === 'ש') return (['shin', 'sin'] as const).map((dot) => syllable(letter, { dot }, vowel, byLetter));
+    // Holam's dot sits where Sin's does, so שׂ with Holam looks like a bare שׂ: it's only asked on Shin.
+    if (letter === 'ש') return (vowel.sign === HOLAM ? (['shin'] as const) : (['shin', 'sin'] as const)).map((dot) => syllable(letter, { dot }, vowel, byLetter));
     return [syllable(letter, {}, vowel, byLetter)];
   });
+}
+
+/** A vowel mark's quality: its vowel class, `a` to `u`. A lesson that asks quality needs one for every vowel mark it teaches. */
+function qualityOf(vowel: VowelEntry): VowelQuality {
+  if (!vowel.vowelClass) throw new Error(`${vowel.name} has no quality (\`vowelClass\`), so it can't share a lesson that asks about quality`);
+  return vowel.vowelClass.toLowerCase() as VowelQuality;
 }
 
 /**
@@ -227,6 +247,11 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
             return { vowel, item: vowelItem(vowel, tip) };
           })
         : [];
+      // The qualities taught here, in order: asked about only when there's more than one.
+      // (Sheva has none, so a lesson on Sheva alone asks no quality.)
+      const taughtQualities = [...new Set(lessonVowels.flatMap(({ vowel }) => (vowel.vowelClass ? [qualityOf(vowel)] : [])))];
+      const qualities = taughtQualities.length > 1 ? taughtQualities : [];
+      if (qualities.length > 0) for (const v of lessonVowels) v.item.quality = qualityOf(v.vowel);
       const items = vowelLesson
         ? lessonVowels.map((v) => v.item)
         : lesson.letters.map(({ letter, tip }): LessonItem => {
@@ -348,6 +373,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         asks: review ? (lesson.asks ?? DIRECTIONS) : [],
         words,
         syllables: Object.fromEntries(lessonVowels.map(({ vowel, item }) => [item.id, syllablesOf(vowel, byLetter)])),
+        qualities,
         rounds:
           lesson.kind === 'words'
             ? {
@@ -550,14 +576,24 @@ export function lessonsIn(sections: Section[]): Lesson[] {
 
 /** Practice rounds in a letters lesson, in order. */
 export const DIRECTIONS: Direction[] = ['name', 'letter', 'translit'];
-/** Practice rounds in a vowels lesson, in order: a round on each vowel mark's length before reading them on letters. */
-export const VOWEL_DIRECTIONS: Direction[] = ['name', 'letter', 'length', 'translit'];
+/**
+ * Practice rounds in a vowels lesson, in order: a round on each vowel mark's
+ * quality (in a lesson with more than one) and its length before reading them
+ * on letters.
+ */
+export const VOWEL_DIRECTIONS: Direction[] = ['name', 'letter', 'quality', 'length', 'translit'];
 
 export interface Question {
   item: LessonItem;
   direction: Direction;
-  /** The answer plus wrong answers, in display order. Empty for 'translit', which is typed, and 'length', which offers VOWEL_LENGTHS. */
+  /**
+   * The answer plus wrong answers, in display order. Empty for 'translit',
+   * which is typed, 'length', which offers VOWEL_LENGTHS, and 'quality', which
+   * offers `qualities`.
+   */
   options: LessonItem[];
+  /** A 'quality' question's choices: the qualities its lesson teaches (`i`, `e`). */
+  qualities?: VowelQuality[];
   /**
    * A vowel mark's 'translit' question: the mark on a letter, to read as a
    * syllable (בָּ, `ba`). The mark alone would just be its vowel, `a`.
@@ -605,16 +641,17 @@ export function chooseOptions(item: LessonItem, known: LessonItem[], lookAlikes:
   return shuffle([item, ...wrong], random);
 }
 
-/** A question's options: none for a transliteration, which is typed. */
+/** A question's options: none for a transliteration, which is typed, or a length or quality, which aren't letters. */
 const optionsFor = (item: LessonItem, direction: Direction, known: LessonItem[], lookAlikes: string[][], random: Random) =>
-  direction === 'translit' || direction === 'length' ? [] : chooseOptions(item, known, lookAlikes, random);
+  direction === 'translit' || direction === 'length' || direction === 'quality' ? [] : chooseOptions(item, known, lookAlikes, random);
 
-/** What a multiple-choice question offers, by id: letters (or vowel marks) for most, the lengths for a length question. */
+/** What a multiple-choice question offers, by id: letters (or vowel marks) for most, the lengths or qualities for those questions. */
 export const choicesOf = (question: Question): string[] =>
-  question.direction === 'length' ? VOWEL_LENGTHS : question.options.map((o) => o.id);
+  question.direction === 'length' ? VOWEL_LENGTHS : question.direction === 'quality' ? (question.qualities ?? []) : question.options.map((o) => o.id);
 
-/** The id of a multiple-choice question's right answer: the item's, or for a length question, its length. */
-export const answerOf = (question: Question): string => (question.direction === 'length' ? (question.item.length ?? '') : question.item.id);
+/** The id of a multiple-choice question's right answer: the item's, or for a length or quality question, its length or quality. */
+export const answerOf = (question: Question): string =>
+  question.direction === 'length' ? (question.item.length ?? '') : question.direction === 'quality' ? (question.item.quality ?? '') : question.item.id;
 
 /**
  * A letter as a one-letter word, so a typed transliteration can be checked
@@ -632,13 +669,14 @@ export function letterWord(item: LessonItem): WordItem {
  * The quick check straight after a letter's page. 'letter': pick it by its
  * name. Then, for a letter with two transliterations (ב b or v), 'one': type
  * either of them, and 'other': type the one not typed yet. For a vowel mark,
+ * 'quality': pick its quality (in a lesson that teaches more than one), and
  * 'length': pick its length.
  */
-export type CheckStep = 'letter' | 'one' | 'other' | 'length';
+export type CheckStep = 'letter' | 'one' | 'other' | 'quality' | 'length';
 
 /** The steps of a letter's (or vowel mark's) quick check, in order. */
 export function checkSteps(item: LessonItem): CheckStep[] {
-  if (item.length) return ['letter', 'length'];
+  if (item.length) return item.quality ? ['letter', 'quality', 'length'] : ['letter', 'length'];
   return item.also.length > 0 ? ['letter', 'one', 'other'] : ['letter'];
 }
 
@@ -713,6 +751,7 @@ export function tooLongForLetter(answer: string, known: Pick<WordLetter, 'transl
 export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Random = Math.random): Practice {
   const ask = (item: LessonItem, direction: Direction): Question => {
     const question: Question = { item, direction, options: optionsFor(item, direction, lesson.known, lookAlikes, random) };
+    if (direction === 'quality') question.qualities = lesson.qualities;
     const syllables = lesson.syllables[item.id];
     if (direction === 'translit' && syllables?.length) question.syllable = syllables[Math.floor(random() * syllables.length)];
     return question;
@@ -724,7 +763,8 @@ export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Ra
     );
   } else {
     queue = [];
-    for (const direction of lesson.kind === 'vowels' ? VOWEL_DIRECTIONS : DIRECTIONS) {
+    const directions = lesson.kind === 'vowels' ? VOWEL_DIRECTIONS.filter((d) => d !== 'quality' || lesson.qualities.length > 0) : DIRECTIONS;
+    for (const direction of directions) {
       const round = shuffle(lesson.practiceItems, random).map((item) => ask(item, direction));
       // Don't ask about the same letter twice in a row where two rounds meet.
       if (round.length > 1 && round[0].item === queue.at(-1)?.item) [round[0], round[1]] = [round[1], round[0]];

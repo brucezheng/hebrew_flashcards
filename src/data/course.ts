@@ -133,8 +133,11 @@ const OUTLINE: SectionOrder[] = [
           { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, wordOrder: 'shuffled', frequencyRoot: 3, freshInPlan: { seen: SIGHT_READING, count: 20 }, requires: 'transliteration' },
           // The vowel marks (niqqud), after the letter variants are done.
           { id: 'vowel-marks', kind: 'reading', requires: 'transliteration' },
-          // Then the vowel marks a group at a time, by quality (VOWEL_GROUPS): the a vowels first.
+          // Then the vowel marks a group at a time, by quality (VOWEL_GROUPS): the a vowels first,
+          // then two qualities a lesson. The vowel letters (ִי, וֹ, וּ) and Sheva come later.
           { id: 'a-vowels', kind: 'vowels', requires: 'transliteration' },
+          { id: 'i-e-vowels', kind: 'vowels', requires: 'transliteration' },
+          { id: 'o-u-vowels', kind: 'vowels', requires: 'transliteration' },
         ],
       },
     ],
@@ -275,8 +278,9 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
   if ((reviewFrom || asks) && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`reviewFrom\` or \`asks\``);
   if (asks?.length === 0) throw new Error(`Lesson ${id}: \`asks\` needs at least one way to ask`);
-  // 'length' is only for a vowel mark; a review asks about letters, which have none.
-  if (asks?.includes('length')) throw new Error(`Lesson ${id}: a review asks about letters, which have no \`length\` to ask`);
+  // 'length' and 'quality' are only for a vowel mark; a review asks about letters, which have neither.
+  for (const way of ['length', 'quality'] as const)
+    if (asks?.includes(way)) throw new Error(`Lesson ${id}: a review asks about letters, which have no \`${way}\` to ask`);
   if (roundsToComplete !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundsToComplete\``);
   if (roundsToComplete !== undefined && !(Number.isInteger(roundsToComplete) && roundsToComplete > 0)) throw new Error(`Lesson ${id}: \`roundsToComplete\` needs a whole number above 0, not ${roundsToComplete}`);
   if (roundSize !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundSize\``);
@@ -350,6 +354,12 @@ export const LOOK_ALIKES: string[][] = [
   ['ָ', 'ַ', 'ֲ', 'ֳ'],
   // Sheva, and the hataf vowels that have one in them
   ['ְ', 'ֲ', 'ֱ', 'ֳ'],
+  // Dots under the letter: Hirik, Tsere and Seggol, and Hataf seggol, which has a Seggol in it
+  ['ִ', 'ֵ', 'ֶ', 'ֱ'],
+  // Three dots under the letter: Seggol's in a triangle, Kubbuts' slanting
+  ['ֶ', 'ֻ'],
+  // One dot: Hirik under the letter, Holam above it
+  ['ִ', 'ֹ'],
   // A final form and its ordinary form
   ['כ', 'ך'],
   ['נ', 'ן'],

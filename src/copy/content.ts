@@ -76,6 +76,8 @@ export const UI_KEYS = [
   'quiz.vowel-prompt',
   'quiz.length-prompt',
   'quiz.length-answer',
+  'quiz.quality-prompt',
+  'quiz.quality-answer',
   'quiz.syllable-prompt',
   'quiz.syllable-no-vowel',
   'quiz.syllable-no-letter',

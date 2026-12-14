@@ -3177,6 +3177,16 @@ button.sound:focus-visible {
   }
 }
 
+/* A vowel mark's quality question: the lesson's qualities (i, e) side by side, even on a phone. */
+.options.options-qualities {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.options-qualities .vowel-quality {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
 /* A vowel mark on Alef (ItemGlyph): the mark is what tells them apart, and it's small, so bigger. */
 .options-letters .option .vowel-glyph {
   font-size: 3.2rem;
