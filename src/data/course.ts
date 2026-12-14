@@ -137,6 +137,7 @@ const OUTLINE: SectionOrder[] = [
           // then two qualities a lesson. The vowel letters (ִי, וֹ, וּ) and Sheva come later.
           { id: 'a-vowels', kind: 'vowels', requires: 'transliteration' },
           { id: 'i-e-vowels', kind: 'vowels', requires: 'transliteration' },
+          { id: 'o-u-vowels', kind: 'vowels', requires: 'transliteration' },
         ],
       },
     ],
@@ -355,6 +356,10 @@ export const LOOK_ALIKES: string[][] = [
   ['ְ', 'ֲ', 'ֱ', 'ֳ'],
   // Dots under the letter: Hirik, Tsere and Seggol, and Hataf seggol, which has a Seggol in it
   ['ִ', 'ֵ', 'ֶ', 'ֱ'],
+  // Three dots under the letter: Seggol's in a triangle, Kubbuts' slanting
+  ['ֶ', 'ֻ'],
+  // One dot: Hirik under the letter, Holam above it
+  ['ִ', 'ֹ'],
   // A final form and its ordinary form
   ['כ', 'ך'],
   ['נ', 'ן'],

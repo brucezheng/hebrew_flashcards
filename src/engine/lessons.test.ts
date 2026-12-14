@@ -78,7 +78,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 3, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 10, []],
+          ['1.3', 'Diacritics', 11, []],
         ],
       ],
     ]);
@@ -283,7 +283,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -509,7 +509,7 @@ describe('Review: Letter Variants', () => {
   const variants = ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc);
 
   it('comes straight after Vav, then Sight Reading Letter Variants, then Vowel Marks and the vowels lessons end Diacritics', () => {
-    expect(sections[1].sections[2].lessons.slice(-6).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels']);
+    expect(sections[1].sections[2].lessons.slice(-7).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels']);
     expect(review.title).toBe('Review: Letter Variants');
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);
@@ -1112,5 +1112,34 @@ describe('the i and e vowels', () => {
 
   it('agrees with the vowel-groups demo on every quality', () => {
     for (const v of vowels.filter((v) => v.kind !== 'vowel letter' && v.vowelClass)) expect(VOWEL_GROUPS[v.name].quality).toBe(v.vowelClass!.toLowerCase());
+  });
+});
+
+describe('the o and u vowels', () => {
+  const ou = lesson('o-u-vowels');
+
+  it('teaches Holam, Hataf kamats and Kubbuts, each on Alef, with o and u to tell apart', () => {
+    expect(ou.kind).toBe('vowels');
+    expect(ou.requires).toBe('transliteration');
+    expect(ou.items.map((i) => i.name)).toEqual(['Holam', 'Hataf kamats', 'Kubbuts']);
+    expect(ou.items.map((i) => i.translit)).toEqual(['o', 'o', 'u']);
+    expect(ou.items.map((i) => i.length)).toEqual(['long', 'reduced', 'short']);
+    expect(ou.qualities).toEqual(['o', 'u']);
+    expect(ou.items.map((i) => i.quality)).toEqual(['o', 'o', 'u']);
+    for (const item of ou.items) {
+      expect(item.carrier).toBe('א');
+      expect(item.tip.text.trim()).not.toBe('');
+      expect(checkSteps(item)).toEqual(['letter', 'quality', 'length']);
+    }
+    expect(lessonPageCount(ou)).toBe(5);
+  });
+
+  it('asks every round, quality included, and reads Hataf kamats only on the gutturals', () => {
+    const practice = startPractice(ou, LOOK_ALIKES, seeded(2));
+    expect(practice.queue.map((q) => q.direction)).toEqual(VOWEL_DIRECTIONS.flatMap((d) => [d, d, d]));
+    for (const q of practice.queue.filter((q) => q.direction === 'quality')) expect(choicesOf(q)).toEqual(['o', 'u']);
+    for (const q of practice.queue.filter((q) => q.syllable && q.item.name === 'Hataf kamats')) expect(['א', 'ה', 'ח', 'ע']).toContain(stripPoints(q.syllable!.letterForm));
+    // Holam never goes on Vav: that's Holam vav, a vowel letter.
+    expect(ou.syllables[ou.items[0].id].some((x) => stripPoints(x.letterForm) === 'ו')).toBe(false);
   });
 });
