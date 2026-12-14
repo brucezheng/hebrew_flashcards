@@ -417,8 +417,6 @@ function paintBase(text, index) {
 }
 
 /** Red marks: the pointed text in red, with the bare letters in ink exactly on top, so only the marks show red. */
-/** `text` with its character at index `red` in red. */
-const redChar = (text, red) => Array.from(text).map((c, i) => (i === red ? `<span style="color:${RED}">${escape(c)}</span>` : escape(c))).join('');
 const redMarks = (text) => `<span class="stack"><span style="color:${RED}">${escape(text)}</span><span class="top">${escape(stripMarks(text))}</span></span>`;
 
 /** Colour every letter of `full` that `short` leaves out (matched in order, ignoring case). */
@@ -508,7 +506,7 @@ function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, f
         const cells = items
           .map(
             ({ text, name, sub, marks, red }) =>
-              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${marks === 'red' ? redMarks(text) : red !== undefined ? redChar(text, red) : escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
+              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${marks === 'red' ? redMarks(text) : red !== undefined ? paint(text, red, false) : escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
           )
           .join('');
         return label

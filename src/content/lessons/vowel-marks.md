@@ -69,7 +69,7 @@ The difference is that the Tiberians did distinguish those sounds with marks. So
 The two different characteristics are:
 
 - **Quality:** The type of vowel sound the mark makes. *a* vowels make an *a* sound, more or less.
-- **Length:** The *length* of the vowel. This is more of a concept that has become standard in Biblical Hebrew education for grammatical reasons, because even the Tiberians didn't pronounce vowels that way. For example, Hataf patah is clearly a shorter version of Patah (you can even see it in the IPA: [ă] vs [a]), but Kamats makes a *different* sound than Patah ([ɔ] vs [a]), not a longer one.
+- **Length:** The *length* of the vowel. This is more of a concept that has become standard in Biblical Hebrew education for grammatical reasons, because the Tiberians didn't always pronounce vowels that way. For example, Hataf patah is clearly a shorter version of Patah (you can even see it in the IPA: *ă* vs *a*), but Kamats makes a *different* sound than Patah (*ɔ* vs *a*), not a longer one.
 
 ![The vowel marks as tiles, with a Modern / Tiberian switch and two toggles. Quality sorts them into a row each for a, e, i, o and u, with Sheva, which has no vowel of its own, last. Length sorts them into columns: long (Kamats, Tsere, Holam), short (Patah, Seggol, Hirik, Kubbuts) and extra-short (Sheva and the three hataf vowels). Both together make a table. Tap a tile to hear it.](demo:vowel-groups)
 
@@ -92,7 +92,7 @@ This is probably the main thing that makes my course different from how Hebrew i
 - True: A letter can have a dagesh and a vowel mark at the same time.
   בַּ is Bet with a dagesh and a Patah, and it reads `ba`. This layering is part of what makes it hard to read!
 - False: Grammar books put Kamats and Patah in different quality groups.
-  They're both in the *a* group, even though the Tiberians said Kamats a little differently. What sets them apart is length: grammar books call Kamats long and Patah short.
+  They're both in the *a* group, even though the Tiberians said Kamats as a different sound (*ɔ*). Grammar books set them apart by length instead, calling Kamats long and Patah short.
 - True: Sometimes Sheva makes no sound at all.
   When it's silent, it just marks a letter with no vowel after it, closing the syllable.
 
