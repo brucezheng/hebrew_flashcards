@@ -524,21 +524,21 @@ export type PageWay = 'ask' | 'next';
  * The ways on from reading page `page` (0 is the first): `main`, the button Enter
  * presses, and `other`, a second button beside it, if there is one. A page that
  * asks nothing just goes on. One that asks something asks it, with no way past,
- * until the lesson is complete; then going on comes first and asking second. On
- * the dev server, or with Unlock all lessons on (`dev`), going on to the next
- * page is always offered, to get around while writing and testing. The last page has no next page, so it offers no way
- * past what it asks.
+ * until the lesson is complete; then going on comes first and asking second.
+ * With `canSkip` (on the dev server, or with Unlock all lessons on), going on to
+ * the next page is always offered, to get around while writing and testing. The
+ * last page has no next page, so it offers no way past what it asks.
  */
 export function pageWays(
   lesson: Pick<Lesson, 'kind' | 'exercises'>,
   page: number,
   completed: boolean,
-  dev: boolean,
+  canSkip: boolean,
 ): { main: PageWay; other: PageWay | null } {
   if (lesson.kind !== 'reading' || !lesson.exercises[page]?.[0]) return { main: 'next', other: null };
   if (completed) return { main: 'next', other: 'ask' };
   const last = page === lesson.exercises.length - 1;
-  return { main: 'ask', other: dev && !last ? 'next' : null };
+  return { main: 'ask', other: canSkip && !last ? 'next' : null };
 }
 
 /** Every lesson in a list of sections, in course order. */
