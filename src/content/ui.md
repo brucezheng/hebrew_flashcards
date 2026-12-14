@@ -146,6 +146,14 @@ What's the length of this vowel?
 
 {name} is {length}.
 
+## quiz.quality-prompt
+
+What's the quality of this vowel?
+
+## quiz.quality-answer
+
+{name} is one of the *{quality}* vowels.
+
 ## quiz.syllable-prompt
 
 How does this read? Type the letter and its vowel together.

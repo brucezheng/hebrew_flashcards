@@ -114,9 +114,14 @@ export type LessonKind = 'reading' | 'letters' | 'vowels' | 'review' | 'words';
  * How a practice question asks about a letter. 'name': the letter is shown,
  * choose its name. 'letter': the name is given, choose the letter. 'translit':
  * the letter is shown, type its transliteration. 'length', for a vowel mark
- * only: it's shown, choose its length (long, short or extra-short).
+ * only: it's shown, choose its length (long, short or extra-short). 'quality',
+ * for a vowel mark in a lesson that teaches more than one: choose its quality
+ * (`i` or `e`).
  */
-export type Direction = 'name' | 'letter' | 'translit' | 'length';
+export type Direction = 'name' | 'letter' | 'translit' | 'length' | 'quality';
+
+/** A vowel mark's quality, the kind of vowel it is: its `vowelClass`, in lower case. */
+export type VowelQuality = Lowercase<VowelClass>;
 
 /** A vowel mark's length, as grammar books label it: Sheva and the hataf vowels are extra-short ('reduced'). */
 export type VowelLength = 'long' | 'short' | 'reduced';

@@ -71,9 +71,9 @@ const VOWELS: VowelEntry[] = [
   // The basic signs, by class
   { sign: 'ָ', name: 'Kamats', hebrewName: 'קָמָץ', nameTranslit: 'kamats', translit: 'a', sound: 'a as in "father"', vowelClass: 'A', kind: 'long', example: { word: 'יָד', translit: 'yad', gloss: 'hand' } },
   { sign: 'ַ', name: 'Patah', hebrewName: 'פַּתַח', nameTranslit: 'pataẖ', translit: 'a', sound: 'a as in "father"', vowelClass: 'A', kind: 'short', example: { word: 'בַּת', translit: 'bat', gloss: 'daughter' } },
-  { sign: 'ֵ', name: 'Tsere', hebrewName: 'צֵירֵי', nameTranslit: 'tsere', translit: 'e', sound: 'e as in "they"', vowelClass: 'E', kind: 'long', example: { word: 'בֵּן', translit: 'ben', gloss: 'son' } },
+  { sign: 'ֵ', name: 'Tsere', hebrewName: 'צֵירֵי', nameTranslit: 'tsere', translit: 'e', sound: 'e as in "bed"', vowelClass: 'E', kind: 'long', example: { word: 'בֵּן', translit: 'ben', gloss: 'son' } },
   { sign: 'ֶ', name: 'Seggol', hebrewName: 'סֶגּוֹל', nameTranslit: 'seggol', translit: 'e', sound: 'e as in "bed"', vowelClass: 'E', kind: 'short', example: { word: 'מֶלֶךְ', translit: 'melekh', gloss: 'king' } },
-  { sign: 'ִ', name: 'Hirik', hebrewName: 'חִירִיק', nameTranslit: 'ẖirik', translit: 'i', sound: 'i as in "sit"', vowelClass: 'I', kind: 'short', example: { word: 'מִשְׁפָּט', translit: 'mishpat', gloss: 'judgment' } },
+  { sign: 'ִ', name: 'Hirik', hebrewName: 'חִירִיק', nameTranslit: 'ẖirik', translit: 'i', sound: 'i as in "machine"', vowelClass: 'I', kind: 'short', example: { word: 'מִשְׁפָּט', translit: 'mishpat', gloss: 'judgment' } },
   { sign: 'ֹ', name: 'Holam', hebrewName: 'חוֹלָם', nameTranslit: 'ẖolam', translit: 'o', sound: 'o as in "role"', vowelClass: 'O', kind: 'long', example: { word: 'כֹּהֵן', translit: 'kohen', gloss: 'priest' } },
   { sign: 'ֻ', name: 'Kubbuts', hebrewName: 'קֻבּוּץ', nameTranslit: 'kubbuts', translit: 'u', sound: 'u as in "rule"', vowelClass: 'U', kind: 'short', example: { word: 'שֻׁלְחָן', translit: 'shulẖan', gloss: 'table' } },
   { sign: 'ְ', name: 'Sheva', hebrewName: 'שְׁוָא', nameTranslit: 'sheva', translit: 'e', sound: 'a quick "uh", or silent', kind: 'reduced', example: { word: 'בְּרִית', translit: 'berit', gloss: 'covenant' } },

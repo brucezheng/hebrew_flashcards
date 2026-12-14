@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../data';
 import { courseLetters, vowels } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
+import { VOWEL_GROUPS } from '../data/vowelGroups';
 import { DAGESH, nfc, stripPoints } from './hebrew';
 import {
   DIRECTIONS,
@@ -77,7 +78,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 3, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 9, []],
+          ['1.3', 'Diacritics', 10, []],
         ],
       ],
     ]);
@@ -282,7 +283,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -507,8 +508,8 @@ describe('Review: Letter Variants', () => {
   const review = lesson('letter-variants-review');
   const variants = ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc);
 
-  it('comes straight after Vav, then Sight Reading Letter Variants, then Vowel Marks and the a vowels end Diacritics', () => {
-    expect(sections[1].sections[2].lessons.slice(-5).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels']);
+  it('comes straight after Vav, then Sight Reading Letter Variants, then Vowel Marks and the vowels lessons end Diacritics', () => {
+    expect(sections[1].sections[2].lessons.slice(-6).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels']);
     expect(review.title).toBe('Review: Letter Variants');
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);
@@ -974,7 +975,9 @@ describe('the a vowels', () => {
     }
   });
 
-  it('checks each vowel mark by its name, then its length: no typed steps, as each reads one way', () => {
+  it('checks each vowel mark by its name, then its length: no typed steps, as each reads one way, and no quality, as they share one', () => {
+    expect(a.qualities).toEqual([]);
+    expect(a.items.every((i) => i.quality === undefined)).toBe(true);
     for (const item of a.items) expect(checkSteps(item)).toEqual(['letter', 'length']);
     expect(a.items.map((i) => i.length)).toEqual(['long', 'short', 'reduced']);
   });
@@ -982,7 +985,8 @@ describe('the a vowels', () => {
   it('asks each vowel mark four ways: its name, by its name, its length, then on a letter it goes on', () => {
     const practice = startPractice(a, LOOK_ALIKES, seeded(3));
     expect(practice.queue).toHaveLength(12);
-    expect(practice.queue.map((q) => q.direction)).toEqual(VOWEL_DIRECTIONS.flatMap((d) => [d, d, d]));
+    // No quality round: they're all a.
+    expect(practice.queue.map((q) => q.direction)).toEqual(VOWEL_DIRECTIONS.filter((d) => d !== 'quality').flatMap((d) => [d, d, d]));
     for (const q of practice.queue.filter((q) => q.direction === 'length')) {
       expect(q.options).toEqual([]);
       expect(choicesOf(q)).toEqual(['long', 'short', 'reduced']);
@@ -1051,5 +1055,62 @@ describe('the a vowels', () => {
     // Not a look-alike, or both wrong
     expect(isNearSyllable(miss('בַּ', 'ma'))).toBe(false);
     expect(isNearSyllable(miss('בַּ', 'mo'))).toBe(false);
+  });
+});
+
+describe('the i and e vowels', () => {
+  const ie = lesson('i-e-vowels');
+
+  it('teaches Hirik, then the e vowels, each on Alef', () => {
+    expect(ie.kind).toBe('vowels');
+    expect(ie.requires).toBe('transliteration');
+    expect(ie.items.map((i) => i.name)).toEqual(['Hirik', 'Tsere', 'Seggol', 'Hataf seggol']);
+    expect(ie.items.map((i) => i.translit)).toEqual(['i', 'e', 'e', 'e']);
+    expect(ie.items.map((i) => i.length)).toEqual(['short', 'long', 'short', 'reduced']);
+    for (const item of ie.items) {
+      expect(item.carrier).toBe('א');
+      expect(item.tip.text.trim()).not.toBe('');
+    }
+    expect(lessonPageCount(ie)).toBe(6);
+  });
+
+  it('has two qualities to tell apart, in the order they are taught', () => {
+    expect(ie.qualities).toEqual(['i', 'e']);
+    expect(ie.items.map((i) => i.quality)).toEqual(['i', 'e', 'e', 'e']);
+    // Only the lesson's own vowel marks carry a quality; the wrong answers don't need one.
+    expect(ie.known.filter((k) => k.quality)).toHaveLength(4);
+  });
+
+  it('checks each vowel mark by its name, then its quality, then its length', () => {
+    for (const item of ie.items) {
+      expect(checkSteps(item)).toEqual(['letter', 'quality', 'length']);
+      expect(nextCheckStep(item, 'letter')).toBe('quality');
+      expect(nextCheckStep(item, 'quality')).toBe('length');
+      expect(nextCheckStep(item, 'length')).toBeNull();
+    }
+  });
+
+  it("asks a round on quality, offering the lesson's qualities, before the length round", () => {
+    const practice = startPractice(ie, LOOK_ALIKES, seeded(4));
+    expect(practice.queue).toHaveLength(4 * VOWEL_DIRECTIONS.length);
+    expect(practice.queue.map((q) => q.direction)).toEqual(VOWEL_DIRECTIONS.flatMap((d) => [d, d, d, d]));
+    for (const q of practice.queue.filter((q) => q.direction === 'quality')) {
+      expect(q.options).toEqual([]);
+      expect(choicesOf(q)).toEqual(['i', 'e']);
+      expect(answerOf(q)).toBe(q.item.quality);
+    }
+  });
+
+  it('keeps the choices when a missed quality question comes back', () => {
+    const practice = startPractice(ie, LOOK_ALIKES, seeded(7));
+    const at = practice.queue.findIndex((q) => q.direction === 'quality');
+    const queue = [...practice.queue.slice(at), ...practice.queue.slice(0, at)];
+    const after = advance({ ...practice, queue }, false, ie, LOOK_ALIKES, seeded(8));
+    const back = after.queue.find((q) => q.item === queue[0].item && q.direction === 'quality')!;
+    expect(choicesOf(back)).toEqual(['i', 'e']);
+  });
+
+  it('agrees with the vowel-groups demo on every quality', () => {
+    for (const v of vowels.filter((v) => v.kind !== 'vowel letter' && v.vowelClass)) expect(VOWEL_GROUPS[v.name].quality).toBe(v.vowelClass!.toLowerCase());
   });
 });

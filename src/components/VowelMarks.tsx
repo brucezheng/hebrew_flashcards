@@ -194,18 +194,22 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
  * extra-short, and both together make a table. The tiles slide to their new
  * places. Click a tile to hear it, as on the chart.
  *
- * `?quality=a` picks out a lesson's group: it starts sorted by quality, with
- * that group's tiles tinted, like a lesson's letters on the alphabet chart.
+ * `?quality=a` picks out a lesson's group (or groups, `?quality=i,e`): it
+ * starts sorted by quality, with that group's tiles tinted, like a lesson's
+ * letters on the alphabet chart.
  */
 export function VowelGroups({ alt, params = {} }: DemoProps) {
   const sp = useSpeaker();
   const [pronunciation, setPronunciation] = useState<Pronunciation>('modern');
   const from = usePreviousPronunciation(pronunciation);
-  const marked = params.quality?.trim().toLowerCase();
-  if (marked && !(QUALITIES as readonly string[]).includes(marked)) throw new Error(`vowel-groups: no quality "${params.quality}"`);
-  const [byQuality, setByQuality] = useState(!!marked);
-  // A lesson on one quality starts as the full table, so its vowels' lengths show too.
-  const [byLength, setByLength] = useState(!!marked);
+  const marked = (params.quality ?? '')
+    .split(',')
+    .map((q) => q.trim().toLowerCase())
+    .filter(Boolean);
+  for (const q of marked) if (!(QUALITIES as readonly string[]).includes(q)) throw new Error(`vowel-groups: no quality "${q}"`);
+  const [byQuality, setByQuality] = useState(marked.length > 0);
+  // A lesson's groups start as the full table, so its vowels' lengths show too.
+  const [byLength, setByLength] = useState(marked.length > 0);
   const layout = useMemo(() => groupLayout(MARKS.map((v) => v.name), { quality: byQuality, length: byLength }), [byQuality, byLength]);
   // In reading order, row by row, so a screen reader goes through them as they're laid out.
   const ordered = useMemo(
@@ -304,7 +308,7 @@ export function VowelGroups({ alt, params = {} }: DemoProps) {
                   else tiles.current.delete(v.name);
                 }}
                 type="button"
-                className={['letter-tile', playing === v.name && 'playing', marked && VOWEL_GROUPS[v.name].quality === marked && 'marked'].filter(Boolean).join(' ')}
+                className={['letter-tile', playing === v.name && 'playing', marked.includes(VOWEL_GROUPS[v.name].quality) && 'marked'].filter(Boolean).join(' ')}
                 style={{ gridRow: row, gridColumn: col }}
                 disabled={!sp.canPlay(key)}
                 title={`Hear "${v.name}"`}
