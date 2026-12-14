@@ -199,14 +199,14 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const skippedAsk = skippedPages.size > 0;
 
   /**
-   * Reading lessons: the end. After a time through that skipped what a page
-   * asks, the lesson is done, but there's no "Lesson complete" screen and no
-   * day of practice for the streak.
+   * Reading lessons: the end. A time through that skipped what a page asks
+   * (only offered for testing, see pageWays) just leaves: the lesson isn't
+   * marked complete, so testing changes no progress.
    */
   const finishReading = (skipped = skippedAsk) => {
+    if (skipped) return onExit();
     onComplete(lesson.id);
-    if (skipped) onExit();
-    else showDone();
+    showDone();
   };
 
   /** Reading lessons: the page after page `page` (0 is the first page), or the end of the lesson. */
@@ -448,8 +448,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const otherPageButton = (page: number) => {
     const { main, other } = ways(page);
     if (!other) return null;
-    // Going on is second only on the dev server or with Unlock all lessons on, before the lesson is complete.
-    const title = other === 'next' && main === 'ask' ? 'For testing: skip what this page asks' : undefined;
+    // Going on is second only for testing (see pageWays), before the lesson is complete.
+    const title = other === 'next' && main === 'ask' ? ui('lesson.skip-ask').text.trim() : undefined;
     return (
       <button type="button" className="secondary" title={title} onClick={() => goOn(page, other)}>
         {wayLabel(page, other)}

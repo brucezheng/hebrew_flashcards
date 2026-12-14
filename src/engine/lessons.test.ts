@@ -163,11 +163,11 @@ describe('pageWays', () => {
     expect(pageWays(reading, 0, false, false)).toEqual({ main: 'ask', other: null });
   });
 
-  it('offers going on past it, second, on the dev server', () => {
+  it('offers going on past it, second, for testing (dev server or Unlock all lessons)', () => {
     expect(pageWays(reading, 0, false, true)).toEqual({ main: 'ask', other: 'next' });
   });
 
-  it('offers no way past what the last page asks, even on the dev server', () => {
+  it('offers no way past what the last page asks, even for testing', () => {
     const endsWithQuiz = { kind: 'reading' as const, exercises: [[], [quiz]] };
     expect(pageWays(endsWithQuiz, 1, false, true)).toEqual({ main: 'ask', other: null });
   });
@@ -189,9 +189,9 @@ describe('pageWays', () => {
 
   it('just goes on from a page that asks nothing, and from a lesson that is not a reading', () => {
     for (const completed of [false, true]) {
-      for (const dev of [false, true]) {
-        expect(pageWays(reading, 1, completed, dev)).toEqual({ main: 'next', other: null });
-        expect(pageWays({ kind: 'letters', exercises: [] }, 0, completed, dev)).toEqual({ main: 'next', other: null });
+      for (const canSkip of [false, true]) {
+        expect(pageWays(reading, 1, completed, canSkip)).toEqual({ main: 'next', other: null });
+        expect(pageWays({ kind: 'letters', exercises: [] }, 0, completed, canSkip)).toEqual({ main: 'next', other: null });
       }
     }
   });

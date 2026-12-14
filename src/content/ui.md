@@ -86,6 +86,10 @@ Now it's time to practice! Take your time and don't beat yourself up if you don'
 
 Reading the letters quickly makes everything here a lot easier, so this one opens once you've finished that practice. Come back when it's done!
 
+## lesson.skip-ask
+
+For testing: skip what this page asks
+
 ## quiz.name-prompt
 
 What is this letter called?
