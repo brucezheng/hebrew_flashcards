@@ -275,6 +275,8 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
   if ((reviewFrom || asks) && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`reviewFrom\` or \`asks\``);
   if (asks?.length === 0) throw new Error(`Lesson ${id}: \`asks\` needs at least one way to ask`);
+  // 'length' is only for a vowel mark; a review asks about letters, which have none.
+  if (asks?.includes('length')) throw new Error(`Lesson ${id}: a review asks about letters, which have no \`length\` to ask`);
   if (roundsToComplete !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundsToComplete\``);
   if (roundsToComplete !== undefined && !(Number.isInteger(roundsToComplete) && roundsToComplete > 0)) throw new Error(`Lesson ${id}: \`roundsToComplete\` needs a whole number above 0, not ${roundsToComplete}`);
   if (roundSize !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundSize\``);

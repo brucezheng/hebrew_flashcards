@@ -81,7 +81,7 @@ export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPla
           </div>
           {item.length && (
             <div>
-              <dt>Length</dt>
+              <dt>{ui('vowels.length').text.trim()}</dt>
               <dd>{lengthLabel(item.length)}</dd>
             </div>
           )}
