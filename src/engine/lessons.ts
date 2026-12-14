@@ -185,9 +185,9 @@ export function syllablesOf(vowel: VowelEntry, byLetter: Map<string, LetterEntry
   });
 }
 
-/** A vowel mark's quality: its vowel class, `a` to `u`. Every vowel mark a lesson teaches has one. */
+/** A vowel mark's quality: its vowel class, `a` to `u`. A lesson that asks quality needs one for every vowel mark it teaches. */
 function qualityOf(vowel: VowelEntry): VowelQuality {
-  if (!vowel.vowelClass) throw new Error(`${vowel.name} has no quality (\`vowelClass\`) to teach it by`);
+  if (!vowel.vowelClass) throw new Error(`${vowel.name} has no quality (\`vowelClass\`), so it can't share a lesson that asks about quality`);
   return vowel.vowelClass.toLowerCase() as VowelQuality;
 }
 
@@ -244,7 +244,8 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
           })
         : [];
       // The qualities taught here, in order: asked about only when there's more than one.
-      const taughtQualities = [...new Set(lessonVowels.map(({ vowel }) => qualityOf(vowel)))];
+      // (Sheva has none, so a lesson on Sheva alone asks no quality.)
+      const taughtQualities = [...new Set(lessonVowels.flatMap(({ vowel }) => (vowel.vowelClass ? [qualityOf(vowel)] : [])))];
       const qualities = taughtQualities.length > 1 ? taughtQualities : [];
       if (qualities.length > 0) for (const v of lessonVowels) v.item.quality = qualityOf(v.vowel);
       const items = vowelLesson
