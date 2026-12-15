@@ -1,6 +1,6 @@
 # Sheva
 
-The last vowel mark is Sheva, and it's the strangest of the eleven.
+The last vowel mark is Sheva, and we saved the best (most interesting and confusing) for last!
 
 ![The vowel marks as tiles, sorted into a row for each quality and a column for each length, with Sheva picked out: alone in the last row, since it has no vowel of its own, in the extra-short column beside the hataf vowels. Tap a tile to hear it.](demo:vowel-groups?quality=none)
 
@@ -12,19 +12,19 @@ The symbol for Sheva is also found in the extra-short Hataf vowel marks we've al
 
 ![Sheva on Alef, then Hataf patah, Hataf seggol and Hataf kamats on Alef. The Sheva's two dots are in red in all four: in each hataf vowel, they sit to the right of its Patah, Seggol or Kamats.](images/ink/sheva-in-hataf.png)
 
-Hebrew phonetics involve a lot of vowel reduction, to the point where a vowel sound totally disappears. Sheva is the outcome of a vowel having been reduced to the point of barely being a vowel.
+Hebrew phonetics involve a lot of vowel reduction, to the point where a vowel sound can completely disappear. Sheva is the outcome of a vowel having been reduced to the point of barely being a vowel.
 
-This is sometimes caused by gluing prefixes or suffixes to words and moving around the emphasized syllable, which happens often in Hebrew. It can also happen over time due to natural changes in a language, so Sheva is often a vowel that is on its way to disappearing completely. In Modern Pronunciation, many vocal Shevas have become silent. Here's an example with the name שְׁלֹמֹה `shelomo` "Solomon".
+This is sometimes caused by gluing prefixes or suffixes to words and moving around the emphasized syllable, which happens often in Hebrew. It can also happen over time due to natural changes in a language. In Modern Pronunciation, many vocal Shevas have become silent. Here's an example with the name שְׁלֹמֹה `shelomo` "Solomon".
 
 ![The name Solomon from the Septuagint to today: a timeline of four points in time, and the name's pronunciation in IPA at the one picked, from ʃaloːˈmoː, written Σαλωμων, to today's ʃloˈmo. Picking another time moves the sounds to their new places: the first a shrinks to a quick a, turns into a quick e, and then drops out.](demo:sound-changes?word=shlomo)
 
 ### So what's the sound?
 
-Because the Sheva is a vowel on its way to oblivion, it never had one fixed sound. The Masoretes said it as a quick *a*, but its pronunciation changed depending on the letters around it. By the 1500s, most readers said a quick *e*. Today, Israelis say *e* or drop it altogether. Due to the fact that the Sheva is found on reduced vowels, it came to be associated with the idea of reduced or unstressed vowels in linguistics.
+Because the Sheva is a vowel on its way to oblivion, its pronunciation wasn't stable. The Masoretes said it as a quick *a*, but it changed depending on the letters around it. By the 1500s, most readers said a quick *e*. Today, Israelis say *e* or drop it altogether. Because Sheva marks reduced vowels, it came to be associated with the idea of reduced or unstressed vowels in linguistics.
 
-In English, many of our vowels become more *colorful* when we stress them. *The door* vs *THE door*: when you stress *THE*, the vowel REALLY sounds like an *ee* (*thee*), as opposed to the flat sound. This is because vowel sounds get reduced in English too. This reduced sound doesn't sound like any of the five vowels you were taught, it's totally flat and almost any vowel can get reduced to it. The vowel reduction in English is actually a thing that makes it hard to learn other languages, because in Spanish for example, this reduction doesn't happen and you have to pronounce every *a* like an *a*.
+In English, many of our vowels become more *colorful* when we stress them. *The door* vs *THE door*: when you stress *THE*, the vowel REALLY sounds like an *ee* (*thee*), as opposed to the flat sound. This is because vowel sounds get reduced in English too. This reduced sound doesn't sound like any of the five vowels you were taught; it's totally flat and almost any vowel can get reduced to it. This vowel reduction in English is something that causes native English speakers trouble when learning a language like Spanish. In Spanish you have to pronounce every *a* like an *a*, but English speakers tend to keep reducing them.
 
-Here's an [incredible YouTube video](https://www.youtube.com/watch?v=EaXYas58_kc) about what's going on in English. Did you know that you did this? I didn't. Native speakers do not consciously understand all of the super complicated things that they do when they speak their language.
+Here's an [incredible YouTube video](https://www.youtube.com/watch?v=EaXYas58_kc) about what's going on in English. If you're a native English speaker, did you know that you did this? I didn't. Native speakers are not aware of all of the super complicated things that they do when they speak their language.
 
 Anyway, when linguists wanted to name this vowel, guess what they called it? The *[schwa](https://en.wikipedia.org/wiki/Schwa)*! That's right, it's named after the Hebrew vowel.
 
