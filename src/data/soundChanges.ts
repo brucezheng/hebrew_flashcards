@@ -316,7 +316,53 @@ const JUSTICE: WordHistory = {
   ],
 };
 
-export const SOUND_HISTORIES: Record<string, WordHistory> = { reason: REASON, knight: KNIGHT, prove: PROVE, kokhav: KOKHAV, justice: JUSTICE };
+/**
+ * "Solomon", שלמה, whose first vowel wore down to a vocal Sheva and then to
+ * nothing. Its sounds, by id: sh; a (a, then a quick ă, then a quick ĕ, then
+ * gone); l; o1; m; o2. The first stage is how the Septuagint's translators heard
+ * it, inferred from their Greek spelling Σαλωμων (Greek had no sh, and they added
+ * an ending); the Masoretes' form follows Geoffrey Khan, and the Sephardi one
+ * Almoli (1519).
+ */
+const SHLOMO: WordHistory = {
+  id: 'shlomo',
+  stages: [
+    {
+      id: 'septuagint',
+      era: 'The Septuagint',
+      date: 'c. 200 BC',
+      spelling: 'Σαλωμων',
+      sounds: [...s('sh:ʃ', 'a:a', 'l:l', 'o1:oː'), stress(), ...s('m:m', 'o2:oː')],
+      soundsLike: 'shah-loh-MOH',
+    },
+    {
+      id: 'masoretes',
+      era: 'The Masoretes',
+      date: 'c. 900 AD',
+      spelling: 'שְׁלֹמֹה',
+      sounds: [...s('sh:ʃ', 'a:ă', 'l:l', 'o1:oː'), stress(), ...s('m:m', 'o2:oː')],
+      soundsLike: "sh'-loh-MOH, a quick a",
+    },
+    {
+      id: 'sephardi',
+      era: 'Sephardi reading',
+      date: '1500s',
+      spelling: 'שְׁלֹמֹה',
+      sounds: [...s('sh:ʃ', 'a:ĕ', 'l:l', 'o1:o'), stress(), ...s('m:m', 'o2:o')],
+      soundsLike: "sh'-loh-MOH, a quick e",
+    },
+    {
+      id: 'today',
+      era: 'Today',
+      date: '',
+      spelling: 'שלמה',
+      sounds: [...s('sh:ʃ', 'l:l', 'o1:o'), stress(), ...s('m:m', 'o2:o')],
+      soundsLike: 'shloh-MOH',
+    },
+  ],
+};
+
+export const SOUND_HISTORIES: Record<string, WordHistory> = { reason: REASON, knight: KNIGHT, prove: PROVE, kokhav: KOKHAV, justice: JUSTICE, shlomo: SHLOMO };
 
 /** The word a `sound-changes` demo shows when it doesn't name one. */
 export const DEFAULT_SOUND_HISTORY = 'reason';

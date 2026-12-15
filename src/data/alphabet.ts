@@ -76,7 +76,7 @@ const VOWELS: VowelEntry[] = [
   { sign: 'ִ', name: 'Hirik', hebrewName: 'חִירִיק', nameTranslit: 'ẖirik', translit: 'i', sound: 'i as in "machine"', vowelClass: 'I', kind: 'short', example: { word: 'מִשְׁפָּט', translit: 'mishpat', gloss: 'judgment' } },
   { sign: 'ֹ', name: 'Holam', hebrewName: 'חוֹלָם', nameTranslit: 'ẖolam', translit: 'o', sound: 'o as in "role"', vowelClass: 'O', kind: 'long', example: { word: 'כֹּהֵן', translit: 'kohen', gloss: 'priest' } },
   { sign: 'ֻ', name: 'Kubbuts', hebrewName: 'קֻבּוּץ', nameTranslit: 'kubbuts', translit: 'u', sound: 'u as in "rule"', vowelClass: 'U', kind: 'short', example: { word: 'שֻׁלְחָן', translit: 'shulẖan', gloss: 'table' } },
-  { sign: 'ְ', name: 'Sheva', hebrewName: 'שְׁוָא', nameTranslit: 'sheva', translit: 'e', sound: 'a quick "uh", or silent', kind: 'reduced', example: { word: 'בְּרִית', translit: 'berit', gloss: 'covenant' } },
+  { sign: 'ְ', name: 'Sheva', hebrewName: 'שְׁוָא', nameTranslit: 'sheva', translit: 'e', sound: 'e as in "bed", said quickly, or silent', kind: 'reduced', example: { word: 'בְּרִית', translit: 'berit', gloss: 'covenant' } },
 
   // Long vowels written with a vowel letter (mater lectionis)
   { sign: 'ִי', name: 'Hirik yod', translit: 'i', sound: 'i as in "machine"', vowelClass: 'I', kind: 'vowel letter', example: { word: 'אִישׁ', translit: 'ish', gloss: 'man' } },

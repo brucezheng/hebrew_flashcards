@@ -44,6 +44,8 @@
 // `{ label, items }`, with one label under the whole set. `size` sets the
 // characters' font size, for sets that need to fit more in. `marks: 'red'` on an
 // item colours only its marks (vowel marks, dagesh), and the letter stays in ink.
+// `marks: 'sheva'` colours only the Sheva in a hataf vowel (the two dots on its
+// right), and leaves the rest of it in ink too.
 // `red` (a character index) on an item colours just that character, like the 2 in H₂O.
 //
 // An image with `flow` is a yes/no flow chart: a `question` in a box, splitting
@@ -89,6 +91,19 @@ const IMAGES = [
           { text: 'בּ', name: 'Bet', sub: 'b', marks: 'red' },
           { text: 'בַּ', name: 'Bet + Patah', sub: 'ba', marks: 'red' },
         ],
+      ],
+    },
+  },
+  // Sheva: the same two dots are part of every hataf vowel (Sheva in red, the rest in ink).
+  {
+    file: 'sheva-in-hataf.png',
+    lookalikes: {
+      hebrew: true,
+      groups: [
+        [{ text: 'אְ', name: 'Sheva', marks: 'red' }],
+        [{ text: 'אֲ', name: 'Hataf patah', marks: 'sheva' }],
+        [{ text: 'אֱ', name: 'Hataf seggol', marks: 'sheva' }],
+        [{ text: 'אֳ', name: 'Hataf kamats', marks: 'sheva' }],
       ],
     },
   },
@@ -419,6 +434,17 @@ function paintBase(text, index) {
 /** Red marks: the pointed text in red, with the bare letters in ink exactly on top, so only the marks show red. */
 const redMarks = (text) => `<span class="stack"><span style="color:${RED}">${escape(text)}</span><span class="top">${escape(stripMarks(text))}</span></span>`;
 
+/**
+ * A hataf vowel's Sheva in red: the pointed letter in red, then in ink with its
+ * right edge cut off, which leaves the Sheva's two dots red, then the bare letter
+ * in ink over the part of the letter that was cut. Noto Serif Hebrew draws the
+ * Sheva at the right of each hataf, and 0.205em from the right of the box falls
+ * in the gap before it for all three (Hataf seggol's gap is the narrowest);
+ * check the image again if the Hebrew font changes.
+ */
+const redSheva = (text) =>
+  `<span class="stack"><span style="color:${RED}">${escape(text)}</span><span class="top" style="clip-path: inset(0 0.205em 0 0)">${escape(text)}</span><span class="top">${escape(stripMarks(text))}</span></span>`;
+
 /** Colour every letter of `full` that `short` leaves out (matched in order, ignoring case). */
 function paintFilled(short, full) {
   const kept = Array.from(short.toLowerCase());
@@ -506,7 +532,7 @@ function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, f
         const cells = items
           .map(
             ({ text, name, sub, marks, red }) =>
-              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${marks === 'red' ? redMarks(text) : red !== undefined ? paint(text, red, false) : escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
+              `<div class="item"><div class="glyph" lang="${rtl ? 'he' : 'en'}"${glyphStyle}>${marks === 'red' ? redMarks(text) : marks === 'sheva' ? redSheva(text) : red !== undefined ? paint(text, red, false) : escape(text)}<span class="base"></span></div>${name ? `<div class="name">${escape(name)}</div>` : ''}${sub ? `<div class="sub">${escape(sub)}</div>` : ''}</div>`,
           )
           .join('');
         return label

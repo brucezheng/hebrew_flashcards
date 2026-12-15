@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Copy } from '../engine/types';
-import { pageHeadingProblem, readingPages } from './course';
+import { introQuiz, pageHeadingProblem, readingPages } from './course';
 
 const file = 'lessons/test.md';
 const intro = (text: string): Copy => ({ text, file, section: null });
@@ -94,5 +94,25 @@ describe('pageHeadingProblem', () => {
     for (const name of ['The alphabet', 'Quizzes later', 'Practice makes perfect', 'Completed', 'A quiz']) {
       expect([name, pageHeadingProblem(name)]).toEqual([name, null]);
     }
+  });
+});
+
+describe('introQuiz', () => {
+  it('takes a quiz right after the intro, and leaves the rest as the letters', () => {
+    const { quiz, letters } = introQuiz(file, [section('Quiz: Sheva', questions(2)), section('Sheva', 'Two dots.')]);
+    expect(quiz?.kind === 'quiz' && quiz.questions).toHaveLength(2);
+    expect(letters.map((l) => l.section)).toEqual(['Sheva']);
+  });
+
+  it('finds no quiz in a lesson that has none', () => {
+    const { quiz, letters } = introQuiz(file, [section('Patah', 'A line.')]);
+    expect(quiz).toBeUndefined();
+    expect(letters).toHaveLength(1);
+  });
+
+  it('refuses a quiz anywhere else, and any other kind of exercise', () => {
+    expect(() => introQuiz(file, [section('Patah', 'A line.'), section('Quiz', questions(1))])).toThrow(/right after the intro/);
+    expect(() => introQuiz(file, [section('Practice', '- א\n- ב')])).toThrow(/right after the intro/);
+    expect(() => introQuiz(file, [section('Quiz', '')])).toThrow(/nothing to ask/);
   });
 });

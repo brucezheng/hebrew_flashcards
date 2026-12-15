@@ -78,7 +78,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 3, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 11, []],
+          ['1.3', 'Diacritics', 12, []],
         ],
       ],
     ]);
@@ -210,6 +210,13 @@ describe('pageWays', () => {
   it("finds the welcome lesson's first quiz", () => {
     expect(pageWays(lesson('welcome'), 0, false, false).main).toBe('ask');
   });
+
+  it("asks a vowels lesson's intro quiz, with the letters' pages after it to skip on to", () => {
+    const vowelsQuiz = { kind: 'vowels' as const, exercises: [[quiz]] };
+    expect(pageWays(vowelsQuiz, 0, false, false)).toEqual({ main: 'ask', other: null });
+    expect(pageWays(vowelsQuiz, 0, false, true)).toEqual({ main: 'ask', other: 'next' });
+    expect(pageWays(vowelsQuiz, 0, true, false)).toEqual({ main: 'next', other: 'ask' });
+  });
 });
 
 describe('nextLesson and nextPractice', () => {
@@ -283,7 +290,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -509,7 +516,7 @@ describe('Review: Letter Variants', () => {
   const variants = ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc);
 
   it('comes straight after Vav, then Sight Reading Letter Variants, then Vowel Marks and the vowels lessons end Diacritics', () => {
-    expect(sections[1].sections[2].lessons.slice(-7).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels']);
+    expect(sections[1].sections[2].lessons.slice(-8).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva']);
     expect(review.title).toBe('Review: Letter Variants');
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);
@@ -1144,5 +1151,36 @@ describe('the o and u vowels', () => {
     // Nor on Sin, whose dot would hide it: only on Shin.
     expect(ou.syllables[ou.items[0].id].filter((x) => stripPoints(x.letterForm) === 'ש').map((x) => x.card.name)).toEqual(['Shin']);
     expect(ou.syllables[ou.items[2].id].filter((x) => stripPoints(x.letterForm) === 'ש').map((x) => x.card.name)).toEqual(['Shin', 'Sin']);
+  });
+});
+
+describe('Sheva', () => {
+  const sheva = lesson('sheva');
+  const byLetter = new Map(courseLetters.map((l) => [nfc(l.letter), l]));
+  const on = (form: string) => syllablesOf(vowels.find((v) => v.name === 'Sheva')!, byLetter).find((x) => x.form === nfc(form))!;
+
+  it('comes last of the vowels lessons and teaches Sheva alone, with no quality to ask', () => {
+    expect(sheva.kind).toBe('vowels');
+    expect(sheva.requires).toBe('transliteration');
+    expect(sheva.items.map((i) => i.name)).toEqual(['Sheva']);
+    expect(sheva.items[0].translit).toBe('e');
+    expect(sheva.items[0].tip.text.trim()).not.toBe('');
+    expect(sheva.qualities).toEqual([]);
+    expect(checkSteps(sheva.items[0])).toEqual(['letter', 'length']);
+    expect(lessonPageCount(sheva)).toBe(3);
+  });
+
+  it('asks a true/false quiz on its intro, before the vowel card', () => {
+    expect(sheva.exercises).toHaveLength(1);
+    const [quiz] = sheva.exercises[0];
+    expect(quiz.kind).toBe('quiz');
+    expect(quiz.kind === 'quiz' && quiz.questions.length).toBe(6);
+    expect(pageOf(sheva, { name: 'exercise', page: 0 })).toBe(1);
+  });
+
+  it('reads a Sheva as vocal, and sends back just the letter, its silent reading', () => {
+    expect(syllableReadings(on('בְּ'))).toEqual(['be']);
+    expect(syllableSlip(on('בְּ'), 'b', sheva.known)).toBe('silent-sheva');
+    expect(syllableSlip(on('בְּ'), 'be', sheva.known)).toBeNull();
   });
 });

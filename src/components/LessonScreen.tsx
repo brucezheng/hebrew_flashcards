@@ -163,7 +163,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const [chosen, setChosen] = useState<string | null>(null);
   /** A typed transliteration, as submitted; null while still typing. */
   const [typed, setTyped] = useState<string | null>(null);
-  // Reading lessons: what the page just read asks.
+  // Reading lessons: what the page just read asks. Letters and vowels lessons: the intro's quiz.
   const exercise = phase.name === 'exercise' ? (lesson.exercises[phase.page][phase.index] ?? null) : null;
   const pageQuiz = exercise?.kind === 'quiz' ? exercise : null;
   /** A page's letters practice, as a lesson of its own: the practice below asks about these letters only. */
@@ -218,9 +218,15 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     showDone();
   };
 
-  /** Reading lessons: the page after page `page` (0 is the first page), or the end of the lesson. */
-  const pageAfter = (page: number, skipped = skippedAsk) =>
-    page < lesson.pages.length ? setPhase({ name: 'page', index: page }) : finishReading(skipped);
+  /**
+   * Reading lessons: the page after page `page` (0 is the first page), or the end of the lesson.
+   * Letters and vowels lessons: after the intro's quiz, the first letter's page.
+   */
+  const pageAfter = (page: number, skipped = skippedAsk) => {
+    if (lesson.kind !== 'reading') return lesson.items.length > 0 ? setPhase({ name: 'teach', index: 0 }) : beginPractice();
+    if (page < lesson.pages.length) setPhase({ name: 'page', index: page });
+    else finishReading(skipped);
+  };
 
   /** Reading lessons: past what page `page` asks, straight to the page after it. */
   const skipPast = (page: number) => {
@@ -278,7 +284,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   const forward = () => {
     if (phase.name === 'intro') {
-      if (lesson.kind === 'reading') leavePage(0);
+      if (lesson.kind === 'reading' || lesson.exercises[0]?.[0]) leavePage(0);
       else if (lesson.items.length > 0) setPhase({ name: 'teach', index: 0 });
       else beginPractice();
     } else if (phase.name === 'page') {
@@ -461,6 +467,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const wayLabel = (page: number, way: PageWay) => {
     const asks = lesson.exercises[page]?.[0];
     if (way === 'ask' && asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading', sounds: 'Start practice' }[asks.kind];
+    if (lesson.kind !== 'reading') return 'Start the lesson';
     return page < lesson.pages.length ? 'Next page' : 'Finish lesson';
   };
   /** The main button at the bottom of page `page`, the one Enter presses. */
@@ -480,7 +487,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** Over the bar of what a page asks: that page's title. */
   const exerciseTitle = (page: number) => (page === 0 ? (lesson.introHeading ?? lesson.title) : lesson.pages[page - 1].section);
   const startLabel =
-    lesson.kind === 'reading'
+    lesson.kind === 'reading' || lesson.exercises[0]?.[0]
       ? pageButton(0)
       : lesson.items.length > 0
         ? 'Start the lesson'
@@ -1189,7 +1196,7 @@ function SyllableQuestionCard({
   const sendBack = (text: string) => {
     const slip = syllableSlip(s, text, lesson.known);
     if (!slip) return null;
-    return <Markdown copy={ui(({ 'no-vowel': 'quiz.syllable-no-vowel', 'no-letter': 'quiz.syllable-no-letter', name: 'quiz.syllable-name' } as const)[slip])} />;
+    return <Markdown copy={ui(({ 'no-vowel': 'quiz.syllable-no-vowel', 'silent-sheva': 'quiz.syllable-silent-sheva', 'no-letter': 'quiz.syllable-no-letter', name: 'quiz.syllable-name' } as const)[slip])} />;
   };
 
   return (

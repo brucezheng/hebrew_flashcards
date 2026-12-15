@@ -150,7 +150,9 @@ export interface LessonDef {
   /**
    * 'reading' lessons: what each page asks straight after it, in order (a quiz,
    * a letters practice, sight reading), or nothing. Indexed by page: 0 is the
-   * first page (`intro`), 1 is `pages[0]` and so on. Empty for other kinds.
+   * first page (`intro`), 1 is `pages[0]` and so on. 'letters' and 'vowels'
+   * lessons: a "## Quiz" right after the intro, as `[[quiz]]`, or empty. Empty
+   * for other kinds.
    */
   exercises: PageExercise[][];
   /** 'words' lessons: the words practice draws from. */
