@@ -3,11 +3,11 @@
 // correctly; a missed question comes back a few questions later. Names and
 // letters are multiple choice; transliterations are typed.
 
-import { isMark, nfc, stripPoints } from './hebrew';
+import { isMark, nfc, SHEWA, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
-import { lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
+import { GUTTURALS, lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
 import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
 export type { Direction } from './types';
@@ -63,7 +63,7 @@ export interface Lesson {
   introHeading?: string;
   /** Reading lessons: the pages after the first. */
   pages: Copy[];
-  /** Reading lessons: what each page asks straight after it, in order. Index 0 is the first page (`intro`), 1 is `pages[0]`… */
+  /** Reading lessons: what each page asks straight after it, in order. Index 0 is the first page (`intro`), 1 is `pages[0]`… Letters and vowels lessons: at most a quiz on the intro. */
   exercises: Exercise[][];
   /** Shown on the "Lesson complete" screen; may be empty. */
   complete: Copy;
@@ -179,9 +179,12 @@ const HARDENED = ['ב', 'כ', 'פ'];
 /**
  * Every syllable a vowel mark makes, on every letter it goes on (lettersFor):
  * ב כ פ with and without their dagesh, ש as Shin and as Sin (Holam only on Shin).
+ * Sheva, read as vocal, is left off א ה ח ע: a Sheva under one of them is
+ * silent, since a vocal one there is written as a hataf vowel instead.
  */
 export function syllablesOf(vowel: VowelEntry, byLetter: Map<string, LetterEntry>): Syllable[] {
-  return lettersFor(vowel).flatMap((letter) => {
+  const letters = lettersFor(vowel).filter((letter) => vowel.sign !== SHEWA || !GUTTURALS.includes(letter));
+  return letters.flatMap((letter) => {
     if (HARDENED.includes(letter)) return [false, true].map((dagesh) => syllable(letter, { dagesh }, vowel, byLetter));
     // Holam's dot sits where Sin's does, so שׂ with Holam looks like a bare שׂ: it's only asked on Shin.
     if (letter === 'ש') return (vowel.sign === HOLAM ? (['shin'] as const) : (['shin', 'sin'] as const)).map((dot) => syllable(letter, { dot }, vowel, byLetter));
@@ -547,13 +550,15 @@ export function placeAt(
 export type PageWay = 'ask' | 'next';
 
 /**
- * The ways on from reading page `page` (0 is the first): `main`, the button Enter
+ * The ways on from reading page `page` (0 is the first), or from a letters or
+ * vowels lesson's intro (page 0, the only one that can ask): `main`, the button Enter
  * presses, and `other`, a second button beside it, if there is one. A page that
  * asks nothing just goes on. One that asks something asks it, with no way past,
  * until the lesson is complete; then going on comes first and asking second.
  * With `canSkip` (on the dev server, or with Unlock all lessons on), going on to
- * the next page is always offered, to get around while writing and testing. The
- * last page has no next page, so it offers no way past what it asks.
+ * the next page is always offered, to get around while writing and testing. A
+ * reading lesson's last page has no next page, so it offers no way past what it
+ * asks.
  */
 export function pageWays(
   lesson: Pick<Lesson, 'kind' | 'exercises'>,
@@ -561,9 +566,10 @@ export function pageWays(
   completed: boolean,
   canSkip: boolean,
 ): { main: PageWay; other: PageWay | null } {
-  if (lesson.kind !== 'reading' || !lesson.exercises[page]?.[0]) return { main: 'next', other: null };
+  if (!lesson.exercises[page]?.[0]) return { main: 'next', other: null };
   if (completed) return { main: 'next', other: 'ask' };
-  const last = page === lesson.exercises.length - 1;
+  // A letters or vowels lesson's intro quiz always has the letters' pages after it.
+  const last = lesson.kind === 'reading' && page === lesson.exercises.length - 1;
   return { main: 'ask', other: canSkip && !last ? 'next' : null };
 }
 
@@ -897,16 +903,19 @@ export function syllableLetter(s: Syllable): WordLetter {
 /**
  * How an answer misread the task rather than the syllable, so it gets a note
  * and another try: 'no-vowel', just the letter (`b` for בַּ: until now, every
- * practice was letters only); 'no-letter', just the vowel (`a` for בַּ);
+ * practice was letters only); 'silent-sheva', just the letter under a Sheva
+ * (`b` for בְּ), which is how it reads when the Sheva is silent, but the practice
+ * reads every Sheva as vocal; 'no-letter', just the vowel (`a` for בַּ);
  * 'name', a name (the vowel mark's or the letter's). Null for any other answer.
  */
-export type SyllableSlip = 'no-vowel' | 'no-letter' | 'name';
+export type SyllableSlip = 'no-vowel' | 'silent-sheva' | 'no-letter' | 'name';
 
 export function syllableSlip(s: Syllable, answer: string, names: Pick<LessonItem, 'name' | 'nameTranslit'>[]): SyllableSlip | null {
   if (isSyllableRight(s, answer)) return null;
   const typed = normalizeAnswer(answer);
   if (!typed) return null;
-  if (consonantsOf(s).filter(Boolean).includes(typed)) return 'no-vowel';
+  // A Sheva's letter on its own is how it reads when the Sheva is silent.
+  if (consonantsOf(s).filter(Boolean).includes(typed)) return s.form.includes(SHEWA) ? 'silent-sheva' : 'no-vowel';
   if (s.consonant && typed === vowelOf(s)) return 'no-letter';
   const letterName = { name: s.card.name, nameTranslit: s.card.nameTranslit };
   const named = [...names, letterName].some((n) => [n.name, n.nameTranslit].some((x) => x && normalizeAnswer(x) === typed));

@@ -32,6 +32,10 @@ import { VARIANT_WORDS } from './variantWords';
 //                                      taught, headed by the letter, holding its tip
 //                                    'vowels' lessons: the same, one section per
 //                                      vowel mark, headed by its name ("## Patah")
+//                                    'letters' and 'vowels' lessons can start with
+//                                      a "## Quiz" (or "## Quiz: <anything>")
+//                                      right after the intro, asked about the
+//                                      intro before the first letter's page
 //                                    'review' lessons: no sections; they quiz the
 //                                      section's earlier letters (from letters
 //                                      lessons and pages' "## Practice"), or
@@ -134,10 +138,11 @@ const OUTLINE: SectionOrder[] = [
           // The vowel marks (niqqud), after the letter variants are done.
           { id: 'vowel-marks', kind: 'reading', requires: 'transliteration' },
           // Then the vowel marks a group at a time, by quality (VOWEL_GROUPS): the a vowels first,
-          // then two qualities a lesson. The vowel letters (ִי, וֹ, וּ) and Sheva come later.
+          // then two qualities a lesson, then Sheva on its own. The vowel letters (ִי, וֹ, וּ) come later.
           { id: 'a-vowels', kind: 'vowels', requires: 'transliteration' },
           { id: 'i-e-vowels', kind: 'vowels', requires: 'transliteration' },
           { id: 'o-u-vowels', kind: 'vowels', requires: 'transliteration' },
+          { id: 'sheva', kind: 'vowels', requires: 'transliteration' },
         ],
       },
     ],
@@ -263,6 +268,32 @@ export function readingPages(
   return { pages, introHeading: pages[0] === intro ? undefined : pages[0].section!, exercises };
 }
 
+/**
+ * A letters or vowels lesson's "## Quiz" on its intro, if it has one: the
+ * first section, asked before the first letter's page. Its other sections are
+ * the letters it teaches. Any other quiz, practice or sight reading section is a
+ * mistake, since it would be read as a letter.
+ */
+export function introQuiz(file: string, sections: Copy[]): { quiz?: PageExercise; letters: Copy[] } {
+  sections.forEach((section, i) => {
+    const kind = EXERCISE_SECTIONS.find((e) => e.heading.test(section.section ?? ''))?.kind;
+    if (kind && (kind !== 'quiz' || i > 0)) {
+      throw new Error(`src/content/${file}, ## ${section.section}: this kind of lesson only asks a "## Quiz", right after the intro`);
+    }
+  });
+  const first = sections[0];
+  if (!first || !EXERCISE_SECTIONS[0].heading.test(first.section ?? '')) return { letters: sections };
+  const where = `src/content/${file}, ## ${first.section}`;
+  let quiz: PageExercise;
+  try {
+    quiz = parseExercise('quiz', first);
+  } catch (e) {
+    throw new Error(`${where}: ${(e as Error).message}`);
+  }
+  if (exerciseSize(quiz) === 0) throw new Error(`${where}: nothing to ask`);
+  return { quiz, letters: sections.slice(1) };
+}
+
 function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
@@ -271,7 +302,9 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   const repeated = headings.find((h, i) => headings.indexOf(h) !== i);
   if (repeated) throw new Error(`src/content/${file}: two sections are headed "## ${repeated}"; give each its own heading`);
   const complete = all.find((s) => s.section === COMPLETE_SECTION) ?? { text: '', file, section: COMPLETE_SECTION };
-  const sections = all.filter((s) => s.section !== COMPLETE_SECTION);
+  const parts = all.filter((s) => s.section !== COMPLETE_SECTION);
+  // Letters and vowels lessons: a quiz on the intro, then a section per letter.
+  const { quiz, letters: sections } = kind === 'letters' || kind === 'vowels' ? introQuiz(file, parts) : { quiz: undefined, letters: parts };
   if (kind === 'letters' && sections.length === 0) throw new Error(`src/content/${file}: a letters lesson needs a "## letter" section per letter`);
   if (kind === 'vowels' && sections.length === 0) throw new Error(`src/content/${file}: a vowels lesson needs a "## <vowel name>" section per vowel mark`);
   if ((kind === 'review' || kind === 'words') && sections.length > 0) throw new Error(`src/content/${file}: a ${kind} lesson has no sections`);
@@ -303,7 +336,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
     introHeading: reading?.introHeading,
     letters: kind === 'letters' || kind === 'vowels' ? sections.map((tip) => ({ letter: tip.section!, tip })) : [],
     pages: reading ? reading.pages.slice(1) : [],
-    exercises: reading ? reading.exercises : [],
+    exercises: reading ? reading.exercises : quiz ? [[quiz]] : [],
     words: kind === 'words' ? words : [],
     complete,
     requires,

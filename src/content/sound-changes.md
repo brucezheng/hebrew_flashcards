@@ -121,3 +121,19 @@ Nearly at the modern pronunciation but still spelled with an I: the 1611 King Ja
 ## justice: today
 
 Where we are now. The I that said *j* for over a thousand years finally got replaced with a letter that makes more sense.
+
+## shlomo: septuagint
+
+Greek translators heard a full *a*. Greek had no *sh*, so they wrote σ *s*, and they added a Greek ending, *-n*. The translators were Jews in Alexandria who knew how the name was said in their day, so the spelling is a fair guide, though Greek letters could only approximate Hebrew sounds.
+
+## shlomo: masoretes
+
+About a thousand years later, the *a* has shrunk to a vocal Sheva, but it's still an *a*.
+
+## shlomo: sephardi
+
+The quick *a* has become a quick *e*, the way most places read Sheva by then (and how we teach it in this class!)
+
+## shlomo: today
+
+The vowel is gone.

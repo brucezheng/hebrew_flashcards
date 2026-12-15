@@ -162,6 +162,10 @@ How does this read? Type the letter and its vowel together.
 
 That's the letter! This time the vowel counts too, so type them together, like `ba`, and try again.
 
+## quiz.syllable-silent-sheva
+
+That's how it reads when the Sheva is silent! Here, every Sheva is vocal, so type its `e` too, like `be`, and try again.
+
 ## quiz.syllable-no-letter
 
 That's the vowel! Type the letter in front of it too, like `ba`, and try again.

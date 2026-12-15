@@ -8,6 +8,12 @@ An open *ah*, as in Spanish *casa*. Close to the *a* in *father*.
 
 Wikipedia: [Open front unrounded vowel](https://en.wikipedia.org/wiki/Open_front_unrounded_vowel)
 
+## ă
+
+A quick *a*: the *a* of *father*, said in a flash. The curved mark over it, a breve, means extra short. It's how the Masoretes said a vocal Sheva.
+
+Wikipedia: [Extra-shortness](https://en.wikipedia.org/wiki/Extra-shortness)
+
 ## b
 
 Like the *b* in *boy*.
@@ -32,6 +38,12 @@ Like the *e* in *bed*.
 
 Wikipedia: [Open-mid front unrounded vowel](https://en.wikipedia.org/wiki/Open-mid_front_unrounded_vowel)
 
+## ĕ
+
+A quick *e*: the *e* of *bed*, said in a flash. The curved mark over it, a breve, means extra short. It's how most readers said a vocal Sheva by the 1500s.
+
+Wikipedia: [Extra-shortness](https://en.wikipedia.org/wiki/Extra-shortness)
+
 ## i
 
 Like the *ee* in *see*, but short.
@@ -55,6 +67,12 @@ Wikipedia: [Voiced palatal approximant](https://en.wikipedia.org/wiki/Voiced_pal
 Like the *k* in *kite*.
 
 Wikipedia: [Voiceless velar plosive](https://en.wikipedia.org/wiki/Voiceless_velar_plosive)
+
+## l
+
+Like the *l* in *leaf*.
+
+Wikipedia: [Voiced dental, alveolar and postalveolar lateral approximants](https://en.wikipedia.org/wiki/Voiced_dental,_alveolar_and_postalveolar_lateral_approximants)
 
 ## m
 
@@ -91,6 +109,12 @@ Wikipedia: [Voiced alveolar trill](https://en.wikipedia.org/wiki/Voiced_alveolar
 Like the *s* in *sun*. With t right before it, as ts, the two together are the *ts* in *cats*.
 
 Wikipedia: [Voiceless alveolar fricative](https://en.wikipedia.org/wiki/Voiceless_alveolar_fricative)
+
+## ʃ
+
+Like the *sh* in *shoe*.
+
+Wikipedia: [Voiceless postalveolar fricative](https://en.wikipedia.org/wiki/Voiceless_postalveolar_fricative)
 
 ## t
 
