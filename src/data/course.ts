@@ -39,7 +39,8 @@ import { VARIANT_WORDS } from './variantWords';
 //                                    'review' lessons: no sections; they quiz the
 //                                      section's earlier letters (from letters
 //                                      lessons and pages' "## Practice"), or
-//                                      those from the outline's `reviewFrom` on
+//                                      those from the outline's `reviewFrom` on,
+//                                      or with `vowels: true`, its vowel marks
 //                                    'words' lessons: no sections; the words
 //                                      come from the outline's `words` (single
 //                                      letters, for a letters practice)
@@ -70,6 +71,8 @@ interface LessonOrder {
   reviewFrom?: string;
   /** 'review' lessons: the ways it asks about a letter (default: all three, see Direction). */
   asks?: Direction[];
+  /** 'review' lessons: review the vowel marks the section's vowels lessons taught, instead of its letters. */
+  vowels?: boolean;
 }
 
 interface SectionOrder {
@@ -143,6 +146,7 @@ const OUTLINE: SectionOrder[] = [
           { id: 'i-e-vowels', kind: 'vowels', requires: 'transliteration' },
           { id: 'o-u-vowels', kind: 'vowels', requires: 'transliteration' },
           { id: 'sheva', kind: 'vowels', requires: 'transliteration' },
+          { id: 'vowel-review', kind: 'review', vowels: true, requires: 'transliteration' },
         ],
       },
     ],
@@ -294,7 +298,7 @@ export function introQuiz(file: string, sections: Copy[]): { quiz?: PageExercise
   return { quiz, letters: sections.slice(1) };
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -311,9 +315,11 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
   if ((reviewFrom || asks) && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`reviewFrom\` or \`asks\``);
   if (asks?.length === 0) throw new Error(`Lesson ${id}: \`asks\` needs at least one way to ask`);
-  // 'length' and 'quality' are only for a vowel mark; a review asks about letters, which have neither.
+  if (vowels && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`vowels\``);
+  if (vowels && reviewFrom) throw new Error(`Lesson ${id}: a vowels review asks every vowel mark the section taught, so \`reviewFrom\` does nothing there`);
+  // 'length' and 'quality' are only for a vowel mark; a letters review asks about letters, which have neither.
   for (const way of ['length', 'quality'] as const)
-    if (asks?.includes(way)) throw new Error(`Lesson ${id}: a review asks about letters, which have no \`${way}\` to ask`);
+    if (!vowels && asks?.includes(way)) throw new Error(`Lesson ${id}: a review asks about letters, which have no \`${way}\` to ask`);
   if (roundsToComplete !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundsToComplete\``);
   if (roundsToComplete !== undefined && !(Number.isInteger(roundsToComplete) && roundsToComplete > 0)) throw new Error(`Lesson ${id}: \`roundsToComplete\` needs a whole number above 0, not ${roundsToComplete}`);
   if (roundSize !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundSize\``);
@@ -342,6 +348,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
     requires,
     reviewFrom,
     asks,
+    vowels,
     roundsToComplete,
     roundSize,
     wordOrder,

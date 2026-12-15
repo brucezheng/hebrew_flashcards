@@ -77,6 +77,7 @@ export interface Lesson {
   review: boolean;
   /**
    * What the practice asks about: the lesson's letters, or for a review, the
+   * vowel marks its section taught (a vowels review), or the
    * letters taught earlier in its section (from its `reviewFrom` lesson on, if
    * it has one), by letters lessons or by a reading page's practice (שׁ, בּ, וֹ).
    */
@@ -225,6 +226,8 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
    * what's worth telling apart.
    */
   const allVowels = marks.map((v) => vowelItem(v));
+  /** Vowel marks in play, then the rest of them, for wrong answers. */
+  const withAllVowels = (vowels: LessonItem[]) => [...vowels, ...allVowels.filter((v) => !vowels.some((i) => i.id === v.id))];
   const table = letterTable(letters);
   const known: LessonItem[] = []; // in course order: a section's lessons, then its subsections
   /** Letters a page's practice has taught as their own card (בּ, ב Vet), in course order. */
@@ -237,6 +240,8 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
 
   const build = (def: SectionDef, number: string): Section => {
     const taughtHere: LessonItem[] = [];
+    /** The vowel marks the section's vowels lessons have taught so far, in order, for a vowels review. */
+    const vowelsHere: { vowel: VowelEntry; item: LessonItem }[] = [];
     /** Lesson ID → how many letters the section had taught before it: where a review from that lesson starts. */
     const startsAt = new Map<string, number>();
     const lessons = def.lessons.map((lesson, i): Lesson => {
@@ -268,8 +273,12 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         taughtHere.push(...items);
         known.push(...items);
       }
+      vowelsHere.push(...lessonVowels);
       const review = lesson.kind === 'review';
-      let reviewed = before;
+      // A vowels review: every vowel mark the section taught, each with its quality, as there's more than one.
+      const reviewedVowels = review && lesson.vowels ? vowelsHere.map(({ vowel, item }) => ({ vowel, item: { ...item, quality: vowel.vowelClass ? qualityOf(vowel) : undefined } })) : [];
+      if (review && lesson.vowels && reviewedVowels.length === 0) throw new Error(`Lesson ${lesson.id}: a vowels review needs a vowels lesson before it in its section`);
+      let reviewed = lesson.vowels ? reviewedVowels.map((v) => v.item) : before;
       if (review && lesson.reviewFrom) {
         const start = lesson.reviewFrom === lesson.id ? undefined : startsAt.get(lesson.reviewFrom);
         if (start === undefined) throw new Error(`Lesson ${lesson.id}: reviewFrom ${lesson.reviewFrom} isn't an earlier lesson in its section`);
@@ -368,15 +377,18 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         preview: items.length > 0 ? items : previewOf(exercises),
         review,
         practiceItems: review ? reviewed : items,
-        known: vowelLesson
-          ? [...items, ...allVowels.filter((v) => !items.some((i) => i.id === v.id))]
+        known: vowelLesson || lesson.vowels
+          ? withAllVowels(vowelLesson ? items : reviewed)
           : review || lesson.kind === 'words'
             ? knownAsTaught(words)
             : [...known],
-        asks: review ? (lesson.asks ?? DIRECTIONS) : [],
+        asks: review ? (lesson.asks ?? (lesson.vowels ? VOWEL_DIRECTIONS : DIRECTIONS)) : [],
         words,
-        syllables: Object.fromEntries(lessonVowels.map(({ vowel, item }) => [item.id, syllablesOf(vowel, byLetter)])),
-        qualities,
+        syllables: Object.fromEntries([...lessonVowels, ...reviewedVowels].map(({ vowel, item }) => [item.id, syllablesOf(vowel, byLetter)])),
+        // A vowels review offers every quality, in the order the vowel chart rows go: a, e, i, o, u.
+        qualities: lesson.vowels
+          ? [...new Set(reviewedVowels.flatMap(({ item }) => (item.quality ? [item.quality] : [])))].sort((x, y) => 'aeiou'.indexOf(x) - 'aeiou'.indexOf(y))
+          : qualities,
         rounds:
           lesson.kind === 'words'
             ? {
@@ -764,9 +776,11 @@ export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Ra
   };
   let queue: Question[];
   if (lesson.review) {
-    queue = shuffle(lesson.practiceItems, random).map((item) =>
-      ask(item, lesson.asks[Math.floor(random() * lesson.asks.length)]),
-    );
+    queue = shuffle(lesson.practiceItems, random).map((item) => {
+      // A vowel mark with no quality of its own (Sheva) isn't asked one.
+      const ways = lesson.asks.filter((d) => d !== 'quality' || item.quality);
+      return ask(item, ways[Math.floor(random() * ways.length)]);
+    });
   } else {
     queue = [];
     const directions = lesson.kind === 'vowels' ? VOWEL_DIRECTIONS.filter((d) => d !== 'quality' || lesson.qualities.length > 0) : DIRECTIONS;
