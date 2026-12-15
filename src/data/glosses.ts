@@ -312,3 +312,20 @@ export const GLOSSES: Record<string, string> = {
   'וחטאים': 'and sinners',
   'ובתורתו': 'and in his law',
 };
+
+// For Sight Reading Vowels, whose words have their vowel points: a word whose
+// points settle which of its unpointed meanings it is, or that says something
+// the unpointed gloss doesn't. Keyed by the word as written in
+// src/data/vowelWords.ts (NFC); looked up before GLOSSES.
+export const POINTED_GLOSSES: Record<string, string> = {
+  'וִיהִי': 'and let there be',
+  'זֶרַע': 'seed',
+  'זָרַע': 'seed',
+  'עֹשֶׂה': 'making',
+  'עָשָׂה': 'he made',
+  'שֵׁנִי': 'second',
+  'שְׁנֵי': 'two of',
+  'מַלְכֵי': 'kings of',
+  'מַלְכִּי': 'my king',
+  'הָרֹמֵשׂ': 'that creeps',
+};

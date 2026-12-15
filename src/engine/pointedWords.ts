@@ -1,0 +1,242 @@
+// Words read with their vowels (Sight Reading Vowels): a word from the
+// pointed word bank (src/data/vowelWords.ts) as the practice shows it, and
+// every way of typing it that's right.
+//
+// Each letter of the word, with its vowel, is one part of the answer: בָּ is
+// `ba`, and the answer is those parts in order (בָּרָא `bara`). What the
+// lessons haven't taught yet is hidden rather than asked:
+// - a silent Sheva isn't shown, and adds nothing (וַיְהִי shows as וַיהִי, `vayhi`);
+// - a dagesh is shown only in ב כ פ, where it says which sound the letter
+//   makes. Anywhere else it only doubles the letter (or is the dot in a final
+//   He), so it isn't shown.
+// And some spellings can be typed more than one way:
+// - a doubled letter typed once or twice (הַמַּיִם `hamayim` or `hammayim`);
+// - a vowel letter after its vowel, typed or not: Yod after Hirik, Tsere or
+//   Seggol (אֱלֹהִים `elohim` or `elohiym`), and a final He (לָיְלָה `layla` or `laylah`);
+// - Alef and Ayin, typed as ' or left out (בָּרָא `bara` or `bara'`).
+// Holam vav (וֹ) and Shuruk (וּ) are the vowel, `o` and `u`, as in Sight Reading
+// Letter Variants.
+
+import { DAGESH, nfc, SHEWA, SHIN_DOT, SIN_DOT } from './hebrew';
+import type { VowelEntry, WordBankEntry } from './types';
+import { misreadingsAs, normalizeAnswer, readingsOf, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
+
+/** A word in the pointed bank: as the text has it, and how each of its Shevas is said (v vocal, s silent, m either). */
+export interface PointedEntry extends WordBankEntry {
+  shevas: string;
+}
+
+const HOLAM = 'ֹ';
+/** The vowel points: Sheva, the hataf vowels, and the full vowels. */
+const VOWEL_POINTS = new Set(['ְ', 'ֱ', 'ֲ', 'ֳ', 'ִ', 'ֵ', 'ֶ', 'ַ', 'ָ', HOLAM, 'ֻ']);
+/** Hirik, Tsere, Seggol: a Yod after one, with no vowel of its own, is a vowel letter. */
+const YOD_VOWELS = new Set(['ִ', 'ֵ', 'ֶ']);
+/** The letters whose dagesh changes their sound: shown. */
+const HARDENED = new Set(['ב', 'כ', 'ך', 'פ', 'ף']);
+/** The letters whose dagesh at the start of a word or a syllable is just their hard sound, not doubling. */
+const BEGADKEFAT = new Set(['ב', 'ג', 'ד', 'כ', 'ך', 'פ', 'ף', 'ת']);
+const SILENT = new Set(['א', 'ע']);
+
+interface Cluster {
+  letter: string;
+  marks: string;
+}
+
+function clusters(word: string): Cluster[] {
+  const out: Cluster[] = [];
+  for (const ch of Array.from(nfc(word))) {
+    if (/[א-ת]/.test(ch)) out.push({ letter: ch, marks: '' });
+    else if (out.length > 0) out[out.length - 1].marks += ch;
+    else throw new Error(`Word ${word} starts with a mark`);
+  }
+  return out;
+}
+
+const vowelOf = (c: Cluster) => Array.from(c.marks).find((m) => VOWEL_POINTS.has(m));
+const has = (c: Cluster, mark: string) => c.marks.includes(mark);
+/** Holam vav (וֹ): a Vav with Holam and no other vowel, after a letter with none, read `o`. */
+const isHolamVav = (c: Cluster, before: Cluster | undefined, vocal: boolean) =>
+  c.letter === 'ו' && vowelOf(c) === HOLAM && !(before && vocal);
+/** Shuruk (וּ): a Vav with a dagesh and no vowel, read `u`. */
+const isShuruk = (c: Cluster) => c.letter === 'ו' && has(c, DAGESH) && !vowelOf(c);
+
+/** Each way of writing one part, from its letter's ways and its vowel's: every pairing, the first of each first. */
+function pairings(consonants: string[], vowels: string[]): string[] {
+  return [...new Set(consonants.flatMap((c) => vowels.map((v) => c + v)))];
+}
+
+/**
+ * A word from the pointed bank as practice asks it: shown with only the marks
+ * the lessons have taught (see the top of this file), its letters each with
+ * their vowel, and each part's readings. `table` reads a letter as the variants
+ * practice does (בּ `b`, ב `v`, שׁ `sh`); `vowels` gives each vowel mark's `translit`.
+ */
+export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLetter>, vowels: VowelEntry[]): WordItem {
+  const word = nfc(entry.word);
+  const cs = clusters(word);
+  const vowelBySign = new Map(vowels.filter((v) => v.kind !== 'vowel letter').map((v) => [v.sign, v]));
+  const shevaCount = cs.filter((c) => has(c, SHEWA)).length;
+  if (entry.shevas.length !== shevaCount || /[^vsm]/.test(entry.shevas)) {
+    throw new Error(`Word ${word}: it has ${shevaCount} Sheva${shevaCount === 1 ? '' : 's'}, so it needs that many of v (vocal), s (silent) or m (either), not "${entry.shevas}"`);
+  }
+  let shevaAt = 0;
+  /** Whether each part has a vowel that's said (so a dagesh after it doubles its letter). */
+  const voiced: boolean[] = [];
+  const parts: WordLetter[] = [];
+  const pointedParts: PointedPart[] = [];
+
+  cs.forEach((c, i) => {
+    const before = cs[i - 1];
+    const after = cs[i + 1];
+    const last = i === cs.length - 1;
+    const vowelBefore = i > 0 && voiced[i - 1];
+    const point = vowelOf(c);
+    const said = point === SHEWA ? entry.shevas[shevaAt++] : '';
+    const vocalSheva = said === 'v' || said === 'm';
+
+    // Holam vav and Shuruk: the vowel itself.
+    if (isHolamVav(c, before, vowelBefore) || isShuruk(c)) {
+      const sign = isShuruk(c) ? 'וּ' : 'וֹ';
+      const letter = table.get(sign);
+      if (!letter) throw new Error(`No letter ${sign} in the alphabet data`);
+      voiced.push(true);
+      parts.push({ ...letter, letter: sign });
+      pointedParts.push({ letter, sounds: [''] });
+      return;
+    }
+
+    const dot = has(c, SIN_DOT) ? SIN_DOT : has(c, SHIN_DOT) ? SHIN_DOT : '';
+    const dagesh = has(c, DAGESH);
+    const keepDagesh = dagesh && HARDENED.has(c.letter);
+    const consonant = table.get(nfc(c.letter + (keepDagesh ? DAGESH : '') + dot)) ?? table.get(c.letter);
+    if (!consonant) throw new Error(`Word ${word}: no letter ${c.letter} in the alphabet data`);
+    // A dagesh doubles its letter after a vowel; at the start of a word or a syllable, in ב ג ד כ פ ת, it doesn't.
+    const doubled = dagesh && vowelBefore && !(c.letter === 'ה' && last);
+    if (dagesh && !doubled && !BEGADKEFAT.has(c.letter) && !(c.letter === 'ה' && last)) {
+      throw new Error(`Word ${word}: a dagesh in ${c.letter} with no vowel before it`);
+    }
+
+    // How the letter itself can be typed: the first is the one shown.
+    let own = readingsOf(consonant);
+    const vowelless = !point || (point === SHEWA && !vocalSheva);
+    if (SILENT.has(c.letter)) {
+      // ' only between vowels or after a letter (TRANSLITERATION.md), but either is right.
+      const sounded = i > 0 && (!vowelless || (after !== undefined && (isHolamVav(after, c, false) || isShuruk(after))));
+      own = sounded ? ["'", ''] : ['', "'"];
+    } else if (c.letter === 'ה' && last && !point) {
+      own = dagesh ? ['h', ''] : ['', 'h']; // a final He: silent, or said where it has the dot (mappiq)
+    } else if (c.letter === 'י' && !point && before && YOD_VOWELS.has(vowelOf(before) ?? '') && !(after && (isHolamVav(after, c, false) || isShuruk(after)))) {
+      own = ['', 'y']; // Hirik, Tsere or Seggol yod
+    }
+    if (doubled) own = [...own, ...own.map((r) => r + r)].filter((r, j, all) => all.indexOf(r) === j);
+
+    const vowel = point && !vowelless ? vowelBySign.get(point) : undefined;
+    if (point && !vowelless && !vowel) throw new Error(`Word ${word}: no vowel mark ${point} in the alphabet data`);
+    // A Sheva most people don't say, though the rules have it said: `e` or nothing.
+    const sounds = vowel ? (said === 'm' ? [vowel.translit, ''] : [vowel.translit]) : [''];
+    const readings = pairings(own, sounds);
+    // What the practice shows: the letter, its dagesh if it's one that's shown, its dot, and its vowel if it's said.
+    const shown = nfc(c.letter + (keepDagesh ? DAGESH : '') + dot + (vowel ? point : ''));
+    voiced.push(!vowelless);
+    parts.push({
+      letter: shown,
+      name: vowel ? `${consonant.name} with ${vowel.name}` : consonant.name,
+      translit: readings[0],
+      ...(readings.length > 1 ? { also: readings.slice(1) } : {}),
+      sound: vowel
+        ? `${consonant.sound}, then ${vowel.sound}`
+        : // A yod or final he after a vowel it goes with is typed or not (`elohim`, `elohiym`).
+          readings[0] === '' && consonant.sound !== 'silent'
+          ? `silent here, or ${consonant.sound}`
+          : consonant.sound,
+      hebrewName: consonant.hebrewName,
+    });
+    const alone = { ...consonant, letter: nfc(c.letter + (keepDagesh ? DAGESH : '') + dot), translit: own[0], also: own.slice(1) };
+    pointedParts.push({ letter: alone, sounds, ...(vowel ? { vowel: { sign: point!, name: vowel.name, translit: vowel.translit } } : {}) });
+  });
+
+  return {
+    word: parts.map((p) => p.letter).join(''),
+    count: entry.count,
+    letters: parts,
+    translit: parts.map((p) => p.translit).join(''),
+    gloss: entry.gloss,
+    pointed: { parts: pointedParts },
+  };
+}
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const anyOf = (readings: string[]) => `(?:${readings.map(escapeRegExp).join('|')})`;
+const partsOf = (item: WordItem) => {
+  if (!item.pointed) throw new Error(`Word ${item.word} isn't read with its vowels`);
+  return item.pointed.parts;
+};
+const isRightPointed = (item: WordItem, typed: string) => new RegExp(`^${item.letters.map((l) => anyOf(readingsOf(l))).join('')}$`).test(typed);
+
+/**
+ * Whether an answer is the word's letters without its vowels (`br'shyt` for
+ * בְּרֵאשִׁית), the way every practice before this one was typed. It's
+ * misreading the task, not the word: the learner gets a note and another try.
+ * Holam vav and Shuruk are typed as their vowel either way.
+ */
+export function isLettersOnly(item: WordItem, answer: string): boolean {
+  const typed = normalizeAnswer(answer);
+  if (isRightPointed(item, typed)) return false;
+  return new RegExp(`^${partsOf(item).map((p) => anyOf(readingsOf(p.letter))).join('')}$`).test(typed);
+}
+
+/** A wrong answer that's right but for one vowel: the letter it's on, and what was typed for the vowel. */
+export interface VowelSlip {
+  /** Which of the word's letters. */
+  index: number;
+  part: PointedPart;
+  /** The vowel typed instead: '' for none. */
+  typed: string;
+}
+
+/**
+ * The one vowel an answer got wrong, if that's all it got wrong: right for
+ * every letter, and for every vowel but one (`bera` for בָּרָא). A near miss,
+ * so the feedback names that letter's vowel mark. Null otherwise.
+ */
+export function findVowelSlip(item: WordItem, answer: string): VowelSlip | null {
+  const typed = normalizeAnswer(answer);
+  const parts = partsOf(item);
+  if (isRightPointed(item, typed)) return null;
+  for (let i = 0; i < parts.length; i++) {
+    const { vowel } = parts[i];
+    if (!vowel) continue;
+    const before = item.letters.slice(0, i).map((l) => anyOf(readingsOf(l))).join('');
+    const after = item.letters.slice(i + 1).map((l) => anyOf(readingsOf(l))).join('');
+    const match = new RegExp(`^${before}${anyOf(readingsOf(parts[i].letter))}([aeiou]?)${after}$`).exec(typed);
+    if (match && !parts[i].sounds.includes(match[1])) return { index: i, part: parts[i], typed: match[1] };
+  }
+  return null;
+}
+
+/**
+ * The look-alike mix-up that explains a wrong answer, if one does: right but
+ * for one letter read as a look-alike (`lookAlikes`, among `letters`), with its
+ * vowel right (כָּרָא `kara` for בָּרָא). The mix-up is between the two letters,
+ * without their vowels, so the hint for the pair applies.
+ */
+export function findPointedMixUp(item: WordItem, answer: string, letters: WordLetter[], lookAlikes: string[][]): MixUp | null {
+  const typed = normalizeAnswer(answer);
+  const parts = partsOf(item);
+  if (isRightPointed(item, typed)) return null;
+  const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
+  for (let i = 0; i < parts.length; i++) {
+    const { letter, sounds } = parts[i];
+    // Groups that have the letter as shown (בּ with its dagesh), as in findMixUp, so every pair has a hint.
+    const similar = new Set(lookAlikes.filter((g) => g.some((x) => nfc(x) === letter.letter)).flat().map(nfc));
+    for (const other of similar) {
+      const readAs = byLetter.get(other);
+      const misread = readAs ? misreadingsAs(letter, readAs) : [];
+      if (!readAs || misread.length === 0) continue;
+      const before = item.letters.slice(0, i).map((l) => anyOf(readingsOf(l))).join('');
+      const after = item.letters.slice(i + 1).map((l) => anyOf(readingsOf(l))).join('');
+      if (new RegExp(`^${before}${anyOf(misread)}${anyOf(sounds)}${after}$`).test(typed)) return { letter, readAs };
+    }
+  }
+  return null;
+}

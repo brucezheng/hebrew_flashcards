@@ -7,6 +7,7 @@ import { isMark, nfc, SHEWA, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
+import { pointedWordItem } from './pointedWords';
 import { GUTTURALS, lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
 import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
@@ -285,9 +286,10 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
       vowelsHere.push(...lessonVowels);
       const review = lesson.kind === 'review';
       // A vowels review: every vowel mark the section taught, each with its quality, as there's more than one.
-      const reviewedVowels = review && lesson.vowels ? vowelsHere.map(({ vowel, item }) => ({ vowel, item: { ...item, quality: vowel.vowelClass ? qualityOf(vowel) : undefined } })) : [];
-      if (review && lesson.vowels && reviewedVowels.length === 0) throw new Error(`Lesson ${lesson.id}: a vowels review needs a vowels lesson before it in its section`);
-      let reviewed = lesson.vowels ? reviewedVowels.map((v) => v.item) : before;
+      const vowelReview = review && !!lesson.vowels;
+      const reviewedVowels = vowelReview ? vowelsHere.map(({ vowel, item }) => ({ vowel, item: { ...item, quality: vowel.vowelClass ? qualityOf(vowel) : undefined } })) : [];
+      if (vowelReview && reviewedVowels.length === 0) throw new Error(`Lesson ${lesson.id}: a vowels review needs a vowels lesson before it in its section`);
+      let reviewed = vowelReview ? reviewedVowels.map((v) => v.item) : before;
       if (review && lesson.reviewFrom) {
         const start = lesson.reviewFrom === lesson.id ? undefined : startsAt.get(lesson.reviewFrom);
         if (start === undefined) throw new Error(`Lesson ${lesson.id}: reviewFrom ${lesson.reviewFrom} isn't an earlier lesson in its section`);
@@ -297,6 +299,8 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
       const lessonTable = asWritten.size ? letterTable(letters, asWritten) : table;
       const toWord = (w: WordBankEntry) => {
         try {
+          // Read with its vowels: the shevas say which Shevas are said (src/engine/pointedWords.ts).
+          if (lesson.vowels && w.shevas !== undefined) return pointedWordItem({ ...w, shevas: w.shevas }, lessonTable, vowels);
           return wordItem(w, lessonTable);
         } catch (e) {
           throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
@@ -390,17 +394,17 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         preview: items.length > 0 ? items : previewOf(exercises),
         review,
         practiceItems: review ? reviewed : items,
-        known: vowelLesson || lesson.vowels
+        known: vowelLesson || vowelReview
           ? withAllVowels(vowelLesson ? items : reviewed)
           : review || lesson.kind === 'words'
-            ? knownAsTaught(words)
+            ? knownAsTaught(words.map((w) => (w.pointed ? { ...w, letters: w.pointed.parts.map((p) => p.letter) } : w)))
             : [...known],
-        asks: review ? (lesson.asks ?? (lesson.vowels ? VOWEL_REVIEW_DIRECTIONS : DIRECTIONS)) : [],
-        everyWay: review && !!lesson.vowels,
+        asks: review ? (lesson.asks ?? (vowelReview ? VOWEL_REVIEW_DIRECTIONS : DIRECTIONS)) : [],
+        everyWay: vowelReview,
         words,
         syllables: Object.fromEntries([...lessonVowels, ...reviewedVowels].map(({ vowel, item }) => [item.id, syllablesOf(vowel, byLetter)])),
         // A vowels review offers every quality, in the order the vowel chart rows go: a, e, i, o, u.
-        qualities: lesson.vowels
+        qualities: vowelReview
           ? [...new Set(reviewedVowels.flatMap(({ item }) => (item.quality ? [item.quality] : [])))].sort((x, y) => 'aeiou'.indexOf(x) - 'aeiou'.indexOf(y))
           : qualities,
         rounds:

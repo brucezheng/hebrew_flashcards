@@ -9,10 +9,16 @@
 // `demo:sight-reading?word=הכּוֹכבים` reads another word. A word with marks is
 // read as written, the way the Diacritics lessons teach it: a bare ב כ פ is
 // Vet, Khaf and Fe, and the letters with a mark on them (כּ, וֹ) stay red.
+//
+// `&vowels=yes` reads a word from Sight Reading Vowels' bank (src/data/vowelWords.ts)
+// the way that practice does: a letter and its vowel at a time (הַ ha), with the
+// marks the practice hides left out. Every letter there has a mark, so none stays red.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { courseLetters as alphabet } from '../data/alphabet';
+import { courseLetters as alphabet, vowels } from '../data/alphabet';
+import { VOWEL_WORDS } from '../data/vowelWords';
 import { isMark, nfc } from '../engine/hebrew';
+import { pointedWordItem } from '../engine/pointedWords';
 import { letterTable, wordItem, type WordItem } from '../engine/words';
 import type { DemoProps } from './demos';
 
@@ -48,11 +54,17 @@ const box = (el: Element): Box => {
 
 /**
  * The word the demo reads, letter by letter, or null when it can't be read
- * that way (a vowel point with no card of its own, like a patah).
+ * that way (a vowel point with no card of its own, like a patah). With
+ * `withVowels`, a letter and its vowel at a time, for a word in Sight Reading
+ * Vowels' bank, or null for any other.
  */
-export function demoWordItem(word: string): WordItem | null {
+export function demoWordItem(word: string, withVowels = false): WordItem | null {
   const table = hasMark(word) ? letterTable(alphabet, AS_WRITTEN) : letterTable(alphabet);
   try {
+    if (withVowels) {
+      const entry = VOWEL_WORDS.find((w) => nfc(w.word) === nfc(word));
+      return entry ? pointedWordItem(entry, letterTable(alphabet, AS_WRITTEN), vowels) : null;
+    }
     return wordItem({ word, count: 0 }, table);
   } catch {
     return null;
@@ -61,8 +73,11 @@ export function demoWordItem(word: string): WordItem | null {
 
 export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Partial<Pick<DemoProps, 'params'>>) {
   const word = nfc(params?.word ?? WORD);
+  const withVowels = params?.vowels === 'yes';
   // A word it can't read falls back to the default rather than breaking the page (a test checks the lessons' words).
-  const item = useMemo(() => demoWordItem(word) ?? demoWordItem(WORD)!, [word]);
+  const item = useMemo(() => demoWordItem(word, withVowels) ?? demoWordItem(WORD)!, [word, withVowels]);
+  // Red all along: a letter with a mark, in a word read without its vowels.
+  const marked = useCallback((letter: string) => !item.pointed && hasMark(letter), [item]);
   const stage = useRef<HTMLDivElement>(null);
   // Waiting to play: the stage is hidden so the finished picture doesn't flash first.
   const [waiting, setWaiting] = useState(canAnimate);
@@ -126,7 +141,7 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
     // A letter with a mark is red all along, so it only gets its sound.
     letterEls.forEach((el, i) => {
       const at = SOUND_START + i * SOUND_STEP;
-      if (!hasMark(item.letters[i].letter)) add(
+      if (!marked(item.letters[i].letter)) add(
         el,
         [
           { color: ink, offset: 0 },
@@ -164,7 +179,7 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
 
     animations.current = run;
     setWaiting(false);
-  }, [item]);
+  }, [item, marked]);
 
   // Play once, when at least half of it is in view and the Hebrew font has loaded (positions depend on it).
   useEffect(() => {
@@ -213,7 +228,7 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
         <div className={`sr-columns${item.letters.length > 5 ? ' sr-long' : ''}`} dir="rtl" aria-hidden="true">
           {item.letters.map((l, i) => (
             <div key={i} className="sr-col">
-              <span className={`sr-letter he${hasMark(l.letter) ? ' sr-marked' : ''}`}>{l.letter}</span>
+              <span className={`sr-letter he${marked(l.letter) ? ' sr-marked' : ''}`}>{l.letter}</span>
               <span className="sr-sound">{l.translit}</span>
             </div>
           ))}

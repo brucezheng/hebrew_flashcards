@@ -118,6 +118,18 @@ The dot inside is the dagesh: with it, Kaf is `k`; without it, Khaf is `kh`.
 
 The dot inside is the dagesh: with it, Pe is `p`; without it, Fe is `f`.
 
+## בּ כּ
+
+Bet has a "heel" on the bottom right, but Kaf is round.
+
+## בּ פּ
+
+Pe has a hook inside it.
+
+## כּ פּ
+
+Pe has a hook inside it.
+
 ## ו וֹ
 
 A dot on top turns Vav into the vowel o: that's Holam vav.

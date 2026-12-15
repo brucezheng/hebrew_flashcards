@@ -1,0 +1,178 @@
+import { describe, expect, it } from 'vitest';
+import { courseLetters, vowels } from '../data/alphabet';
+import { LOOK_ALIKES, course } from '../data/course';
+import { POINTED_GLOSSES } from '../data/glosses';
+import { VOWEL_WORDS } from '../data/vowelWords';
+import { nfc } from './hebrew';
+import { buildCourse, lessonsIn } from './lessons';
+import { findPointedMixUp, findVowelSlip, isLettersOnly } from './pointedWords';
+import { isRight, lookAlikeKey, mixUpPairs, plannedRounds, readLetters, type WordItem, type WordLetter } from './words';
+
+const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-vowels')!;
+/** A bank word, by how it's written in the text (each item shows it without the marks it hides). */
+const word = (w: string): WordItem => {
+  const i = VOWEL_WORDS.findIndex((x) => nfc(x.word) === nfc(w));
+  if (i < 0) throw new Error(`${w} isn't in the bank`);
+  return lesson.words[i];
+};
+const SHEVA = '\u05B0';
+const HATAF = /[\u05B1-\u05B3]/;
+
+describe('the Sight Reading Vowels word bank', () => {
+  it('builds every word, with its vowels', () => {
+    expect(lesson.words).toHaveLength(VOWEL_WORDS.length);
+    lesson.words.forEach((w, i) => expect(w.count).toBe(VOWEL_WORDS[i].count));
+    for (const w of lesson.words) expect(w.pointed?.parts.length).toBe(w.letters.length);
+  });
+
+  it('marks every Sheva as vocal, silent or either', () => {
+    for (const { word: w, shevas } of VOWEL_WORDS) {
+      expect(shevas, w).toMatch(/^[vsm]*$/);
+      expect(shevas.length, w).toBe([...w].filter((c) => c === SHEVA).length);
+    }
+  });
+
+  it('shows a vocal Sheva and hides a silent one', () => {
+    lesson.words.forEach((w, i) => {
+      const { shevas } = VOWEL_WORDS[i];
+      expect([...w.word].filter((c) => c === SHEVA).length, w.word).toBe(shevas.replace(/s/g, '').length);
+    });
+  });
+
+  it('shows no two words the same', () => {
+    const shown = lesson.words.map((w) => w.word);
+    expect(shown.filter((w, i) => shown.indexOf(w) !== i)).toEqual([]);
+  });
+
+  it('leaves out furtive Patah, kamats katan and the divine name', () => {
+    const words = new Set(VOWEL_WORDS.map((w) => w.word));
+    for (const w of ['רוּחַ', 'כָּל', 'וּלְכָל', 'יְהוָה']) expect(words.has(nfc(w)), w).toBe(false);
+  });
+
+  it('plans its first rounds to ask every letter and every vowel mark', () => {
+    const rounds = plannedRounds(lesson.words, undefined, lesson.rounds?.size, { order: lesson.rounds?.order });
+    const asked = rounds.flatMap((r) => [...r.required, ...r.filler]).flatMap((w) => w.pointed!.parts);
+    const all = lesson.words.flatMap((w) => w.pointed!.parts);
+    const marks = (parts: typeof all) => new Set(parts.flatMap((p) => (p.vowel ? [p.vowel.sign] : [])));
+    const letters = (parts: typeof all) => new Set(parts.map((p) => p.letter.letter));
+    expect(marks(asked)).toEqual(marks(all));
+    expect(letters(asked)).toEqual(letters(all));
+  });
+
+  it('gives a word whose vowels settle its meaning that meaning alone', () => {
+    expect(word('וִיהִי').gloss).toBe('and let there be');
+    expect(word('וַיְהִי').gloss).toBe('and there was');
+    expect(word('מַלְכִּי').gloss).toBe('my king');
+    expect(word('מַלְכֵי').gloss).toBe('kings of');
+  });
+
+  it('has a pointed meaning only for words in the bank', () => {
+    const bank = new Set(VOWEL_WORDS.map((w) => nfc(w.word)));
+    expect(Object.keys(POINTED_GLOSSES).filter((w) => !bank.has(nfc(w)))).toEqual([]);
+  });
+
+  it('has a meaning for every word', () => {
+    expect(lesson.words.filter((w) => !w.gloss?.trim()).map((w) => w.word)).toEqual([]);
+  });
+
+  it('hides every dagesh but the one in ב כ פ (and Shuruk, a vowel letter)', () => {
+    for (const w of lesson.words) {
+      for (const l of w.letters) {
+        if (l.letter.includes('\u05BC') && l.letter !== nfc('וּ')) expect('בכךפף', w.word).toContain(l.letter[0]);
+      }
+    }
+  });
+
+  it('shows the hataf vowels, which are said', () => {
+    expect(lesson.words.some((w) => w.letters.some((l) => HATAF.test(l.letter)))).toBe(true);
+  });
+});
+
+describe('reading a word with its vowels', () => {
+  it.each([
+    ['בְּרֵאשִׁית', ['bereshit', "bere'shit"]],
+    ['אֱלֹהִים', ['elohim', 'elohiym', "'elohim"]],
+    ['וַיְהִי', ['vayhi', 'vayhiy']],
+    ['בָּרָא', ['bara', "bara'"]],
+    ['הַמַּיִם', ['hamayim', 'hammayim']],
+  ])('%s', (w, answers) => {
+    for (const a of answers) expect(isRight(word(w), a), a).toBe(true);
+  });
+
+  it('takes ẖ for ח, not h', () => {
+    const item = lesson.words.find((w) => w.letters.some((l) => l.letter.startsWith('ח')))!;
+    const typed = item.letters.map((l) => l.translit).join('');
+    expect(isRight(item, typed)).toBe(true);
+    expect(isRight(item, typed.replace(/ẖ/g, 'h'))).toBe(false);
+  });
+
+  it('takes a Sheva marked "either" typed or left out', () => {
+    expect(isRight(word('לָיְלָה'), 'layela')).toBe(true);
+    expect(isRight(word('לָיְלָה'), 'layla')).toBe(true);
+  });
+
+  it('takes a silent final He typed or left out', () => {
+    expect(isRight(word('לָיְלָה'), 'laylah')).toBe(true);
+  });
+
+  it("doesn't take the word without its vowels", () => {
+    expect(isRight(word('בְּרֵאשִׁית'), 'brshyt')).toBe(false);
+  });
+});
+
+describe('isLettersOnly', () => {
+  it('spots the letters typed without vowels', () => {
+    expect(isLettersOnly(word('בְּרֵאשִׁית'), 'brshyt')).toBe(true);
+    expect(isLettersOnly(word('בְּרֵאשִׁית'), "br'shyt")).toBe(true);
+  });
+
+  it("isn't fooled by a right answer or a wrong one", () => {
+    expect(isLettersOnly(word('בְּרֵאשִׁית'), 'bereshit')).toBe(false);
+    expect(isLettersOnly(word('בְּרֵאשִׁית'), 'bereshat')).toBe(false);
+  });
+});
+
+describe('findVowelSlip', () => {
+  it('names the one vowel read wrong', () => {
+    const slip = findVowelSlip(word('בָּרָא'), 'bera');
+    expect(slip?.index).toBe(0);
+    expect(slip?.typed).toBe('e');
+    expect(slip?.part.vowel?.translit).toBe('a');
+  });
+
+  it('counts a left out vowel', () => {
+    expect(findVowelSlip(word('בָּרָא'), 'bra')?.typed).toBe('');
+  });
+
+  it("isn't a slip when it's right, or more than one vowel is off", () => {
+    expect(findVowelSlip(word('בָּרָא'), 'bara')).toBeNull();
+    expect(findVowelSlip(word('בָּרָא'), 'beri')).toBeNull();
+    expect(findVowelSlip(word('בָּרָא'), 'dara')).toBeNull();
+  });
+});
+
+describe('findPointedMixUp', () => {
+  // The letters as the practice knows them by now: a bare כ is Khaf, `kh`, and `k` is כּ.
+  const table = lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
+  it('spots a look-alike read with the right vowel', () => {
+    expect(findPointedMixUp(word('בָּרָא'), 'kara', table, LOOK_ALIKES)?.readAs.letter).toBe(nfc('כּ'));
+    expect(findPointedMixUp(word('כֵן'), 'ven', table, LOOK_ALIKES)?.readAs.letter).toBe('ב');
+    expect(findPointedMixUp(word('גוֹיִם'), 'govim', table, LOOK_ALIKES)?.readAs.letter).toBe('ו');
+  });
+
+  it('only spots pairs that have a hint', () => {
+    const hints = new Set(mixUpPairs(table, LOOK_ALIKES));
+    for (const [w, typed] of [['בָּרָא', 'khara'], ['טוֹב', 'tzv'], ['טוֹב', 'tyv']] as const) {
+      const mixUp = findPointedMixUp(word(w), typed, table, LOOK_ALIKES);
+      if (mixUp) expect(hints.has(lookAlikeKey(mixUp.letter.letter, mixUp.readAs.letter)), typed).toBe(true);
+    }
+  });
+
+  it('lines a look-alike up with its own letter in the breakdown', () => {
+    expect(readLetters(word('כֵן'), 'ven', table).map((r) => r.typed)).toEqual(['ve', 'n']);
+  });
+
+  it("isn't a mix-up when the answer is right", () => {
+    expect(findPointedMixUp(word('בָּרָא'), 'bara', table, LOOK_ALIKES)).toBeNull();
+  });
+});

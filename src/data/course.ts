@@ -4,9 +4,10 @@ import { nfc, stripPoints } from '../engine/hebrew';
 import type { Copy, Direction, LessonDef, LessonKind, PageExercise, SectionDef, WordBankEntry, WordOrder } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
-import { GLOSSES } from './glosses';
+import { GLOSSES, POINTED_GLOSSES } from './glosses';
 import { PSALM_2 } from './psalm2';
 import { VARIANT_WORDS } from './variantWords';
+import { VOWEL_WORDS } from './vowelWords';
 
 // The course outline: which sections and lessons there are, and their order.
 // Section numbers (0, 1, 1.1…) come from this order. The text is in Markdown:
@@ -76,7 +77,10 @@ interface LessonOrder {
   reviewFrom?: string;
   /** 'review' lessons: the ways it asks about a letter (default: all three, see Direction; for a vowels review, name then translit, every mark each way). */
   asks?: Direction[];
-  /** 'review' lessons: review the vowel marks the section's vowels lessons taught, instead of its letters. */
+  /**
+   * 'review' lessons: review the vowel marks the section's vowels lessons taught, instead of its letters.
+   * 'words' lessons: the words are written with their vowel marks and read with them (src/engine/pointedWords.ts); each needs its `shevas`.
+   */
   vowels?: boolean;
 }
 
@@ -152,6 +156,9 @@ const OUTLINE: SectionOrder[] = [
           { id: 'o-u-vowels', kind: 'vowels', requires: 'transliteration' },
           { id: 'sheva', kind: 'vowels', requires: 'transliteration' },
           { id: 'vowel-review', kind: 'review', vowels: true, requires: 'transliteration' },
+          // The same words as Sight Reading Letter Variants, now with their vowel marks, typed with their vowels.
+          // A silent Sheva and a dagesh that only doubles are hidden until the syllable lessons (VOWEL_WORDS).
+          { id: 'sight-reading-vowels', kind: 'words', vowels: true, words: glossed(VOWEL_WORDS), wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
         ],
       },
     ],
@@ -163,9 +170,9 @@ function letterBank(letters: string): WordBankEntry[] {
   return [...letters].map((word) => ({ word, count: 0 }));
 }
 
-/** A word bank with each word's meaning from src/data/glosses.ts. */
+/** A word bank with each word's meaning from src/data/glosses.ts: a pointed word's own first, if it has one. */
 function glossed(bank: WordBankEntry[]): WordBankEntry[] {
-  return bank.map((entry) => ({ ...entry, gloss: GLOSSES[stripPoints(entry.word)] }));
+  return bank.map((entry) => ({ ...entry, gloss: POINTED_GLOSSES[nfc(entry.word)] ?? GLOSSES[stripPoints(entry.word)] }));
 }
 
 /**
@@ -345,7 +352,8 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
   if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
   if ((reviewFrom || asks) && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`reviewFrom\` or \`asks\``);
   if (asks?.length === 0) throw new Error(`Lesson ${id}: \`asks\` needs at least one way to ask`);
-  if (vowels && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`vowels\``);
+  if (vowels && kind !== 'review' && kind !== 'words') throw new Error(`Lesson ${id}: only a review or words lesson has \`vowels\``);
+  if (kind === 'words' && vowels && words.some((w) => w.shevas === undefined)) throw new Error(`Lesson ${id}: a words lesson read with its vowels needs every word's \`shevas\``);
   if (vowels && reviewFrom) throw new Error(`Lesson ${id}: a vowels review asks every vowel mark the section taught, so \`reviewFrom\` does nothing there`);
   // 'length' and 'quality' are only for a vowel mark; a letters review asks about letters, which have neither.
   for (const way of ['length', 'quality'] as const)
@@ -417,6 +425,8 @@ export const LOOK_ALIKES: string[][] = [
   ['בּ', 'ב'],
   ['כּ', 'כ'],
   ['פּ', 'פ'],
+  // The same three with the dagesh
+  ['בּ', 'כּ', 'פּ'],
   // Vav, and Vav as a vowel letter: a dot on top (o) or in it (u)
   ['ו', 'וֹ', 'וּ'],
   ['ך', 'ן'],

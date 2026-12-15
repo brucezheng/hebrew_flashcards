@@ -214,6 +214,18 @@ The letters are all there! This practice is just for the letters, though, so lea
 
 The letters are all there! Here a vowel only goes in where a Vav with a dot spells one: `o` for וֹ and `u` for וּ. Leave the other vowels out and try again.
 
+## quiz.word-letters-only
+
+Those are all the right letters! Here the vowels count too, though: type each letter with its vowel, like בָּרָא `bara`, and try again.
+
+## quiz.word-vowel-slip
+
+You read {letter} as `{typed}`. {vowel} is `{translit}`.
+
+## quiz.word-vowel-left-out
+
+You read {letter} without its vowel. {vowel} is `{translit}`.
+
 ## quiz.word-reversed
 
 The letters are all there, just read left to right! Hebrew goes the other way, so start with the letter on the right and try again.

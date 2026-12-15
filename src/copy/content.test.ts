@@ -90,11 +90,14 @@ describe('content files', () => {
     const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
     for (const [file, text] of Object.entries(files)) {
       for (const [, params] of renderMarkdown(text).matchAll(/data-demo="sight-reading" data-params="([^"]*)"/g)) {
-        const word = new URLSearchParams(params.replaceAll('&amp;', '&')).get('word');
-        if (word) expect(demoWordItem(word), `${file}, ${word}`).not.toBeNull();
+        const query = new URLSearchParams(params.replaceAll('&amp;', '&'));
+        const word = query.get('word');
+        if (word) expect(demoWordItem(word, query.get('vowels') === 'yes'), `${file}, ${word}`).not.toBeNull();
       }
     }
     expect(demoWordItem('הַכּוֹכָבִים')).toBeNull();
+    expect(demoWordItem('הַשָּׁמַיִם', true)?.translit).toBe('hashamayim');
+    expect(demoWordItem('שָׁלוֹם', true)).toBeNull();
   });
 
   it('spell the abjad steps\' sentence the same way at every step', () => {
