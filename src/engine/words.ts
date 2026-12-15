@@ -34,6 +34,22 @@ export interface WordItem {
   translit: string;
   /** What it means, shown under it after a right answer. A letter asked on its own has none. */
   gloss?: string;
+  /**
+   * A word read with its vowels (src/engine/pointedWords.ts): each of `letters`
+   * is a letter with its vowel (בָּ `ba`). `parts` has, for each, its letter's
+   * own readings and its vowel, if it has one that's said.
+   */
+  pointed?: { parts: PointedPart[] };
+}
+
+/** One letter of a word read with its vowels: how the letter alone is typed, and its vowel. */
+export interface PointedPart {
+  /** The letter as shown, without its vowel (בּ). */
+  letter: WordLetter;
+  /** Its vowel mark, if it has one that's said. */
+  vowel?: { sign: string; name: string; translit: string };
+  /** Every way its vowel is typed: [''] for none, ['e', ''] for a Sheva that's often not said. */
+  sounds: string[];
 }
 
 /** Every way a letter is rightly written: its transliteration, then any others (ב: b, v). */
@@ -247,19 +263,23 @@ function editDistance(a: string[], b: string[]): number {
  * are left out first, since no consonant is written with one (hayah for חיה
  * reads ח as h, and the rest right), except those a vowel letter in the word
  * or one of `letters` is written with (the o of yom for יוֹם, or of pro for
- * פּרוּ, a Shuruk read as Holam vav). An empty answer (I don't know) reads none
+ * פּרוּ, a Shuruk read as Holam vav), and in a word read with its vowels,
+ * where they're part of the answer. An empty answer (I don't know) reads none
  * of them.
  */
 export function readLetters(item: WordItem, answer: string, letters: WordLetter[]): LetterReading[] {
   // Vowels go first, but for those a letter is written with (o for וֹ): one of the word's, or one it could be misread as.
-  const extra = extraVowels([...item.letters, ...letters]);
+  // In a word read with its vowels, every vowel is part of the answer.
+  const extra = item.pointed ? null : extraVowels([...item.letters, ...letters]);
   const typed = Array.from(extra ? normalizeAnswer(answer).replace(extra, '') : normalizeAnswer(answer));
   const n = typed.length;
   const wholeLetters = new Set(letters.flatMap(readingsOf));
+  // In a word read with its vowels, a letter read as another one is still whole with its vowel (`ve` for כֵ).
+  const whole = (text: string) => wholeLetters.has(text) || (!!item.pointed && wholeLetters.has(text.replace(/[aeiou]$/, '')));
   const misread = (part: string[], readings: string[]) => {
     const text = part.join('');
     if (readings.includes(text)) return 0;
-    if (text === '' || wholeLetters.has(text)) return 1;
+    if (text === '' || whole(text)) return 1;
     return 1 + Math.min(...readings.map((r) => editDistance(part, Array.from(r))));
   };
   // cost[i][j]: least cost of reading the first i letters as the first j characters; start[i][j]: where letter i-1's part began.
@@ -600,6 +620,16 @@ export function easiestFirst(a: WordItem, b: WordItem): number {
   return a.letters.length - b.letters.length || b.count - a.count;
 }
 
+/**
+ * What planned rounds make sure to ask (see plannedRounds): a word's letters,
+ * or for a word read with its vowels, its letters and its vowel marks apart,
+ * since every letter with every vowel is far more than two rounds hold.
+ */
+function coverage(w: WordItem): string[] {
+  if (!w.pointed) return w.letters.map((l) => l.letter);
+  return w.pointed.parts.flatMap((p) => (p.vowel ? [p.letter.letter, p.vowel.sign] : [p.letter.letter]));
+}
+
 /** The round the `j`th card goes to, dealing back and forth: 0, 1, 1, 0, 0, 1… for two rounds. */
 const dealtTo = (j: number, rounds: number) => (Math.floor(j / rounds) % 2 === 0 ? j % rounds : rounds - 1 - (j % rounds));
 
@@ -621,7 +651,8 @@ export interface PlannedRound {
 
 /**
  * The first PLANNED_ROUNDS rounds, chosen so that between them they ask
- * every letter and final form in the bank. Letters are taken rarest first; a
+ * every letter and final form in the bank (and every vowel mark, in a word
+ * read with its vowels). Letters are taken rarest first; a
  * letter not yet covered brings in the most common (then shortest) word that
  * has it. Those are required. The most common other words fill the rounds
  * out, and all of them are split easiest first, so the first round is the
@@ -643,8 +674,8 @@ export function plannedRounds(
   count = WORDS_PER_SESSION,
   { order = 'easiest-first', fresh }: { order?: WordOrder; fresh?: FreshWords } = {},
 ): PlannedRound[] {
-  const has = (w: WordItem, letter: string) => w.letters.some((l) => l.letter === letter);
-  const letters = [...new Set(bank.flatMap((w) => w.letters.map((l) => l.letter)))];
+  const has = (w: WordItem, letter: string) => coverage(w).includes(letter);
+  const letters = [...new Set(bank.flatMap(coverage))];
   const rarity = (letter: string) => bank.filter((w) => has(w, letter)).length;
   const commonest = (a: WordItem, b: WordItem) => b.count - a.count || a.letters.length - b.letters.length;
   const required: WordItem[] = [];

@@ -17,6 +17,7 @@ describe('unlockedPractices', () => {
       'sight-reading-letters',
       'transliteration',
       'sight-reading-variants',
+      'sight-reading-vowels',
     ]);
   });
 
@@ -51,6 +52,13 @@ describe('unlockedPractices', () => {
       'transliteration',
       'sight-reading-variants',
     ]);
+  });
+
+  it('unlocks Sight Reading Vowels once Review: Vowel Marks is complete', () => {
+    const variants = done('alphabet-review', 'sight-reading-letters', 'transliteration', 'letter-variants-review');
+    expect(before('sight-reading-vowels')).toBe('vowel-review');
+    expect(unlocked(variants)).not.toContain('sight-reading-vowels');
+    expect(unlocked({ ...variants, ...done('vowel-review') })).toContain('sight-reading-vowels');
   });
 
   it('keeps a practice locked while the lesson it requires is not complete, whatever else is', () => {

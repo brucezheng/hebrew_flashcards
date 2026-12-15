@@ -135,6 +135,8 @@ export interface WordBankEntry {
   count: number;
   /** What it means, shown after a right answer (see src/data/glosses.ts). */
   gloss?: string;
+  /** A word written with its vowel marks: how each of its Shevas is said (see src/data/vowelWords.ts). */
+  shevas?: string;
 }
 
 export interface LessonDef {

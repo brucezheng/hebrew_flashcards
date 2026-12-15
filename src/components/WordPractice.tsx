@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { findCopy, ui } from '../copy/content';
-import { Markdown } from '../copy/Markdown';
+import { Markdown, RichText } from '../copy/Markdown';
 import { progressThrough, tooLongForLetter, typedBoth, typedName, type LessonItem } from '../engine/lessons';
 import type { Copy } from '../engine/types';
 import {
@@ -25,6 +25,7 @@ import {
   type WordPractice,
   wordVowelsNote,
 } from '../engine/words';
+import { findPointedMixUp, findVowelSlip, isLettersOnly, type VowelSlip } from '../engine/pointedWords';
 import { He, PlayButton } from './Hebrew';
 import { Translits } from './Translit';
 import { feedbackHead, isVariantMixUp, MixUpNote, TranslitAnswer, VariantNote, YodNote } from './TranslitAnswer';
@@ -80,7 +81,11 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
   const letterOnly = isLetterQuestion(practice);
   const answered = answer !== null;
   const right = answered && isRight(item, answer);
-  const mixUp = answered && !right && !gaveUp ? findMixUp(item, answer, known, lookAlikes) : null;
+  // A word read with its vowels: its letters each carry their vowel (src/engine/pointedWords.ts).
+  const pointed = !!item.pointed;
+  const mixUp = answered && !right && !gaveUp ? (pointed ? findPointedMixUp : findMixUp)(item, answer, known, lookAlikes) : null;
+  // One vowel read wrong, and everything else right: a near miss.
+  const slip = answered && !right && !gaveUp && pointed && !mixUp ? findVowelSlip(item, answer) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
   const shapes = answered && !right && !mixUp && !gaveUp ? findShapeReadings(item, answer) : null;
   // More about what the word means, for the few that need it, shown under the meaning.
@@ -91,7 +96,8 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
   const proceed = () => {
     if (!answered) return;
     // The letters it didn't read (all of them, after I don't know) come back at the end of the round.
-    const missedLetters = right ? [] : gaveUp ? item.letters : readLetters(item, answer, known).filter((r) => !r.right).map((r) => r.letter);
+    // A word read with its vowels doesn't ask a letter on its own: the word comes back next round.
+    const missedLetters = right || pointed ? [] : gaveUp ? item.letters : readLetters(item, answer, known).filter((r) => !r.right).map((r) => r.letter);
     const after = answerWord(practice, right, gaveUp ? undefined : readMs, missedLetters);
     if (isRoundOver(after)) return onFinish(after);
     setPractice(after);
@@ -106,6 +112,12 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
    */
   const sendBack = (typed: string) => {
     if (letterOnly && isRight(item, typed)) return null;
+    // The letters without their vowels, as every practice before this one: the vowels count here.
+    if (pointed) return isLettersOnly(item, typed) ? (
+        <div data-testid="word-letters-only">
+          <Markdown copy={ui('quiz.word-letters-only')} />
+        </div>
+      ) : null;
     if (letterOnly && typedBoth(typed, item.letters[0])) return <Markdown copy={ui('quiz.letter-both')} />;
     const name = letterOnly ? typedName(typed, knownItems) : null;
     if (name) return <Markdown copy={ui('quiz.letter-name')} />;
@@ -176,6 +188,7 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
             gaveUp={gaveUp}
             letterOnly={letterOnly}
             mixUp={mixUp}
+            slip={slip}
             shapes={!!shapes}
             note={wordNote}
           />
@@ -196,6 +209,7 @@ function WordFeedback({
   gaveUp,
   letterOnly,
   mixUp,
+  slip,
   shapes,
   note,
 }: {
@@ -209,6 +223,8 @@ function WordFeedback({
   /** A letter asked on its own: no letter-by-letter row, its note (if missed) says it all. */
   letterOnly: boolean;
   mixUp: MixUp | null;
+  /** One vowel read wrong, in a word read with its vowels. */
+  slip: VowelSlip | null;
   /** Yod typed as an apostrophe. */
   shapes: boolean;
   /** More about what the word means (src/content/word-notes.md), if it has any. */
@@ -228,7 +244,7 @@ function WordFeedback({
   const yodNoted = shapes && seen.has(YOD);
   return (
     <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{gaveUp ? "Here's how it reads" : feedbackHead(right, !!mixUp || shapes)}</p>
+      <p className="feedback-head">{gaveUp ? "Here's how it reads" : feedbackHead(right, !!mixUp || !!slip || shapes)}</p>
       <p className="word-answer">
         <He className="inline-he">{item.word}</He> is <strong className="word-translit">{shown}</strong>
       </p>
@@ -249,6 +265,7 @@ function WordFeedback({
         </ol>
       )}
       {mixUp && !mixUpNoted && <MixUpNote mixUp={mixUp} />}
+      {slip && <VowelSlipNote item={item} slip={slip} />}
       {shapes && !yodNoted && <YodNote />}
       {toLearn.length > 0 && (
         <ul className="letter-notes" dir="rtl" aria-label="Letters to look at again" data-testid="letter-notes">
@@ -272,7 +289,8 @@ function BreakdownLetter({ reading }: { reading: LetterReading }) {
   const { letter, typed, right } = reading;
   const state = right ? 'right' : 'missed';
   const readings = readingsOf(letter);
-  const written = (right ? [typed, ...readings.filter((r) => r !== typed)] : readings).join('/');
+  // A letter that can go untyped in a word read with its vowels (the yod in אֱלֹהִים) shows that as a dash.
+  const written = (right ? [typed, ...readings.filter((r) => r !== typed)] : readings).map((r) => r || '–').join('/');
   const label = right ? `${letter.name}, ${written}: read right` : `${letter.name}, ${written}: you typed ${typed || 'nothing'}`;
   return (
     <li className={state} data-state={state} title={letter.name} aria-label={label}>
@@ -340,6 +358,25 @@ function LetterNote({ letter, mixUp, yod }: { letter: WordLetter; mixUp: MixUp |
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** "You read בָּ as `be`. Kamats is `a`.": the one vowel read wrong, and what it is. */
+function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
+  const { part } = slip;
+  const blanks: Record<string, string> = {
+    letter: item.letters[slip.index].letter,
+    typed: part.letter.translit + slip.typed,
+    vowel: part.vowel?.name ?? '',
+    translit: part.vowel?.translit ?? '',
+  };
+  // A vowel left out (or a silent letter's, typed as nothing) can't be shown as what was typed.
+  const key = slip.typed ? 'quiz.word-vowel-slip' : 'quiz.word-vowel-left-out';
+  const text = Object.entries(blanks).reduce((t, [blank, value]) => t.replaceAll(`{${blank}}`, value), ui(key).text);
+  return (
+    <div className="word-mixup" data-testid="word-vowel-slip">
+      <RichText text={text} />
     </div>
   );
 }

@@ -8,14 +8,14 @@ export function Translit({ text }: { text: string }) {
   return <span className={isTranslitSymbol(text) ? 'translit-symbol' : undefined}>{text}</span>;
 }
 
-/** A letter's transliterations, when it has more than one sound: b or v. */
+/** A letter's transliterations, when it has more than one sound: b or v. One that's typed as nothing (a silent yod) is a dash. */
 export function Translits({ readings }: { readings: string[] }) {
   return (
     <>
       {readings.map((r, i) => (
         <span key={r}>
           {i > 0 && ' or '}
-          <Translit text={r} />
+          <Translit text={r || '–'} />
         </span>
       ))}
     </>
