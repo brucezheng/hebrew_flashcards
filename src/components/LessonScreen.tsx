@@ -381,6 +381,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     if (after.queue.length > 0) return;
     // A page's practice leads on to what's next; the lesson's practice finishes it.
     if (phase.name === 'exercise') return beginExercise(phase.page, phase.index + 1);
+    // A time through that skipped the intro's quiz (only offered for testing, see pageWays) just leaves, as in a reading lesson.
+    if (skippedAsk) return onExit();
     onComplete(lesson.id);
     showDone();
   };
@@ -578,7 +580,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
             {startLabel} <kbd>Enter</kbd>
           </button>
           {otherPageButton(0)}
-          {lesson.items.length > 0 && (
+          {/* Not past an intro quiz still to be asked: its way past, for testing, is beside it (pageWays). */}
+          {lesson.items.length > 0 && ways(0).main !== 'ask' && (
             <button type="button" className="secondary" onClick={beginPractice}>
               Skip to practice
             </button>

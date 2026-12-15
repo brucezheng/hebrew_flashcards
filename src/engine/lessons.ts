@@ -7,7 +7,7 @@ import { isMark, nfc, SHEWA, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
-import { lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
+import { GUTTURALS, lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
 import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
 export type { Direction } from './types';
@@ -179,9 +179,12 @@ const HARDENED = ['ב', 'כ', 'פ'];
 /**
  * Every syllable a vowel mark makes, on every letter it goes on (lettersFor):
  * ב כ פ with and without their dagesh, ש as Shin and as Sin (Holam only on Shin).
+ * Sheva, read as vocal, is left off א ה ח ע: a Sheva under one of them is
+ * silent, since a vocal one there is written as a hataf vowel instead.
  */
 export function syllablesOf(vowel: VowelEntry, byLetter: Map<string, LetterEntry>): Syllable[] {
-  return lettersFor(vowel).flatMap((letter) => {
+  const letters = lettersFor(vowel).filter((letter) => vowel.sign !== SHEWA || !GUTTURALS.includes(letter));
+  return letters.flatMap((letter) => {
     if (HARDENED.includes(letter)) return [false, true].map((dagesh) => syllable(letter, { dagesh }, vowel, byLetter));
     // Holam's dot sits where Sin's does, so שׂ with Holam looks like a bare שׂ: it's only asked on Shin.
     if (letter === 'ש') return (vowel.sign === HOLAM ? (['shin'] as const) : (['shin', 'sin'] as const)).map((dot) => syllable(letter, { dot }, vowel, byLetter));
@@ -911,7 +914,7 @@ export function syllableSlip(s: Syllable, answer: string, names: Pick<LessonItem
   if (isSyllableRight(s, answer)) return null;
   const typed = normalizeAnswer(answer);
   if (!typed) return null;
-  // A Sheva's letter on its own is how it reads when the Sheva is silent, א's and ע's `'` too.
+  // A Sheva's letter on its own is how it reads when the Sheva is silent.
   if (consonantsOf(s).filter(Boolean).includes(typed)) return s.form.includes(SHEWA) ? 'silent-sheva' : 'no-vowel';
   if (s.consonant && typed === vowelOf(s)) return 'no-letter';
   const letterName = { name: s.card.name, nameTranslit: s.card.nameTranslit };

@@ -1182,6 +1182,7 @@ describe('Sheva', () => {
     expect(syllableReadings(on('בְּ'))).toEqual(['be']);
     expect(syllableSlip(on('בְּ'), 'b', sheva.known)).toBe('silent-sheva');
     expect(syllableSlip(on('בְּ'), 'be', sheva.known)).toBeNull();
-    expect(syllableSlip(on('אְ'), "'", sheva.known)).toBe('silent-sheva');
+    // Not on א ה ח ע, where a Sheva is silent: a vocal one there is a hataf vowel.
+    expect(sheva.syllables[sheva.items[0].id].map((x) => stripPoints(x.letterForm)).filter((l) => ['א', 'ה', 'ח', 'ע'].includes(l))).toEqual([]);
   });
 });
