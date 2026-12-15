@@ -3,7 +3,7 @@
 // correctly; a missed question comes back a few questions later. Names and
 // letters are multiple choice; transliterations are typed.
 
-import { isMark, nfc, stripPoints } from './hebrew';
+import { isMark, nfc, SHEWA, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
@@ -911,7 +911,8 @@ export function syllableSlip(s: Syllable, answer: string, names: Pick<LessonItem
   if (isSyllableRight(s, answer)) return null;
   const typed = normalizeAnswer(answer);
   if (!typed) return null;
-  if (consonantsOf(s).filter(Boolean).includes(typed)) return s.silent ? 'silent-sheva' : 'no-vowel';
+  // A Sheva's letter on its own is how it reads when the Sheva is silent, א's and ע's `'` too.
+  if (consonantsOf(s).filter(Boolean).includes(typed)) return s.form.includes(SHEWA) ? 'silent-sheva' : 'no-vowel';
   if (s.consonant && typed === vowelOf(s)) return 'no-letter';
   const letterName = { name: s.card.name, nameTranslit: s.card.nameTranslit };
   const named = [...names, letterName].some((n) => [n.name, n.nameTranslit].some((x) => x && normalizeAnswer(x) === typed));

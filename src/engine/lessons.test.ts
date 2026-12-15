@@ -1182,5 +1182,6 @@ describe('Sheva', () => {
     expect(syllableReadings(on('בְּ'))).toEqual(['be']);
     expect(syllableSlip(on('בְּ'), 'b', sheva.known)).toBe('silent-sheva');
     expect(syllableSlip(on('בְּ'), 'be', sheva.known)).toBeNull();
+    expect(syllableSlip(on('אְ'), "'", sheva.known)).toBe('silent-sheva');
   });
 });
