@@ -334,7 +334,7 @@ export interface MixUp {
  * `letter`: those that aren't also one of `letter`'s own (ב and ו are both v,
  * so v for ב is just right, not ו).
  */
-const misreadingsAs = (letter: WordLetter, readAs: WordLetter) => {
+export const misreadingsAs = (letter: WordLetter, readAs: WordLetter) => {
   const own = readingsOf(letter);
   return readingsOf(readAs).filter((r) => !own.includes(r));
 };

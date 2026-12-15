@@ -425,6 +425,8 @@ export const LOOK_ALIKES: string[][] = [
   ['בּ', 'ב'],
   ['כּ', 'כ'],
   ['פּ', 'פ'],
+  // The same three with the dagesh
+  ['בּ', 'כּ', 'פּ'],
   // Vav, and Vav as a vowel letter: a dot on top (o) or in it (u)
   ['ו', 'וֹ', 'וּ'],
   ['ך', 'ן'],

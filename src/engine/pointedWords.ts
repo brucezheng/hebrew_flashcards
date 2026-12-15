@@ -19,7 +19,7 @@
 
 import { DAGESH, nfc, SHEWA, SHIN_DOT, SIN_DOT } from './hebrew';
 import type { VowelEntry, WordBankEntry } from './types';
-import { normalizeAnswer, readingsOf, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
+import { misreadingsAs, normalizeAnswer, readingsOf, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
 
 /** A word in the pointed bank: as the text has it, and how each of its Shevas is said (v vocal, s silent, m either). */
 export interface PointedEntry extends WordBankEntry {
@@ -227,12 +227,11 @@ export function findPointedMixUp(item: WordItem, answer: string, letters: WordLe
   const byLetter = new Map(letters.map((l) => [nfc(l.letter), l]));
   for (let i = 0; i < parts.length; i++) {
     const { letter, sounds } = parts[i];
-    const bare = Array.from(letter.letter)[0];
-    const own = readingsOf(letter);
-    const similar = new Set(lookAlikes.filter((g) => g.some((x) => nfc(x) === bare || nfc(x) === letter.letter)).flat().map(nfc));
+    // Groups that have the letter as shown (בּ with its dagesh), as in findMixUp, so every pair has a hint.
+    const similar = new Set(lookAlikes.filter((g) => g.some((x) => nfc(x) === letter.letter)).flat().map(nfc));
     for (const other of similar) {
       const readAs = byLetter.get(other);
-      const misread = readAs ? readingsOf(readAs).filter((r) => !own.includes(r)) : [];
+      const misread = readAs ? misreadingsAs(letter, readAs) : [];
       if (!readAs || misread.length === 0) continue;
       const before = item.letters.slice(0, i).map((l) => anyOf(readingsOf(l))).join('');
       const after = item.letters.slice(i + 1).map((l) => anyOf(readingsOf(l))).join('');

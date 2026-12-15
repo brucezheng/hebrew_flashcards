@@ -5,7 +5,7 @@ import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import { findPointedMixUp, findVowelSlip, isLettersOnly } from './pointedWords';
-import { isRight, letterTable, plannedRounds, readLetters, type WordItem } from './words';
+import { isRight, lookAlikeKey, mixUpPairs, plannedRounds, readLetters, type WordItem, type WordLetter } from './words';
 
 const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-vowels')!;
 /** A bank word, by how it's written in the text (each item shows it without the marks it hides). */
@@ -139,10 +139,20 @@ describe('findVowelSlip', () => {
 });
 
 describe('findPointedMixUp', () => {
-  const table = [...letterTable(courseLetters).values()];
+  // The letters as the practice knows them by now: a bare כ is Khaf, `kh`, and `k` is כּ.
+  const table = lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
   it('spots a look-alike read with the right vowel', () => {
-    const mixUp = findPointedMixUp(word('בָּרָא'), 'kara', table, LOOK_ALIKES);
-    expect(mixUp?.readAs.letter).toBe('כ');
+    expect(findPointedMixUp(word('בָּרָא'), 'kara', table, LOOK_ALIKES)?.readAs.letter).toBe(nfc('כּ'));
+    expect(findPointedMixUp(word('כֵן'), 'ven', table, LOOK_ALIKES)?.readAs.letter).toBe('ב');
+    expect(findPointedMixUp(word('גוֹיִם'), 'govim', table, LOOK_ALIKES)?.readAs.letter).toBe('ו');
+  });
+
+  it('only spots pairs that have a hint', () => {
+    const hints = new Set(mixUpPairs(table, LOOK_ALIKES));
+    for (const [w, typed] of [['בָּרָא', 'khara'], ['טוֹב', 'tzv'], ['טוֹב', 'tyv']] as const) {
+      const mixUp = findPointedMixUp(word(w), typed, table, LOOK_ALIKES);
+      if (mixUp) expect(hints.has(lookAlikeKey(mixUp.letter.letter, mixUp.readAs.letter)), typed).toBe(true);
+    }
   });
 
   it('lines a look-alike up with its own letter in the breakdown', () => {
