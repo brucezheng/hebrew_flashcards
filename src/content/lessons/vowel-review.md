@@ -1,8 +1,6 @@
 # Review: Vowel Marks
 
-All eleven vowel marks, mixed together. First, you'll put each one in its place on the vowel chart, by its quality and its length. Then you'll name each one, and then read each one on a letter.
-
-If one trips you up, that's normal. Some of them differ by a single dot, and that's exactly what this is for.
+Time to review all eleven vowel marks! Feel free to repeat this if you feel like you didn't get it the first time (but I won't force you to).
 
 ## Vowel Chart
 

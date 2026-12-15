@@ -2523,8 +2523,12 @@ button.sound:focus-visible {
 
 /* The Vowel Chart exercise (VowelChartSort): the chart's empty spots, a row per
    quality and a column per length, and under it the vowel marks to put in them.
-   Sized to fit a phone's width and, with the marks, most of its height. */
+   Spots and marks are the same size square (--sort-cell), so a mark looks like
+   it fits its spot. Sized to fit a phone's width and, with the marks, most of
+   its height. */
 .vowel-sort {
+  --sort-cell: 4rem;
+  --sort-gap: 0.4rem;
   container-type: inline-size;
 }
 
@@ -2541,16 +2545,18 @@ button.sound:focus-visible {
 
 .vowel-sort-grid {
   --sort-label: 3.25rem;
-  --sort-cell: 6.5rem;
   display: grid;
   justify-content: center;
-  grid-auto-rows: 3.6rem;
+  grid-auto-rows: var(--sort-cell);
   grid-template-rows: auto;
-  gap: 0.4rem;
+  gap: var(--sort-gap);
 }
 
 .vowel-sort-grid > .vowel-groups-label.is-length {
   align-self: end;
+  justify-self: center;
+  /* Extra-short is wider than its column: it spills into the gaps rather than wrapping. */
+  white-space: nowrap;
 }
 
 .vowel-sort-grid > .vowel-groups-label.is-quality {
@@ -2565,11 +2571,9 @@ button.sound:focus-visible {
 
 .vowel-sort-slot {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  padding: 0.15rem 0.25rem;
+  padding: 0;
   border: 2px dashed var(--line);
   background: transparent;
   direction: ltr;
@@ -2605,31 +2609,61 @@ button.sound:focus-visible {
   line-height: 1.25;
 }
 
-.vowel-sort-slot .letter-tile-name {
-  font-size: 0.75rem;
-  line-height: 1.2;
-}
-
-.vowel-sort-tray {
-  /* Stays in view at the bottom while the chart scrolls, so a mark can always be dragged to any spot on screen. */
+/* At the bottom, the marks to place, with a line on the last one put down
+   above them. Stays in view while the chart scrolls, so a mark can always be
+   dragged to any spot on screen, and what it was is always in sight. */
+.vowel-sort-dock {
   position: sticky;
   bottom: 0.5rem;
   z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  padding: 0.6rem 0.5rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1rem auto 0;
+  padding: 0.5rem 0.6rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-2);
   box-shadow: var(--shadow);
 }
 
+/* One line, kept even when empty so the marks don't jump when it fills. */
+.vowel-sort-note {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.4rem;
+  min-height: 1.5rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.vowel-sort-note .markdown,
+.vowel-sort-note p {
+  margin: 0;
+}
+
+.vowel-sort-note.right strong {
+  color: var(--good);
+}
+
+.vowel-sort-note.wrong strong {
+  color: var(--again);
+}
+
+/* Six marks to a row (then five), however wide the screen: no long row with
+   one left over. On a phone the six shrink to fit across. */
+.vowel-sort-tray {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, var(--sort-cell)));
+  justify-content: center;
+  gap: var(--sort-gap);
+}
+
 .vowel-sort-mark {
-  width: 3.6rem;
-  height: 3.6rem;
+  width: 100%;
+  aspect-ratio: 1;
   padding: 0;
   display: flex;
   align-items: center;
@@ -2640,6 +2674,13 @@ button.sound:focus-visible {
   user-select: none;
   -webkit-user-select: none;
   direction: ltr;
+}
+
+/* Where a mark was before it was placed. */
+.vowel-sort-left {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 1px dashed var(--line);
 }
 
 .vowel-sort-mark.held {
@@ -2655,8 +2696,8 @@ button.sound:focus-visible {
 .vowel-sort-ghost {
   position: fixed;
   z-index: 50;
-  width: 3.6rem;
-  height: 3.6rem;
+  width: var(--sort-cell);
+  height: var(--sort-cell);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2670,7 +2711,7 @@ button.sound:focus-visible {
 }
 
 .vowel-sort .feedback {
-  margin-top: 0.75rem;
+  margin-top: 1rem;
 }
 
 @keyframes vowel-sort-in {
@@ -2680,32 +2721,32 @@ button.sound:focus-visible {
   }
 }
 
-/* A phone: narrower cells, so the label column and three of them fit. */
+/* A phone: smaller squares, so the chart and the marks fit on screen together. */
 @container (max-width: 26rem) {
+  .vowel-sort-grid,
+  .vowel-sort-dock,
+  .vowel-sort-ghost {
+    --sort-cell: 3.4rem;
+    --sort-gap: 0.3rem;
+  }
+
   .vowel-sort-grid {
     --sort-label: 2.5rem;
-    --sort-cell: calc((100cqi - 2.5rem - 0.9rem) / 3);
-    grid-auto-rows: 3rem;
-    gap: 0.3rem;
+  }
+
+  .vowel-sort-dock {
+    padding: 0.4rem 0.5rem 0.5rem;
+  }
+
+  .vowel-sort-grid > .vowel-groups-label.is-length {
+    font-size: 0.75rem;
   }
 
   .vowel-sort-slot .he,
+  .vowel-sort-mark .he,
   .vowel-sort-ghost .he {
-    font-size: 1.7rem;
-    line-height: 1.1;
-  }
-
-  .vowel-sort-slot .letter-tile-name {
-    font-size: 0.65rem;
-  }
-
-  .vowel-sort-mark {
-    width: 3rem;
-    height: 3rem;
-  }
-
-  .vowel-sort-mark .he {
     font-size: 1.8rem;
+    line-height: 1.1;
   }
 
   .vowel-sort-grid .vowel-groups-label.is-quality {

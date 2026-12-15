@@ -3,12 +3,12 @@
 // a random order, to put each in its place. Drag a mark to its spot, or tap it
 // and then tap the spot: tapping works the same with a mouse, a finger or the
 // keyboard (Tab, then Enter or Space), and dragging is there for those who
-// reach for it. A mark put in the wrong spot goes back, with what it is; a
-// mark put in the right one stays, with its name. Nothing is counted.
+// reach for it. A mark put in the wrong spot stays in hand, with what it is; a
+// mark put in the right one stays there. Nothing is counted.
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ui } from '../copy/content';
-import { Markdown } from '../copy/Markdown';
+import { Markdown, RichText } from '../copy/Markdown';
 import { vowels } from '../data/alphabet';
 import { groupLayout, placement, VOWEL_GROUPS, type Length, type Quality } from '../data/vowelGroups';
 import { shuffle } from '../engine/srs';
@@ -183,23 +183,12 @@ export function VowelChartSort({
                 disabled={filled || !held}
                 onClick={() => held && put(held, key)}
               >
-                {filled && (
-                  <>
-                    <Mark name={name} />
-                    <span className="letter-tile-name">{name}</span>
-                  </>
-                )}
+                {filled && <Mark name={name} />}
               </button>
             );
           }),
         )}
       </div>
-      {note && !done && (
-        <div className={`feedback ${note.fit === 'right' ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-          <p className="feedback-head">{feedbackHead(note.fit === 'right', note.fit === 'close')}</p>
-          <Markdown copy={whatItIs(note.name)} />
-        </div>
-      )}
       {done ? (
         <>
           <div className="feedback right" role="status">
@@ -212,10 +201,22 @@ export function VowelChartSort({
           </div>
         </>
       ) : (
+        // The marks, and what the last one put down is, kept in view at the bottom of the screen.
+        <div className="vowel-sort-dock">
+          <div className={`vowel-sort-note ${note ? (note.fit === 'right' ? 'right' : 'wrong') : ''}`} data-testid={note ? 'lesson-feedback' : undefined} role="status">
+            {note && (
+              <>
+                <strong>{feedbackHead(note.fit === 'right', note.fit === 'close')}</strong>
+                <RichText text={whatItIs(note.name).text} />
+              </>
+            )}
+          </div>
         <div className="vowel-sort-tray" role="group" aria-label="Vowel marks to place">
-          {tray
-            .filter((name) => !placed.has(name))
-            .map((name) => (
+          {/* A placed mark leaves its place empty, so the rest don't move under a finger reaching for one. */}
+          {tray.map((name) =>
+            placed.has(name) ? (
+              <span key={name} className="vowel-sort-left" aria-hidden="true" />
+            ) : (
               <button
                 key={name}
                 type="button"
@@ -229,7 +230,9 @@ export function VowelChartSort({
               >
                 <Mark name={name} />
               </button>
-            ))}
+            ),
+          )}
+          </div>
         </div>
       )}
       {drag && (
