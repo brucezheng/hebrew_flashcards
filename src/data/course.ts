@@ -4,7 +4,7 @@ import { nfc, stripPoints } from '../engine/hebrew';
 import type { Copy, Direction, LessonDef, LessonKind, PageExercise, SectionDef, WordBankEntry, WordOrder } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
-import { GLOSSES } from './glosses';
+import { GLOSSES, POINTED_GLOSSES } from './glosses';
 import { PSALM_2 } from './psalm2';
 import { VARIANT_WORDS } from './variantWords';
 import { VOWEL_WORDS } from './vowelWords';
@@ -170,9 +170,9 @@ function letterBank(letters: string): WordBankEntry[] {
   return [...letters].map((word) => ({ word, count: 0 }));
 }
 
-/** A word bank with each word's meaning from src/data/glosses.ts. */
+/** A word bank with each word's meaning from src/data/glosses.ts: a pointed word's own first, if it has one. */
 function glossed(bank: WordBankEntry[]): WordBankEntry[] {
-  return bank.map((entry) => ({ ...entry, gloss: GLOSSES[stripPoints(entry.word)] }));
+  return bank.map((entry) => ({ ...entry, gloss: POINTED_GLOSSES[nfc(entry.word)] ?? GLOSSES[stripPoints(entry.word)] }));
 }
 
 /**

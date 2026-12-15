@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { courseLetters, vowels } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
+import { POINTED_GLOSSES } from '../data/glosses';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
@@ -56,6 +57,18 @@ describe('the Sight Reading Vowels word bank', () => {
     const letters = (parts: typeof all) => new Set(parts.map((p) => p.letter.letter));
     expect(marks(asked)).toEqual(marks(all));
     expect(letters(asked)).toEqual(letters(all));
+  });
+
+  it('gives a word whose vowels settle its meaning that meaning alone', () => {
+    expect(word('וִיהִי').gloss).toBe('and let there be');
+    expect(word('וַיְהִי').gloss).toBe('and there was');
+    expect(word('מַלְכִּי').gloss).toBe('my king');
+    expect(word('מַלְכֵי').gloss).toBe('kings of');
+  });
+
+  it('has a pointed meaning only for words in the bank', () => {
+    const bank = new Set(VOWEL_WORDS.map((w) => nfc(w.word)));
+    expect(Object.keys(POINTED_GLOSSES).filter((w) => !bank.has(nfc(w)))).toEqual([]);
   });
 
   it('has a meaning for every word', () => {
