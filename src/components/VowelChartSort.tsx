@@ -138,7 +138,8 @@ export function VowelChartSort({
     return () => window.removeEventListener('keydown', onKey);
   }, [done, onFinish]);
 
-  const columns = `var(--sort-label) repeat(${layout.cols.length}, minmax(0, var(--sort-cell)))`;
+  // The quality labels' column on the left is matched by an empty one on the right, so the chart's spots are centered.
+  const columns = `var(--sort-label) repeat(${layout.cols.length}, minmax(0, var(--sort-cell))) var(--sort-label)`;
   return (
     <div className="session lesson vowel-sort" data-testid="vowel-sort">
       <div className="session-bar">
