@@ -2,6 +2,8 @@
 
 Now the vowels count! These are the same words you read in Sight Reading Letter Variants, this time with their vowel marks. Type each letter with its vowel, the way the word sounds: בָּרָא `bara` "created".
 
+![הַשָּׁמַיִם, a letter and its vowel at a time from the right: הַ ha · שָׁ sha · מַ ma · יִ yi · ם m, typed as hashamayim](demo:sight-reading?word=הַשָּׁמַיִם&vowels=yes)
+
 A few things are kept simple for now:
 
 - A Sheva only shows up when it's said. Telling a silent one apart comes later, in the syllable lessons.
