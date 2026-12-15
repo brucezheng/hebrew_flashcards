@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Copy } from '../engine/types';
-import { introQuiz, pageHeadingProblem, readingPages } from './course';
+import { introQuiz, pageHeadingProblem, readingPages, reviewChart } from './course';
 
 const file = 'lessons/test.md';
 const intro = (text: string): Copy => ({ text, file, section: null });
@@ -114,5 +114,23 @@ describe('introQuiz', () => {
     expect(() => introQuiz(file, [section('Patah', 'A line.'), section('Quiz', questions(1))])).toThrow(/right after the intro/);
     expect(() => introQuiz(file, [section('Practice', '- א\n- ב')])).toThrow(/right after the intro/);
     expect(() => introQuiz(file, [section('Quiz', '')])).toThrow(/nothing to ask/);
+  });
+});
+
+describe('reviewChart', () => {
+  it("takes a vowels review's vowel chart, with its text as the instructions", () => {
+    const chart = reviewChart(file, [section('Vowel Chart', 'Put each one in its spot.')], true);
+    expect(chart).toEqual({ kind: 'chart', source: section('Vowel Chart', 'Put each one in its spot.') });
+    expect(reviewChart(file, [], true)).toBeUndefined();
+  });
+
+  it('refuses one in a letters review, and any other section', () => {
+    expect(() => reviewChart(file, [section('Vowel Chart', 'Go.')], false)).toThrow(/only a vowels review/);
+    expect(() => reviewChart(file, [section('Quiz', questions(1))], true)).toThrow(/no sections, except/);
+    expect(() => reviewChart(file, [section('Vowel Chart', 'Go.'), section('More', 'Text.')], true)).toThrow(/no sections, except/);
+  });
+
+  it("isn't a page of a reading lesson", () => {
+    expect(() => readingPages(file, intro('Page one.'), [section('Vowel Chart', 'Go.')])).toThrow(/only a vowels review/);
   });
 });

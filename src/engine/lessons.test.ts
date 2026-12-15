@@ -1190,25 +1190,41 @@ describe('Sheva', () => {
 describe('Review: Vowel Marks', () => {
   const review = lesson('vowel-review');
 
-  it('asks each of the eleven vowel marks once, in a random one of the vowels practice\'s ways', () => {
+  it('opens with the vowel chart of all eleven marks', () => {
+    expect(review.exercises).toHaveLength(1);
+    const [chart] = review.exercises[0];
+    expect(chart.kind).toBe('chart');
+    if (chart.kind !== 'chart') return;
+    expect(chart.marks).toEqual(review.practiceItems.map((i) => i.name));
+    expect(chart.source.text.trim()).not.toBe('');
+    expect(pageWays(review, 0, false, false)).toEqual({ main: 'ask', other: null });
+  });
+
+  it('names all eleven vowel marks, then reads all eleven on a letter', () => {
     expect(review.kind).toBe('review');
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);
     expect(review.practiceItems.map((i) => i.name)).toEqual(['Kamats', 'Patah', 'Hataf patah', 'Hirik', 'Tsere', 'Seggol', 'Hataf seggol', 'Holam', 'Hataf kamats', 'Kubbuts', 'Sheva']);
-    expect(review.asks).toEqual(VOWEL_DIRECTIONS);
-    expect(review.qualities).toEqual(['a', 'e', 'i', 'o', 'u']);
+    expect(review.asks).toEqual(['name', 'translit']);
+    expect(review.everyWay).toBe(true);
     expect(review.known).toHaveLength(11);
     for (let seed = 1; seed <= 20; seed++) {
       const practice = startPractice(review, LOOK_ALIKES, seeded(seed));
-      expect(practice.queue).toHaveLength(11);
-      expect(new Set(practice.queue.map((q) => q.item.id)).size).toBe(11);
-      for (const q of practice.queue) {
-        // Sheva has no quality to ask.
-        if (q.item.name === 'Sheva') expect(q.direction).not.toBe('quality');
-        if (q.direction === 'quality') expect(choicesOf(q)).toEqual(review.qualities);
-        if (q.direction === 'translit') expect(q.syllable).toBeDefined();
+      expect(practice.queue.map((q) => q.direction)).toEqual([...Array(11).fill('name'), ...Array(11).fill('translit')]);
+      for (const round of [practice.queue.slice(0, 11), practice.queue.slice(11)]) {
+        expect(new Set(round.map((q) => q.item.id)).size).toBe(11);
       }
+      // Not the same mark twice in a row where the rounds meet.
+      expect(practice.queue[11].item).not.toBe(practice.queue[10].item);
+      for (const q of practice.queue) if (q.direction === 'translit') expect(q.syllable).toBeDefined();
     }
+  });
+
+  it('asks no quality of Sheva when a vowels review asks qualities', () => {
+    const practice = startPractice({ ...review, asks: ['quality'] }, LOOK_ALIKES, seeded(3));
+    expect(practice.queue).toHaveLength(10);
+    expect(practice.queue.some((q) => q.item.name === 'Sheva')).toBe(false);
+    for (const q of practice.queue) expect(choicesOf(q)).toEqual(review.qualities);
   });
 
   it('gives every vowel mark but Sheva its quality, and leaves the letters reviews alone', () => {

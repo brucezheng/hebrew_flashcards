@@ -90,6 +90,8 @@ export interface VowelEntry {
  * - 'words', "## Sight Reading": words to type the transliteration of, in order.
  * - 'sounds', "## Sounds": letters with two sounds; each asks for both, picked
  *   from a few (the others are the other letters' sounds).
+ * - 'chart', "## Vowel Chart": put each vowel mark taught so far in its place
+ *   in the chart of qualities and lengths. Its text is the instructions.
  *
  * `source` is the whole section, for the copy editor.
  */
@@ -97,7 +99,8 @@ export type PageExercise =
   | { kind: 'quiz'; source: Copy; questions: import('./quiz').TrueFalse[] }
   | { kind: 'letters'; source: Copy; letters: string[] }
   | { kind: 'words'; source: Copy; words: WordBankEntry[] }
-  | { kind: 'sounds'; source: Copy; letters: string[] };
+  | { kind: 'sounds'; source: Copy; letters: string[] }
+  | { kind: 'chart'; source: Copy };
 
 /**
  * 'reading': pages of text, each optionally followed by true/false questions.

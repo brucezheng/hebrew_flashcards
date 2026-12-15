@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { letters, vowels } from '../data/alphabet';
-import { groupLayout, VOWEL_GROUPS } from '../data/vowelGroups';
+import { groupLayout, placement, VOWEL_GROUPS } from '../data/vowelGroups';
 import { PRONUNCIATIONS, stepPronunciations, VOWEL_RECORDINGS, VOWEL_SOUNDS } from '../data/vowelSounds';
 import { nfc } from './hebrew';
 import { GUTTURALS, lettersFor, pointed, syllable, takesVowel, vowelMarks } from './vowelMarks';
@@ -83,5 +83,15 @@ describe('vowel marks', () => {
     expect(byQuality.width).toBe(3);
     const byLength = groupLayout(names, { quality: false, length: true });
     expect(byLength.cells['Hataf kamats']).toEqual({ row: 4, col: 3 });
+  });
+
+  it('tell a placing in the chart right, close (right row or column) or a miss', () => {
+    expect(placement('Seggol', 'e', 'short')).toBe('right');
+    expect(placement('Seggol', 'e', 'long')).toBe('close');
+    expect(placement('Seggol', 'a', 'short')).toBe('close');
+    expect(placement('Seggol', 'o', 'reduced')).toBe('miss');
+    expect(placement('Sheva', 'none', 'reduced')).toBe('right');
+    expect(placement('Sheva', 'a', 'reduced')).toBe('close');
+    expect(() => placement('Shuruk', 'u', 'long')).toThrow();
   });
 });

@@ -104,3 +104,16 @@ export function groupLayout(names: readonly string[], { quality, length }: { qua
     width,
   };
 }
+
+/**
+ * How a vowel mark placed in the chart's cell for `quality` and `length` fits
+ * there (the Vowel Chart exercise, see PageExercise): 'right', 'close' when
+ * the row or the column is right but not both, or 'miss'.
+ */
+export function placement(name: string, quality: Quality, length: Length): 'right' | 'close' | 'miss' {
+  const group = VOWEL_GROUPS[name];
+  if (!group) throw new Error(`No vowel mark "${name}" in VOWEL_GROUPS`);
+  const row = group.quality === quality;
+  const col = group.length === length;
+  return row && col ? 'right' : row || col ? 'close' : 'miss';
+}

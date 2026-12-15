@@ -428,6 +428,18 @@ Extra-short
 
 None
 
+## chart.placed
+
+{name} is {a-length} *{quality}* vowel.
+
+## chart.placed-none
+
+{name} is {length}, with no quality of its own.
+
+## chart.done
+
+That's the whole chart! Every vowel mark is in its place.
+
 ## vowels.credit
 
 Vowel recordings by Denelson83 and TFighterPilot, via [Wikimedia Commons](https://commons.wikimedia.org/), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
