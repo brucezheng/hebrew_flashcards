@@ -77,6 +77,7 @@ import { StreakUp } from './Streak';
 import { lengthLabel, QualityLabel, TeachCard } from './TeachCard';
 import { isTypingTarget } from './StudySession';
 import { Translit, Translits } from './Translit';
+import { VowelChartSort } from './VowelChartSort';
 import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
 import { WordPracticeSession } from './WordPractice';
 import { useScrollTop } from './useScrollTop';
@@ -402,7 +403,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
-      if (phase.name === 'words' || exercise?.kind === 'words' || exercise?.kind === 'sounds') return; // these handle their own keys
+      if (phase.name === 'words' || exercise?.kind === 'words' || exercise?.kind === 'sounds' || exercise?.kind === 'chart') return; // these handle their own keys
       const go = e.key === 'Enter' || e.key === ' ';
       if (go && isChartButton(e.target)) return; // Play, or a letter: the button's own click
       if (e.key === 's' || e.key === 'S') {
@@ -468,7 +469,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** The label of the button that goes on from page `page` (0 is the first page) by `way`. */
   const wayLabel = (page: number, way: PageWay) => {
     const asks = lesson.exercises[page]?.[0];
-    if (way === 'ask' && asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading', sounds: 'Start practice' }[asks.kind];
+    if (way === 'ask' && asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading', sounds: 'Start practice', chart: 'Fill in the chart' }[asks.kind];
     if (lesson.kind !== 'reading') return 'Start the lesson';
     return page < lesson.pages.length ? 'Next page' : 'Finish lesson';
   };
@@ -553,6 +554,19 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         title={`${exerciseTitle(page)} · practice`}
         items={exercise.items}
         header={<ExerciseSource source={exercise.source} />}
+        onFinish={() => beginExercise(page, index + 1)}
+      />
+    );
+  }
+
+  if (phase.name === 'exercise' && exercise?.kind === 'chart') {
+    const { page, index } = phase;
+    return (
+      <VowelChartSort
+        key={`page-chart-${phase.run}`}
+        title={`${exerciseTitle(page)} · vowel chart`}
+        marks={exercise.marks}
+        source={exercise.source}
         onFinish={() => beginExercise(page, index + 1)}
       />
     );

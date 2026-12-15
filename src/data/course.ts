@@ -39,7 +39,13 @@ import { VARIANT_WORDS } from './variantWords';
 //                                    'review' lessons: no sections; they quiz the
 //                                      section's earlier letters (from letters
 //                                      lessons and pages' "## Practice"), or
-//                                      those from the outline's `reviewFrom` on
+//                                      those from the outline's `reviewFrom` on,
+//                                      or with `vowels: true`, its vowel marks,
+//                                      first a round naming each, then a round
+//                                      reading each on a letter. A vowels
+//                                      review can have a "## Vowel Chart"
+//                                      (instructions), asked first: put each
+//                                      mark in its place by quality and length
 //                                    'words' lessons: no sections; the words
 //                                      come from the outline's `words` (single
 //                                      letters, for a letters practice)
@@ -68,8 +74,10 @@ interface LessonOrder {
   requires?: string;
   /** 'review' lessons: the earlier lesson in its section the review starts from (default: the section's first). */
   reviewFrom?: string;
-  /** 'review' lessons: the ways it asks about a letter (default: all three, see Direction). */
+  /** 'review' lessons: the ways it asks about a letter (default: all three, see Direction; for a vowels review, name then translit, every mark each way). */
   asks?: Direction[];
+  /** 'review' lessons: review the vowel marks the section's vowels lessons taught, instead of its letters. */
+  vowels?: boolean;
 }
 
 interface SectionOrder {
@@ -143,6 +151,7 @@ const OUTLINE: SectionOrder[] = [
           { id: 'i-e-vowels', kind: 'vowels', requires: 'transliteration' },
           { id: 'o-u-vowels', kind: 'vowels', requires: 'transliteration' },
           { id: 'sheva', kind: 'vowels', requires: 'transliteration' },
+          { id: 'vowel-review', kind: 'review', vowels: true, requires: 'transliteration' },
         ],
       },
     ],
@@ -170,6 +179,7 @@ const EXERCISE_SECTIONS: { heading: RegExp; kind: PageExercise['kind'] }[] = [
   { heading: /^Practice(?::|$)/, kind: 'letters' },
   { heading: /^Sight Reading(?::|$)/, kind: 'words' },
   { heading: /^Sounds(?::|$)/, kind: 'sounds' },
+  { heading: /^Vowel Chart(?::|$)/, kind: 'chart' },
 ];
 /** In any lesson, the text on its "Lesson complete" screen. */
 const COMPLETE_SECTION = 'Complete';
@@ -216,6 +226,8 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
     case 'letters':
     case 'sounds':
       return { kind, source, letters: parseList(source.text).map(nfc) };
+    case 'chart':
+      return { kind, source };
     case 'words':
       // A word's meaning is its unpointed spelling's, from src/data/glosses.ts.
       return { kind, source, words: parseList(source.text).map((word) => ({ word: nfc(word), count: 0, gloss: GLOSSES[stripPoints(word)] })) };
@@ -223,7 +235,13 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
 }
 
 const exerciseSize = (exercise: PageExercise) =>
-  exercise.kind === 'quiz' ? exercise.questions.length : exercise.kind === 'words' ? exercise.words.length : exercise.letters.length;
+  exercise.kind === 'quiz'
+    ? exercise.questions.length
+    : exercise.kind === 'words'
+      ? exercise.words.length
+      : exercise.kind === 'chart'
+        ? 1 // the vowel marks come from the lessons before it
+        : exercise.letters.length;
 
 /**
  * A reading lesson's pages and what each asks after it. `intro` is the text
@@ -246,6 +264,7 @@ export function readingPages(
       continue;
     }
     const where = `src/content/${file}, ## ${section.section}`;
+    if (kind === 'chart') throw new Error(`${where}: only a vowels review has a vowel chart`);
     if (pages.length === 0) throw new Error(`${where}: this goes after the page it asks about, and there's no page before it`);
     const before = exercises.at(-1)!;
     if (before.at(-1)?.kind === kind) throw new Error(`${where}: it follows another section of the same kind; put them in one section`);
@@ -259,7 +278,7 @@ export function readingPages(
     if (exercise.kind === 'letters' && exercise.letters.length < 2) throw new Error(`${where}: a practice needs at least two letters, to pick between`);
     // A letter's own two sounds plus two of the others' make the four to pick from.
     if (exercise.kind === 'sounds' && exercise.letters.length < 2) throw new Error(`${where}: a sounds practice needs at least two letters, for the sounds that aren't right`);
-    const listed = exercise.kind === 'quiz' ? [] : exercise.kind === 'words' ? exercise.words.map((w) => w.word) : exercise.letters;
+    const listed = exercise.kind === 'quiz' || exercise.kind === 'chart' ? [] : exercise.kind === 'words' ? exercise.words.map((w) => w.word) : exercise.letters;
     const twice = listed.find((item, i) => listed.indexOf(item) !== i);
     if (twice) throw new Error(`${where}: ${twice} is listed twice`);
     before.push(exercise);
@@ -294,7 +313,21 @@ export function introQuiz(file: string, sections: Copy[]): { quiz?: PageExercise
   return { quiz, letters: sections.slice(1) };
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan }: LessonOrder): LessonDef {
+/**
+ * A vowels review's "## Vowel Chart", if it has one: its only section, asked
+ * right after the intro, before the questions. A review has no other sections.
+ */
+export function reviewChart(file: string, sections: Copy[], vowels: boolean): PageExercise | undefined {
+  const [first, ...rest] = sections;
+  if (!first) return undefined;
+  const where = `src/content/${file}, ## ${first.section}`;
+  const isChart = EXERCISE_SECTIONS.find((e) => e.heading.test(first.section ?? ''))?.kind === 'chart';
+  if (!isChart || rest.length > 0) throw new Error(`src/content/${file}: a review lesson has no sections, except a "## Vowel Chart" in a vowels review`);
+  if (!vowels) throw new Error(`${where}: only a vowels review (\`vowels: true\`) has a vowel chart`);
+  return parseExercise('chart', first);
+}
+
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -307,13 +340,16 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
   const { quiz, letters: sections } = kind === 'letters' || kind === 'vowels' ? introQuiz(file, parts) : { quiz: undefined, letters: parts };
   if (kind === 'letters' && sections.length === 0) throw new Error(`src/content/${file}: a letters lesson needs a "## letter" section per letter`);
   if (kind === 'vowels' && sections.length === 0) throw new Error(`src/content/${file}: a vowels lesson needs a "## <vowel name>" section per vowel mark`);
-  if ((kind === 'review' || kind === 'words') && sections.length > 0) throw new Error(`src/content/${file}: a ${kind} lesson has no sections`);
+  if (kind === 'words' && sections.length > 0) throw new Error(`src/content/${file}: a words lesson has no sections`);
+  const chart = kind === 'review' ? reviewChart(file, sections, !!vowels) : undefined;
   if (kind === 'words' && words.length === 0) throw new Error(`Lesson ${id}: a words lesson needs \`words\` in the outline`);
   if ((reviewFrom || asks) && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`reviewFrom\` or \`asks\``);
   if (asks?.length === 0) throw new Error(`Lesson ${id}: \`asks\` needs at least one way to ask`);
-  // 'length' and 'quality' are only for a vowel mark; a review asks about letters, which have neither.
+  if (vowels && kind !== 'review') throw new Error(`Lesson ${id}: only a review lesson has \`vowels\``);
+  if (vowels && reviewFrom) throw new Error(`Lesson ${id}: a vowels review asks every vowel mark the section taught, so \`reviewFrom\` does nothing there`);
+  // 'length' and 'quality' are only for a vowel mark; a letters review asks about letters, which have neither.
   for (const way of ['length', 'quality'] as const)
-    if (asks?.includes(way)) throw new Error(`Lesson ${id}: a review asks about letters, which have no \`${way}\` to ask`);
+    if (!vowels && asks?.includes(way)) throw new Error(`Lesson ${id}: a review asks about letters, which have no \`${way}\` to ask`);
   if (roundsToComplete !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundsToComplete\``);
   if (roundsToComplete !== undefined && !(Number.isInteger(roundsToComplete) && roundsToComplete > 0)) throw new Error(`Lesson ${id}: \`roundsToComplete\` needs a whole number above 0, not ${roundsToComplete}`);
   if (roundSize !== undefined && kind !== 'words') throw new Error(`Lesson ${id}: only a words lesson has \`roundSize\``);
@@ -336,12 +372,13 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, roun
     introHeading: reading?.introHeading,
     letters: kind === 'letters' || kind === 'vowels' ? sections.map((tip) => ({ letter: tip.section!, tip })) : [],
     pages: reading ? reading.pages.slice(1) : [],
-    exercises: reading ? reading.exercises : quiz ? [[quiz]] : [],
+    exercises: reading ? reading.exercises : quiz ? [[quiz]] : chart ? [[chart]] : [],
     words: kind === 'words' ? words : [],
     complete,
     requires,
     reviewFrom,
     asks,
+    vowels,
     roundsToComplete,
     roundSize,
     wordOrder,

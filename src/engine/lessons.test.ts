@@ -78,7 +78,7 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 3, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 12, []],
+          ['1.3', 'Diacritics', 13, []],
         ],
       ],
     ]);
@@ -290,7 +290,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {
@@ -515,8 +515,8 @@ describe('Review: Letter Variants', () => {
   const review = lesson('letter-variants-review');
   const variants = ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc);
 
-  it('comes straight after Vav, then Sight Reading Letter Variants, then Vowel Marks and the vowels lessons end Diacritics', () => {
-    expect(sections[1].sections[2].lessons.slice(-8).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva']);
+  it('comes straight after Vav, then Sight Reading Letter Variants, then Vowel Marks, the vowels lessons and their review end Diacritics', () => {
+    expect(sections[1].sections[2].lessons.slice(-9).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review']);
     expect(review.title).toBe('Review: Letter Variants');
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);
@@ -972,7 +972,7 @@ describe('the a vowels', () => {
   it('takes its wrong answers from the vowel marks, and keeps them out of the letters', () => {
     expect(a.known).toHaveLength(11);
     expect(a.known.every((k) => k.carrier === 'א')).toBe(true);
-    for (const l of allLessons) if (l.kind !== 'vowels') expect(l.known.some((k) => k.carrier)).toBe(false);
+    for (const l of allLessons) if (l.kind !== 'vowels' && l.id !== 'vowel-review') expect(l.known.some((k) => k.carrier)).toBe(false);
     for (let seed = 1; seed <= 20; seed++) {
       for (const item of a.items) {
         const options = chooseOptions(item, a.known, LOOK_ALIKES, seeded(seed));
@@ -1184,5 +1184,51 @@ describe('Sheva', () => {
     expect(syllableSlip(on('בְּ'), 'be', sheva.known)).toBeNull();
     // Not on א ה ח ע, where a Sheva is silent: a vocal one there is a hataf vowel.
     expect(sheva.syllables[sheva.items[0].id].map((x) => stripPoints(x.letterForm)).filter((l) => ['א', 'ה', 'ח', 'ע'].includes(l))).toEqual([]);
+  });
+});
+
+describe('Review: Vowel Marks', () => {
+  const review = lesson('vowel-review');
+
+  it('opens with the vowel chart of all eleven marks', () => {
+    expect(review.exercises).toHaveLength(1);
+    const [chart] = review.exercises[0];
+    expect(chart.kind).toBe('chart');
+    if (chart.kind !== 'chart') return;
+    expect(chart.marks).toEqual(review.practiceItems.map((i) => i.name));
+    expect(chart.source.text.trim()).not.toBe('');
+    expect(pageWays(review, 0, false, false)).toEqual({ main: 'ask', other: null });
+  });
+
+  it('names all eleven vowel marks, then reads all eleven on a letter', () => {
+    expect(review.kind).toBe('review');
+    expect(review.review).toBe(true);
+    expect(review.items).toEqual([]);
+    expect(review.practiceItems.map((i) => i.name)).toEqual(['Kamats', 'Patah', 'Hataf patah', 'Hirik', 'Tsere', 'Seggol', 'Hataf seggol', 'Holam', 'Hataf kamats', 'Kubbuts', 'Sheva']);
+    expect(review.asks).toEqual(['name', 'translit']);
+    expect(review.everyWay).toBe(true);
+    expect(review.known).toHaveLength(11);
+    for (let seed = 1; seed <= 20; seed++) {
+      const practice = startPractice(review, LOOK_ALIKES, seeded(seed));
+      expect(practice.queue.map((q) => q.direction)).toEqual([...Array(11).fill('name'), ...Array(11).fill('translit')]);
+      for (const round of [practice.queue.slice(0, 11), practice.queue.slice(11)]) {
+        expect(new Set(round.map((q) => q.item.id)).size).toBe(11);
+      }
+      // Not the same mark twice in a row where the rounds meet.
+      expect(practice.queue[11].item).not.toBe(practice.queue[10].item);
+      for (const q of practice.queue) if (q.direction === 'translit') expect(q.syllable).toBeDefined();
+    }
+  });
+
+  it('asks no quality of Sheva when a vowels review asks qualities', () => {
+    const practice = startPractice({ ...review, asks: ['quality'] }, LOOK_ALIKES, seeded(3));
+    expect(practice.queue).toHaveLength(10);
+    expect(practice.queue.some((q) => q.item.name === 'Sheva')).toBe(false);
+    for (const q of practice.queue) expect(choicesOf(q)).toEqual(review.qualities);
+  });
+
+  it('gives every vowel mark but Sheva its quality, and leaves the letters reviews alone', () => {
+    for (const item of review.practiceItems) expect(item.quality === undefined).toBe(item.name === 'Sheva');
+    expect(lesson('letter-variants-review').practiceItems.some((i) => i.carrier)).toBe(false);
   });
 });
