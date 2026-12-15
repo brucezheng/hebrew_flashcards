@@ -78,12 +78,24 @@ export function VowelChartSort({
   /** A drag just ended on this mark: the click that follows isn't a tap. */
   const dragged = useRef(false);
   const done = placed.size === marks.length;
+  const trayRef = useRef<HTMLDivElement>(null);
+  const continueRef = useRef<HTMLButtonElement>(null);
+  /** A mark was just placed from a spot or mark that had focus, which is now disabled or gone: focus moves on. */
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    // The next mark to place, or Continue once they're all in.
+    if (done) continueRef.current?.focus();
+    else trayRef.current?.querySelector<HTMLButtonElement>('.vowel-sort-mark')?.focus();
+  }, [placed, done]);
 
   const put = (name: string, key: string) => {
     if (placed.has(owner.get(key) ?? '')) return; // already filled
     const fit = placement(name, ...fromKey(key));
     setNote({ name, fit });
     if (fit !== 'right') return setHeld(name); // still in hand: a tap on the right spot puts it there
+    refocus.current = document.activeElement?.closest('.vowel-sort') != null;
     setPlaced(new Set([...placed, name]));
     setHeld(null);
   };
@@ -196,7 +208,7 @@ export function VowelChartSort({
             <Markdown copy={ui('chart.done')} />
           </div>
           <div className="actions">
-            <button type="button" className="primary wide" onClick={onFinish}>
+            <button ref={continueRef} type="button" className="primary wide" onClick={onFinish}>
               Continue <kbd>Enter</kbd>
             </button>
           </div>
@@ -212,7 +224,7 @@ export function VowelChartSort({
               </>
             )}
           </div>
-        <div className="vowel-sort-tray" role="group" aria-label="Vowel marks to place">
+        <div ref={trayRef} className="vowel-sort-tray" role="group" aria-label="Vowel marks to place">
           {/* A placed mark leaves its place empty, so the rest don't move under a finger reaching for one. */}
           {tray.map((name) =>
             placed.has(name) ? (
