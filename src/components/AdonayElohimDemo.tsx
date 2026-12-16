@@ -12,7 +12,7 @@
 
 import { useRef } from 'react';
 import type { DemoProps } from './demos';
-import { centre, clipMarks, EASE_IN_OUT, PlayButton, timeline, usePlayer, Word, x, type Glyph } from './wordDemo';
+import { centre, clipMarks, EASE_IN_OUT, PlayButton, span, timeline, usePlayer, Word, x, type Glyph } from './wordDemo';
 
 /** Adonay is read as written, so its marks stay in ink: only Elohim's, on God's name, are picked out. */
 const ADONAY = 'אֲדֹנָי';
@@ -54,16 +54,10 @@ function build(root: HTMLElement, replay: boolean): Animation[] {
     [NAME, toGlyphs],
   ]);
   // How far apart the two words are: Adonay and Elohim slide in and out by as much.
-  const d = centre(root.querySelector('.ae-adonay')!) - centre(root.querySelector('.ae-second')!);
+  const d = centre(root.querySelector<HTMLElement>('.ae-adonay')!) - centre(root.querySelector<HTMLElement>('.ae-second')!);
   // In between, Elohim and God's name are side by side in the middle, with a
   // gap between (Elohim is too wide to just take God's name's place): how far
   // each moves from where it's drawn to get there.
-  const span = (els: HTMLElement[]) => {
-    const rects = els.map((el) => el.getBoundingClientRect());
-    const left = Math.min(...rects.map((r) => r.left));
-    const right = Math.max(...rects.map((r) => r.right));
-    return { width: right - left, centre: (left + right) / 2 };
-  };
   const from = span(fromGlyphs);
   const to = span(toGlyphs);
   const gap = 0.5 * parseFloat(getComputedStyle(root.querySelector('.ae-word')!).fontSize);

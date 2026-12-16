@@ -32,10 +32,35 @@ export const EASE_IN_OUT = 'cubic-bezier(0.45, 0, 0.55, 1)';
 /** A replay fades the finished picture into the first one before it starts. */
 export const FADE_OUT = 400;
 
-export const centre = (el: Element) => {
-  const r = el.getBoundingClientRect();
-  return r.left + r.width / 2;
+/**
+ * Where an element is laid out on the page, ignoring transforms. A demo
+ * measures with this, not getBoundingClientRect, so animations still applied
+ * when it measures can't throw it off: Safari can keep showing a cancelled
+ * animation's first keyframe until the next frame, so the first Play after
+ * loading measured the words where they start, already moved.
+ */
+function layout(el: HTMLElement) {
+  let left = 0;
+  let top = 0;
+  for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) {
+    left += e.offsetLeft;
+    top += e.offsetTop;
+  }
+  return { left, top, width: el.offsetWidth, height: el.offsetHeight };
+}
+
+export const centre = (el: HTMLElement) => {
+  const box = layout(el);
+  return box.left + box.width / 2;
 };
+
+/** How wide a run of letters is, and where its middle is. */
+export function span(els: HTMLElement[]) {
+  const boxes = els.map(layout);
+  const left = Math.min(...boxes.map((b) => b.left));
+  const right = Math.max(...boxes.map((b) => b.left + b.width));
+  return { width: right - left, centre: (left + right) / 2 };
+}
 
 export const x = (px: number) => ({ transform: `translateX(${px}px)` });
 
@@ -67,9 +92,9 @@ export function Word({ glyphs, className, baseline }: { glyphs: Glyph[]; classNa
  * mark above, what's above the top of its letter.
  */
 export function clipMarks(root: HTMLElement, words: [Glyph[], HTMLElement[]][]) {
-  const baselineEl = root.querySelector('.dn-baseline');
+  const baselineEl = root.querySelector<HTMLElement>('.dn-baseline');
   if (!baselineEl) return;
-  const baseline = baselineEl.getBoundingClientRect().bottom;
+  const baseline = layout(baselineEl).top + baselineEl.offsetHeight;
   const style = getComputedStyle(baselineEl);
   const ctx = document.createElement('canvas').getContext('2d');
   if (ctx) ctx.font = `${style.fontSize} ${style.fontFamily}`;
@@ -77,7 +102,7 @@ export function clipMarks(root: HTMLElement, words: [Glyph[], HTMLElement[]][]) 
     glyphs.forEach((glyph, i) => {
       const marks = els[i]?.querySelector<HTMLElement>('.dn-marks');
       if (!marks || glyph.place === 'beside') return;
-      const top = marks.getBoundingClientRect().top;
+      const top = layout(marks).top;
       if (glyph.place === 'above') {
         const ascent = ctx?.measureText(glyph.letter).actualBoundingBoxAscent ?? 0;
         const cut = baseline - ascent - 1 - top;

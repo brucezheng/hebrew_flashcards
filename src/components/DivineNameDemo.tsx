@@ -12,7 +12,7 @@
 
 import { useRef } from 'react';
 import type { DemoProps } from './demos';
-import { centre, clipMarks, EASE_IN_OUT, PlayButton, timeline, usePlayer, Word, x, type Glyph } from './wordDemo';
+import { centre, clipMarks, EASE_IN_OUT, PlayButton, span, timeline, usePlayer, Word, x, type Glyph } from './wordDemo';
 
 /** אֲדֹנָי, a letter at a time, right to left. */
 const ADONAY: Glyph[] = [{ letter: 'א', mark: 'ֲ' }, { letter: 'ד', mark: 'ֹ', place: 'above' }, { letter: 'נ', mark: 'ָ' }, { letter: 'י' }];
@@ -50,12 +50,6 @@ function build(root: HTMLElement, replay: boolean): Animation[] {
 
   // Side by side, Adonay on the right (read first), with a gap between: how far
   // each is from the middle, where both are drawn.
-  const span = (els: HTMLElement[]) => {
-    const rects = els.map((el) => el.getBoundingClientRect());
-    const left = Math.min(...rects.map((r) => r.left));
-    const right = Math.max(...rects.map((r) => r.right));
-    return { width: right - left, centre: (left + right) / 2 };
-  };
   const from = span(fromGlyphs);
   const to = span(toGlyphs);
   const em = parseFloat(style.fontSize);
