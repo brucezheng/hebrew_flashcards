@@ -8,8 +8,6 @@ These are the ones that we'll cover:
 - A Kamats that's said `o` instead of `a`.
 - A name that's never read the way it's written.
 
-Each one gets its own page and a quick quiz. Then you'll read some real words from Genesis and Psalms that use them.
-
 My thought is that it's easier to learn these through practice rather than memorizing the rules, but knowing the exceptions exist is helpful.
 
 ## Furtive Patah
