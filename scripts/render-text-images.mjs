@@ -127,12 +127,12 @@ const IMAGES = [
     file: 'divine-name.png',
     words: [{ text: 'יְהוָה', vowels: true, translit: 'adonay', translitRed: [0, 4], gloss: 'my Lord' }],
   },
-  // God's name right after the word Adonay, as it usually is: read adonay, it would be adonay adonay.
+  // God's bare letters right after the word Adonay: how is it read there?
   {
     file: 'adonay-yhwh.png',
     words: [
       { text: 'אֲדֹנָי', vowels: true, translit: 'adonay', translitRed: [0, 2, 4], gloss: 'my Lord' },
-      { text: 'יְהוָה', vowels: true, translit: '?' },
+      { text: 'יהוה', translit: '?' },
     ],
   },
   // So after the word Adonay, God's name takes Elohim's vowels and is read elohim (Genesis 15:2).

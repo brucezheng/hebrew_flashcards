@@ -98,7 +98,7 @@ So when the Masoretes added vowel marks, they had a problem. They wouldn't chang
 
 Their answer was to put *Adonay's* vowels on God's name, as a reminder of what to say. The Sheva under the י stands in for Adonay's Hataf patah, and the Kamats is Adonay's Kamats. (Adonay's Holam usually gets left out.)
 
-![אֲדֹנָי יְהוָה: אֲדֹנָי read adonay "my Lord", then God's name with its usual vowel marks, and a question mark under it. Each word's vowel marks, and the vowels of adonay, are in red](images/ink/adonay-yhwh.png)
+![אֲדֹנָי יהוה: אֲדֹנָי read adonay "my Lord", with its vowel marks and the vowels they stand for in red, then God's four letters with no vowel marks, and a question mark under them](images/ink/adonay-yhwh.png)
 
 When God's name comes right after the word *Adonay*, saying *Adonay Adonay* would be odd. So there the Masoretes wrote it יֱהוִה, with the vowels of אֱלֹהִים, and it's read `elohim` "God".
 
