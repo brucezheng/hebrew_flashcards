@@ -27,6 +27,8 @@
 // `marks: 'red'` on a word colours only its
 // dots (the dagesh), and the letters stay black. `base: true` colours only the
 // letter itself, and leaves the marks on it in the ink colour.
+// `vowel: true` colours only the vowel mark on the `red` letter, and leaves the
+// letter and any dagesh on it in the ink colour.
 //
 // An image with `sounds` shows English words left to right, one letter in red
 // (`red`, its 0-based index) and the sound that letter makes underneath.
@@ -106,6 +108,20 @@ const IMAGES = [
         [{ text: 'אֳ', name: 'Hataf kamats', marks: 'sheva' }],
       ],
     },
+  },
+  // Vowel Mark Exceptions: one example at the top of each exception's page, with
+  // the vowel mark that breaks the rule and the vowel it's read as in red.
+  {
+    file: 'furtive-patah.png',
+    words: [{ text: 'נֹחַ', red: 1, vowel: true, translit: 'noaẖ', translitRed: 2, gloss: 'Noah' }],
+  },
+  {
+    file: 'kamats-katan.png',
+    words: [{ text: 'כָּל', red: 0, vowel: true, translit: 'kol', translitRed: 1, gloss: 'all, every' }],
+  },
+  {
+    file: 'divine-name.png',
+    words: [{ text: 'יְהוָה', translit: 'adonay', gloss: 'my Lord' }],
   },
   // English with the vowels left out, then filled back in.
   { file: 'no-vowels-english.png', filled: { short: 'Lrg Drnk n Hmbrgr', full: 'Large Drink and Hamburger' } },
@@ -431,6 +447,21 @@ function paintBase(text, index) {
     .join('');
 }
 
+/** A vowel point (Sheva to Kubbuts, Holam haser for vav, and kamats katan). */
+const VOWEL_POINT = /[\u05B0-\u05BB\u05C7]/g;
+
+/**
+ * Colour only the vowel mark on one letter: the pointed text in red, with the
+ * same text in ink on top, less that letter's vowel mark. Marks have no width,
+ * so the two line up and only the vowel mark shows red.
+ */
+const redVowel = (text, index) => {
+  const ink = graphemes(text)
+    .map((part, i) => (i === index ? part.replace(VOWEL_POINT, '') : part))
+    .join('');
+  return `<span class="stack"><span style="color:${RED}">${escape(text)}</span><span class="top">${escape(ink)}</span></span>`;
+};
+
 /** Red marks: the pointed text in red, with the bare letters in ink exactly on top, so only the marks show red. */
 const redMarks = (text) => `<span class="stack"><span style="color:${RED}">${escape(text)}</span><span class="top">${escape(stripMarks(text))}</span></span>`;
 
@@ -561,7 +592,7 @@ function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, f
   }
   if (words) {
     const cells = words
-      .map(({ text, red, translit, translitRed, gloss, marks: wordMarks, base, letterSounds }) => {
+      .map(({ text, red, translit, translitRed, gloss, marks: wordMarks, base, vowel, letterSounds }) => {
         // Red marks: pointed text in red, bare letters in black on top, so only the dot shows red.
         const word = letterSounds
           ? `<div class="spelled" dir="rtl" lang="he">${graphemes(text)
@@ -572,7 +603,7 @@ function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, f
               .join('')}</div>`
           : wordMarks === 'red'
             ? `<div class="stack he" lang="he"><div style="color:${RED}">${escape(text)}</div><div class="top">${escape(stripMarks(text))}</div></div>`
-            : `<div class="he" lang="he">${base ? paintBase(text, red) : paint(text, red, true)}</div>`;
+            : `<div class="he" lang="he">${vowel ? redVowel(text, red) : base ? paintBase(text, red) : paint(text, red, true)}</div>`;
         return `<div class="cell">${word}<div class="lat">${paint(translit, translitRed)}</div><div class="gloss">"${escape(gloss)}"</div></div>`;
       })
       .join('');

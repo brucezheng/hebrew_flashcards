@@ -12,6 +12,8 @@ My thought is that it's easier to learn these through practice rather than memor
 
 ## Furtive Patah
 
+![נֹחַ Noah, read noaẖ, with its Patah and the a it gives in red: the a comes before the ẖ](images/ink/furtive-patah.png)
+
 You are familiar with the name Noah, which is נֹחַ `noaẖ`. You'll see that the Patah is under Het, so under the rules we defined, it would be `noẖa`, which it is not.
 
 This is a *furtive Patah*. *Furtive* means sneaky (this is an English word, by the way), and the Hebrew name, פַּתַּח גְּנוּבָה `pataẖ genuva`, means "stolen Patah".
@@ -42,6 +44,8 @@ When you see one, type the `a` before the letter: רוּחַ is `ruaẖ`.
   It's the same line under the letter. Where it sits, at the end of the word after another vowel, is what gives it away.
 
 ## Kamats Katan
+
+![כָּל "all, every", read kol, with its Kamats and the o it gives in red](images/ink/kamats-katan.png)
 
 This occurs for a small set of words, but one of the words is very important. One of the most common words in the Bible is כָּל "all, every", more than 5,000 times. Going by the vowel marks, you'd read it `kal`. But it's `kol`.
 
@@ -79,6 +83,8 @@ Until then, it's fine to learn these as words. Just be aware it can happen.
   Not always. לְאָכְלָה `le'okhla` "for food" and אָכְלָה `akhela` "she ate" have the same letters and vowel marks. Printed Bibles add a tiny line, a meteg, to "she ate", but this course leaves it out.
 
 ## The Divine Name
+
+![יְהוָה, God's name, read adonay "my Lord"](images/ink/divine-name.png)
 
 You are probably aware of יְהוָה even before we mentioned it when we discussed Paleo-Hebrew. Those four letters, Yod, He, Vav, He, are God's personal name, and they're in the Bible about 6,800 times.
 
