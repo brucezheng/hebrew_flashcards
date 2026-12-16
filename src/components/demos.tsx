@@ -8,6 +8,7 @@
 
 import type { ComponentType } from 'react';
 import { AbjadSteps } from './AbjadSteps';
+import { AdonayElohimDemo } from './AdonayElohimDemo';
 import { AlphabetFamily } from './AlphabetFamily';
 import { DageshAlphabet } from './DageshAlphabet';
 import { DageshLetter } from './DageshLetter';
@@ -51,4 +52,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'vowel-on-letter': VowelOnLetter,
   'vowel-groups': VowelGroups,
   'divine-name': DivineNameDemo,
+  'adonay-elohim': AdonayElohimDemo,
 };

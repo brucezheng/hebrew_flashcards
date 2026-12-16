@@ -4894,6 +4894,51 @@ tbody th {
   font-style: italic;
 }
 
+/* The Adonay Elohim demo (AdonayElohimDemo.tsx): Adonay and God's name side by
+   side, Adonay first (on the right), with Elohim over God's name. Resting styles
+   are the finished picture; Elohim is only seen while it plays. */
+.ae-stage {
+  overflow: hidden; /* Adonay and Elohim slide out of it */
+}
+
+.ae-row {
+  display: flex;
+  direction: rtl;
+  justify-content: center;
+  gap: clamp(1.5rem, 8vw, 3rem);
+}
+
+.ae-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ae-word {
+  position: relative;
+  font-size: clamp(2.2rem, 9.5vw, 4.5rem); /* so Elohim and God's name fit side by side on a phone */
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.ae-name {
+  display: inline-block;
+}
+
+/* Elohim, centred over God's name (it's wider). */
+.ae-elohim {
+  position: absolute;
+  top: 0;
+  left: -5em;
+  right: -5em;
+  text-align: center;
+}
+
+.ae-elohim,
+.ae-elohim .dn-marks {
+  opacity: 0;
+}
+
 /* The letter card tour (LetterCardTour.tsx): Bet's card, with a ring around one
    part at a time and a tooltip beside it explaining that part. */
 .card-tour {

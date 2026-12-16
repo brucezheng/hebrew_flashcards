@@ -102,7 +102,7 @@ Their answer was to put *Adonay's* vowels on God's name, as a reminder of what t
 
 When God's name comes right after the word *Adonay*, saying *Adonay Adonay* would be odd. So there the Masoretes wrote it יֱהוִה, with the vowels of אֱלֹהִים, and it's read `elohim` "God".
 
-![אֲדֹנָי יֱהוִה, from Genesis 15:2: אֲדֹנָי read adonay "my Lord", then God's name with Elohim's vowels, read elohim "God". Each word's vowel marks and the vowels they stand for are in red; יֱהוִה leaves out Elohim's o](images/ink/adonay-elohim.png)
+![אֲדֹנָי יֱהוִה, from Genesis 15:2. It starts on אֲדֹנָי, read adonay "my Lord", and God's letters, יהוה, labelled YHWH. Adonay slides away as God's name moves into its place, and אֱלֹהִים, read elohim "God", slides in beside it. Its Hataf seggol and Hirik glide over under God's name and its Holam drops out, as the YHWH label fades. Elohim slides away, leaving its reading, God's name moves back onto it, and Adonay slides back in: אֲדֹנָי יֱהוִה, read adonay elohim, with every vowel mark and the vowel it stands for in red.](demo:adonay-elohim)
 
 English communities have handled this in different ways:
 
