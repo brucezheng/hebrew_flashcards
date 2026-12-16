@@ -84,7 +84,7 @@ Until then, it's fine to learn these as words. Just be aware it can happen.
 
 ## The Divine Name
 
-![יְהוָה, God's name, read adonay "my Lord", with its Sheva and Kamats and the two a's they stand for in red](images/ink/divine-name.png)
+![אֲדֹנָי adonay "my Lord", with its vowel marks in red. Its letters turn into God's name, יהוה, leaving the marks behind; the Holam drops out, and the Hataf patah and Kamats move under their new letters, the Hataf patah becoming a Sheva: יְהוָה, still read adonay "my Lord".](demo:divine-name)
 
 You are probably aware of יְהוָה even before we mentioned it when we discussed Paleo-Hebrew. Those four letters, Yod, He, Vav, He, are God's personal name, and they're in the Bible about 6,800 times.
 

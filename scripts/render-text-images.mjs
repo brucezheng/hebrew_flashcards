@@ -110,10 +110,12 @@ const IMAGES = [
       ],
     },
   },
-  // Vowel Mark Exceptions: one example at the top of each exception's page, with
-  // the vowel mark that breaks the rule and the vowel it's read as in red. God's
-  // name shows every vowel mark and the vowels they stand for, since they're
-  // another word's vowels (Elohim's Holam is left out of יֱהוִה, so its o stays grey).
+  // Vowel Mark Exceptions: an example at the top of the furtive Patah and kamats
+  // katan pages, with the vowel mark that breaks the rule and the vowel it's read
+  // as in red (the divine name's page opens with the divine-name demo instead).
+  // Adonay Elohim shows every vowel mark and the vowels they stand for, since
+  // God's name has another word's vowels (Elohim's Holam is left out of יֱהוִה,
+  // so its o stays grey).
   {
     file: 'furtive-patah.png',
     words: [{ text: 'נֹחַ', red: 1, vowel: true, translit: 'noaẖ', translitRed: 2, gloss: 'Noah' }],
@@ -121,10 +123,6 @@ const IMAGES = [
   {
     file: 'kamats-katan.png',
     words: [{ text: 'כָּל', red: 0, vowel: true, translit: 'kol', translitRed: 1, gloss: 'all, every' }],
-  },
-  {
-    file: 'divine-name.png',
-    words: [{ text: 'יְהוָה', vowels: true, translit: 'adonay', translitRed: [0, 4], gloss: 'my Lord' }],
   },
   // After the word Adonay, God's name takes Elohim's vowels and is read elohim (Genesis 15:2).
   {
