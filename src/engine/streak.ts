@@ -64,12 +64,22 @@ export const sessionsOn = (d: DayCounts | undefined, rules: LevelRules = LEVEL_R
 /** The level a day's own sessions earn, from nothing. */
 const earned = (n: number, rules: LevelRules): StreakLevel => (n >= rules.thresholds[1] ? 2 : n >= rules.thresholds[0] ? 1 : OUT);
 
+/** No session is older than the app, so a day before this comes from a bad clock or bad data. */
+const EARLIEST_DAY = '2020-01-01';
+
+/**
+ * The days a streak walks over: those with sessions, from EARLIEST_DAY to
+ * tomorrow. A device whose clock runs a little fast can log a session for
+ * tomorrow; one far off is left out until its day comes, so the walk stays short.
+ */
+const walkable = (day: string, today: string) => isDay(day) && day >= EARLIEST_DAY && day <= shiftDay(today, 1);
+
 /**
  * Each day from the first one practiced to today, in order: the level it
  * ended at and the streak's length at its end.
  */
 export function streakDays(days: Record<string, DayCounts>, today: string, rules: LevelRules = LEVEL_RULES): { day: string; level: StreakLevel; length: number; sessions: number }[] {
-  const done = Object.keys(days).filter((d) => isDay(d) && sessionsOn(days[d], rules) > 0);
+  const done = Object.keys(days).filter((d) => walkable(d, today) && sessionsOn(days[d], rules) > 0);
   if (done.length === 0) return [];
   const first = done.reduce((a, b) => (b < a ? b : a));
   const last = done.reduce((a, b) => (b > a ? b : a), today);
@@ -96,9 +106,10 @@ export function deriveStreak(days: Record<string, DayCounts>, today: string, rul
   const walk = streakDays(days, today, rules);
   const end = walk.at(-1);
   if (!end) return { length: 0, level: OUT, practicedToday: false, toNext: { done: 0, needed: rules.thresholds[0] } };
-  const done = sessionsOn(days[today], rules);
+  // The level and the way to the next one both come from the walk's last day: today, or tomorrow's when a clock ran ahead.
   const practicedToday = walk.some((d) => d.day >= today && d.sessions > 0);
-  const toNext = end.level >= 2 ? null : { done, needed: rules.thresholds[Math.max(end.level, 0)] };
+  const needed = rules.thresholds[Math.max(end.level, 0)];
+  const toNext = end.level >= 2 ? null : { done: Math.min(end.day >= today ? end.sessions : 0, needed), needed };
   return { length: end.length, level: end.level, practicedToday, toNext };
 }
 
