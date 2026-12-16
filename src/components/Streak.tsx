@@ -5,7 +5,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
-import { OUT, type StreakEvent, type StreakLevel, type StreakState } from '../engine/streak';
+import { OUT, type StreakChange, type StreakEvent, type StreakLevel, type StreakState } from '../engine/streak';
 import { Link } from '../router/router';
 
 /** A one-line piece of copy, as plain text (for labels). */
@@ -50,21 +50,47 @@ export function hintKey(state: StreakState): UiKey {
 }
 
 /** Today's way to a high fire: how many more, and a bar. Only while the fire is lit and not yet high. */
-export function StreakProgress({ state }: { state: StreakState }) {
+export function StreakProgress({ state, from }: { state: StreakState; from?: number }) {
+  // Given where it was, it shows that first and then fills up to now.
+  const moved = useMoved();
   if (state.level !== 1 || !state.toNext) return null;
   const { done, needed } = state.toNext;
   const left = needed - done;
+  const shown = from !== undefined && !moved ? Math.min(from, done) : done;
+  const grew = from !== undefined && from < done;
   return (
     <div className="streak-progress" data-testid="streak-progress">
       <p>{line('streak.to-high').replaceAll('{n}', String(left))}</p>
       <div className="streak-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={needed} aria-valuenow={done} aria-label={line('streak.to-high-label')}>
-        <span style={{ width: `${(100 * done) / needed}%` }} />
+        <span style={{ width: `${(100 * shown) / needed}%` }} />
       </div>
-      <span className="streak-progress-count">
-        {done} / {needed}
+      <span className={`streak-progress-count${grew && moved ? ' bump' : ''}`}>
+        {shown} / {needed}
       </span>
     </div>
   );
+}
+
+/** How long a card shows where the streak was before it moves on to now. */
+const MOVE_AFTER_MS = 450;
+
+/** False at first, then true a moment later: the cue for a card to move from before to now. */
+function useMoved(): boolean {
+  const [moved, setMoved] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setMoved(true), MOVE_AFTER_MS);
+    return () => clearTimeout(t);
+  }, []);
+  return moved;
+}
+
+/** Counts each time a number goes up while on screen, to replay an animation keyed on it. */
+function useRises(value: number): number {
+  const last = useRef(value);
+  const rises = useRef(0);
+  if (value > last.current) rises.current += 1;
+  last.current = value;
+  return rises.current;
 }
 
 /**
@@ -87,6 +113,8 @@ export function StreakBadge({ state }: { state: StreakState }) {
   }, [open]);
   const label = `${state.length} ${line('streak.days')}`;
   const lit = state.level >= 1;
+  // A day added or a level up flares the flame and bumps the count.
+  const flares = useRises(state.length * 10 + state.level);
   return (
     <span className="streak-badge-wrap" ref={wrap}>
       <button
@@ -101,9 +129,11 @@ export function StreakBadge({ state }: { state: StreakState }) {
         data-testid="streak-badge"
         data-level={state.level}
       >
-        <Flame level={state.level} />
-        <span className="streak-count" aria-hidden="true">
-          {state.length}
+        <span key={flares} className={`streak-badge-face${flares ? ' flare' : ''}`}>
+          <Flame level={state.level} />
+          <span className="streak-count" aria-hidden="true">
+            {state.length}
+          </span>
         </span>
       </button>
       <span id={hintId} className={`streak-hint${open ? ' open' : ''}`}>
@@ -131,20 +161,31 @@ function noteKey(state: StreakState, event: StreakEvent | null): UiKey | null {
  * Coming back after a break gets a welcome back; it never mentions the streak
  * that ended.
  */
-export function StreakUp({ state, event }: { state: StreakState; event: StreakEvent | null }) {
+export function StreakUp({ state, change }: { state: StreakState; change: StreakChange | null }) {
+  const moved = useMoved();
+  const event = change?.event ?? null;
   const note = noteKey(state, event);
   if (!note && state.level !== 1) return null;
+  const before = change?.before;
+  // The card opens on the streak as it was, then the day count ticks up, the
+  // fire flares, and the bar fills to now.
+  const level = before && !moved ? before.level : state.level;
+  const length = before && !moved ? Math.min(before.length, state.length) : state.length;
+  const counted = !!before && before.length < state.length;
+  const flared = !!before && (counted || before.level < state.level);
+  // Toward a high fire from where it was today; from nothing if it wasn't lit yet.
+  const from = before ? (before.level === 1 && before.toNext ? before.toNext.done : 0) : undefined;
   return (
-    <div className={`streak-up ${LEVEL_CLASS[state.level]}`} data-testid="streak-up">
-      <span className="streak-medal">
-        <Flame level={state.level} tight />
+    <div className={`streak-up ${LEVEL_CLASS[level]}`} data-testid="streak-up">
+      <span className={`streak-medal${flared && moved ? ' flare' : ''}`}>
+        <Flame level={level} tight />
       </span>
       <div className="streak-up-body">
         <p className="streak-up-head">
-          <span className="streak-up-count">{state.length}</span> <span className="streak-up-label">{line('streak.days')}</span>
+          <span className={`streak-up-count${counted && moved ? ' bump' : ''}`}>{length}</span> <span className="streak-up-label">{line('streak.days')}</span>
         </p>
         {note && <Markdown copy={ui(note)} className="streak-up-note" />}
-        <StreakProgress state={state} />
+        <StreakProgress state={state} from={from} />
       </div>
     </div>
   );
