@@ -711,17 +711,17 @@ export function plannedRounds(
 
 /**
  * The plan for a words lesson's round, given how many rounds were done before
- * it, or none for a round drawn at random. A lesson with `first` words (NFC,
- * as in the bank) asks every one of them in its first round, the rest of that
- * round drawn as usual, and plans nothing after that. Otherwise the first
+ * it, or none for a round drawn at random. A lesson with `early` words (a list
+ * per round, NFC, as in the bank) asks each round's in that round, the rest of
+ * it drawn as usual, and plans nothing after them. Otherwise the first
  * PLANNED_ROUNDS rounds are planned (see plannedRounds).
  */
 export function roundPlan(
   bank: WordItem[],
   round: number,
-  { size, order, fresh, first }: { size?: number; order?: WordOrder; fresh?: FreshWords; first?: string[] } = {},
+  { size, order, fresh, early }: { size?: number; order?: WordOrder; fresh?: FreshWords; early?: string[][] } = {},
 ): PlannedRound | undefined {
-  if (first) return round === 0 ? { required: bank.filter((w) => first.includes(w.word)), filler: [] } : undefined;
+  if (early) return round < early.length ? { required: bank.filter((w) => early[round].includes(w.word)), filler: [] } : undefined;
   return plannedRounds(bank, undefined, size, { order, fresh })[round];
 }
 

@@ -9,7 +9,7 @@ import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
 import { pointedWordItem } from './pointedWords';
 import { GUTTURALS, lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
-import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, WORDS_PER_SESSION, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
+import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, wordsInRound, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
 export type { Direction } from './types';
 
@@ -152,8 +152,8 @@ export interface Rounds {
   frequencyRoot: number;
   /** Words new to the learner that the planned rounds make room for (see plannedRounds). */
   fresh?: FreshWords;
-  /** Words the first round always asks (NFC, as in `words`); no rounds are planned (see roundPlan). */
-  first?: string[];
+  /** Words the first rounds always ask, a list per round (NFC, as in `words`); no rounds are planned (see roundPlan). */
+  early?: string[][];
 }
 
 /** A letter as the lessons teach it: everything on its lesson page but the tip. */
@@ -207,19 +207,23 @@ export function syllablesOf(vowel: VowelEntry, byLetter: Map<string, LetterEntry
 
 /** A vowel mark's quality: its vowel class, `a` to `u`. A lesson that asks quality needs one for every vowel mark it teaches. */
 /**
- * A words lesson's `firstRound` words as its practice has them (`items`, made
+ * A words lesson's `earlyRounds` words as its practice has them (`items`, made
  * from `bank` in order, which can show a word differently, like without a
- * silent Sheva). Throws if one isn't in the bank, or if there are more than
- * its first round holds.
+ * silent Sheva), dealt in turn to its first `rounds` rounds, so words listed
+ * together are spread out. Throws if one isn't in the bank, or if a round gets
+ * more than it holds.
  */
-function firstRoundWords(id: string, bank: WordBankEntry[], items: WordItem[], first: WordBankEntry[], size: number): string[] {
-  const words = first.map((entry) => {
+function earlyRoundWords(id: string, bank: WordBankEntry[], items: WordItem[], { words, rounds }: { words: WordBankEntry[]; rounds: number }, size: (round: number) => number): string[][] {
+  const dealt: string[][] = Array.from({ length: rounds }, () => []);
+  words.forEach((entry, i) => {
     const at = bank.findIndex((w) => nfc(w.word) === nfc(entry.word));
-    if (at < 0) throw new Error(`Lesson ${id}: ${entry.word} is in \`firstRound\` but not in its words`);
-    return items[at].word;
+    if (at < 0) throw new Error(`Lesson ${id}: ${entry.word} is in \`earlyRounds\` but not in its words`);
+    dealt[i % rounds].push(items[at].word);
   });
-  if (words.length > size) throw new Error(`Lesson ${id}: its first round holds ${size} words, too few for the ${words.length} in \`firstRound\``);
-  return words;
+  dealt.forEach((round, i) => {
+    if (round.length > size(i)) throw new Error(`Lesson ${id}: round ${i + 1} holds ${size(i)} words, too few for its ${round.length} from \`earlyRounds\``);
+  });
+  return dealt;
 }
 
 function qualityOf(vowel: VowelEntry): VowelQuality {
@@ -440,7 +444,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
                   words: words.filter((w) => !lesson.freshInPlan!.seen.some((s) => stripPoints(nfc(s.word)) === stripPoints(w.word))).map((w) => w.word),
                   count: lesson.freshInPlan.count,
                 },
-                first: lesson.firstRound && firstRoundWords(lesson.id, lesson.words, words, lesson.firstRound, lesson.roundSize ?? WORDS_PER_SESSION),
+                early: lesson.earlyRounds && earlyRoundWords(lesson.id, lesson.words, words, lesson.earlyRounds, (round) => lesson.roundSize ?? wordsInRound(round)),
               }
             : undefined,
         requires: lesson.requires,

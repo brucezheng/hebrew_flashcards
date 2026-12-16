@@ -684,20 +684,29 @@ describe('word practice', () => {
 describe('Sight Reading Vowels 2', () => {
   const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-vowels-2')!;
   const rounds = lesson.rounds!;
+  const early = rounds.early!;
 
-  it('asks every exception in its first round, and plans nothing after it', () => {
-    expect(rounds.first).toHaveLength(EXCEPTION_WORDS.length);
-    const plan = roundPlan(lesson.words, 0, rounds)!;
-    expect(plan.required.map((w) => w.word).sort()).toEqual([...rounds.first!].sort());
-    expect(roundPlan(lesson.words, 1, rounds)).toBeUndefined();
+  it('splits the exceptions over its first four rounds, before the lesson is complete', () => {
+    expect(early.map((round) => round.length)).toEqual([4, 4, 4, 4]);
+    expect(new Set(early.flat()).size).toBe(EXCEPTION_WORDS.length);
+    expect(early.length).toBeLessThan(rounds.toComplete);
   });
 
-  it('fills the rest of the first round from the other words', () => {
-    const plan = roundPlan(lesson.words, 0, rounds);
-    const round = startWordPractice(lesson.words, [], Math.random, rounds.size, plan, { order: rounds.order, root: rounds.frequencyRoot });
-    expect(round.words).toHaveLength(25);
-    expect(rounds.first!.every((w) => round.words.some((item) => item.word === w))).toBe(true);
-    expect(new Set(round.words).size).toBe(25);
+  it('gives each early round a mix of exceptions, not one kind', () => {
+    // EXCEPTION_WORDS lists them by kind; dealing them in turn spreads each kind out.
+    // Each round gets one of the four כָל words (a kamats katan), and the rest are furtive Patahs or the divine name.
+    expect(early.map((round) => round.filter((w) => /כ[\u05B8\u05C7]/.test(w)).length)).toEqual([1, 1, 1, 1]);
+  });
+
+  it('asks each early round its exceptions, and plans nothing after them', () => {
+    early.forEach((words, i) => {
+      const plan = roundPlan(lesson.words, i, rounds)!;
+      expect(plan.required.map((w) => w.word).sort()).toEqual([...words].sort());
+      const round = startWordPractice(lesson.words, [], Math.random, wordsInRound(i), plan, { order: rounds.order, root: rounds.frequencyRoot });
+      expect(words.every((w) => round.words.some((item) => item.word === w))).toBe(true);
+      expect(new Set(round.words).size).toBe(round.words.length);
+    });
+    expect(roundPlan(lesson.words, early.length, rounds)).toBeUndefined();
   });
 });
 

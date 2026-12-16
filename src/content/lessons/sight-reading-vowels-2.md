@@ -1,6 +1,6 @@
 # Practice: Sight Reading Vowels 2
 
-The same words as Sight Reading Vowels, plus the exceptions from the last lesson. The first round has every one of them, and after that they turn up about as often as they do in the Bible.
+The same words as Sight Reading Vowels, plus the exceptions from the last lesson. You'll meet all of them in your first four rounds, and after that they turn up about as often as they do in the Bible.
 
 Keep an eye out for:
 

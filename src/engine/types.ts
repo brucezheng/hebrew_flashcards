@@ -191,11 +191,12 @@ export interface LessonDef {
    */
   freshInPlan?: { seen: WordBankEntry[]; count: number };
   /**
-   * 'words' lessons: words the first round always asks, so they all come up
-   * at the start (each must be in the bank). The rest of that round, and every
-   * round after it, are drawn as usual, with no planned rounds.
+   * 'words' lessons: words dealt in turn to the first `rounds` rounds, which
+   * always ask them, so they all come up early (each must be in the bank). The
+   * rest of those rounds, and every round after, are drawn as usual, with no
+   * planned rounds.
    */
-  firstRound?: WordBankEntry[];
+  earlyRounds?: { words: WordBankEntry[]; rounds: number };
 }
 
 /**
