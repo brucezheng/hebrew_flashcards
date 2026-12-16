@@ -339,7 +339,7 @@ export function App() {
           </Link>
           <SectionNav route={route} practice={practices.length > 0} />
           <div className="top-actions">
-            <StreakBadge count={streak.length} today={streak.practicedToday} />
+            <StreakBadge state={streak} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
           </div>
         </header>
@@ -457,7 +457,7 @@ export function App() {
               completed={!!lessons[allLessons[lessonIndex].id]}
               onRound={finishRound}
               onPractice={(kind, details) => recordSession(allLessons[lessonIndex].id, kind, details)}
-              streak={streak.length}
+              streak={streak}
               onOpen={openLesson}
               onExit={exit}
               page={route.page}
