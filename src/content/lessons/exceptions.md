@@ -1,6 +1,6 @@
-# Exceptions to the Rules
+# Vowel Mark Exceptions
 
-Every language has a few words that don't play by the rules (like, the word *colonel*), and Hebrew has a few that we avoided initially, but will present now.
+Every language has a few odd exceptions (like, the word *colonel*), and Hebrew has a few regarding transliteration and pronunciation that we avoided initially, but will present now.
 
 These are the ones that we'll cover:
 

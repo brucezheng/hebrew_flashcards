@@ -17,7 +17,7 @@
 // Holam vav (וֹ) and Shuruk (וּ) are the vowel, `o` and `u`, as in Sight Reading
 // Letter Variants.
 //
-// The exceptions to the rules (Exceptions to the Rules, src/data/exceptionWords.ts):
+// The exceptions to the rules (Vowel Mark Exceptions, src/data/exceptionWords.ts):
 // - a furtive Patah, under a final ח, ע or הּ after another vowel, is said
 //   before its letter (רוּחַ `ruaẖ`);
 // - a kamats katan, written U+05C7 (ׇ) in the bank and shown as a Kamats, is `o`

@@ -515,7 +515,7 @@ describe('Review: Letter Variants', () => {
   const review = lesson('letter-variants-review');
   const variants = ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc);
 
-  it('comes straight after Vav, then Sight Reading Letter Variants, then Vowel Marks, the vowels lessons, their review, Sight Reading Vowels and Exceptions to the Rules end Diacritics', () => {
+  it('comes straight after Vav, then Sight Reading Letter Variants, then Vowel Marks, the vowels lessons, their review, Sight Reading Vowels and Vowel Mark Exceptions end Diacritics', () => {
     expect(sections[1].sections[2].lessons.slice(-11).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions']);
     expect(review.title).toBe('Review: Letter Variants');
     expect(review.review).toBe(true);

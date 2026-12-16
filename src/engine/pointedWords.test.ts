@@ -178,7 +178,7 @@ describe('findPointedMixUp', () => {
   });
 });
 
-describe('Exceptions to the Rules', () => {
+describe('Vowel Mark Exceptions', () => {
   const exceptions = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'exceptions')!;
   const sightReading = exceptions.exercises.flat().find((e) => e.kind === 'words');
   const words = sightReading?.kind === 'words' ? sightReading.words : [];

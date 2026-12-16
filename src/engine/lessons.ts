@@ -353,7 +353,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         const read = asWritten.size ? letterTable(letters, asWritten) : table;
         const items = exercise.words.map((w) => {
           try {
-            // Read with its vowels (Exceptions to the Rules): see src/engine/pointedWords.ts.
+            // Read with its vowels (Vowel Mark Exceptions): see src/engine/pointedWords.ts.
             return w.shevas !== undefined ? pointedWordItem({ ...w, shevas: w.shevas }, read, vowels) : wordItem(w, read);
           } catch (e) {
             throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
