@@ -4,7 +4,7 @@ In the next few sessions, we're going to learn about all of the remaining vowel 
 
 Here's each vowel marking (in red). The Alef (א) is used as an example, which is helpful because it's silent in Modern Hebrew.
 
-![Every vowel mark, in red on Alef, with its name and sound: Kamats, Patah, Tsere, Seggol, Hirik, Holam, Kubbuts, Sheva, Hataf patah, Hataf seggol and Hataf kamats. Tap one to hear it. A header says which pronunciation the sounds are in. It starts with Tiberian, the Masoretes' own, then changes to Modern, and the sounds that changed are highlighted: Kamats and Patah are both a, Tsere and Seggol both e, and Sheva and the hataf vowels lose their extra-short sounds.](demo:vowel-chart?pronunciation=tiberian,modern)
+![Every vowel mark, in red on Alef, with its name and sound: Kamats, Patah, Tsere, Seggol, Hirik, Holam, Kubbuts, Sheva, Hataf patah, Hataf seggol and Hataf kamats. Tap one to hear it. A header says which pronunciation the sounds are in. It starts with Tiberian, the Masoretes' own, then changes to Modern, and the sounds that changed are highlighted: Kamats and Patah are both a, Tsere and Seggol both e, Sheva's quick a becomes a quick e, and the hataf vowels lose their extra-short sounds.](demo:vowel-chart?pronunciation=tiberian,modern)
 
 1. This is how each vowel mark was said around 900 CE, when they were first written down: seven full vowel sounds, plus extra-short ones for Sheva and the hataf vowels. This is called the Tiberian pronunciation.
 2. However, Modern Hebrew has just five, so the highlighted sounds merged: Kamats and Patah are both `a`, and Tsere and Seggol are both `e`. This course uses the Modern sounds.

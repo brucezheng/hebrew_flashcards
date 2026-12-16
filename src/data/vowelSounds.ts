@@ -3,7 +3,8 @@
 //
 // - Modern: Israeli Hebrew, which the app's transliteration follows. Five
 //   vowels: a, e, i, o, u. Its e is the mid one, between close-mid and
-//   open-mid; its o plays the close-mid recording.
+//   open-mid; its o plays the close-mid recording. Vocal Sheva is a quick e
+//   [ĕ], the way the Sheva lesson teaches it; the hataf vowels are full ones.
 // - Tiberian: the Masoretes' own, as reconstructed by Geoffrey Khan (The
 //   Tiberian Pronunciation Tradition of Biblical Hebrew, 2020). Seven vowel
 //   qualities, so Kamats [ɔ] and Patah [a] differ, and so do Tsere [e] and
@@ -55,8 +56,11 @@ export const VOWEL_RECORDINGS = {
   closeMidBack: { file: 'vowels/close-mid-back-rounded.mp3', source: commons('Close-mid_back_rounded_vowel'), author: 'Denelson83' },
   openMidBack: { file: 'vowels/open-mid-back-rounded.mp3', source: commons('Open-mid_back_rounded_vowel'), author: 'Denelson83' },
   closeBack: { file: 'vowels/close-back-rounded.mp3', source: commons('Close_back_rounded_vowel'), author: 'Denelson83' },
-  // The same recordings cut to their first 0.15 seconds, faded out, for the
-  // extra-short Tiberian vowels: Sheva and the hataf vowels.
+  // The same recordings cut to about 0.15 seconds, faded out, for the
+  // extra-short vowels: Sheva and the Tiberian hataf vowels. Modern Sheva's
+  // quick e is cut from the middle of its recording (from 0.27 seconds), where
+  // the vowel is steady.
+  midFrontShort: { file: 'vowels/mid-front-unrounded-short.mp3', source: commons('Mid_front_unrounded_vowel'), author: 'TFighterPilot' },
   openFrontShort: { file: 'vowels/open-front-unrounded-short.mp3', source: commons('Open_front_unrounded_vowel'), author: 'Denelson83' },
   openMidFrontShort: { file: 'vowels/open-mid-front-unrounded-short.mp3', source: commons('Open-mid_front_unrounded_vowel'), author: 'Denelson83' },
   openMidBackShort: { file: 'vowels/open-mid-back-rounded-short.mp3', source: commons('Open-mid_back_rounded_vowel'), author: 'Denelson83' },
@@ -80,7 +84,7 @@ export const VOWEL_SOUNDS: Record<Pronunciation, Record<string, VowelSound>> = {
     Hirik: { ipa: 'i', recording: 'closeFront' },
     Holam: { ipa: 'o', recording: 'closeMidBack' },
     Kubbuts: { ipa: 'u', recording: 'closeBack' },
-    Sheva: { ipa: 'e', recording: 'midFront' },
+    Sheva: { ipa: 'ĕ', recording: 'midFrontShort' },
     'Hataf patah': { ipa: 'a', recording: 'openFront' },
     'Hataf seggol': { ipa: 'e', recording: 'midFront' },
     'Hataf kamats': { ipa: 'o', recording: 'closeMidBack' },
