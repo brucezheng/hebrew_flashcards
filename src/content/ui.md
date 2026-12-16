@@ -316,9 +316,25 @@ Finish a lesson or a round of practice to start a streak.
 
 Today counts!
 
-## streak.not-today
+## streak.carried
 
-Finish a lesson or a round of practice today to keep it going.
+Yesterday's practice is keeping your fire lit, so today counts already.
+
+## streak.embers
+
+Your fire's down to embers. Any lesson or round today gets it going again.
+
+## streak.high
+
+Your fire is high! It'll stay lit through tomorrow, even if you take the day off.
+
+## streak.to-high
+
+Finish {n} more today and your fire will get hotter!
+
+## streak.to-high-label
+
+Today's lessons and rounds toward a high fire
 
 ## streak.started
 
@@ -331,6 +347,10 @@ Welcome back! Getting started again is the hardest part, and you just did it. Co
 ## streak.extended
 
 Another day of Hebrew. A little every day adds up fast.
+
+## streak.raised
+
+Seven today! Your fire is high, so it'll keep going through tomorrow even if you rest.
 
 ## family.hint
 

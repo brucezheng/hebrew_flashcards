@@ -15,6 +15,9 @@
   --mark: #d22f2f;
   --streak: #d9621c;
   --streak-bg: #fbe7d8;
+  /* The high fire: a deeper flame with a bright core. */
+  --streak-high: #c4410f;
+  --streak-core: #f7b733;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.05);
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-he: 'Noto Serif Hebrew', 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
@@ -37,6 +40,8 @@
     --easy: #7fb0e0;
     --streak: #f59a52;
     --streak-bg: #3a2a1f;
+    --streak-high: #ff7a33;
+    --streak-core: #ffd166;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }
@@ -4307,6 +4312,67 @@ button.streak-badge.lit {
   background: var(--streak-bg);
 }
 
+/* Embers: not lit, but still glowing. */
+.flame.embers .ember-glow,
+.flame.embers .ember-flame {
+  fill: var(--streak);
+}
+
+.flame.embers .ember-flame {
+  opacity: 0.75;
+}
+
+/* High: a bigger, deeper flame with a bright core, on a stronger tint. */
+.flame.high {
+  width: 1.3em;
+  height: 1.3em;
+  margin-block: -0.1em;
+}
+
+.flame.high .flame-core {
+  fill: var(--streak-core);
+}
+
+button.streak-badge.level-high {
+  color: var(--streak-high);
+  background: color-mix(in srgb, var(--streak-core) 30%, var(--streak-bg));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--streak) 35%, transparent);
+}
+
+/* Today's way to a high fire: in the badge's panel and on the end screen. */
+.streak-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.streak-progress p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.streak-progress-bar {
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.streak-progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(to right, var(--streak), var(--streak-core));
+}
+
+.streak-progress-count {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* The badge's hint: on hover, keyboard focus, or a tap (.open). */
 .streak-hint {
   display: none;
@@ -4368,7 +4434,22 @@ button.streak-badge.lit {
   margin-top: -0.15rem;
 }
 
+.streak-up.level-high .streak-medal,
+.streak-up.level-high .streak-up-head {
+  color: var(--streak-high);
+}
+
+.streak-up.level-high .streak-medal .flame {
+  height: 3.8rem;
+}
+
+.streak-up .streak-progress {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 .streak-up-body {
+  flex: 1;
   min-width: 0;
 }
 
