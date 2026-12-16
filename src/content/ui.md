@@ -268,6 +268,10 @@ Nothing to practice yet. Practice opens up as you go through the lessons, so kee
 
 Doesn't י look a lot like an apostrophe? However, it's Yod (`y`)! The transliterated character `'` is used for Alef (א) and Ayin (ע).
 
+## quiz.het-tip
+
+Typing Het (ח)? Press *x* on your keyboard and it turns into `ẖ`. No button needed!
+
 ## quiz.word-variant-sound
 
 Now that we're including the diacritic, you have to type `{translit}` for {name}!

@@ -98,6 +98,7 @@ export const UI_KEYS = [
   'quiz.word-vowel-slip',
   'quiz.word-vowel-left-out',
   'quiz.word-yod-apostrophe',
+  'quiz.het-tip',
   'quiz.word-variant-sound',
   'quiz.word-meaning-lead',
   'quiz.true-false-prompt',

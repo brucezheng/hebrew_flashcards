@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { findCopy, ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
+import { HET, HET_SHORTCUT, hasHet, hasHetShortcut, isDesktop, isHetTipOff, shouldShowHetTip, turnOffHetTip, typeHetShortcut } from '../engine/hetShortcut';
 import { isMark, stripPoints } from '../engine/hebrew';
-import { lookAlikeKey, readingsOf, type MixUp, type WordLetter } from '../engine/words';
+import { lookAlikeKey, normalizeAnswer, readingsOf, type MixUp, type WordLetter } from '../engine/words';
 import { He } from './Hebrew';
 import { isTypingTarget } from './StudySession';
 
@@ -13,6 +14,11 @@ interface Props {
   right: boolean;
   /** Buttons for characters an English keyboard doesn't have (' and ẖ). */
   specials: { char: string }[];
+  /**
+   * Whether the right answer has ẖ (Het) in it. After such an answer, on a
+   * computer, a tip now and then says x types it (src/engine/hetShortcut.ts).
+   */
+  het?: boolean;
   /**
    * Why a typed answer shouldn't be checked yet (the learner misread the task,
    * not the Hebrew), as a note to show under the box; null to check it. A
@@ -40,9 +46,11 @@ interface Props {
  * A box to type a transliteration in. Enter checks, then Enter again
  * continues. Give it a new `key` for each question, so it starts empty.
  */
-export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, longNote = 'quiz.letter-long', onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit }: Props) {
+export function TranslitAnswer({ answer, right, specials, het = false, sendBack, tooLong, longNote = 'quiz.letter-long', onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit }: Props) {
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<ReactNode | null>(null);
+  /** Showing the tip that x types ẖ. */
+  const [hetTip, setHetTip] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
@@ -60,7 +68,14 @@ export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, lon
     } else {
       setNote(null);
       onAnswer(typed);
+      if (shouldShowHetTip({ het: het || hasHet(normalizeAnswer(typed)), desktop: isDesktop(), off: isHetTipOff(), roll: Math.random() })) setHetTip(true);
     }
+  };
+
+  /** The tip's button: it won't show again on this device. */
+  const dismissHetTip = () => {
+    turnOffHetTip();
+    setHetTip(false);
   };
 
   const giveUp = () => {
@@ -88,6 +103,11 @@ export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, lon
     el.setSelectionRange(cursor.current, cursor.current);
     cursor.current = null;
   }, [typed]);
+
+  // The tip is about the answer just given: it goes with it.
+  useEffect(() => {
+    if (!answered) setHetTip(false);
+  }, [answered]);
 
   // The cursor starts in the box.
   useEffect(() => input.current?.focus(), []);
@@ -120,7 +140,15 @@ export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, lon
           value={typed}
           readOnly={answered}
           onChange={(e) => {
-            setTyped(e.target.value);
+            const value = e.target.value;
+            if (hasHetShortcut(value)) {
+              // x types ẖ. The same length, so the cursor stays where it was.
+              cursor.current = e.target.selectionStart ?? value.length;
+              turnOffHetTip(); // they know the shortcut
+              setTyped(typeHetShortcut(value));
+            } else {
+              setTyped(value);
+            }
             setNote(null); // it was about what was typed before
           }}
           onKeyDown={(e) => {
@@ -149,6 +177,7 @@ export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, lon
                 className="special-key"
                 disabled={answered}
                 aria-label={`Type ${char}`}
+                title={char === HET ? `Type ${char} (or press ${HET_SHORTCUT})` : undefined}
                 // Keep focus (and the cursor) in the box.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insert(char)}
@@ -170,6 +199,21 @@ export function TranslitAnswer({ answer, right, specials, sendBack, tooLong, lon
       {note && !answered && !long && (
         <div className="feedback hint" data-testid="answer-note" role="status">
           {note}
+        </div>
+      )}
+      {hetTip && (
+        <div className="het-tip" data-testid="het-tip" role="status">
+          <Markdown copy={ui('quiz.het-tip')} />
+          <button
+            type="button"
+            className="het-tip-dismiss"
+            data-testid="het-tip-dismiss"
+            // Keep focus in the box, so Enter still continues.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={dismissHetTip}
+          >
+            Got it
+          </button>
         </div>
       )}
     </>
