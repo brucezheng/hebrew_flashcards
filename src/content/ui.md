@@ -340,6 +340,46 @@ Welcome back! Getting started again is the hardest part, and you just did it. Co
 
 Another day of Hebrew. A little every day adds up fast.
 
+## streak.see-page
+
+See your streak
+
+## title.streak
+
+Your streak
+
+## streak.longest
+
+Longest streak:
+
+## streak.day
+
+day
+
+## streak.days-plural
+
+days
+
+## streak.recent
+
+The last 12 weeks
+
+## streak.legend-high
+
+High
+
+## streak.legend-lit
+
+Lit
+
+## streak.legend-embers
+
+Embers
+
+## streak.how
+
+**How your fire works.** Finish a lesson or a round of practice and your fire is lit for the day. Finish seven in one day and it burns high. Each new day it drops a level, so a high fire stays lit through the next day, then sinks to embers, which still hold your streak. A big day buys you a rest day, for the Sabbath or whenever life gets busy.
+
 ## streak.raised
 
 Seven today! Your fire is high, so it'll keep going through tomorrow even if you rest.

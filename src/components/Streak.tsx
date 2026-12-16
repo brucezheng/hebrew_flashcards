@@ -6,11 +6,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
 import { OUT, type StreakEvent, type StreakLevel, type StreakState } from '../engine/streak';
+import { Link } from '../router/router';
 
 /** A one-line piece of copy, as plain text (for labels). */
 const line = (key: UiKey) => ui(key).text.trim();
 
-const LEVEL_CLASS: Record<StreakLevel, string> = { [OUT]: 'level-out', 0: 'level-embers', 1: 'level-lit', 2: 'level-high' };
+export const LEVEL_CLASS: Record<StreakLevel, string> = { [OUT]: 'level-out', 0: 'level-embers', 1: 'level-lit', 2: 'level-high' };
 
 const FLAME = 'M12 1.5c.9 3.4-.4 5.6-2.2 7.6C8 11.1 5.5 13.2 5.5 16.6c0 3.4 2.9 5.9 6.5 5.9s6.5-2.5 6.5-6c0-2.9-1.5-5-3-6.6-.2 1.7-1 3-2.3 3.6.7-4.4-.1-8.6-1.2-12Z';
 /** The high fire's bright core, inside the flame. */
@@ -40,8 +41,8 @@ export function Flame({ level = 1, tight = false }: { level?: StreakLevel; tight
   );
 }
 
-/** What the header's flame says about today. */
-function hintKey(state: StreakState): UiKey {
+/** What the flame says about today. */
+export function hintKey(state: StreakState): UiKey {
   if (state.level === 2) return 'streak.high';
   if (state.level === 1) return state.practicedToday ? 'streak.today' : 'streak.carried';
   if (state.level === 0) return 'streak.embers';
@@ -69,6 +70,7 @@ export function StreakProgress({ state }: { state: StreakState }) {
 /**
  * The header's streak: lit while the fire is, dim once it's down to embers or
  * out. A button, so the panel can be opened by tap or keyboard as well as hover.
+ * The panel links to the streak's page.
  */
 export function StreakBadge({ state }: { state: StreakState }) {
   const [open, setOpen] = useState(false);
@@ -104,9 +106,12 @@ export function StreakBadge({ state }: { state: StreakState }) {
           {state.length}
         </span>
       </button>
-      <span id={hintId} className={`streak-hint${open ? ' open' : ''}`} role="tooltip">
+      <span id={hintId} className={`streak-hint${open ? ' open' : ''}`}>
         {line(hintKey(state))}
         <StreakProgress state={state} />
+        <Link to={{ name: 'streak' }} className="streak-hint-link" onClick={() => setOpen(false)} data-testid="streak-page-link">
+          {line('streak.see-page')}
+        </Link>
       </span>
     </span>
   );

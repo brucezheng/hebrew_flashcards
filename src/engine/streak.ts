@@ -102,6 +102,16 @@ export function deriveStreak(days: Record<string, DayCounts>, today: string, rul
   return { length: end.length, level: end.level, practicedToday, toNext };
 }
 
+/** The longest streak there has been, in days, from the days streakDays walks through. */
+export const longestStreak = (walk: { length: number }[]) => walk.reduce((most, d) => Math.max(most, d.length), 0);
+
+/** The last `weeks` weeks, each Sunday to Saturday, ending with the week of `today`. */
+export function weeksUpTo(today: string, weeks: number): string[][] {
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
+  const firstSunday = shiftDay(today, -weekday - 7 * (weeks - 1));
+  return Array.from({ length: weeks }, (_, w) => Array.from({ length: 7 }, (_, d) => shiftDay(firstSunday, 7 * w + d)));
+}
+
 /** The day `n` days after `day` (before, when negative). */
 export function shiftDay(day: string, n: number): string {
   const [y, m, d] = day.split('-').map(Number);

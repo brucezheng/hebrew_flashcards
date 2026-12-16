@@ -5,6 +5,7 @@
 //   /lessons                        The course: every lesson, by section
 //   /practice                       Practice: the practices the learner has unlocked
 //   /reference, /reference/:tab     Reference (Alphabet, or another table). Not in the top bar.
+//   /streak                         The streak: today's fire, the longest streak, recent weeks. From the streak flame.
 //   /legacy                         The flashcard decks from an earlier version. Not in the top bar.
 //   /legacy/:deckId?group=…         A deck; ?group= is the drill chip
 //   /legacy/:deckId/study|practice  A study session, or Practice all
@@ -24,6 +25,7 @@ export type Route =
   | { name: 'lessons' }
   | { name: 'practice' }
   | { name: 'reference'; tab: ReferenceTab }
+  | { name: 'streak' }
   | { name: 'legacy' }
   | { name: 'deck'; deckId: string; group: string | null }
   | { name: 'session'; deckId: string; mode: StudyMode; group: string | null }
@@ -57,6 +59,8 @@ export function routePath(route: Route): string {
       return '/practice';
     case 'reference':
       return route.tab === 'alphabet' ? '/reference' : `/reference/${route.tab}`;
+    case 'streak':
+      return '/streak';
     case 'legacy':
       return '/legacy';
     case 'deck':
@@ -92,6 +96,8 @@ export function resolveRoute(pathname: string, search: string, known: Known): Ro
   if (!first) return HOME;
 
   if (first === 'practice') return PRACTICE;
+
+  if (first === 'streak') return { name: 'streak' };
 
   if (first === 'reference') {
     return { name: 'reference', tab: isReferenceTab(second) && !third ? second : 'alphabet' };
@@ -134,6 +140,7 @@ export function upTargets(route: Route): Route[] {
     case 'lessons':
     case 'practice':
     case 'reference':
+    case 'streak':
     case 'legacy':
       return [HOME];
     case 'lesson':
