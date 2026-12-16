@@ -196,6 +196,8 @@ export function App() {
    * already counted). The number to show comes from saved state, so the end
    * screen and the header always agree.
    */
+  /** Sessions that added a day or raised the fire, so the header's flame flares for each. */
+  const [flares, setFlares] = useState(0);
   const recordSession = (lessonId: string, kind: SessionKind, details: SessionDetails = {}): StreakChange => {
     const at = Date.now();
     const day = dayKey(at);
@@ -207,7 +209,9 @@ export function App() {
     savedRef.current = { ...savedRef.current, sessions: after };
     setSaved((s) => ({ ...s, sessions: { ...s.sessions, [session.id]: session } }));
     const was = deriveStreak(dayCounts(before), day);
-    return { event: streakEvent(was, deriveStreak(dayCounts(after), day), Object.keys(before).length === 0), before: was };
+    const event = streakEvent(was, deriveStreak(dayCounts(after), day), Object.keys(before).length === 0);
+    if (event) setFlares((n) => n + 1);
+    return { event, before: was };
   };
 
   /** Open a lesson. Opening the one that's showing starts it again from its intro. */
@@ -343,7 +347,7 @@ export function App() {
           </Link>
           <SectionNav route={route} practice={practices.length > 0} />
           <div className="top-actions">
-            <StreakBadge state={streak} />
+            <StreakBadge state={streak} flares={flares} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
           </div>
         </header>

@@ -84,21 +84,13 @@ function useMoved(): boolean {
   return moved;
 }
 
-/** Counts each time a number goes up while on screen, to replay an animation keyed on it. */
-function useRises(value: number): number {
-  const last = useRef(value);
-  const rises = useRef(0);
-  if (value > last.current) rises.current += 1;
-  last.current = value;
-  return rises.current;
-}
-
 /**
  * The header's streak: lit while the fire is, dim once it's down to embers or
  * out. A button, so the panel can be opened by tap or keyboard as well as hover.
- * The panel links to the streak's page.
+ * The panel links to the streak's page. `flares` counts the sessions that
+ * added a day or raised the fire; each new one flares the flame.
  */
-export function StreakBadge({ state }: { state: StreakState }) {
+export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?: number }) {
   const [open, setOpen] = useState(false);
   const hintId = useId();
   const wrap = useRef<HTMLSpanElement>(null);
@@ -113,8 +105,6 @@ export function StreakBadge({ state }: { state: StreakState }) {
   }, [open]);
   const label = `${state.length} ${line('streak.days')}`;
   const lit = state.level >= 1;
-  // A day added or a level up flares the flame and bumps the count.
-  const flares = useRises(state.length * 10 + state.level);
   return (
     <span
       className="streak-badge-wrap"
