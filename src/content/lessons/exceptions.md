@@ -58,7 +58,7 @@ So kamats katan isn't a different mark. It's a spot where two traditions that ha
 
 ### How to spot it
 
-This one is tough because there isn't a simple diagnostic for when it happens. Two clues get you most of the way:
+This one is tough because there isn't a simple diagnostic for when it happens. Here are two helpful clues though:
 
 - **כָּל joined to the next word.** כָּל almost always comes with a little dash (a maqaf) tying it to the next word: כָּל־הָאָרֶץ `kol ha'arets` "all the earth". That's `kol`.
 - **A Kamats right before a Sheva.** Be suspicious here, like קָדְשִׁי `kodshi` "my holiness" in Psalm 2:6. It isn't always `o` (הָיְתָה is `hayeta` "it was"), and the syllable lessons will show you how to tell them apart.
