@@ -16,15 +16,17 @@ service cloud.firestore {
     // written once and never changed, so a write may only add new ones: no
     // session already there can be changed or removed. The app checks each
     // session's fields when it reads them (parseSession in src/engine/sessions.ts).
+    // A session is about 150 bytes, so 5000 a month (over 160 a day) stays
+    // well under Firestore's 1 MB document limit.
     match /users/{uid}/sessions/{month} {
       allow read: if isOwner(uid);
       allow create: if isOwner(uid)
                     && month.matches('^[0-9]{4}-[0-9]{2}$')
-                    && request.resource.data.size() <= 1000;
+                    && request.resource.data.size() <= 5000;
       allow update: if isOwner(uid)
                     && request.resource.data.diff(resource.data).changedKeys().size() == 0
                     && request.resource.data.diff(resource.data).removedKeys().size() == 0
-                    && request.resource.data.size() <= 1000;
+                    && request.resource.data.size() <= 5000;
     }
   }
 }
