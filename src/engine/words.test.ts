@@ -3,6 +3,7 @@ import { copySections } from '../copy/content';
 import { content } from '../data';
 import { courseLetters, vowels } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
+import { EXCEPTION_WORDS } from '../data/exceptionWords';
 import { GENESIS_1 } from '../data/genesis1';
 import { GLOSSES } from '../data/glosses';
 import { PSALM_2 } from '../data/psalm2';
@@ -39,6 +40,7 @@ import {
   plannedRounds,
   readingsOf,
   readLetters as readAnswer,
+  roundPlan,
   specialCharacters,
   startLetterPractice,
   startWordPractice,
@@ -676,6 +678,26 @@ describe('word practice', () => {
   it('ignores carried-over words that are no longer in the word bank', () => {
     const p = startWordPractice(words.words, ['זזזז'], seeded(1));
     expect(p.words).toHaveLength(WORDS_PER_SESSION);
+  });
+});
+
+describe('Sight Reading Vowels 2', () => {
+  const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-vowels-2')!;
+  const rounds = lesson.rounds!;
+
+  it('asks every exception in its first round, and plans nothing after it', () => {
+    expect(rounds.first).toHaveLength(EXCEPTION_WORDS.length);
+    const plan = roundPlan(lesson.words, 0, rounds)!;
+    expect(plan.required.map((w) => w.word).sort()).toEqual([...rounds.first!].sort());
+    expect(roundPlan(lesson.words, 1, rounds)).toBeUndefined();
+  });
+
+  it('fills the rest of the first round from the other words', () => {
+    const plan = roundPlan(lesson.words, 0, rounds);
+    const round = startWordPractice(lesson.words, [], Math.random, rounds.size, plan, { order: rounds.order, root: rounds.frequencyRoot });
+    expect(round.words).toHaveLength(25);
+    expect(rounds.first!.every((w) => round.words.some((item) => item.word === w))).toBe(true);
+    expect(new Set(round.words).size).toBe(25);
   });
 });
 

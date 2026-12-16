@@ -72,6 +72,8 @@ interface LessonOrder {
   frequencyRoot?: number;
   /** 'words' lessons: the planned rounds ask `count` words that aren't in `seen` (an earlier practice's bank), so the new words come up before the lesson is complete. */
   freshInPlan?: { seen: WordBankEntry[]; count: number };
+  /** 'words' lessons: words the first round always asks; that round's other words, and every later round, are drawn as usual, with no planned rounds. */
+  firstRound?: WordBankEntry[];
   /** An earlier lesson that has to be complete before this one opens (locked until then). */
   requires?: string;
   /** 'review' lessons: the earlier lesson in its section the review starts from (default: the section's first). */
@@ -162,6 +164,9 @@ const OUTLINE: SectionOrder[] = [
           { id: 'sight-reading-vowels', kind: 'words', vowels: true, words: glossed(VOWEL_WORDS), wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
           // Furtive Patah, kamats katan and the divine name: the words Sight Reading Vowels leaves out (EXCEPTION_WORDS).
           { id: 'exceptions', kind: 'reading', requires: 'transliteration' },
+          // Sight Reading Vowels' words and the exceptions together. The first round asks every exception, so they're
+          // fresh from the lesson; the rest are drawn by how often they occur, as usual. 25 a round, so the first holds them all.
+          { id: 'sight-reading-vowels-2', kind: 'words', vowels: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS]), roundSize: 25, roundsToComplete: 2, wordOrder: 'shuffled', frequencyRoot: 3, firstRound: EXCEPTION_WORDS, requires: 'transliteration' },
         ],
       },
     ],
@@ -345,7 +350,7 @@ export function reviewChart(file: string, sections: Copy[], vowels: boolean): Pa
   return parseExercise('chart', first);
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan, firstRound }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -379,6 +384,8 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
   const lettersOnly = words.length > 0 && words.every((w) => Array.from(w.word).length === 1);
   if (freshInPlan !== undefined && (kind !== 'words' || lettersOnly)) throw new Error(`Lesson ${id}: only a words practice has \`freshInPlan\``);
   if (freshInPlan !== undefined && !(Number.isInteger(freshInPlan.count) && freshInPlan.count > 0)) throw new Error(`Lesson ${id}: \`freshInPlan.count\` needs a whole number above 0, not ${freshInPlan.count}`);
+  if (firstRound !== undefined && (kind !== 'words' || lettersOnly)) throw new Error(`Lesson ${id}: only a words practice has \`firstRound\``);
+  if (firstRound !== undefined && freshInPlan !== undefined) throw new Error(`Lesson ${id}: a lesson with \`firstRound\` plans no rounds, so \`freshInPlan\` does nothing there`);
   if (lettersOnly && (wordOrder !== undefined || frequencyRoot !== undefined)) throw new Error(`Lesson ${id}: a letters practice asks every letter in a random order, so \`wordOrder\` and \`frequencyRoot\` do nothing there`);
   if (roundSize !== undefined && !(Number.isInteger(roundSize) && roundSize > 0)) throw new Error(`Lesson ${id}: \`roundSize\` needs a whole number above 0, not ${roundSize}`);
   const intro = copy(file, null);
@@ -403,6 +410,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
     wordOrder,
     frequencyRoot,
     freshInPlan,
+    firstRound,
   };
 }
 

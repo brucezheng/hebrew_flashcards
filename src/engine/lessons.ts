@@ -9,7 +9,7 @@ import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
 import { pointedWordItem } from './pointedWords';
 import { GUTTURALS, lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
-import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
+import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, WORDS_PER_SESSION, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
 export type { Direction } from './types';
 
@@ -152,6 +152,8 @@ export interface Rounds {
   frequencyRoot: number;
   /** Words new to the learner that the planned rounds make room for (see plannedRounds). */
   fresh?: FreshWords;
+  /** Words the first round always asks (NFC, as in `words`); no rounds are planned (see roundPlan). */
+  first?: string[];
 }
 
 /** A letter as the lessons teach it: everything on its lesson page but the tip. */
@@ -204,6 +206,22 @@ export function syllablesOf(vowel: VowelEntry, byLetter: Map<string, LetterEntry
 }
 
 /** A vowel mark's quality: its vowel class, `a` to `u`. A lesson that asks quality needs one for every vowel mark it teaches. */
+/**
+ * A words lesson's `firstRound` words as its practice has them (`items`, made
+ * from `bank` in order, which can show a word differently, like without a
+ * silent Sheva). Throws if one isn't in the bank, or if there are more than
+ * its first round holds.
+ */
+function firstRoundWords(id: string, bank: WordBankEntry[], items: WordItem[], first: WordBankEntry[], size: number): string[] {
+  const words = first.map((entry) => {
+    const at = bank.findIndex((w) => nfc(w.word) === nfc(entry.word));
+    if (at < 0) throw new Error(`Lesson ${id}: ${entry.word} is in \`firstRound\` but not in its words`);
+    return items[at].word;
+  });
+  if (words.length > size) throw new Error(`Lesson ${id}: its first round holds ${size} words, too few for the ${words.length} in \`firstRound\``);
+  return words;
+}
+
 function qualityOf(vowel: VowelEntry): VowelQuality {
   if (!vowel.vowelClass) throw new Error(`${vowel.name} has no quality (\`vowelClass\`), so it can't share a lesson that asks about quality`);
   return vowel.vowelClass.toLowerCase() as VowelQuality;
@@ -400,7 +418,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         known: vowelLesson || vowelReview
           ? withAllVowels(vowelLesson ? items : reviewed)
           : review || lesson.kind === 'words'
-            ? knownAsTaught(words.map((w) => (w.pointed ? { ...w, letters: w.pointed.parts.map((p) => p.letter) } : w)))
+            ? knownAsTaught(words.map((w) => (w.pointed ? { ...w, letters: w.pointed.divine ? [] : w.pointed.parts.map((p) => p.letter) } : w))) // the divine name brings no letters: it isn't read by them
             : [...known],
         asks: review ? (lesson.asks ?? (vowelReview ? VOWEL_REVIEW_DIRECTIONS : DIRECTIONS)) : [],
         everyWay: vowelReview,
@@ -422,6 +440,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
                   words: words.filter((w) => !lesson.freshInPlan!.seen.some((s) => stripPoints(nfc(s.word)) === stripPoints(w.word))).map((w) => w.word),
                   count: lesson.freshInPlan.count,
                 },
+                first: lesson.firstRound && firstRoundWords(lesson.id, lesson.words, words, lesson.firstRound, lesson.roundSize ?? WORDS_PER_SESSION),
               }
             : undefined,
         requires: lesson.requires,

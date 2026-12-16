@@ -47,7 +47,7 @@ import {
   isVowelLetter,
   lettersPerMinute,
   normalizeAnswer,
-  plannedRounds,
+  roundPlan,
   readingRank,
   readingsOf,
   specialCharacters,
@@ -529,7 +529,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
                 carried,
                 Math.random,
                 lesson.rounds?.size ?? wordsInRound(round),
-                plannedRounds(lesson.words, undefined, lesson.rounds?.size, { order: lesson.rounds?.order, fresh: lesson.rounds?.fresh })[round],
+                roundPlan(lesson.words, round, { size: lesson.rounds?.size, order: lesson.rounds?.order, fresh: lesson.rounds?.fresh, first: lesson.rounds?.first }),
                 { order: lesson.rounds?.order, root: lesson.rounds?.frequencyRoot },
               )
         }
