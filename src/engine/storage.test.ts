@@ -1,0 +1,42 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { loadState, saveState } from './storage';
+
+/** A stand-in for the browser's localStorage. */
+function fakeStorage() {
+  const items = new Map<string, string>();
+  return {
+    getItem: (k: string) => items.get(k) ?? null,
+    setItem: (k: string, v: string) => void items.set(k, v),
+    removeItem: (k: string) => void items.delete(k),
+    items,
+  };
+}
+
+describe('saved sessions', () => {
+  let storage: ReturnType<typeof fakeStorage>;
+  beforeEach(() => {
+    storage = fakeStorage();
+    Object.assign(globalThis, { localStorage: storage });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(globalThis, 'localStorage');
+  });
+
+  it('turns a streak saved before the session log into sessions, and stops saving the old field', () => {
+    storage.setItem('hebrew-flashcards:v1', JSON.stringify({ progress: {}, streak: { start: '2026-12-01', last: '2026-12-02' } }));
+    const state = loadState();
+    expect(Object.keys(state.sessions).sort()).toEqual(['legacy-2026-12-01', 'legacy-2026-12-02']);
+    saveState(state);
+    expect(JSON.parse(storage.items.get('hebrew-flashcards:v1')!)).not.toHaveProperty('streak');
+    expect(JSON.parse(storage.items.get('hebrew-flashcards:v1')!)).not.toHaveProperty('sessions');
+    expect(Object.keys(loadState().sessions).sort()).toEqual(['legacy-2026-12-01', 'legacy-2026-12-02']);
+  });
+
+  it('still loads with garbage where the log or the old streak should be', () => {
+    storage.setItem('hebrew-flashcards:v1', JSON.stringify({ progress: {}, streak: 'yesterday' }));
+    storage.setItem('hebrew-flashcards:sessions', '{not json');
+    expect(loadState().sessions).toEqual({});
+    storage.setItem('hebrew-flashcards:sessions', JSON.stringify({ a: { id: 'a' }, b: 7 }));
+    expect(loadState().sessions).toEqual({});
+  });
+});

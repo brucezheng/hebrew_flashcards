@@ -2,10 +2,13 @@
 // unavailable (private mode, blocked site data) and the app must still work.
 
 import type { Progress } from './srs';
-import { parseStreak, type StreakRecord } from './streak';
+import { legacySessions, mergeSessions, parseSessions, type SessionLog } from './sessions';
+import { parseStreak } from './streak';
 import type { ReadingTotals } from './words';
 
 const KEY = 'hebrew-flashcards:v1';
+/** The session log, kept apart so the main record isn't rewritten as the log grows. */
+const SESSIONS_KEY = 'hebrew-flashcards:sessions';
 
 export interface Settings {
   newPerSession: number;
@@ -55,8 +58,17 @@ export interface SavedState {
   settings: Settings;
   /** Epoch ms of the last settings change (0 = never changed). */
   settingsUpdatedAt: number;
-  /** The daily streak (see src/engine/streak.ts); null until the first finished lesson or round. */
-  streak: StreakRecord | null;
+  /** Every lesson and round of practice finished (see src/engine/sessions.ts). The streak is computed from it. */
+  sessions: SessionLog;
+}
+
+function loadSessions(): SessionLog {
+  try {
+    const raw = localStorage.getItem(SESSIONS_KEY);
+    return raw ? parseSessions(JSON.parse(raw)) : {};
+  } catch {
+    return {};
+  }
 }
 
 export function loadState(): SavedState {
@@ -71,18 +83,27 @@ export function loadState(): SavedState {
         onboarding: parsed.onboarding ?? null,
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
-        streak: parseStreak(parsed.streak),
+        // A streak saved before the session log becomes sessions (see legacySessions).
+        sessions: mergeSessions(loadSessions(), legacySessions(parseStreak((parsed as { streak?: unknown }).streak))),
       };
     }
   } catch {
     // fall through to defaults
   }
-  return { progress: {}, lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, streak: null };
+  return { progress: {}, lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: loadSessions() };
 }
 
+/** The log as last saved, so an unchanged log isn't written again. */
+let savedSessions: SessionLog | null = null;
+
 export function saveState(state: SavedState): void {
+  const { sessions, ...rest } = state;
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify(rest));
+    if (sessions !== savedSessions) {
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+      savedSessions = sessions;
+    }
   } catch {
     // not persisted; the session still works in memory
   }

@@ -1,16 +1,9 @@
 // The daily streak: how many days in a row someone has finished a lesson or a
-// round of practice. Pure functions; App keeps the record in SavedState.
-//
-// The record is a run of days, first to last, rather than a count, so two
-// devices' runs merge exactly: runs that overlap or touch join into one.
-// Days are the learner's local calendar days, written YYYY-MM-DD.
+// round of practice. Pure functions, computed from what was finished each day
+// (see dayCounts in src/engine/sessions.ts), so the rule lives here and never
+// in what's saved. Days are the learner's local calendar days, written YYYY-MM-DD.
 
-export interface StreakRecord {
-  /** The first day of the run. */
-  start: string;
-  /** The last day practiced. */
-  last: string;
-}
+import type { DayCounts } from './sessions';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -31,16 +24,66 @@ const dayNumber = (day: string) => {
 /** Whole days from `a` to `b` (negative when `b` is earlier). */
 export const daysBetween = (a: string, b: string) => dayNumber(b) - dayNumber(a);
 
-/** The streak shown today: 0 unless the run's last day is today or yesterday. */
-export function streakLength(streak: StreakRecord | null, today: string): number {
-  if (!streak) return 0;
-  const since = daysBetween(streak.last, today);
-  if (since > 1) return 0;
-  return daysBetween(streak.start, streak.last) + 1;
+/** The streak as it shows today. */
+export interface StreakState {
+  /** Days in the streak, 0 when there's none. */
+  length: number;
+  /** Whether today already counts. */
+  practicedToday: boolean;
 }
 
-/** Whether today already counts. Same rule as extendStreak: a last day after today (the clock went back) counts too. */
-export const practicedToday = (streak: StreakRecord | null, today: string) => !!streak && daysBetween(streak.last, today) <= 0;
+const practiced = (d: DayCounts | undefined) => !!d && d.lessons + d.rounds > 0;
+
+/**
+ * The streak shown today: the run of practiced days that ends with the last
+ * one, as long as that was today or yesterday. A practiced day after today
+ * (the clock went back) counts as today.
+ */
+export function deriveStreak(days: Record<string, DayCounts>, today: string): StreakState {
+  const done = Object.keys(days).filter((d) => practiced(days[d]));
+  if (done.length === 0) return { length: 0, practicedToday: false };
+  const last = done.reduce((a, b) => (b > a ? b : a));
+  const since = daysBetween(last, today);
+  const practicedToday = since <= 0;
+  if (since > 1) return { length: 0, practicedToday };
+  const set = new Set(done);
+  let length = 1;
+  let day = last;
+  for (;;) {
+    const before = shiftDay(day, -1);
+    if (!set.has(before)) break;
+    length++;
+    day = before;
+  }
+  return { length, practicedToday };
+}
+
+/** The day `n` days after `day` (before, when negative). */
+export function shiftDay(day: string, n: number): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/**
+ * What finishing something just now did to the streak: started the first one
+ * ever, started one again after a break, added a day, or nothing (today
+ * already counted).
+ */
+export type StreakEvent = 'first' | 'back' | 'extended';
+
+export function streakEvent(before: StreakState, after: StreakState, firstEver: boolean): StreakEvent | null {
+  if (after.length <= before.length) return null;
+  if (firstEver) return 'first';
+  return before.length === 0 ? 'back' : 'extended';
+}
+
+/** The streak as it was stored before the session log: one run of days. Only read, to convert it (see legacySessions). */
+export interface StreakRecord {
+  /** The first day of the run. */
+  start: string;
+  /** The last day practiced. */
+  last: string;
+}
 
 /** A stored record (local or from the cloud), or null if it is missing or malformed. */
 export function parseStreak(v: unknown): StreakRecord | null {
@@ -49,43 +92,3 @@ export function parseStreak(v: unknown): StreakRecord | null {
   if (Number.isNaN(daysBetween(s.start, s.last))) return null;
   return { start: s.start, last: s.last };
 }
-
-/**
- * Practice finished today. Returns `streak` itself when today already counted,
- * so callers can tell whether the streak went up.
- */
-export function extendStreak(streak: StreakRecord | null, today: string): StreakRecord {
-  if (!streak) return { start: today, last: today };
-  const since = daysBetween(streak.last, today);
-  if (since <= 0) return streak; // already counted (or the clock went back)
-  if (since === 1) return { start: streak.start, last: today };
-  return { start: today, last: today };
-}
-
-/**
- * What practicing today does to the streak: starts the first one ever, starts
- * one again after a break, adds a day, or nothing (today already counted).
- */
-export type StreakEvent = 'first' | 'back' | 'extended';
-
-export function streakEvent(before: StreakRecord | null, today: string): StreakEvent | null {
-  const after = extendStreak(before, today);
-  if (after === before) return null;
-  if (!before) return 'first';
-  return after.start === before.start ? 'extended' : 'back';
-}
-
-/** Two devices' records: runs that overlap or touch join; otherwise the more recent run wins. */
-export function mergeStreak(a: StreakRecord | null, b: StreakRecord | null): StreakRecord | null {
-  if (!a || !b) return a ?? b;
-  const touch = daysBetween(a.last, b.start) <= 1 && daysBetween(b.last, a.start) <= 1;
-  if (touch) {
-    const start = daysBetween(a.start, b.start) < 0 ? b.start : a.start;
-    const last = daysBetween(a.last, b.last) > 0 ? b.last : a.last;
-    return start === a.start && last === a.last ? a : start === b.start && last === b.last ? b : { start, last };
-  }
-  return daysBetween(a.last, b.last) > 0 ? b : a;
-}
-
-export const sameStreak = (a: StreakRecord | null | undefined, b: StreakRecord | null | undefined) =>
-  (a ?? null) === (b ?? null) || (!!a && !!b && a.start === b.start && a.last === b.last);

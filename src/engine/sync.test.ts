@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CardState } from './srs';
 import { DEFAULT_SETTINGS, type SavedState } from './storage';
-import { localChanges, mergeRemote, parseRemote } from './sync';
+import { localChanges, mergeRemote, parseRemote, sessionChanges } from './sync';
 
 const card = (box: number, updatedAt?: number): CardState => ({ box, due: 0, reps: box, lapses: 0, updatedAt });
 const state = (progress: SavedState['progress'], settingsUpdatedAt = 0, lessons: SavedState['lessons'] = {}): SavedState => ({
@@ -11,31 +11,36 @@ const state = (progress: SavedState['progress'], settingsUpdatedAt = 0, lessons:
   onboarding: null,
   settings: { ...DEFAULT_SETTINGS },
   settingsUpdatedAt,
-  streak: null,
+  sessions: {},
 });
 
-describe('streak sync', () => {
-  const run = { start: '2026-12-01', last: '2026-12-03' };
-  const local = { ...state({}), streak: run };
+describe('session sync', () => {
+  const s = (id: string, day: string) => ({ id, day, at: Date.parse(`${day}T10:00:00Z`), kind: 'round' as const, lessonId: 'bet' });
+  const local = { ...state({}), sessions: { a: s('a', '2026-12-01') } };
 
-  it('joins runs that touch, and keeps the more recent run otherwise', () => {
-    expect(mergeRemote(local, { progress: {}, streak: { start: '2026-11-28', last: '2026-11-30' } }).streak).toEqual({
-      start: '2026-11-28',
-      last: '2026-12-03',
-    });
-    expect(mergeRemote(local, { progress: {}, streak: { start: '2026-11-20', last: '2026-11-25' } })).toBe(local);
-    expect(mergeRemote(local, { progress: {}, streak: { start: '2026-12-04', last: '2026-12-04' } }).streak).toEqual({
-      start: '2026-12-01',
-      last: '2026-12-04',
-    });
+  it('adds remote sessions to the local log, and keeps local state when there are none new', () => {
+    expect(Object.keys(mergeRemote(local, { progress: {}, sessions: { b: s('b', '2026-12-02') } }).sessions).sort()).toEqual(['a', 'b']);
+    expect(mergeRemote(local, { progress: {}, sessions: { a: s('a', '2026-12-01') } })).toBe(local);
   });
 
-  it('pushes a streak the remote lacks, and nothing once it has it', () => {
-    expect(localChanges(local, { progress: {} })?.streak).toEqual(run);
-    expect(localChanges(local, { progress: {}, streak: { ...run } })).toBeNull();
+  it('turns an old remote streak into sessions, once', () => {
+    const merged = mergeRemote(local, { progress: {}, streak: { start: '2026-11-30', last: '2026-12-01' } });
+    expect(Object.keys(merged.sessions).sort()).toEqual(['a', 'legacy-2026-11-30', 'legacy-2026-12-01']);
+    expect(mergeRemote(merged, { progress: {}, streak: { start: '2026-11-30', last: '2026-12-01' } })).toBe(merged);
   });
 
-  it('drops a malformed streak', () => {
+  it('pushes sessions the remote log lacks by month, and nothing before the remote log has loaded', () => {
+    expect(sessionChanges(local, { progress: {}, sessions: {} })).toEqual({ '2026-12': local.sessions });
+    expect(sessionChanges(local, { progress: {}, sessions: { ...local.sessions } })).toBeNull();
+    expect(sessionChanges(local, { progress: {} })).toBeNull();
+  });
+
+  it('never writes the old streak field', () => {
+    expect(localChanges(local, { progress: {} })).toBeNull();
+  });
+
+  it('drops a malformed old streak', () => {
+    const run = { start: '2026-12-01', last: '2026-12-03' };
     expect(parseRemote({ streak: run }).streak).toEqual(run);
     expect(parseRemote({ streak: { start: 'yesterday', last: '2026-12-03' } }).streak).toBeUndefined();
     expect(parseRemote({ streak: { start: '2026-12-05', last: '2026-12-03' } }).streak).toBeUndefined();

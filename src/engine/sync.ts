@@ -3,7 +3,7 @@
 // timestamp, and for each one the newer side wins; so does each practice record
 // (with its reading totals: the newer record has every round the older one has).
 // A lesson finished on either side counts as finished, the higher onboarding
-// version wins, and the two sides' streaks merge (see mergeStreak).
+// version wins, and the session logs merge into one (see mergeSessions).
 
 import type { CardState, Progress } from './srs';
 import {
@@ -15,7 +15,8 @@ import {
   type SavedState,
   type Settings,
 } from './storage';
-import { mergeStreak, parseStreak, sameStreak, type StreakRecord } from './streak';
+import { legacySessions, mergeSessions, missingSessions, type SessionLog } from './sessions';
+import { parseStreak, type StreakRecord } from './streak';
 import { parseReadingTotals } from './words';
 
 /** What is stored in the cloud: the same shape as SavedState, possibly partial. */
@@ -29,8 +30,10 @@ export interface RemoteState {
   onboarding?: OnboardingRecord;
   settings?: Settings;
   settingsUpdatedAt?: number;
-  /** Absent until a streak has been synced. */
+  /** The streak as stored before the session log; read only, to convert it into sessions. */
   streak?: StreakRecord;
+  /** The session log, from users/{uid}/sessions (not the user document). Absent until it has loaded. */
+  sessions?: SessionLog;
 }
 
 const stamp = (s: CardState | PracticeRecord | undefined) => s?.updatedAt ?? 0;
@@ -64,9 +67,9 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
   }
   const remoteOnboardingNewer = !!remote.onboarding && remote.onboarding.version > (local.onboarding?.version ?? 0);
   const remoteSettingsNewer = !!remote.settings && (remote.settingsUpdatedAt ?? 0) > local.settingsUpdatedAt;
-  const streak = mergeStreak(local.streak, remote.streak ?? null);
-  const streakChanged = !sameStreak(streak, local.streak);
-  if (!progress && !lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer && !streakChanged) return local;
+  const sessions = mergeSessions(mergeSessions(local.sessions, remote.sessions ?? {}), legacySessions(remote.streak ?? null));
+  const sessionsChanged = sessions !== local.sessions;
+  if (!progress && !lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer && !sessionsChanged) return local;
   return {
     onboarding: remoteOnboardingNewer ? remote.onboarding! : local.onboarding,
     progress: progress ?? local.progress,
@@ -74,11 +77,11 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
     practice: practice ?? local.practice,
     settings: remoteSettingsNewer ? { ...DEFAULT_SETTINGS, ...remote.settings } : local.settings,
     settingsUpdatedAt: remoteSettingsNewer ? remote.settingsUpdatedAt! : local.settingsUpdatedAt,
-    streak: streakChanged ? streak : local.streak,
+    sessions,
   };
 }
 
-/** The local changes the remote doesn't have yet, or null if there are none. */
+/** The local changes the remote user document doesn't have yet, or null if there are none. Sessions go elsewhere: see sessionChanges. */
 export function localChanges(local: SavedState, remote: RemoteState): RemoteState | null {
   const progress: Progress = {};
   let any = false;
@@ -107,16 +110,21 @@ export function localChanges(local: SavedState, remote: RemoteState): RemoteStat
   }
   const onboardingNewer = !!local.onboarding && local.onboarding.version > (remote.onboarding?.version ?? 0);
   const settingsNewer = local.settingsUpdatedAt > (remote.settingsUpdatedAt ?? 0);
-  const streak = mergeStreak(local.streak, remote.streak ?? null);
-  const streakNewer = !sameStreak(streak, remote.streak);
-  if (!any && !anyLessons && !anyPractice && !onboardingNewer && !settingsNewer && !streakNewer) return null;
+  if (!any && !anyLessons && !anyPractice && !onboardingNewer && !settingsNewer) return null;
   const changes: RemoteState = { progress };
   if (anyLessons) changes.lessons = lessons;
   if (anyPractice) changes.practice = practice;
   if (onboardingNewer) changes.onboarding = local.onboarding!;
   if (settingsNewer) Object.assign(changes, { settings: local.settings, settingsUpdatedAt: local.settingsUpdatedAt });
-  if (streakNewer && streak) changes.streak = streak;
   return changes;
+}
+
+/**
+ * The local sessions the remote log doesn't have yet, by month document, or
+ * null if there are none (or the remote log hasn't loaded yet).
+ */
+export function sessionChanges(local: SavedState, remote: RemoteState): Record<string, SessionLog> | null {
+  return remote.sessions ? missingSessions(local.sessions, remote.sessions) : null;
 }
 
 function isPracticeRecord(v: unknown): v is PracticeRecord {

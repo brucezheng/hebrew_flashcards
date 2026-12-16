@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
 import {
   advance,
@@ -62,6 +62,7 @@ import {
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
 import type { Copy, VowelLength, VowelQuality } from '../engine/types';
+import type { SessionKind } from '../engine/sessions';
 import type { StreakEvent } from '../engine/streak';
 import { hasHet } from '../engine/hetShortcut';
 import { useGoingBack } from '../router/router';
@@ -123,7 +124,7 @@ interface Props {
   /** Words lessons: a round is over. Counting it (and completing the lesson) is up to the caller. */
   onRound: (lessonId: string, round: WordPractice) => void;
   /** A lesson or round was finished (the end screen is up). Returns how the streak changed just now, if it did. */
-  onPractice: () => StreakEvent | null;
+  onPractice: (kind: SessionKind, details?: SessionDetails) => StreakEvent | null;
   /** The streak, in days, as the header shows it. */
   streak: number;
   onOpen: (lessonId: string) => void;
@@ -132,6 +133,12 @@ interface Props {
   page: number;
   /** The lesson moved to another page: give it that address. */
   onPage: (page: number) => void;
+}
+
+/** What's known about a finished lesson or round, beyond what it was. */
+export interface SessionDetails {
+  durationMs?: number;
+  words?: number;
 }
 
 export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage }: Props) {
@@ -156,9 +163,19 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   useScrollTop(JSON.stringify(phase));
   /** How finishing just now changed the streak; the end screen shows it when it went up. */
   const [streakUp, setStreakUp] = useState<StreakEvent | null>(null);
-  /** The end screen, on the page the lesson finished on. */
+  /** When this lesson was opened (or opened again), for how long it took. */
+  const openedAt = useRef(Date.now());
+  /**
+   * The end screen, on the page the lesson finished on. Words lessons are done
+   * round after round: each is a session, and its reading says how long it
+   * took and how many words it had.
+   */
   const showDone = (done: { reading?: Reading; rank?: number | null } = {}) => {
-    setStreakUp(onPractice());
+    setStreakUp(
+      lesson.kind === 'words'
+        ? onPractice('round', done.reading && { durationMs: done.reading.ms, words: done.reading.words })
+        : onPractice('lesson', { durationMs: Date.now() - openedAt.current }),
+    );
     setPhase({ name: 'done', at: pageOf(lesson, phase), ...done });
   };
   const [practice, setPractice] = useState<Practice | null>(null);

@@ -30,8 +30,10 @@ import { buildCourse, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPrac
 import { addReading, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadState, saveState, type Settings } from './engine/storage';
-import { dayKey, extendStreak, practicedToday, streakEvent, streakLength, type StreakEvent } from './engine/streak';
+import { dayCounts, MAX_SESSION_MS, newSessionId, type Session, type SessionKind } from './engine/sessions';
+import { dayKey, deriveStreak, streakEvent, type StreakEvent } from './engine/streak';
 import { mergeRemote } from './engine/sync';
+import type { SessionDetails } from './components/LessonScreen';
 
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
@@ -60,7 +62,8 @@ export function App() {
   const [, setClock] = useState(0);
   const now = Date.now();
   const today = dayKey(now);
-  const streak = streakLength(saved.streak, today);
+  const days = useMemo(() => dayCounts(saved.sessions), [saved.sessions]);
+  const streak = deriveStreak(days, today);
 
   const savedRef = useRef(saved);
   savedRef.current = saved;
@@ -187,19 +190,22 @@ export function App() {
     });
 
   /**
-   * A lesson or a round of practice was finished: today counts toward the streak.
-   * Returns how the streak changed just now (null if today already counted).
-   * The number to show comes from saved state, so the end screen and the header
-   * always agree.
+   * A lesson or a round of practice was finished: log it, and today counts
+   * toward the streak. Returns how the streak changed just now (null if today
+   * already counted). The number to show comes from saved state, so the end
+   * screen and the header always agree.
    */
-  const recordPractice = (): StreakEvent | null => {
-    const day = dayKey(Date.now());
-    const before = savedRef.current.streak;
-    const event = streakEvent(before, day);
-    if (!event) return null;
-    savedRef.current = { ...savedRef.current, streak: extendStreak(before, day) };
-    setSaved((s) => ({ ...s, streak: extendStreak(s.streak, day) }));
-    return event;
+  const recordSession = (lessonId: string, kind: SessionKind, details: SessionDetails = {}): StreakEvent | null => {
+    const at = Date.now();
+    const day = dayKey(at);
+    const session: Session = { id: newSessionId(), day, at, kind, lessonId };
+    if (details.durationMs !== undefined) session.durationMs = Math.min(Math.max(0, Math.round(details.durationMs)), MAX_SESSION_MS);
+    if (details.words !== undefined) session.words = details.words;
+    const before = savedRef.current.sessions;
+    const after = { ...before, [session.id]: session };
+    savedRef.current = { ...savedRef.current, sessions: after };
+    setSaved((s) => ({ ...s, sessions: { ...s.sessions, [session.id]: session } }));
+    return streakEvent(deriveStreak(dayCounts(before), day), deriveStreak(dayCounts(after), day), Object.keys(before).length === 0);
   };
 
   /** Open a lesson. Opening the one that's showing starts it again from its intro. */
@@ -333,7 +339,7 @@ export function App() {
           </Link>
           <SectionNav route={route} practice={practices.length > 0} />
           <div className="top-actions">
-            <StreakBadge count={streak} today={practicedToday(saved.streak, today)} />
+            <StreakBadge count={streak.length} today={streak.practicedToday} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
           </div>
         </header>
@@ -450,8 +456,8 @@ export function App() {
               practice={practice[allLessons[lessonIndex].id]}
               completed={!!lessons[allLessons[lessonIndex].id]}
               onRound={finishRound}
-              onPractice={recordPractice}
-              streak={streak}
+              onPractice={(kind, details) => recordSession(allLessons[lessonIndex].id, kind, details)}
+              streak={streak.length}
               onOpen={openLesson}
               onExit={exit}
               page={route.page}
