@@ -4,6 +4,7 @@ import { nfc, stripPoints } from '../engine/hebrew';
 import type { Copy, Direction, LessonDef, LessonKind, PageExercise, SectionDef, WordBankEntry, WordOrder } from '../engine/types';
 import { mergeWordBanks } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
+import { EXCEPTION_WORDS } from './exceptionWords';
 import { GLOSSES, POINTED_GLOSSES } from './glosses';
 import { PSALM_2 } from './psalm2';
 import { VARIANT_WORDS } from './variantWords';
@@ -159,6 +160,8 @@ const OUTLINE: SectionOrder[] = [
           // The same words as Sight Reading Letter Variants, now with their vowel marks, typed with their vowels.
           // A silent Sheva and a dagesh that only doubles are hidden until the syllable lessons (VOWEL_WORDS).
           { id: 'sight-reading-vowels', kind: 'words', vowels: true, words: glossed(VOWEL_WORDS), wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
+          // Furtive Patah, kamats katan and the divine name: the words Sight Reading Vowels leaves out (EXCEPTION_WORDS).
+          { id: 'exceptions', kind: 'reading', requires: 'transliteration' },
         ],
       },
     ],
@@ -169,6 +172,9 @@ const OUTLINE: SectionOrder[] = [
 function letterBank(letters: string): WordBankEntry[] {
   return [...letters].map((word) => ({ word, count: 0 }));
 }
+
+/** Words a reading page's sight reading asks with their vowels, by the word as the lesson file writes it. */
+const POINTED_EXERCISE_WORDS = new Map(glossed(EXCEPTION_WORDS).map((w) => [nfc(w.word), w]));
 
 /** A word bank with each word's meaning from src/data/glosses.ts: a pointed word's own first, if it has one. */
 function glossed(bank: WordBankEntry[]): WordBankEntry[] {
@@ -236,8 +242,13 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
     case 'chart':
       return { kind, source };
     case 'words':
-      // A word's meaning is its unpointed spelling's, from src/data/glosses.ts.
-      return { kind, source, words: parseList(source.text).map((word) => ({ word: nfc(word), count: 0, gloss: GLOSSES[stripPoints(word)] })) };
+      // A word's meaning is its unpointed spelling's, from src/data/glosses.ts. A word from
+      // src/data/exceptionWords.ts is read with its vowels, as Sight Reading Vowels reads them.
+      return {
+        kind,
+        source,
+        words: parseList(source.text).map((word) => POINTED_EXERCISE_WORDS.get(nfc(word)) ?? { word: nfc(word), count: 0, gloss: GLOSSES[stripPoints(word)] }),
+      };
   }
 }
 

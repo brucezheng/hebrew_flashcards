@@ -328,4 +328,6 @@ export const POINTED_GLOSSES: Record<string, string> = {
   'מַלְכֵי': 'kings of',
   'מַלְכִּי': 'my king',
   'הָרֹמֵשׂ': 'that creeps',
+  // Exceptions to the Rules (src/data/exceptionWords.ts)
+  'זֹרֵעַ': 'yielding (seed)',
 };

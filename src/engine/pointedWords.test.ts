@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { courseLetters, vowels } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
 import { POINTED_GLOSSES } from '../data/glosses';
+import { EXCEPTION_WORDS } from '../data/exceptionWords';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
-import { findPointedMixUp, findVowelSlip, isLettersOnly } from './pointedWords';
+import { findFurtiveSwap, findPointedMixUp, findVowelSlip, isDivineNameSpelledOut, isLettersOnly } from './pointedWords';
 import { isRight, lookAlikeKey, mixUpPairs, plannedRounds, readLetters, type WordItem, type WordLetter } from './words';
 
 const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-vowels')!;
@@ -66,8 +67,8 @@ describe('the Sight Reading Vowels word bank', () => {
     expect(word('מַלְכֵי').gloss).toBe('kings of');
   });
 
-  it('has a pointed meaning only for words in the bank', () => {
-    const bank = new Set(VOWEL_WORDS.map((w) => nfc(w.word)));
+  it('has a pointed meaning only for words in a pointed bank', () => {
+    const bank = new Set([...VOWEL_WORDS, ...EXCEPTION_WORDS].map((w) => nfc(w.word)));
     expect(Object.keys(POINTED_GLOSSES).filter((w) => !bank.has(nfc(w)))).toEqual([]);
   });
 
@@ -174,5 +175,83 @@ describe('findPointedMixUp', () => {
 
   it("isn't a mix-up when the answer is right", () => {
     expect(findPointedMixUp(word('בָּרָא'), 'bara', table, LOOK_ALIKES)).toBeNull();
+  });
+});
+
+describe('Exceptions to the Rules', () => {
+  const exceptions = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'exceptions')!;
+  const sightReading = exceptions.exercises.flat().find((e) => e.kind === 'words');
+  const words = sightReading?.kind === 'words' ? sightReading.words : [];
+  /** The lesson file's words, in its order (mixed, so the exceptions take turns). */
+  const listed = sightReading ? sightReading.source.text.split('\n').filter((l) => l.startsWith('- ')).map((l) => nfc(l.slice(2).trim())) : [];
+  const exception = (w: string): WordItem => {
+    const i = listed.indexOf(nfc(w));
+    if (i < 0) throw new Error(`${w} isn't in the lesson's sight reading`);
+    return words[i];
+  };
+  const KATAN = '\u05C7';
+
+  it('asks every word Sight Reading Vowels leaves out, with its vowels', () => {
+    expect([...listed].sort()).toEqual(EXCEPTION_WORDS.map((w) => nfc(w.word)).sort());
+    expect(words.every((w) => w.pointed)).toBe(true);
+    expect(words.filter((w) => !w.gloss?.trim()).map((w) => w.word)).toEqual([]);
+    const bank = new Set(VOWEL_WORDS.map((w) => nfc(w.word).replaceAll(KATAN, '\u05B8')));
+    expect(EXCEPTION_WORDS.filter((w) => bank.has(nfc(w.word).replaceAll(KATAN, '\u05B8')))).toEqual([]);
+  });
+
+  it.each([
+    ['רוּחַ', ['ruaẖ', 'ruaḥ']],
+    ['וְרוּחַ', ['veruaẖ']],
+    ['רָקִיעַ', ['rakia', "rakia'", 'rakiya']],
+    ['בִּרְקִיעַ', ['birkia']],
+    ['זֹרֵעַ', ['zorea']],
+    ['יַצְלִיחַ', ['yatsliaẖ']],
+    [`כ\u05BC${KATAN}ל`, ['kol']],
+    [`כ${KATAN}ל`, ['khol']],
+    [`וּבְכ${KATAN}ל`, ['uvekhol']],
+    [`לְא${KATAN}כְלָה`, ["le'okhla", 'leokhlah']],
+    [`ק${KATAN}דְשִׁי`, ['kodshi']],
+    ['יְהוָה', ['adonay', 'adonai']],
+  ])('reads %s', (w, answers) => {
+    for (const a of answers) expect(isRight(exception(w), a), a).toBe(true);
+  });
+
+  it("doesn't take the rules' reading", () => {
+    expect(isRight(exception('רוּחַ'), 'ruẖa')).toBe(false);
+    expect(isRight(exception(`כ\u05BC${KATAN}ל`), 'kal')).toBe(false);
+    expect(isRight(exception('יְהוָה'), 'yehvah')).toBe(false);
+    expect(isRight(exception('רוּחַ'), 'ruah')).toBe(false);
+  });
+
+  it('shows a kamats katan as a Kamats, with the Sheva after it', () => {
+    expect(exception(`כ\u05BC${KATAN}ל`).word).toBe(nfc('כָּל'));
+    expect(exception(`ק${KATAN}דְשִׁי`).word).toBe(nfc('קָדְשִׁי'));
+    expect(exception('בִּרְקִיעַ').word).toBe(nfc('בִּרקִיעַ'));
+  });
+
+  it('calls a furtive Patah read after its letter a near miss', () => {
+    expect(findFurtiveSwap(exception('רוּחַ'), 'ruẖa')?.letter.letter).toBe('ח');
+    expect(findFurtiveSwap(exception('רוּחַ'), 'ruaẖ')).toBeNull();
+    expect(findFurtiveSwap(exception('רוּחַ'), 'roẖa')).toBeNull();
+    expect(findFurtiveSwap(word('בָּרָא'), 'bara')).toBeNull();
+  });
+
+  it('names a kamats katan read `a`', () => {
+    const slip = findVowelSlip(exception(`כ\u05BC${KATAN}ל`), 'kal');
+    expect(slip?.part.vowel).toEqual({ sign: 'ָ', name: 'Kamats katan', translit: 'o' });
+    expect(slip?.typed).toBe('a');
+  });
+
+  it('names a furtive Patah read as another vowel, before its letter', () => {
+    const slip = findVowelSlip(exception('רוּחַ'), 'ruoẖ');
+    expect(slip?.typed).toBe('o');
+    expect(slip?.part.vowel?.name).toBe('furtive Patah');
+  });
+
+  it('sends back the divine name read by its letters, without counting it', () => {
+    for (const typed of ['yehvah', 'yhvh', 'yahweh', 'yhwh']) expect(isDivineNameSpelledOut(exception('יְהוָה'), typed), typed).toBe(true);
+    expect(isDivineNameSpelledOut(exception('יְהוָה'), 'adonay')).toBe(false);
+    expect(isDivineNameSpelledOut(exception('רוּחַ'), 'yhvh')).toBe(false);
+    expect(isLettersOnly(exception('יְהוָה'), 'yhvh')).toBe(false);
   });
 });

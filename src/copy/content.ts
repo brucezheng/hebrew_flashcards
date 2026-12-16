@@ -97,6 +97,8 @@ export const UI_KEYS = [
   'quiz.word-letters-only',
   'quiz.word-vowel-slip',
   'quiz.word-vowel-left-out',
+  'quiz.word-furtive',
+  'quiz.word-divine-name',
   'quiz.word-yod-apostrophe',
   'quiz.word-variant-sound',
   'quiz.word-meaning-lead',

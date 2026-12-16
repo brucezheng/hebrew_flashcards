@@ -1,0 +1,143 @@
+# Exceptions to the Rules
+
+Every language has a few words that don't play by the rules (like, the word *colonel*), and Hebrew has a few that we avoided initially, but will present now.
+
+These are the ones that we'll cover:
+
+- A Patah at the end of a word that's said *before* its letter, not after it.
+- A Kamats that's said `o` instead of `a`.
+- A name that's never read the way it's written.
+
+Each one gets its own page and a quick quiz. Then you'll read some real words from Genesis and Psalms that use them.
+
+My thought is that it's easier to learn these through practice rather than memorizing the rules, but knowing the exceptions exist is helpful.
+
+## Furtive Patah
+
+You are familiar with the name Noah, which is נֹחַ `noaẖ`. You'll see that the Patah is under Het, so under the rules we defined, it would be `noẖa`, which it is not.
+
+This is a *furtive Patah*. *Furtive* means sneaky (this is an English word, by the way), and the Hebrew name, פַּתַּח גְּנוּבָה `pataẖ genuva`, means "stolen Patah".
+
+### Why?
+
+The name was probably one syllable to begin with. Arabic, a cousin of Hebrew, still says it *nooh*, in one go. Then, due to the influence of the guttural ח, a vocal slide was introduced, *o-a*, and the Masoretes wrote it with a Patah. Over time it grew into a full vowel, until the name turned into two syllables: *NO-akh*.
+
+### The rules
+
+It only happens when all three of these are true:
+
+- The Patah is under the **last letter** of the word.
+- That letter is ח, ע, or a ה with a dot in it (הּ).
+- The letter before it has a vowel that **isn't** an *a* (like וּ, ִי, ֵ or וֹ).
+
+When you see one, type the `a` before the letter: רוּחַ is `ruaẖ`.
+
+## Quiz: Furtive Patah
+
+- True: In רוּחַ, the *a* is said before the ח.
+  That's a furtive Patah: `ruaẖ`, not `ruẖa`.
+- False: A furtive Patah can be under any letter.
+  Only under a word's last letter, and only when that letter is ח, ע or הּ, the ones said deep in the throat.
+- True: The *a* in *Noah* comes from a furtive Patah.
+  Noah is נֹחַ `noaẖ`: an *o*, then the sneaky *a*, then the ח.
+- False: A furtive Patah looks different from a regular Patah.
+  It's the same line under the letter. Where it sits, at the end of the word after another vowel, is what gives it away.
+
+## Kamats Katan
+
+This occurs for a small set of words, but one of the words is very important. One of the most common words in the Bible is כָּל "all, every", more than 5,000 times. Going by the vowel marks, you'd read it `kal`. But it's `kol`.
+
+That Kamats is a *kamats katan*, "small Kamats" (it's also called *kamats hatuf*, "hurried Kamats"). It's the very same mark as a regular Kamats, but it's said `o`.
+
+You're familiar with the reduced Kamats, which we taught as a Kamats with a Sheva next to it. But most Hebrew texts write כָּל with a regular Kamats anyway, so spotting the Sheva helps.
+
+When the Masoretes added the vowel marks, Kamats was a single sound for them, close to the *aw* in *law*. Over the centuries, different communities said it differently:
+
+- **Sephardi** readers (and Israelis today) mostly said it `a`, the same as Patah. But where the vowel came from an old *o* or *u* sound, they kept it `o`. That's the kamats katan.
+- **Ashkenazi** readers said every Kamats as *o* (or *aw*). That's one reason Shabbat is *Shabbos* in Yiddish.
+
+So kamats katan isn't a different mark. It's a spot where two traditions that had merged split apart again, and the mark didn't change.
+
+### How to spot it
+
+This one is tough because there isn't a simple diagnostic for when it happens. Two clues get you most of the way:
+
+- **כָּל joined to the next word.** כָּל almost always comes with a little dash (a maqaf) tying it to the next word: כָּל־הָאָרֶץ `kol ha'arets` "all the earth". That's `kol`.
+- **A Kamats right before a Sheva.** Be suspicious here, like קָדְשִׁי `kodshi` "my holiness" in Psalm 2:6. It isn't always `o` (הָיְתָה is `hayeta` "it was"), and the syllable lessons will show you how to tell them apart.
+
+Until then, it's fine to learn these as words. Just be aware it can happen.
+
+## Quiz: Kamats Katan
+
+- True: כָּל is read `kol`, not `kal`.
+  Its Kamats is a kamats katan, said `o`.
+- False: A kamats katan has a mark of its own.
+  It's the same mark as any Kamats. The word around it is what tells you it's `o`.
+- True: The Masoretes said every Kamats the same way.
+  For them it was one sound, close to the *aw* in *law*. The split into `a` and `o` came later, in Sephardi reading.
+- True: Ashkenazi readers say every Kamats as *o*.
+  That's part of why Shabbat is *Shabbos* in Yiddish.
+- False: You can always tell a kamats katan from the letters and vowel marks alone.
+  Not always. לְאָכְלָה `le'okhla` "for food" and אָכְלָה `akhela` "she ate" have the same letters and vowel marks. Printed Bibles add a tiny line, a meteg, to "she ate", but this course leaves it out.
+
+## The Divine Name
+
+You are probably aware of יְהוָה even before we mentioned it when we discussed Paleo-Hebrew. Those four letters, Yod, He, Vav, He, are God's personal name, and they're in the Bible about 6,800 times.
+
+Going by the vowel marks, you'd read it *yehvah*. But nobody does. It's read אֲדֹנָי `adonay` "my Lord".
+
+By the time of the Second Temple, Jews had stopped saying the name out loud, out of reverence. When reading Scripture, they said *Adonay* in its place.
+
+So when the Masoretes added vowel marks, they had a problem. They wouldn't change the holy letters, but they didn't want anyone to say the name either. Their answer was to put *Adonay's* vowels on God's name, as a reminder of what to say. The Sheva under the י stands in for Adonay's Hataf patah, and the Kamats is Adonay's Kamats. (Adonay's Holam usually gets left out.)
+
+When God's name comes right after the word *Adonay*, saying *Adonay Adonay* would be odd. So there the Masoretes wrote it יֱהוִה, with the vowels of אֱלֹהִים, and it's read `elohim` "God".
+
+English communities have handled this in different ways:
+
+- **LORD.** Most English Bibles write the name as LORD, in small capital letters, to set it apart from "lord". That's the same habit of saying *Adonay*, in English.
+- **Jehovah.** Around 1500, Christian scholars read the name's letters with Adonay's vowels, as if they belonged together. The result was *Jehovah*, a name no one had ever said before.
+- **Hallelujah.** The name also has a short form, יָהּ `yah`. הַלְלוּיָהּ `halleluyah` means "praise Yah". Scholars think the full name was said something like *Yahweh*.
+
+Today, many Jews say הַשֵּׁם `hashem` "the Name" when they're not praying or reading Scripture aloud. In this course, when you see יְהוָה, type `adonay`, the way it's read in the synagogue.
+
+## Quiz: The Divine Name
+
+- False: יְהוָה is read the way its vowel marks say.
+  It's read `adonay` "my Lord". The vowel marks are there to remind you to say that.
+- True: The vowel marks on God's name mostly come from another word.
+  They're Adonay's vowels, put there by the Masoretes so no one would say the name itself.
+- True: *Jehovah* came from a misreading.
+  It reads the four letters with Adonay's vowels, as if they were the name's own.
+- True: *Hallelujah* has a short form of God's name in it.
+  הַלְלוּיָהּ is "praise Yah".
+- False: God's name is in Genesis 1.
+  Genesis 1 only uses אֱלֹהִים `elohim`. The four-letter name first shows up in Genesis 2:4. It's in Psalms 1 and 2 five times.
+
+## Your Turn
+
+Time to read some real words from Genesis and Psalms with all three exceptions in them. Watch for a Patah at the very end, a Kamats that might be an `o`, and those four famous letters.
+
+## Sight Reading: Exceptions
+
+- רוּחַ
+- כׇּל
+- רָקִיעַ
+- וּבְכׇל
+- זֹרֵעַ
+- יְהוָה
+- בִּרְקִיעַ
+- קׇדְשִׁי
+- יוֹדֵעַ
+- וּלְכׇל
+- הָרָקִיעַ
+- לְאׇכְלָה
+- יַצְלִיחַ
+- כׇל
+- מַזְרִיעַ
+- וְרוּחַ
+- רְקִיעַ
+- לָרָקִיעַ
+
+## Complete
+
+Now you know the exceptions! You'll see them all over the Bible, so keep an eye out.
