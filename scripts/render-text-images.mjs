@@ -464,8 +464,8 @@ const VOWEL_POINT = /[\u05B0-\u05BB\u05C7]/g;
 
 /**
  * Colour only the vowel mark on one letter (or every vowel mark, with no index):
- * the pointed text in red, with the same text in ink on top, less those vowel marks. Marks have no width,
- * so the two line up and only the vowel mark shows red.
+ * the pointed text in red, with the same text in ink on top, less those vowel
+ * marks. Marks have no width, so the two line up and only those marks show red.
  */
 const redVowel = (text, index) => {
   const ink = graphemes(text)
