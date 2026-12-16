@@ -3,7 +3,8 @@
 //
 // - Modern: Israeli Hebrew, which the app's transliteration follows. Five
 //   vowels: a, e, i, o, u. Its e is the mid one, between close-mid and
-//   open-mid; its o plays the close-mid recording.
+//   open-mid; its o plays the close-mid recording. It has no long or short
+//   vowels, so vocal Sheva is a plain e, the same recording as Tsere and Seggol.
 // - Tiberian: the Masoretes' own, as reconstructed by Geoffrey Khan (The
 //   Tiberian Pronunciation Tradition of Biblical Hebrew, 2020). Seven vowel
 //   qualities, so Kamats [ɔ] and Patah [a] differ, and so do Tsere [e] and

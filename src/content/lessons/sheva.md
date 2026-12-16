@@ -49,7 +49,7 @@ In the end... which sound should you use? In this course, we're simply teaching 
 
 ## Sheva
 
-Sheva is two dots stacked under the letter, one above the other. When it's vocal, read it as a quick `e`: בְּ is `be`.
+Sheva is two dots stacked under the letter, one above the other. When it's vocal, read it as `e`, the same as Tsere and Seggol: בְּ is `be`.
 
 It's in its own name, שְׁוָא `sheva`, under the Shin. And it's the two dots on the right of every hataf vowel.
 

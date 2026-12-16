@@ -132,7 +132,7 @@ About a thousand years later, the *a* has shrunk to a vocal Sheva, but it's stil
 
 ## shlomo: sephardi
 
-The quick *a* has become a quick *e*, the way most places read Sheva by then (and how we teach it in this class!)
+The quick *a* has become a quick *e*, the way most places read Sheva by then. That's where the `e` we teach in this class comes from, though today it's a plain *e*, no quicker than any other.
 
 ## shlomo: today
 
