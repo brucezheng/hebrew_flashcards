@@ -401,11 +401,9 @@ function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
     typed: part.furtive ? slip.typed + part.letter.translit : part.letter.translit + slip.typed,
     vowel: part.vowel?.name ?? '',
     translit: part.vowel?.translit ?? '',
-    plain: part.letter.translit,
   };
   // A vowel left out (or a silent letter's, typed as nothing) can't be shown as what was typed.
-  // A silent Sheva that's shown (after a kamats katan) read as `e`: it's said as nothing.
-  const key = !part.vowel?.translit ? 'quiz.word-silent-sheva' : slip.typed ? 'quiz.word-vowel-slip' : 'quiz.word-vowel-left-out';
+  const key = slip.typed ? 'quiz.word-vowel-slip' : 'quiz.word-vowel-left-out';
   const text = Object.entries(blanks).reduce((t, [blank, value]) => t.replaceAll(`{${blank}}`, value), ui(key).text);
   return (
     <div className="word-mixup" data-testid="word-vowel-slip">

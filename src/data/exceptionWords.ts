@@ -3,8 +3,10 @@ import type { WordBankEntry } from '../engine/types';
 // The words of Genesis 1 and Psalms 1 and 2 that Sight Reading Vowels leaves
 // out (see src/data/vowelWords.ts), for the Vowel Mark Exceptions lesson's
 // sight reading. Taken the same way as that bank, with the same Sheva codes
-// (v vocal, s silent, m either), and one more: S, silent but shown, for the
-// Sheva after a kamats katan, which is the clue to reading it `o`.
+// (v vocal, s silent, m either). Two more have a kamats katan, לְאׇכְלָה and
+// קׇדְשִׁי, but they're left out: the silent Sheva after it is the clue to
+// reading it `o`, and telling a silent Sheva from a vocal one waits for the
+// syllable lessons.
 //
 // A kamats katan is written with its own code point here, U+05C7 (ׇ), so the
 // practice knows to read it `o`; it's shown as a plain Kamats, as the text has
@@ -31,8 +33,6 @@ export const EXCEPTION_WORDS: (WordBankEntry & { shevas: string })[] = [
   { word: 'כׇל', count: 1, shevas: '' },
   { word: 'וּבְכׇל', count: 3, shevas: 'v' },
   { word: 'וּלְכׇל', count: 2, shevas: 'v' },
-  { word: 'לְאׇכְלָה', count: 2, shevas: 'vS' },
-  { word: 'קׇדְשִׁי', count: 1, shevas: 'S' },
   // The divine name
   { word: 'יְהוָה', count: 5, shevas: 'v' },
 ];

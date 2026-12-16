@@ -21,14 +21,14 @@
 // - a furtive Patah, under a final ח, ע or הּ after another vowel, is said
 //   before its letter (רוּחַ `ruaẖ`);
 // - a kamats katan, written U+05C7 (ׇ) in the bank and shown as a Kamats, is `o`
-//   (כׇּל `kol`), and the silent Sheva after one is shown (code S), as the clue;
+//   (כׇּל `kol`);
 // - the divine name, יְהוָה, is read `adonay` "my Lord", as a whole.
 
 import { DAGESH, nfc, SHEWA, SHIN_DOT, SIN_DOT } from './hebrew';
 import type { VowelEntry, WordBankEntry } from './types';
 import { misreadingsAs, normalizeAnswer, readingsOf, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
 
-/** A word in the pointed bank: as the text has it, and how each of its Shevas is said (v vocal, s silent, m either, S silent but shown). */
+/** A word in the pointed bank: as the text has it, and how each of its Shevas is said (v vocal, s silent, m either). */
 export interface PointedEntry extends WordBankEntry {
   shevas: string;
 }
@@ -102,8 +102,8 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
   const holam = vowelBySign.get(HOLAM);
   if (kamats && holam) vowelBySign.set(KAMATS_KATAN, { ...kamats, name: 'Kamats katan', translit: holam.translit, sound: holam.sound });
   const shevaCount = cs.filter((c) => has(c, SHEWA)).length;
-  if (entry.shevas.length !== shevaCount || /[^vsmS]/.test(entry.shevas)) {
-    throw new Error(`Word ${word}: it has ${shevaCount} Sheva${shevaCount === 1 ? '' : 's'}, so it needs that many of v (vocal), s (silent), m (either) or S (silent, shown), not "${entry.shevas}"`);
+  if (entry.shevas.length !== shevaCount || /[^vsm]/.test(entry.shevas)) {
+    throw new Error(`Word ${word}: it has ${shevaCount} Sheva${shevaCount === 1 ? '' : 's'}, so it needs that many of v (vocal), s (silent), or m (either), not "${entry.shevas}"`);
   }
   let shevaAt = 0;
   /** Whether each part has a vowel that's said (so a dagesh after it doubles its letter). */
@@ -170,9 +170,9 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
     const sounds = vowel ? (said === 'm' ? [vowel.translit, ''] : [vowel.translit]) : [''];
     const readings = furtive ? pairings(sounds, own) : pairings(own, sounds);
     // What the practice shows: the letter, its dagesh if it's one that's shown (and a final He's dot), its dot,
-    // its vowel if it's said (a kamats katan as the Kamats it's written as), and a Sheva that's the clue to one.
+    // and its vowel if it's said (a kamats katan as the Kamats it's written as).
     const mark = point === KAMATS_KATAN ? KAMATS : point;
-    const shown = nfc(c.letter + (keepDagesh || (furtive && dagesh) ? DAGESH : '') + dot + (vowel || said === 'S' ? mark : ''));
+    const shown = nfc(c.letter + (keepDagesh || (furtive && dagesh) ? DAGESH : '') + dot + (vowel ? mark : ''));
     voiced.push(!vowelless);
     const vowelName = vowel && (furtive ? `furtive ${vowel.name}` : vowel.name);
     parts.push({
@@ -195,8 +195,6 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
       letter: alone,
       sounds,
       ...(vowel ? { vowel: { sign: mark!, name: vowelName!, translit: vowel.translit } } : {}),
-      // Shown, so typing its `e` is a near miss that names it (findVowelSlip): it's said as nothing.
-      ...(said === 'S' ? { vowel: { sign: SHEWA, name: 'silent Sheva', translit: '' } } : {}),
       ...(furtive ? { furtive } : {}),
     });
   });
