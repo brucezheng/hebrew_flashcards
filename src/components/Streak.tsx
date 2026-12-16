@@ -88,7 +88,12 @@ export function StreakBadge({ state }: { state: StreakState }) {
   const label = `${state.length} ${line('streak.days')}`;
   const lit = state.level >= 1;
   return (
-    <span className="streak-badge-wrap" ref={wrap}>
+    <span
+      className="streak-badge-wrap"
+      ref={wrap}
+      // Keyboard focus moving out of the badge and its panel closes it (a click elsewhere is handled above).
+      onBlur={(e) => e.relatedTarget && !wrap.current?.contains(e.relatedTarget) && setOpen(false)}
+    >
       <button
         type="button"
         className={`streak-badge ${LEVEL_CLASS[state.level]}${lit ? ' lit' : ''}`}
@@ -96,8 +101,8 @@ export function StreakBadge({ state }: { state: StreakState }) {
         aria-describedby={hintId}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        // Keyboard focus moving on closes it (a click elsewhere is handled above).
-        onBlur={(e) => e.relatedTarget && !wrap.current?.contains(e.relatedTarget) && setOpen(false)}
+        // Tab from the badge goes on into its panel, to the link: keep it open on the way.
+        onKeyDown={(e) => e.key === 'Tab' && !e.shiftKey && setOpen(true)}
         data-testid="streak-badge"
         data-level={state.level}
       >
