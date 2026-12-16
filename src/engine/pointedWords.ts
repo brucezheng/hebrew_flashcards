@@ -46,8 +46,9 @@ const A_VOWELS = new Set([PATAH, KAMATS, 'ֲ']);
 const FURTIVE_LETTERS = new Set(['ח', 'ע', 'ה']);
 /** God's name, read `adonay` (and יֱהוִה, read `elohim`, beside אֲדֹנָי). */
 const DIVINE_NAMES: Record<string, { translit: string; also: string[]; reading: string }> = {
-  [nfc('יְהוָה')]: { translit: 'adonay', also: ['adonai'], reading: 'adonay "my Lord"' },
-  [nfc('יֱהוִה')]: { translit: 'elohim', also: [], reading: 'elohim "God"' },
+  // Alef, as anywhere at the start of a word, typed ' or not.
+  [nfc('יְהוָה')]: { translit: 'adonay', also: ['adonai', "'adonay", "'adonai"], reading: 'adonay "my Lord"' },
+  [nfc('יֱהוִה')]: { translit: 'elohim', also: ['elohiym', "'elohim", "'elohiym"], reading: 'elohim "God"' },
 };
 /** Hirik, Tsere, Seggol: a Yod after one, with no vowel of its own, is a vowel letter. */
 const YOD_VOWELS = new Set(['ִ', 'ֵ', 'ֶ']);
@@ -194,6 +195,8 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
       letter: alone,
       sounds,
       ...(vowel ? { vowel: { sign: mark!, name: vowelName!, translit: vowel.translit } } : {}),
+      // Shown, so typing its `e` is a near miss that names it (findVowelSlip): it's said as nothing.
+      ...(said === 'S' ? { vowel: { sign: SHEWA, name: 'silent Sheva', translit: '' } } : {}),
       ...(furtive ? { furtive } : {}),
     });
   });

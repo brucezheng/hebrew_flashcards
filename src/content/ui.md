@@ -226,6 +226,10 @@ You read {letter} as `{typed}`. {vowel} is `{translit}`.
 
 You read {letter} without its vowel. {vowel} is `{translit}`.
 
+## quiz.word-silent-sheva
+
+You read {letter} as `{typed}`. This Sheva is silent: it's the clue that the Kamats before it is a kamats katan, said `o`. Here it's just `{plain}`.
+
 ## quiz.word-furtive
 
 That Patah at the end is a furtive one, so it's said before the {letter}: `{answer}`.

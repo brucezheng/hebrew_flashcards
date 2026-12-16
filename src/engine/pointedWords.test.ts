@@ -211,7 +211,7 @@ describe('Exceptions to the Rules', () => {
     [`וּבְכ${KATAN}ל`, ['uvekhol']],
     [`לְא${KATAN}כְלָה`, ["le'okhla", 'leokhlah']],
     [`ק${KATAN}דְשִׁי`, ['kodshi']],
-    ['יְהוָה', ['adonay', 'adonai']],
+    ['יְהוָה', ['adonay', 'adonai', "'adonay"]],
   ])('reads %s', (w, answers) => {
     for (const a of answers) expect(isRight(exception(w), a), a).toBe(true);
   });
@@ -240,6 +240,13 @@ describe('Exceptions to the Rules', () => {
     const slip = findVowelSlip(exception(`כ\u05BC${KATAN}ל`), 'kal');
     expect(slip?.part.vowel).toEqual({ sign: 'ָ', name: 'Kamats katan', translit: 'o' });
     expect(slip?.typed).toBe('a');
+  });
+
+  it('names the shown silent Sheva after a kamats katan, read `e`', () => {
+    const slip = findVowelSlip(exception(`ק${KATAN}דְשִׁי`), 'kodeshi');
+    expect(slip?.part.vowel).toEqual({ sign: '\u05B0', name: 'silent Sheva', translit: '' });
+    expect(slip?.typed).toBe('e');
+    expect(findVowelSlip(exception(`לְא${KATAN}כְלָה`), "le'okhela")?.part.letter.letter).toBe('כ');
   });
 
   it('names a furtive Patah read as another vowel, before its letter', () => {
