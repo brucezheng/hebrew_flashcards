@@ -4860,7 +4860,7 @@ tbody th {
   left: 0;
 }
 
-.dn-from .dn-letter,
+.dn-from,
 .dn-from .dn-marks {
   opacity: 0;
 }

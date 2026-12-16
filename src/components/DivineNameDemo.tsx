@@ -1,14 +1,14 @@
 // The Divine Name page's example, animated: how Adonay's vowel marks ended up on
-// God's name. It starts with אֲדֹנָי, its vowel marks in red, on the right, and
-// the bare letters of God's name, יהוה, on the left. Adonay's Hataf patah and
-// Kamats fly over under their new letters (the Hataf patah turning into the
-// Sheva of יְהוָה), its Holam drops out, and the o of adonay goes grey; then
-// Adonay fades away and God's name moves to the middle. The translit and meaning
-// stay put throughout: God's name is read `adonay` "my Lord". It plays once
-// when it comes into view and stops on the finished picture, יְהוָה with its
-// Sheva and Kamats in red, which is also the page's own layout: every animation
-// only plays from a starting state back to it. With reduced motion it is that
-// picture from the start and nothing moves.
+// God's name. It starts on the bare letters of God's name, יהוה. אֲדֹנָי slides in
+// beside it, its vowel marks in red, and in one glide its Hataf patah and Kamats
+// move over under their new letters (the Hataf patah turning into the Sheva of
+// יְהוָה) while its Holam drops out and the o of adonay goes grey. Then Adonay
+// slides back out and God's name is left in the middle, with its marks. The
+// translit and meaning stay put throughout: God's name is read `adonay` "my
+// Lord". It plays once when it comes into view and stops on the finished
+// picture, יְהוָה with its Sheva and Kamats in red, which is also the page's own
+// layout: every animation only plays from a starting state back to it. With
+// reduced motion it is that picture from the start and nothing moves.
 //
 // A mark can't be moved apart from its letter in text, so each of Adonay's marks
 // is drawn on its letter in red, cut down (clip-path) to just the part above or
@@ -41,17 +41,18 @@ const DROPPED_SOUND = 2;
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const canAnimate = () => typeof Element !== 'undefined' && 'animate' in Element.prototype && !reducedMotion();
 
-// Timings, in ms from the start.
-const FLY = 1000; // the Hataf patah and the Kamats fly over, and the Holam drops out
-const FLY_FOR = 1000;
-const DROP_FOR = 600;
-const SETTLE = FLY + FLY_FOR; // they turn into God's name's own marks
-const SETTLE_FOR = 500;
-const LEAVE = SETTLE + SETTLE_FOR + 300; // Adonay fades away
-const LEAVE_FOR = 600;
-const CENTRE = LEAVE + 300; // God's name moves to the middle
+// Timings, in ms from the start. Every animation runs the whole length, so they
+// all end together on the finished picture.
+const ENTER = 700; // God's name on its own, then Adonay slides in beside it
+const ENTER_FOR = 800;
+const MOVE = ENTER + ENTER_FOR + 300; // the marks glide over to God's name
+const MOVE_FOR = 1400;
+const EXIT = MOVE + MOVE_FOR + 400; // Adonay slides back out
+const EXIT_FOR = 600;
+const CENTRE = EXIT + 400; // and God's name moves back to the middle once it's nearly gone
 const CENTRE_FOR = 800;
-const EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
+const END = CENTRE + CENTRE_FOR;
+const EASE_IN_OUT = 'cubic-bezier(0.45, 0, 0.55, 1)';
 
 const centre = (el: Element) => {
   const r = el.getBoundingClientRect();
@@ -88,14 +89,15 @@ export function DivineNameDemo({ alt }: Pick<DemoProps, 'alt'>) {
     const toGlyphs = all('.dn-to .dn-glyph');
     const baseline = root.querySelector('.dn-baseline')!.getBoundingClientRect().bottom;
 
-    // Cut each of Adonay's red marks down to just the mark, so its letter doesn't
-    // show red once the ink letters on top have gone: what's below the baseline,
-    // or for the Holam, what's above the top of its letter.
+    // Cut each red mark down to just the mark, so its letter doesn't show red as it
+    // moves out from under the ink letter: what's below the baseline, or for the
+    // Holam, what's above the top of its letter.
     const style = getComputedStyle(root.querySelector('.dn-from')!);
     const ctx = document.createElement('canvas').getContext('2d');
     if (ctx) ctx.font = `${style.fontSize} ${style.fontFamily}`;
-    ADONAY.forEach((glyph, i) => {
-      const marks = fromGlyphs[i].querySelector<HTMLElement>('.dn-marks');
+    const glyphs = [...ADONAY.map((glyph, i) => [glyph, fromGlyphs[i]] as const), ...NAME.map((glyph, i) => [glyph, toGlyphs[i]] as const)];
+    glyphs.forEach(([glyph, el]) => {
+      const marks = el.querySelector<HTMLElement>('.dn-marks');
       if (!marks) return;
       const top = marks.getBoundingClientRect().top;
       if (glyph.above) {
@@ -118,10 +120,12 @@ export function DivineNameDemo({ alt }: Pick<DemoProps, 'alt'>) {
     };
     const from = span(fromGlyphs);
     const to = span(toGlyphs);
-    const gap = parseFloat(style.fontSize) * 0.6;
-    const width = from.width + gap + to.width;
+    const em = parseFloat(style.fontSize);
+    const width = from.width + 0.6 * em + to.width;
     const fromShift = width / 2 - from.width / 2 + (to.centre - from.centre);
     const toShift = -(width / 2 - to.width / 2);
+    // How far Adonay slides in from, and back out to.
+    const slide = 0.8 * em;
     // Where each letter is in the finished picture, before anything moves.
     const fromCentres = fromGlyphs.map(centre);
     const toCentres = toGlyphs.map(centre);
@@ -131,55 +135,84 @@ export function DivineNameDemo({ alt }: Pick<DemoProps, 'alt'>) {
     const grey = getComputedStyle(root.querySelector('.dn-translit')!).color;
 
     const run: Animation[] = [];
-    // The easing goes on each step, not the whole animation, so the steps keep their timing.
-    // Every keyframe gives every property, so no browser fills one in differently.
-    const add = (el: Element | null, keyframes: Keyframe[], duration: number) => {
-      const eased = keyframes.map((k) => ({ easing: EASE, ...k }));
-      if (el) run.push(el.animate(eased, { duration, fill: 'backwards' }));
+    /**
+     * One animation the whole length: `frames` are [time in ms, keyframe], each
+     * with the easing into the next. Every keyframe gives every property it
+     * animates, so no browser fills one in differently.
+     */
+    const add = (el: Element | null | undefined, frames: [number, Keyframe, string?][]) => {
+      if (!el) return;
+      const keyframes = frames.map(([at, k, easing = 'linear']) => ({ ...k, offset: at / END, easing }));
+      run.push(el.animate(keyframes, { duration: END, fill: 'backwards' }));
     };
-    /** Keyframes that hold `from` until `at`, then go to `to` over `over`: the animation ends there. */
-    const hold = (start: Keyframe, end: Keyframe, at: number, over: number): [Keyframe[], number] => [
-      [
-        { ...start, offset: 0 },
-        { ...start, offset: at / (at + over) },
-        { ...end, offset: 1 },
-      ],
-      at + over,
-    ];
+    const x = (px: number) => ({ transform: `translateX(${px}px)` });
 
-    // Adonay stays on the right, and fades away once its marks have gone.
-    add(root.querySelector('.dn-from'), ...hold({ transform: `translateX(${fromShift}px)` }, { transform: `translateX(${fromShift}px)` }, LEAVE, LEAVE_FOR));
-    for (const el of all('.dn-from .dn-letter')) add(el, ...hold({ opacity: 1 }, { opacity: 0 }, LEAVE, LEAVE_FOR));
-    // God's name waits on the left, then moves to the middle.
-    add(root.querySelector('.dn-to'), ...hold({ transform: `translateX(${toShift}px)` }, { transform: 'none' }, CENTRE, CENTRE_FOR));
+    // Adonay slides in beside God's name, and back out once its marks have gone.
+    add(root.querySelector('.dn-from'), [
+      [0, { opacity: 0, ...x(fromShift + slide) }],
+      [ENTER, { opacity: 0, ...x(fromShift + slide) }, 'ease-out'],
+      [ENTER + ENTER_FOR, { opacity: 1, ...x(fromShift) }],
+      [EXIT, { opacity: 1, ...x(fromShift) }, 'ease-in'],
+      [EXIT + EXIT_FOR, { opacity: 0, ...x(fromShift + slide) }],
+      [END, { opacity: 0, ...x(fromShift + slide) }],
+    ]);
+    // God's name moves over to make room, then back to the middle.
+    add(root.querySelector('.dn-to'), [
+      [0, x(0)],
+      [ENTER, x(0), EASE_IN_OUT],
+      [ENTER + ENTER_FOR, x(toShift)],
+      [CENTRE, x(toShift), EASE_IN_OUT],
+      [CENTRE + CENTRE_FOR, x(0)],
+      [END, x(0)],
+    ]);
 
-    // The Holam drops out, and adonay's o goes grey: no mark says it any more.
-    const holam = fromGlyphs[DROPPED].querySelector('.dn-marks');
-    add(holam, ...hold({ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.2em)' }, FLY, DROP_FOR));
-    add(all('.dn-translit span')[DROPPED_SOUND], ...hold({ color: red }, { color: grey }, FLY, DROP_FOR));
-
-    // The Hataf patah and the Kamats fly under their new letters, dipping on the way,
-    // then hand over to God's name's own marks there (the Hataf patah to a Sheva).
-    const dip = parseFloat(style.fontSize) * 0.2;
+    // The Hataf patah and the Kamats glide under their new letters in one move. God's
+    // name's own marks there glide along with them, fading in as Adonay's fade out,
+    // so the Hataf patah turns into a Sheva on the way.
     for (const [i, j] of Object.entries(MOVES).map(([f, t]) => [Number(f), t])) {
-      const marks = fromGlyphs[i].querySelector('.dn-marks');
-      if (!marks) continue;
       const dx = toCentres[j] + toShift - (fromCentres[i] + fromShift);
-      const total = SETTLE + SETTLE_FOR;
-      const frame = (transform: string, opacity: number, at: number): Keyframe => ({ transform, opacity, offset: at / total });
-      add(
-        marks,
-        [
-          frame('none', 1, 0),
-          frame('none', 1, FLY),
-          frame(`translate(${dx / 2}px, ${dip}px)`, 1, FLY + FLY_FOR / 2),
-          frame(`translate(${dx}px, 0)`, 1, SETTLE),
-          frame(`translate(${dx}px, 0)`, 0, total),
-        ],
-        total,
-      );
+      const source = fromGlyphs[i].querySelector('.dn-marks');
+      const target = toGlyphs[j].querySelector('.dn-marks');
+      add(source, [
+        [0, x(0)],
+        [MOVE, x(0), EASE_IN_OUT],
+        [MOVE + MOVE_FOR, x(dx)],
+        [END, x(dx)],
+      ]);
+      add(source, [
+        [0, { opacity: 1 }],
+        [MOVE + MOVE_FOR * 0.5, { opacity: 1 }],
+        [MOVE + MOVE_FOR, { opacity: 0 }],
+        [END, { opacity: 0 }],
+      ]);
+      add(target, [
+        [0, x(-dx)],
+        [MOVE, x(-dx), EASE_IN_OUT],
+        [MOVE + MOVE_FOR, x(0)],
+        [END, x(0)],
+      ]);
+      add(target, [
+        [0, { opacity: 0 }],
+        [MOVE + MOVE_FOR * 0.35, { opacity: 0 }],
+        [MOVE + MOVE_FOR * 0.85, { opacity: 1 }],
+        [END, { opacity: 1 }],
+      ]);
     }
-    for (const el of all('.dn-to .dn-marks')) add(el, ...hold({ opacity: 0 }, { opacity: 1 }, SETTLE, SETTLE_FOR));
+
+    // Meanwhile the Holam drops out, and adonay's o goes grey: no mark says it any more.
+    const drop = MOVE + MOVE_FOR * 0.5;
+    add(fromGlyphs[DROPPED].querySelector('.dn-marks'), [
+      [0, { opacity: 1, transform: 'none' }],
+      [MOVE, { opacity: 1, transform: 'none' }, 'ease-in'],
+      [drop, { opacity: 0, transform: 'translateY(-0.2em)' }],
+      [END, { opacity: 0, transform: 'translateY(-0.2em)' }],
+    ]);
+    add(all('.dn-translit span')[DROPPED_SOUND], [
+      [0, { color: red }],
+      [MOVE, { color: red }],
+      [drop, { color: grey }],
+      [END, { color: grey }],
+    ]);
 
     animations.current = run;
     setWaiting(false);

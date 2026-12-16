@@ -84,7 +84,7 @@ Until then, it's fine to learn these as words. Just be aware it can happen.
 
 ## The Divine Name
 
-![אֲדֹנָי adonay "my Lord", with its vowel marks in red. Its letters turn into God's name, יהוה, leaving the marks behind; the Holam drops out, and the Hataf patah and Kamats move under their new letters, the Hataf patah becoming a Sheva: יְהוָה, still read adonay "my Lord".](demo:divine-name)
+![God's name, יהוה, read adonay "my Lord". אֲדֹנָי slides in beside it with its vowel marks in red; its Hataf patah and Kamats glide over under the new letters, the Hataf patah becoming a Sheva, and its Holam drops out. Adonay slides away, leaving יְהוָה, still read adonay "my Lord".](demo:divine-name)
 
 You are probably aware of יְהוָה even before we mentioned it when we discussed Paleo-Hebrew. Those four letters, Yod, He, Vav, He, are God's personal name, and they're in the Bible about 6,800 times.
 
@@ -116,8 +116,8 @@ Today, many Jews say הַשֵּׁם `hashem` "the Name" when they're not praying
   It reads the four letters with Adonay's vowels, as if they were the name's own.
 - True: *Hallelujah* has a short form of God's name in it.
   הַלְלוּיָהּ is "praise Yah".
-- False: God's name is in Genesis 1.
-  Genesis 1 only uses אֱלֹהִים `elohim`. The four-letter name first shows up in Genesis 2:4. It's in Psalms 1 and 2 five times.
+- True: Right after the word *Adonay*, God's name is read `elohim`.
+  There it's written יֱהוִה, with the vowels of אֱלֹהִים, so no one has to say *Adonay Adonay*.
 
 ## Your Turn
 
