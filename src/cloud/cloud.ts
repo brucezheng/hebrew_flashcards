@@ -244,13 +244,13 @@ export class Cloud {
       .setDoc(ref, data, { merge: true })
       .then(() => {
         this.inFlight--;
-        if (this.user?.uid === user.uid && this.inFlight === 0) this.markSynced();
+        if (this.user?.uid === user.uid && this.inFlight === 0 && !this.failed) this.markSynced();
       })
       .catch((e) => {
         this.inFlight--;
         if (onError) {
           onError(e);
-          if (this.user?.uid === user.uid && this.inFlight === 0) this.markSynced();
+          if (this.user?.uid === user.uid && this.inFlight === 0 && !this.failed) this.markSynced();
           return;
         }
         // Without this, Firestore's revert snapshot would trigger the same failing write forever.
