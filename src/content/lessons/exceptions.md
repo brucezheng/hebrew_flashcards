@@ -84,7 +84,7 @@ Until then, it's fine to learn these as words. Just be aware it can happen.
 
 ## The Divine Name
 
-![God's name, יהוה, read adonay "my Lord". אֲדֹנָי slides in beside it with its vowel marks in red; its Hataf patah and Kamats glide over under the new letters, the Hataf patah becoming a Sheva, and its Holam drops out. Adonay slides away, leaving יְהוָה, still read adonay "my Lord".](demo:divine-name)
+![יְהוָה, God's name, read adonay "my Lord", with its Sheva and Kamats and the two a's they stand for in red](images/ink/divine-name.png)
 
 You are probably aware of יְהוָה even before we mentioned it when we discussed Paleo-Hebrew. Those four letters, Yod, He, Vav, He, are God's personal name, and they're in the Bible about 6,800 times.
 
@@ -92,7 +92,13 @@ Going by the vowel marks, you'd read it *yehvah*. But nobody does. It's read א�
 
 By the time of the Second Temple, Jews had stopped saying the name out loud, out of reverence. When reading Scripture, they said *Adonay* in its place.
 
-So when the Masoretes added vowel marks, they had a problem. They wouldn't change the holy letters, but they didn't want anyone to say the name either. Their answer was to put *Adonay's* vowels on God's name, as a reminder of what to say. The Sheva under the י stands in for Adonay's Hataf patah, and the Kamats is Adonay's Kamats. (Adonay's Holam usually gets left out.)
+So when the Masoretes added vowel marks, they had a problem. They wouldn't change the holy letters, but they didn't want anyone to say the name either.
+
+![God's name, יהוה, labelled YHWH. אֲדֹנָי, read adonay "my Lord", slides in beside it with its vowel marks in red; its Hataf patah and Kamats glide over under the new letters, the Hataf patah becoming a Sheva, and its Holam drops out, as the YHWH label fades. Adonay slides away, leaving יְהוָה, still read adonay "my Lord".](demo:divine-name)
+
+Their answer was to put *Adonay's* vowels on God's name, as a reminder of what to say. The Sheva under the י stands in for Adonay's Hataf patah, and the Kamats is Adonay's Kamats. (Adonay's Holam usually gets left out.)
+
+![אֲדֹנָי יְהוָה: אֲדֹנָי read adonay "my Lord", then God's name with its usual vowel marks, and a question mark under it. Each word's vowel marks, and the vowels of adonay, are in red](images/ink/adonay-yhwh.png)
 
 When God's name comes right after the word *Adonay*, saying *Adonay Adonay* would be odd. So there the Masoretes wrote it יֱהוִה, with the vowels of אֱלֹהִים, and it's read `elohim` "God".
 

@@ -1,14 +1,16 @@
 // The Divine Name page's example, animated: how Adonay's vowel marks ended up on
-// God's name. It starts on the bare letters of God's name, יהוה. אֲדֹנָי slides in
-// beside it, its vowel marks in red, and in one glide its Hataf patah and Kamats
-// move over under their new letters (the Hataf patah turning into the Sheva of
-// יְהוָה) while its Holam drops out and the o of adonay goes grey. Then Adonay
-// slides back out and God's name is left in the middle, with its marks. The
-// translit and meaning stay put throughout: God's name is read `adonay` "my
-// Lord". It plays once when it comes into view and stops on the finished
-// picture, יְהוָה with its Sheva and Kamats in red, which is also the page's own
-// layout: every animation only plays from a starting state back to it. With
-// reduced motion it is that picture from the start and nothing moves.
+// God's name. It starts on the bare letters of God's name, יהוה, labelled YHWH. אֲדֹנָי slides in
+// beside it, its vowel marks in red, with its reading, `adonay` "my Lord", under
+// it. In one glide its Hataf patah and Kamats move over under their new letters
+// (the Hataf patah turning into the Sheva of יְהוָה) while its Holam drops out and
+// the o of adonay goes grey, and the YHWH label fades: God's name is read adonay
+// now. Then Adonay slides back out, leaving its reading: God's name moves back to
+// the middle with it, marks and all. Replay fades the reading and marks out (and
+// the label back in) before it starts again. It plays once when it comes
+// into view and stops on the finished picture, יְהוָה with its Sheva and Kamats
+// in red and its reading under it, which is also the page's own layout: every
+// animation only plays from a starting state back to it. With reduced motion it
+// is that picture from the start and nothing moves.
 //
 // A mark can't be moved apart from its letter in text, so each of Adonay's marks
 // is drawn on its letter in red, cut down (clip-path) to just the part above or
@@ -52,6 +54,7 @@ const EXIT_FOR = 600;
 const CENTRE = EXIT + 400; // and God's name moves back to the middle once it's nearly gone
 const CENTRE_FOR = 800;
 const END = CENTRE + CENTRE_FOR;
+const FADE_OUT = 400; // a replay fades the finished picture's reading and marks out first
 const EASE_IN_OUT = 'cubic-bezier(0.45, 0, 0.55, 1)';
 
 const centre = (el: Element) => {
@@ -77,7 +80,8 @@ export function DivineNameDemo({ alt }: Pick<DemoProps, 'alt'>) {
   const [motion, setMotion] = useState(canAnimate);
   const animations = useRef<Animation[]>([]);
 
-  const play = useCallback(() => {
+  /** Plays from the start. A replay first fades out what the finished picture has that the start doesn't. */
+  const play = useCallback((replay = false) => {
     const root = stage.current;
     if (!root || !canAnimate()) {
       setWaiting(false);
@@ -132,18 +136,34 @@ export function DivineNameDemo({ alt }: Pick<DemoProps, 'alt'>) {
 
     const css = getComputedStyle(root);
     const red = css.getPropertyValue('--mark').trim() || css.color;
-    const grey = getComputedStyle(root.querySelector('.dn-translit')!).color;
+    const grey = getComputedStyle(root.querySelector('.dn-reading .dn-translit')!).color;
 
     const run: Animation[] = [];
+    // A replay starts from the finished picture: what fades in during the
+    // animation (the reading, God's name's marks) fades out first, and what fades
+    // out (the YHWH label) fades back in, and the rest starts after that.
+    const lead = replay ? FADE_OUT : 0;
+    const total = lead + END;
     /**
      * One animation the whole length: `frames` are [time in ms, keyframe], each
-     * with the easing into the next. Every keyframe gives every property it
-     * animates, so no browser fills one in differently.
+     * with the easing into the next, and end on the finished picture. Every
+     * keyframe gives every property it animates, so no browser fills one in
+     * differently.
      */
     const add = (el: Element | null | undefined, frames: [number, Keyframe, string?][]) => {
       if (!el) return;
-      const keyframes = frames.map(([at, k, easing = 'linear']) => ({ ...k, offset: at / END, easing }));
-      run.push(el.animate(keyframes, { duration: END, fill: 'backwards' }));
+      const first = frames[0][1];
+      const finished = frames[frames.length - 1][1];
+      const fadeOut: [number, Keyframe, string?][] = lead
+        ? [
+            [0, finished, 'ease-out'],
+            [lead, 'opacity' in finished && 'opacity' in first ? { ...finished, opacity: first.opacity } : finished],
+          ]
+        : [];
+      const keyframes = [...fadeOut, ...frames.map(([at, k, easing]): [number, Keyframe, string?] => [lead + at, k, easing])].map(
+        ([at, k, easing = 'linear']) => ({ ...k, offset: at / total, easing }),
+      );
+      run.push(el.animate(keyframes, { duration: total, fill: 'backwards' }));
     };
     const x = (px: number) => ({ transform: `translateX(${px}px)` });
 
@@ -155,6 +175,29 @@ export function DivineNameDemo({ alt }: Pick<DemoProps, 'alt'>) {
       [EXIT, { opacity: 1, ...x(fromShift) }, 'ease-in'],
       [EXIT + EXIT_FOR, { opacity: 0, ...x(fromShift + slide) }],
       [END, { opacity: 0, ...x(fromShift + slide) }],
+    ]);
+    // Its reading slides in with it, under it, and stays when Adonay goes: it's
+    // God's name's reading now, and moves back to the middle with it.
+    add(root.querySelector('.dn-reading'), [
+      [0, { opacity: 0, ...x(fromShift + slide) }],
+      [ENTER, { opacity: 0, ...x(fromShift + slide) }, 'ease-out'],
+      [ENTER + ENTER_FOR, { opacity: 1, ...x(fromShift) }],
+      [CENTRE, { opacity: 1, ...x(fromShift) }, EASE_IN_OUT],
+      [CENTRE + CENTRE_FOR, { opacity: 1, ...x(0) }],
+      [END, { opacity: 1, ...x(0) }],
+    ]);
+    // The YHWH label under God's name moves over with it, and fades as Adonay's
+    // marks arrive: from then on it's read adonay. Out of sight, it moves back to
+    // the middle with God's name, so a replay fades it back in there.
+    add(root.querySelector('.dn-label'), [
+      [0, { opacity: 1, ...x(0) }],
+      [ENTER, { opacity: 1, ...x(0) }, EASE_IN_OUT],
+      [ENTER + ENTER_FOR, { opacity: 1, ...x(toShift) }],
+      [MOVE + MOVE_FOR * 0.35, { opacity: 1, ...x(toShift) }],
+      [MOVE + MOVE_FOR * 0.85, { opacity: 0, ...x(toShift) }],
+      [CENTRE, { opacity: 0, ...x(toShift) }, EASE_IN_OUT],
+      [CENTRE + CENTRE_FOR, { opacity: 0, ...x(0) }],
+      [END, { opacity: 0, ...x(0) }],
     ]);
     // God's name moves over to make room, then back to the middle.
     add(root.querySelector('.dn-to'), [
@@ -207,7 +250,7 @@ export function DivineNameDemo({ alt }: Pick<DemoProps, 'alt'>) {
       [drop, { opacity: 0, transform: 'translateY(-0.2em)' }],
       [END, { opacity: 0, transform: 'translateY(-0.2em)' }],
     ]);
-    add(all('.dn-translit span')[DROPPED_SOUND], [
+    add(all('.dn-reading .dn-translit span')[DROPPED_SOUND], [
       [0, { color: red }],
       [MOVE, { color: red }],
       [drop, { color: grey }],
@@ -271,19 +314,23 @@ export function DivineNameDemo({ alt }: Pick<DemoProps, 'alt'>) {
             <span className="dn-baseline" />
           </span>
         </div>
-        <div className="dn-translit" dir="ltr" aria-hidden="true">
-          {TRANSLIT.map((sound, i) => (
-            <span key={i} className={RED_SOUNDS.has(i) ? 'dn-red' : undefined}>
-              {sound}
-            </span>
-          ))}
-        </div>
-        <div className="dn-gloss" aria-hidden="true">
-          "my Lord"
+        <div className="dn-under" aria-hidden="true">
+          {/* What God's name is called before Adonay's marks reach it: gone in the finished picture. */}
+          <div className="dn-label dn-translit">YHWH</div>
+          <div className="dn-reading">
+            <div className="dn-translit" dir="ltr">
+              {TRANSLIT.map((sound, i) => (
+                <span key={i} className={RED_SOUNDS.has(i) ? 'dn-red' : undefined}>
+                  {sound}
+                </span>
+              ))}
+            </div>
+            <div className="dn-gloss">"my Lord"</div>
+          </div>
         </div>
       </div>
       {motion && (
-        <button type="button" className="sr-replay" onClick={play}>
+        <button type="button" className="sr-replay" onClick={() => play(true)}>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
             <path
               d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"

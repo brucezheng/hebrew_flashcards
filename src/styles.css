@@ -4865,6 +4865,19 @@ tbody th {
   opacity: 0;
 }
 
+.dn-under {
+  position: relative;
+}
+
+/* God's name's label before it gets Adonay's marks, over where the reading ends up. */
+.dn-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  opacity: 0;
+}
+
 .dn-translit {
   color: var(--muted);
   font-size: clamp(1.8rem, 6vw, 2.4rem);

@@ -110,12 +110,11 @@ const IMAGES = [
       ],
     },
   },
-  // Vowel Mark Exceptions: an example at the top of the furtive Patah and kamats
-  // katan pages, with the vowel mark that breaks the rule and the vowel it's read
-  // as in red (the divine name's page opens with the divine-name demo instead).
-  // Adonay Elohim shows every vowel mark and the vowels they stand for, since
-  // God's name has another word's vowels (Elohim's Holam is left out of יֱהוִה,
-  // so its o stays grey).
+  // Vowel Mark Exceptions: an example at the top of each exception's page, with
+  // the vowel mark that breaks the rule and the vowel it's read as in red. God's
+  // name shows every vowel mark and the vowels they stand for, since they're
+  // another word's vowels (Elohim's Holam is left out of יֱהוִה, so its o stays
+  // grey). Adonay Elohim shows the same.
   {
     file: 'furtive-patah.png',
     words: [{ text: 'נֹחַ', red: 1, vowel: true, translit: 'noaẖ', translitRed: 2, gloss: 'Noah' }],
@@ -124,7 +123,19 @@ const IMAGES = [
     file: 'kamats-katan.png',
     words: [{ text: 'כָּל', red: 0, vowel: true, translit: 'kol', translitRed: 1, gloss: 'all, every' }],
   },
-  // After the word Adonay, God's name takes Elohim's vowels and is read elohim (Genesis 15:2).
+  {
+    file: 'divine-name.png',
+    words: [{ text: 'יְהוָה', vowels: true, translit: 'adonay', translitRed: [0, 4], gloss: 'my Lord' }],
+  },
+  // God's name right after the word Adonay, as it usually is: read adonay, it would be adonay adonay.
+  {
+    file: 'adonay-yhwh.png',
+    words: [
+      { text: 'אֲדֹנָי', vowels: true, translit: 'adonay', translitRed: [0, 2, 4], gloss: 'my Lord' },
+      { text: 'יְהוָה', vowels: true, translit: '?' },
+    ],
+  },
+  // So after the word Adonay, God's name takes Elohim's vowels and is read elohim (Genesis 15:2).
   {
     file: 'adonay-elohim.png',
     words: [
@@ -614,7 +625,9 @@ function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, f
           : wordMarks === 'red'
             ? `<div class="stack he" lang="he"><div style="color:${RED}">${escape(text)}</div><div class="top">${escape(stripMarks(text))}</div></div>`
             : `<div class="he" lang="he">${vowels ? redVowel(text) : vowel ? redVowel(text, red) : base ? paintBase(text, red) : paint(text, red, true)}</div>`;
-        return `<div class="cell">${word}<div class="lat">${paint(translit, translitRed)}</div><div class="gloss">"${escape(gloss)}"</div></div>`;
+        // No gloss leaves its line empty, so the words still line up.
+        const glossLine = gloss === undefined ? '&nbsp;' : `"${escape(gloss)}"`;
+        return `<div class="cell">${word}<div class="lat">${paint(translit, translitRed)}</div><div class="gloss">${glossLine}</div></div>`;
       })
       .join('');
     return `<div class="card words"><div class="row" dir="rtl">${cells}</div></div>`;
