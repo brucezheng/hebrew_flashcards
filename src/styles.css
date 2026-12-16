@@ -4339,6 +4339,153 @@ button.streak-badge.level-high {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--streak) 35%, transparent);
 }
 
+/* Hovering from the flame down to its panel crosses the gap between them without closing it. */
+.streak-hint::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem 0 100% 0;
+}
+
+.streak-hint-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- The streak's page ---------- */
+
+/* A narrow column in the middle of the page; the card and the strip fill it. */
+.streak-page {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.streak-today {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.05rem 1.15rem;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--streak) 28%, transparent);
+  background: var(--streak-bg);
+}
+
+.streak-today.level-out,
+.streak-today.level-embers {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.streak-today.level-high .streak-medal,
+.streak-today.level-high .streak-up-head {
+  color: var(--streak-high);
+}
+
+.streak-today .streak-medal .flame {
+  height: 3.8rem;
+}
+
+.streak-today-hint {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.streak-longest {
+  margin: 1rem 0 0;
+}
+
+.streak-page h3 {
+  margin: 1.5rem 0 0.6rem;
+}
+
+/* The last weeks: a column per week, Sunday at the top. The weeks share
+   the width, and each day is a square, so the strip fills the column. */
+.streak-strip {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-template-columns: auto repeat(12, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 3px;
+}
+
+.streak-strip-weekdays,
+.streak-strip-week {
+  display: contents;
+}
+
+.streak-strip-weekdays span {
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.7rem;
+  padding-inline-end: 0.2rem;
+}
+
+.streak-strip .streak-day {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.streak-day {
+  display: inline-block;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.streak-day.embers {
+  background: color-mix(in srgb, var(--streak) 30%, var(--surface-2));
+}
+
+.streak-day.lit {
+  background: var(--streak);
+}
+
+.streak-day.high {
+  background: var(--streak-high);
+  box-shadow: inset 0 0 0 3px var(--streak-core);
+}
+
+.streak-day.today {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.streak-day.future {
+  visibility: hidden;
+}
+
+.streak-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.streak-legend .streak-day {
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-inline-start: 0.6rem;
+}
+
+.streak-legend .streak-day:first-child {
+  margin-inline-start: 0;
+}
+
+.streak-legend .streak-day.high {
+  box-shadow: inset 0 0 0 2px var(--streak-core);
+}
+
+.streak-how {
+  margin-top: 1.5rem;
+}
+
 /* Today's way to a high fire: in the badge's panel and on the end screen. */
 .streak-progress {
   display: grid;

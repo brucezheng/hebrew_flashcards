@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayCounts, legacySessions } from './sessions';
-import { dayKey, daysBetween, deriveStreak, OUT, parseStreak, shiftDay, streakDays, streakEvent, type StreakRecord, type StreakState } from './streak';
+import { dayKey, daysBetween, deriveStreak, longestStreak, OUT, parseStreak, shiftDay, streakDays, streakEvent, weeksUpTo, type StreakRecord, type StreakState } from './streak';
 
 /** Days practiced, one round each. */
 const practiced = (...days: string[]) => Object.fromEntries(days.map((d) => [d, { lessons: 0, rounds: 1 }]));
@@ -123,8 +123,27 @@ describe('streak levels', () => {
     expect(deriveStreak({ '2026-12-01': { lessons: 1, rounds: 0 } }, '2026-12-01', rules)).toMatchObject({ level: 1, toNext: { done: 2, needed: 3 } });
   });
 
+  it('finds the longest streak across runs', () => {
+    const days = rounds({ '2026-11-01': 1, '2026-11-02': 1, '2026-11-03': 1, '2026-11-10': 7, '2026-12-01': 1 });
+    expect(longestStreak(streakDays(days, '2026-12-01'))).toBe(3);
+    expect(longestStreak(streakDays(rounds({ '2026-11-10': 7 }), '2026-12-01'))).toBe(2);
+    expect(longestStreak([])).toBe(0);
+  });
+
   it('survives a long gap', () => {
     expect(deriveStreak(rounds({ '2020-01-01': 3, '2026-12-01': 1 }), '2026-12-01')).toMatchObject({ length: 1, level: 1 });
+  });
+});
+
+describe('weeksUpTo', () => {
+  it('gives whole weeks from Sunday, ending with the week of today', () => {
+    // 2026-12-16 is a Wednesday.
+    const weeks = weeksUpTo('2026-12-16', 2);
+    expect(weeks).toEqual([
+      ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'],
+      ['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'],
+    ]);
+    expect(weeksUpTo('2026-12-13', 1)[0][0]).toBe('2026-12-13');
   });
 });
 

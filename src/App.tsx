@@ -19,6 +19,7 @@ import { ui } from './copy/content';
 import { Markdown } from './copy/Markdown';
 import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
 import { StreakBadge } from './components/Streak';
+import { StreakPage } from './components/StreakPage';
 import { entryState, goBack, Link, RouterProvider, useRouter, whenSettled } from './router/router';
 import { resolveRoute, routePath, type Known, type Route } from './router/routes';
 import { content } from './data';
@@ -307,6 +308,8 @@ export function App() {
           ? ui('title.practice').text.trim()
           : route.name === 'reference'
           ? ui('title.reference').text.trim()
+          : route.name === 'streak'
+          ? ui('title.streak').text.trim()
           : route.name === 'legacy'
             ? ui('title.legacy').text.trim()
             : deck?.title;
@@ -385,6 +388,8 @@ export function App() {
           )}
 
           {route.name === 'reference' && <Reference tab={route.tab} />}
+
+          {route.name === 'streak' && <StreakPage days={days} today={today} />}
 
           {route.name === 'legacy' && (
             <section className="home-section">
