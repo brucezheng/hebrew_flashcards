@@ -3,6 +3,7 @@ import { findCopy, ui } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { progressThrough, tooLongForLetter, typedBoth, typedName, type LessonItem } from '../engine/lessons';
 import type { Copy } from '../engine/types';
+import { hasHet } from '../engine/hetShortcut';
 import {
   answerWord,
   asRead,
@@ -166,6 +167,7 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
           answer={answer}
           right={right}
           specials={specials}
+          het={hasHet(item.translit)}
           sendBack={sendBack}
           tooLong={letterOnly ? (typed) => tooLongForLetter(typed, knownItems) : undefined}
           onAnswer={(typed) => {

@@ -63,6 +63,7 @@ import {
 import type { PracticeRecord } from '../engine/storage';
 import type { Copy, VowelLength, VowelQuality } from '../engine/types';
 import type { StreakEvent } from '../engine/streak';
+import { hasHet } from '../engine/hetShortcut';
 import { useGoingBack } from '../router/router';
 import { ui } from '../copy/content';
 import { EditOnly } from '../copy/editor';
@@ -1142,6 +1143,7 @@ function TypedQuestionCard({
         answer={answer}
         right={right}
         specials={specials}
+        het={hasHet(item.translit)}
         sendBack={sendBack}
         tooLong={(text) => tooLongForLetter(text, lesson.known)}
         onAnswer={onAnswer}
@@ -1226,6 +1228,7 @@ function SyllableQuestionCard({
         answer={answer}
         right={right}
         specials={specials}
+        het={hasHet(s.translit)}
         sendBack={sendBack}
         // A name (`kamats`) is long too, but it gets its own note on Check, so it isn't held back here.
         tooLong={(text) => normalizeAnswer(text).length > Math.max(...syllableReadings(s).map((r) => r.length)) + 2 && syllableSlip(s, text, lesson.known) !== 'name'}
@@ -1326,6 +1329,7 @@ function SoundCheckCard({
         answer={answer}
         right={right}
         specials={specials}
+        het={hasHet(item.translit)}
         sendBack={sendBack}
         tooLong={(text) => tooLongForLetter(text, lesson.known)}
         onAnswer={onAnswer}

@@ -3745,6 +3745,62 @@ button.link.give-up {
   font-weight: 600;
 }
 
+/* The tip that x types ẖ (TranslitAnswer): a small card at the foot of the
+   screen, out of the way of the answer and its feedback. Computers only. */
+.het-tip {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 40;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(32rem, calc(100vw - 2rem));
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.16);
+  text-align: start;
+  animation: het-tip-in 0.25s ease-out;
+}
+
+.het-tip .markdown p {
+  margin: 0;
+}
+
+/* The key to press, drawn as a key. */
+.het-tip em {
+  font-style: normal;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.9em;
+  padding: 0 0.4em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.het-tip-dismiss {
+  flex: none;
+  padding: 0.4rem 0.9rem;
+}
+
+@keyframes het-tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .het-tip {
+    animation: none;
+  }
+}
+
 
 .word-translit {
   font-size: 1.15rem;
