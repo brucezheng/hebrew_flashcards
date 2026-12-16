@@ -322,7 +322,7 @@ Your fire is high! It'll stay lit through tomorrow, even if you take the day off
 
 ## streak.to-high
 
-Finish {n} more today to make your fire high.
+Finish {n} more today and your fire will get hotter!
 
 ## streak.to-high-label
 
