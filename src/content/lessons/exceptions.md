@@ -84,7 +84,7 @@ Until then, it's fine to learn these as words. Just be aware it can happen.
 
 ## The Divine Name
 
-![יְהוָה, God's name, read adonay "my Lord"](images/ink/divine-name.png)
+![יְהוָה, God's name, read adonay "my Lord", with its Sheva and Kamats and the two a's they stand for in red](images/ink/divine-name.png)
 
 You are probably aware of יְהוָה even before we mentioned it when we discussed Paleo-Hebrew. Those four letters, Yod, He, Vav, He, are God's personal name, and they're in the Bible about 6,800 times.
 
@@ -96,7 +96,7 @@ So when the Masoretes added vowel marks, they had a problem. They wouldn't chang
 
 When God's name comes right after the word *Adonay*, saying *Adonay Adonay* would be odd. So there the Masoretes wrote it יֱהוִה, with the vowels of אֱלֹהִים, and it's read `elohim` "God".
 
-![אֲדֹנָי יֱהוִה, from Genesis 15:2: אֲדֹנָי read adonay "my Lord", then God's name with Elohim's vowels, read elohim "God"](images/ink/adonay-elohim.png)
+![אֲדֹנָי יֱהוִה, from Genesis 15:2: אֲדֹנָי read adonay "my Lord", then God's name with Elohim's vowels, read elohim "God". Each word's vowel marks and the vowels they stand for are in red; יֱהוִה leaves out Elohim's o](images/ink/adonay-elohim.png)
 
 English communities have handled this in different ways:
 
