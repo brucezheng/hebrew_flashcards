@@ -269,8 +269,9 @@ function WordFeedback({
           {note && <Markdown copy={note} />}
         </div>
       )}
-      {/* Letter by letter, right to left like the word, each marked. After "I don't know" the notes below have it all. */}
-      {!gaveUp && !letterOnly && (
+      {/* Letter by letter, right to left like the word, each marked. After "I don't know" the notes below have it all.
+          The divine name is read as another word, so there are no letters to break it into. */}
+      {!gaveUp && !letterOnly && !item.pointed?.divine && (
         <ol className="breakdown" dir="rtl" aria-label="Letter by letter">
           {readings.map((r, i) => (
             <BreakdownLetter key={i} reading={r} />
@@ -285,7 +286,12 @@ function WordFeedback({
         <ul className="letter-notes" dir="rtl" aria-label="Letters to look at again" data-testid="letter-notes">
           {toLearn.map((l) => (
             <li key={l.letter}>
-              <LetterNote letter={l} mixUp={mixUp?.letter.letter === l.letter ? mixUp : null} yod={shapes && l.letter === YOD} />
+              <LetterNote
+                letter={l}
+                mixUp={mixUp?.letter.letter === l.letter ? mixUp : null}
+                yod={shapes && l.letter === YOD}
+                divine={!!item.pointed?.divine}
+              />
             </li>
           ))}
         </ul>
@@ -331,7 +337,18 @@ function BreakdownLetter({ reading }: { reading: LetterReading }) {
  * to say it, then why it was a near miss, if it was: read as its look-alike
  * (and the hint telling them apart), or Yod typed as an apostrophe.
  */
-function LetterNote({ letter, mixUp, yod }: { letter: WordLetter; mixUp: MixUp | null; yod: boolean }) {
+function LetterNote({
+  letter,
+  mixUp,
+  yod,
+  divine = false,
+}: {
+  letter: WordLetter;
+  mixUp: MixUp | null;
+  yod: boolean;
+  /** The divine name: only its main reading, since adonai and 'adonay are just accepted, not taught. */
+  divine?: boolean;
+}) {
   const hint = mixUp && findCopy('look-alikes.md', lookAlikeKey(mixUp.letter.letter, mixUp.readAs.letter));
   return (
     <div className="letter-note" dir="ltr" data-letter={letter.letter}>
@@ -342,7 +359,7 @@ function LetterNote({ letter, mixUp, yod }: { letter: WordLetter; mixUp: MixUp |
           {letter.hebrewName && <PlayButton text={letter.hebrewName} label={`Say ${letter.name}`} />}
         </p>
         <p className="letter-note-sound">
-          <Translits readings={readingsOf(letter)} /> {letter.sound}
+          <Translits readings={divine ? [letter.translit] : readingsOf(letter)} /> {letter.sound}
         </p>
         {mixUp && (
           <div className="letter-note-why" data-testid="word-mixup">

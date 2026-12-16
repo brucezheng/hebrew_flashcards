@@ -45,10 +45,10 @@ const A_VOWELS = new Set([PATAH, KAMATS, 'ֲ']);
 /** The letters a furtive Patah slips in before. */
 const FURTIVE_LETTERS = new Set(['ח', 'ע', 'ה']);
 /** God's name, read `adonay` (and יֱהוִה, read `elohim`, beside אֲדֹנָי). */
-const DIVINE_NAMES: Record<string, { translit: string; also: string[]; reading: string }> = {
+const DIVINE_NAMES: Record<string, { translit: string; also: string[]; meaning: string }> = {
   // Alef, as anywhere at the start of a word, typed ' or not.
-  [nfc('יְהוָה')]: { translit: 'adonay', also: ['adonai', "'adonay", "'adonai"], reading: 'adonay "my Lord"' },
-  [nfc('יֱהוִה')]: { translit: 'elohim', also: ['elohiym', "'elohim", "'elohiym"], reading: 'elohim "God"' },
+  [nfc('יְהוָה')]: { translit: 'adonay', also: ['adonai', "'adonay", "'adonai"], meaning: '"my Lord"' },
+  [nfc('יֱהוִה')]: { translit: 'elohim', also: ['elohiym', "'elohim", "'elohiym"], meaning: '"God"' },
 };
 /** Hirik, Tsere, Seggol: a Yod after one, with no vowel of its own, is a vowel letter. */
 const YOD_VOWELS = new Set(['ִ', 'ֵ', 'ֶ']);
@@ -215,9 +215,9 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
  * The divine name as one part: it isn't read by its letters, so there's
  * nothing to put together letter by letter (יְהוָה `adonay`).
  */
-function divineNameItem(entry: PointedEntry, { translit, also, reading }: (typeof DIVINE_NAMES)[string]): WordItem {
+function divineNameItem(entry: PointedEntry, { translit, also, meaning }: (typeof DIVINE_NAMES)[string]): WordItem {
   const word = nfc(entry.word);
-  const letter: WordLetter = { letter: word, name: 'The divine name', translit, also, sound: `read ${reading}` };
+  const letter: WordLetter = { letter: word, name: 'The divine name', translit, also, sound: meaning };
   return {
     word,
     count: entry.count,
