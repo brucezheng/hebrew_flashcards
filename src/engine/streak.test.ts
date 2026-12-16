@@ -46,6 +46,17 @@ describe('deriveStreak', () => {
     expect(deriveStreak(run, '2026-12-02')).toMatchObject({ length: 3, practicedToday: true });
   });
 
+  it("takes the way to a high fire from the same day as the level", () => {
+    const days = { '2026-12-02': { lessons: 0, rounds: 10 }, '2026-12-03': { lessons: 0, rounds: 1 } };
+    expect(deriveStreak(days, '2026-12-02').toNext).toEqual({ done: 1, needed: 7 });
+  });
+
+  it('leaves out days far in the future or before the app existed', () => {
+    const days = { ...run, '2099-01-01': { lessons: 0, rounds: 1 }, '0001-01-01': { lessons: 0, rounds: 1 } };
+    expect(deriveStreak(days, '2026-12-03')).toEqual(deriveStreak(run, '2026-12-03'));
+    expect(streakDays(days, '2026-12-03')).toHaveLength(3);
+  });
+
   it('gives what the old stored run gave for one session a day, once that run is converted to sessions', () => {
     /** The rule as it was before the session log, kept here to check against. */
     const oldLength = (s: StreakRecord, today: string) => (daysBetween(s.last, today) > 1 ? 0 : daysBetween(s.start, s.last) + 1);
