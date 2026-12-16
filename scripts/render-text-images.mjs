@@ -123,6 +123,14 @@ const IMAGES = [
     file: 'divine-name.png',
     words: [{ text: 'יְהוָה', translit: 'adonay', gloss: 'my Lord' }],
   },
+  // After the word Adonay, God's name takes Elohim's vowels and is read elohim (Genesis 15:2).
+  {
+    file: 'adonay-elohim.png',
+    words: [
+      { text: 'אֲדֹנָי', translit: 'adonay', gloss: 'my Lord' },
+      { text: 'יֱהוִה', translit: 'elohim', gloss: 'God' },
+    ],
+  },
   // English with the vowels left out, then filled back in.
   { file: 'no-vowels-english.png', filled: { short: 'Lrg Drnk n Hmbrgr', full: 'Large Drink and Hamburger' } },
   {

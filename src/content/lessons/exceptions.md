@@ -96,6 +96,8 @@ So when the Masoretes added vowel marks, they had a problem. They wouldn't chang
 
 When God's name comes right after the word *Adonay*, saying *Adonay Adonay* would be odd. So there the Masoretes wrote it יֱהוִה, with the vowels of אֱלֹהִים, and it's read `elohim` "God".
 
+![אֲדֹנָי יֱהוִה, from Genesis 15:2: אֲדֹנָי read adonay "my Lord", then God's name with Elohim's vowels, read elohim "God"](images/ink/adonay-elohim.png)
+
 English communities have handled this in different ways:
 
 - **LORD.** Most English Bibles write the name as LORD, in small capital letters, to set it apart from "lord". That's the same habit of saying *Adonay*, in English.
