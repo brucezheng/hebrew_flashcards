@@ -63,7 +63,7 @@ import {
 import type { PracticeRecord } from '../engine/storage';
 import type { Copy, VowelLength, VowelQuality } from '../engine/types';
 import type { SessionKind } from '../engine/sessions';
-import type { StreakEvent, StreakState } from '../engine/streak';
+import type { StreakChange, StreakState } from '../engine/streak';
 import { hasHet } from '../engine/hetShortcut';
 import { useGoingBack } from '../router/router';
 import { ui } from '../copy/content';
@@ -124,7 +124,7 @@ interface Props {
   /** Words lessons: a round is over. Counting it (and completing the lesson) is up to the caller. */
   onRound: (lessonId: string, round: WordPractice) => void;
   /** A lesson or round was finished (the end screen is up). Returns how the streak changed just now, if it did. */
-  onPractice: (kind: SessionKind, details?: SessionDetails) => StreakEvent | null;
+  onPractice: (kind: SessionKind, details?: SessionDetails) => StreakChange;
   /** The streak, as the header shows it. */
   streak: StreakState;
   onOpen: (lessonId: string) => void;
@@ -162,7 +162,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   // Each page, letter, check and end screen is a page of its own: open it at the top.
   useScrollTop(JSON.stringify(phase));
   /** How finishing just now changed the streak; the end screen shows it. */
-  const [streakUp, setStreakUp] = useState<StreakEvent | null>(null);
+  const [streakUp, setStreakUp] = useState<StreakChange | null>(null);
   /** When this lesson was opened (or opened again), for how long it took. */
   const openedAt = useRef(Date.now());
   /**
@@ -841,7 +841,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <div className="session-done" data-testid="lesson-done">
         <Confetti variant="fall" />
         <h2>Lesson complete</h2>
-        <StreakUp state={streak} event={streakUp} />
+        <StreakUp state={streak} change={streakUp} />
         <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
         <DoneActions
           next={next}
@@ -1410,7 +1410,7 @@ function RoundDone({
   /** Completed now or before (a lesson finished when it took fewer rounds counts). */
   completed: boolean;
   /** How this round changed the streak, if it did. */
-  streakUp: StreakEvent | null;
+  streakUp: StreakChange | null;
   streak: StreakState;
   onAgain: () => void;
   onOpen: (lessonId: string) => void;
@@ -1441,7 +1441,7 @@ function RoundDone({
       {left <= 0 && <Confetti variant="fall" />}
       {/* "Practice: Sight Reading Words" → Sight Reading Words Practice Done */}
       <h2>{justCompleted ? 'Lesson complete' : `${lesson.title.replace(/^Practice:\s*/, '')} Practice Done`}</h2>
-      <StreakUp state={streak} event={streakUp} />
+      <StreakUp state={streak} change={streakUp} />
       {reading && rate !== null && (
         <div className="reading-stat" data-testid="reading-stat">
           <p>

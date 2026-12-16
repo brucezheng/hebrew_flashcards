@@ -136,6 +136,12 @@ export function shiftDay(day: string, n: number): string {
  */
 export type StreakEvent = 'first' | 'back' | 'extended' | 'raised';
 
+/** What finishing a session did to the streak: the event, and the streak just before it, to animate from. */
+export interface StreakChange {
+  event: StreakEvent | null;
+  before: StreakState;
+}
+
 export function streakEvent(before: StreakState, after: StreakState, firstEver: boolean): StreakEvent | null {
   if (after.length > before.length) {
     if (firstEver) return 'first';

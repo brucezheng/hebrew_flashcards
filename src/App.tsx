@@ -32,7 +32,7 @@ import { addReading, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadState, saveState, type Settings } from './engine/storage';
 import { dayCounts, MAX_SESSION_MS, newSessionId, type Session, type SessionKind } from './engine/sessions';
-import { dayKey, deriveStreak, streakEvent, type StreakEvent } from './engine/streak';
+import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/streak';
 import { mergeRemote } from './engine/sync';
 import type { SessionDetails } from './components/LessonScreen';
 
@@ -196,7 +196,9 @@ export function App() {
    * already counted). The number to show comes from saved state, so the end
    * screen and the header always agree.
    */
-  const recordSession = (lessonId: string, kind: SessionKind, details: SessionDetails = {}): StreakEvent | null => {
+  /** Sessions that added a day or raised the fire, so the header's flame flares for each. */
+  const [flares, setFlares] = useState(0);
+  const recordSession = (lessonId: string, kind: SessionKind, details: SessionDetails = {}): StreakChange => {
     const at = Date.now();
     const day = dayKey(at);
     const session: Session = { id: newSessionId(), day, at, kind, lessonId };
@@ -206,7 +208,10 @@ export function App() {
     const after = { ...before, [session.id]: session };
     savedRef.current = { ...savedRef.current, sessions: after };
     setSaved((s) => ({ ...s, sessions: { ...s.sessions, [session.id]: session } }));
-    return streakEvent(deriveStreak(dayCounts(before), day), deriveStreak(dayCounts(after), day), Object.keys(before).length === 0);
+    const was = deriveStreak(dayCounts(before), day);
+    const event = streakEvent(was, deriveStreak(dayCounts(after), day), Object.keys(before).length === 0);
+    if (event) setFlares((n) => n + 1);
+    return { event, before: was };
   };
 
   /** Open a lesson. Opening the one that's showing starts it again from its intro. */
@@ -342,7 +347,7 @@ export function App() {
           </Link>
           <SectionNav route={route} practice={practices.length > 0} />
           <div className="top-actions">
-            <StreakBadge state={streak} />
+            <StreakBadge state={streak} flares={flares} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
           </div>
         </header>
