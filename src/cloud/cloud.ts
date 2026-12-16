@@ -1,5 +1,6 @@
 // Optional cloud sync through Firebase (Google sign-in + one Firestore document
-// per user at users/{uid}). See docs/FIREBASE_SETUP.md.
+// per user at users/{uid}, and their session log in month documents at
+// users/{uid}/sessions/{YYYY-MM}). See docs/FIREBASE_SETUP.md.
 //
 // localStorage stays the source of truth on each device: the app works offline
 // and signed out. When signed in, every remote snapshot is merged into local
@@ -10,7 +11,8 @@
 // Firebase is only loaded (as a separate chunk) when VITE_FIREBASE_* is set.
 
 import type { SavedState } from '../engine/storage';
-import { localChanges, parseRemote, type RemoteState } from '../engine/sync';
+import { isMonth, parseSessions, type SessionLog } from '../engine/sessions';
+import { localChanges, parseRemote, sessionChanges, type RemoteState } from '../engine/sync';
 
 const env = import.meta.env;
 const config = {
@@ -77,12 +79,21 @@ export class Cloud {
   private hooks: Hooks | null = null;
   private user: CloudUser | null = null;
   private remote: RemoteState | null = null;
+  /** The remote session log, from the month documents; null until they've loaded. */
+  private remoteSessions: SessionLog | null = null;
   private lastSynced: number | undefined;
   private unsubscribeDoc: (() => void) | null = null;
+  private unsubscribeSessions: (() => void) | null = null;
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
   private inFlight = 0;
   /** Set after a failed write; pushing stops until retry() or a new sign-in. */
   private failed = false;
+  /**
+   * Set when the session log can't be read or written (most likely the
+   * Firestore rules for it aren't deployed yet). The rest keeps syncing, and the
+   * streak still works from this device's own log.
+   */
+  private sessionsFailed = false;
   private listeners = new Set<() => void>();
 
   async start(hooks: Hooks): Promise<void> {
@@ -149,7 +160,11 @@ export class Cloud {
   private onUser(u: { uid: string; displayName: string | null; email: string | null } | null): void {
     this.unsubscribeDoc?.();
     this.unsubscribeDoc = null;
+    this.unsubscribeSessions?.();
+    this.unsubscribeSessions = null;
     this.remote = null;
+    this.remoteSessions = null;
+    this.sessionsFailed = false;
     this.lastSynced = undefined;
     this.failed = false;
     if (!u) {
@@ -164,13 +179,33 @@ export class Cloud {
     this.unsubscribeDoc = firestore.onSnapshot(
       firestore.doc(db, 'users', user.uid),
       (snap) => {
-        this.remote = parseRemote(snap.data());
+        this.remote = { ...parseRemote(snap.data()), sessions: this.remoteSessions ?? undefined };
         this.hooks!.applyRemote(this.remote);
         if (!snap.metadata.hasPendingWrites && this.inFlight === 0 && !this.failed) this.markSynced();
         this.pushNow();
       },
       (e) => this.setStatus({ state: 'error', user, error: errorMessage(e) }),
     );
+    this.unsubscribeSessions = firestore.onSnapshot(
+      firestore.collection(db, 'users', user.uid, 'sessions'),
+      (snap) => {
+        const log: SessionLog = {};
+        snap.forEach((month) => {
+          if (isMonth(month.id)) Object.assign(log, parseSessions(month.data()));
+        });
+        this.remoteSessions = log;
+        if (!this.remote) return; // the user document's snapshot applies it when it comes
+        this.remote.sessions = log;
+        this.hooks!.applyRemote(this.remote);
+        this.pushNow();
+      },
+      (e) => this.sessionsUnavailable(e),
+    );
+  }
+
+  private sessionsUnavailable(e: unknown): void {
+    this.sessionsFailed = true;
+    console.warn(`Session log not synced: ${errorMessage(e)}`);
   }
 
   private pushNow(): void {
@@ -178,27 +213,46 @@ export class Cloud {
     this.pushTimer = null;
     const user = this.user;
     if (!user || !this.remote || !this.fb || !this.hooks || this.failed) return;
-    const changes = localChanges(this.hooks.getLocal(), this.remote);
-    if (!changes) return;
+    const local = this.hooks.getLocal();
+    const changes = localChanges(local, this.remote);
+    const sessions = this.sessionsFailed ? null : sessionChanges(local, this.remote);
+    if (!changes && !sessions) return;
     const { firestore, db } = this.fb;
-    // Count these as written so a second push before the echo doesn't resend them.
-    Object.assign(this.remote.progress, changes.progress);
-    if (changes.lessons) this.remote.lessons = { ...this.remote.lessons, ...changes.lessons };
-    if (changes.practice) this.remote.practice = { ...this.remote.practice, ...changes.practice };
-    if (changes.onboarding) this.remote.onboarding = changes.onboarding;
-    if (changes.streak) this.remote.streak = changes.streak;
-    if (changes.settings) Object.assign(this.remote, { settings: changes.settings, settingsUpdatedAt: changes.settingsUpdatedAt });
+    if (changes) {
+      // Count these as written so a second push before the echo doesn't resend them.
+      Object.assign(this.remote.progress, changes.progress);
+      if (changes.lessons) this.remote.lessons = { ...this.remote.lessons, ...changes.lessons };
+      if (changes.practice) this.remote.practice = { ...this.remote.practice, ...changes.practice };
+      if (changes.onboarding) this.remote.onboarding = changes.onboarding;
+      if (changes.settings) Object.assign(this.remote, { settings: changes.settings, settingsUpdatedAt: changes.settingsUpdatedAt });
+      // merge: true merges the progress map key by key, so other cards are untouched.
+      this.write(user, firestore.doc(db, 'users', user.uid), { ...changes, updatedAt: firestore.serverTimestamp() });
+    }
+    for (const [month, added] of Object.entries(sessions ?? {})) {
+      Object.assign(this.remote.sessions!, added);
+      // merge: true adds these sessions to the month's document and leaves the rest of it alone.
+      this.write(user, firestore.doc(db, 'users', user.uid, 'sessions', month), added, (e) => this.sessionsUnavailable(e));
+    }
+  }
+
+  /** Write with merge: true. A failure stops pushing (see `failed`), unless `onError` handles it. */
+  private write(user: CloudUser, ref: Parameters<Firebase['firestore']['setDoc']>[0], data: Record<string, unknown>, onError?: (e: unknown) => void): void {
+    const { firestore } = this.fb!;
     this.inFlight++;
     this.setStatus({ state: 'pending', user, lastSynced: this.lastSynced });
-    // merge: true merges the progress map key by key, so other cards are untouched.
     firestore
-      .setDoc(firestore.doc(db, 'users', user.uid), { ...changes, updatedAt: firestore.serverTimestamp() }, { merge: true })
+      .setDoc(ref, data, { merge: true })
       .then(() => {
         this.inFlight--;
-        if (this.user?.uid === user.uid && this.inFlight === 0) this.markSynced();
+        if (this.user?.uid === user.uid && this.inFlight === 0 && !this.failed) this.markSynced();
       })
       .catch((e) => {
         this.inFlight--;
+        if (onError) {
+          onError(e);
+          if (this.user?.uid === user.uid && this.inFlight === 0 && !this.failed) this.markSynced();
+          return;
+        }
         // Without this, Firestore's revert snapshot would trigger the same failing write forever.
         this.failed = true;
         if (this.user?.uid === user.uid) this.setStatus({ state: 'error', user, error: errorMessage(e) });
