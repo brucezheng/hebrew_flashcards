@@ -18,7 +18,7 @@ This is a *furtive Patah*. *Furtive* means sneaky (this is an English word, by t
 
 ### Why?
 
-The name was probably one syllable to begin with. In Arabic, a cousin of Hebrew, it's still said *nooh*, in one go. Then, due to the influence of the guttural ח, a vocal slide was introduced, *o-a*, and the Masoretes wrote it with a Patah. Over time it grew into a full vowel, until the name turned into two syllables: *NO-akh*.
+The name was probably one syllable to begin with. In Arabic, a cousin of Hebrew, it's still said *nooh*. Then, due to the influence of the guttural ח, a vocal slide was introduced, *o-a*, and the Masoretes wrote it with a Patah. Over time it grew into a full vowel, until the name turned into two syllables: *NO-akh*.
 
 ### The rules
 
