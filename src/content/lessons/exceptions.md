@@ -47,7 +47,7 @@ This occurs for a small set of words, but one of the words is very important. On
 
 That Kamats is a *kamats katan*, "small Kamats" (it's also called *kamats hatuf*, "hurried Kamats"). It's the very same mark as a regular Kamats, but it's said `o`.
 
-You're familiar with the reduced Kamats, which we taught as a Kamats with a Sheva next to it. But most Hebrew texts write כָּל with a regular Kamats anyway, so spotting the Sheva helps.
+You're familiar with the reduced Kamats, which we taught as a Kamats with a Sheva next to it. But most Hebrew texts write כָּל with a regular Kamats anyway.
 
 When the Masoretes added the vowel marks, Kamats was a single sound for them, close to the *aw* in *law*. Over the centuries, different communities said it differently:
 
