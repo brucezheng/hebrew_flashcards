@@ -97,6 +97,8 @@ export const UI_KEYS = [
   'quiz.word-letters-only',
   'quiz.word-vowel-slip',
   'quiz.word-vowel-left-out',
+  'quiz.word-furtive',
+  'quiz.word-divine-name',
   'quiz.word-yod-apostrophe',
   'quiz.het-tip',
   'quiz.word-variant-sound',
@@ -158,6 +160,8 @@ export const UI_KEYS = [
   'ra.sound',
   'ra.brand',
   'ra.brand-sound',
+  'demo.play',
+  'demo.replay',
 ] as const;
 
 export type UiKey = (typeof UI_KEYS)[number];

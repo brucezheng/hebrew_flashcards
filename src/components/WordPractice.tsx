@@ -21,12 +21,13 @@ import {
   specialCharacters,
   type LetterReading,
   type MixUp,
+  type PointedPart,
   type WordItem,
   type WordLetter,
   type WordPractice,
   wordVowelsNote,
 } from '../engine/words';
-import { findPointedMixUp, findVowelSlip, isLettersOnly, type VowelSlip } from '../engine/pointedWords';
+import { findFurtiveSwap, findPointedMixUp, findVowelSlip, isDivineNameSpelledOut, isLettersOnly, type VowelSlip } from '../engine/pointedWords';
 import { He, PlayButton } from './Hebrew';
 import { Translits } from './Translit';
 import { feedbackHead, isVariantMixUp, MixUpNote, TranslitAnswer, VariantNote, YodNote } from './TranslitAnswer';
@@ -87,6 +88,8 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
   const mixUp = answered && !right && !gaveUp ? (pointed ? findPointedMixUp : findMixUp)(item, answer, known, lookAlikes) : null;
   // One vowel read wrong, and everything else right: a near miss.
   const slip = answered && !right && !gaveUp && pointed && !mixUp ? findVowelSlip(item, answer) : null;
+  // A furtive Patah read after its letter (`ruẖa` for רוּחַ): a near miss too.
+  const furtive = answered && !right && !gaveUp && pointed && !mixUp && !slip ? findFurtiveSwap(item, answer) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
   const shapes = answered && !right && !mixUp && !gaveUp ? findShapeReadings(item, answer) : null;
   // More about what the word means, for the few that need it, shown under the meaning.
@@ -114,6 +117,12 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
   const sendBack = (typed: string) => {
     if (letterOnly && isRight(item, typed)) return null;
     // The letters without their vowels, as every practice before this one: the vowels count here.
+    // God's name read by its letters (`yehvah`): it's read as another word, which is knowing the custom.
+    if (isDivineNameSpelledOut(item, typed)) return (
+        <div data-testid="word-divine-name">
+          <Markdown copy={ui('quiz.word-divine-name')} />
+        </div>
+      );
     if (pointed) return isLettersOnly(item, typed) ? (
         <div data-testid="word-letters-only">
           <Markdown copy={ui('quiz.word-letters-only')} />
@@ -191,6 +200,7 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
             letterOnly={letterOnly}
             mixUp={mixUp}
             slip={slip}
+            furtive={furtive}
             shapes={!!shapes}
             note={wordNote}
           />
@@ -212,6 +222,7 @@ function WordFeedback({
   letterOnly,
   mixUp,
   slip,
+  furtive,
   shapes,
   note,
 }: {
@@ -227,6 +238,8 @@ function WordFeedback({
   mixUp: MixUp | null;
   /** One vowel read wrong, in a word read with its vowels. */
   slip: VowelSlip | null;
+  /** A furtive Patah read after its letter. */
+  furtive: PointedPart | null;
   /** Yod typed as an apostrophe. */
   shapes: boolean;
   /** More about what the word means (src/content/word-notes.md), if it has any. */
@@ -246,7 +259,7 @@ function WordFeedback({
   const yodNoted = shapes && seen.has(YOD);
   return (
     <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{gaveUp ? "Here's how it reads" : feedbackHead(right, !!mixUp || !!slip || shapes)}</p>
+      <p className="feedback-head">{gaveUp ? "Here's how it reads" : feedbackHead(right, !!mixUp || !!slip || !!furtive || shapes)}</p>
       <p className="word-answer">
         <He className="inline-he">{item.word}</He> is <strong className="word-translit">{shown}</strong>
       </p>
@@ -258,8 +271,9 @@ function WordFeedback({
           {note && <Markdown copy={note} />}
         </div>
       )}
-      {/* Letter by letter, right to left like the word, each marked. After "I don't know" the notes below have it all. */}
-      {!gaveUp && !letterOnly && (
+      {/* Letter by letter, right to left like the word, each marked. After "I don't know" the notes below have it all.
+          The divine name is read as another word, so there are no letters to break it into. */}
+      {!gaveUp && !letterOnly && !item.pointed?.divine && (
         <ol className="breakdown" dir="rtl" aria-label="Letter by letter">
           {readings.map((r, i) => (
             <BreakdownLetter key={i} reading={r} />
@@ -268,12 +282,18 @@ function WordFeedback({
       )}
       {mixUp && !mixUpNoted && <MixUpNote mixUp={mixUp} />}
       {slip && <VowelSlipNote item={item} slip={slip} />}
+      {furtive && <FurtiveNote item={item} part={furtive} />}
       {shapes && !yodNoted && <YodNote />}
       {toLearn.length > 0 && (
         <ul className="letter-notes" dir="rtl" aria-label="Letters to look at again" data-testid="letter-notes">
           {toLearn.map((l) => (
             <li key={l.letter}>
-              <LetterNote letter={l} mixUp={mixUp?.letter.letter === l.letter ? mixUp : null} yod={shapes && l.letter === YOD} />
+              <LetterNote
+                letter={l}
+                mixUp={mixUp?.letter.letter === l.letter ? mixUp : null}
+                yod={shapes && l.letter === YOD}
+                divine={!!item.pointed?.divine}
+              />
             </li>
           ))}
         </ul>
@@ -319,7 +339,18 @@ function BreakdownLetter({ reading }: { reading: LetterReading }) {
  * to say it, then why it was a near miss, if it was: read as its look-alike
  * (and the hint telling them apart), or Yod typed as an apostrophe.
  */
-function LetterNote({ letter, mixUp, yod }: { letter: WordLetter; mixUp: MixUp | null; yod: boolean }) {
+function LetterNote({
+  letter,
+  mixUp,
+  yod,
+  divine = false,
+}: {
+  letter: WordLetter;
+  mixUp: MixUp | null;
+  yod: boolean;
+  /** The divine name: only its main reading, since adonai and 'adonay are just accepted, not taught. */
+  divine?: boolean;
+}) {
   const hint = mixUp && findCopy('look-alikes.md', lookAlikeKey(mixUp.letter.letter, mixUp.readAs.letter));
   return (
     <div className="letter-note" dir="ltr" data-letter={letter.letter}>
@@ -330,7 +361,7 @@ function LetterNote({ letter, mixUp, yod }: { letter: WordLetter; mixUp: MixUp |
           {letter.hebrewName && <PlayButton text={letter.hebrewName} label={`Say ${letter.name}`} />}
         </p>
         <p className="letter-note-sound">
-          <Translits readings={readingsOf(letter)} /> {letter.sound}
+          <Translits readings={divine ? [letter.translit] : readingsOf(letter)} /> {letter.sound}
         </p>
         {mixUp && (
           <div className="letter-note-why" data-testid="word-mixup">
@@ -369,7 +400,7 @@ function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
   const { part } = slip;
   const blanks: Record<string, string> = {
     letter: item.letters[slip.index].letter,
-    typed: part.letter.translit + slip.typed,
+    typed: part.furtive ? slip.typed + part.letter.translit : part.letter.translit + slip.typed,
     vowel: part.vowel?.name ?? '',
     translit: part.vowel?.translit ?? '',
   };
@@ -378,6 +409,16 @@ function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
   const text = Object.entries(blanks).reduce((t, [blank, value]) => t.replaceAll(`{${blank}}`, value), ui(key).text);
   return (
     <div className="word-mixup" data-testid="word-vowel-slip">
+      <RichText text={text} />
+    </div>
+  );
+}
+
+/** "That Patah at the end is a furtive one…": a furtive Patah read after its letter. */
+function FurtiveNote({ item, part }: { item: WordItem; part: PointedPart }) {
+  const text = ui('quiz.word-furtive').text.replaceAll('{letter}', part.letter.letter).replaceAll('{answer}', item.translit);
+  return (
+    <div className="word-mixup" data-testid="word-furtive">
       <RichText text={text} />
     </div>
   );

@@ -300,7 +300,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
       const toWord = (w: WordBankEntry) => {
         try {
           // Read with its vowels: the shevas say which Shevas are said (src/engine/pointedWords.ts).
-          if (lesson.vowels && w.shevas !== undefined) return pointedWordItem({ ...w, shevas: w.shevas }, lessonTable, vowels);
+          if (w.shevas !== undefined) return pointedWordItem({ ...w, shevas: w.shevas }, lessonTable, vowels);
           return wordItem(w, lessonTable);
         } catch (e) {
           throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
@@ -353,12 +353,15 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         const read = asWritten.size ? letterTable(letters, asWritten) : table;
         const items = exercise.words.map((w) => {
           try {
-            return wordItem(w, read);
+            // Read with its vowels (Vowel Mark Exceptions): see src/engine/pointedWords.ts.
+            return w.shevas !== undefined ? pointedWordItem({ ...w, shevas: w.shevas }, read, vowels) : wordItem(w, read);
           } catch (e) {
             throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
           }
         });
-        const marked = items.flatMap((w) => w.letters.map((l) => l.letter)).filter((l) => Array.from(l).some(isMark) || asWritten.has(l));
+        // A word read with its vowels counts its letters without them; the divine name isn't read by its letters.
+        const lettersOf = (w: WordItem) => (w.pointed ? (w.pointed.divine ? [] : w.pointed.parts.map((p) => p.letter)) : w.letters);
+        const marked = items.flatMap((w) => lettersOf(w).map((l) => l.letter)).filter((l) => Array.from(l).some(isMark) || asWritten.has(l));
         // Every letter an answer can read one as, each once: the card a practice taught replaces the letter as first taught.
         const byId = new Map([...known, ...practised, ...marked.map(noted)].map((k) => [k.id, k]));
         return { kind: 'words', source: exercise.source, words: items, known: [...byId.values()] };

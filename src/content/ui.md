@@ -226,6 +226,14 @@ You read {letter} as `{typed}`. {vowel} is `{translit}`.
 
 You read {letter} without its vowel. {vowel} is `{translit}`.
 
+## quiz.word-furtive
+
+That Patah at the end is a furtive one, so it's said before the {letter}: `{answer}`.
+
+## quiz.word-divine-name
+
+These four letters are God's name, and they're read as another word: `adonay` "my Lord". Type that, and try again.
+
 ## quiz.word-reversed
 
 The letters are all there, just read left to right! Hebrew goes the other way, so start with the letter on the right and try again.
@@ -483,3 +491,11 @@ NIKE
 ## ra.brand-sound
 
 NY-kee
+
+## demo.play
+
+Play
+
+## demo.replay
+
+Replay

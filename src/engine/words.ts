@@ -37,9 +37,10 @@ export interface WordItem {
   /**
    * A word read with its vowels (src/engine/pointedWords.ts): each of `letters`
    * is a letter with its vowel (בָּ `ba`). `parts` has, for each, its letter's
-   * own readings and its vowel, if it has one that's said.
+   * own readings and its vowel, if it has one that's said. `divine`: the
+   * divine name, read as another word (יְהוָה `adonay`), so it's one part.
    */
-  pointed?: { parts: PointedPart[] };
+  pointed?: { parts: PointedPart[]; divine?: boolean };
 }
 
 /** One letter of a word read with its vowels: how the letter alone is typed, and its vowel. */
@@ -50,6 +51,8 @@ export interface PointedPart {
   vowel?: { sign: string; name: string; translit: string };
   /** Every way its vowel is typed: [''] for none, ['e', ''] for a Sheva that's often not said. */
   sounds: string[];
+  /** A furtive Patah: said before its letter, not after (רוּחַ `ruaẖ`). */
+  furtive?: boolean;
 }
 
 /** Every way a letter is rightly written: its transliteration, then any others (ב: b, v). */

@@ -4855,6 +4855,146 @@ tbody th {
   border-color: var(--muted);
 }
 
+/* The divine name demo (DivineNameDemo.tsx): Adonay's vowel marks moving onto
+   God's name. Resting styles are the finished picture; Adonay is only seen while
+   it plays. */
+.dn-demo {
+  margin: 1.5em 0;
+  text-align: center;
+}
+
+.dn-stage {
+  padding: 0.5rem 0;
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.dn-waiting {
+  visibility: hidden;
+}
+
+.dn-word {
+  position: relative;
+  font-size: clamp(3rem, 12vw, 4.5rem);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.dn-to {
+  display: inline-block;
+}
+
+/* Adonay, over God's name, centred the same way (the demo moves it aside). */
+.dn-from {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+/* Sits on the baseline, so the demo can measure where it is. */
+.dn-baseline {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+.dn-glyph {
+  position: relative;
+  display: inline-block;
+}
+
+/* The letter with its mark, in red, under the bare letter in ink: only the mark shows red. */
+.dn-marks {
+  display: inline-block; /* so it can move */
+  color: var(--mark);
+}
+
+.dn-marks + .dn-letter {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.dn-from,
+.dn-from .dn-marks {
+  opacity: 0;
+}
+
+.dn-under {
+  position: relative;
+}
+
+/* God's name's label before it gets Adonay's marks, over where the reading ends up. */
+.dn-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  opacity: 0;
+}
+
+.dn-translit {
+  color: var(--muted);
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+  line-height: 1.3;
+}
+
+.dn-translit .dn-red {
+  color: var(--mark);
+}
+
+.dn-gloss {
+  color: var(--muted);
+  font-size: clamp(1.2rem, 4vw, 1.5rem);
+  font-style: italic;
+}
+
+/* The Adonay Elohim demo (AdonayElohimDemo.tsx): Adonay and God's name side by
+   side, Adonay first (on the right), with Elohim over God's name. Resting styles
+   are the finished picture; Elohim is only seen while it plays. */
+.ae-stage {
+  overflow: hidden; /* Adonay and Elohim slide out of it */
+}
+
+.ae-row {
+  display: flex;
+  direction: rtl;
+  justify-content: center;
+  gap: clamp(1.5rem, 8vw, 3rem);
+}
+
+.ae-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ae-word {
+  position: relative;
+  font-size: clamp(2.2rem, 9.5vw, 4.5rem); /* so Elohim and God's name fit side by side on a phone */
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.ae-name {
+  display: inline-block;
+}
+
+/* Elohim, centred over God's name (it's wider). */
+.ae-elohim {
+  position: absolute;
+  top: 0;
+  left: -5em;
+  right: -5em;
+  text-align: center;
+}
+
+.ae-elohim,
+.ae-elohim .dn-marks {
+  opacity: 0;
+}
+
 /* The letter card tour (LetterCardTour.tsx): Bet's card, with a ring around one
    part at a time and a tooltip beside it explaining that part. */
 .card-tour {

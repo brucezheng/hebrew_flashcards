@@ -27,6 +27,9 @@
 // `marks: 'red'` on a word colours only its
 // dots (the dagesh), and the letters stay black. `base: true` colours only the
 // letter itself, and leaves the marks on it in the ink colour.
+// `vowel: true` colours only the vowel mark on the `red` letter, and leaves the
+// letter and any dagesh on it in the ink colour. `vowels: true` colours every
+// vowel mark in the word. `translitRed` can be a list, to colour more than one.
 //
 // An image with `sounds` shows English words left to right, one letter in red
 // (`red`, its 0-based index) and the sound that letter makes underneath.
@@ -106,6 +109,31 @@ const IMAGES = [
         [{ text: 'אֳ', name: 'Hataf kamats', marks: 'sheva' }],
       ],
     },
+  },
+  // Vowel Mark Exceptions: an example at the top of each exception's page, with
+  // the vowel mark that breaks the rule and the vowel it's read as in red. God's
+  // name shows every vowel mark and the vowels they stand for, since they're
+  // another word's vowels (Elohim's Holam is left out of יֱהוִה, so its o stays
+  // grey). Adonay, read as written, stays in ink.
+  {
+    file: 'furtive-patah.png',
+    words: [{ text: 'נֹחַ', red: 1, vowel: true, translit: 'noaẖ', translitRed: 2, gloss: 'Noah' }],
+  },
+  {
+    file: 'kamats-katan.png',
+    words: [{ text: 'כָּל', red: 0, vowel: true, translit: 'kol', translitRed: 1, gloss: 'all, every' }],
+  },
+  {
+    file: 'divine-name.png',
+    words: [{ text: 'יְהוָה', vowels: true, translit: 'adonay', translitRed: [0, 4], gloss: 'my Lord' }],
+  },
+  // God's bare letters right after the word Adonay: how is it read there?
+  {
+    file: 'adonay-yhwh.png',
+    words: [
+      { text: 'אֲדֹנָי', translit: 'adonay', gloss: 'my Lord' },
+      { text: 'יהוה', translit: '?' },
+    ],
   },
   // English with the vowels left out, then filled back in.
   { file: 'no-vowels-english.png', filled: { short: 'Lrg Drnk n Hmbrgr', full: 'Large Drink and Hamburger' } },
@@ -417,7 +445,8 @@ const graphemes = (s) => [...new Intl.Segmenter(undefined, { granularity: 'graph
 /** Colour one letter. `grapheme` keeps a dagesh with its letter. */
 function paint(text, index, grapheme) {
   const parts = grapheme ? graphemes(text) : Array.from(text);
-  return parts.map((part, i) => (i === index ? `<span style="color:${RED}">${escape(part)}</span>` : escape(part))).join('');
+  const hit = (i) => (Array.isArray(index) ? index.includes(i) : i === index);
+  return parts.map((part, i) => (hit(i) ? `<span style="color:${RED}">${escape(part)}</span>` : escape(part))).join('');
 }
 
 /** Colour the base letter of one grapheme, and leave its marks in the ink colour. */
@@ -430,6 +459,21 @@ function paintBase(text, index) {
     })
     .join('');
 }
+
+/** A vowel point (Sheva to Kubbuts, Holam haser for vav, and kamats katan). */
+const VOWEL_POINT = /[\u05B0-\u05BB\u05C7]/g;
+
+/**
+ * Colour only the vowel mark on one letter (or every vowel mark, with no index):
+ * the pointed text in red, with the same text in ink on top, less those vowel
+ * marks. Marks have no width, so the two line up and only those marks show red.
+ */
+const redVowel = (text, index) => {
+  const ink = graphemes(text)
+    .map((part, i) => (index === undefined || i === index ? part.replace(VOWEL_POINT, '') : part))
+    .join('');
+  return `<span class="stack"><span style="color:${RED}">${escape(text)}</span><span class="top">${escape(ink)}</span></span>`;
+};
 
 /** Red marks: the pointed text in red, with the bare letters in ink exactly on top, so only the marks show red. */
 const redMarks = (text) => `<span class="stack"><span style="color:${RED}">${escape(text)}</span><span class="top">${escape(stripMarks(text))}</span></span>`;
@@ -561,7 +605,7 @@ function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, f
   }
   if (words) {
     const cells = words
-      .map(({ text, red, translit, translitRed, gloss, marks: wordMarks, base, letterSounds }) => {
+      .map(({ text, red, translit, translitRed, gloss, marks: wordMarks, base, vowel, vowels, letterSounds }) => {
         // Red marks: pointed text in red, bare letters in black on top, so only the dot shows red.
         const word = letterSounds
           ? `<div class="spelled" dir="rtl" lang="he">${graphemes(text)
@@ -572,8 +616,10 @@ function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, f
               .join('')}</div>`
           : wordMarks === 'red'
             ? `<div class="stack he" lang="he"><div style="color:${RED}">${escape(text)}</div><div class="top">${escape(stripMarks(text))}</div></div>`
-            : `<div class="he" lang="he">${base ? paintBase(text, red) : paint(text, red, true)}</div>`;
-        return `<div class="cell">${word}<div class="lat">${paint(translit, translitRed)}</div><div class="gloss">"${escape(gloss)}"</div></div>`;
+            : `<div class="he" lang="he">${vowels ? redVowel(text) : vowel ? redVowel(text, red) : base ? paintBase(text, red) : paint(text, red, true)}</div>`;
+        // No gloss leaves its line empty, so the words still line up.
+        const glossLine = gloss === undefined ? '&nbsp;' : `"${escape(gloss)}"`;
+        return `<div class="cell">${word}<div class="lat">${paint(translit, translitRed)}</div><div class="gloss">${glossLine}</div></div>`;
       })
       .join('');
     return `<div class="card words"><div class="row" dir="rtl">${cells}</div></div>`;
