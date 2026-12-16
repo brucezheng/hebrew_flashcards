@@ -362,7 +362,7 @@ days
 
 ## streak.recent
 
-The last 12 weeks
+Streak history
 
 ## streak.legend-high
 
