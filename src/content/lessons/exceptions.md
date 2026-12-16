@@ -61,7 +61,7 @@ So kamats katan isn't a different mark. It's a spot where two traditions that ha
 This one is tough because there isn't a simple diagnostic for when it happens. Here are two helpful clues though:
 
 - **כָּל joined to the next word.** כָּל almost always comes with a little dash (a maqaf) tying it to the next word: כָּל־הָאָרֶץ `kol ha'arets` "all the earth". That's `kol`.
-- **A Kamats right before a Sheva.** This is where vocal and silent Sheva come in. If the Sheva is silent, the Kamats is a kamats katan, like קָדְשִׁי `kodshi` "my holiness" in Psalm 2:6. If the Sheva is vocal, it's a regular Kamats, like הָיְתָה `hayeta` "it was". The syllable lessons will show you how to tell the two Shevas apart.
+- **A Kamats right before a silent Sheva.** For example, there is קָדְשִׁי `kodshi` "my holiness" in Psalm 2:6. You haven't learned how to tell the difference between silent and vocal Sheva yet, so you'll have to wait on that.
 
 Until then, it's fine to learn these as words. Just be aware it can happen.
 
