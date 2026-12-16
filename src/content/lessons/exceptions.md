@@ -80,7 +80,7 @@ Until then, it's fine to learn these as words. Just be aware it can happen.
 - True: Ashkenazi readers say every Kamats as *o*.
   That's part of why Shabbat is *Shabbos* in Yiddish.
 - False: You can always tell a kamats katan from the letters and vowel marks alone.
-  Not always. לְאָכְלָה `le'okhla` "for food" and אָכְלָה `akhela` "she ate" have the same letters and vowel marks. Printed Bibles add a tiny line, a meteg, to "she ate", but this course leaves it out.
+  Not always. אָכְלָה `okhla` "food" and אָכְלָה `akhela` "she ate" have the same letters and vowel marks. Printed Bibles add a tiny line, a meteg, to "she ate", but this course leaves it out.
 
 ## The Divine Name
 

@@ -320,6 +320,9 @@ export function findFurtiveSwap(item: WordItem, answer: string): PointedPart | n
   return new RegExp(`^${before}${anyOf(readingsOf(letter))}${anyOf(sounds)}$`).test(typed) ? parts[i] : null;
 }
 
+/** What else the Divine Name page says people call God's name. */
+const OTHER_NAMES = new Set(['hashem', 'lord', 'thelord']);
+
 /**
  * The divine name read by its letters and vowel marks (`yehvah`, `yhvh`),
  * not as the word said in its place. It's knowing the custom, not reading the
@@ -327,5 +330,8 @@ export function findFurtiveSwap(item: WordItem, answer: string): PointedPart | n
  */
 export function isDivineNameSpelledOut(item: WordItem, answer: string): boolean {
   if (!item.pointed?.divine) return false;
-  return /^y[aeiou]*h[aeiou]*[vwou][aeiou]*h?$/.test(normalizeAnswer(answer));
+  const typed = normalizeAnswer(answer);
+  // Its letters as a name (yhwh, yahweh, and jehovah, which the lesson tells of),
+  // or another word people say for it (hashem, the LORD).
+  return /^[yj][aeiou]*h[aeiou]*[vwou][aeiou]*h?$/.test(typed) || OTHER_NAMES.has(typed);
 }

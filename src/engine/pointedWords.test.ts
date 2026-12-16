@@ -246,7 +246,7 @@ describe('Vowel Mark Exceptions', () => {
   });
 
   it('sends back the divine name read by its letters, without counting it', () => {
-    for (const typed of ['yehvah', 'yhvh', 'yahweh', 'yhwh']) expect(isDivineNameSpelledOut(exception('יְהוָה'), typed), typed).toBe(true);
+    for (const typed of ['yehvah', 'yhvh', 'yahweh', 'yhwh', 'jehovah', 'Hashem', 'the LORD']) expect(isDivineNameSpelledOut(exception('יְהוָה'), typed), typed).toBe(true);
     expect(isDivineNameSpelledOut(exception('יְהוָה'), 'adonay')).toBe(false);
     expect(isDivineNameSpelledOut(exception('רוּחַ'), 'yhvh')).toBe(false);
     expect(isLettersOnly(exception('יְהוָה'), 'yhvh')).toBe(false);
