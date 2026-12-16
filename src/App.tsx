@@ -64,7 +64,7 @@ export function App() {
   const now = Date.now();
   const today = dayKey(now);
   const days = useMemo(() => dayCounts(saved.sessions), [saved.sessions]);
-  const streak = deriveStreak(days, today);
+  const streak = useMemo(() => deriveStreak(days, today), [days, today]);
 
   const savedRef = useRef(saved);
   savedRef.current = saved;
