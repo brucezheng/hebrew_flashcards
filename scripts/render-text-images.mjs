@@ -114,7 +114,7 @@ const IMAGES = [
   // the vowel mark that breaks the rule and the vowel it's read as in red. God's
   // name shows every vowel mark and the vowels they stand for, since they're
   // another word's vowels (Elohim's Holam is left out of יֱהוִה, so its o stays
-  // grey). Adonay YHWH shows Adonay the same way.
+  // grey). Adonay, read as written, stays in ink.
   {
     file: 'furtive-patah.png',
     words: [{ text: 'נֹחַ', red: 1, vowel: true, translit: 'noaẖ', translitRed: 2, gloss: 'Noah' }],
@@ -131,7 +131,7 @@ const IMAGES = [
   {
     file: 'adonay-yhwh.png',
     words: [
-      { text: 'אֲדֹנָי', vowels: true, translit: 'adonay', translitRed: [0, 2, 4], gloss: 'my Lord' },
+      { text: 'אֲדֹנָי', translit: 'adonay', gloss: 'my Lord' },
       { text: 'יהוה', translit: '?' },
     ],
   },

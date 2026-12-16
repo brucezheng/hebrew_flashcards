@@ -6,16 +6,16 @@
 // Hataf seggol and Hirik move over under God's name (the Holam drops out, and
 // the o of elohim goes grey), and the YHWH label fades. Then Elohim slides back
 // out, leaving its reading, God's name moves back with it, and Adonay slides
-// back in: אֲדֹנָי יֱהוִה, read adonay elohim, every vowel mark and the vowel
-// it stands for in red. That's also the page's own layout. How the marks move,
+// back in: אֲדֹנָי יֱהוִה, read adonay elohim, with God's name's vowel marks and
+// the vowels they stand for in red (Adonay's stay in ink: it's read as written). That's also the page's own layout. How the marks move,
 // and the Play button, are in wordDemo.tsx.
 
 import { useRef } from 'react';
 import type { DemoProps } from './demos';
 import { centre, clipMarks, EASE_IN_OUT, PlayButton, timeline, usePlayer, Word, x, type Glyph } from './wordDemo';
 
-/** אֲדֹנָי, a letter at a time, right to left. */
-const ADONAY: Glyph[] = [{ letter: 'א', mark: 'ֲ' }, { letter: 'ד', mark: 'ֹ', place: 'above' }, { letter: 'נ', mark: 'ָ' }, { letter: 'י' }];
+/** Adonay is read as written, so its marks stay in ink: only Elohim's, on God's name, are picked out. */
+const ADONAY = 'אֲדֹנָי';
 /** אֱלֹהִים, the same way. Its Holam sits beside the Lamed's top. */
 const ELOHIM: Glyph[] = [{ letter: 'א', mark: 'ֱ' }, { letter: 'ל', mark: 'ֹ', place: 'beside' }, { letter: 'ה', mark: 'ִ' }, { letter: 'י' }, { letter: 'ם' }];
 /** יֱהוִה, with Elohim's vowels. */
@@ -30,7 +30,7 @@ interface Reading {
   red: Set<number>;
   gloss: string;
 }
-const ADONAY_READING: Reading = { sounds: ['a', 'd', 'o', 'n', 'a', 'y'], red: new Set([0, 2, 4]), gloss: '"my Lord"' };
+const ADONAY_READING: Reading = { sounds: ['a', 'd', 'o', 'n', 'a', 'y'], red: new Set(), gloss: '"my Lord"' };
 /** elohim: its o is red only until the Holam drops out. */
 const ELOHIM_READING: Reading = { sounds: ['e', 'l', 'o', 'h', 'i', 'm'], red: new Set([0, 4]), gloss: '"God"' };
 const DROPPED_SOUND = 2;
@@ -208,7 +208,9 @@ export function AdonayElohimDemo({ alt }: Pick<DemoProps, 'alt'>) {
           {/* Adonay, read first, on the right. */}
           <div className="ae-cell ae-adonay">
             <div className="ae-word">
-              <Word glyphs={ADONAY} className="ae-static" />
+              <span className="he" dir="rtl" lang="he">
+                {ADONAY}
+              </span>
             </div>
             <ReadingLines reading={ADONAY_READING} />
           </div>
