@@ -190,6 +190,13 @@ export interface LessonDef {
    * so a learner meets the new words before the lesson is complete.
    */
   freshInPlan?: { seen: WordBankEntry[]; count: number };
+  /**
+   * 'words' lessons: words dealt in turn to the first `rounds` rounds, which
+   * always ask them, so they all come up early (each must be in the bank). The
+   * rest of those rounds, and every round after, are drawn as usual, with no
+   * planned rounds.
+   */
+  earlyRounds?: { words: WordBankEntry[]; rounds: number };
 }
 
 /**

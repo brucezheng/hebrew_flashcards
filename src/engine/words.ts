@@ -710,6 +710,23 @@ export function plannedRounds(
 }
 
 /**
+ * The plan for a words lesson's round, given how many rounds were done before
+ * it, or none for a round drawn at random. A lesson with `early` words (a list
+ * per round, NFC, as in the bank) asks each round's in that round, the rest of
+ * it drawn as usual, and plans nothing after them. Otherwise the first
+ * PLANNED_ROUNDS rounds are planned (see plannedRounds).
+ */
+export function roundPlan(
+  bank: WordItem[],
+  round: number,
+  { size, order, fresh, early }: { size?: number; order?: WordOrder; fresh?: FreshWords; early?: string[][] } = {},
+): PlannedRound | undefined {
+  // A round count that isn't one (from bad saved data) gets no plan, so the round still starts.
+  if (early) return early[round]?.length ? { required: bank.filter((w) => early[round].includes(w.word)), filler: [] } : undefined;
+  return plannedRounds(bank, undefined, size, { order, fresh })[round];
+}
+
+/**
  * A round of words, easiest first (see easiestFirst) or shuffled (`order`). With a plan: its
  * required words, then words missed earlier (as many as fit), then its filler.
  * Without one: the missed words, then fresh ones picked from the bank, by the
