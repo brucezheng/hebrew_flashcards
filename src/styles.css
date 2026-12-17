@@ -4346,8 +4346,10 @@ button.streak-badge.level-high {
   inset: -0.5rem 0 100% 0;
 }
 
+/* On a line of its own under the hint, whether or not the progress bar sits between them. */
 .streak-hint-link {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   margin-top: 0.5rem;
   color: var(--accent);
   font-weight: 600;
