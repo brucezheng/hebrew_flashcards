@@ -97,6 +97,7 @@ describe('content files', () => {
     }
     expect(demoWordItem('הַכּוֹכָבִים')).toBeNull();
     expect(demoWordItem('הַשָּׁמַיִם', true)?.translit).toBe('hashamayim');
+    expect(demoWordItem('יַצְלִיחַ', true)?.translit).toBe('yatsliaẖ');
     expect(demoWordItem('שָׁלוֹם', true)).toBeNull();
   });
 

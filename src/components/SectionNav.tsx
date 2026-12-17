@@ -59,10 +59,10 @@ function BookIcon() {
   );
 }
 
-/** A target: practice aims at a skill. */
-function TargetIcon() {
+/** A target: practice aims at a skill. Also on a practice's intro, beside how far along it is. */
+export function TargetIcon({ className = 'section-icon' }: { className?: string }) {
   return (
-    <svg className="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="12" cy="12" r="9" />
       <circle cx="12" cy="12" r="5" />
       <circle cx="12" cy="12" r="1" />
