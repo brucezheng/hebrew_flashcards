@@ -721,7 +721,8 @@ export function roundPlan(
   round: number,
   { size, order, fresh, early }: { size?: number; order?: WordOrder; fresh?: FreshWords; early?: string[][] } = {},
 ): PlannedRound | undefined {
-  if (early) return round < early.length ? { required: bank.filter((w) => early[round].includes(w.word)), filler: [] } : undefined;
+  // A round count that isn't one (from bad saved data) gets no plan, so the round still starts.
+  if (early) return early[round]?.length ? { required: bank.filter((w) => early[round].includes(w.word)), filler: [] } : undefined;
   return plannedRounds(bank, undefined, size, { order, fresh })[round];
 }
 

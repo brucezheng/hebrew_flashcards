@@ -707,6 +707,8 @@ describe('Sight Reading Vowels 2', () => {
       expect(new Set(round.words).size).toBe(round.words.length);
     });
     expect(roundPlan(lesson.words, early.length, rounds)).toBeUndefined();
+    // Bad saved data: still a round, with no plan.
+    for (const bad of [-1, 1.5, NaN]) expect(roundPlan(lesson.words, bad, rounds)).toBeUndefined();
   });
 });
 
