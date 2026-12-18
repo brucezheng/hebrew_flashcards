@@ -640,6 +640,21 @@ export function sectionShown(section: Section, done: Record<string, unknown>, ch
   return !sectionFinished(section, done);
 }
 
+/**
+ * The learner's choices after showing or hiding a section by hand. A choice
+ * that matches what the outline would do anyway isn't kept, so a section
+ * opened and closed again partway through still hides once it's finished.
+ */
+export function chooseSection(
+  choices: Record<string, boolean>,
+  section: Section,
+  done: Record<string, unknown>,
+  shown: boolean,
+): Record<string, boolean> {
+  const rest = Object.fromEntries(Object.entries(choices).filter(([id]) => id !== section.id));
+  return shown === !sectionFinished(section, done) ? rest : { ...rest, [section.id]: shown };
+}
+
 /** Every lesson in the section and its subsections is done (false if it has none yet). */
 export function sectionFinished(section: Section, done: Record<string, unknown>): boolean {
   const all = lessonsIn([section]);

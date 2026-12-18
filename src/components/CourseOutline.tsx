@@ -14,10 +14,10 @@ interface Props {
   upNext?: string;
   /** The lesson to complete before this one opens, if it's locked. */
   lockOf: (lesson: Lesson) => Lesson | undefined;
-  /** Sections shown or hidden by hand, by ID (Settings.sections). */
+  /** Sections shown or hidden by hand, by ID (loadSectionChoices). */
   shown: Record<string, boolean>;
   /** Show or hide a section's lessons. */
-  onToggle: (sectionId: string, shown: boolean) => void;
+  onToggle: (section: Section, shown: boolean) => void;
 }
 
 /**
@@ -41,6 +41,8 @@ function SectionView(props: Props & { section: Section; depth: number }) {
   const finished = all.filter((l) => done[l.id]).length;
   const complete = sectionFinished(section, done);
   const open = sectionShown(section, done, shown);
+  // Hidden by hand with the next lesson in it: say so, as its tile isn't there to.
+  const holdsNext = !open && upNext !== undefined && all.some((l) => l.id === upNext);
   const Heading = depth === 0 ? 'h3' : 'h4';
   const body = `section-body-${section.id}`;
   return (
@@ -51,7 +53,7 @@ function SectionView(props: Props & { section: Section; depth: number }) {
           className="section-toggle"
           aria-expanded={open}
           aria-controls={body}
-          onClick={() => onToggle(section.id, !open)}
+          onClick={() => onToggle(section, !open)}
         >
           <Chevron />
           <span className="section-heading-text">
@@ -67,6 +69,7 @@ function SectionView(props: Props & { section: Section; depth: number }) {
             ) : (
               <span className="section-status">{all.length === 0 ? 'Coming soon' : `${finished} of ${all.length} done`}</span>
             )}
+            {holdsNext && <span className="section-next">Up next inside</span>}
           </span>
         </button>
       </Heading>

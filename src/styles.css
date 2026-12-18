@@ -811,6 +811,13 @@ h4.section-title {
   color: var(--muted);
 }
 
+/* A section hidden by hand that holds the next lesson, as a lesson tile's "Up next". */
+.section-next {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
 /* Every lesson in the section done: a check in a filled circle, like a done lesson's. */
 .section-status.finished {
   display: inline-flex;

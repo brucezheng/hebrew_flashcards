@@ -23,6 +23,7 @@ import {
   isSyllableRight,
   lessonPageCount,
   lessonsIn,
+  chooseSection,
   sectionFinished,
   sectionShown,
   letterWord,
@@ -303,6 +304,18 @@ describe('hiding sections', () => {
     // Choices for other sections, or none saved, change nothing.
     expect(sectionShown(intro, doneAll(intro), { letters: true })).toBe(false);
     expect(sectionShown(intro, {}, undefined)).toBe(true);
+  });
+
+  it('keeps only choices that differ from what the outline would do', () => {
+    const partway = { 'letters-intro': { completedAt: 1 } };
+    // Hidden partway through, then shown again: back to automatic, so it still hides once finished.
+    const hidden = chooseSection({}, letters, partway, false);
+    expect(hidden).toEqual({ letters: false });
+    expect(chooseSection(hidden, letters, partway, true)).toEqual({});
+    // A finished section opened to look back at stays open; hiding it again forgets that.
+    const opened = chooseSection({ introduction: true }, letters, doneAll(letters), true);
+    expect(opened).toEqual({ introduction: true, letters: true });
+    expect(chooseSection(opened, letters, doneAll(letters), false)).toEqual({ introduction: true });
   });
 
   it('keeps a section with no lessons yet shown', () => {
