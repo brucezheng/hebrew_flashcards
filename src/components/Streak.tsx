@@ -26,11 +26,22 @@ const FLAME = 'M12 1.5c.9 3.4-.4 5.6-2.2 7.6C8 11.1 5.5 13.2 5.5 16.6c0 3.4 2.9 
 /** The bright core of a hot fire and up, inside the flame. */
 const CORE = 'M12.3 11.2c.4 1.9-.3 3-1.2 4-.8.9-1.6 1.8-1.6 3.1 0 1.6 1.2 2.7 2.6 2.7s2.6-1.1 2.6-2.7c0-1.2-.6-2.1-1.2-2.8-.2.8-.6 1.3-1.1 1.6.3-2-.1-3.7-.1-5.9Z';
 
+/** Super-super-hot's sparkles: where each sits around the flame, and its size. */
+const SPARKS: [number, number, number][] = [
+  [4, 7.4, 3.1],
+  [19.8, 4.2, 2.5],
+  [20.4, 13.2, 1.9],
+];
+/** A four-pointed sparkle centered on (x, y). */
+const sparkle = (x: number, y: number, r: number) =>
+  `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`;
+
 /**
  * The fire at a level. `tight` crops the box to the flame's own shape, so it
  * centers by what you see.
  */
 export function Flame({ level = STEADY, tight = false }: { level?: StreakLevel; tight?: boolean }) {
+  const whiteHot = useId();
   if (level === EMBERS) {
     // Embers: two crossed logs, glowing where they meet, with a small flame still on them.
     return (
@@ -44,15 +55,28 @@ export function Flame({ level = STEADY, tight = false }: { level?: StreakLevel; 
   }
   const kind = LEVEL_CLASS[level].replace('level-', '');
   return (
-    <svg className={`flame ${kind}`} viewBox={tight ? '5.5 1.5 13 21' : '0 0 24 24'} aria-hidden="true" focusable="false">
+    <svg className={`flame ${kind}`} viewBox={tight ? (level === 5 ? '1.5 1.5 21 21' : '5.5 1.5 13 21') : '0 0 24 24'} aria-hidden="true" focusable="false">
+      {/* Super-super-hot burns blue at the base and white-hot at the tip. */}
+      {level === 5 && (
+        <defs>
+          <linearGradient id={whiteHot} x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0.35" className="white-hot-base" />
+            <stop offset="1" className="white-hot-tip" />
+          </linearGradient>
+        </defs>
+      )}
       {/* A weak fire, or one that's out, is a smaller flame on the same base. */}
-      <path d={FLAME} transform={level <= WEAK ? 'translate(12 22.5) scale(0.72) translate(-12 -22.5)' : undefined} />
+      <path
+        d={FLAME}
+        fill={level === 5 ? `url(#${whiteHot})` : undefined}
+        transform={level <= WEAK ? 'translate(12 22.5) scale(0.72) translate(-12 -22.5)' : undefined}
+      />
       {level >= HOT && <path className="flame-core" d={CORE} />}
       {level === 5 && (
         <g className="flame-sparks">
-          <circle cx="8.2" cy="6" r="0.75" />
-          <circle cx="16.4" cy="7.5" r="0.6" />
-          <circle cx="14.6" cy="3.2" r="0.55" />
+          {SPARKS.map(([x, y, r]) => (
+            <path key={`${x},${y}`} d={sparkle(x, y, r)} />
+          ))}
         </g>
       )}
     </svg>
