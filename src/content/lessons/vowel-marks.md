@@ -21,22 +21,18 @@ There were multiple attempts to annotate the Hebrew text with vowel information.
 
 The Tiberians wrote down distinct marks for each sound based on what they used at the time. From what you know about pronunciation, you know that sounds change over time, so what Modern Hebrew speakers use is actually more simplified than what the Tiberians used, as you've seen in the chart above.
 
-We also know the Tiberians wrote down different sounds than first-century Jews used. We can't know exactly how those sounded, but Origen, in his six-column Bible, the Hexapla, included a copy of the Hebrew Bible spelled out in Greek letters (called the Secunda because it was the second column of the Hexapla). This gives us a clue about how the vowels sounded in the centuries around Jesus' time, because Greek encodes vowels. For example, where the Tiberians wrote a Sheva (a reduced vowel), the Secunda sometimes has a full vowel and sometimes none at all.
+It's also extremely likely the Tiberians wrote down different sounds than first-century Jews used. Jews (and early Christians) sometimes transliterated Hebrew into Greek. Greek writes its vowels as letters, so we can see that those spellings sometimes have different vowels from the ones the Tiberians wrote down.
 
-![A page of the Hexapla from the Cairo Genizah: faded Greek columns of Psalm 22, under later Hebrew writing. The column on the left is the Secunda, the Hebrew spelled out in Greek letters.](images/hexapla-psalm-22.jpg)
+For that reason, I'm not too keen on fixating on the vowel marks. Also, because nobody speaks the Tiberian pronunciation natively anymore, we're going to be using a pronunciation closer to Modern Hebrew for all of our voice files.
 
-*Psalm 22 in Origen's Hexapla, from the Cairo Genizah: the Secunda is the column on the left, with Aquila's and Symmachus' Greek translations beside it. A later scribe wrote Hebrew over it. Cambridge University Library, T-S 12.182. Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cambridge,_University_Library_Taylor-Schechter_Collection_12.182.jpg)*
+We will still learn the Tiberian system, because in the end it will help you learn how to read the Hebrew Bible. The only real alternative is to not teach diacritics at all, and I think that the utility of the Tiberian system is worth the pain of learning them.
 
-For that reason, I'm not too keen about fixating on the vowel marks. Also, because nobody speaks the Tiberian pronunciation natively anymore, we're going to be using a pronunciation closer to Modern Hebrew for all of our voice files.
-
-We will still learn the Tiberian system, because in the end it will help you learn how to read the Hebrew Bible. The only real alternative is to not teach diacritics at all, and I think that the utility of the Tiberian system is worth the pain of learning them. I'll be clear, though, that I find the system to be fairly flawed, and I'd use a different vowel marking system if a better one existed. So I'm holding the system fairly lightly, and I think you should too.
-
-Now we've been introduced to the Tiberian vowel marking system. We'll next see how they apply to letters.
+Now we've been introduced to the Tiberian vowel marking system. We'll next see how the marks apply to letters.
 
 ## Quiz: Where the vowel marks came from
 
 - False: The Tiberian vowel marks show how the vowels sounded in Jesus' time.
-  The Tiberians wrote down how they said them around 900 CE, centuries later, and sounds change over time. The Secunda gives us a clue that they were different back then, like full vowels or none where the Tiberians wrote a Sheva. That's why I don't fixate on the vowel sounds too much.
+  The Tiberians wrote down how they said them around 900 CE, centuries later, and sounds change over time.
 - True: Modern Hebrew has fewer vowel sounds than the Tiberians wrote down.
   Modern Hebrew only has five. Some sounds the Tiberians kept apart have merged, so Kamats and Patah are both `a` now, and Tsere and Seggol are both `e`.
 

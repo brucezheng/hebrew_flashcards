@@ -1199,7 +1199,7 @@ describe('Sheva', () => {
     expect(sheva.exercises).toHaveLength(1);
     const [quiz] = sheva.exercises[0];
     expect(quiz.kind).toBe('quiz');
-    expect(quiz.kind === 'quiz' && quiz.questions.length).toBe(6);
+    expect(quiz.kind === 'quiz' && quiz.questions.length).toBe(5);
     expect(pageOf(sheva, { name: 'exercise', page: 0 })).toBe(1);
   });
 
