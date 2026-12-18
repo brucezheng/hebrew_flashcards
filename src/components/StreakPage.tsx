@@ -1,13 +1,14 @@
 // The streak's own page (/streak), opened from the header badge: today's fire
 // and the way to its next level, the longest streak, this week as a row of
-// lamps, the four weeks before it, and how the fire works. Everything on it is
+// lamps (with tomorrow's greyed out, at the level the fire drops to), the four
+// weeks before it, and how the fire works. Everything on it is
 // computed from the session log.
 
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
 import type { DayCounts } from '../engine/sessions';
-import { deriveStreak, EMBERS, HOT, LEVEL_RULES, longestStreak, OUT, STEADY, streakDays, streakStart, WEAK, weeksSince, type StreakLevel } from '../engine/streak';
+import { carriedLevel, deriveStreak, EMBERS, HOT, LEVEL_RULES, longestStreak, OUT, shiftDay, STEADY, streakDays, streakStart, WEAK, weeksSince, type StreakLevel } from '../engine/streak';
 import { Flame, FlameMark, hintKey, LEVEL_CLASS, StreakProgress } from './Streak';
 
 const line = (key: UiKey) => ui(key).text.trim();
@@ -42,9 +43,9 @@ const LEVEL_DOES: Record<Lit, UiKey> = {
 };
 /** The levels' cards, coolest first. */
 const CARDS: Lit[] = [0, 1, 2, 3, 4, 5];
-/** A hot fire cooling day by day: each day's level, and what it does for the streak. */
+/** A hot fire cooling day by day: each day's level, and what it does for the streak. Its first day is named in the page. */
 const COOLING: { level: Lit; name: UiKey; does: UiKey }[] = [
-  { level: HOT, name: 'streak.cool-hot', does: 'streak.cool-adds' },
+  { level: HOT, name: 'streak.legend-hot', does: 'streak.cool-adds' },
   { level: STEADY, name: 'streak.legend-steady', does: 'streak.cool-adds' },
   { level: WEAK, name: 'streak.legend-weak', does: 'streak.cool-holds' },
   { level: EMBERS, name: 'streak.legend-embers', does: 'streak.cool-nearly' },
@@ -84,6 +85,12 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
   const past = weeks.slice(0, -1).reverse();
   // A week with no fire in it has no lamps to show.
   const weekHasFire = thisWeek.some((day) => levelOn(day) !== OUT);
+  // Tomorrow's lamp shows what a lit fire drops to overnight, with a note that says so.
+  const tomorrow = shiftDay(today, 1);
+  const dropsTo = carriedLevel(state.level);
+  const dropName = LEVEL_NAME[dropsTo];
+  const dropNote = state.level === OUT ? null : dropName ? line('streak.tomorrow-drops').replaceAll('{level}', line(dropName).toLowerCase()) : line('streak.tomorrow-out');
+  const dropNoteId = useId();
   // The surprise levels (above hot) get a card only once one has been reached.
   const reached = Math.max(OUT, ...walk.map((d) => d.level));
   const cards = CARDS.filter((l) => l <= LEVEL_RULES.announced || l <= reached);
@@ -100,7 +107,11 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
           <p className="streak-up-head">
             <span className="streak-up-count">{state.length}</span> <span className="streak-up-label">{line('streak.days')}</span>
           </p>
-          <Markdown copy={ui(hintKey(state))} className="streak-today-hint" />
+          {state.level >= HOT ? (
+            <RichText text={ui(hintKey(state, true)).text.replaceAll('{n}', String(state.sessionsToday))} className="streak-today-hint" />
+          ) : (
+            <Markdown copy={ui(hintKey(state))} className="streak-today-hint" />
+          )}
           {state.level === EMBERS && <p className="streak-today-keep">{line('streak.embers-keep')}</p>}
           <StreakProgress state={state} />
         </div>
@@ -115,16 +126,31 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
           <h3>{line('streak.this-week')}</h3>
           <ol className="streak-week" data-testid="streak-week">
             {thisWeek.map((day) => {
-              const level = levelOn(day);
+              // Tomorrow's lamp is the fire as it'll be before anything's finished. Hover, focus or a tap shows its note.
+              const note = day === tomorrow ? dropNote : null;
+              const level = note ? dropsTo : levelOn(day);
               const name = LEVEL_NAME[level];
               return (
-                <li key={day} className={`streak-week-day ${LEVEL_CLASS[level]}${day === today ? ' today' : ''}${day > today ? ' future' : ''}`} data-day={day} data-level={level}>
+                <li
+                  key={day}
+                  className={`streak-week-day ${LEVEL_CLASS[level]}${day === today ? ' today' : ''}${day > today ? ' future' : ''}${note ? ' tomorrow' : ''}`}
+                  data-day={day}
+                  data-level={level}
+                  tabIndex={note ? 0 : undefined}
+                  aria-describedby={note ? dropNoteId : undefined}
+                >
                   <span className="streak-week-weekday">
                     <Weekday day={day} />
                   </span>
                   <Flame level={level} still />
                   <span className="streak-week-date">{Number(day.slice(8))}</span>
-                  {name && <span className="visually-hidden">{line(name)}</span>}
+                  {note ? (
+                    <span id={dropNoteId} role="tooltip" className="streak-week-note" data-testid="streak-tomorrow-note">
+                      {note}
+                    </span>
+                  ) : (
+                    name && <span className="visually-hidden">{line(name)}</span>
+                  )}
                 </li>
               );
             })}
@@ -201,7 +227,8 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
             <li key={level}>
               <span className="streak-cool-when">{i === 0 ? line('streak.today') : i === 1 ? line('streak.tomorrow') : line('streak.day-n').replaceAll('{n}', String(i + 1))}</span>
               <Flame level={level} still />
-              <span className="streak-cool-name">{line(name)}</span>
+              {/* Hot stands for the levels above it too, once one has been reached. */}
+              <span className="streak-cool-name">{line(level === HOT && reached > HOT ? 'streak.cool-hot' : name)}</span>
               <span className="streak-cool-does">{line(does)}</span>
             </li>
           ))}

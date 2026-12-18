@@ -139,15 +139,19 @@ export function FlameMark({ level }: { level: StreakLevel }) {
   );
 }
 
-/** What the fire says about today: its level, and what it'll be tomorrow. */
-export function hintKey(state: StreakState): UiKey {
+/**
+ * What the fire says about today: its level, and what it'll be tomorrow. With
+ * `counted`, a hot fire or hotter also says how many were finished today
+ * (below hot, the progress bar shows that).
+ */
+export function hintKey(state: StreakState, counted = false): UiKey {
   switch (state.level) {
     case 5:
-      return 'streak.supersuperhot';
+      return counted ? 'streak.supersuperhot-today' : 'streak.supersuperhot';
     case 4:
-      return 'streak.superhot';
+      return counted ? 'streak.superhot-today' : 'streak.superhot';
     case HOT:
-      return 'streak.hot';
+      return counted ? 'streak.hot-today' : 'streak.hot';
     case STEADY:
       return 'streak.steady';
     case WEAK:
@@ -219,8 +223,9 @@ function WarningSign() {
  * is lit or still glowing (embers), plain once it's out. Down to embers it gets
  * a warning sign at its corner, since the streak ends tomorrow unless something's
  * finished today. A button, so the panel can be opened by tap or keyboard as
- * well as hover. The panel says where the fire stands (for embers, just the
- * warning) and has a button to the streak's page. `flares` counts the sessions
+ * well as hover. The panel says where the fire stands and how many lessons and
+ * rounds are finished today (for embers, just the warning) and has a button to
+ * the streak's page. `flares` counts the sessions
  * that added a day or raised the fire; each new one flares the mark.
  */
 export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?: number }) {
@@ -286,6 +291,11 @@ export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?
               <FlameMark level={state.level} />
               {label}
             </p>
+            {state.sessionsToday > 0 && (
+              <p className="streak-hint-count" data-testid="streak-hint-count">
+                {state.sessionsToday === 1 ? line('streak.today-count-one') : line('streak.today-count').replaceAll('{n}', String(state.sessionsToday))}
+              </p>
+            )}
             <Markdown copy={ui(hintKey(state))} className="streak-hint-text" />
             <StreakProgress state={state} />
           </>

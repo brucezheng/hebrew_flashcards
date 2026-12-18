@@ -97,6 +97,9 @@ const EARLIEST_DAY = '2020-01-01';
  * tomorrow. A device whose clock runs a little fast can log a session for
  * tomorrow; one far off is left out until its day comes, so the walk stays short.
  */
+/** The level a fire starts the next day at, before anything's finished: one lower, and never above what carries. */
+export const carriedLevel = (level: StreakLevel, rules: LevelRules = LEVEL_RULES) => Math.max(Math.min(level - 1, rules.carries), OUT) as StreakLevel;
+
 const walkable = (day: string, today: string) => isDay(day) && day >= EARLIEST_DAY && day <= shiftDay(today, 1);
 
 /**
@@ -114,8 +117,7 @@ export function streakDays(days: Record<string, DayCounts>, today: string, rules
   for (let i = 0, n = daysBetween(first, last); i <= n; i++) {
     const day = shiftDay(first, i);
     const sessions = sessionsOn(days[day], rules);
-    const carried = Math.max(Math.min(level - 1, rules.carries), OUT) as StreakLevel;
-    level = Math.max(carried, earned(sessions, rules)) as StreakLevel;
+    level = Math.max(carriedLevel(level, rules), earned(sessions, rules)) as StreakLevel;
     // Any fire starts a streak at day 1; after that only steady and up add a day.
     if (level >= rules.grows || (length === 0 && level >= WEAK)) length++;
     else if (level === OUT) length = 0;
