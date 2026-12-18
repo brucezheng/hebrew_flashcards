@@ -144,6 +144,16 @@ export function deriveStreak(days: Record<string, DayCounts>, today: string, rul
 /** The longest streak there has been, in days, from the days streakDays walks through. */
 export const longestStreak = (walk: { length: number }[]) => walk.reduce((most, d) => Math.max(most, d.length), 0);
 
+/**
+ * The day the streak running now began, from the days streakDays walks through:
+ * the last day its length rose from nothing. None while there's no streak.
+ */
+export function streakStart(walk: { day: string; length: number }[]): string | undefined {
+  if (!walk.at(-1)?.length) return undefined;
+  for (let i = walk.length - 1; i >= 0; i--) if (!walk[i - 1]?.length) return walk[i].day;
+  return undefined;
+}
+
 /** The last `weeks` weeks, each Sunday to Saturday, ending with the week of `today`. */
 export function weeksUpTo(today: string, weeks: number): string[][] {
   const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();

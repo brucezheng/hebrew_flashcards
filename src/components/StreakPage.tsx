@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
 import type { DayCounts } from '../engine/sessions';
-import { deriveStreak, EMBERS, HOT, LEVEL_RULES, longestStreak, OUT, STEADY, streakDays, WEAK, weeksSince, type StreakLevel } from '../engine/streak';
+import { deriveStreak, EMBERS, HOT, LEVEL_RULES, longestStreak, OUT, STEADY, streakDays, streakStart, WEAK, weeksSince, type StreakLevel } from '../engine/streak';
 import { Flame, FlameMark, hintKey, LEVEL_CLASS, StreakProgress } from './Streak';
 
 const line = (key: UiKey) => ui(key).text.trim();
@@ -77,6 +77,8 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
   const levelOn = (day: string): StreakLevel => (day > today ? OUT : (levels.get(day) ?? OUT));
   // The first day ever practiced: the history never opens on weeks from before it.
   const first = walk.at(0)?.day;
+  // The day the streak running now began. None while there's no streak.
+  const started = streakStart(walk);
   const weeks = weeksSince(first, today, PAST_WEEKS + 1);
   const thisWeek = weeks[weeks.length - 1];
   const past = weeks.slice(0, -1).reverse();
@@ -167,9 +169,9 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
         </>
       )}
 
-      {first && (
+      {started && (
         <RichText
-          text={line('streak.first-fire').replaceAll('{date}', date(first, { weekday: 'long', month: 'long', day: 'numeric', ...(first.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }) }))}
+          text={line('streak.since').replaceAll('{date}', date(started, { weekday: 'long', month: 'long', day: 'numeric', ...(started.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }) }))}
           className="streak-first"
         />
       )}

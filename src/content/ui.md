@@ -432,7 +432,7 @@ Tomorrow
 
 Day {n}
 
-## streak.first-fire
+## streak.since
 
 You started your streak on {date}.
 

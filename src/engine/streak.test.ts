@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayCounts, legacySessions } from './sessions';
-import { dayKey, daysBetween, deriveStreak, EMBERS, HOT, longestStreak, OUT, parseStreak, shiftDay, STEADY, streakDays, streakEvent, WEAK, weeksSince, weeksUpTo, type StreakState } from './streak';
+import { dayKey, daysBetween, deriveStreak, EMBERS, HOT, longestStreak, OUT, parseStreak, shiftDay, STEADY, streakDays, streakEvent, streakStart, WEAK, weeksSince, weeksUpTo, type StreakState } from './streak';
 
 /** Days practiced, one round each. */
 const practiced = (...days: string[]) => Object.fromEntries(days.map((d) => [d, { lessons: 0, rounds: 1 }]));
@@ -144,6 +144,24 @@ describe('streak levels', () => {
 
   it('survives a long gap', () => {
     expect(deriveStreak(rounds({ '2020-01-01': 3, '2026-12-01': 3 }), '2026-12-01')).toMatchObject({ length: 1, level: STEADY });
+  });
+});
+
+describe('streakStart', () => {
+  it('is the day the streak running now began, not the first day ever practiced', () => {
+    // A first streak in November that went out, then a new one from December 14.
+    const days = rounds({ '2026-11-01': 3, '2026-11-02': 3, '2026-12-14': 1, '2026-12-15': 3, '2026-12-16': 3 });
+    expect(streakStart(streakDays(days, '2026-12-16'))).toBe('2026-12-14');
+  });
+
+  it('holds through days that keep the streak without adding to it', () => {
+    // Steady, then nothing for two days: weak, then embers. The streak is still the one from December 1.
+    expect(streakStart(streakDays(rounds({ '2026-12-01': 3 }), '2026-12-03'))).toBe('2026-12-01');
+  });
+
+  it('is nothing once the fire is out, or before anything is practiced', () => {
+    expect(streakStart(streakDays(rounds({ '2026-11-01': 3, '2026-11-02': 3 }), '2026-12-16'))).toBeUndefined();
+    expect(streakStart([])).toBeUndefined();
   });
 });
 

@@ -145,7 +145,7 @@ export const UI_KEYS = [
   'streak.today',
   'streak.tomorrow',
   'streak.day-n',
-  'streak.first-fire',
+  'streak.since',
   'streak.legend-embers',
   'streak.legend-weak',
   'streak.legend-steady',
