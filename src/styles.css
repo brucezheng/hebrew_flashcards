@@ -666,6 +666,29 @@ a.home-card:hover {
   font-weight: 600;
 }
 
+/* A card with a picture (Practice's target): its heading on the left, the
+   picture on the right, centred on the heading. */
+.home-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  align-self: stretch;
+}
+
+.home-card-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.practice-target.home-card-mark {
+  flex: none;
+  height: 4.5rem;
+}
+
 /* Space above the button, which the auto margin above takes to the bottom. */
 .home-card > :nth-last-child(2) {
   margin-bottom: 0.6rem;
@@ -3530,15 +3553,33 @@ button.sound:focus-visible {
   color: var(--accent);
 }
 
+/* The target (PracticeTarget): rings not yet filled are a quiet outline, the
+   filled ones the accent, and the arrow that completes it is ink. */
 .practice-target {
   display: block;
   width: auto;
   height: 3.2rem;
+  color: var(--accent);
 }
 
-/* The same rings without the arrow: cropped to the rings, so drawn shorter. */
-.practice-target.empty {
-  height: 2.6rem;
+.target-ring {
+  fill: currentColor;
+}
+
+.target-line {
+  fill: none;
+  stroke: var(--muted);
+  opacity: 0.6;
+}
+
+.target-dot {
+  fill: var(--muted);
+  opacity: 0.6;
+}
+
+.target-arrow {
+  fill: var(--ink);
+  stroke: var(--ink);
 }
 
 /* No margin from .markdown around the text: it would push it off centre. */

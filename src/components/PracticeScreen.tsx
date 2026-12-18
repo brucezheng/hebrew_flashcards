@@ -6,11 +6,12 @@
 
 import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
-import type { Lesson, Section } from '../engine/lessons';
+import { targetStage, type Lesson, type Section } from '../engine/lessons';
 import type { LessonProgress, PracticeProgress } from '../engine/storage';
 import { LessonTile } from './CourseOutline';
 import { HomeCard } from './Home';
 import { PracticeStats } from './PracticeStats';
+import { PracticeTarget } from './PracticeTarget';
 
 interface Props {
   sections: Section[];
@@ -48,6 +49,12 @@ export function PracticeScreen({ sections, practices, recommended, more, done, r
           status={done[recommended.id] ? 'Done' : ''}
           go={roundsOf(recommended) === 0 ? 'Start practice' : 'Practice'}
           testId="practice-recommended"
+          mark={
+            <PracticeTarget
+              stage={targetStage(roundsOf(recommended), recommended.rounds?.toComplete ?? 1, !!done[recommended.id])}
+              className="home-card-mark"
+            />
+          }
         >
           <PracticeStats lesson={recommended} record={rounds[recommended.id]} completed={!!done[recommended.id]} />
         </HomeCard>

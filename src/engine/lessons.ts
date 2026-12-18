@@ -690,6 +690,24 @@ export function progressThrough(answered: number, left: number): { current: numb
   return { current: Math.min(answered + 1, total), total, fraction: total ? answered / total : 1 };
 }
 
+/** The practice target's rings (see PracticeTarget). */
+export const TARGET_RINGS = 3;
+/** The target's last image: every ring filled and an arrow in the middle. */
+export const TARGET_COMPLETE = TARGET_RINGS + 1;
+
+/**
+ * Which of the practice target's images shows how far along a practice is: 0
+ * is the outline, 1 to 3 have that many rings filled, and TARGET_COMPLETE has
+ * the arrow. The rings follow the rounds done in thirds of the way to complete,
+ * however many rounds that takes, so of five rounds the first fills a ring, the
+ * second another and the fourth the last. Rounds only, never answers.
+ */
+export function targetStage(rounds: number, toComplete: number, completed: boolean): number {
+  if (completed) return TARGET_COMPLETE;
+  if (rounds <= 0) return 0;
+  return Math.min(TARGET_RINGS, Math.ceil((TARGET_RINGS * rounds) / Math.max(toComplete, 1)));
+}
+
 export const OPTION_COUNT = 4;
 /** At most this many look-alikes among the wrong answers, so it isn't always the same set. */
 const MAX_LOOK_ALIKES = 2;

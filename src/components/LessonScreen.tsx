@@ -26,6 +26,7 @@ import {
   syllableMiss,
   syllableReadings,
   syllableSlip,
+  targetStage,
   tooLongForLetter,
   typedBoth,
   typedName,
@@ -73,7 +74,7 @@ import { pageHeadingProblem } from '../data/course';
 import { He, ItemGlyph, PlayButton } from './Hebrew';
 import { LetterChart } from './LetterChart';
 import { PracticeStats } from './PracticeStats';
-import { TargetArrowIcon } from './SectionNav';
+import { PracticeTarget } from './PracticeTarget';
 import { Confetti } from './Confetti';
 import { useUnlockAll } from './DevChips';
 import { StreakUp } from './Streak';
@@ -1718,9 +1719,9 @@ function PracticeProgress({ lesson, record, completed }: { lesson: Lesson; recor
   const key = completed ? 'practice.progress-complete' : rounds === 0 ? 'practice.progress-new' : 'practice.progress-started';
   return (
     <div className="practice-progress" data-testid="practice-progress">
-      {/* The Practice tab's target, so a practice reads as one at a glance: empty before the first round, hit after. */}
+      {/* The Practice tab's target, so a practice reads as one at a glance; its rings fill in as the rounds are done. */}
       <span className="practice-medal">
-        <TargetArrowIcon hit={rounds > 0 || completed} className="practice-target" />
+        <PracticeTarget stage={targetStage(rounds, lesson.rounds?.toComplete ?? 1, completed)} />
       </span>
       <div>
         <Markdown copy={ui(key)} />
