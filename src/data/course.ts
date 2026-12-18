@@ -27,7 +27,10 @@ import { VOWEL_WORDS } from './vowelWords';
 //                                      "## Sight Reading": a list of words
 //                                      ("- שׁמים") to transliterate;
 //                                      "## Sounds": a list of letters with
-//                                      two sounds ("- ב"), each asking for both.
+//                                      two sounds ("- ב"), each asking for both;
+//                                      "## Syllable Split": a list of words
+//                                      with their vowel marks ("- הָאָרֶץ"),
+//                                      each to split into its syllables.
 //                                      Headings must differ, so use
 //                                      "## Quiz: <page>" for several.
 //                                    'letters' lessons: one section per letter
@@ -175,6 +178,12 @@ const OUTLINE: SectionOrder[] = [
           { id: 'sight-reading-vowels-2', kind: 'words', vowels: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS]), wordOrder: 'shuffled', frequencyRoot: 3, earlyRounds: { words: EXCEPTION_WORDS, rounds: 4 }, requires: 'transliteration' },
         ],
       },
+      {
+        id: 'syllables',
+        // How a word splits into syllables, which is what tells a vocal Sheva from a silent one and a doubling dagesh from the
+        // dagesh already taught. The first lesson splits words with neither, so every syllable closes at the end of its word.
+        lessons: [{ id: 'syllables', kind: 'reading', requires: 'transliteration' }],
+      },
     ],
   },
 ];
@@ -186,6 +195,9 @@ function letterBank(letters: string): WordBankEntry[] {
 
 /** Words a reading page's sight reading asks with their vowels, by the word as the lesson file writes it. */
 const POINTED_EXERCISE_WORDS = new Map(glossed(EXCEPTION_WORDS).map((w) => [nfc(w.word), w]));
+
+/** Words a syllable split can ask, with how their Shevas are said and their meaning, by the word as the lesson file writes it. */
+const SPLIT_WORDS = new Map(glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS]).map((w) => [nfc(w.word), w]));
 
 /** A word bank with each word's meaning from src/data/glosses.ts: a pointed word's own first, if it has one. */
 function glossed(bank: WordBankEntry[]): WordBankEntry[] {
@@ -204,6 +216,7 @@ const EXERCISE_SECTIONS: { heading: RegExp; kind: PageExercise['kind'] }[] = [
   { heading: /^Sight Reading(?::|$)/, kind: 'words' },
   { heading: /^Sounds(?::|$)/, kind: 'sounds' },
   { heading: /^Vowel Chart(?::|$)/, kind: 'chart' },
+  { heading: /^Syllable Split(?::|$)/, kind: 'split' },
 ];
 /** In any lesson, the text on its "Lesson complete" screen. */
 const COMPLETE_SECTION = 'Complete';
@@ -252,6 +265,9 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
       return { kind, source, letters: parseList(source.text).map(nfc) };
     case 'chart':
       return { kind, source };
+    case 'split':
+      // Read the way Sight Reading Vowels reads them: a word from its bank brings how its Shevas are said.
+      return { kind, source, words: parseList(source.text).map((word) => SPLIT_WORDS.get(nfc(word)) ?? { word: nfc(word), count: 0, shevas: '', gloss: GLOSSES[stripPoints(word)] }) };
     case 'words':
       // A word's meaning is its unpointed spelling's, from src/data/glosses.ts. A word from
       // src/data/exceptionWords.ts is read with its vowels, as Sight Reading Vowels reads them.
@@ -266,7 +282,7 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
 const exerciseSize = (exercise: PageExercise) =>
   exercise.kind === 'quiz'
     ? exercise.questions.length
-    : exercise.kind === 'words'
+    : exercise.kind === 'words' || exercise.kind === 'split'
       ? exercise.words.length
       : exercise.kind === 'chart'
         ? 1 // the vowel marks come from the lessons before it
@@ -307,7 +323,7 @@ export function readingPages(
     if (exercise.kind === 'letters' && exercise.letters.length < 2) throw new Error(`${where}: a practice needs at least two letters, to pick between`);
     // A letter's own two sounds plus two of the others' make the four to pick from.
     if (exercise.kind === 'sounds' && exercise.letters.length < 2) throw new Error(`${where}: a sounds practice needs at least two letters, for the sounds that aren't right`);
-    const listed = exercise.kind === 'quiz' || exercise.kind === 'chart' ? [] : exercise.kind === 'words' ? exercise.words.map((w) => w.word) : exercise.letters;
+    const listed = exercise.kind === 'quiz' || exercise.kind === 'chart' ? [] : exercise.kind === 'words' || exercise.kind === 'split' ? exercise.words.map((w) => w.word) : exercise.letters;
     const twice = listed.find((item, i) => listed.indexOf(item) !== i);
     if (twice) throw new Error(`${where}: ${twice} is listed twice`);
     before.push(exercise);

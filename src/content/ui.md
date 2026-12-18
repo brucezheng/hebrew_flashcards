@@ -186,6 +186,30 @@ You read the letter right! The vowel is {vowel}, which reads `{translit}`.
 
 (silent at the start)
 
+## split.prompt
+
+Tap between two letters to split the word there. Split it into its syllables, then check.
+
+## split.untouched
+
+Tap the space between two letters to split the word there. A new syllable starts at every letter with a vowel of its own. Have a go!
+
+## split.missing
+
+{letter} has a vowel of its own, so a new syllable starts there.
+
+## split.extra-closing
+
+{letter} has no vowel, so it can't start a syllable. It closes the one before it.
+
+## split.extra-vowel-letter
+
+{letter} is part of the vowel before it, so it stays in that syllable.
+
+## split.extra-silent
+
+{letter} is silent here, with no vowel of its own, so it stays in the syllable before it.
+
 ## quiz.sound-one-prompt
 
 This letter has two sounds, so it has two transliterations. Type one of them. Either one is fine!

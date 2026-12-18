@@ -6916,3 +6916,197 @@ tbody th {
     animation: none;
   }
 }
+
+/* A syllable split (SyllableSplit.tsx): the word as its letters, each with its
+   vowel, and a gap between each two that splits the word when tapped. A gap
+   shows a faint line, a split a solid one; after Check, a right split is green,
+   one that isn't a split red, and one that was missed a dashed green. */
+.split-word {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  margin: 1.25rem 0 0.5rem;
+  direction: rtl;
+}
+
+.split-unit {
+  display: flex;
+  align-items: stretch;
+}
+
+.split-part {
+  font-size: clamp(2.4rem, 11vw, 3.6rem);
+  line-height: 1.5;
+  padding: 0 0.05em;
+}
+
+.split-gap {
+  position: relative;
+  width: 1.9rem;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.split-gap::before {
+  content: '';
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  left: 50%;
+  border-left: 2px dotted var(--line);
+  transform: translateX(-1px);
+}
+
+.split-gap:hover:not(:disabled, .picked)::before {
+  border-left: 2px dashed var(--muted);
+}
+
+.split-gap.picked::before {
+  border-left: 3px solid var(--accent);
+  top: 6%;
+  bottom: 6%;
+}
+
+.split-gap.right::before {
+  border-left: 3px solid var(--good);
+  top: 6%;
+  bottom: 6%;
+}
+
+.split-gap.extra::before {
+  border-left: 3px solid var(--again);
+  top: 6%;
+  bottom: 6%;
+}
+
+.split-gap.missing::before {
+  border-left: 3px dashed var(--good);
+  top: 6%;
+  bottom: 6%;
+}
+
+.split-gap:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.split-gap:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+/* The gap's number key, small, under the line. Not on a touch screen, which has no keys. */
+.split-gap-key {
+  position: absolute;
+  bottom: -0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 0.65rem;
+  direction: ltr;
+}
+
+@media (hover: none) {
+  .split-gap-key {
+    display: none;
+  }
+}
+
+/* A word's syllables side by side, right to left, each with how it reads and
+   whether it's open or closed (open in the accent colour, closed in ink). */
+.syllable-row {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  direction: rtl;
+}
+
+.syllable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.5rem;
+  padding: 0.2rem 0.6rem 0.4rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.syllable.open {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.syllable.closed {
+  border-color: var(--ink);
+}
+
+.syllable-he {
+  font-size: 2rem;
+  line-height: 1.5;
+}
+
+.syllable-translit {
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  direction: ltr;
+}
+
+.syllable-kind {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  direction: ltr;
+}
+
+.split-note {
+  max-width: 32rem;
+  margin: 0.4rem auto 0;
+}
+
+.syllables-demo {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.syllables-demo-word {
+  margin: 0;
+}
+
+.syllables-demo-he {
+  font-size: 1.8rem;
+}
+
+/* On a narrow phone, four syllables still fit on one line. */
+@media (max-width: 380px) {
+  .syllable-row {
+    gap: 0.3rem;
+  }
+
+  .syllable {
+    min-width: 0;
+    padding: 0.1rem 0.4rem 0.3rem;
+  }
+
+  .syllable-he {
+    font-size: 1.6rem;
+  }
+
+  .syllable-kind {
+    font-size: 0.65rem;
+    letter-spacing: 0.02em;
+  }
+}

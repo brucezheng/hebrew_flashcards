@@ -23,6 +23,7 @@ import { ScrollTour } from './ScrollTour';
 import { ShinSinDemo } from './ShinSinDemo';
 import { SightReadingDemo } from './SightReadingDemo';
 import { SoundChanges } from './SoundChanges';
+import { SyllablesDemo } from './SyllableSplit';
 import { VavDemo } from './VavDemo';
 import { VowelChart, VowelGroups, VowelOnLetter } from './VowelMarks';
 
@@ -53,4 +54,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'vowel-groups': VowelGroups,
   'divine-name': DivineNameDemo,
   'adonay-elohim': AdonayElohimDemo,
+  syllables: SyllablesDemo,
 };

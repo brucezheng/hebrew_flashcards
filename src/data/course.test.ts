@@ -70,6 +70,17 @@ describe('readingPages', () => {
     ).toThrow(/same kind/);
   });
 
+  it('reads a syllable split as pointed words, with their Shevas and meanings from the bank', () => {
+    const { exercises } = readingPages(file, intro('Page one.'), [section('Syllable Split', '- הָאָרֶץ\n- וַיְהִי')]);
+    const [split] = exercises[0];
+    if (split?.kind !== 'split') throw new Error('expected a syllable split');
+    expect(split.words.map((w) => [w.word, w.shevas, w.gloss])).toEqual([
+      ['הָאָרֶץ'.normalize('NFC'), '', 'the earth'],
+      ['וַיְהִי'.normalize('NFC'), 's', 'and there was'],
+    ]);
+    expect(() => readingPages(file, intro('Page one.'), [section('Syllable Split', '- אָדָם\n- אָדָם')])).toThrow(/listed twice/);
+  });
+
   it('reads a sounds section as letters, and needs two of them for the sounds that are wrong', () => {
     const { exercises } = readingPages(file, intro('Page one.'), [section('Sounds: Two each', '- ש\n- ב')]);
     expect(exercises[0]).toEqual([{ kind: 'sounds', source: section('Sounds: Two each', '- ש\n- ב'), letters: ['ש', 'ב'] }]);
