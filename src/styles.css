@@ -18,7 +18,6 @@
   /* The fire's levels: weak is pale yellow, hot is deeper with a bright core,
      super-hot and up burn blue (and super-super-hot white-hot at the core). */
   --streak-weak: #f2c443;
-  --streak-log: #9a7b66;
   --streak-weak-ink: #a5770c;
   --streak-weak-bg: #fbf1d3;
   --streak-high: #c4410f;
@@ -50,7 +49,6 @@
     --streak: #f59a52;
     --streak-bg: #3a2a1f;
     --streak-weak: #ffd66b;
-    --streak-log: #8f7564;
     --streak-weak-ink: #ffd66b;
     --streak-weak-bg: #36301c;
     --streak-high: #ff7a33;
@@ -4329,7 +4327,7 @@ button.streak-badge {
 }
 
 .level-embers {
-  --fire: var(--streak);
+  --fire: var(--streak-weak);
 }
 
 .level-weak {
@@ -4372,18 +4370,10 @@ button.streak-badge.lit .flame {
   color: var(--fire);
 }
 
-/* Embers: not lit, but still glowing. Two burned-down logs, coals where they cross, and a last small flame. */
-.flame.embers .ember-log {
-  fill: var(--streak-log);
-}
-
-.flame.embers .ember-glow,
-.flame.embers .ember-flame {
-  fill: var(--streak);
-}
-
-.flame.embers .ember-flame {
-  opacity: 0.75;
+/* Embers: the weak fire's yellow flame, faded. */
+.flame.embers {
+  color: var(--streak-weak);
+  opacity: 0.45;
 }
 
 /* Hot and up: a bigger flame with a bright core, on a stronger tint with a ring. */
@@ -4555,7 +4545,7 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
 }
 
 .streak-day.embers {
-  background: color-mix(in srgb, var(--streak) 30%, var(--surface-2));
+  background: color-mix(in srgb, var(--streak-weak) 40%, var(--surface-2));
 }
 
 .streak-day.weak {
