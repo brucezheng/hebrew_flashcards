@@ -374,13 +374,14 @@ const outline = await page.locator('.course .section-title').allTextContents();
 const statuses = await page.locator('.course .section-title .section-status').allTextContents();
 check(
   // Structure only (numbers, each with lessons and none done yet), so renaming a section or adding a lesson doesn't break this.
-  outline.length === 5 &&
+  outline.length === 6 &&
     /^Section 0/.test(outline[0]) &&
     /^Section 1/.test(outline[1]) &&
     /^1\.1/.test(outline[2]) &&
     /^1\.2/.test(outline[3]) &&
     /^1\.3/.test(outline[4]) &&
-    statuses.length === 5 &&
+    /^1\.4/.test(outline[5]) &&
+    statuses.length === 6 &&
     statuses.every((s) => /^0 of [1-9]\d* done$/.test(s)),
   `home: course outline ${outline.join(' | ')}`,
 );
