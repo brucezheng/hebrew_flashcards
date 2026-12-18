@@ -46,8 +46,9 @@ describe('deriveStreak', () => {
     expect(deriveStreak(practiced('2026-12-01', '2026-12-02'), '2026-12-02')).toMatchObject({ length: 1, level: WEAK });
   });
 
-  it('needs a steady fire to start again after the streak went out', () => {
-    expect(deriveStreak(rounds({ '2026-11-01': 3, '2026-12-01': 1 }), '2026-12-01')).toMatchObject({ length: 0, level: WEAK });
+  it('starts again at day 1 with any fire after the streak went out', () => {
+    expect(deriveStreak(rounds({ '2026-11-01': 3, '2026-12-01': 1 }), '2026-12-01')).toMatchObject({ length: 1, level: WEAK });
+    expect(deriveStreak(rounds({ '2026-11-01': 3, '2026-12-01': 1, '2026-12-02': 1 }), '2026-12-02')).toMatchObject({ length: 1, level: WEAK });
     expect(deriveStreak(rounds({ '2026-11-01': 3, '2026-12-01': 3 }), '2026-12-01')).toMatchObject({ length: 1, level: STEADY });
   });
 

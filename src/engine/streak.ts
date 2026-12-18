@@ -31,8 +31,9 @@ export const daysBetween = (a: string, b: string) => dayNumber(b) - dayNumber(a)
  * - 5, super-super-hot, and 4, super-hot: blue fires, and surprises. Nothing
  *   in the app says they exist until one is reached.
  * - 3, hot, and 2, steady: the day adds to the streak, practiced or not.
- * - 1, weak, and 0, embers: the day holds the streak, adding nothing. The very
- *   first day anyone practices is the exception: any fire adds a day.
+ * - 1, weak, and 0, embers: the day holds the streak, adding nothing. A day
+ *   that starts a streak (the first day ever, or the first after it went out)
+ *   is the exception: any fire makes it day 1.
  * - OUT: the streak is over.
  */
 export type StreakLevel = typeof OUT | 0 | 1 | 2 | 3 | 4 | 5;
@@ -113,8 +114,8 @@ export function streakDays(days: Record<string, DayCounts>, today: string, rules
     const sessions = sessionsOn(days[day], rules);
     const carried = Math.max(Math.min(level - 1, rules.carries), OUT) as StreakLevel;
     level = Math.max(carried, earned(sessions, rules)) as StreakLevel;
-    // The first day ever practiced starts a streak at any fire.
-    if (level >= rules.grows || (i === 0 && level >= WEAK)) length++;
+    // Any fire starts a streak at day 1; after that only steady and up add a day.
+    if (level >= rules.grows || (length === 0 && level >= WEAK)) length++;
     else if (level === OUT) length = 0;
     out.push({ day, level, length, sessions });
   }
