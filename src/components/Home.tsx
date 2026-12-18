@@ -64,6 +64,7 @@ export function HomeCard({
   status,
   go,
   testId,
+  mark,
   children,
 }: {
   /** Over the card, like "Next lesson" or "Recommended". */
@@ -76,12 +77,14 @@ export function HomeCard({
   /** What the card's button says. */
   go: string;
   testId: string;
+  /** A picture beside the card's heading, like Practice's target. */
+  mark?: ReactNode;
   /** More about the lesson, under its status. */
   children?: ReactNode;
 }) {
   const section = sectionOf(sections, lesson.id);
-  return (
-    <Link to={{ name: 'lesson', lessonId: lesson.id, page: 1 }} className="home-card" data-testid={testId} data-lesson={lesson.id}>
+  const heading = (
+    <>
       {label && <span className="home-card-label">{label}</span>}
       {section && (
         <span className="home-card-where">
@@ -90,6 +93,18 @@ export function HomeCard({
         </span>
       )}
       <span className="home-card-title">{title ?? lesson.title}</span>
+    </>
+  );
+  return (
+    <Link to={{ name: 'lesson', lessonId: lesson.id, page: 1 }} className="home-card" data-testid={testId} data-lesson={lesson.id}>
+      {mark ? (
+        <span className="home-card-head">
+          <span className="home-card-heading">{heading}</span>
+          {mark}
+        </span>
+      ) : (
+        heading
+      )}
       {lesson.preview.length > 0 && <LetterList items={lesson.preview} className="lesson-preview" />}
       {status && <span className="home-card-status">{status}</span>}
       {children}
