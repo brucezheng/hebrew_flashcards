@@ -108,7 +108,12 @@ describe('reading a word with its vowels', () => {
   });
 
   it('takes a Sheva marked "either" typed or left out', () => {
-    expect(isRight(word('לָיְלָה'), 'layela')).toBe(true);
+    expect(isRight(word('שֹׁפְטֵי'), 'shofete')).toBe(true);
+    expect(isRight(word('שֹׁפְטֵי'), 'shofte')).toBe(true);
+  });
+
+  it('hides the silent Sheva after a stressed long vowel', () => {
+    expect(nfc(word('לָיְלָה').word)).toBe(nfc('לָילָה'));
     expect(isRight(word('לָיְלָה'), 'layla')).toBe(true);
   });
 

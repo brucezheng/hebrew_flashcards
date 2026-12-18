@@ -20,11 +20,12 @@ import type { WordBankEntry } from '../engine/types';
 // and then checked by hand: a Sheva under a word's first letter, the second of
 // two, or under a doubled letter is vocal; one at the end of a word, the first
 // of two, or after a short vowel is silent; one after a long vowel (Kamats,
-// Tsere, Holam, a vowel letter) is vocal. Where a ב ג ד כ פ ת right after the
-// Sheva has no dagesh, the Sheva was said, so it's vocal whatever the vowel
-// before it (מַלְכֵי malekhe, וַיְבָרֶךְ vayevarekh). Those, and the ones after a
-// long vowel (לָיְלָה layela, שֹׁפְטֵי shofete), are the m's: most people say
-// them as silent (malkhe, layla), so that's right too. A test checks that every
+// Tsere, Holam, a vowel letter) is vocal, unless that vowel's syllable has the
+// stress: לָיְלָה is said láy-la, so its Sheva is silent. Where a ב ג ד כ פ ת
+// right after the Sheva has no dagesh, the Sheva was said, so it's vocal
+// whatever the vowel before it (מַלְכֵי malekhe, וַיְבָרֶךְ vayevarekh). Those, and
+// the ones after a long vowel (שֹׁפְטֵי shofete), are the m's: most people say
+// them as silent (malkhe, shofte), so that's right too. A test checks that every
 // Sheva has one.
 //
 // Left out, as the practice can't read them right yet: words with a furtive
@@ -59,7 +60,7 @@ const WORDS: [word: string, count: number, shevas: string][] = [
   ['לָמָּה', 1, ''], ['רִיק', 1, ''], ['יָחַד', 1, ''], ['וְעַל', 1, 'v'],
   ['לָמוֹ', 1, ''], ['אָמַר', 1, ''], ['אֵלַי', 1, ''], ['בְּנִי', 1, 'v'], ['אַתָּה', 1, ''],
   ['אֲנִי', 1, ''], ['שְׁאַל', 1, 'v'], ['אַפּוֹ', 1, ''], ['הָיְתָה', 1, 'm'],
-  ['וָבֹהוּ', 1, ''], ['וְחֹשֶׁךְ', 1, 'vs'], ['תְהוֹם', 1, 'v'], ['לָאוֹר', 1, ''], ['לָיְלָה', 1, 'm'],
+  ['וָבֹהוּ', 1, ''], ['וְחֹשֶׁךְ', 1, 'vs'], ['תְהוֹם', 1, 'v'], ['לָאוֹר', 1, ''], ['לָיְלָה', 1, 's'],
   ['בְּתוֹךְ', 1, 'vs'], ['וִיהִי', 1, ''], ['לָמָיִם', 1, ''], ['שָׁמָיִם', 1, ''], ['יִקָּווּ', 1, ''],
   ['מָקוֹם', 1, ''], ['יַמִּים', 1, ''], ['תַּדְשֵׁא', 1, 's'], ['מְאֹרֹת', 1, 'v'], ['לְאֹתֹת', 1, 'v'],
   ['הַגָּדֹל', 1, ''], ['הַקָּטֹן', 1, ''], ['וַיִּתֵּן', 1, ''], ['בַּיּוֹם', 1, ''], ['וְעוֹף', 1, 'v'],
@@ -78,13 +79,13 @@ const WORDS: [word: string, count: number, shevas: string][] = [
   ['עִבְדוּ', 1, 'm'], ['נַשְּׁקוּ', 1, 'v'], ['יֶאֱנַף', 1, ''], ['יִבְעַר', 1, 's'], ['כִּמְעַט', 1, 's'],
   ['חוֹסֵי', 1, ''], ['וְהָאָרֶץ', 1, 'v'], ['מְרַחֶפֶת', 1, 'v'], ['וְלַחֹשֶׁךְ', 1, 'vs'],
   ['מַבְדִּיל', 1, 's'], ['וְתֵרָאֶה', 1, 'v'], ['הַיַּבָּשָׁה', 1, ''], ['לַיַּבָּשָׁה', 1, ''],
-  ['לְמִינוֹ', 1, 'v'], ['וַתּוֹצֵא', 1, ''], ['שְׁלִישִׁי', 1, 'v'], ['הַלָּיְלָה', 1, 'm'],
+  ['לְמִינוֹ', 1, 'v'], ['וַתּוֹצֵא', 1, ''], ['שְׁלִישִׁי', 1, 'v'], ['הַלָּיְלָה', 1, 's'],
   ['וְשָׁנִים', 1, 'v'], ['הַמְּאֹרֹת', 1, 'v'], ['הַלַּיְלָה', 1, 's'], ['וְלִמְשֹׁל', 1, 'vs'],
   ['רְבִיעִי', 1, 'v'], ['יִשְׁרְצוּ', 1, 'sv'], ['יְעוֹפֵף', 1, 'v'], ['בַּיַּמִּים', 1, ''],
   ['וְהָעוֹף', 1, 'v'], ['חֲמִישִׁי', 1, ''], ['וְחַיְתוֹ', 1, 'vm'], ['הַבְּהֵמָה', 1, 'v'],
   ['הָאֲדָמָה', 1, ''], ['וְיִרְדּוּ', 1, 'vs'], ['בְּצַלְמוֹ', 1, 'vs'], ['וּנְקֵבָה', 1, 'v'],
   ['וְכִבְשֻׁהָ', 1, 'vs'], ['וּבְדֶרֶךְ', 1, 'vs'], ['חַטָּאִים', 1, ''], ['בְּתוֹרַת', 1, 'v'],
-  ['וָלָיְלָה', 1, 'm'], ['וְעָלֵהוּ', 1, 'v'], ['תִּדְּפֶנּוּ', 1, 'v'], ['בַּמִּשְׁפָּט', 1, 's'],
+  ['וָלָיְלָה', 1, 's'], ['וְעָלֵהוּ', 1, 'v'], ['תִּדְּפֶנּוּ', 1, 'v'], ['בַּמִּשְׁפָּט', 1, 's'],
   ['נוֹסְדוּ', 1, 'm'], ['מְשִׁיחוֹ', 1, 'v'], ['נְנַתְּקָה', 1, 'vv'], ['בַּשָּׁמַיִם', 1, ''],
   ['אֵלֵימוֹ', 1, ''], ['נָסַכְתִּי', 1, 's'], ['אֲסַפְּרָה', 1, 'v'], ['וְאֶתְּנָה', 1, 'vv'],
   ['נַחֲלָתֶךָ', 1, ''], ['תְּנַפְּצֵם', 1, 'vv'], ['מְלָכִים', 1, 'v'], ['הִוָּסְרוּ', 1, 'm'],
