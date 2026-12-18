@@ -3549,8 +3549,6 @@ button.sound:focus-visible {
   place-items: center;
   flex: none;
   width: 3.2rem;
-  padding-inline: 0.3rem;
-  color: var(--accent);
 }
 
 /* The target (PracticeTarget): rings not yet filled are a quiet outline, the

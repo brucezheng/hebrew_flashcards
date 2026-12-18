@@ -1,8 +1,9 @@
-// The practice target: the Practice tab's icon (two circles and a dot) drawn
-// big, as a set of still images that show how far along a practice is. Its
-// three rings fill in from the outside, and completing the practice lands an
-// arrow in the middle. Which image to show is targetStage's call
-// (src/engine/lessons.ts); it follows rounds done, never answers.
+// The practice target: the Practice tab's icon drawn big, with three circles
+// around its dot where the icon has two, as a set of still images that show
+// how far along a practice is. Its three rings fill in from the outside, and
+// completing the practice lands an arrow in the middle. Which image to show
+// is targetStage's call (src/engine/lessons.ts); it follows rounds done, never
+// answers.
 
 import { useId } from 'react';
 import { TARGET_COMPLETE, TARGET_RINGS } from '../engine/lessons';
