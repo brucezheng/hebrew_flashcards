@@ -7,7 +7,7 @@
 // motion it is that picture from the start and nothing moves.
 //
 // `demo:sight-reading?word=הכּוֹכבים` reads another word. A word with marks is
-// read as written, the way the Diacritics lessons teach it: a bare ב כ פ is
+// read as written, the way the Letter Variants lessons teach it: a bare ב כ פ is
 // Vet, Khaf and Fe, and the letters with a mark on them (כּ, וֹ) stay red.
 //
 // `&vowels=yes` reads a word from Sight Reading Vowels' bank (src/data/vowelWords.ts),

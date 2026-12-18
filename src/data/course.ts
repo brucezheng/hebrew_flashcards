@@ -135,7 +135,7 @@ const OUTLINE: SectionOrder[] = [
         ],
       },
       {
-        id: 'diacritics',
+        id: 'letter-variants',
         // Opens once Sight Reading is complete: the letters come first.
         lessons: [
           { id: 'sound-changes', kind: 'reading', requires: 'transliteration' },
@@ -150,7 +150,12 @@ const OUTLINE: SectionOrder[] = [
           // Cube root: common words still come up more, but less than in Sight Reading Words, so more of the rare ones get a turn.
           // freshInPlan: the two rounds that complete it ask 20 of Psalm 1's words, which Sight Reading Words doesn't have; most occur once, so otherwise they'd wait for later rounds.
           { id: 'sight-reading-variants', kind: 'words', words: glossed(VARIANT_WORDS), roundSize: 25, roundsToComplete: 2, wordOrder: 'shuffled', frequencyRoot: 3, freshInPlan: { seen: SIGHT_READING, count: 20 }, requires: 'transliteration' },
-          // The vowel marks (niqqud), after the letter variants are done.
+        ],
+      },
+      {
+        id: 'vowel-marks',
+        // Also opens once Sight Reading is complete. The vowel marks (niqqud) come after the letter variants.
+        lessons: [
           { id: 'vowel-marks', kind: 'reading', requires: 'transliteration' },
           // Then the vowel marks a group at a time, by quality (VOWEL_GROUPS): the a vowels first,
           // then two qualities a lesson, then Sheva on its own. The vowel letters (ִי, וֹ, וּ) come later.

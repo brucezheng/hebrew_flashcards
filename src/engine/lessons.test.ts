@@ -67,7 +67,7 @@ const alphabet = sections[1].sections[1]; // 1.2 Letters
 const lesson = (id: string) => allLessons.find((l) => l.id === id)!;
 
 describe('course', () => {
-  it('is numbered from its outline: Section 0, then Section 1 with 1.1–1.3', () => {
+  it('is numbered from its outline: Section 0, then Section 1 with 1.1–1.4', () => {
     const outline = (list: typeof sections): unknown[] =>
       list.map((s) => [s.number, s.title, s.lessons.length, outline(s.sections)]);
     expect(outline(sections)).toEqual([
@@ -79,7 +79,8 @@ describe('course', () => {
         [
           ['1.1', 'Hebrew Writing System Overview', 3, []],
           ['1.2', 'Letters', 12, []],
-          ['1.3', 'Diacritics', 16, []],
+          ['1.3', 'Letter Variants', 7, []],
+          ['1.4', 'Vowel Marks', 9, []],
         ],
       ],
     ]);
@@ -248,7 +249,7 @@ describe('nextLesson and nextPractice', () => {
   });
 
   it('gives the closest open lesson before a locked one, not counting practices', () => {
-    // Dagesh is next, locked by Sight Reading Words; so are the Diacritics lessons before it.
+    // Dagesh is next, locked by Sight Reading Words; so are the Letter Variants lessons before it.
     expect(next(done('welcome', 'shin-sin'))?.id).toBe('alphabet-review');
   });
 
@@ -277,11 +278,12 @@ describe('nextLesson and nextPractice', () => {
 });
 
 describe('locked lessons', () => {
-  it('keeps Diacritics locked until Sight Reading is complete', () => {
-    const diacritics = lesson('shin-sin');
-    expect(lockedBy(diacritics, {}, allLessons)?.id).toBe('transliteration');
-    expect(lockedBy(diacritics, { 'alphabet-review': { completedAt: 1 } }, allLessons)?.id).toBe('transliteration');
-    expect(lockedBy(diacritics, { transliteration: { completedAt: 1 } }, allLessons)).toBeUndefined();
+  it('keeps Letter Variants and Vowel Marks locked until Sight Reading is complete', () => {
+    for (const id of ['shin-sin', 'vowel-marks']) {
+      expect(lockedBy(lesson(id), {}, allLessons)?.id).toBe('transliteration');
+      expect(lockedBy(lesson(id), { 'alphabet-review': { completedAt: 1 } }, allLessons)?.id).toBe('transliteration');
+      expect(lockedBy(lesson(id), { transliteration: { completedAt: 1 } }, allLessons)).toBeUndefined();
+    }
   });
 
   it('keeps Sight Reading Words locked until Sight Reading Letters is complete', () => {
@@ -516,8 +518,8 @@ describe('Review: Letter Variants', () => {
   const review = lesson('letter-variants-review');
   const variants = ['שׁ', 'שׂ', 'בּ', 'ב', 'כּ', 'כ', 'פּ', 'פ', 'ו', 'וֹ', 'וּ'].map(nfc);
 
-  it('comes straight after Vav, then Sight Reading Letter Variants, then Vowel Marks, the vowels lessons, their review, Sight Reading Vowels and Vowel Mark Exceptions end Diacritics', () => {
-    expect(sections[1].sections[2].lessons.slice(-12).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2']);
+  it('comes straight after Vav, then Sight Reading Letter Variants ends Letter Variants', () => {
+    expect(sections[1].sections[2].lessons.slice(-3).map((l) => l.id)).toEqual(['vav-vowels', 'letter-variants-review', 'sight-reading-variants']);
     expect(review.title).toBe('Review: Letter Variants');
     expect(review.review).toBe(true);
     expect(review.items).toEqual([]);
@@ -1207,6 +1209,12 @@ describe('Sheva', () => {
     expect(syllableSlip(on('בְּ'), 'be', sheva.known)).toBeNull();
     // Not on א ה ח ע, where a Sheva is silent: a vocal one there is a hataf vowel.
     expect(sheva.syllables[sheva.items[0].id].map((x) => stripPoints(x.letterForm)).filter((l) => ['א', 'ה', 'ח', 'ע'].includes(l))).toEqual([]);
+  });
+});
+
+describe('Vowel Marks section', () => {
+  it('runs from Vowel Marks through the vowels lessons, their review, Sight Reading Vowels and Vowel Mark Exceptions to Sight Reading Vowels 2', () => {
+    expect(sections[1].sections[3].lessons.map((l) => l.id)).toEqual(['vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2']);
   });
 });
 
