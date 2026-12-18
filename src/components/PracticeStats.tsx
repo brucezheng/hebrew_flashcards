@@ -18,7 +18,7 @@ export function PracticeStats({ lesson, record, completed }: { lesson: Lesson; r
   const stats: { value: string; label: string; id: string }[] = [
     { id: 'rounds', value: completed ? count(rounds) : `${rounds} of ${toComplete}`, label: `round${rounds === 1 && completed ? '' : 's'} done` },
   ];
-  if (best !== undefined) stats.push({ id: 'best', value: count(Math.round(best)), label: 'letters a minute, your best' });
+  if (best !== undefined) stats.push({ id: 'best', value: count(Math.round(best)), label: 'best letters/min' });
   if (totals && totals.letters > 0) {
     // A letters practice reads no words.
     if (!lesson.rounds?.lettersOnly) stats.push({ id: 'words', value: count(totals.words), label: 'words read' });
