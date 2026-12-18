@@ -14,9 +14,7 @@ The symbol for Sheva is also found in the extra-short Hataf vowel marks we've al
 
 Hebrew phonetics involve a lot of vowel reduction, to the point where a vowel sound can completely disappear. Sheva is the outcome of a vowel having been reduced to the point of barely being a vowel.
 
-This is sometimes caused by gluing prefixes or suffixes to words and moving around the emphasized syllable, which happens often in Hebrew. It can also happen over time due to natural changes in a language. In Modern Pronunciation, many vocal Shevas have become silent. Here's an example with the name שְׁלֹמֹה `shelomo` "Solomon".
-
-![The name Solomon from the Septuagint to today: a timeline of four points in time, and the name's pronunciation in IPA at the one picked, from ʃaloːˈmoː, written Σαλωμων, to today's ʃloˈmo. Picking another time moves the sounds to their new places: the first a shrinks to a quick a, turns into a quick e, and then drops out.](demo:sound-changes?word=shlomo)
+This is sometimes caused by gluing prefixes or suffixes to words and moving around the emphasized syllable, which happens often in Hebrew. It can also happen over time due to natural changes in a language. In Modern Pronunciation, many vocal Shevas have become silent.
 
 ### So what's the sound?
 
@@ -42,8 +40,6 @@ In the end... which sound should you use? In this course, we're simply teaching 
   The two dots beside the Patah, Seggol or Kamats are a Sheva. That's why the hataf vowels count as reduced.
 - True: A vocal Sheva is often a vowel that's on its way to disappearing.
   Moving the stress around, or just centuries of change, wears vowels down. Sheva is what's left when a vowel is barely there.
-- True: The name Solomon kept a full vowel that Hebrew later lost.
-  The Greek translators wrote Σαλωμων with a full *a*. The Masoretes said a quick *a*, Sephardi readers a quick *e*, and today it's *shlomo*, with no vowel there at all.
 - True: English has vowel reduction too.
   Say *the door* quickly and *the* has a flat, lazy vowel. Stress it, *THE door*, and it becomes *thee*. Linguists call that flat vowel the schwa, a name they borrowed from the Hebrew Sheva.
 
