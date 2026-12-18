@@ -629,6 +629,23 @@ export function pageWays(
   return { main: 'ask', other: canSkip && !last ? 'next' : null };
 }
 
+/**
+ * Whether the course outline shows a section's lessons: as the learner last
+ * left it, if they showed or hid it by hand, otherwise until every lesson in
+ * it (and its subsections) is done. A section with no lessons yet stays shown.
+ */
+export function sectionShown(section: Section, done: Record<string, unknown>, choices: Record<string, boolean> | undefined): boolean {
+  const chosen = choices?.[section.id];
+  if (typeof chosen === 'boolean') return chosen;
+  return !sectionFinished(section, done);
+}
+
+/** Every lesson in the section and its subsections is done (false if it has none yet). */
+export function sectionFinished(section: Section, done: Record<string, unknown>): boolean {
+  const all = lessonsIn([section]);
+  return all.length > 0 && all.every((l) => done[l.id]);
+}
+
 /** Every lesson in a list of sections, in course order. */
 export function lessonsIn(sections: Section[]): Lesson[] {
   return sections.flatMap((s) => [...s.lessons, ...lessonsIn(s.sections)]);

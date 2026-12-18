@@ -377,7 +377,15 @@ export function App() {
 
           {route.name === 'lessons' && (
             <section className="home-section">
-              <CourseOutline sections={sections} done={lessons} practice={practice} upNext={upNext?.id} lockOf={lockOf} />
+              <CourseOutline
+                sections={sections}
+                done={lessons}
+                practice={practice}
+                upNext={upNext?.id}
+                lockOf={lockOf}
+                shown={settings.sections}
+                onToggle={(id, shown) => updateSettings({ sections: { ...settings.sections, [id]: shown } })}
+              />
             </section>
           )}
 

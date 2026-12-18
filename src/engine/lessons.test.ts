@@ -23,6 +23,8 @@ import {
   isSyllableRight,
   lessonPageCount,
   lessonsIn,
+  sectionFinished,
+  sectionShown,
   letterWord,
   lockedBy,
   markSounds,
@@ -274,6 +276,39 @@ describe('nextLesson and nextPractice', () => {
     expect(practice(done('sight-reading-letters', 'shin-sin'), rounds)?.id).toBe('transliteration');
     // Rounds done while Sight Reading Words was open (dev tools), and now it's locked: the open one.
     expect(practice(done('welcome', 'alphabet-3'), rounds)?.id).toBe('sight-reading-letters');
+  });
+});
+
+describe('hiding sections', () => {
+  const intro = sections[0];
+  const letters = sections[1].sections[1];
+  const doneAll = (s: (typeof sections)[number]) => Object.fromEntries(lessonsIn([s]).map((l) => [l.id, { completedAt: 1 }]));
+
+  it('shows a section until every lesson in it is done', () => {
+    expect(sectionShown(intro, {}, {})).toBe(true);
+    expect(sectionShown(letters, { 'letters-intro': { completedAt: 1 } }, {})).toBe(true);
+    expect(sectionShown(intro, doneAll(intro), {})).toBe(false);
+    expect(sectionShown(letters, doneAll(letters), {})).toBe(false);
+  });
+
+  it('counts a section\'s subsections: Writing system hides only once they are all done', () => {
+    const writing = sections[1];
+    expect(sectionShown(writing, doneAll(letters), {})).toBe(true);
+    expect(sectionShown(writing, doneAll(writing), {})).toBe(false);
+  });
+
+  it('keeps what the learner chose, either way', () => {
+    expect(sectionShown(intro, doneAll(intro), { introduction: true })).toBe(true);
+    expect(sectionShown(intro, {}, { introduction: false })).toBe(false);
+    // Choices for other sections, or none saved, change nothing.
+    expect(sectionShown(intro, doneAll(intro), { letters: true })).toBe(false);
+    expect(sectionShown(intro, {}, undefined)).toBe(true);
+  });
+
+  it('keeps a section with no lessons yet shown', () => {
+    const empty = { ...intro, lessons: [], sections: [] };
+    expect(sectionFinished(empty, {})).toBe(false);
+    expect(sectionShown(empty, {}, {})).toBe(true);
   });
 });
 

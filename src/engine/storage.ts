@@ -15,6 +15,11 @@ export interface Settings {
   /** Speech rate for synthesized audio. */
   speechRate: number;
   autoPlay: boolean;
+  /**
+   * Lessons' sections the learner showed (true) or hid (false) by hand, by section ID.
+   * A section they haven't touched is hidden once all its lessons are done (sectionShown in lessons.ts).
+   */
+  sections: Record<string, boolean>;
 }
 
 /** A finished lesson. Once finished, a lesson stays finished. */
@@ -45,7 +50,7 @@ export interface OnboardingRecord {
   at: number;
 }
 
-export const DEFAULT_SETTINGS: Settings = { newPerSession: 10, speechRate: 0.8, autoPlay: false };
+export const DEFAULT_SETTINGS: Settings = { newPerSession: 10, speechRate: 0.8, autoPlay: false, sections: {} };
 
 export interface SavedState {
   progress: Progress;
