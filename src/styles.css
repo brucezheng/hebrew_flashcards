@@ -4499,8 +4499,16 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   background: radial-gradient(circle at 2.6rem 50%, color-mix(in srgb, var(--streak-blue-core) 55%, transparent), transparent 7rem), var(--fire-bg);
 }
 
-/* The lamp's parts. Colors change with the level, and fade from one to the next. */
-.flame :is(path, rect, ellipse, circle) {
+/* The lamp's parts. Colors change with the level, and fade from one to the next.
+   Named one by one, not by tag: `.flame path` would outrank the halo's and the
+   smoke's own transitions below and stop them fading. */
+.lamp-bowl,
+.lamp-foot,
+.lamp-rim,
+.lamp-outer,
+.lamp-core,
+.lamp-wick,
+.lamp-sparks path {
   transition: fill 0.4s ease;
 }
 
@@ -6392,6 +6400,11 @@ tbody th {
   .streak-progress-bar span,
   .streak-medal .flame,
   .streak-up {
+    transition: none;
+  }
+
+  /* The lamp changes level at once: no growing fire, sliding light or fading colors. */
+  .flame * {
     transition: none;
   }
 
