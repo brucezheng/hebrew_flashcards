@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayCounts, legacySessions } from './sessions';
-import { dayKey, daysBetween, deriveStreak, EMBERS, HOT, longestStreak, OUT, parseStreak, shiftDay, STEADY, streakDays, streakEvent, streakStart, WEAK, weeksSince, weeksUpTo, type StreakState } from './streak';
+import { carriedLevel, dayKey, daysBetween, deriveStreak, EMBERS, HOT, longestStreak, OUT, parseStreak, shiftDay, STEADY, streakDays, streakEvent, streakStart, WEAK, weeksSince, weeksUpTo, type StreakState } from './streak';
 
 /** Days practiced, one round each. */
 const practiced = (...days: string[]) => Object.fromEntries(days.map((d) => [d, { lessons: 0, rounds: 1 }]));
@@ -144,6 +144,12 @@ describe('streak levels', () => {
 
   it('survives a long gap', () => {
     expect(deriveStreak(rounds({ '2020-01-01': 3, '2026-12-01': 3 }), '2026-12-01')).toMatchObject({ length: 1, level: STEADY });
+  });
+});
+
+describe('carriedLevel', () => {
+  it('is one level lower, and never above steady', () => {
+    expect([5, 4, HOT, STEADY, WEAK, EMBERS, OUT].map((level) => carriedLevel(level as StreakState['level']))).toEqual([STEADY, STEADY, STEADY, WEAK, EMBERS, OUT, OUT]);
   });
 });
 

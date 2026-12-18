@@ -360,6 +360,32 @@ Your fire is **super-super-hot**.
 
 Tomorrow your fire will drop to **steady**.
 
+## streak.hot-today
+
+Your fire is **hot**. You've finished **{n}** today.
+
+Tomorrow your fire will drop to **steady**.
+
+## streak.superhot-today
+
+Your fire is **super-hot**. You've finished **{n}** today.
+
+Tomorrow your fire will drop to **steady**.
+
+## streak.supersuperhot-today
+
+Your fire is **super-super-hot**. You've finished **{n}** today.
+
+Tomorrow your fire will drop to **steady**.
+
+## streak.today-count
+
+{n} lessons and practice rounds today
+
+## streak.today-count-one
+
+1 lesson or practice round today
+
 ## streak.to-grow
 
 Finish **{n} more** today to grow your streak.
@@ -431,6 +457,14 @@ Tomorrow
 ## streak.day-n
 
 Day {n}
+
+## streak.tomorrow-drops
+
+Tomorrow, your fire drops to {level}.
+
+## streak.tomorrow-out
+
+Tomorrow, your fire goes out.
 
 ## streak.since
 
