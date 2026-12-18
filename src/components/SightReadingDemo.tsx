@@ -10,12 +10,14 @@
 // read as written, the way the Diacritics lessons teach it: a bare ב כ פ is
 // Vet, Khaf and Fe, and the letters with a mark on them (כּ, וֹ) stay red.
 //
-// `&vowels=yes` reads a word from Sight Reading Vowels' bank (src/data/vowelWords.ts)
-// the way that practice does: a letter and its vowel at a time (הַ ha), with the
+// `&vowels=yes` reads a word from Sight Reading Vowels' bank (src/data/vowelWords.ts),
+// or one of the exceptions Sight Reading Vowels 2 adds (src/data/exceptionWords.ts),
+// the way those practices do: a letter and its vowel at a time (הַ ha), with the
 // marks the practice hides left out. Every letter there has a mark, so none stays red.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { courseLetters as alphabet, vowels } from '../data/alphabet';
+import { EXCEPTION_WORDS } from '../data/exceptionWords';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { isMark, nfc } from '../engine/hebrew';
 import { pointedWordItem } from '../engine/pointedWords';
@@ -56,13 +58,13 @@ const box = (el: Element): Box => {
  * The word the demo reads, letter by letter, or null when it can't be read
  * that way (a vowel point with no card of its own, like a patah). With
  * `withVowels`, a letter and its vowel at a time, for a word in Sight Reading
- * Vowels' bank, or null for any other.
+ * Vowels' bank or the exceptions, or null for any other.
  */
 export function demoWordItem(word: string, withVowels = false): WordItem | null {
   const table = hasMark(word) ? letterTable(alphabet, AS_WRITTEN) : letterTable(alphabet);
   try {
     if (withVowels) {
-      const entry = VOWEL_WORDS.find((w) => nfc(w.word) === nfc(word));
+      const entry = [...VOWEL_WORDS, ...EXCEPTION_WORDS].find((w) => nfc(w.word) === nfc(word));
       return entry ? pointedWordItem(entry, letterTable(alphabet, AS_WRITTEN), vowels) : null;
     }
     return wordItem({ word, count: 0 }, table);
