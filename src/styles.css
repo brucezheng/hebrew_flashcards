@@ -26,6 +26,9 @@
   --streak-blue-core: #9fd0ff;
   --streak-blue-bg: #e1ecfb;
   --streak-white: #ffffff;
+  /* Embers: the lamp is out but its wick still glows, so the badge keeps a faint warm tint. */
+  --streak-embers-ink: #94461f;
+  --streak-embers-bg: #f6e4d6;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.05);
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-he: 'Noto Serif Hebrew', 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
@@ -56,6 +59,8 @@
     --streak-blue: #6aa8ff;
     --streak-blue-core: #d3e8ff;
     --streak-blue-bg: #1d2a3c;
+    --streak-embers-ink: #e3a47e;
+    --streak-embers-bg: #33261f;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }
@@ -4325,11 +4330,93 @@ button.link.give-up {
 
 /* ---------- Daily streak ---------- */
 
+/* The streak's fire is an oil lamp (Flame in Streak.tsx), drawn in a 100 by 100
+   box. Its level is a class on the drawing: out, embers, weak, steady, hot,
+   superhot or supersuperhot. `small` is the header badge's. */
 .flame {
-  width: 1.1em;
-  height: 1.1em;
-  fill: currentColor;
+  width: 5rem;
+  height: 5rem;
   flex: none;
+  overflow: visible;
+  /* The lamp: its clay, the shade inside the rim, its foot and its wick. */
+  --clay: #b8693f;
+  --clay-shade: #6f3d22;
+  --clay-foot: #9c5632;
+  --clay-small: var(--clay-shade);
+  --wick: #2e221c;
+  /* The flame, and the light around it: its color, and how strong it is near the flame and farther out. */
+  --flame: #f39a1f;
+  --flame-core: #fde28a;
+  --light: var(--streak-core);
+  --near: 0;
+  --far: 0;
+  /* How long before a beam of light shoots out again. */
+  --beam-cycle: 2.4s;
+}
+
+.flame.small {
+  width: auto;
+  height: 1.3em;
+}
+
+.flame.out {
+  --clay: #b3a797;
+  --clay-shade: #857a6d;
+  --clay-foot: #9d9183;
+  --wick: #4a433d;
+}
+
+.flame.embers {
+  --wick: #f0641e;
+  --near: 0.3;
+}
+
+.flame.weak {
+  --flame: var(--streak-weak);
+  --flame-core: #fdeeb4;
+  --near: 0.2;
+}
+
+.flame.steady {
+  --near: 0.3;
+}
+
+.flame.hot {
+  --flame: #e8501a;
+  --flame-core: #fcd34d;
+  --light: #f39a1f;
+  --near: 0.34;
+  --far: 0.16;
+}
+
+.flame.superhot {
+  --flame: var(--streak-blue);
+  --flame-core: #bfe1ff;
+  --light: #6fb1f7;
+  --near: 0.34;
+  --far: 0.18;
+}
+
+.flame.supersuperhot {
+  --flame: color-mix(in srgb, var(--streak-blue) 80%, #0a2a8a);
+  --flame-core: var(--streak-white);
+  --light: #6fb1f7;
+  --near: 0.42;
+  --far: 0.24;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* On a dark badge the small lamp's bowl is the lighter clay, so it stands out. */
+  .flame {
+    --clay-small: #c2764b;
+  }
+
+  .flame.out {
+    --clay: #7d766c;
+    --clay-shade: #55504a;
+    --clay-foot: #6a645c;
+    --clay-small: #8b8378;
+  }
 }
 
 .streak-badge-wrap {
@@ -4357,7 +4444,9 @@ button.streak-badge {
 }
 
 .level-embers {
-  --fire: var(--streak-weak);
+  --fire: var(--streak-embers-ink);
+  --fire-ink: var(--streak-embers-ink);
+  --fire-bg: var(--streak-embers-bg);
 }
 
 .level-weak {
@@ -4396,39 +4485,12 @@ button.streak-badge.lit {
   background: var(--fire-bg);
 }
 
-button.streak-badge.lit .flame {
-  color: var(--fire);
-}
-
-/* Embers: the weak fire's yellow flame, faded. */
-.flame.embers {
-  color: var(--streak-weak);
-  opacity: 0.45;
-}
-
-/* Hot and up: a bigger flame with a bright core, on a stronger tint with a ring. */
-.flame.hot,
-.flame.superhot,
-.flame.supersuperhot {
-  width: 1.3em;
-  height: 1.3em;
-  margin-block: -0.1em;
-}
-
-.flame .flame-core {
-  fill: var(--fire-core);
-}
-
+/* Hot and up: a stronger tint with a ring. */
 button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--fire) 35%, transparent);
 }
 
-/* Super-hot and up glow; super-super-hot also sparkles. */
-.flame.superhot,
-.flame.supersuperhot {
-  filter: drop-shadow(0 0 0.14em color-mix(in srgb, var(--fire) 75%, transparent));
-}
-
+/* Super-hot and up glow. */
 :is(.streak-up, .streak-today):is(.level-superhot, .level-supersuperhot) {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--fire) 30%, transparent), 0 0 1.4rem color-mix(in srgb, var(--fire) 40%, transparent);
 }
@@ -4437,46 +4499,228 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   background: radial-gradient(circle at 2.6rem 50%, color-mix(in srgb, var(--streak-blue-core) 55%, transparent), transparent 7rem), var(--fire-bg);
 }
 
-.flame .white-hot-base {
-  stop-color: var(--streak-blue);
+/* The lamp's parts. Colors change with the level, and fade from one to the next.
+   Named one by one, not by tag: `.flame path` would outrank the halo's and the
+   smoke's own transitions below and stop them fading. */
+.lamp-bowl,
+.lamp-foot,
+.lamp-rim,
+.lamp-outer,
+.lamp-core,
+.lamp-wick,
+.lamp-sparks path {
+  transition: fill 0.4s ease;
 }
 
-.flame .white-hot-tip {
-  stop-color: var(--streak-blue-core);
+.lamp-bowl {
+  fill: var(--clay);
 }
 
-.flame-sparks path {
-  fill: var(--fire);
+/* The small lamp's bowl is one plain shape: no rim, foot or wick. */
+.flame.small .lamp-bowl {
+  fill: var(--clay-small);
+}
+
+.lamp-foot {
+  fill: var(--clay-foot);
+}
+
+.lamp-rim {
+  fill: var(--clay-shade);
+}
+
+.lamp-outer {
+  fill: var(--flame);
+}
+
+.lamp-core {
+  fill: var(--flame-core);
+}
+
+/* The fire grows from the wick, a step for each level. The small one is a little
+   bigger at the low levels, where it would otherwise be a speck. */
+.lamp-fire {
+  transform-origin: 50px 75px;
+  transform: scale(0);
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.flame.weak .lamp-fire { transform: scale(0.5); }
+.flame.steady .lamp-fire { transform: scale(0.68); }
+.flame.hot .lamp-fire { transform: scale(0.84); }
+.flame.superhot .lamp-fire { transform: scale(0.93); }
+.flame.supersuperhot .lamp-fire { transform: scale(1); }
+.flame.small.weak .lamp-fire { transform: scale(0.62); }
+.flame.small.steady .lamp-fire { transform: scale(0.78); }
+.flame.small.hot .lamp-fire { transform: scale(0.9); }
+.flame.small.superhot .lamp-fire { transform: scale(0.96); }
+
+.lamp-flicker {
+  transform-origin: 50px 75px;
+}
+
+/* The wick: a dark dot under the flame, and at embers a glowing one. */
+.lamp-wick {
+  fill: var(--wick);
+  transform-origin: 50px 75px;
+}
+
+.flame.embers .lamp-wick { transform: scale(1.5); }
+.flame.small .lamp-wick { opacity: 0; }
+.flame.small.embers .lamp-wick { opacity: 1; transform: scale(2.1); }
+
+/* The light around the flame: one disc near it and a fainter one farther out
+   (hot and up). The near one sits lower and smaller while the flame is small. */
+.lamp-halo {
+  fill: var(--light);
+  transform-origin: 50px 46px;
+  transition: opacity 0.5s ease, transform 0.5s ease, fill 0.4s ease;
+}
+
+.lamp-halo.near { opacity: var(--near); }
+.lamp-halo.far { opacity: var(--far); }
+.flame.embers .lamp-halo.near { transform: translateY(29px) scale(0.24); }
+.flame.weak .lamp-halo.near { transform: translateY(13px) scale(0.58); }
+.flame.steady .lamp-halo.near { transform: translateY(7px) scale(0.8); }
+.flame.hot .lamp-halo.near { transform: translateY(3px) scale(0.94); }
+
+/* A curl of smoke off the wick when the lamp is out or down to embers. */
+.lamp-smoke {
+  fill: none;
+  stroke: #9a9187;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 26 60;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.flame:is(.out, .embers) .lamp-smoke { opacity: 0.7; }
+.flame.small .lamp-smoke { stroke-width: 4.5; }
+
+/* Beams of light: six when hot, ten when super-hot and up. Each is a line from
+   the flame out to the edge of the light, and what shows of it is a dash.
+   Standing still, that's a short dash at the outer end. --len is the line's length. */
+.lamp-beams {
+  --len: 24px;
+  stroke: var(--flame);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.lamp-beams line {
+  stroke-dasharray: calc(var(--len) * 0.3) 100px;
+  stroke-dashoffset: calc(var(--len) * -0.7);
+}
+
+.flame.hot .lamp-beams.for-hot,
+.flame:is(.superhot, .supersuperhot) .lamp-beams.for-blue {
+  opacity: 0.8;
+}
+
+/* Super-super-hot sparkles. */
+.lamp-sparks {
+  fill: var(--flame);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.lamp-sparks path {
   transform-box: fill-box;
   transform-origin: center;
 }
 
+.flame.supersuperhot .lamp-sparks { opacity: 1; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .flame-sparks path {
-    animation: streak-sparkle 1.6s ease-in-out infinite;
+  .lamp-flicker {
+    animation: lamp-flicker 2.6s ease-in-out infinite;
   }
 
-  .flame-sparks path:nth-child(2) {
-    animation-delay: 0.55s;
+  .lamp-halo.near {
+    animation: lamp-breathe 3.2s ease-in-out infinite;
   }
 
-  .flame-sparks path:nth-child(3) {
-    animation-delay: 1.1s;
+  .flame.embers .lamp-wick {
+    animation: lamp-glow 2.2s ease-in-out infinite;
   }
 
-  .flame.supersuperhot .flame-core {
-    animation: streak-white-hot 1.6s ease-in-out infinite alternate;
+  .flame:is(.out, .embers) .lamp-smoke {
+    animation: lamp-smoke 3.4s linear infinite;
   }
+
+  /* Each beam shoots out in its own turn (its delay is set on it, see Beams). */
+  .flame.hot .lamp-beams.for-hot line,
+  .flame:is(.superhot, .supersuperhot) .lamp-beams.for-blue line {
+    animation: lamp-beam var(--beam-cycle) linear infinite;
+  }
+
+  .flame.supersuperhot .lamp-sparks path {
+    animation: lamp-twinkle 1.8s ease-in-out infinite;
+  }
+
+  .lamp-sparks path:nth-child(2) { animation-delay: -0.6s; }
+  .lamp-sparks path:nth-child(3) { animation-delay: -1.1s; }
+  .lamp-sparks path:nth-child(4) { animation-delay: -1.5s; }
 }
 
-@keyframes streak-sparkle {
-  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-  50% { transform: scale(0.7) rotate(45deg); opacity: 0.7; }
+@keyframes lamp-flicker {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  22% { transform: scale(0.97, 1.06) skewX(-2.5deg); }
+  48% { transform: scale(1.02, 0.97) skewX(1.5deg); }
+  74% { transform: scale(0.98, 1.04) skewX(-1deg); }
 }
 
-@keyframes streak-white-hot {
-  from { opacity: 1; }
-  to { opacity: 0.75; }
+@keyframes lamp-breathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.07; }
+}
+
+@keyframes lamp-glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes lamp-smoke {
+  0% { stroke-dashoffset: 0; opacity: 0; }
+  25% { opacity: 0.7; }
+  100% { stroke-dashoffset: -46; opacity: 0; }
+}
+
+@keyframes lamp-twinkle {
+  0%, 100% { transform: scale(0.4) rotate(-45deg); opacity: 0.35; }
+  50% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* One beam's flight, like a shooting star: it starts as a point at the flame,
+   stretches as its head races ahead, then shrinks and fades as its tail catches
+   up at the far end, and rests until its next turn. The head eases out and the
+   tail eases in, so this is one curve sampled every 5% of the flight (a pair of
+   eased keyframes would move in visible steps). */
+@keyframes lamp-beam {
+  0% { stroke-dasharray: calc(var(--len) * 0) 100px; stroke-dashoffset: calc(var(--len) * 0); opacity: 0; }
+  3.8% { stroke-dasharray: calc(var(--len) * 0.115) 100px; stroke-dashoffset: calc(var(--len) * -0.001); opacity: 0.345; }
+  7.6% { stroke-dasharray: calc(var(--len) * 0.219) 100px; stroke-dashoffset: calc(var(--len) * -0.004); opacity: 0.658; }
+  11.4% { stroke-dasharray: calc(var(--len) * 0.312) 100px; stroke-dashoffset: calc(var(--len) * -0.011); opacity: 0.937; }
+  15.2% { stroke-dasharray: calc(var(--len) * 0.394) 100px; stroke-dashoffset: calc(var(--len) * -0.021); opacity: 1; }
+  19% { stroke-dasharray: calc(var(--len) * 0.463) 100px; stroke-dashoffset: calc(var(--len) * -0.036); opacity: 1; }
+  22.8% { stroke-dasharray: calc(var(--len) * 0.52) 100px; stroke-dashoffset: calc(var(--len) * -0.056); opacity: 1; }
+  26.6% { stroke-dasharray: calc(var(--len) * 0.564) 100px; stroke-dashoffset: calc(var(--len) * -0.08); opacity: 1; }
+  30.4% { stroke-dasharray: calc(var(--len) * 0.596) 100px; stroke-dashoffset: calc(var(--len) * -0.111); opacity: 1; }
+  34.2% { stroke-dasharray: calc(var(--len) * 0.615) 100px; stroke-dashoffset: calc(var(--len) * -0.147); opacity: 1; }
+  38% { stroke-dasharray: calc(var(--len) * 0.621) 100px; stroke-dashoffset: calc(var(--len) * -0.189); opacity: 1; }
+  41.8% { stroke-dasharray: calc(var(--len) * 0.615) 100px; stroke-dashoffset: calc(var(--len) * -0.238); opacity: 1; }
+  45.6% { stroke-dasharray: calc(var(--len) * 0.596) 100px; stroke-dashoffset: calc(var(--len) * -0.293); opacity: 1; }
+  49.4% { stroke-dasharray: calc(var(--len) * 0.564) 100px; stroke-dashoffset: calc(var(--len) * -0.356); opacity: 1; }
+  53.2% { stroke-dasharray: calc(var(--len) * 0.52) 100px; stroke-dashoffset: calc(var(--len) * -0.425); opacity: 1; }
+  57% { stroke-dasharray: calc(var(--len) * 0.463) 100px; stroke-dashoffset: calc(var(--len) * -0.501); opacity: 1; }
+  60.8% { stroke-dasharray: calc(var(--len) * 0.394) 100px; stroke-dashoffset: calc(var(--len) * -0.585); opacity: 1; }
+  64.6% { stroke-dasharray: calc(var(--len) * 0.312) 100px; stroke-dashoffset: calc(var(--len) * -0.677); opacity: 0.937; }
+  68.4% { stroke-dasharray: calc(var(--len) * 0.219) 100px; stroke-dashoffset: calc(var(--len) * -0.777); opacity: 0.658; }
+  72.2% { stroke-dasharray: calc(var(--len) * 0.115) 100px; stroke-dashoffset: calc(var(--len) * -0.884); opacity: 0.345; }
+  76%, 100% { stroke-dasharray: calc(var(--len) * 0) 100px; stroke-dashoffset: calc(var(--len) * -1); opacity: 0; }
 }
 
 /* Hovering from the flame down to its panel crosses the gap between them without closing it. */
@@ -4519,10 +4763,6 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   border-color: var(--line);
 }
 
-
-.streak-today .streak-medal .flame {
-  height: 3.8rem;
-}
 
 .streak-today-hint {
   margin: 0.25rem 0 0;
@@ -4727,8 +4967,8 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   text-align: start;
 }
 
-/* A big flame. Its box is cropped to the shape (see Flame's `tight`); it sits a
-   touch high because its weight is at the bottom, so centered it looks low. */
+/* The big lamp. Its box has room around the lamp for the light and the beams,
+   so it's pulled in at the sides to sit where the lamp itself would. */
 .streak-medal {
   display: grid;
   place-items: center;
@@ -4738,13 +4978,7 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
 }
 
 .streak-medal .flame {
-  width: auto;
-  height: 3.2rem;
-  margin-top: -0.15rem;
-}
-
-.streak-up:is(.level-hot, .level-superhot, .level-supersuperhot) .streak-medal .flame {
-  height: 3.8rem;
+  margin: -0.5rem -0.7rem;
 }
 
 .streak-up .streak-progress {
@@ -6166,6 +6400,11 @@ tbody th {
   .streak-progress-bar span,
   .streak-medal .flame,
   .streak-up {
+    transition: none;
+  }
+
+  /* The lamp changes level at once: no growing fire, sliding light or fading colors. */
+  .flame * {
     transition: none;
   }
 
