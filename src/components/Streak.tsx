@@ -45,8 +45,8 @@ export function Flame({ level = STEADY, tight = false }: { level?: StreakLevel; 
   const kind = LEVEL_CLASS[level].replace('level-', '');
   return (
     <svg className={`flame ${kind}`} viewBox={tight ? '5.5 1.5 13 21' : '0 0 24 24'} aria-hidden="true" focusable="false">
-      {/* A weak fire is a smaller flame, sitting on the same base. */}
-      <path d={FLAME} transform={level === WEAK ? 'translate(12 22.5) scale(0.72) translate(-12 -22.5)' : undefined} />
+      {/* A weak fire, or one that's out, is a smaller flame on the same base. */}
+      <path d={FLAME} transform={level <= WEAK ? 'translate(12 22.5) scale(0.72) translate(-12 -22.5)' : undefined} />
       {level >= HOT && <path className="flame-core" d={CORE} />}
       {level === 5 && (
         <g className="flame-sparks">

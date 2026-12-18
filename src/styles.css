@@ -4324,6 +4324,10 @@ button.streak-badge {
 }
 
 /* Each level sets its colors: the flame (--fire), text (--fire-ink), tint (--fire-bg) and core (--fire-core). */
+.level-out {
+  --fire: var(--muted);
+}
+
 .level-embers {
   --fire: var(--streak);
 }
