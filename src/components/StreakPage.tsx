@@ -1,4 +1,4 @@
-// The streak's own page (/streak), opened from the header flame: today's fire
+// The streak's own page (/streak), opened from the header lamp: today's fire
 // and the way to its next level, the longest streak, the last few weeks day by day,
 // and how the fire works. Everything on it is computed from the session log.
 
@@ -40,7 +40,7 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
 
       <div className={`streak-today ${LEVEL_CLASS[state.level]}`}>
         <span className="streak-medal">
-          <Flame level={state.level} tight />
+          <Flame level={state.level} />
         </span>
         <div className="streak-up-body">
           <p className="streak-up-head">

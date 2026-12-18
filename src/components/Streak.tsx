@@ -1,7 +1,8 @@
-// The daily streak: a flame and a count in the header, and a bigger one on the
-// screen at the end of a lesson or round. The flame shows the fire's level
-// (see StreakLevel): out, embers, weak, steady, hot, super-hot (blue) or
-// super-super-hot (blue, white-hot, with sparks).
+// The daily streak: an oil lamp and a count in the header, and a bigger lamp on
+// the screen at the end of a lesson or round. The lamp shows the fire's level
+// (see StreakLevel): out (cold, a curl of smoke), embers (a glowing wick),
+// weak, steady, hot (beams of light), super-hot (blue, more beams) or
+// super-super-hot (blue, white at the core, with sparkles).
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
@@ -22,52 +23,95 @@ export const LEVEL_CLASS: Record<StreakLevel, string> = {
   5: 'level-supersuperhot',
 };
 
-const FLAME = 'M12 1.5c.9 3.4-.4 5.6-2.2 7.6C8 11.1 5.5 13.2 5.5 16.6c0 3.4 2.9 5.9 6.5 5.9s6.5-2.5 6.5-6c0-2.9-1.5-5-3-6.6-.2 1.7-1 3-2.3 3.6.7-4.4-.1-8.6-1.2-12Z';
-/** The bright core of a hot fire and up, inside the flame. */
-const CORE = 'M12.3 11.2c.4 1.9-.3 3-1.2 4-.8.9-1.6 1.8-1.6 3.1 0 1.6 1.2 2.7 2.6 2.7s2.6-1.1 2.6-2.7c0-1.2-.6-2.1-1.2-2.8-.2.8-.6 1.3-1.1 1.6.3-2-.1-3.7-.1-5.9Z';
+// The lamp is drawn in a 100 by 100 box: a low bowl at the bottom, the flame
+// rising from its rim, and the light around the flame's middle.
+const BOWL = 'M27 76 C28 85 36 92 50 92 C64 92 72 85 73 76 Z';
+/** The flame at full size (super-super-hot); lower levels scale it down from the wick (see .lamp-fire). */
+const OUTER = 'M50 9 C58 26 69 40 69 55 C69 67 60.5 75 50 75 C39.5 75 31 67 31 55 C31 40 42 26 50 9 Z';
+const CORE = 'M50 40 C54 48 60 54 60 62 C60 69 55.5 73 50 73 C44.5 73 40 69 40 62 C40 54 46 48 50 40 Z';
+const SMOKE = 'M50 71 C44 63 56 57 50 49 C45 42 54 37 50 30';
+/** The middle of the light, and how far out a beam starts and ends. */
+const GLOW = { x: 50, y: 46, from: 26, to: 50 };
 
-/** Super-super-hot's sparkles: where each sits around the flame, and its size. */
+/**
+ * The directions the beams shoot in, in degrees (0 is right, negative is up):
+ * a fan on each side, with none beside the flame's tip.
+ */
+const BEAMS_HOT = [36, 0, -36, -144, -180, -216];
+const BEAMS_BLUE = [20, 0, -20, -40, -60, -120, -140, -160, -180, -200];
+/**
+ * When each beam fires, as a slot of the cycle, in the order above. One fires
+ * at a time, evenly, jumping around the fan so that neither side sweeps.
+ */
+const SLOTS_HOT = [0, 2, 4, 1, 5, 3];
+const SLOTS_BLUE = BEAMS_BLUE.map((_, i) => (i * 3) % BEAMS_BLUE.length);
+
+/** Super-super-hot's sparkles: where each sits in the light, and its size. */
 const SPARKS: [number, number, number][] = [
-  [4, 7.4, 3.1],
-  [19.8, 4.2, 2.5],
-  [20.4, 13.2, 1.9],
+  [22, 37, 5.6],
+  [78, 28, 4.8],
+  [80, 59, 3.8],
+  [19, 60, 3.2],
 ];
 /** A four-pointed sparkle centered on (x, y). */
 const sparkle = (x: number, y: number, r: number) =>
   `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`;
 
+/** One level's beams. Each shoots out from the flame in its own turn (see lamp-beam in styles.css). */
+function Beams({ angles, slots, kind }: { angles: number[]; slots: number[]; kind: 'hot' | 'blue' }) {
+  const point = (deg: number, r: number) => {
+    const a = (deg * Math.PI) / 180;
+    return [GLOW.x + r * Math.cos(a), GLOW.y + r * Math.sin(a)].map((n) => Math.round(n * 10) / 10);
+  };
+  return (
+    <g className={`lamp-beams for-${kind}`}>
+      {angles.map((deg, i) => {
+        const [x1, y1] = point(deg, GLOW.from);
+        const [x2, y2] = point(deg, GLOW.to);
+        return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} style={{ animationDelay: `calc(var(--beam-cycle) * ${-slots[i] / angles.length})` }} />;
+      })}
+    </g>
+  );
+}
+
 /**
- * The fire at a level. `tight` crops the box to the flame's own shape, so it
- * centers by what you see.
+ * The lamp at a level. `small` is the one for the header badge: cropped to the
+ * lamp, with the bowl as one plain shape and no light around it, so it reads at
+ * the size of the text.
  */
-export function Flame({ level = STEADY, tight = false }: { level?: StreakLevel; tight?: boolean }) {
-  const whiteHot = useId();
+export function Flame({ level = STEADY, small = false }: { level?: StreakLevel; small?: boolean }) {
   const kind = LEVEL_CLASS[level].replace('level-', '');
   return (
-    <svg className={`flame ${kind}`} viewBox={tight ? (level === 5 ? '1.5 1.5 21 21' : '5.5 1.5 13 21') : '0 0 24 24'} aria-hidden="true" focusable="false">
-      {/* Super-super-hot burns blue at the base and white-hot at the tip. */}
-      {level === 5 && (
-        <defs>
-          <linearGradient id={whiteHot} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0.35" className="white-hot-base" />
-            <stop offset="1" className="white-hot-tip" />
-          </linearGradient>
-        </defs>
+    <svg className={`flame ${kind}${small ? ' small' : ''}`} viewBox={small ? '24 6 52 88' : '0 0 100 100'} aria-hidden="true" focusable="false">
+      {!small && (
+        <>
+          <circle className="lamp-halo far" cx={GLOW.x} cy={GLOW.y} r="42" />
+          <circle className="lamp-halo near" cx={GLOW.x} cy={GLOW.y} r="30" />
+          <Beams angles={BEAMS_HOT} slots={SLOTS_HOT} kind="hot" />
+          <Beams angles={BEAMS_BLUE} slots={SLOTS_BLUE} kind="blue" />
+          <g className="lamp-sparks">
+            {SPARKS.map(([x, y, r]) => (
+              <path key={`${x},${y}`} d={sparkle(x, y, r)} />
+            ))}
+          </g>
+        </>
       )}
-      {/* A weak fire is a smaller flame on the same base; embers and a fire that's out are drawn the same, only fainter. */}
-      <path
-        d={FLAME}
-        fill={level === 5 ? `url(#${whiteHot})` : undefined}
-        transform={level <= WEAK ? 'translate(12 22.5) scale(0.72) translate(-12 -22.5)' : undefined}
-      />
-      {level >= HOT && <path className="flame-core" d={CORE} />}
-      {level === 5 && (
-        <g className="flame-sparks">
-          {SPARKS.map(([x, y, r]) => (
-            <path key={`${x},${y}`} d={sparkle(x, y, r)} />
-          ))}
+      <path className="lamp-bowl" d={BOWL} />
+      {!small && (
+        <>
+          <rect className="lamp-foot" x="42" y="90.5" width="16" height="5" rx="2.2" />
+          <ellipse className="lamp-rim" cx="50" cy="76" rx="23" ry="3.8" />
+        </>
+      )}
+      <path className="lamp-smoke" d={SMOKE} />
+      {/* The fire grows from the wick as the level rises; inside it, the flame flickers. */}
+      <g className="lamp-fire">
+        <g className="lamp-flicker">
+          <path className="lamp-outer" d={OUTER} />
+          <path className="lamp-core" d={CORE} />
         </g>
-      )}
+      </g>
+      <circle className="lamp-wick" cx="50" cy="75" r="2.6" />
     </svg>
   );
 }
@@ -134,10 +178,10 @@ function useMoved(): boolean {
 }
 
 /**
- * The header's streak: lit while the fire is, dim once it's down to embers or
- * out. A button, so the panel can be opened by tap or keyboard as well as hover.
+ * The header's streak: tinted while the lamp is lit or still glowing (embers),
+ * plain once it's out. A button, so the panel can be opened by tap or keyboard as well as hover.
  * The panel links to the streak's page. `flares` counts the sessions that
- * added a day or raised the fire; each new one flares the flame.
+ * added a day or raised the fire; each new one flares the lamp.
  */
 export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?: number }) {
   const [open, setOpen] = useState(false);
@@ -153,7 +197,7 @@ export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?
     return () => document.removeEventListener('pointerdown', onDown);
   }, [open]);
   const label = `${state.length} ${line('streak.days')}`;
-  const lit = state.level >= WEAK;
+  const lit = state.level >= EMBERS;
   return (
     <span
       className="streak-badge-wrap"
@@ -174,7 +218,7 @@ export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?
         data-level={state.level}
       >
         <span key={flares} className={`streak-badge-face${flares ? ' flare' : ''}`}>
-          <Flame level={state.level} />
+          <Flame level={state.level} small />
           <span className="streak-count" aria-hidden="true">
             {state.length}
           </span>
@@ -224,7 +268,7 @@ export function StreakUp({ state, change }: { state: StreakState; change: Streak
   return (
     <div className={`streak-up ${LEVEL_CLASS[level]}`} data-testid="streak-up">
       <span className={`streak-medal${flared && moved ? ' flare' : ''}`}>
-        <Flame level={level} tight />
+        <Flame level={level} />
       </span>
       <div className="streak-up-body">
         <p className="streak-up-head">
