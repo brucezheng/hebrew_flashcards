@@ -1,5 +1,5 @@
 import { Markdown } from '../copy/Markdown';
-import { lessonsIn, type Lesson, type Section } from '../engine/lessons';
+import { lessonsIn, sectionFinished, sectionShown, type Lesson, type Section } from '../engine/lessons';
 import type { LessonProgress, PracticeProgress } from '../engine/storage';
 import { Link } from '../router/router';
 import { LetterList } from './LessonScreen';
@@ -14,9 +14,17 @@ interface Props {
   upNext?: string;
   /** The lesson to complete before this one opens, if it's locked. */
   lockOf: (lesson: Lesson) => Lesson | undefined;
+  /** Sections shown or hidden by hand, by ID (loadSectionChoices). */
+  shown: Record<string, boolean>;
+  /** Show or hide a section's lessons. */
+  onToggle: (section: Section, shown: boolean) => void;
 }
 
-/** The course on the home screen: numbered sections, each with its lessons and subsections. */
+/**
+ * The course on the Lessons screen: numbered sections, each with its lessons
+ * and subsections. Tapping a section's heading hides or shows them; a section
+ * is hidden on its own once all its lessons are done (sectionShown).
+ */
 export function CourseOutline(props: Props) {
   return (
     <div className="course">
@@ -27,48 +35,76 @@ export function CourseOutline(props: Props) {
   );
 }
 
-function SectionView({ section, depth, done, practice, upNext, lockOf }: Props & { section: Section; depth: number }) {
+function SectionView(props: Props & { section: Section; depth: number }) {
+  const { section, depth, done, practice, upNext, lockOf, shown, onToggle } = props;
   const all = lessonsIn([section]);
   const finished = all.filter((l) => done[l.id]).length;
+  const complete = sectionFinished(section, done);
+  const open = sectionShown(section, done, shown);
+  // Hidden by hand with the next lesson in it: say so, as its tile isn't there to.
+  const holdsNext = !open && upNext !== undefined && all.some((l) => l.id === upNext);
   const Heading = depth === 0 ? 'h3' : 'h4';
+  const body = `section-body-${section.id}`;
   return (
-    <section className={`course-section depth-${depth}`} data-section={section.id}>
+    <section className={`course-section depth-${depth}${open ? '' : ' hidden-section'}`} data-section={section.id}>
       <Heading className="section-title">
-        <span className="section-number">{depth === 0 ? `Section ${section.number}` : section.number}</span>
-        <span className="section-name">{section.title}</span>
-        <span className="section-status">
-          {all.length === 0 ? 'Coming soon' : `${finished} of ${all.length} done`}
-        </span>
+        <button
+          type="button"
+          className="section-toggle"
+          aria-expanded={open}
+          aria-controls={body}
+          onClick={() => onToggle(section, !open)}
+        >
+          <Chevron />
+          <span className="section-heading-text">
+            <span className="section-number">{depth === 0 ? `Section ${section.number}` : section.number}</span>
+            <span className="section-name">{section.title}</span>
+            {complete ? (
+              <span className="section-status finished">
+                <span className="section-check" aria-hidden="true">
+                  ✓
+                </span>
+                All {all.length} done
+              </span>
+            ) : (
+              <span className="section-status">{all.length === 0 ? 'Coming soon' : `${finished} of ${all.length} done`}</span>
+            )}
+            {holdsNext && <span className="section-next">Up next inside</span>}
+          </span>
+        </button>
       </Heading>
-      <Markdown copy={section.intro} className="section-intro" />
-      {section.lessons.length > 0 && (
-        <ol className="lesson-list">
-          {section.lessons.map((l) => (
-            <li key={l.id}>
-              <LessonTile
-                lesson={l}
-                done={!!done[l.id]}
-                rounds={practice[l.id]?.rounds ?? 0}
-                next={l.id === upNext}
-                locked={!!lockOf(l)}
-              />
-            </li>
+      {open && (
+        <div id={body}>
+          <Markdown copy={section.intro} className="section-intro" />
+          {section.lessons.length > 0 && (
+            <ol className="lesson-list">
+              {section.lessons.map((l) => (
+                <li key={l.id}>
+                  <LessonTile
+                    lesson={l}
+                    done={!!done[l.id]}
+                    rounds={practice[l.id]?.rounds ?? 0}
+                    next={l.id === upNext}
+                    locked={!!lockOf(l)}
+                  />
+                </li>
+              ))}
+            </ol>
+          )}
+          {section.sections.map((s) => (
+            <SectionView key={s.id} {...props} section={s} depth={depth + 1} />
           ))}
-        </ol>
+        </div>
       )}
-      {section.sections.map((s) => (
-        <SectionView
-          key={s.id}
-          section={s}
-          depth={depth + 1}
-          done={done}
-          practice={practice}
-          upNext={upNext}
-          lockOf={lockOf}
-          sections={[]}
-        />
-      ))}
     </section>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg className="section-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

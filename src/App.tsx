@@ -27,10 +27,10 @@ import { courseLetters, vowels } from './data/alphabet';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
-import { buildCourse, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
+import { buildCourse, chooseSection, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
 import { addReading, stillMissed, type WordPractice } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
-import { loadState, saveState, type Settings } from './engine/storage';
+import { loadSectionChoices, loadState, saveSectionChoices, saveState, type Settings } from './engine/storage';
 import { dayCounts, MAX_SESSION_MS, newSessionId, type Session, type SessionKind } from './engine/sessions';
 import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/streak';
 import { mergeRemote } from './engine/sync';
@@ -41,6 +41,8 @@ export function App() {
   const sections = useMemo(() => buildCourse(course, courseLetters, vowels), []);
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
   const [saved, setSaved] = useState(loadState);
+  const [sectionChoices, setSectionChoices] = useState(loadSectionChoices);
+  useEffect(() => saveSectionChoices(sectionChoices), [sectionChoices]);
   const known = useMemo<Known>(() => {
     const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
     const deckGroups = new Map(decks.map((d) => [d.id, d.groups.map((g) => g.key)]));
@@ -377,7 +379,15 @@ export function App() {
 
           {route.name === 'lessons' && (
             <section className="home-section">
-              <CourseOutline sections={sections} done={lessons} practice={practice} upNext={upNext?.id} lockOf={lockOf} />
+              <CourseOutline
+                sections={sections}
+                done={lessons}
+                practice={practice}
+                upNext={upNext?.id}
+                lockOf={lockOf}
+                shown={sectionChoices}
+                onToggle={(section, shown) => setSectionChoices((c) => chooseSection(c, section, lessons, shown))}
+              />
             </section>
           )}
 

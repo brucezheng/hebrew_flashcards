@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { loadState, saveState } from './storage';
+import { loadSectionChoices, loadState, saveSectionChoices, saveState } from './storage';
 
 /** A stand-in for the browser's localStorage. */
 function fakeStorage() {
@@ -38,5 +38,30 @@ describe('saved sessions', () => {
     expect(loadState().sessions).toEqual({});
     storage.setItem('hebrew-flashcards:sessions', JSON.stringify({ a: { id: 'a' }, b: 7 }));
     expect(loadState().sessions).toEqual({});
+  });
+});
+
+describe('sections shown or hidden by hand', () => {
+  let storage: ReturnType<typeof fakeStorage>;
+  beforeEach(() => {
+    storage = fakeStorage();
+    Object.assign(globalThis, { localStorage: storage });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(globalThis, 'localStorage');
+  });
+
+  it('are saved on their own, apart from the synced record', () => {
+    saveSectionChoices({ letters: true, 'vowel-marks': false });
+    expect(loadSectionChoices()).toEqual({ letters: true, 'vowel-marks': false });
+    expect(storage.items.has('hebrew-flashcards:v1')).toBe(false);
+  });
+
+  it('load as none when missing or not what was saved', () => {
+    expect(loadSectionChoices()).toEqual({});
+    storage.setItem('hebrew-flashcards:sections', 'not json');
+    expect(loadSectionChoices()).toEqual({});
+    storage.setItem('hebrew-flashcards:sections', JSON.stringify({ letters: 'yes', welcome: false }));
+    expect(loadSectionChoices()).toEqual({ welcome: false });
   });
 });

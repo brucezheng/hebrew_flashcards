@@ -9,6 +9,12 @@ import type { ReadingTotals } from './words';
 const KEY = 'hebrew-flashcards:v1';
 /** The session log, kept apart so the main record isn't rewritten as the log grows. */
 const SESSIONS_KEY = 'hebrew-flashcards:sessions';
+/**
+ * Lesson sections shown or hidden by hand, on this device only: not synced,
+ * since syncing settings is all or nothing, and a tap on a heading shouldn't
+ * undo a speech rate set on another device.
+ */
+const SECTIONS_KEY = 'hebrew-flashcards:sections';
 
 export interface Settings {
   newPerSession: number;
@@ -106,5 +112,31 @@ export function saveState(state: SavedState): void {
     }
   } catch {
     // not persisted; the session still works in memory
+  }
+}
+
+/**
+ * Section ID → shown (true) or hidden (false), for the sections the learner
+ * set by hand against what the outline would do on its own (sectionShown in
+ * lessons.ts). Anything else saved there is dropped.
+ */
+export type SectionChoices = Record<string, boolean>;
+
+export function loadSectionChoices(): SectionChoices {
+  try {
+    const raw = localStorage.getItem(SECTIONS_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    return Object.fromEntries(Object.entries(parsed).filter((e): e is [string, boolean] => typeof e[1] === 'boolean'));
+  } catch {
+    return {};
+  }
+}
+
+export function saveSectionChoices(choices: SectionChoices): void {
+  try {
+    localStorage.setItem(SECTIONS_KEY, JSON.stringify(choices));
+  } catch {
+    // not persisted; the choice still holds until the page is reloaded
   }
 }
