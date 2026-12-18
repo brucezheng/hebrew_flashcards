@@ -1,6 +1,6 @@
 // The daily streak: a fire kept going by finishing lessons and rounds of
 // practice, with levels that let a big day carry over a rest day (see
-// StreakLevel). Pure functions, computed from what was finished each day
+// StreakLevel and LEVEL_RULES). Pure functions, computed from what was finished each day
 // (see dayCounts in src/engine/sessions.ts), so the rule lives here and never
 // in what's saved. Days are the learner's local calendar days, written YYYY-MM-DD.
 
@@ -27,23 +27,38 @@ export const daysBetween = (a: string, b: string) => dayNumber(b) - dayNumber(a)
 
 /**
  * How the streak's fire is doing on a day. Each day starts one level below the
- * day before, and what's finished that day can raise it again:
- * - 2, high, and 1, normal: the day adds to the streak, practiced or not.
- * - 0, embers: the day holds the streak, adding nothing.
- * - OUT: the streak is over. The next practice starts a new one.
+ * day before (never above steady), and what's finished that day can raise it:
+ * - 5, super-super-hot, and 4, super-hot: blue fires, and surprises. Nothing
+ *   in the app says they exist until one is reached.
+ * - 3, hot, and 2, steady: the day adds to the streak, practiced or not.
+ * - 1, weak, and 0, embers: the day holds the streak, adding nothing. A day
+ *   that starts a streak (the first day ever, or the first after it went out)
+ *   is the exception: any fire makes it day 1.
+ * - OUT: the streak is over.
  */
-export type StreakLevel = typeof OUT | 0 | 1 | 2;
+export type StreakLevel = typeof OUT | 0 | 1 | 2 | 3 | 4 | 5;
 export const OUT = -1;
+export const EMBERS = 0;
+export const WEAK = 1;
+export const STEADY = 2;
+export const HOT = 3;
+export const TOP: StreakLevel = 5;
 
 /** The numbers behind the levels. */
 export interface LevelRules {
-  /** Sessions in one day that earn each level: [level 1, level 2]. A level carried over from the day before never counts toward them. */
-  thresholds: [number, number];
+  /** Sessions in one day that earn each level from 1 (weak) up. A level carried over from the day before never counts toward them. */
+  thresholds: number[];
+  /** The lowest level at which a day adds to the streak. */
+  grows: StreakLevel;
+  /** The highest level a fire carries into the next day. */
+  carries: StreakLevel;
+  /** The highest level the app talks about ahead of time; the ones above are surprises. */
+  announced: StreakLevel;
   /** How much each kind of session counts. */
   weight: { lesson: number; round: number };
 }
 
-export const LEVEL_RULES: LevelRules = { thresholds: [1, 7], weight: { lesson: 1, round: 1 } };
+export const LEVEL_RULES: LevelRules = { thresholds: [1, 3, 7, 14, 49], grows: STEADY, carries: STEADY, announced: HOT, weight: { lesson: 1, round: 1 } };
 
 /** The streak as it shows today. */
 export interface StreakState {
@@ -53,8 +68,12 @@ export interface StreakState {
   level: StreakLevel;
   /** Whether anything was finished today. */
   practicedToday: boolean;
-  /** Today's sessions toward the next level, and how many it takes. Null at the top level. */
+  /** How many sessions today counts as (by LevelRules.weight). */
+  sessionsToday: number;
+  /** Today's sessions toward the next level, and how many it takes. Null from the announced top level (hot) up. */
   toNext: { done: number; needed: number } | null;
+  /** Whether today started the streak, so it's already day 1 and a hotter fire today won't add another. */
+  startedToday: boolean;
 }
 
 /** The sessions a day counts as, by LevelRules.weight. */
@@ -62,7 +81,13 @@ export const sessionsOn = (d: DayCounts | undefined, rules: LevelRules = LEVEL_R
   d ? d.lessons * rules.weight.lesson + d.rounds * rules.weight.round : 0;
 
 /** The level a day's own sessions earn, from nothing. */
-const earned = (n: number, rules: LevelRules): StreakLevel => (n >= rules.thresholds[1] ? 2 : n >= rules.thresholds[0] ? 1 : OUT);
+function earned(n: number, rules: LevelRules): StreakLevel {
+  let level: number = OUT;
+  rules.thresholds.forEach((needed, i) => {
+    if (n >= needed) level = i + 1;
+  });
+  return Math.min(level, TOP) as StreakLevel;
+}
 
 /** No session is older than the app, so a day before this comes from a bad clock or bad data. */
 const EARLIEST_DAY = '2020-01-01';
@@ -89,9 +114,10 @@ export function streakDays(days: Record<string, DayCounts>, today: string, rules
   for (let i = 0, n = daysBetween(first, last); i <= n; i++) {
     const day = shiftDay(first, i);
     const sessions = sessionsOn(days[day], rules);
-    const carried = Math.max(level - 1, OUT) as StreakLevel;
+    const carried = Math.max(Math.min(level - 1, rules.carries), OUT) as StreakLevel;
     level = Math.max(carried, earned(sessions, rules)) as StreakLevel;
-    if (level >= 1) length++;
+    // Any fire starts a streak at day 1; after that only steady and up add a day.
+    if (level >= rules.grows || (length === 0 && level >= WEAK)) length++;
     else if (level === OUT) length = 0;
     out.push({ day, level, length, sessions });
   }
@@ -105,12 +131,14 @@ export function streakDays(days: Record<string, DayCounts>, today: string, rules
 export function deriveStreak(days: Record<string, DayCounts>, today: string, rules: LevelRules = LEVEL_RULES): StreakState {
   const walk = streakDays(days, today, rules);
   const end = walk.at(-1);
-  if (!end) return { length: 0, level: OUT, practicedToday: false, toNext: { done: 0, needed: rules.thresholds[0] } };
+  if (!end) return { length: 0, level: OUT, practicedToday: false, sessionsToday: 0, toNext: { done: 0, needed: rules.thresholds[0] }, startedToday: false };
   // The level and the way to the next one both come from the walk's last day: today, or tomorrow's when a clock ran ahead.
   const practicedToday = walk.some((d) => d.day >= today && d.sessions > 0);
+  const sessionsToday = end.day >= today ? end.sessions : 0;
   const needed = rules.thresholds[Math.max(end.level, 0)];
-  const toNext = end.level >= 2 ? null : { done: Math.min(end.day >= today ? end.sessions : 0, needed), needed };
-  return { length: end.length, level: end.level, practicedToday, toNext };
+  const toNext = end.level >= rules.announced || needed === undefined ? null : { done: Math.min(sessionsToday, needed), needed };
+  const startedToday = sessionsToday > 0 && end.length > 0 && (walk.at(-2)?.length ?? 0) === 0;
+  return { length: end.length, level: end.level, practicedToday, sessionsToday, toNext, startedToday };
 }
 
 /** The longest streak there has been, in days, from the days streakDays walks through. */
