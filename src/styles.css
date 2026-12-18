@@ -18,6 +18,7 @@
   /* The fire's levels: weak is pale yellow, hot is deeper with a bright core,
      super-hot and up burn blue (and super-super-hot white-hot at the core). */
   --streak-weak: #f2c443;
+  --streak-log: #9a7b66;
   --streak-weak-ink: #a5770c;
   --streak-weak-bg: #fbf1d3;
   --streak-high: #c4410f;
@@ -49,6 +50,7 @@
     --streak: #f59a52;
     --streak-bg: #3a2a1f;
     --streak-weak: #ffd66b;
+    --streak-log: #8f7564;
     --streak-weak-ink: #ffd66b;
     --streak-weak-bg: #36301c;
     --streak-high: #ff7a33;
@@ -4366,7 +4368,11 @@ button.streak-badge.lit .flame {
   color: var(--fire);
 }
 
-/* Embers: not lit, but still glowing. */
+/* Embers: not lit, but still glowing. Two burned-down logs, coals where they cross, and a last small flame. */
+.flame.embers .ember-log {
+  fill: var(--streak-log);
+}
+
 .flame.embers .ember-glow,
 .flame.embers .ember-flame {
   fill: var(--streak);

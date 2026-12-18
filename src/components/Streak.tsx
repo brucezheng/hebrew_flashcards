@@ -32,13 +32,13 @@ const CORE = 'M12.3 11.2c.4 1.9-.3 3-1.2 4-.8.9-1.6 1.8-1.6 3.1 0 1.6 1.2 2.7 2.
  */
 export function Flame({ level = STEADY, tight = false }: { level?: StreakLevel; tight?: boolean }) {
   if (level === EMBERS) {
-    // Embers: glowing coals, with a small flame still on them.
+    // Embers: two crossed logs, glowing where they meet, with a small flame still on them.
     return (
-      <svg className="flame embers" viewBox={tight ? '3 9 18 13.5' : '0 0 24 24'} aria-hidden="true" focusable="false">
+      <svg className="flame embers" viewBox={tight ? '2 9 20 14.5' : '0 0 24 24'} aria-hidden="true" focusable="false">
+        <rect className="ember-log" x="3" y="17.6" width="18" height="3" rx="1.5" transform="rotate(-14 12 19.1)" />
+        <rect className="ember-log" x="3" y="17.6" width="18" height="3" rx="1.5" transform="rotate(14 12 19.1)" />
+        <ellipse className="ember-glow" cx="12" cy="17.9" rx="3.4" ry="1.7" />
         <path className="ember-flame" d="M12 9.5c.5 1.6-.2 2.6-1 3.5-.8.9-1.5 1.7-1.5 2.9h5c0-1.4-.7-2.3-1.4-3-.1.8-.5 1.3-1 1.6.3-1.8 0-3.5-.1-5Z" />
-        <ellipse cx="7.5" cy="19" rx="4" ry="2.6" />
-        <ellipse cx="16.5" cy="19" rx="4" ry="2.6" />
-        <ellipse className="ember-glow" cx="12" cy="17.6" rx="3.6" ry="2.4" />
       </svg>
     );
   }
