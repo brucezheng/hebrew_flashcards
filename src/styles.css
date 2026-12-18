@@ -3500,11 +3500,12 @@ button.sound:focus-visible {
   background: var(--surface-2);
 }
 
-/* The Practice tab's target, level with the first line (below the copy's own top margin). */
+/* The Practice tab's target with an arrow, beside the first lines. */
 .practice-progress-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-top: 1rem;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  margin-top: 0.6rem;
   color: var(--accent);
 }
 

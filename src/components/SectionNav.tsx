@@ -5,7 +5,7 @@
 // They're also the way out of a lesson: there's no Back button in the bar.
 // Lessons, from a lesson, goes up a level the way Esc does (Link's `up`).
 
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { ui } from '../copy/content';
 import { Link } from '../router/router';
 import type { Route } from '../router/routes';
@@ -59,13 +59,39 @@ function BookIcon() {
   );
 }
 
-/** A target: practice aims at a skill. Also on a practice's intro, beside how far along it is. */
-export function TargetIcon({ className = 'section-icon' }: { className?: string }) {
+/** A target: practice aims at a skill. */
+function TargetIcon() {
   return (
-    <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg className="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="12" cy="12" r="9" />
       <circle cx="12" cy="12" r="5" />
       <circle cx="12" cy="12" r="1" />
+    </svg>
+  );
+}
+
+/**
+ * The Practice tab's target, bigger and with an arrow stuck in it, for the box
+ * at the top of a practice. One colour (currentColor); the rings stop short of
+ * the shaft so the arrow stands out where it crosses them.
+ */
+export function TargetArrowIcon({ className }: { className?: string }) {
+  // useId's id has characters a url(#…) reference can't hold.
+  const gap = `target-gap-${useId().replace(/[^\w-]/g, '')}`;
+  return (
+    <svg className={className} viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+      <mask id={gap}>
+        <rect width="48" height="48" fill="white" />
+        <line x1="20" y1="28" x2="43.5" y2="4.5" stroke="black" strokeWidth="6.5" />
+      </mask>
+      <g mask={`url(#${gap})`}>
+        <circle cx="20" cy="28" r="17" />
+        <circle cx="20" cy="28" r="11" />
+        <circle cx="20" cy="28" r="5" />
+      </g>
+      <line x1="20" y1="28" x2="43.5" y2="4.5" />
+      {/* Two pairs of feathers at the tail. */}
+      <path d="M41.4 6.6 40.7 2.4M37.8 10.2 37.1 5.9M41.4 6.6 45.6 7.3M37.8 10.2 42.1 10.9" />
     </svg>
   );
 }
