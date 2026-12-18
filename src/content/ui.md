@@ -310,39 +310,63 @@ day streak
 
 ## streak.none
 
-Finish a lesson or a round of practice to start a streak.
-
-## streak.today
-
-Today counts!
-
-## streak.carried
-
-Yesterday's practice is keeping your fire lit, so today counts already.
+Finish a lesson or a round of practice to light your fire.
 
 ## streak.embers
 
-Your fire's down to embers. Any lesson or round today gets it going again.
+Your fire's down to embers. Any lesson or round today keeps it from going out.
 
-## streak.high
+## streak.weak
 
-Your fire is high! It'll stay lit through tomorrow, even if you take the day off.
+Your fire's lit, but it's weak. It'll hold your streak today.
 
-## streak.to-high
+## streak.weak-carried
+
+Your fire's burning low. It'll hold your streak today, but it won't grow it.
+
+## streak.steady
+
+Today counts! Your fire is steady.
+
+## streak.steady-carried
+
+Yesterday's big day is keeping your fire steady, so today counts already.
+
+## streak.hot
+
+Your fire is hot! It'll still be steady tomorrow, even if you take the day off.
+
+## streak.superhot
+
+Your fire is super-hot! It burns blue, and it'll still be steady tomorrow.
+
+## streak.supersuperhot
+
+Super-super-hot! Your fire couldn't burn any brighter, and it'll still be steady tomorrow.
+
+## streak.to-grow
+
+Finish {n} more today to grow your streak.
+
+## streak.to-grow-label
+
+Today's lessons and rounds toward a steady fire
+
+## streak.to-hot
 
 Finish {n} more today and your fire will get hotter!
 
-## streak.to-high-label
+## streak.to-hot-label
 
-Today's lessons and rounds toward a high fire
+Today's lessons and rounds toward a hot fire
 
 ## streak.started
 
-You started a streak! Come back tomorrow for any lesson or round of practice and watch it grow.
+You started a streak! Come back tomorrow and finish three lessons or rounds to watch it grow.
 
 ## streak.back
 
-Welcome back! Getting started again is the hardest part, and you just did it. Come back tomorrow and watch your new streak grow.
+Welcome back! Getting started again is the hardest part, and you just did it. Come back tomorrow and keep it growing.
 
 ## streak.extended
 
@@ -372,13 +396,25 @@ days
 
 Streak history
 
-## streak.legend-high
+## streak.legend-weak
 
-High
+Weak
 
-## streak.legend-lit
+## streak.legend-steady
 
-Lit
+Steady
+
+## streak.legend-hot
+
+Hot
+
+## streak.legend-superhot
+
+Super-hot
+
+## streak.legend-supersuperhot
+
+Super-super-hot
 
 ## streak.legend-embers
 
@@ -386,11 +422,19 @@ Embers
 
 ## streak.how
 
-**How your fire works.** Finish a lesson or a round of practice and your fire is lit for the day. Finish seven in one day and it burns high. Each new day it drops a level, so a high fire stays lit through the next day, then sinks to embers, which still hold your streak. A big day buys you a rest day, for the Sabbath or whenever life gets busy.
+**How your fire works.** Finish a lesson or a round of practice and your fire is lit, but weak: it holds your streak without growing it. Finish three in a day and it burns steady, which adds a day. Finish seven and it burns hot. Each new day it drops a level, and a hot fire is still steady the next day, then weak, then embers, which still hold your streak. A big day buys you a rest day, for the Sabbath or whenever life gets busy.
 
-## streak.raised
+## streak.raised-hot
 
-Seven today! Your fire is high, so it'll keep going through tomorrow even if you rest.
+{n} today! Your fire is hot, so it'll still be steady tomorrow even if you rest.
+
+## streak.raised-superhot
+
+{n} today! Your fire burns blue. It's super-hot.
+
+## streak.raised-supersuperhot
+
+{n} today! Your fire is super-super-hot. What a day of Hebrew.
 
 ## family.hint
 

@@ -15,9 +15,17 @@
   --mark: #d22f2f;
   --streak: #d9621c;
   --streak-bg: #fbe7d8;
-  /* The high fire: a deeper flame with a bright core. */
+  /* The fire's levels: weak is pale yellow, hot is deeper with a bright core,
+     super-hot and up burn blue (and super-super-hot white-hot at the core). */
+  --streak-weak: #f2c443;
+  --streak-weak-ink: #a5770c;
+  --streak-weak-bg: #fbf1d3;
   --streak-high: #c4410f;
   --streak-core: #f7b733;
+  --streak-blue: #2f6fd6;
+  --streak-blue-core: #9fd0ff;
+  --streak-blue-bg: #e1ecfb;
+  --streak-white: #ffffff;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.05);
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-he: 'Noto Serif Hebrew', 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
@@ -40,8 +48,14 @@
     --easy: #7fb0e0;
     --streak: #f59a52;
     --streak-bg: #3a2a1f;
+    --streak-weak: #ffd66b;
+    --streak-weak-ink: #ffd66b;
+    --streak-weak-bg: #36301c;
     --streak-high: #ff7a33;
     --streak-core: #ffd166;
+    --streak-blue: #6aa8ff;
+    --streak-blue-core: #d3e8ff;
+    --streak-blue-bg: #1d2a3c;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }
@@ -4307,9 +4321,49 @@ button.streak-badge {
   font-variant-numeric: tabular-nums;
 }
 
+/* Each level sets its colors: the flame (--fire), text (--fire-ink), tint (--fire-bg) and core (--fire-core). */
+.level-embers {
+  --fire: var(--streak);
+}
+
+.level-weak {
+  --fire: var(--streak-weak);
+  --fire-ink: var(--streak-weak-ink);
+  --fire-bg: var(--streak-weak-bg);
+}
+
+.level-steady {
+  --fire: var(--streak);
+  --fire-ink: var(--streak);
+  --fire-bg: var(--streak-bg);
+}
+
+.level-hot {
+  --fire: var(--streak-high);
+  --fire-ink: var(--streak-high);
+  --fire-core: var(--streak-core);
+  --fire-bg: color-mix(in srgb, var(--streak-core) 30%, var(--streak-bg));
+}
+
+.level-superhot,
+.level-supersuperhot {
+  --fire: var(--streak-blue);
+  --fire-ink: var(--streak-blue);
+  --fire-core: var(--streak-blue-core);
+  --fire-bg: var(--streak-blue-bg);
+}
+
+.level-supersuperhot {
+  --fire-core: var(--streak-white);
+}
+
 button.streak-badge.lit {
-  color: var(--streak);
-  background: var(--streak-bg);
+  color: var(--fire-ink);
+  background: var(--fire-bg);
+}
+
+button.streak-badge.lit .flame {
+  color: var(--fire);
 }
 
 /* Embers: not lit, but still glowing. */
@@ -4322,21 +4376,55 @@ button.streak-badge.lit {
   opacity: 0.75;
 }
 
-/* High: a bigger, deeper flame with a bright core, on a stronger tint. */
-.flame.high {
+/* Hot and up: a bigger flame with a bright core, on a stronger tint with a ring. */
+.flame.hot,
+.flame.superhot,
+.flame.supersuperhot {
   width: 1.3em;
   height: 1.3em;
   margin-block: -0.1em;
 }
 
-.flame.high .flame-core {
-  fill: var(--streak-core);
+.flame .flame-core {
+  fill: var(--fire-core);
 }
 
-button.streak-badge.level-high {
-  color: var(--streak-high);
-  background: color-mix(in srgb, var(--streak-core) 30%, var(--streak-bg));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--streak) 35%, transparent);
+button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fire) 35%, transparent);
+}
+
+/* Super-super-hot: sparks rise off the flame. */
+.flame-sparks circle {
+  fill: var(--streak-blue-core);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flame-sparks circle {
+    animation: streak-spark 1.8s ease-out infinite;
+  }
+
+  .flame-sparks circle:nth-child(2) {
+    animation-delay: 0.6s;
+  }
+
+  .flame-sparks circle:nth-child(3) {
+    animation-delay: 1.2s;
+  }
+
+  .flame.supersuperhot .flame-core {
+    animation: streak-white-hot 1.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes streak-spark {
+  0% { transform: translateY(3px); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(-2px); opacity: 0; }
+}
+
+@keyframes streak-white-hot {
+  from { opacity: 1; }
+  to { opacity: 0.75; }
 }
 
 /* Hovering from the flame down to its panel crosses the gap between them without closing it. */
@@ -4369,8 +4457,8 @@ button.streak-badge.level-high {
   gap: 1rem;
   padding: 1.05rem 1.15rem;
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--streak) 28%, transparent);
-  background: var(--streak-bg);
+  border: 1px solid color-mix(in srgb, var(--fire, var(--streak)) 28%, transparent);
+  background: var(--fire-bg, var(--streak-bg));
 }
 
 .streak-today.level-out,
@@ -4379,10 +4467,6 @@ button.streak-badge.level-high {
   border-color: var(--line);
 }
 
-.streak-today.level-high .streak-medal,
-.streak-today.level-high .streak-up-head {
-  color: var(--streak-high);
-}
 
 .streak-today .streak-medal .flame {
   height: 3.8rem;
@@ -4442,13 +4526,28 @@ button.streak-badge.level-high {
   background: color-mix(in srgb, var(--streak) 30%, var(--surface-2));
 }
 
-.streak-day.lit {
+.streak-day.weak {
+  background: var(--streak-weak);
+}
+
+.streak-day.steady {
   background: var(--streak);
 }
 
-.streak-day.high {
+.streak-day.hot {
   background: var(--streak-high);
   box-shadow: inset 0 0 0 3px var(--streak-core);
+}
+
+.streak-day.superhot,
+.streak-day.supersuperhot {
+  background: var(--streak-blue);
+  box-shadow: inset 0 0 0 3px var(--streak-blue-core);
+}
+
+/* A white-hot spark in the middle. */
+.streak-day.supersuperhot {
+  background: radial-gradient(circle, var(--streak-white) 0 22%, transparent 26%), var(--streak-blue);
 }
 
 .streak-day.today {
@@ -4470,25 +4569,34 @@ button.streak-badge.level-high {
   font-size: 0.85rem;
 }
 
+.streak-legend {
+  gap: 0.35rem 0.9rem;
+}
+
+.streak-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .streak-legend .streak-day {
   width: 0.85rem;
   height: 0.85rem;
-  margin-inline-start: 0.6rem;
 }
 
-.streak-legend .streak-day:first-child {
-  margin-inline-start: 0;
-}
-
-.streak-legend .streak-day.high {
+.streak-legend .streak-day:is(.hot, .superhot, .supersuperhot) {
   box-shadow: inset 0 0 0 2px var(--streak-core);
+}
+
+.streak-legend .streak-day:is(.superhot, .supersuperhot) {
+  box-shadow: inset 0 0 0 2px var(--streak-blue-core);
 }
 
 .streak-how {
   margin-top: 1.5rem;
 }
 
-/* Today's way to a high fire: in the badge's panel and on the end screen. */
+/* Today's way to the next level: in the badge's panel, on the streak page and on the end screen. */
 .streak-progress {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -4513,7 +4621,7 @@ button.streak-badge.level-high {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(to right, var(--streak), var(--streak-core));
+  background: linear-gradient(to right, var(--fire, var(--streak)), var(--streak-core));
 }
 
 .streak-progress-count {
@@ -4562,8 +4670,8 @@ button.streak-badge.level-high {
   margin: 0.75rem auto 0.5rem;
   padding: 1.05rem 1.15rem;
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--streak) 28%, transparent);
-  background: linear-gradient(to right, var(--streak-bg), var(--bg)) 0 0 / 160% 100%;
+  border: 1px solid color-mix(in srgb, var(--fire, var(--streak)) 28%, transparent);
+  background: linear-gradient(to right, var(--fire-bg, var(--streak-bg)), var(--bg)) 0 0 / 160% 100%;
   text-align: start;
 }
 
@@ -4574,7 +4682,7 @@ button.streak-badge.level-high {
   place-items: center;
   flex: none;
   padding-inline: 0.3rem;
-  color: var(--streak);
+  color: var(--fire, var(--streak));
 }
 
 .streak-medal .flame {
@@ -4583,12 +4691,7 @@ button.streak-badge.level-high {
   margin-top: -0.15rem;
 }
 
-.streak-up.level-high .streak-medal,
-.streak-up.level-high .streak-up-head {
-  color: var(--streak-high);
-}
-
-.streak-up.level-high .streak-medal .flame {
+.streak-up:is(.level-hot, .level-superhot, .level-supersuperhot) .streak-medal .flame {
   height: 3.8rem;
 }
 
@@ -4604,7 +4707,7 @@ button.streak-badge.level-high {
 
 .streak-up-head {
   margin: 0;
-  color: var(--streak);
+  color: var(--fire-ink, var(--streak));
   font-weight: 700;
   font-size: 1.15rem;
   line-height: 1.1;
@@ -6003,7 +6106,7 @@ tbody th {
 
 @keyframes streak-flare {
   0% { transform: scale(1); filter: none; }
-  35% { transform: scale(1.25) translateY(-6%); filter: drop-shadow(0 0 6px var(--streak-core)); }
+  35% { transform: scale(1.25) translateY(-6%); filter: drop-shadow(0 0 6px var(--fire-core, var(--streak-core))); }
   100% { transform: scale(1); filter: none; }
 }
 

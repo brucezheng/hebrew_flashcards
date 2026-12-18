@@ -1,28 +1,37 @@
 // The daily streak: a flame and a count in the header, and a bigger one on the
 // screen at the end of a lesson or round. The flame shows the fire's level
-// (see StreakLevel): out, embers, lit, or high.
+// (see StreakLevel): out, embers, weak, steady, hot, super-hot (blue) or
+// super-super-hot (blue, white-hot, with sparks).
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { Markdown } from '../copy/Markdown';
+import { Markdown, RichText } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
-import { OUT, type StreakChange, type StreakEvent, type StreakLevel, type StreakState } from '../engine/streak';
+import { EMBERS, HOT, OUT, STEADY, WEAK, type StreakChange, type StreakEvent, type StreakLevel, type StreakState } from '../engine/streak';
 import { Link } from '../router/router';
 
 /** A one-line piece of copy, as plain text (for labels). */
 const line = (key: UiKey) => ui(key).text.trim();
 
-export const LEVEL_CLASS: Record<StreakLevel, string> = { [OUT]: 'level-out', 0: 'level-embers', 1: 'level-lit', 2: 'level-high' };
+export const LEVEL_CLASS: Record<StreakLevel, string> = {
+  [OUT]: 'level-out',
+  0: 'level-embers',
+  1: 'level-weak',
+  2: 'level-steady',
+  3: 'level-hot',
+  4: 'level-superhot',
+  5: 'level-supersuperhot',
+};
 
 const FLAME = 'M12 1.5c.9 3.4-.4 5.6-2.2 7.6C8 11.1 5.5 13.2 5.5 16.6c0 3.4 2.9 5.9 6.5 5.9s6.5-2.5 6.5-6c0-2.9-1.5-5-3-6.6-.2 1.7-1 3-2.3 3.6.7-4.4-.1-8.6-1.2-12Z';
-/** The high fire's bright core, inside the flame. */
+/** The bright core of a hot fire and up, inside the flame. */
 const CORE = 'M12.3 11.2c.4 1.9-.3 3-1.2 4-.8.9-1.6 1.8-1.6 3.1 0 1.6 1.2 2.7 2.6 2.7s2.6-1.1 2.6-2.7c0-1.2-.6-2.1-1.2-2.8-.2.8-.6 1.3-1.1 1.6.3-2-.1-3.7-.1-5.9Z';
 
 /**
  * The fire at a level. `tight` crops the box to the flame's own shape, so it
  * centers by what you see.
  */
-export function Flame({ level = 1, tight = false }: { level?: StreakLevel; tight?: boolean }) {
-  if (level === 0) {
+export function Flame({ level = STEADY, tight = false }: { level?: StreakLevel; tight?: boolean }) {
+  if (level === EMBERS) {
     // Embers: glowing coals, with a small flame still on them.
     return (
       <svg className="flame embers" viewBox={tight ? '3 9 18 13.5' : '0 0 24 24'} aria-hidden="true" focusable="false">
@@ -33,35 +42,60 @@ export function Flame({ level = 1, tight = false }: { level?: StreakLevel; tight
       </svg>
     );
   }
+  const kind = LEVEL_CLASS[level].replace('level-', '');
   return (
-    <svg className={`flame${level === 2 ? ' high' : ''}`} viewBox={tight ? '5.5 1.5 13 21' : '0 0 24 24'} aria-hidden="true" focusable="false">
-      <path d={FLAME} />
-      {level === 2 && <path className="flame-core" d={CORE} />}
+    <svg className={`flame ${kind}`} viewBox={tight ? '5.5 1.5 13 21' : '0 0 24 24'} aria-hidden="true" focusable="false">
+      {/* A weak fire is a smaller flame, sitting on the same base. */}
+      <path d={FLAME} transform={level === WEAK ? 'translate(12 22.5) scale(0.72) translate(-12 -22.5)' : undefined} />
+      {level >= HOT && <path className="flame-core" d={CORE} />}
+      {level === 5 && (
+        <g className="flame-sparks">
+          <circle cx="8.2" cy="6" r="0.75" />
+          <circle cx="16.4" cy="7.5" r="0.6" />
+          <circle cx="14.6" cy="3.2" r="0.55" />
+        </g>
+      )}
     </svg>
   );
 }
 
 /** What the flame says about today. */
 export function hintKey(state: StreakState): UiKey {
-  if (state.level === 2) return 'streak.high';
-  if (state.level === 1) return state.practicedToday ? 'streak.today' : 'streak.carried';
-  if (state.level === 0) return 'streak.embers';
-  return 'streak.none';
+  switch (state.level) {
+    case 5:
+      return 'streak.supersuperhot';
+    case 4:
+      return 'streak.superhot';
+    case HOT:
+      return 'streak.hot';
+    case STEADY:
+      return state.practicedToday ? 'streak.steady' : 'streak.steady-carried';
+    case WEAK:
+      return state.practicedToday ? 'streak.weak' : 'streak.weak-carried';
+    case EMBERS:
+      return 'streak.embers';
+    default:
+      return 'streak.none';
+  }
 }
 
-/** Today's way to a high fire: how many more, and a bar. Only while the fire is lit and not yet high. */
+/** Whether the fire shows the way to its next level: while weak (to grow the streak) or steady (to get hot). */
+const showsProgress = (state: StreakState) => (state.level === WEAK || state.level === STEADY) && !!state.toNext;
+
+/** Today's way to the next level: how many more, and a bar. Only while the fire is weak or steady. */
 export function StreakProgress({ state, from }: { state: StreakState; from?: number }) {
   // Given where it was, it shows that first and then fills up to now.
   const moved = useMoved();
-  if (state.level !== 1 || !state.toNext) return null;
+  if (!showsProgress(state) || !state.toNext) return null;
   const { done, needed } = state.toNext;
   const left = needed - done;
   const shown = from !== undefined && !moved ? Math.min(from, done) : done;
   const grew = from !== undefined && from < done;
+  const weak = state.level === WEAK;
   return (
     <div className="streak-progress" data-testid="streak-progress">
-      <p>{line('streak.to-high').replaceAll('{n}', String(left))}</p>
-      <div className="streak-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={needed} aria-valuenow={done} aria-label={line('streak.to-high-label')}>
+      <p>{line(weak ? 'streak.to-grow' : 'streak.to-hot').replaceAll('{n}', String(left))}</p>
+      <div className="streak-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={needed} aria-valuenow={done} aria-label={line(weak ? 'streak.to-grow-label' : 'streak.to-hot-label')}>
         <span style={{ width: `${(100 * shown) / needed}%` }} />
       </div>
       <span className={`streak-progress-count${grew && moved ? ' bump' : ''}`}>
@@ -104,7 +138,7 @@ export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?
     return () => document.removeEventListener('pointerdown', onDown);
   }, [open]);
   const label = `${state.length} ${line('streak.days')}`;
-  const lit = state.level >= 1;
+  const lit = state.level >= WEAK;
   return (
     <span
       className="streak-badge-wrap"
@@ -142,17 +176,19 @@ export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?
   );
 }
 
-/** The end screen's note for what finishing just now did. */
+const RAISED: Partial<Record<StreakLevel, UiKey>> = { 3: 'streak.raised-hot', 4: 'streak.raised-superhot', 5: 'streak.raised-supersuperhot' };
+
+/** The end screen's note for what finishing just now did. A fire raised to weak or steady says nothing: its progress bar shows it. */
 function noteKey(state: StreakState, event: StreakEvent | null): UiKey | null {
-  if (event === 'raised') return 'streak.raised';
+  if (event === 'raised') return RAISED[state.level] ?? null;
   if (!event) return null;
   // The count is from saved state, which may have merged another device's sessions.
   return state.length > 1 ? 'streak.extended' : event === 'back' ? 'streak.back' : 'streak.started';
 }
 
 /**
- * On the end-of-lesson screen: when the streak goes up or the fire gets high,
- * and after each finished lesson or round until it does, with the way there.
+ * On the end-of-lesson screen: when the streak goes up or the fire gets hot or
+ * hotter, and after each finished lesson or round until it's hot, with the way there.
  * Coming back after a break gets a welcome back; it never mentions the streak
  * that ended.
  */
@@ -160,7 +196,7 @@ export function StreakUp({ state, change }: { state: StreakState; change: Streak
   const moved = useMoved();
   const event = change?.event ?? null;
   const note = noteKey(state, event);
-  if (!note && state.level !== 1) return null;
+  if (!note && !showsProgress(state)) return null;
   const before = change?.before;
   // The card opens on the streak as it was, then the day count ticks up, the
   // fire flares, and the bar fills to now.
@@ -168,8 +204,8 @@ export function StreakUp({ state, change }: { state: StreakState; change: Streak
   const length = before && !moved ? Math.min(before.length, state.length) : state.length;
   const counted = !!before && before.length < state.length;
   const flared = !!before && (counted || before.level < state.level);
-  // Toward a high fire from where it was today; from nothing if it wasn't lit yet.
-  const from = before ? (before.level === 1 && before.toNext ? before.toNext.done : 0) : undefined;
+  // Toward the next level from where it was today, if the bar is for the same level; from nothing if not.
+  const from = before ? (before.level === state.level && before.toNext ? before.toNext.done : 0) : undefined;
   return (
     <div className={`streak-up ${LEVEL_CLASS[level]}`} data-testid="streak-up">
       <span className={`streak-medal${flared && moved ? ' flare' : ''}`}>
@@ -179,7 +215,7 @@ export function StreakUp({ state, change }: { state: StreakState; change: Streak
         <p className="streak-up-head">
           <span className={`streak-up-count${counted && moved ? ' bump' : ''}`}>{length}</span> <span className="streak-up-label">{line('streak.days')}</span>
         </p>
-        {note && <Markdown copy={ui(note)} className="streak-up-note" />}
+        {note && (ui(note).text.includes('{n}') ? <RichText text={ui(note).text.replaceAll('{n}', String(state.sessionsToday))} className="streak-up-note" /> : <Markdown copy={ui(note)} className="streak-up-note" />)}
         <StreakProgress state={state} from={from} />
       </div>
     </div>
