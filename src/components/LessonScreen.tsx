@@ -1718,8 +1718,10 @@ function PracticeProgress({ lesson, record, completed }: { lesson: Lesson; recor
   const key = completed ? 'practice.progress-complete' : rounds === 0 ? 'practice.progress-new' : 'practice.progress-started';
   return (
     <div className="practice-progress" data-testid="practice-progress">
-      {/* The Practice tab's target, with an arrow in it, so a practice reads as one at a glance. */}
-      <TargetArrowIcon className="practice-progress-icon" />
+      {/* The Practice tab's target, so a practice reads as one at a glance: empty before the first round, hit after. */}
+      <span className="practice-medal">
+        <TargetArrowIcon hit={rounds > 0 || completed} className="practice-target" />
+      </span>
       <div>
         <Markdown copy={ui(key)} />
         {/* Rounds done, best speed and how much has been read, as Practice's recommended card shows them. */}
