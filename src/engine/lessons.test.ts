@@ -44,6 +44,7 @@ import {
   syllableReadings,
   syllableSlip,
   syllablesOf,
+  targetStage,
   tooLongForLetter,
   typedBoth,
   typedName,
@@ -726,6 +727,28 @@ describe('answer options', () => {
       const ids = chooseOptions(dalet('alphabet-5'), lesson('alphabet-5').known, LOOK_ALIKES, seeded(seed)).map((o) => o.id);
       expect(ids).toContain('ר');
     }
+  });
+});
+
+describe('the practice target', () => {
+  const stages = (toComplete: number) => Array.from({ length: toComplete }, (_, rounds) => targetStage(rounds, toComplete, false));
+
+  it('fills its three rings over the rounds, in thirds', () => {
+    expect(stages(5)).toEqual([0, 1, 2, 2, 3]);
+    expect(stages(3)).toEqual([0, 1, 2]);
+    expect(stages(10)).toEqual([0, 1, 1, 1, 2, 2, 2, 3, 3, 3]);
+  });
+
+  it('skips rings when there are fewer rounds than rings', () => {
+    expect(stages(2)).toEqual([0, 2]);
+    expect(stages(1)).toEqual([0]);
+  });
+
+  it('only gets its arrow when the practice is complete', () => {
+    expect(targetStage(5, 5, true)).toBe(4);
+    expect(targetStage(12, 5, true)).toBe(4);
+    // Rounds alone don't complete it: the lesson is marked done elsewhere.
+    expect(targetStage(5, 5, false)).toBe(3);
   });
 });
 
