@@ -1,8 +1,8 @@
-// The daily streak: an oil lamp and a count in the header, and a bigger lamp on
-// the screen at the end of a lesson or round. The lamp shows the fire's level
-// (see StreakLevel): out (cold, a curl of smoke), embers (a glowing wick),
-// weak, steady, hot (beams of light), super-hot (blue, more beams) or
-// super-super-hot (blue, white at the core, with sparkles).
+// The daily streak: a small flame and a count in the header, and an oil lamp on
+// the streak's page and on the screen at the end of a lesson or round. The lamp
+// shows the fire's level (see StreakLevel): out (cold, a curl of smoke), embers
+// (a glowing wick), weak, steady, hot (beams of light), super-hot (blue, more
+// beams) or super-super-hot (blue, white at the core, with sparkles).
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
@@ -75,34 +75,25 @@ function Beams({ angles, slots, kind }: { angles: number[]; slots: number[]; kin
 }
 
 /**
- * The lamp at a level. `small` is the one for the header badge: cropped to the
- * lamp, with the bowl as one plain shape and no light around it, so it reads at
- * the size of the text.
+ * The lamp at a level. `still` is a lamp that shows a level without burning
+ * now (a past day, or a level being explained): it doesn't move.
  */
-export function Flame({ level = STEADY, small = false }: { level?: StreakLevel; small?: boolean }) {
+export function Flame({ level = STEADY, still = false }: { level?: StreakLevel; still?: boolean }) {
   const kind = LEVEL_CLASS[level].replace('level-', '');
   return (
-    <svg className={`flame ${kind}${small ? ' small' : ''}`} viewBox={small ? '24 6 52 88' : '0 0 100 100'} aria-hidden="true" focusable="false">
-      {!small && (
-        <>
-          <circle className="lamp-halo far" cx={GLOW.x} cy={GLOW.y} r="42" />
-          <circle className="lamp-halo near" cx={GLOW.x} cy={GLOW.y} r="30" />
-          <Beams angles={BEAMS_HOT} slots={SLOTS_HOT} kind="hot" />
-          <Beams angles={BEAMS_BLUE} slots={SLOTS_BLUE} kind="blue" />
-          <g className="lamp-sparks">
-            {SPARKS.map(([x, y, r]) => (
-              <path key={`${x},${y}`} d={sparkle(x, y, r)} />
-            ))}
-          </g>
-        </>
-      )}
+    <svg className={`flame ${kind}${still ? ' still' : ''}`} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <circle className="lamp-halo far" cx={GLOW.x} cy={GLOW.y} r="42" />
+      <circle className="lamp-halo near" cx={GLOW.x} cy={GLOW.y} r="30" />
+      <Beams angles={BEAMS_HOT} slots={SLOTS_HOT} kind="hot" />
+      <Beams angles={BEAMS_BLUE} slots={SLOTS_BLUE} kind="blue" />
+      <g className="lamp-sparks">
+        {SPARKS.map(([x, y, r]) => (
+          <path key={`${x},${y}`} d={sparkle(x, y, r)} />
+        ))}
+      </g>
       <path className="lamp-bowl" d={BOWL} />
-      {!small && (
-        <>
-          <rect className="lamp-foot" x="42" y="90.5" width="16" height="5" rx="2.2" />
-          <ellipse className="lamp-rim" cx="50" cy="76" rx="23" ry="3.8" />
-        </>
-      )}
+      <rect className="lamp-foot" x="42" y="90.5" width="16" height="5" rx="2.2" />
+      <ellipse className="lamp-rim" cx="50" cy="76" rx="23" ry="3.8" />
       <path className="lamp-smoke" d={SMOKE} />
       {/* The fire grows from the wick as the level rises; inside it, the flame flickers. */}
       <g className="lamp-fire">
@@ -116,7 +107,39 @@ export function Flame({ level = STEADY, small = false }: { level?: StreakLevel; 
   );
 }
 
-/** What the flame says about today. */
+// The fire as a plain mark, for where a lamp would be too small to read: the
+// header badge, its panel, and the past weeks on the streak's page. Drawn in a
+// 24 by 24 box: a flame, with a core from hot up.
+const MARK_FLAME = 'M12 2.5C14.6 7 18.5 10.2 18.5 14.7a6.5 6.5 0 0 1-13 0C5.5 10.2 9.4 7 12 2.5Z';
+const MARK_CORE = 'M12 11c1.3 2 3 3.2 3 5.2a3 3 0 0 1-6 0c0-2 1.7-3.2 3-5.2Z';
+
+/**
+ * The fire's mark at a level: a flame that's bigger the hotter it is, a glowing
+ * dot for embers, and a grey dot for no fire. Its box is the same size at every
+ * level, so a count beside it doesn't shift: a flame stands on the box's floor
+ * and a dot sits in its middle.
+ */
+export function FlameMark({ level }: { level: StreakLevel }) {
+  const kind = LEVEL_CLASS[level].replace('level-', '');
+  return (
+    <span className={`flame-mark ${kind} ${LEVEL_CLASS[level]}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        {level === OUT ? (
+          <circle className="mark-dot" cx="12" cy="12" r="4" />
+        ) : level === EMBERS ? (
+          <circle className="mark-ember" cx="12" cy="12" r="6" />
+        ) : (
+          <>
+            <path className="mark-flame" d={MARK_FLAME} />
+            {level >= HOT && <path className="mark-core" d={MARK_CORE} />}
+          </>
+        )}
+      </svg>
+    </span>
+  );
+}
+
+/** What the fire says about today: its level, and what it'll be tomorrow. */
 export function hintKey(state: StreakState): UiKey {
   switch (state.level) {
     case 5:
@@ -126,9 +149,9 @@ export function hintKey(state: StreakState): UiKey {
     case HOT:
       return 'streak.hot';
     case STEADY:
-      return state.practicedToday ? 'streak.steady' : 'streak.steady-carried';
+      return 'streak.steady';
     case WEAK:
-      return state.practicedToday ? 'streak.weak' : 'streak.weak-carried';
+      return 'streak.weak';
     case EMBERS:
       return 'streak.embers';
     default:
@@ -153,7 +176,7 @@ export function StreakProgress({ state, from }: { state: StreakState; from?: num
   const key = weak ? (state.startedToday ? 'streak.to-steady' : 'streak.to-grow') : 'streak.to-hot';
   return (
     <div className="streak-progress" data-testid="streak-progress">
-      <p>{line(key).replaceAll('{n}', String(left))}</p>
+      <RichText text={line(key).replaceAll('{n}', String(left))} className="streak-progress-text" />
       <div className="streak-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={needed} aria-valuenow={done} aria-label={line(weak ? 'streak.to-grow-label' : 'streak.to-hot-label')}>
         <span style={{ width: `${(100 * shown) / needed}%` }} />
       </div>
@@ -177,16 +200,30 @@ function useMoved(): boolean {
   return moved;
 }
 
+/** A warning sign: an exclamation mark in a triangle. */
+function WarningSign() {
+  return (
+    <svg className="warning-sign" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path className="warning-sign-shape" d="M12 4 3 20h18L12 4Z" />
+      <path className="warning-sign-mark" d="M12 10v4.6" />
+      <circle className="warning-sign-dot" cx="12" cy="17.6" r="1.3" />
+    </svg>
+  );
+}
+
 /**
- * The header's streak: tinted while the lamp is lit or still glowing (embers),
- * plain once it's out. A button, so the panel can be opened by tap or keyboard as well as hover.
- * The panel links to the streak's page. `flares` counts the sessions that
- * added a day or raised the fire; each new one flares the lamp.
+ * The header's streak: the fire's mark and the day count, tinted while the fire
+ * is lit or still glowing (embers), plain once it's out. Down to embers it gets
+ * a "!" at its corner, since the streak ends tomorrow unless something's
+ * finished today. A button, so the panel can be opened by tap or keyboard as
+ * well as hover. The panel says where the fire stands (for embers, just the
+ * warning) and has a button to the streak's page. `flares` counts the sessions
+ * that added a day or raised the fire; each new one flares the mark.
  */
 export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?: number }) {
   const [open, setOpen] = useState(false);
   const hintId = useId();
-  const wrap = useRef<HTMLSpanElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
   // An open panel closes on a tap or click anywhere else.
   useEffect(() => {
     if (!open) return;
@@ -198,8 +235,9 @@ export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?
   }, [open]);
   const label = `${state.length} ${line('streak.days')}`;
   const lit = state.level >= EMBERS;
+  const embers = state.level === EMBERS;
   return (
-    <span
+    <div
       className="streak-badge-wrap"
       ref={wrap}
       // Keyboard focus moving out of the badge and its panel closes it (a click elsewhere is handled above).
@@ -218,20 +256,42 @@ export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?
         data-level={state.level}
       >
         <span key={flares} className={`streak-badge-face${flares ? ' flare' : ''}`}>
-          <Flame level={state.level} small />
+          <FlameMark level={state.level} />
           <span className="streak-count" aria-hidden="true">
             {state.length}
           </span>
         </span>
+        {embers && (
+          <span className="streak-badge-alert" aria-hidden="true" data-testid="streak-badge-alert">
+            !
+          </span>
+        )}
       </button>
-      <span id={hintId} className={`streak-hint${open ? ' open' : ''}`}>
-        {line(hintKey(state))}
-        <StreakProgress state={state} />
+      <div id={hintId} className={`streak-hint ${LEVEL_CLASS[state.level]}${open ? ' open' : ''}`} data-testid="streak-hint">
+        {embers ? (
+          <div className="streak-alert">
+            <WarningSign />
+            <p>
+              <strong>{line('streak.embers-alert').replaceAll('{n}', String(state.length))}</strong>
+              <br />
+              {line('streak.embers-alert-do')}
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className="streak-hint-head">
+              <FlameMark level={state.level} />
+              {label}
+            </p>
+            <Markdown copy={ui(hintKey(state))} className="streak-hint-text" />
+            <StreakProgress state={state} />
+          </>
+        )}
         <Link to={{ name: 'streak' }} className="streak-hint-link" onClick={() => setOpen(false)} data-testid="streak-page-link">
           {line('streak.see-page')}
         </Link>
-      </span>
-    </span>
+      </div>
+    </div>
   );
 }
 

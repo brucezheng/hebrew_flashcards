@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayCounts, legacySessions } from './sessions';
-import { dayKey, daysBetween, deriveStreak, EMBERS, HOT, longestStreak, OUT, parseStreak, shiftDay, STEADY, streakDays, streakEvent, WEAK, weeksUpTo, type StreakState } from './streak';
+import { dayKey, daysBetween, deriveStreak, EMBERS, HOT, longestStreak, OUT, parseStreak, shiftDay, STEADY, streakDays, streakEvent, WEAK, weeksSince, weeksUpTo, type StreakState } from './streak';
 
 /** Days practiced, one round each. */
 const practiced = (...days: string[]) => Object.fromEntries(days.map((d) => [d, { lessons: 0, rounds: 1 }]));
@@ -156,6 +156,23 @@ describe('weeksUpTo', () => {
       ['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'],
     ]);
     expect(weeksUpTo('2026-12-13', 1)[0][0]).toBe('2026-12-13');
+  });
+});
+
+describe('weeksSince', () => {
+  it('leaves out the weeks before the first day practiced', () => {
+    // 2026-12-16 is a Wednesday; the first fire was the Monday of the week before.
+    const weeks = weeksSince('2026-12-07', '2026-12-16', 12);
+    expect(weeks.map((w) => w[0])).toEqual(['2026-12-06', '2026-12-13']);
+  });
+
+  it('shows no more weeks than asked for', () => {
+    expect(weeksSince('2026-01-01', '2026-12-16', 12)).toHaveLength(12);
+  });
+
+  it('is just this week before anything is practiced, or when a clock ran ahead', () => {
+    expect(weeksSince(undefined, '2026-12-16', 12).map((w) => w[0])).toEqual(['2026-12-13']);
+    expect(weeksSince('2026-12-25', '2026-12-16', 12).map((w) => w[0])).toEqual(['2026-12-13']);
   });
 });
 

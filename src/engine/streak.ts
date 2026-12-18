@@ -151,6 +151,14 @@ export function weeksUpTo(today: string, weeks: number): string[][] {
   return Array.from({ length: weeks }, (_, w) => Array.from({ length: 7 }, (_, d) => shiftDay(firstSunday, 7 * w + d)));
 }
 
+/**
+ * The weeks a history shows: those of weeksUpTo from the week of `first` (the
+ * first day practiced) on, so it never opens on weeks from before there was a
+ * fire. With nothing practiced yet, just this week.
+ */
+export const weeksSince = (first: string | undefined, today: string, most: number): string[][] =>
+  first ? weeksUpTo(today, most).filter((week, i, all) => week[6] >= first || i === all.length - 1) : weeksUpTo(today, 1);
+
 /** The day `n` days after `day` (before, when negative). */
 export function shiftDay(day: string, n: number): string {
   const [y, m, d] = day.split('-').map(Number);

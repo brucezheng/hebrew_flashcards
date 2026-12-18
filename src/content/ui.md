@@ -314,43 +314,59 @@ Finish a lesson or a round of practice to light your fire.
 
 ## streak.embers
 
-Your fire's down to embers. Any lesson or round today keeps it from going out.
+Your fire is down to **embers**.
+
+Tomorrow your fire will go **out**.
+
+## streak.embers-keep
+
+Any lesson or round today keeps it from going out.
+
+## streak.embers-alert
+
+Your {n} day streak will go out!
+
+## streak.embers-alert-do
+
+Complete any lesson or practice to preserve it.
 
 ## streak.weak
 
-Your fire's lit, but it's weak. It'll hold your streak today.
+Your fire is **weak**.
 
-## streak.weak-carried
-
-Your fire's burning low. It'll hold your streak today, but it won't grow it.
+Tomorrow your fire will drop to **embers**.
 
 ## streak.steady
 
-Today counts! Your fire is steady.
+Your fire is **steady**.
 
-## streak.steady-carried
-
-Yesterday's big day is keeping your fire steady, so today counts already.
+Tomorrow your fire will drop to **weak**.
 
 ## streak.hot
 
-Your fire is hot! It'll still be steady tomorrow, even if you take the day off.
+Your fire is **hot**.
+
+Tomorrow your fire will drop to **steady**.
 
 ## streak.superhot
 
-Your fire is super-hot! It burns blue, and it'll still be steady tomorrow.
+Your fire is **super-hot**.
+
+Tomorrow your fire will drop to **steady**.
 
 ## streak.supersuperhot
 
-Super-super-hot! Your fire couldn't burn any brighter, and it'll still be steady tomorrow.
+Your fire is **super-super-hot**.
+
+Tomorrow your fire will drop to **steady**.
 
 ## streak.to-grow
 
-Finish {n} more today to grow your streak.
+Finish **{n} more** today to grow your streak.
 
 ## streak.to-steady
 
-Finish {n} more today and your fire will burn steady.
+Finish **{n} more** today and your fire will burn steady.
 
 ## streak.to-grow-label
 
@@ -358,7 +374,7 @@ Today's lessons and rounds toward a steady fire
 
 ## streak.to-hot
 
-Finish {n} more today and your fire will get hotter!
+Finish **{n} more** today and your fire will get hotter!
 
 ## streak.to-hot-label
 
@@ -396,9 +412,29 @@ day
 
 days
 
-## streak.recent
+## streak.this-week
 
-Streak history
+This week
+
+## streak.past-weeks
+
+Past weeks
+
+## streak.today
+
+Today
+
+## streak.tomorrow
+
+Tomorrow
+
+## streak.day-n
+
+Day {n}
+
+## streak.first-fire
+
+You started your streak on {date}.
 
 ## streak.legend-weak
 
@@ -424,9 +460,89 @@ Super-super-hot
 
 Embers
 
-## streak.how
+## streak.how-title
 
-**How your fire works.** Finish a lesson or a round of practice and your fire is lit, but weak: it holds your streak without growing it. Finish three in a day and it burns steady, which adds a day. Finish seven and it burns hot. Each new day it drops a level, and a hot fire is still steady the next day, then weak, then embers, which still hold your streak. A big day buys you a rest day, for the Sabbath or whenever life gets busy.
+How your fire works
+
+## streak.title-embers
+
+Just embers
+
+## streak.title-weak
+
+Keeps it alive
+
+## streak.title-steady
+
+Grows your streak
+
+## streak.title-hot
+
+Buys a rest day
+
+## streak.title-superhot
+
+Burns blue
+
+## streak.title-supersuperhot
+
+Burns its brightest
+
+## streak.does-embers
+
+Watch out! Your fire is right about to go out!
+
+## streak.does-weak
+
+A weak fire sustains your streak, but won't add to it.
+
+## streak.does-steady
+
+Your fire is burning steady, which adds to your streak.
+
+## streak.does-hot
+
+Your fire is so hot, tomorrow is steady too!
+
+## streak.does-superhot
+
+Fourteen burns super-hot. Tomorrow is still steady.
+
+## streak.does-supersuperhot
+
+You're amazing! Seven times Seven!
+
+## streak.earn
+
+in a day
+
+## streak.earn-embers
+
+after a weak day
+
+## streak.cool-title
+
+Each new day, your fire drops a level
+
+## streak.cool-hot
+
+Hot (or more)
+
+## streak.cool-adds
+
+adds a day
+
+## streak.cool-holds
+
+holds your streak
+
+## streak.cool-nearly
+
+nearly out!
+
+## streak.how-note
+
+A big day buys you a rest day, for the Sabbath or whenever life gets busy.
 
 ## streak.raised-hot
 
