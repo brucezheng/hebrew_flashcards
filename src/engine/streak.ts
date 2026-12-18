@@ -144,12 +144,30 @@ export function deriveStreak(days: Record<string, DayCounts>, today: string, rul
 /** The longest streak there has been, in days, from the days streakDays walks through. */
 export const longestStreak = (walk: { length: number }[]) => walk.reduce((most, d) => Math.max(most, d.length), 0);
 
+/**
+ * The day the streak running now began, from the days streakDays walks through:
+ * the last day its length rose from nothing. None while there's no streak.
+ */
+export function streakStart(walk: { day: string; length: number }[]): string | undefined {
+  if (!walk.at(-1)?.length) return undefined;
+  for (let i = walk.length - 1; i >= 0; i--) if (!walk[i - 1]?.length) return walk[i].day;
+  return undefined;
+}
+
 /** The last `weeks` weeks, each Sunday to Saturday, ending with the week of `today`. */
 export function weeksUpTo(today: string, weeks: number): string[][] {
   const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
   const firstSunday = shiftDay(today, -weekday - 7 * (weeks - 1));
   return Array.from({ length: weeks }, (_, w) => Array.from({ length: 7 }, (_, d) => shiftDay(firstSunday, 7 * w + d)));
 }
+
+/**
+ * The weeks a history shows: those of weeksUpTo from the week of `first` (the
+ * first day practiced) on, so it never opens on weeks from before there was a
+ * fire. With nothing practiced yet, just this week.
+ */
+export const weeksSince = (first: string | undefined, today: string, most: number): string[][] =>
+  first ? weeksUpTo(today, most).filter((week, i, all) => week[6] >= first || i === all.length - 1) : weeksUpTo(today, 1);
 
 /** The day `n` days after `day` (before, when negative). */
 export function shiftDay(day: string, n: number): string {
