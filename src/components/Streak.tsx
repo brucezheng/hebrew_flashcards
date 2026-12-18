@@ -200,11 +200,14 @@ function useMoved(): boolean {
   return moved;
 }
 
-/** A warning sign: an exclamation mark in a triangle. */
+const WARNING_SHAPE = 'M12 4 3 20h18L12 4Z';
+
+/** A warning sign: an exclamation mark in a triangle. Its ring is drawn only where the sign sits on top of something (see styles.css). */
 function WarningSign() {
   return (
     <svg className="warning-sign" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path className="warning-sign-shape" d="M12 4 3 20h18L12 4Z" />
+      <path className="warning-sign-ring" d={WARNING_SHAPE} />
+      <path className="warning-sign-shape" d={WARNING_SHAPE} />
       <path className="warning-sign-mark" d="M12 10v4.6" />
       <circle className="warning-sign-dot" cx="12" cy="17.6" r="1.3" />
     </svg>
@@ -214,7 +217,7 @@ function WarningSign() {
 /**
  * The header's streak: the fire's mark and the day count, tinted while the fire
  * is lit or still glowing (embers), plain once it's out. Down to embers it gets
- * a "!" at its corner, since the streak ends tomorrow unless something's
+ * a warning sign at its corner, since the streak ends tomorrow unless something's
  * finished today. A button, so the panel can be opened by tap or keyboard as
  * well as hover. The panel says where the fire stands (for embers, just the
  * warning) and has a button to the streak's page. `flares` counts the sessions
@@ -262,8 +265,8 @@ export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?
           </span>
         </span>
         {embers && (
-          <span className="streak-badge-alert" aria-hidden="true" data-testid="streak-badge-alert">
-            !
+          <span className="streak-badge-alert" data-testid="streak-badge-alert">
+            <WarningSign />
           </span>
         )}
       </button>
