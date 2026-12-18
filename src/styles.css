@@ -767,8 +767,11 @@ h4.section-title {
   text-align: start;
 }
 
-.section-toggle:hover {
-  background: var(--surface-2);
+/* Only with a mouse: a phone keeps :hover on after a tap, leaving the heading highlighted. */
+@media (hover: hover) {
+  .section-toggle:hover {
+    background: var(--surface-2);
+  }
 }
 
 .section-chevron {
@@ -795,17 +798,6 @@ h4.section-title {
   gap: 0.2rem 0.6rem;
 }
 
-.hidden-section.depth-0 {
-  margin-bottom: 0.75rem;
-}
-
-.hidden-section.depth-1 {
-  margin: 0.4rem 0 0.6rem;
-}
-
-.hidden-section > .section-title {
-  margin-bottom: 0;
-}
 
 .section-number {
   color: var(--accent);
