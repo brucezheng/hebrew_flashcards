@@ -348,6 +348,10 @@ Super-super-hot! Your fire couldn't burn any brighter, and it'll still be steady
 
 Finish {n} more today to grow your streak.
 
+## streak.to-steady
+
+Finish {n} more today and your fire will burn steady.
+
 ## streak.to-grow-label
 
 Today's lessons and rounds toward a steady fire

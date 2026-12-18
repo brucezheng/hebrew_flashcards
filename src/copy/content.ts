@@ -124,6 +124,7 @@ export const UI_KEYS = [
   'streak.superhot',
   'streak.supersuperhot',
   'streak.to-grow',
+  'streak.to-steady',
   'streak.to-grow-label',
   'streak.to-hot',
   'streak.to-hot-label',

@@ -72,6 +72,8 @@ export interface StreakState {
   sessionsToday: number;
   /** Today's sessions toward the next level, and how many it takes. Null from the announced top level (hot) up. */
   toNext: { done: number; needed: number } | null;
+  /** Whether today started the streak, so it's already day 1 and a hotter fire today won't add another. */
+  startedToday: boolean;
 }
 
 /** The sessions a day counts as, by LevelRules.weight. */
@@ -129,13 +131,14 @@ export function streakDays(days: Record<string, DayCounts>, today: string, rules
 export function deriveStreak(days: Record<string, DayCounts>, today: string, rules: LevelRules = LEVEL_RULES): StreakState {
   const walk = streakDays(days, today, rules);
   const end = walk.at(-1);
-  if (!end) return { length: 0, level: OUT, practicedToday: false, sessionsToday: 0, toNext: { done: 0, needed: rules.thresholds[0] } };
+  if (!end) return { length: 0, level: OUT, practicedToday: false, sessionsToday: 0, toNext: { done: 0, needed: rules.thresholds[0] }, startedToday: false };
   // The level and the way to the next one both come from the walk's last day: today, or tomorrow's when a clock ran ahead.
   const practicedToday = walk.some((d) => d.day >= today && d.sessions > 0);
   const sessionsToday = end.day >= today ? end.sessions : 0;
   const needed = rules.thresholds[Math.max(end.level, 0)];
   const toNext = end.level >= rules.announced || needed === undefined ? null : { done: Math.min(sessionsToday, needed), needed };
-  return { length: end.length, level: end.level, practicedToday, sessionsToday, toNext };
+  const startedToday = sessionsToday > 0 && end.length > 0 && (walk.at(-2)?.length ?? 0) === 0;
+  return { length: end.length, level: end.level, practicedToday, sessionsToday, toNext, startedToday };
 }
 
 /** The longest streak there has been, in days, from the days streakDays walks through. */

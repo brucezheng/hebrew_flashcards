@@ -28,26 +28,26 @@ describe('deriveStreak', () => {
   const run = rounds({ '2026-12-01': 3, '2026-12-02': 3, '2026-12-03': 3 });
 
   it('counts a run of steady days ending today', () => {
-    expect(deriveStreak(run, '2026-12-03')).toEqual({ length: 3, level: STEADY, practicedToday: true, sessionsToday: 3, toNext: { done: 3, needed: 7 } });
+    expect(deriveStreak(run, '2026-12-03')).toEqual({ length: 3, level: STEADY, practicedToday: true, sessionsToday: 3, toNext: { done: 3, needed: 7 }, startedToday: false });
   });
 
   it('holds through the next days, weak and then embers, before going out', () => {
-    expect(deriveStreak(run, '2026-12-04')).toEqual({ length: 3, level: WEAK, practicedToday: false, sessionsToday: 0, toNext: { done: 0, needed: 3 } });
+    expect(deriveStreak(run, '2026-12-04')).toEqual({ length: 3, level: WEAK, practicedToday: false, sessionsToday: 0, toNext: { done: 0, needed: 3 }, startedToday: false });
     expect(deriveStreak(run, '2026-12-05')).toMatchObject({ length: 3, level: EMBERS, toNext: { done: 0, needed: 1 } });
     expect(deriveStreak(run, '2026-12-06')).toMatchObject({ length: 0, level: OUT });
   });
 
   it('holds the streak on a weak day without adding to it', () => {
-    expect(deriveStreak(rounds({ '2026-12-01': 3, '2026-12-02': 3, '2026-12-03': 1 }), '2026-12-03')).toMatchObject({ length: 2, level: WEAK, toNext: { done: 1, needed: 3 } });
+    expect(deriveStreak(rounds({ '2026-12-01': 3, '2026-12-02': 3, '2026-12-03': 1 }), '2026-12-03')).toMatchObject({ length: 2, level: WEAK, toNext: { done: 1, needed: 3 }, startedToday: false });
   });
 
   it('starts a streak on the very first day practiced, even with a weak fire', () => {
-    expect(deriveStreak(practiced('2026-12-01'), '2026-12-01')).toMatchObject({ length: 1, level: WEAK });
-    expect(deriveStreak(practiced('2026-12-01', '2026-12-02'), '2026-12-02')).toMatchObject({ length: 1, level: WEAK });
+    expect(deriveStreak(practiced('2026-12-01'), '2026-12-01')).toMatchObject({ length: 1, level: WEAK, startedToday: true });
+    expect(deriveStreak(practiced('2026-12-01', '2026-12-02'), '2026-12-02')).toMatchObject({ length: 1, level: WEAK, startedToday: false });
   });
 
   it('starts again at day 1 with any fire after the streak went out', () => {
-    expect(deriveStreak(rounds({ '2026-11-01': 3, '2026-12-01': 1 }), '2026-12-01')).toMatchObject({ length: 1, level: WEAK });
+    expect(deriveStreak(rounds({ '2026-11-01': 3, '2026-12-01': 1 }), '2026-12-01')).toMatchObject({ length: 1, level: WEAK, startedToday: true });
     expect(deriveStreak(rounds({ '2026-11-01': 3, '2026-12-01': 1, '2026-12-02': 1 }), '2026-12-02')).toMatchObject({ length: 1, level: WEAK });
     expect(deriveStreak(rounds({ '2026-11-01': 3, '2026-12-01': 3 }), '2026-12-01')).toMatchObject({ length: 1, level: STEADY });
   });
@@ -160,8 +160,8 @@ describe('weeksUpTo', () => {
 });
 
 describe('streakEvent', () => {
-  const none: StreakState = { length: 0, level: OUT, practicedToday: false, sessionsToday: 0, toNext: { done: 0, needed: 1 } };
-  const at = (length: number, level: StreakState['level']): StreakState => ({ length, level, practicedToday: true, sessionsToday: 1, toNext: null });
+  const none: StreakState = { length: 0, level: OUT, practicedToday: false, sessionsToday: 0, toNext: { done: 0, needed: 1 }, startedToday: false };
+  const at = (length: number, level: StreakState['level']): StreakState => ({ length, level, practicedToday: true, sessionsToday: 1, toNext: null, startedToday: false });
 
   it('tells a first streak, a day added, and a restart after a break apart', () => {
     expect(streakEvent(none, at(1, 1), true)).toBe('first');

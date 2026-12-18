@@ -105,9 +105,11 @@ export function StreakProgress({ state, from }: { state: StreakState; from?: num
   const shown = from !== undefined && !moved ? Math.min(from, done) : done;
   const grew = from !== undefined && from < done;
   const weak = state.level === WEAK;
+  // On the day a streak starts it's already day 1, so a steady fire won't grow it until tomorrow.
+  const key = weak ? (state.startedToday ? 'streak.to-steady' : 'streak.to-grow') : 'streak.to-hot';
   return (
     <div className="streak-progress" data-testid="streak-progress">
-      <p>{line(weak ? 'streak.to-grow' : 'streak.to-hot').replaceAll('{n}', String(left))}</p>
+      <p>{line(key).replaceAll('{n}', String(left))}</p>
       <div className="streak-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={needed} aria-valuenow={done} aria-label={line(weak ? 'streak.to-grow-label' : 'streak.to-hot-label')}>
         <span style={{ width: `${(100 * shown) / needed}%` }} />
       </div>
