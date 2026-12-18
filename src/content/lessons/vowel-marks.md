@@ -23,10 +23,6 @@ The Tiberians wrote down distinct marks for each sound based on what they used a
 
 It's also extremely likely the Tiberians wrote down different sounds than first-century Jews used. Jews (and early Christians) sometimes transliterated Hebrew into Greek. Greek writes its vowels as letters, so we can see that those spellings sometimes have different vowels from the ones the Tiberians wrote down.
 
-![A page of the Hexapla from the Cairo Genizah: Hebrew writing in dark ink, over faded Greek columns of Psalm 22 that run upside down. One of the Greek columns is the Hebrew spelled out in Greek letters.](images/hexapla-psalm-22.jpg)
-
-*Psalm 22 in Origen's Hexapla, from the Cairo Genizah. A later scribe turned the page around and wrote Hebrew over it, so the faded Greek underneath is upside down: the Hebrew spelled out in Greek letters (the Secunda), beside Aquila's and Symmachus' Greek translations. Cambridge University Library, T-S 12.182. Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cambridge,_University_Library_Taylor-Schechter_Collection_12.182.jpg)*
-
 For that reason, I'm not too keen on fixating on the vowel marks. Also, because nobody speaks the Tiberian pronunciation natively anymore, we're going to be using a pronunciation closer to Modern Hebrew for all of our voice files.
 
 We will still learn the Tiberian system, because in the end it will help you learn how to read the Hebrew Bible. The only real alternative is to not teach diacritics at all, and I think that the utility of the Tiberian system is worth the pain of learning them.
