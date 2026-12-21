@@ -30,7 +30,10 @@ import { VOWEL_WORDS } from './vowelWords';
 //                                      two sounds ("- ב"), each asking for both;
 //                                      "## Syllable Split": a list of words
 //                                      with their vowel marks ("- הָאָרֶץ"),
-//                                      each to split into its syllables.
+//                                      each to split into its syllables;
+//                                      "## Open or Closed": the same kind of
+//                                      list, each word shown split, to mark
+//                                      each syllable open or closed.
 //                                      Headings must differ, so use
 //                                      "## Quiz: <page>" for several.
 //                                    'letters' lessons: one section per letter
@@ -217,6 +220,7 @@ const EXERCISE_SECTIONS: { heading: RegExp; kind: PageExercise['kind'] }[] = [
   { heading: /^Sounds(?::|$)/, kind: 'sounds' },
   { heading: /^Vowel Chart(?::|$)/, kind: 'chart' },
   { heading: /^Syllable Split(?::|$)/, kind: 'split' },
+  { heading: /^Open or Closed(?::|$)/, kind: 'open-closed' },
 ];
 /** In any lesson, the text on its "Lesson complete" screen. */
 const COMPLETE_SECTION = 'Complete';
@@ -266,8 +270,11 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
     case 'chart':
       return { kind, source };
     case 'split':
+    case 'open-closed': {
       // Read the way Sight Reading Vowels reads them: a word from its bank brings how its Shevas are said.
-      return { kind, source, words: parseList(source.text).map((word) => SPLIT_WORDS.get(nfc(word)) ?? { word: nfc(word), count: 0, shevas: '', gloss: GLOSSES[stripPoints(word)] }) };
+      const words = parseList(source.text).map((word) => SPLIT_WORDS.get(nfc(word)) ?? { word: nfc(word), count: 0, shevas: '', gloss: GLOSSES[stripPoints(word)] });
+      return kind === 'split' ? { kind, source, words } : { kind, source, words };
+    }
     case 'words':
       // A word's meaning is its unpointed spelling's, from src/data/glosses.ts. A word from
       // src/data/exceptionWords.ts is read with its vowels, as Sight Reading Vowels reads them.
@@ -282,7 +289,7 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
 const exerciseSize = (exercise: PageExercise) =>
   exercise.kind === 'quiz'
     ? exercise.questions.length
-    : exercise.kind === 'words' || exercise.kind === 'split'
+    : 'words' in exercise
       ? exercise.words.length
       : exercise.kind === 'chart'
         ? 1 // the vowel marks come from the lessons before it
@@ -323,7 +330,7 @@ export function readingPages(
     if (exercise.kind === 'letters' && exercise.letters.length < 2) throw new Error(`${where}: a practice needs at least two letters, to pick between`);
     // A letter's own two sounds plus two of the others' make the four to pick from.
     if (exercise.kind === 'sounds' && exercise.letters.length < 2) throw new Error(`${where}: a sounds practice needs at least two letters, for the sounds that aren't right`);
-    const listed = exercise.kind === 'quiz' || exercise.kind === 'chart' ? [] : exercise.kind === 'words' || exercise.kind === 'split' ? exercise.words.map((w) => w.word) : exercise.letters;
+    const listed = exercise.kind === 'quiz' || exercise.kind === 'chart' ? [] : 'words' in exercise ? exercise.words.map((w) => w.word) : exercise.letters;
     const twice = listed.find((item, i) => listed.indexOf(item) !== i);
     if (twice) throw new Error(`${where}: ${twice} is listed twice`);
     before.push(exercise);

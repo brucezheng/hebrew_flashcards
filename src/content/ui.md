@@ -210,6 +210,26 @@ Tap the space between two letters to split the word there. A new syllable starts
 
 {letter} is silent here, with no vowel of its own, so it stays in the syllable before it.
 
+## open-closed.prompt
+
+Is each syllable open or closed? Mark them all, then check.
+
+## open-closed.vowel
+
+{syllable} ends in its vowel, so it's open.
+
+## open-closed.silent
+
+{syllable} ends in {letter}, but that's silent here, so the syllable ends in its vowel. It's open.
+
+## open-closed.vowel-letter
+
+{syllable} ends in {letter}, which is part of its vowel, so the syllable ends in its vowel. It's open.
+
+## open-closed.closing
+
+{syllable} ends in {letter}, a letter with no vowel, so it's closed.
+
 ## quiz.sound-one-prompt
 
 This letter has two sounds, so it has two transliterations. Type one of them. Either one is fine!

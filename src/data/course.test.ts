@@ -79,6 +79,9 @@ describe('readingPages', () => {
       ['וַיְהִי'.normalize('NFC'), 's', 'and there was'],
     ]);
     expect(() => readingPages(file, intro('Page one.'), [section('Syllable Split', '- אָדָם\n- אָדָם')])).toThrow(/listed twice/);
+    // Open or Closed, straight after it, reads the same kind of list.
+    const both = readingPages(file, intro('Page one.'), [section('Syllable Split', '- אָדָם'), section('Open or Closed', '- מַיִם')]).exercises[0];
+    expect(both.map((e) => e.kind)).toEqual(['split', 'open-closed']);
   });
 
   it('reads a sounds section as letters, and needs two of them for the sounds that are wrong', () => {

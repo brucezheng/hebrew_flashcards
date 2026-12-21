@@ -8,6 +8,10 @@
 // split that's off is off (src/engine/syllables.ts). A missed word comes back a
 // few words later. Nothing is counted but how far through the words it is.
 //
+// "## Open or Closed" (PageExercise 'open-closed') is the other way round: the
+// word comes split, and each syllable is to be marked open or closed. A miss
+// says how each syllable marked wrong ends.
+//
 // `demo:syllables?word=הָאָרֶץ` shows a word from Sight Reading Vowels' bank
 // split into its syllables, the way the practice's answer does.
 
@@ -20,7 +24,9 @@ import { progressThrough, RETRY_GAP } from '../engine/lessons';
 import {
   advanceSplit,
   isUntouched,
+  markOpenClosed,
   markSplit,
+  syllableEnd,
   splitWord,
   startSplitPractice,
   syllablesIn,
@@ -110,6 +116,27 @@ function SplitWordView({
   );
 }
 
+/** Over a practice: its title, how far through it is (see progressThrough), and the bar. */
+function SessionHead({ title, answered, left }: { title: string; answered: number; left: number }) {
+  const { current, total, fraction } = progressThrough(answered, left);
+  return (
+    <>
+      <div className="session-bar">
+        <span className="mode-badge">{title}</span>
+        <span className="count" data-testid="progress">
+          {current} / {total}
+        </span>
+      </div>
+      <div className="progress" aria-hidden="true">
+        <div style={{ width: `${100 * fraction}%` }} />
+      </div>
+    </>
+  );
+}
+
+/** Enter (or Space) on the page: check, then continue. A button reached with Tab keeps them for its own click. */
+const ownKey = (e: KeyboardEvent) => e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible');
+
 export function SyllableSplitSession({ title, words, header, onFinish }: { title: string; words: SplitWord[]; header?: ReactNode; onFinish: () => void }) {
   const [practice, setPractice] = useState(() => startSplitPractice(words));
   const [picked, setPicked] = useState<number[]>([]);
@@ -151,7 +178,7 @@ export function SyllableSplitSession({ title, words, header, onFinish }: { title
       } else if (e.key === 'Enter' || e.key === ' ') {
         // A button reached with Tab: its own click. But Enter on a gap checks, as everywhere else (Space or a click splits there).
         const onGap = e.target instanceof Element && e.target.closest('.split-gap') !== null && e.key === 'Enter';
-        if (!onGap && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible')) return;
+        if (!onGap && ownKey(e)) return;
         e.preventDefault();
         if (checked) proceed();
         else check();
@@ -161,22 +188,11 @@ export function SyllableSplitSession({ title, words, header, onFinish }: { title
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const answered = practice.correct + practice.missed;
-  const left = practice.queue.length;
-  const { current, total, fraction } = progressThrough(answered, left);
   const result = checked ? markSplit(word, picked) : null;
   const syllables = syllablesIn(word);
   return (
     <div className="session lesson">
-      <div className="session-bar">
-        <span className="mode-badge">{title}</span>
-        <span className="count" data-testid="progress">
-          {current} / {total}
-        </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${100 * fraction}%` }} />
-      </div>
+      <SessionHead title={title} answered={practice.correct + practice.missed} left={practice.queue.length} />
       {header}
       <div className="card quiz-card split-card" data-answer={word.breaks.join(' ')}>
         <Markdown copy={ui('split.prompt')} className="quiz-prompt" />
@@ -213,6 +229,123 @@ export function SyllableSplitSession({ title, words, header, onFinish }: { title
       </div>
       <p className="keys-hint">
         <kbd>1</kbd>–<kbd>{Math.min(9, word.parts.length - 1)}</kbd> split · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
+      </p>
+    </div>
+  );
+}
+
+/** Why a syllable is open or closed, as a sentence (open-closed.vowel and the like). */
+function endText(s: Syllable): string {
+  const end = syllableEnd(s);
+  const key: UiKey = end === 'vowel' ? 'open-closed.vowel' : end === 'silent' ? 'open-closed.silent' : end === 'vowel-letter' ? 'open-closed.vowel-letter' : 'open-closed.closing';
+  return ui(key).text.replaceAll('{syllable}', s.form).replaceAll('{letter}', s.parts.at(-1)!.form);
+}
+
+export function OpenClosedSession({ title, words, header, onFinish }: { title: string; words: SplitWord[]; header?: ReactNode; onFinish: () => void }) {
+  const [practice, setPractice] = useState(() => startSplitPractice(words));
+  /** Each syllable marked closed (true) or open (false), or not yet (undefined). */
+  const [marked, setMarked] = useState<(boolean | undefined)[]>([]);
+  const [checked, setChecked] = useState(false);
+  const word = practice.queue[0];
+  const syllables = syllablesIn(word);
+  const allMarked = syllables.every((_, i) => marked[i] !== undefined);
+
+  const mark = (i: number, closed: boolean) => {
+    if (checked) return;
+    setMarked((now) => Object.assign([...now], { [i]: closed }));
+  };
+  const check = () => {
+    if (!checked && allMarked) setChecked(true);
+  };
+  const proceed = () => {
+    if (!checked) return;
+    const after = advanceSplit(practice, markOpenClosed(word, marked as boolean[]).mark === 'right', RETRY_GAP);
+    if (after.queue.length === 0) return onFinish();
+    setPractice(after);
+    setMarked([]);
+    setChecked(false);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+      // O and C mark the first syllable not marked yet, in reading order.
+      const key = e.key.toLowerCase();
+      const next = syllables.findIndex((_, i) => marked[i] === undefined);
+      if (!checked && (key === 'o' || key === 'c') && next >= 0) {
+        e.preventDefault();
+        mark(next, key === 'c');
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        if (ownKey(e)) return;
+        e.preventDefault();
+        if (checked) proceed();
+        else check();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const result = checked ? markOpenClosed(word, marked as boolean[]) : null;
+  return (
+    <div className="session lesson">
+      <SessionHead title={title} answered={practice.correct + practice.missed} left={practice.queue.length} />
+      {header}
+      <div className="card quiz-card split-card open-closed-card" data-answer={syllables.map((s) => (s.closed ? 'c' : 'o')).join(' ')}>
+        <Markdown copy={ui('open-closed.prompt')} className="quiz-prompt" />
+        <ol className="open-closed-row" dir="rtl">
+          {syllables.map((s, i) => {
+            const state = (closed: boolean) =>
+              !checked ? (marked[i] === closed ? 'picked' : '') : s.closed === closed ? (marked[i] === closed ? 'right' : 'missing') : marked[i] === closed ? 'wrong' : 'dim';
+            return (
+              <li key={i} className="open-closed-syllable" data-syllable={i}>
+                <He className="syllable-he">{s.form}</He>
+                <div className="open-closed-choices" dir="ltr" role="group" aria-label={`Is ${s.form} open or closed?`}>
+                  {[false, true].map((closed) => (
+                    <button
+                      key={String(closed)}
+                      type="button"
+                      className={`option ${state(closed)}`}
+                      aria-pressed={marked[i] === closed}
+                      data-closed={closed}
+                      disabled={checked}
+                      onClick={() => mark(i, closed)}
+                    >
+                      {closed ? 'Closed' : 'Open'}
+                    </button>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        {result && (
+          <div className={`feedback ${result.mark === 'right' ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
+            <p className="feedback-head">{feedbackHead(result.mark === 'right', result.mark === 'close')}</p>
+            <p className="word-answer">
+              <He className="inline-he">{word.word}</He> <span className="word-translit">{word.translit}</span>
+              {word.gloss && <span className="muted"> "{word.gloss}"</span>} <PlayButton text={word.word} />
+            </p>
+            <SyllableRow syllables={syllables} />
+            {result.wrong.map((i) => (
+              <RichText key={i} text={endText(syllables[i])} className="split-note" />
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="actions">
+        {checked ? (
+          <button type="button" className="primary wide" onClick={proceed}>
+            Continue <kbd>Enter</kbd>
+          </button>
+        ) : (
+          <button type="button" className="primary wide" disabled={!allMarked} onClick={check}>
+            Check <kbd>Enter</kbd>
+          </button>
+        )}
+      </div>
+      <p className="keys-hint">
+        <kbd>o</kbd> open · <kbd>c</kbd> closed, right to left · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>
     </div>
   );

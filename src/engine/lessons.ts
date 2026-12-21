@@ -131,7 +131,8 @@ export interface Section {
  * as the Letters lessons first taught them (ב b and v), to pick both of.
  * 'chart': the names of the vowel marks taught so far in the section, to
  * place in the chart. 'split': words read with their vowels, each to split
- * into its syllables.
+ * into its syllables. 'open-closed': the same, shown split, each syllable to
+ * mark open or closed.
  */
 export type Exercise =
   | { kind: 'quiz'; source: Copy; questions: TrueFalse[] }
@@ -139,7 +140,8 @@ export type Exercise =
   | { kind: 'words'; source: Copy; words: WordItem[]; known: LessonItem[] }
   | { kind: 'sounds'; source: Copy; items: TaughtLetter[] }
   | { kind: 'chart'; source: Copy; marks: string[] }
-  | { kind: 'split'; source: Copy; words: SplitWord[] };
+  | { kind: 'split'; source: Copy; words: SplitWord[] }
+  | { kind: 'open-closed'; source: Copy; words: SplitWord[] };
 
 /** A words lesson's rounds. */
 export interface Rounds {
@@ -375,7 +377,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
           return { kind: 'chart', source: exercise.source, marks: vowelsHere.map(({ vowel }) => vowel.name) };
         }
         const read = asWritten.size ? letterTable(letters, asWritten) : table;
-        if (exercise.kind === 'split') {
+        if (exercise.kind === 'split' || exercise.kind === 'open-closed') {
           const words = exercise.words.map((w) => {
             try {
               return splitWord(pointedWordItem({ ...w, shevas: w.shevas ?? '' }, read, vowels));
@@ -383,7 +385,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
               throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
             }
           });
-          return { kind: 'split', source: exercise.source, words };
+          return exercise.kind === 'split' ? { kind: 'split', source: exercise.source, words } : { kind: 'open-closed', source: exercise.source, words };
         }
         if (exercise.kind !== 'words') return exercise;
         const items = exercise.words.map((w) => {

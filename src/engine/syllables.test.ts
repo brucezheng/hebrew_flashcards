@@ -3,7 +3,7 @@ import { courseLetters, vowels } from '../data/alphabet';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { pointedWordItem } from './pointedWords';
-import { advanceSplit, isUntouched, markSplit, splitWord, startSplitPractice, syllablesIn, type SplitWord } from './syllables';
+import { advanceSplit, isUntouched, markOpenClosed, markSplit, syllableEnd, splitWord, startSplitPractice, syllablesIn, type SplitWord } from './syllables';
 import { letterTable } from './words';
 
 const table = letterTable(courseLetters, new Set(['ב', 'כ', 'פ']));
@@ -88,6 +88,19 @@ describe('marking a split', () => {
     expect(isUntouched(haarets, [], false)).toBe(true);
     expect(isUntouched(haarets, [], true)).toBe(false);
     expect(isUntouched(word('טוֹב'), [], false)).toBe(false);
+  });
+});
+
+describe('marking syllables open or closed', () => {
+  it('is right when every syllable is, close with one of several off, and says how each ends', () => {
+    const mayim = word('מַיִם'); // מַ open, יִם closed
+    expect(markOpenClosed(mayim, [false, true])).toEqual({ mark: 'right', wrong: [] });
+    expect(markOpenClosed(mayim, [true, true])).toEqual({ mark: 'close', wrong: [0] });
+    expect(markOpenClosed(mayim, [true, false])).toEqual({ mark: 'miss', wrong: [0, 1] });
+    expect(markOpenClosed(word('יוֹם'), [false]).mark).toBe('miss');
+    expect(syllablesIn(word('לֹא')).map(syllableEnd)).toEqual(['silent']);
+    expect(syllablesIn(word('תֹהוּ')).map(syllableEnd)).toEqual(['vowel', 'vowel-letter']);
+    expect(syllablesIn(mayim).map(syllableEnd)).toEqual(['vowel', 'closing']);
   });
 });
 

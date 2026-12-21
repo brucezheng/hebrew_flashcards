@@ -141,7 +141,23 @@ export function markSplit(word: SplitWord, picked: number[]): SplitResult {
  */
 export const isUntouched = (word: SplitWord, picked: number[], everSplit: boolean) => !everSplit && picked.length === 0 && word.breaks.length > 0;
 
-/** A split practice: the words left to ask, the current one first. */
+/** How a word's syllables were marked open or closed: right, one syllable off (a near miss), or further off. */
+export interface OpenClosedResult {
+  mark: SplitMark;
+  /** The syllables marked wrong, by index in reading order. */
+  wrong: number[];
+}
+
+/** Each syllable marked closed (true) or open (false), against the word's own. */
+export function markOpenClosed(word: SplitWord, closed: boolean[]): OpenClosedResult {
+  const wrong = syllablesIn(word).flatMap((s, i) => (closed[i] === s.closed ? [] : [i]));
+  return { mark: wrong.length === 0 ? 'right' : wrong.length === 1 && closed.length > 1 ? 'close' : 'miss', wrong };
+}
+
+/** Why a syllable is open or closed: it ends in its vowel, a silent letter, a vowel letter, or a letter with no vowel. */
+export const syllableEnd = (s: Syllable): SplitRole => s.parts.at(-1)!.role;
+
+/** A split practice (or an open or closed one): the words left to ask, the current one first. */
 export interface SplitPractice {
   queue: SplitWord[];
   correct: number;

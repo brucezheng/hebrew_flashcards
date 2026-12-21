@@ -55,6 +55,7 @@ import {
 } from './lessons';
 import type { SectionDef } from './types';
 import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, isVowelLetter, readLetters, ROUND_SIZES, wordVowelsNote } from './words';
+import { syllableEnd, syllablesIn } from './syllables';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -339,6 +340,13 @@ describe('the Syllables lesson', () => {
     }
     // One word of one syllable, so leaving it whole is an answer too.
     expect(split.words.some((w) => w.breaks.length === 0)).toBe(true);
+  });
+
+  it('then has words to mark open or closed, with both kinds of syllable and both silent endings', () => {
+    const marks = lesson('syllables').exercises.flat().find((e) => e.kind === 'open-closed');
+    if (marks?.kind !== 'open-closed') throw new Error('Syllables has no open or closed practice');
+    const ends = new Set(marks.words.flatMap((w) => syllablesIn(w).map(syllableEnd)));
+    expect([...ends].sort()).toEqual(['closing', 'silent', 'vowel', 'vowel-letter']);
   });
 });
 

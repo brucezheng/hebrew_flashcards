@@ -7115,3 +7115,48 @@ tbody th {
     letter-spacing: 0.02em;
   }
 }
+
+/* Open or Closed (SyllableSplit.tsx): the word's syllables side by side, right
+   to left, each with an Open and a Closed button under it. */
+.open-closed-row {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0 0.25rem;
+  padding: 0;
+}
+
+.open-closed-syllable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.4rem 0.5rem;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.open-closed-syllable .syllable-he {
+  font-size: clamp(2.2rem, 10vw, 3rem);
+}
+
+.open-closed-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.open-closed-choices .option {
+  min-width: 5rem;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.5rem;
+  font-size: 1rem;
+}
+
+/* After Check: the right answer, where something else was picked. */
+.option.missing {
+  border-style: dashed;
+  border-color: var(--good);
+}
