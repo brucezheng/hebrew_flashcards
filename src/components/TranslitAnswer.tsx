@@ -6,6 +6,7 @@ import { isMark, stripPoints } from '../engine/hebrew';
 import { lookAlikeKey, normalizeAnswer, readingsOf, type MixUp, type WordLetter } from '../engine/words';
 import { He } from './Hebrew';
 import { isTypingTarget } from './StudySession';
+import { useSessionBarInView } from './useSessionBarInView';
 
 interface Props {
   /** The answer as submitted; null while still typing. */
@@ -111,6 +112,9 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
 
   // The cursor starts in the box.
   useEffect(() => input.current?.focus(), []);
+
+  // On a phone, the keyboard shouldn't push the progress bar off the top of the screen.
+  useSessionBarInView(input, !answered);
 
   // Enter continues even when focus has left the box (e.g. after clicking a button).
   useEffect(() => {
