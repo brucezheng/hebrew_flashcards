@@ -7152,14 +7152,15 @@ tbody th {
   color: var(--muted);
 }
 
-.open-closed-syllable.right {
+/* After Check, the border itself turns green or red, in place of open's or closed's. */
+.syllable.open-closed-syllable.right {
+  border-color: var(--good);
   background: color-mix(in srgb, var(--good) 14%, var(--surface));
-  box-shadow: 0 0 0 2px var(--good);
 }
 
-.open-closed-syllable.wrong {
+.syllable.open-closed-syllable.wrong {
+  border-color: var(--again);
   background: color-mix(in srgb, var(--again) 14%, var(--surface));
-  box-shadow: 0 0 0 2px var(--again);
 }
 
 .open-closed-syllable:disabled {
