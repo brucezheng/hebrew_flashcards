@@ -661,11 +661,13 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     const right = tfChosen === tfQuestion.answer;
     return (
       <div className="session lesson">
-        <div className="session-bar">
-          <span className="mode-badge">{pageTitle} · quiz</span>
-          <ProgressCount answered={quiz.correct + quiz.missed} left={quiz.queue.length} />
+        <div className="session-top">
+          <div className="session-bar">
+            <span className="mode-badge">{pageTitle} · quiz</span>
+            <ProgressCount answered={quiz.correct + quiz.missed} left={quiz.queue.length} />
+          </div>
+          <ProgressBar answered={quiz.correct + quiz.missed} left={quiz.queue.length} />
         </div>
-        <ProgressBar answered={quiz.correct + quiz.missed} left={quiz.queue.length} />
         <ExerciseSource source={pageQuiz.source} />
         <div className="card quiz-card tf-card" data-answer={String(tfQuestion.answer)}>
           <Markdown copy={ui('quiz.true-false-prompt')} className="quiz-prompt" />
@@ -859,13 +861,15 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   if (!practice || !question) return null;
   return (
     <div className="session lesson">
-      <div className="session-bar">
-        <span className="mode-badge">
-          {phase.name === 'exercise' ? exerciseTitle(phase.page) : `Lesson ${lesson.number}`} · practice
-        </span>
-        <ProgressCount answered={practice.correct + practice.missed} left={practice.queue.length} />
+      <div className="session-top">
+        <div className="session-bar">
+          <span className="mode-badge">
+            {phase.name === 'exercise' ? exerciseTitle(phase.page) : `Lesson ${lesson.number}`} · practice
+          </span>
+          <ProgressCount answered={practice.correct + practice.missed} left={practice.queue.length} />
+        </div>
+        <ProgressBar answered={practice.correct + practice.missed} left={practice.queue.length} />
       </div>
-      <ProgressBar answered={practice.correct + practice.missed} left={practice.queue.length} />
       {exercise?.kind === 'letters' && <ExerciseSource source={exercise.source} />}
       {question.syllable ? (
         <SyllableQuestionCard
@@ -1623,11 +1627,13 @@ function SoundsSession({ title, items, header, onFinish }: { title: string; item
   const strays = picked.filter((p) => !own.includes(p));
   return (
     <div className="session lesson">
-      <div className="session-bar">
-        <span className="mode-badge">{title}</span>
-        <ProgressCount answered={answered} left={practice.queue.length} />
+      <div className="session-top">
+        <div className="session-bar">
+          <span className="mode-badge">{title}</span>
+          <ProgressCount answered={answered} left={practice.queue.length} />
+        </div>
+        <ProgressBar answered={answered} left={practice.queue.length} />
       </div>
-      <ProgressBar answered={answered} left={practice.queue.length} />
       {header}
       <div className="card quiz-card sounds-card" data-answer={own.join(' ')}>
         <Markdown copy={ui('quiz.sounds-prompt')} className="quiz-prompt" />

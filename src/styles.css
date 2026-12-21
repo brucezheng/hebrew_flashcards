@@ -4226,6 +4226,26 @@ button.link.give-up {
 
 /* ---------- Session ---------- */
 
+/* The session bar and progress bar stay at the top of the screen while the
+   page scrolls under them: on a phone, the keyboard pushes the page up, and
+   they'd go with it. Below the safe area, so never under a status bar or
+   notch (the inset is 0 where there isn't one). The page's background
+   behind them, so what scrolls under doesn't show through; flow-root keeps
+   the margins inside, so it covers those too. */
+.session-top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  display: flow-root;
+  margin: -0.5rem 0 0.4rem;
+  padding-top: 0.5rem;
+  background: var(--bg);
+}
+
+.session-top .progress {
+  margin-bottom: 0.6rem;
+}
+
 .session-bar {
   display: flex;
   justify-content: space-between;

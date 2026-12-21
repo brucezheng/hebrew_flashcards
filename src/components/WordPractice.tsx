@@ -147,14 +147,16 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
 
   return (
     <div className="session lesson">
-      <div className="session-bar">
-        <span className="mode-badge">{title}</span>
-        <span className="count" data-testid="progress">
-          {progress.current} / {progress.total}
-        </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${100 * progress.fraction}%` }} />
+      <div className="session-top">
+        <div className="session-bar">
+          <span className="mode-badge">{title}</span>
+          <span className="count" data-testid="progress">
+            {progress.current} / {progress.total}
+          </span>
+        </div>
+        <div className="progress" aria-hidden="true">
+          <div style={{ width: `${100 * progress.fraction}%` }} />
+        </div>
       </div>
       {header}
       <div className="card quiz-card word-card" data-answer={item.translit} data-question={letterOnly ? 'letter' : 'word'}>

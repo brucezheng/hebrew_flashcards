@@ -154,14 +154,16 @@ export function VowelChartSort({
   const columns = `var(--sort-label) repeat(${layout.cols.length}, minmax(0, var(--sort-cell))) var(--sort-label)`;
   return (
     <div className="session lesson vowel-sort" data-testid="vowel-sort">
-      <div className="session-bar">
-        <span className="mode-badge">{title}</span>
-        <span className="count" data-testid="progress">
-          {placed.size} / {marks.length}
-        </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${(100 * placed.size) / marks.length}%` }} />
+      <div className="session-top">
+        <div className="session-bar">
+          <span className="mode-badge">{title}</span>
+          <span className="count" data-testid="progress">
+            {placed.size} / {marks.length}
+          </span>
+        </div>
+        <div className="progress" aria-hidden="true">
+          <div style={{ width: `${(100 * placed.size) / marks.length}%` }} />
+        </div>
       </div>
       {header}
       <Markdown copy={source} className="prose vowel-sort-hint" />

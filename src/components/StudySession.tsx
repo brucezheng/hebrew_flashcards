@@ -119,14 +119,16 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
   const done = session.completed;
   return (
     <div className="session">
-      <div className="session-bar">
-        <span className="mode-badge">{mode === 'practice' ? 'Practice (schedule unchanged)' : 'Study'}</span>
-        <span className="count" data-testid="progress">
-          {done} / {session.total}
-        </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${(100 * done) / session.total}%` }} />
+      <div className="session-top">
+        <div className="session-bar">
+          <span className="mode-badge">{mode === 'practice' ? 'Practice (schedule unchanged)' : 'Study'}</span>
+          <span className="count" data-testid="progress">
+            {done} / {session.total}
+          </span>
+        </div>
+        <div className="progress" aria-hidden="true">
+          <div style={{ width: `${(100 * done) / session.total}%` }} />
+        </div>
       </div>
 
       <CardView key={`${card.id}#${showing}`} card={card} revealed={revealed} />
