@@ -6921,6 +6921,11 @@ tbody th {
    vowel, and a gap between each two that splits the word when tapped. A gap
    shows a faint line, a split a solid one; after Check, a right split is green,
    one that isn't a split red, and one that was missed a dashed green. */
+/* As tall as the word and its feedback, without a card's usual empty space below. */
+.card.split-card {
+  min-height: 0;
+}
+
 .split-word {
   display: flex;
   justify-content: center;
