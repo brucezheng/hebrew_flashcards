@@ -9,7 +9,8 @@
 // few words later. Nothing is counted but how far through the words it is.
 //
 // "## Open or Closed" (PageExercise 'open-closed') is the other way round: the
-// word comes split, and each syllable is to be marked open or closed. A miss
+// word comes split, each syllable with how it reads, and each is to be marked
+// open or closed: a tap marks it open, and the next switches it. A miss
 // says how each syllable marked wrong ends.
 //
 // `demo:syllables?word=הָאָרֶץ` shows a word from Sight Reading Vowels' bank
@@ -254,6 +255,8 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
     if (checked) return;
     setMarked((now) => Object.assign([...now], { [i]: closed }));
   };
+  /** A tap: open first, then back and forth between closed and open. */
+  const toggle = (i: number) => mark(i, marked[i] === false);
   const check = () => {
     if (!checked && allMarked) setChecked(true);
   };
@@ -269,10 +272,14 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
-      // O and C mark the first syllable not marked yet, in reading order.
+      // A syllable's number taps it; O and C mark the first syllable not marked yet, in reading order.
       const key = e.key.toLowerCase();
+      const n = Number(e.key);
       const next = syllables.findIndex((_, i) => marked[i] === undefined);
-      if (!checked && (key === 'o' || key === 'c') && next >= 0) {
+      if (!checked && Number.isInteger(n) && n >= 1 && n <= syllables.length) {
+        e.preventDefault();
+        toggle(n - 1);
+      } else if (!checked && (key === 'o' || key === 'c') && next >= 0) {
         e.preventDefault();
         mark(next, key === 'c');
       } else if (e.key === 'Enter' || e.key === ' ') {
@@ -295,26 +302,26 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
         <Markdown copy={ui('open-closed.prompt')} className="quiz-prompt" />
         <ol className="open-closed-row" dir="rtl">
           {syllables.map((s, i) => {
-            const state = (closed: boolean) =>
-              !checked ? (marked[i] === closed ? 'picked' : '') : s.closed === closed ? (marked[i] === closed ? 'right' : 'missing') : marked[i] === closed ? 'wrong' : 'dim';
+            const on = marked[i];
+            // Marked, it looks like the answer's syllable: blue for open, ink for closed. After Check, tinted right or wrong.
+            const kind = on === undefined ? '' : on ? 'closed' : 'open';
+            const state = !checked ? '' : on === s.closed ? 'right' : 'wrong';
+            const label = on === undefined ? 'Open or closed?' : on ? 'Closed' : 'Open';
             return (
-              <li key={i} className="open-closed-syllable" data-syllable={i}>
-                <He className="syllable-he">{s.form}</He>
-                <div className="open-closed-choices" dir="ltr" role="group" aria-label={`Is ${s.form} open or closed?`}>
-                  {[false, true].map((closed) => (
-                    <button
-                      key={String(closed)}
-                      type="button"
-                      className={`option ${state(closed)}`}
-                      aria-pressed={marked[i] === closed}
-                      data-closed={closed}
-                      disabled={checked}
-                      onClick={() => mark(i, closed)}
-                    >
-                      {closed ? 'Closed' : 'Open'}
-                    </button>
-                  ))}
-                </div>
+              <li key={i}>
+                <button
+                  type="button"
+                  className={`syllable open-closed-syllable ${kind} ${state}`}
+                  data-syllable={i}
+                  aria-label={`${s.form}, ${s.translit}: ${on === undefined ? 'not marked yet' : label.toLowerCase()}. Tap to switch.`}
+                  disabled={checked}
+                  onClick={() => toggle(i)}
+                >
+                  <He className="syllable-he">{s.form}</He>
+                  <span className="syllable-translit">{s.translit || '–'}</span>
+                  <span className={on === undefined ? 'open-closed-unset' : 'syllable-kind'}>{label}</span>
+                  {!checked && i < 9 && <kbd className="open-closed-key">{i + 1}</kbd>}
+                </button>
               </li>
             );
           })}
@@ -345,7 +352,7 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
         )}
       </div>
       <p className="keys-hint">
-        <kbd>o</kbd> open · <kbd>c</kbd> closed, right to left · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
+        <kbd>1</kbd>–<kbd>{Math.min(9, syllables.length)}</kbd> switch · <kbd>o</kbd> open · <kbd>c</kbd> closed · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>
     </div>
   );

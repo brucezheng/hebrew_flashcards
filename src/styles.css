@@ -7117,7 +7117,8 @@ tbody th {
 }
 
 /* Open or Closed (SyllableSplit.tsx): the word's syllables side by side, right
-   to left, each with an Open and a Closed button under it. */
+   to left, each a button with how it reads and what it's marked: a tap marks it
+   open, the next switches it to closed and back. After Check, green or red. */
 .open-closed-row {
   list-style: none;
   display: flex;
@@ -7129,34 +7130,53 @@ tbody th {
 }
 
 .open-closed-syllable {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.4rem 0.5rem;
-  border: 2px solid var(--line);
-  border-radius: 12px;
+  position: relative;
+  min-width: 6rem;
+  padding: 0.25rem 0.75rem 0.5rem;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
 }
 
 .open-closed-syllable .syllable-he {
   font-size: clamp(2.2rem, 10vw, 3rem);
 }
 
-.open-closed-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.open-closed-choices .option {
-  min-width: 5rem;
-  min-height: 2.6rem;
-  padding: 0.45rem 0.5rem;
-  font-size: 1rem;
-}
-
-/* After Check: the right answer, where something else was picked. */
-.option.missing {
+/* Not marked yet: a dashed outline and a hint where the label goes. */
+.open-closed-syllable:not(.open, .closed) {
   border-style: dashed;
-  border-color: var(--good);
 }
+
+.open-closed-unset {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.open-closed-syllable.right {
+  background: color-mix(in srgb, var(--good) 14%, var(--surface));
+  box-shadow: 0 0 0 2px var(--good);
+}
+
+.open-closed-syllable.wrong {
+  background: color-mix(in srgb, var(--again) 14%, var(--surface));
+  box-shadow: 0 0 0 2px var(--again);
+}
+
+.open-closed-syllable:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.open-closed-key {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  margin: 0;
+}
+
+@media (hover: none) {
+  .open-closed-key {
+    display: none;
+  }
+}
+
