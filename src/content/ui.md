@@ -578,17 +578,49 @@ nearly out!
 
 A big day buys you a rest day, for the Sabbath or whenever life gets busy.
 
+## streak.raised-weak
+
+You kept your fire going! It's **weak** for now.
+
+## streak.raised-steady
+
+Your fire is now **steady**! Another day of Hebrew on your streak.
+
+## streak.raised-steady-start
+
+Your fire is now **steady**! Come back tomorrow to grow your streak.
+
 ## streak.raised-hot
 
-{n} today! Your fire is hot, so it'll still be steady tomorrow even if you rest.
+Your fire is now **hot**! {n} today, so it'll still be steady tomorrow even if you rest.
 
 ## streak.raised-superhot
 
-{n} today! Your fire burns blue. It's super-hot.
+Your fire is now **super-hot**! {n} today, and it burns blue.
 
 ## streak.raised-supersuperhot
 
-{n} today! Your fire is super-super-hot. What a day of Hebrew.
+Your fire is now **super-super-hot**! {n} today. What a day of Hebrew.
+
+## streak.at-weak
+
+Your fire is **weak**.
+
+## streak.at-steady
+
+Your fire is **steady**.
+
+## streak.at-hot
+
+Your fire is **hot**. You've finished **{n}** today.
+
+## streak.at-superhot
+
+Your fire is **super-hot**. You've finished **{n}** today.
+
+## streak.at-supersuperhot
+
+Your fire is **super-super-hot**. You've finished **{n}** today.
 
 ## family.hint
 
