@@ -7,7 +7,7 @@ import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import { findFurtiveSwap, findPointedMixUp, findVowelSlip, isDivineNameSpelledOut, isLettersOnly } from './pointedWords';
-import { isRight, lookAlikeKey, mixUpPairs, plannedRounds, readLetters, type WordItem, type WordLetter } from './words';
+import { isRight, lookAlikeKey, mixUpPairs, mixUpReading, plannedRounds, readLetters, type WordItem, type WordLetter } from './words';
 
 const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-vowels')!;
 /** A bank word, by how it's written in the text (each item shows it without the marks it hides). */
@@ -176,6 +176,15 @@ describe('findPointedMixUp', () => {
 
   it('lines a look-alike up with its own letter in the breakdown', () => {
     expect(readLetters(word('כֵן'), 'ven', table).map((r) => r.typed)).toEqual(['ve', 'n']);
+  });
+
+  it('explains a look-alike in the note of the letter with its vowel', () => {
+    const noted = (w: string, typed: string) => {
+      const item = word(w);
+      return mixUpReading(item, readLetters(item, typed, table), findPointedMixUp(item, typed, table, LOOK_ALIKES)!)?.letter;
+    };
+    expect(noted('חַיָּה', 'haya')).toMatchObject({ letter: nfc('חַ'), name: 'Het with Patah' });
+    expect(noted('דֶּרֶךְ', 'dedekh')).toMatchObject({ letter: nfc('רֶ'), name: 'Resh with Seggol' });
   });
 
   it("isn't a mix-up when the answer is right", () => {
