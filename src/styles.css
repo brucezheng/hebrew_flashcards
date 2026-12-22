@@ -5015,10 +5015,19 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   opacity: 0.4;
 }
 
-/* Tomorrow's lamp: greyed out, at the level today's fire drops to overnight.
-   Under the pointer, or on keyboard focus or a tap, its column becomes a tile,
-   the lamp comes up to full strength, and its note shows above it. */
-.streak-week-day.tomorrow {
+/* A day still to come: its lamp greyed out, at the level the fire will have
+   dropped to by then if nothing's finished before it. */
+.streak-week-day.preview .flame {
+  opacity: 0.6;
+  filter: grayscale(1);
+  transition: opacity 0.15s ease;
+}
+
+/* A day with a note: under the pointer, or on keyboard focus or a tap, its
+   column becomes a tile, a greyed lamp comes up to full strength, and the
+   note shows above it. Today keeps its tint. */
+.streak-week-day.has-note,
+.streak-past td.has-note {
   position: relative;
   cursor: help;
   transition:
@@ -5026,23 +5035,26 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
     box-shadow 0.15s ease;
 }
 
-.streak-week-day.tomorrow .flame {
-  opacity: 0.6;
-  filter: grayscale(1);
-  transition: opacity 0.15s ease;
-}
-
-.streak-week-day.tomorrow:is(:hover, :focus) {
+.streak-week-day.has-note:is(:hover, :focus):not(.today) {
   background: var(--surface-2);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.streak-week-day.tomorrow:is(:hover, :focus) .flame {
+.streak-week-day.has-note:is(:hover, :focus) .flame {
   opacity: 1;
 }
 
-.streak-week-day.tomorrow:is(:hover, :focus) .streak-week-weekday {
+.streak-week-day.has-note:is(:hover, :focus) .streak-week-weekday {
   color: var(--ink);
+}
+
+.streak-past td.has-note {
+  border-radius: 8px;
+}
+
+.streak-past td.has-note:is(:hover, :focus) {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 /* The note stays inside the card: it lines up with its column's near edge,
@@ -5064,19 +5076,20 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   font-weight: 400;
   line-height: 1.35;
   text-align: center;
+  white-space: normal;
 }
 
-.streak-week-day:nth-child(4) .streak-week-note {
+:is(.streak-week-day:nth-child(4), .streak-past td:nth-child(5)) .streak-week-note {
   left: 50%;
   transform: translateX(-50%);
 }
 
-.streak-week-day:nth-child(n + 5) .streak-week-note {
+:is(.streak-week-day:nth-child(n + 5), .streak-past td:nth-child(n + 6)) .streak-week-note {
   right: 0;
   left: auto;
 }
 
-.streak-week-day.tomorrow:is(:hover, :focus) .streak-week-note {
+:is(.streak-week-day, .streak-past td).has-note:is(:hover, :focus) .streak-week-note {
   display: block;
 }
 

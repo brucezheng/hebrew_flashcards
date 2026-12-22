@@ -466,6 +466,74 @@ Tomorrow, your fire drops to {level}.
 
 Tomorrow, your fire goes out.
 
+## streak.later-drops
+
+With no practice before then, your fire will still be {level} on {day}.
+
+## streak.later-embers
+
+With no practice before then, your fire will be down to embers on {day}.
+
+## streak.later-out
+
+With no practice before then, your fire goes out on {day}.
+
+## streak.past-finished
+
+{day}, you finished {n}.
+
+## streak.past-finished-one
+
+{day}, you finished 1.
+
+## streak.past-rest
+
+{day} was a rest day.
+
+## streak.past-started
+
+You started your streak.
+
+## streak.past-grew
+
+Your fire was {level}, and your streak grew to {n} days.
+
+## streak.past-rest-grew
+
+Your fire still burned {level}, and your streak grew to {n} days.
+
+## streak.past-held
+
+Your fire was {level}, which kept your streak going.
+
+## streak.past-held-embers
+
+Your fire was down to embers, which kept your streak going.
+
+## streak.past-out
+
+{day}, your fire went out.
+
+## streak.today-finished
+
+Today, you've finished {n}. Your fire is {level}.
+
+## streak.today-finished-one
+
+Today, you've finished 1. Your fire is {level}.
+
+## streak.today-carried
+
+Today, your fire is {level}, carried over from yesterday.
+
+## streak.today-carried-embers
+
+Today, your fire is down to embers. Any lesson or round keeps it going.
+
+## streak.yesterday
+
+Yesterday
+
 ## streak.since
 
 You started your streak on {date}.
