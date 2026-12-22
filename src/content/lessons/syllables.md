@@ -83,12 +83,12 @@ Your turn! First, split each word into its syllables by tapping between its lett
 
 ## Syllable Split
 
-- טוֹב
+- הָאָרֶץ
 - עֶרֶב
 - בָּרָא
 - אָדָם
-- הָאָרֶץ
 - הָאוֹר
+- טוֹב
 - שֵׁנִי
 - הָרֹמֶשֶׂת
 

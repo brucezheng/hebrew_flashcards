@@ -6956,7 +6956,7 @@ tbody th {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  padding: 0.6rem 0.4rem 0.9rem;
+  padding: 1.5rem 0.4rem;
   direction: rtl;
 }
 
@@ -7009,10 +7009,10 @@ tbody th {
   border-radius: 6px;
 }
 
-/* The gap's number key, small, under the line. Not on a touch screen, which has no keys. */
+/* The gap's number key, small, in the box's space under the line, clear of a split. Not on a touch screen, which has no keys. */
 .split-gap-key {
   position: absolute;
-  bottom: -0.6rem;
+  bottom: -1.15rem;
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
@@ -7024,6 +7024,10 @@ tbody th {
   .split-gap-key {
     display: none;
   }
+
+  .split-word {
+    padding-block: 0.75rem;
+  }
 }
 
 /* A split as it was made, once answered. */
@@ -7033,8 +7037,7 @@ tbody th {
 }
 
 /* The feedback: the word's letters on tiles like Sight Reading's (.breakdown),
-   with a line at each split. The split practice marks the splits; open or closed
-   (.ends) marks each syllable's last letter. */
+   with a line at each split, marked right, extra or missing. */
 .split-marks {
   list-style: none;
   display: flex;
@@ -7053,12 +7056,6 @@ tbody th {
   margin-right: 0.2rem;
 }
 
-.split-letters {
-  display: flex;
-  justify-content: center;
-  gap: 0.2rem;
-}
-
 .split-tile {
   display: flex;
   flex-direction: column;
@@ -7074,21 +7071,6 @@ tbody th {
 .split-tile .he {
   font-size: clamp(1.7rem, 8vw, 2.3rem);
   line-height: 1.35;
-}
-
-.split-tile.right {
-  border-color: var(--good);
-  background: color-mix(in srgb, var(--good) 10%, var(--surface));
-}
-
-.split-tile.missed {
-  border-color: var(--again);
-  background: color-mix(in srgb, var(--again) 10%, var(--surface));
-}
-
-/* After "I don't know": the letter that decides, without a mark. */
-.split-tile.shown {
-  border-color: var(--muted);
 }
 
 /* A line as tall as the tiles, with its mark under them. */
@@ -7123,21 +7105,21 @@ tbody th {
   border-left-style: dashed;
 }
 
-.split-marks.ends .split-mark::before {
-  height: 4.6rem;
+/* Open or closed: a card per syllable, on Sight Reading's tiles (.breakdown). */
+.breakdown.syllable-cards li {
+  flex-basis: 5.4rem;
+  padding-inline: 0.3rem;
 }
 
-.split-syllable {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.split-kind {
-  margin-top: 0.25rem;
-  font-size: 0.95rem;
-  font-weight: 600;
+.syllable-card-kind {
+  font-size: 0.9rem;
   line-height: 1.3;
+}
+
+.syllable-card-miss {
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: var(--again);
 }
 
 /* Its dashes aren't places to break the line. */
@@ -7258,8 +7240,8 @@ tbody th {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0.75rem 0.4rem;
+  gap: 1.75rem 0.5rem;
+  padding: 1.75rem 0.4rem;
 }
 
 .open-closed-syllable {
@@ -7293,8 +7275,8 @@ tbody th {
 }
 
 .open-closed-unset {
-  font-size: 0.75rem;
-  color: var(--muted);
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .open-closed-syllable:disabled {
@@ -7302,14 +7284,23 @@ tbody th {
   opacity: 1;
 }
 
+/* A syllable's number key, in the box's space under its card, clear of the
+   letters. Not on a touch screen, which has no keys. */
 .open-closed-key {
   position: absolute;
-  top: 0.4rem;
-  left: 0.4rem;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  transform: translateX(-50%);
   margin: 0;
+  font-size: 0.65rem;
 }
 
 @media (hover: none) {
+  .open-closed-row {
+    row-gap: 0.5rem;
+    padding-block: 0.75rem;
+  }
+
   .open-closed-key {
     display: none;
   }

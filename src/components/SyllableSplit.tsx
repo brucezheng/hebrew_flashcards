@@ -14,8 +14,8 @@
 // "## Open or Closed" (PageExercise 'open-closed') is the other way round: the
 // word comes split, each syllable with how it reads, and each is to be marked
 // open or closed: a tap marks it open, and the next switches it. Its feedback
-// marks the last letter of each syllable, which is what decides it, and says
-// how each syllable marked wrong ends.
+// has a card for each syllable with a check or a cross, and says how each
+// syllable marked wrong ends.
 //
 // `demo:syllables?word=הָאָרֶץ` shows a word from Sight Reading Vowels' bank
 // split into its syllables, each with how it reads and whether it's open or closed.
@@ -85,6 +85,20 @@ function SessionHead({ title, answered, left }: { title: string; answered: numbe
 /** Enter (or Space) on the page: check, then continue. A button reached with Tab keeps them for its own click. */
 const ownKey = (e: KeyboardEvent) => e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible');
 
+/** The number keys a question takes, for the keys hint: 1–4, or just 1. */
+function NumberKeys({ last }: { last: number }) {
+  return (
+    <>
+      <kbd>1</kbd>
+      {last > 1 && (
+        <>
+          –<kbd>{Math.min(9, last)}</kbd>
+        </>
+      )}
+    </>
+  );
+}
+
 /** Where a question is: being answered, checked, or shown after "I don't know". */
 type Phase = 'asking' | 'checked' | 'shown';
 
@@ -109,8 +123,8 @@ function AnswerButtons({ asking, canCheck = true, onCheck, onGiveUp, onContinue 
 
 /**
  * The feedback, laid out as Sight Reading's: a small head, how the word reads
- * with a dash between its syllables, its letters with the marks on them, then a
- * line on each thing that was off. Its meaning comes with a right answer.
+ * with a dash between its syllables, its letters or syllables with the marks on
+ * them, then a line on each thing that was off. Its meaning comes with a right answer.
  */
 function SplitFeedback({ word, phase, mark, shownHead, notes, children }: { word: SplitWord; phase: Phase; mark: SplitMark; shownHead: UiKey; notes: string[]; children: ReactNode }) {
   const right = phase === 'checked' && mark === 'right';
@@ -130,9 +144,9 @@ function SplitFeedback({ word, phase, mark, shownHead, notes, children }: { word
 }
 
 /** A letter's tile in the feedback: the letter with its vowel, over how it reads. */
-function LetterTile({ part, state = '' }: { part: SplitPart; state?: string }) {
+function LetterTile({ part }: { part: SplitPart }) {
   return (
-    <span className={`split-tile ${state}`}>
+    <span className="split-tile">
       <He>{part.form}</He>
       <span className="breakdown-translit" dir="ltr">
         {part.translit || '–'}
@@ -300,7 +314,7 @@ export function SyllableSplitSession({ title, words, header, onFinish }: { title
         )}
       </div>
       <p className="keys-hint">
-        <kbd>1</kbd>–<kbd>{Math.min(9, word.parts.length - 1)}</kbd> split · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
+        <NumberKeys last={word.parts.length - 1} /> split · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>
     </div>
   );
@@ -316,41 +330,37 @@ function endText(s: Syllable): string {
 const kindOf = (closed: boolean) => (closed ? 'closed' : 'open');
 
 /**
- * The word's letters, a syllable at a time, each syllable with whether it's
- * open or closed. The mark is on its last letter, which is what decides it:
- * green for a syllable marked right, red (with what it was marked) for one that wasn't.
+ * The word's syllables, each on a card like a Sight Reading letter's: how it
+ * reads, whether it's open or closed, and a check, or a cross with what it was
+ * marked. No mark after "I don't know".
  */
-function MarkedEnds({ syllables, wrong, phase }: { syllables: Syllable[]; wrong: number[]; phase: Phase }) {
+function SyllableCards({ syllables, wrong, phase }: { syllables: Syllable[]; wrong: number[]; phase: Phase }) {
   return (
-    <ol className="split-marks ends" dir="rtl" aria-label="Syllable by syllable" data-testid="split-marks">
+    <ol className="breakdown syllable-cards" dir="rtl" aria-label="Syllable by syllable" data-testid="syllable-cards">
       {syllables.map((s, i) => {
         const state = phase === 'shown' ? 'shown' : wrong.includes(i) ? 'missed' : 'right';
         const kind = kindOf(s.closed);
         const said = state === 'missed' ? `, you marked it ${kindOf(!s.closed)}` : state === 'right' ? ', marked right' : '';
         return (
-          <Fragment key={i}>
-            {i > 0 && <li className="split-mark shown" aria-hidden="true" />}
-            <li className="split-syllable" data-state={state} aria-label={`${s.form}, ${s.translit}: ${kind}${said}`}>
-              <span className="split-letters">
-                {s.parts.map((part, j) => (
-                  <LetterTile key={j} part={part} state={j === s.parts.length - 1 ? state : ''} />
-                ))}
+          <li key={i} className={state} data-state={state} aria-label={`${s.form}, ${s.translit}: ${kind}${said}`}>
+            <He>{s.form}</He>
+            <span className="breakdown-translit" dir="ltr">
+              {s.translit || '–'}
+            </span>
+            <span className="syllable-card-kind" dir="ltr">
+              {kind}
+            </span>
+            {state === 'right' && (
+              <span className="breakdown-mark" aria-hidden="true">
+                ✓
               </span>
-              <span className="split-kind" dir="ltr">
-                {kind}
+            )}
+            {state === 'missed' && (
+              <span className="syllable-card-miss" dir="ltr" aria-hidden="true">
+                ✕ <span className="breakdown-typed">{kindOf(!s.closed)}</span>
               </span>
-              {state === 'right' && (
-                <span className="breakdown-mark" aria-hidden="true">
-                  ✓
-                </span>
-              )}
-              {state === 'missed' && (
-                <span className="breakdown-typed" dir="ltr" aria-hidden="true">
-                  {kindOf(!s.closed)}
-                </span>
-              )}
-            </li>
-          </Fragment>
+            )}
+          </li>
         );
       })}
     </ol>
@@ -435,7 +445,7 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
                 >
                   <He className="syllable-he">{s.form}</He>
                   <span className="syllable-translit">{s.translit || '–'}</span>
-                  <span className={kind ? 'syllable-kind' : 'open-closed-unset'}>{kind || (asking ? 'Tap' : '–')}</span>
+                  <span className={`syllable-kind ${kind ? '' : 'open-closed-unset'}`}>{kind || (asking ? 'Tap' : '–')}</span>
                   {asking && i < 9 && <kbd className="open-closed-key">{i + 1}</kbd>}
                 </button>
               </li>
@@ -445,12 +455,12 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
         <AnswerButtons asking={asking} canCheck={allMarked} onCheck={check} onGiveUp={giveUp} onContinue={proceed} />
         {!asking && (
           <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="open-closed.shown" notes={(phase === 'shown' ? syllables : result.wrong.map((i) => syllables[i])).map(endText)}>
-            <MarkedEnds syllables={syllables} wrong={result.wrong} phase={phase} />
+            <SyllableCards syllables={syllables} wrong={result.wrong} phase={phase} />
           </SplitFeedback>
         )}
       </div>
       <p className="keys-hint">
-        <kbd>1</kbd>–<kbd>{Math.min(9, syllables.length)}</kbd> switch · <kbd>o</kbd> open · <kbd>c</kbd> closed · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
+        <NumberKeys last={syllables.length} /> switch · <kbd>o</kbd> open · <kbd>c</kbd> closed · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>
     </div>
   );
