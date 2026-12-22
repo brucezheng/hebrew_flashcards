@@ -6250,7 +6250,8 @@ tbody th {
 /* Hebrew words in a scroll tour's (or the abjad or letter sounds steps') explanations, big enough to see their vowel marks. */
 .scroll-tour .card-tour-text .inline-he,
 .abjad-steps .card-tour-text .inline-he,
-.letter-sounds .card-tour-text .inline-he {
+.letter-sounds .card-tour-text .inline-he,
+.doubling-steps .card-tour-text .inline-he {
   font-size: 1.4em;
 }
 
@@ -7030,6 +7031,60 @@ tbody th {
   }
 }
 
+/* A letter with a dagesh, in a practice with doubled letters: a tap splits it in
+   two, a dashed outline round it, and another puts it back together. */
+.split-through {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  min-width: 2.75rem;
+  margin: 0.2rem 0;
+  padding: 0 0.2rem;
+  border: 1.5px dashed color-mix(in srgb, var(--muted) 70%, transparent);
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+/* Level with the gaps' keys, and clear of the outline. */
+.split-through .split-gap-key {
+  bottom: -1.45rem;
+  color: var(--muted);
+}
+
+.split-through:hover {
+  border-color: var(--muted);
+}
+
+.split-through.picked {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.split-through.picked .split-cut {
+  border-left-color: var(--accent);
+}
+
+.split-through:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.split-hint {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.split-hint p {
+  margin: 0;
+}
+
 /* A split as it was made, once answered. */
 .split-cut {
   margin: 0.4rem 0.6rem;
@@ -7071,6 +7126,13 @@ tbody th {
 .split-tile .he {
   font-size: clamp(1.7rem, 8vw, 2.3rem);
   line-height: 1.35;
+}
+
+/* On a narrow phone, a long word's tiles shrink to fit instead of touching. */
+@media (max-width: 380px) {
+  .split-tile {
+    min-width: 0;
+  }
 }
 
 /* A line as tall as the tiles, with its mark under them. */
@@ -7129,7 +7191,10 @@ tbody th {
   white-space: nowrap;
 }
 
+/* On a line of its own, not broken in two, when it doesn't fit beside the word. */
 .split-gloss {
+  display: inline-block;
+  margin-left: 0.3em;
   font-size: 1.05rem;
 }
 
@@ -7308,3 +7373,249 @@ tbody th {
   }
 }
 
+/* Doubled or Not (DoubledOrNot.tsx): the word in the box with one letter picked
+   out, in the accent colour, then in the answer's. */
+.doubled-word {
+  padding: 0.75rem 0.4rem 1rem;
+  font-family: var(--font-he);
+  font-size: clamp(2.6rem, 15vw, 3.75rem);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.doubled-letter {
+  color: var(--accent);
+}
+
+.doubled-word.right .doubled-letter {
+  color: var(--good);
+}
+
+.doubled-word.wrong .doubled-letter {
+  color: var(--again);
+}
+
+.options.options-yes-no {
+  margin-top: 0.75rem;
+}
+
+/* A doubled letter coming apart, and a letter swallowed by the next (DoublingSteps.tsx):
+   the word over how it reads, its parts sliding and fading from step to step. */
+.doubling-stage {
+  --db-he: clamp(2.8rem, 15vw, 3.75rem);
+  position: relative;
+  height: calc(var(--db-he) * 1.5 + 5.75rem);
+  color: var(--ink);
+}
+
+.doubling-word {
+  display: flex;
+  justify-content: center;
+  font-size: var(--db-he);
+  line-height: 1.5;
+}
+
+.doubling-group {
+  position: relative;
+  display: flex;
+}
+
+.doubling-slot {
+  position: relative;
+  transition: width 0.7s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.doubling-part {
+  transition:
+    opacity 0.7s cubic-bezier(0.33, 1, 0.68, 1),
+    color 0.7s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.doubling-part.is-off {
+  opacity: 0;
+}
+
+.doubling-steps .is-red {
+  color: var(--mark);
+}
+
+/* Several forms of one letter in one place, or a letter in a slot that's closing. */
+.doubling-over {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* How a syllable or a word reads, under its letters. */
+.doubling-reads,
+.doubling-under {
+  position: absolute;
+  top: calc(var(--db-he) * 1.5 + 0.25rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.doubling-translit {
+  display: flex;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: calc(var(--db-he) * 0.62);
+  line-height: 1.2;
+}
+
+.doubling-turns {
+  position: relative;
+}
+
+.doubling-kind,
+.doubling-gloss {
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.doubling-gloss {
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
+/* Its dashes aren't places to break the line. */
+.doubling-steps .md-translit {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doubling-slot,
+  .doubling-part {
+    transition: none;
+  }
+}
+
+/* A dagesh as a music note (DageshNotes.tsx): a card for each of its jobs, side by side where there's room. */
+.dagesh-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.dagesh-notes-card {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.dagesh-notes-head,
+.dagesh-notes-pair,
+.dagesh-notes-note {
+  display: flex;
+  align-items: center;
+}
+
+.dagesh-notes-head {
+  justify-content: space-between;
+}
+
+.dagesh-notes-pair {
+  justify-content: space-around;
+  margin-top: 0.25rem;
+}
+
+.dagesh-notes-note {
+  gap: 0.4rem;
+}
+
+.dagesh-notes-staff {
+  width: 6.5rem;
+  height: auto;
+}
+
+.staff-line {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.staff-stem {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+
+.staff-head {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+
+.staff-head-open {
+  fill: var(--surface);
+  stroke: var(--mark);
+  stroke-width: 2.2;
+}
+
+.staff-flat {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+.staff-flat,
+.staff-head-open {
+  transition: opacity 0.4s ease;
+}
+
+.staff-flat.is-off,
+.staff-head-open.is-off {
+  opacity: 0;
+}
+
+.dagesh-notes-letter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 4.5rem;
+}
+
+.dagesh-notes-he {
+  font-size: 3.6rem;
+  line-height: 1.15;
+}
+
+.dagesh-notes-he .is-red {
+  color: var(--mark);
+}
+
+.dagesh-notes-bare {
+  position: relative;
+}
+
+.dagesh-notes-translit {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.dagesh-notes-says {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.dagesh-notes .dagesh-notes-says p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .staff-flat,
+  .staff-head-open {
+    transition: none;
+  }
+}

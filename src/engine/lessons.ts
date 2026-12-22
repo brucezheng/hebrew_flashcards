@@ -8,7 +8,7 @@ import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
 import { pointedWordItem } from './pointedWords';
-import { splitWord, type SplitWord } from './syllables';
+import { doubledQuestion, splitWord, type DoubledQuestion, type SplitWord } from './syllables';
 import { GUTTURALS, lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
 import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, wordsInRound, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
@@ -132,7 +132,8 @@ export interface Section {
  * 'chart': the names of the vowel marks taught so far in the section, to
  * place in the chart. 'split': words read with their vowels, each to split
  * into its syllables. 'open-closed': the same, shown split, each syllable to
- * mark open or closed.
+ * mark open or closed. 'doubled': words with one letter picked out, to say
+ * whether its dagesh doubles it.
  */
 export type Exercise =
   | { kind: 'quiz'; source: Copy; questions: TrueFalse[] }
@@ -141,7 +142,8 @@ export type Exercise =
   | { kind: 'sounds'; source: Copy; items: TaughtLetter[] }
   | { kind: 'chart'; source: Copy; marks: string[] }
   | { kind: 'split'; source: Copy; words: SplitWord[] }
-  | { kind: 'open-closed'; source: Copy; words: SplitWord[] };
+  | { kind: 'open-closed'; source: Copy; words: SplitWord[] }
+  | { kind: 'doubled'; source: Copy; words: DoubledQuestion[] };
 
 /** A words lesson's rounds. */
 export interface Rounds {
@@ -377,14 +379,17 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
           return { kind: 'chart', source: exercise.source, marks: vowelsHere.map(({ vowel }) => vowel.name) };
         }
         const read = asWritten.size ? letterTable(letters, asWritten) : table;
-        if (exercise.kind === 'split' || exercise.kind === 'open-closed') {
-          const words = exercise.words.map((w) => {
-            try {
-              return splitWord(pointedWordItem({ ...w, shevas: w.shevas ?? '' }, read, vowels));
-            } catch (e) {
-              throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
-            }
-          });
+        if (exercise.kind === 'split' || exercise.kind === 'open-closed' || exercise.kind === 'doubled') {
+          const each = <W extends WordBankEntry, T>(words: W[], ask: (word: SplitWord, w: W) => T) =>
+            words.map((w) => {
+              try {
+                return ask(splitWord(pointedWordItem({ ...w, shevas: w.shevas ?? '' }, read, vowels, { everyDagesh: true })), w);
+              } catch (e) {
+                throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
+              }
+            });
+          if (exercise.kind === 'doubled') return { kind: 'doubled', source: exercise.source, words: each(exercise.words, (word, w) => doubledQuestion(word, w.letter)) };
+          const words = each(exercise.words, (word) => word);
           return exercise.kind === 'split' ? { kind: 'split', source: exercise.source, words } : { kind: 'open-closed', source: exercise.source, words };
         }
         if (exercise.kind !== 'words') return exercise;

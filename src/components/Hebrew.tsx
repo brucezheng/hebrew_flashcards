@@ -52,6 +52,20 @@ export function SpokenWord({ text, className = '' }: { text: string; className?:
   );
 }
 
+/** The loudspeaker on a play button. */
+export const SpeakerIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+    <path
+      d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 export function PlayButton({ text, label = 'Play audio' }: { text: string; label?: string }) {
   const speaker = useSpeaker();
   const playable = speaker.canPlay(text);
@@ -64,16 +78,7 @@ export function PlayButton({ text, label = 'Play audio' }: { text: string; label
       title={playable ? `${label} (S)` : 'No Hebrew voice available'}
       onClick={() => speaker.speak(text)}
     >
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
-        <path
-          d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
+      <SpeakerIcon />
     </button>
   );
 }

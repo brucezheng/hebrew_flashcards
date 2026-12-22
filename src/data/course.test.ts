@@ -84,6 +84,16 @@ describe('readingPages', () => {
     expect(both.map((e) => e.kind)).toEqual(['split', 'open-closed']);
   });
 
+  it('reads Doubled or Not as the same words, each with the letter it names', () => {
+    const { exercises } = readingPages(file, intro('Page one.'), [section('Doubled or Not', '- הַמַּיִם\n- בַּיּוֹם: י')]);
+    const [doubled] = exercises[0];
+    if (doubled?.kind !== 'doubled') throw new Error('expected a doubled or not');
+    expect(doubled.words.map((w) => [w.word, w.letter, w.gloss])).toEqual([
+      ['הַמַּיִם'.normalize('NFC'), undefined, 'the water'],
+      ['בַּיּוֹם'.normalize('NFC'), 'י', 'on the day'],
+    ]);
+  });
+
   it('reads a sounds section as letters, and needs two of them for the sounds that are wrong', () => {
     const { exercises } = readingPages(file, intro('Page one.'), [section('Sounds: Two each', '- ש\n- ב')]);
     expect(exercises[0]).toEqual([{ kind: 'sounds', source: section('Sounds: Two each', '- ש\n- ב'), letters: ['ש', 'ב'] }]);

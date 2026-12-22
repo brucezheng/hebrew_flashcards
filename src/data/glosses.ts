@@ -318,6 +318,9 @@ export const GLOSSES: Record<string, string> = {
 // the unpointed gloss doesn't. Keyed by the word as written in
 // src/data/vowelWords.ts (NFC); looked up before GLOSSES.
 export const POINTED_GLOSSES: Record<string, string> = {
+  // As the Doubling Dagesh lesson has them.
+  'הַמַּיִם': 'the water',
+  'בַּיּוֹם': 'on the day',
   'וִיהִי': 'and let there be',
   'זֶרַע': 'seed',
   'זָרַע': 'seed',

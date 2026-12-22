@@ -96,6 +96,8 @@ export interface VowelEntry {
  *   to split into its syllables (src/engine/syllables.ts).
  * - 'open-closed', "## Open or Closed": the same, shown split into their
  *   syllables, each syllable to mark open or closed.
+ * - 'doubled', "## Doubled or Not": the same kind of words, each with one letter
+ *   that has a dagesh picked out, to say whether the dagesh doubles it.
  *
  * `source` is the whole section, for the copy editor.
  */
@@ -106,7 +108,8 @@ export type PageExercise =
   | { kind: 'sounds'; source: Copy; letters: string[] }
   | { kind: 'chart'; source: Copy }
   | { kind: 'split'; source: Copy; words: WordBankEntry[] }
-  | { kind: 'open-closed'; source: Copy; words: WordBankEntry[] };
+  | { kind: 'open-closed'; source: Copy; words: WordBankEntry[] }
+  | { kind: 'doubled'; source: Copy; words: (WordBankEntry & { letter?: string })[] };
 
 /**
  * 'reading': pages of text, each optionally followed by true/false questions.

@@ -3,7 +3,7 @@ import { courseLetters, vowels } from '../data/alphabet';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { pointedWordItem } from './pointedWords';
-import { advanceSplit, isUntouched, markOpenClosed, markSplit, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, type SplitWord } from './syllables';
+import { advanceSplit, doubledQuestion, hasDoubled, isDoubled, isHardened, isUntouched, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
 import { letterTable } from './words';
 
 const table = letterTable(courseLetters, new Set(['ב', 'כ', 'פ']));
@@ -11,7 +11,7 @@ const table = letterTable(courseLetters, new Set(['ב', 'כ', 'פ']));
 const word = (w: string): SplitWord => {
   const entry = VOWEL_WORDS.find((x) => nfc(x.word) === nfc(w));
   if (!entry) throw new Error(`${w} isn't in the bank`);
-  return splitWord(pointedWordItem(entry, table, vowels));
+  return splitWord(pointedWordItem(entry, table, vowels, { everyDagesh: true }));
 };
 const reads = splitTranslit;
 /** Open or closed, as `o o c`. */
@@ -88,6 +88,67 @@ describe('marking a split', () => {
     expect(isUntouched(haarets, [], false)).toBe(true);
     expect(isUntouched(haarets, [], true)).toBe(false);
     expect(isUntouched(word('טוֹב'), [], false)).toBe(false);
+  });
+});
+
+describe('a doubled letter', () => {
+  const hammayim = word('הַמַּיִם'); // splits through the Mem, and at 2
+  const forms = (w: SplitWord) => syllablesIn(w).map((s) => s.form);
+
+  it('shows its dagesh, reads double, and closes one syllable and starts the next', () => {
+    expect(hammayim.word).toBe(nfc('הַמַּיִם'));
+    expect(hammayim.translit).toBe('hammayim');
+    expect(hammayim.breaks).toEqual([through(1), 2]);
+    expect(reads(hammayim)).toBe('ham-ma-yim');
+    expect(kinds(hammayim)).toBe('c o c');
+    expect(forms(hammayim)).toEqual(['הַמ', 'מַ', 'יִם'].map(nfc));
+    expect(forms(word('בַּיּוֹם'))).toEqual(['בַּי', 'יוֹם'].map(nfc));
+    expect(kinds(word('חַיָּה'))).toBe('c o');
+  });
+
+  it('keeps its hard sound in both halves, and its shin dot, whose sh is written once in the word', () => {
+    expect(forms(word('אַפּוֹ'))).toEqual(['אַפּ', 'פּוֹ'].map(nfc));
+    expect(reads(word('אַפּוֹ'))).toBe('ap-po');
+    expect(forms(word('הַשָּׁמַיִם'))[0]).toBe(nfc('הַשׁ'));
+    expect(word('הַשָּׁמַיִם').translit).toBe('hashamayim');
+    expect(reads(word('הַשָּׁמַיִם'))).toBe('hash-sha-ma-yim');
+  });
+
+  it('is only a letter whose dagesh follows a vowel, though any with a dagesh can be split', () => {
+    const baarets = word('בָּאָרֶץ');
+    expect(reads(baarets)).toBe("ba-'a-rets");
+    expect(hasDoubled([baarets])).toBe(false);
+    expect(hasDoubled([baarets, hammayim])).toBe(true);
+    expect(splitPlaces(baarets, true)).toEqual([through(0), 1, 2, 3]);
+    expect(splitPlaces(hammayim, true)).toEqual([1, through(1), 2, 3]);
+    expect(splitPlaces(hammayim, false)).toEqual([1, 2, 3]);
+    // The dot of Shuruk isn't a dagesh, nor is a final He's.
+    expect(word('תֹהוּ').parts.some((p) => p.dagesh)).toBe(false);
+  });
+
+  it('gets one note, on what was done with it', () => {
+    const kindsOf = (w: SplitWord, picked: number[]) => markSplit(w, picked).notes.map((n) => [n.kind, n.at]);
+    expect(markSplit(hammayim, [2, through(1)])).toEqual({ mark: 'right', notes: [] });
+    expect(kindsOf(hammayim, [2])).toEqual([['missing-doubled', 1]]);
+    expect(kindsOf(hammayim, [1, 2])).toEqual([['beside-doubled', 1]]);
+    expect(markSplit(hammayim, [1, 2]).mark).toBe('close');
+    // Split on both sides of its first half: through it is right, before it isn't.
+    expect(kindsOf(hammayim, [1, through(1), 2])).toEqual([['beside-doubled', 1]]);
+    // After it, before the וֹ that's its vowel: that split has a note of its own too.
+    expect(kindsOf(word('הַיּוֹם'), [2])).toEqual([['beside-doubled', 1], ['extra', 2]]);
+    expect(kindsOf(word('בָּאָרֶץ'), [through(0), 1, 2])).toEqual([['extra-single', 0]]);
+    expect(markSplit(hammayim, []).mark).toBe('miss');
+  });
+
+  it('can be asked about on its own, naming the letter when a word has more than one dagesh', () => {
+    const bayyom = word('בַּיּוֹם');
+    expect(isDoubled(doubledQuestion(bayyom, 'י'))).toBe(true);
+    expect(isDoubled(doubledQuestion(bayyom, 'ב'))).toBe(false);
+    expect(isHardened(bayyom.parts[0])).toBe(true);
+    expect(isHardened(bayyom.parts[1])).toBe(false);
+    expect(doubledQuestion(hammayim)).toEqual({ word: hammayim, at: 1 });
+    expect(() => doubledQuestion(bayyom)).toThrow(/more than one letter with a dagesh/);
+    expect(() => doubledQuestion(word('אָדָם'))).toThrow(/no letter with a dagesh/);
   });
 });
 
