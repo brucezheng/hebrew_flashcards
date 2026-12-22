@@ -3,21 +3,23 @@
 // that puts the dagesh in its letter and changes the note with it: a dagesh kal
 // (ב `v` to בּ `b`) flattens a B, and a dagesh hazak (מ `m` to מּ `mm`) turns a
 // quarter note into a half note. The flat, the hollow note and the dagesh are in
-// red. The button by the note plays it, as it's written now.
+// red. The button by the note plays it on a piano, as it's written now.
 
 import { useEffect, useRef, useState } from 'react';
 import { ui, type UiKey } from '../copy/content';
-import { RichText } from '../copy/Markdown';
+import { Markdown, RichText } from '../copy/Markdown';
 import { DAGESH, nfc } from '../engine/hebrew';
 import type { DemoProps } from './demos';
 import { He, SpeakerIcon } from './Hebrew';
 import { Switch } from './VowelMarks';
 
-/** B above middle C, and B flat, in Hz. */
-const B = 493.88;
-const B_FLAT = 466.16;
-/** How long a quarter note is held, in seconds: a half note is twice that. */
-const QUARTER = 0.6;
+/**
+ * The notes, in public/audio/notes/: one recording of a piano, by Alexander Holm
+ * (see `dagesh-notes.credit`), as a B or a B flat. A quarter note is held at
+ * 150 bpm (0.4 seconds), and a half note is twice that.
+ */
+const NOTES = { b: 'b-quarter', flat: 'b-flat-quarter', half: 'b-half' };
+type Note = keyof typeof NOTES;
 
 interface Card {
   name: string;
@@ -33,36 +35,24 @@ const CARDS: Card[] = [
   { name: 'Dagesh hazak', letter: 'מ', translit: { off: 'm', on: 'mm' }, says: { off: 'dagesh-notes.hazak-off', on: 'dagesh-notes.hazak-on' }, note: 'half' },
 ];
 
-/** Plays notes with the browser's own sound generator, one at a time. */
-function useNote() {
-  const audio = useRef<AudioContext | null>(null);
-  const playing = useRef<OscillatorNode | null>(null);
-  useEffect(
-    () => () => {
-      audio.current?.close().catch(() => {});
-      audio.current = null;
-    },
-    [],
-  );
-  return (hz: number, seconds: number) => {
-    if (typeof AudioContext === 'undefined') return;
-    const ctx = (audio.current ??= new AudioContext());
-    ctx.resume().catch(() => {}); // Safari starts it suspended
-    playing.current?.stop();
-    const tone = ctx.createOscillator();
-    const volume = ctx.createGain();
-    const now = ctx.currentTime;
-    tone.type = 'triangle';
-    tone.frequency.value = hz;
-    // In and out quickly, not at once, which would click.
-    volume.gain.setValueAtTime(0, now);
-    volume.gain.linearRampToValueAtTime(0.25, now + 0.02);
-    volume.gain.setValueAtTime(0.25, now + seconds - 0.08);
-    volume.gain.linearRampToValueAtTime(0, now + seconds);
-    tone.connect(volume).connect(ctx.destination);
-    tone.start(now);
-    tone.stop(now + seconds);
-    playing.current = tone;
+/** Plays the notes, one at a time. They're loaded with the demo, so one plays as soon as it's pressed. */
+function useNotes() {
+  const loaded = useRef<Partial<Record<Note, HTMLAudioElement>>>({});
+  useEffect(() => {
+    const notes = loaded.current;
+    for (const [note, file] of Object.entries(NOTES)) {
+      const audio = new Audio(`${import.meta.env.BASE_URL}audio/notes/${file}.mp3`);
+      audio.preload = 'auto';
+      notes[note as Note] = audio;
+    }
+    return () => Object.values(notes).forEach((audio) => audio.pause());
+  }, []);
+  return (note: Note) => {
+    Object.values(loaded.current).forEach((audio) => audio.pause());
+    const audio = loaded.current[note];
+    if (!audio) return;
+    audio.currentTime = 0;
+    audio.play().catch(() => {}); // interrupted by another note, or it couldn't load
   };
 }
 
@@ -82,7 +72,7 @@ function Staff({ flat, half }: { flat: boolean; half: boolean }) {
   );
 }
 
-function NoteCard({ card, play }: { card: Card; play: (hz: number, seconds: number) => void }) {
+function NoteCard({ card, play }: { card: Card; play: (note: Note) => void }) {
   const [on, setOn] = useState(false);
   const flat = on && card.note === 'flat';
   const half = on && card.note === 'half';
@@ -98,7 +88,7 @@ function NoteCard({ card, play }: { card: Card; play: (hz: number, seconds: numb
       <div className="dagesh-notes-pair">
         <div className="dagesh-notes-note">
           <Staff flat={flat} half={half} />
-          <button type="button" className="play" aria-label={`Play the note: ${flat ? 'B flat' : 'B'}, ${half ? 'a half note' : 'a quarter note'}`} title="Play the note" onClick={() => play(flat ? B_FLAT : B, half ? 2 * QUARTER : QUARTER)}>
+          <button type="button" className="play" aria-label={`Play the note: ${flat ? 'B flat' : 'B'}, ${half ? 'a half note' : 'a quarter note'}`} title="Play the note" onClick={() => play(flat ? 'flat' : half ? 'half' : 'b')}>
             <SpeakerIcon />
           </button>
         </div>
@@ -124,12 +114,13 @@ function NoteCard({ card, play }: { card: Card; play: (hz: number, seconds: numb
 }
 
 export function DageshNotes({ alt }: DemoProps) {
-  const play = useNote();
+  const play = useNotes();
   return (
     <div className="dagesh-notes" role="group" aria-label={alt}>
       {CARDS.map((card) => (
         <NoteCard key={card.name} card={card} play={play} />
       ))}
+      <Markdown copy={ui('dagesh-notes.credit')} className="dagesh-notes-credit" />
     </div>
   );
 }

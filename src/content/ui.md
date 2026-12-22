@@ -306,6 +306,10 @@ No dagesh, so you don't hold it.
 
 It sounds the same, but you hold it longer.
 
+## dagesh-notes.credit
+
+Piano note from the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, shortened and retuned, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
 ## quiz.sound-one-prompt
 
 This letter has two sounds, so it has two transliterations. Type one of them. Either one is fine!

@@ -116,6 +116,7 @@ export const UI_KEYS = [
   'dagesh-notes.kal-on',
   'dagesh-notes.hazak-off',
   'dagesh-notes.hazak-on',
+  'dagesh-notes.credit',
   'quiz.sound-one-prompt',
   'quiz.sound-other-prompt',
   'quiz.sounds-prompt',
