@@ -22,7 +22,7 @@ The first language I learned as a grown-up was Italian. One of my favorite thing
 
 Take *nono* "ninth" and *nonno* "grandfather". These are the same sounds, but the difference is how long you hold the *n*, and Italian shows you by writing it twice.
 
-Biblical Hebrew has doubled consonants too, but it only writes the letter once. To show that it's doubled, it uses a dagesh.
+Biblical Hebrew has doubled consonants too, but it only writes the letter once. To show that it's doubled, it uses a dagesh. Modern Hebrew doesn't hold doubled letters anymore, so you can just say the letter once.
 
 Take a look at הַמַּיִם `hammayim` "the water". There's a dagesh in the Mem, but Mem only has one sound. So what's the dot doing there?
 
@@ -87,11 +87,13 @@ So how do you know which one you're looking at? Check for a vowel right before t
 
 ![בַּיּוֹם bayyom split into its two syllables: בַּי bay, closed, and יוֹם yom, closed](demo:syllables?word=בַּיּוֹם)
 
-One thing that makes it easier is that when applied to ב, כ and פ, the dagesh will always perform the **kal** job. There isn't a case where a dagesh doubles, but doesn't harden the sound.
+The doubled Yod will be hard to hear, since we're using Modern Hebrew for our voice files. But it's helpful to know it's there, since it still affects syllabification.
+
+One thing that makes it easier to remember what the dagesh does is that when applied to ב, כ and פ, the dagesh will always perform the **kal** job. There isn't a case where a dagesh doubles, but doesn't harden the sound.
 
 ### What about ג, ד and ת?
 
-You may notice that these letters can get a dagesh without the doubling effect. What's up with that?
+You may notice that these letters can get a dagesh without the doubling effect, just like ב, כ and פ. What's up with that?
 
 They used to have two sounds. For example, ת could make a *th* sound, and then the dagesh would harden it to *t*. For a long time, Hebrew speakers said *Ruth*, with a soft ת at the end. Modern Hebrew lost that sound, so today it's *Rut*, but English kept the *th*.
 
@@ -99,7 +101,7 @@ They used to have two sounds. For example, ת could make a *th* sound, and then 
 
 The gutturals א, ה, ח and ע don't get doubled, and neither does ר. This mostly matters because there are some grammatical constructs that cause doubling, and the fact these letters don't do that causes some issues.
 
-Your turn! We'll do some practice.
+Now we'll do some practice for these concepts.
 
 ## Doubled or Not
 
