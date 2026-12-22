@@ -24,9 +24,11 @@ In the middle of a word, the transliteration shows that Alef with an apostrophe.
 
 ![הָאָרֶץ ha'arets split into its three syllables: הָ ha, open, אָ 'a, open, and רֶץ rets, closed](demo:syllables?word=הָאָרֶץ)
 
-### Why is English so messy?
+### Why only two rules?
 
-English used to be a bit tidier. But it says one syllable of a word much louder than the rest, and over the centuries the quieter vowels around it wore away, leaving their consonants stuck together. About two thousand years ago, *strength* was something like *strangitho*, with three easy syllables: *stran-gi-tho*. Take away the last two vowels, and everything that's left gets squeezed into one.
+The real exception here is English. Why are syllables in English so complex?
+
+English used to be more systematic. But it has a habit of dropping vowels, which causes syllables to grow. About two thousand years ago, *strength* was something like *strangitho*, with three easy syllables: *stran-gi-tho*. But the vowels in *gi-tho* started to weaken to the point where they just got absorbed into the first syllable.
 
 ## Quiz: The Two Rules
 
