@@ -1,6 +1,7 @@
 // Record Hebrew words with a macOS voice (Carmit by default), so the app plays the
 // same recording every time instead of whatever the browser's speech synthesis
-// makes of it. Runs on a Mac only.
+// makes of it. Runs on a Mac only. Carmit is a placeholder until a long-term voice
+// is chosen, because of Apple's license for its voices: see docs/AUDIO.md.
 //
 //   npm run audio                  → records every word that is new or changed
 //   npm run audio -- <word>…       → records just these again (pointed Hebrew, or a name: dalet)

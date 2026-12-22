@@ -21,6 +21,5 @@ Enhanced or Premium sounds best). How it works is in the header of
 5. `npm test` checks that every file the manifest names is there.
 
 Commit `public/audio/words/` together with `public/audio/manifest.json`, so the manifest
-never names a file that isn't committed. Don't commit recordings until the person has
-said the voice's license allows it for this app: Apple's macOS license has limited
-system-voice output to personal, non-commercial use.
+never names a file that isn't committed. Carmit is a placeholder voice because of Apple's
+license for its system voices; see `docs/AUDIO.md` before changing that or adding a new voice.
