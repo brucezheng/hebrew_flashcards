@@ -171,7 +171,7 @@ src/cloud/cloud.ts     Firebase sign-in + Firestore sync (loaded only if configu
 src/audio/speaker.ts   audio files + speech synthesis
 src/copy/              copy files: format, loader, Markdown rendering, dev-only editor
 src/router/            each screen's address: routes.ts (paths, pure), router.tsx (History API, Link)
-public/audio/          recorded audio + manifest.json
+public/audio/          recorded audio + manifest.json (words/: npm run audio)
 scripts/browser-check.mjs  end-to-end check in real Chrome
 scripts/sync-check.mjs     two-device sync check against the Firebase emulators
 scripts/vite-copy-editor.ts  dev-server endpoint the copy editor saves through
@@ -364,7 +364,9 @@ Each card has a play button (`S`), and every Hebrew word on the Reference tables
    { "קָטַל": "qatal.mp3", "יִקְטֹל": "yiqtol.mp3" }
    ```
 
-   Keys are NFC-normalized when loaded, so they match however the points were typed. Add files word by word; no code changes or rebuild are needed (the manifest is fetched at runtime). If a file fails to load, speech synthesis is used instead.
+   Keys are NFC-normalized when loaded, so they match however the points were typed. Add files word by word; no code changes or rebuild are needed (the manifest is fetched at runtime). If a file fails to load, speech synthesis is used instead. A test checks that every file the manifest names is there.
+
+   `npm run audio`, on a Mac, records words with the macOS voice Carmit (the best one installed: Premium, then Enhanced) into `public/audio/words/` and adds them to the manifest (`scripts/say-audio.mjs`). A recorded voice says a word the same way every time, unlike speech synthesis in a browser or a generative voice. It records the letter names for now (`WORDS` in the script, from `alphabet.ts`), and only what is new or changed since the last run, so it can be run again whenever the words change. A word the voice misreads gets a spelling it reads right in `SAY_AS`. `-- --play` plays them all back, `-- dalet` records one again, `-- --list` shows what is out of date (on any OS).
 2. **Otherwise, speech synthesis** with a Hebrew voice (`he-IL`, e.g. macOS "Carmit"; add it under System Settings → Accessibility → Spoken Content → System voice → Manage Voices). If there is no Hebrew voice, play buttons are greyed out (except for words that have files).
 
 Chrome workarounds in `src/audio/speaker.ts`:
