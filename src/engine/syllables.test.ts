@@ -3,7 +3,7 @@ import { courseLetters, vowels } from '../data/alphabet';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { pointedWordItem } from './pointedWords';
-import { advanceSplit, isUntouched, markOpenClosed, markSplit, syllableEnd, splitWord, startSplitPractice, syllablesIn, type SplitWord } from './syllables';
+import { advanceSplit, isUntouched, markOpenClosed, markSplit, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, type SplitWord } from './syllables';
 import { letterTable } from './words';
 
 const table = letterTable(courseLetters, new Set(['ב', 'כ', 'פ']));
@@ -13,22 +13,22 @@ const word = (w: string): SplitWord => {
   if (!entry) throw new Error(`${w} isn't in the bank`);
   return splitWord(pointedWordItem(entry, table, vowels));
 };
-/** A word's syllables as `ha·'a·rets`, and open or closed as `o o c`. */
-const reads = (w: SplitWord, breaks?: number[]) => syllablesIn(w, breaks).map((s) => s.translit).join('·');
+const reads = splitTranslit;
+/** Open or closed, as `o o c`. */
 const kinds = (w: SplitWord) => syllablesIn(w).map((s) => (s.closed ? 'c' : 'o')).join(' ');
 
 describe('splitting a word into syllables', () => {
   it('starts a syllable at every letter with a vowel', () => {
-    expect(reads(word('הָאָרֶץ'))).toBe("ha·'a·rets");
+    expect(reads(word('הָאָרֶץ'))).toBe("ha-'a-rets");
     expect(kinds(word('הָאָרֶץ'))).toBe('o o c');
-    expect(reads(word('אָדָם'))).toBe('a·dam');
-    expect(reads(word('עֶרֶב'))).toBe('e·rev');
-    expect(reads(word('הָרֹמֶשֶׂת'))).toBe('ha·ro·me·set');
+    expect(reads(word('אָדָם'))).toBe('a-dam');
+    expect(reads(word('עֶרֶב'))).toBe('e-rev');
+    expect(reads(word('הָרֹמֶשֶׂת'))).toBe('ha-ro-me-set');
     expect(kinds(word('הָרֹמֶשֶׂת'))).toBe('o o o c');
   });
 
   it('keeps a silent Alef in the syllable before it, which stays open', () => {
-    expect(reads(word('בָּרָא'))).toBe('ba·ra');
+    expect(reads(word('בָּרָא'))).toBe('ba-ra');
     expect(kinds(word('בָּרָא'))).toBe('o o');
     expect(word('בָּרָא').parts[2].role).toBe('silent');
   });
@@ -36,23 +36,23 @@ describe('splitting a word into syllables', () => {
   it('reads a vowel letter as part of its syllable, and the letter before Holam vav or Shuruk as starting one', () => {
     expect(reads(word('טוֹב'))).toBe('tov');
     expect(kinds(word('טוֹב'))).toBe('c');
-    expect(reads(word('הָאוֹר'))).toBe("ha·'or");
-    expect(reads(word('תֹהוּ'))).toBe('to·hu');
+    expect(reads(word('הָאוֹר'))).toBe("ha-'or");
+    expect(reads(word('תֹהוּ'))).toBe('to-hu');
     expect(kinds(word('תֹהוּ'))).toBe('o o');
-    expect(reads(word('שֵׁנִי'))).toBe('she·ni');
+    expect(reads(word('שֵׁנִי'))).toBe('she-ni');
     expect(kinds(word('שֵׁנִי'))).toBe('o o');
-    expect(reads(word('גוֹיִם'))).toBe('go·yim');
-    expect(reads(word('עָשָׂה'))).toBe('a·sa');
+    expect(reads(word('גוֹיִם'))).toBe('go-yim');
+    expect(reads(word('עָשָׂה'))).toBe('a-sa');
     expect(kinds(word('עָשָׂה'))).toBe('o o');
   });
 
   it('gives וּ "and" at the start of a word a syllable of its own', () => {
-    expect(reads(word('וּבֵין'))).toBe('u·ven');
+    expect(reads(word('וּבֵין'))).toBe('u-ven');
   });
 
   it('splits only where a split was picked', () => {
     expect(reads(word('הָאָרֶץ'), [])).toBe("ha'arets");
-    expect(reads(word('הָאָרֶץ'), [3, 1])).toBe("ha·'are·ts");
+    expect(reads(word('הָאָרֶץ'), [3, 1])).toBe("ha-'are-ts");
   });
 });
 

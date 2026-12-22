@@ -188,11 +188,19 @@ You read the letter right! The vowel is {vowel}, which reads `{translit}`.
 
 ## split.prompt
 
-Tap between two letters to split the word there. Split it into its syllables, then check.
+Split this word into its syllables.
 
 ## split.untouched
 
 Tap the space between two letters to split the word there. A new syllable starts at every letter with a vowel of its own. Have a go!
+
+## split.shown
+
+Here's how it splits
+
+## split.rule
+
+A new syllable starts at every letter with a vowel of its own. A letter without one stays with the syllable before it.
 
 ## split.missing
 
@@ -212,7 +220,11 @@ Tap the space between two letters to split the word there. A new syllable starts
 
 ## open-closed.prompt
 
-Is each syllable open or closed? Mark them all, then check.
+Is each syllable open or closed?
+
+## open-closed.shown
+
+Here's how each one ends
 
 ## open-closed.vowel
 

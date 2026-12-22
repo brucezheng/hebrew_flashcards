@@ -6916,37 +6916,61 @@ tbody th {
   }
 }
 
-/* A syllable split (SyllableSplit.tsx): the word as its letters, each with its
-   vowel, and a gap between each two that splits the word when tapped. A gap
-   shows a faint line, a split a solid one; after Check, a right split is green,
-   one that isn't a split red, and one that was missed a dashed green. */
-/* As tall as the word and its feedback, without a card's usual empty space below. */
+/* The syllable practices (SyllableSplit.tsx), laid out as Sight Reading is: what
+   the learner answers sits in a box where its text box goes, then Check or
+   Continue, then the feedback. As tall as that takes, without a card's usual
+   empty space below. */
 .card.split-card {
   min-height: 0;
 }
 
+/* Coloured after Check the way a text box is (.word-input). */
+.split-box {
+  margin: 1rem 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.split-box.right {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--surface));
+}
+
+.split-box.wrong {
+  border-color: var(--again);
+  background: color-mix(in srgb, var(--again) 14%, var(--surface));
+}
+
+.split-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+/* A syllable split: the word as its letters, each with its vowel, and a gap
+   between each two that splits the word when tapped. A gap shows a faint line,
+   a split a solid one. Once answered, only the splits are left. */
 .split-word {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  margin: 1.25rem 0 0.5rem;
+  padding: 0.6rem 0.4rem 0.9rem;
   direction: rtl;
 }
 
-.split-unit {
-  display: flex;
-  align-items: stretch;
-}
-
 .split-part {
-  font-size: clamp(2.4rem, 11vw, 3.6rem);
+  font-size: clamp(2.2rem, 11vw, 3.4rem);
   line-height: 1.5;
   padding: 0 0.05em;
 }
 
+/* Gaps give way before the letters do, for a long word on a narrow phone. */
 .split-gap {
   position: relative;
-  width: 1.9rem;
+  flex: 0 1 1.9rem;
+  min-width: 1rem;
   min-height: 3rem;
   margin: 0;
   padding: 0;
@@ -6962,40 +6986,20 @@ tbody th {
   top: 18%;
   bottom: 18%;
   left: 50%;
-  border-left: 2px dotted var(--line);
+  border-left: 2px dotted var(--muted);
   transform: translateX(-1px);
+  opacity: 0.6;
 }
 
-.split-gap:hover:not(:disabled, .picked)::before {
-  border-left: 2px dashed var(--muted);
+.split-gap:hover:not(.picked)::before {
+  border-left-style: dashed;
+  opacity: 1;
 }
 
 .split-gap.picked::before {
   border-left: 3px solid var(--accent);
   top: 6%;
   bottom: 6%;
-}
-
-.split-gap.right::before {
-  border-left: 3px solid var(--good);
-  top: 6%;
-  bottom: 6%;
-}
-
-.split-gap.extra::before {
-  border-left: 3px solid var(--again);
-  top: 6%;
-  bottom: 6%;
-}
-
-.split-gap.missing::before {
-  border-left: 3px dashed var(--good);
-  top: 6%;
-  bottom: 6%;
-}
-
-.split-gap:disabled {
-  cursor: default;
   opacity: 1;
 }
 
@@ -7020,6 +7024,142 @@ tbody th {
   .split-gap-key {
     display: none;
   }
+}
+
+/* A split as it was made, once answered. */
+.split-cut {
+  margin: 0.4rem 0.6rem;
+  border-left: 3px solid var(--muted);
+}
+
+/* The feedback: the word's letters on tiles like Sight Reading's (.breakdown),
+   with a line at each split. The split practice marks the splits; open or closed
+   (.ends) marks each syllable's last letter. */
+.split-marks {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.split-letter,
+.split-tile {
+  flex: 0 1 2.9rem;
+  min-width: 0;
+}
+
+.split-letter + .split-letter {
+  margin-right: 0.2rem;
+}
+
+.split-letters {
+  display: flex;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.split-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: min(2.9rem, 11vw);
+  padding: 0.15rem 0.1rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.split-tile .he {
+  font-size: clamp(1.7rem, 8vw, 2.3rem);
+  line-height: 1.35;
+}
+
+.split-tile.right {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 10%, var(--surface));
+}
+
+.split-tile.missed {
+  border-color: var(--again);
+  background: color-mix(in srgb, var(--again) 10%, var(--surface));
+}
+
+/* After "I don't know": the letter that decides, without a mark. */
+.split-tile.shown {
+  border-color: var(--muted);
+}
+
+/* A line as tall as the tiles, with its mark under them. */
+.split-mark {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  color: var(--muted);
+}
+
+.split-mark::before {
+  content: '';
+  height: 3.6rem;
+  border-left: 3px solid currentColor;
+}
+
+.split-mark.right {
+  color: var(--good);
+}
+
+.split-mark.extra,
+.split-mark.missing {
+  color: var(--again);
+}
+
+.split-mark.missing::before {
+  border-left-style: dashed;
+}
+
+.split-marks.ends .split-mark::before {
+  height: 4.6rem;
+}
+
+.split-syllable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.split-kind {
+  margin-top: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Its dashes aren't places to break the line. */
+.split-card .word-answer .word-translit {
+  white-space: nowrap;
+}
+
+.split-gloss {
+  font-size: 1.05rem;
+}
+
+/* Why something was off, in a grey box each. */
+.split-note {
+  max-width: 32rem;
+  margin: 0.6rem auto 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.feedback .split-note p {
+  margin: 0;
 }
 
 /* A word's syllables side by side, right to left, each with how it reads and
@@ -7073,11 +7213,6 @@ tbody th {
   direction: ltr;
 }
 
-.split-note {
-  max-width: 32rem;
-  margin: 0.4rem auto 0;
-}
-
 .syllables-demo {
   margin: 1.25rem 0;
   padding: 0.75rem 1rem;
@@ -7115,30 +7250,41 @@ tbody th {
   }
 }
 
-/* Open or Closed (SyllableSplit.tsx): the word's syllables side by side, right
-   to left, each a button with how it reads and what it's marked: a tap marks it
-   open, the next switches it to closed and back. After Check, green or red. */
+/* Open or Closed (SyllableSplit.tsx): the word's syllables side by side in the
+   box, right to left, each a button with how it reads and what it's marked: a
+   tap marks it open, the next switches it to closed and back. */
 .open-closed-row {
   list-style: none;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1rem 0 0.25rem;
-  padding: 0;
+  gap: 0.5rem;
+  padding: 0.75rem 0.4rem;
 }
 
 .open-closed-syllable {
   position: relative;
-  min-width: 6rem;
-  padding: 0.25rem 0.75rem 0.5rem;
+  min-width: 5.5rem;
+  padding: 0.15rem 0.5rem 0.45rem;
   color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
 
 .open-closed-syllable .syllable-he {
-  font-size: clamp(2.2rem, 10vw, 3rem);
+  font-size: clamp(2rem, 10vw, 2.6rem);
+}
+
+.open-closed-syllable.open {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.open-closed-syllable.open .syllable-kind {
+  color: var(--accent);
+}
+
+.open-closed-syllable.closed .syllable-kind {
+  color: var(--ink);
 }
 
 /* Not marked yet: a dashed outline and a hint where the label goes. */
@@ -7149,17 +7295,6 @@ tbody th {
 .open-closed-unset {
   font-size: 0.75rem;
   color: var(--muted);
-}
-
-/* After Check, the border itself turns green or red, in place of open's or closed's. */
-.syllable.open-closed-syllable.right {
-  border-color: var(--good);
-  background: color-mix(in srgb, var(--good) 14%, var(--surface));
-}
-
-.syllable.open-closed-syllable.wrong {
-  border-color: var(--again);
-  background: color-mix(in srgb, var(--again) 14%, var(--surface));
 }
 
 .open-closed-syllable:disabled {

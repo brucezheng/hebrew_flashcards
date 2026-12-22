@@ -95,6 +95,12 @@ export function syllablesIn(word: SplitWord, breaks: number[] = word.breaks): Sy
   });
 }
 
+/** How a word reads with a dash between its syllables: `ha-'a-rets`. */
+export const splitTranslit = (word: SplitWord, breaks?: number[]) =>
+  syllablesIn(word, breaks)
+    .map((s) => s.translit)
+    .join('-');
+
 /** How a split fits: right, one split off (a near miss), or further off. */
 export type SplitMark = 'right' | 'close' | 'miss';
 

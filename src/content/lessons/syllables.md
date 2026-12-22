@@ -79,7 +79,7 @@ So יוֹם `yom` "day" is one syllable: Yod, then the vowel `o`, then Mem to cl
 
 You might have noticed that none of these words has a Sheva, or a letter with no vowel in the middle of a word. That's on purpose! Sheva is where splitting gets interesting, and it gets a lesson of its own.
 
-Your turn! First, split each word into its syllables. Remember: a new syllable starts at every letter with a vowel. Then we'll flip it around: you'll get words already split, and say whether each syllable is open or closed.
+Your turn! First, split each word into its syllables by tapping between its letters. Remember: a new syllable starts at every letter with a vowel. Then we'll flip it around: you'll get words already split, and say whether each syllable is open or closed.
 
 ## Syllable Split
 
