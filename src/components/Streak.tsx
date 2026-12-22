@@ -7,7 +7,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
-import { EMBERS, HOT, OUT, STEADY, WEAK, type StreakChange, type StreakEvent, type StreakLevel, type StreakState } from '../engine/streak';
+import { EMBERS, HOT, OUT, STEADY, WEAK, type StreakChange, type StreakLevel, type StreakState } from '../engine/streak';
 import { Link } from '../router/router';
 
 /** A one-line piece of copy, as plain text (for labels). */
@@ -308,26 +308,41 @@ export function StreakBadge({ state, flares = 0 }: { state: StreakState; flares?
   );
 }
 
-const RAISED: Partial<Record<StreakLevel, UiKey>> = { 3: 'streak.raised-hot', 4: 'streak.raised-superhot', 5: 'streak.raised-supersuperhot' };
+/** The end screen's note right after the lesson or round that raised the fire to each level. */
+const RAISED: Partial<Record<StreakLevel, UiKey>> = { 1: 'streak.raised-weak', 2: 'streak.raised-steady', 3: 'streak.raised-hot', 4: 'streak.raised-superhot', 5: 'streak.raised-supersuperhot' };
 
-/** The end screen's note for what finishing just now did. A fire raised to weak or steady says nothing: its progress bar shows it. */
-function noteKey(state: StreakState, event: StreakEvent | null): UiKey | null {
-  if (event === 'raised') return RAISED[state.level] ?? null;
-  if (!event) return null;
+/** The end screen's note after a lesson or round that left the fire where it was: just where it is. */
+const AT: Partial<Record<StreakLevel, UiKey>> = { 1: 'streak.at-weak', 2: 'streak.at-steady', 3: 'streak.at-hot', 4: 'streak.at-superhot', 5: 'streak.at-supersuperhot' };
+
+/**
+ * The end screen's note for what finishing just now did. Starting a streak, or
+ * starting one again, gets its own note. Raising the fire says so, but only
+ * right after the lesson or round that did it, so a bar that starts over (3 / 7
+ * where it was 2 / 3) makes sense; after that it just says where the fire is.
+ */
+export function noteKey(state: StreakState, change: StreakChange | null): UiKey | null {
+  const event = change?.event ?? null;
   // The count is from saved state, which may have merged another device's sessions.
-  return state.length > 1 ? 'streak.extended' : event === 'back' ? 'streak.back' : 'streak.started';
+  if (event === 'first' || event === 'back') return state.length > 1 ? 'streak.extended' : event === 'back' ? 'streak.back' : 'streak.started';
+  if (change && change.before.level < state.level) {
+    // On the day a streak starts it's already day 1, so a steady fire doesn't add another.
+    if (state.level === STEADY && state.startedToday) return 'streak.raised-steady-start';
+    return RAISED[state.level] ?? null;
+  }
+  if (event) return 'streak.extended';
+  return AT[state.level] ?? null;
 }
 
 /**
- * On the end-of-lesson screen: when the streak goes up or the fire gets hot or
- * hotter, and after each finished lesson or round until it's hot, with the way there.
+ * On the end-of-lesson screen, after every finished lesson or round: the streak,
+ * what finishing just now did to the fire (see noteKey), and while it's weak or
+ * steady, the way to the next level.
  * Coming back after a break gets a welcome back; it never mentions the streak
  * that ended.
  */
 export function StreakUp({ state, change }: { state: StreakState; change: StreakChange | null }) {
   const moved = useMoved();
-  const event = change?.event ?? null;
-  const note = noteKey(state, event);
+  const note = noteKey(state, change);
   if (!note && !showsProgress(state)) return null;
   const before = change?.before;
   // The card opens on the streak as it was, then the day count ticks up, the
