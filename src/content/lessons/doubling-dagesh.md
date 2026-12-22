@@ -20,7 +20,9 @@ It turns out that languages also have a concept of making sounds longer.
 
 The first language I learned as a grown-up was Italian. One of my favorite things about Italian is doubled consonants. It's one of the things that makes Italian sound Italian.
 
-Take *nono* "ninth" and *nonno* "grandfather". These are the same sounds, but the difference is how long you hold the *n*, and Italian shows you by writing it twice.
+Take *nono* "ninth" and *nonno* "grandfather". These are the same sounds, but the difference is how long you hold the *n*, and Italian shows you by writing it twice. Press play to hear them:
+
+![An Italian speaker saying nono "ninth" and nonno "grandfather". A bar shows how long each sound lasts, and the n in the middle of nonno, in red, is held for longer.](demo:italian-words)
 
 Biblical Hebrew has doubled consonants too, but it only writes the letter once. To show that it's doubled, it uses a dagesh. Modern Hebrew doesn't hold doubled letters anymore, so you can just say the letter once.
 
