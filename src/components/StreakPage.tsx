@@ -1,29 +1,21 @@
 // The streak's own page (/streak), opened from the header badge: today's fire
 // and the way to its next level, the longest streak, this week as a row of
-// lamps (with tomorrow's greyed out, at the level the fire drops to), the four
-// weeks before it, and how the fire works. Everything on it is
-// computed from the session log.
+// lamps (with the days still to come greyed out, at the level the fire will have
+// dropped to), the four weeks before it, and how the fire works. Everything on
+// it is computed from the session log.
 
 import { useId, useMemo } from 'react';
 import { Markdown, RichText } from '../copy/Markdown';
 import { ui, type UiKey } from '../copy/content';
 import type { DayCounts } from '../engine/sessions';
-import { carriedLevel, deriveStreak, EMBERS, HOT, LEVEL_RULES, longestStreak, OUT, shiftDay, STEADY, streakDays, streakStart, WEAK, weeksSince, type StreakLevel } from '../engine/streak';
+import { daysBetween, deriveStreak, EMBERS, HOT, LEVEL_RULES, levelAfter, longestStreak, OUT, shiftDay, STEADY, streakDays, streakStart, WEAK, weeksSince, type StreakLevel } from '../engine/streak';
 import { Flame, FlameMark, hintKey, LEVEL_CLASS, StreakProgress } from './Streak';
+import { comingNote, dayNote, LEVEL_NAME, todayNote } from './streakNotes';
 
 const line = (key: UiKey) => ui(key).text.trim();
 
 type Lit = Exclude<StreakLevel, typeof OUT>;
 
-const LEVEL_NAME: Record<StreakLevel, UiKey | null> = {
-  [OUT]: null,
-  0: 'streak.legend-embers',
-  1: 'streak.legend-weak',
-  2: 'streak.legend-steady',
-  3: 'streak.legend-hot',
-  4: 'streak.legend-superhot',
-  5: 'streak.legend-supersuperhot',
-};
 /** Each level's card: what a day at that level does for the streak, as a title and a line under it. */
 const LEVEL_TITLE: Record<Lit, UiKey> = {
   0: 'streak.title-embers',
@@ -74,8 +66,8 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
   const state = deriveStreak(days, today);
   const longest = longestStreak(walk);
   const levels = useMemo(() => new Map(walk.map((d) => [d.day, d.level])), [walk]);
-  /** A day's level: none for a day still to come. */
-  const levelOn = (day: string): StreakLevel => (day > today ? OUT : (levels.get(day) ?? OUT));
+  /** A day's level: none for a day still to come. Today's is the streak's, which counts a day practiced after today as today. */
+  const levelOn = (day: string): StreakLevel => (day > today ? OUT : day === today ? state.level : (levels.get(day) ?? OUT));
   // The first day ever practiced: the history never opens on weeks from before it.
   const first = walk.at(0)?.day;
   // The day the streak running now began. None while there's no streak.
@@ -85,12 +77,10 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
   const past = weeks.slice(0, -1).reverse();
   // A week with no fire in it has no lamps to show.
   const weekHasFire = thisWeek.some((day) => levelOn(day) !== OUT);
-  // Tomorrow's lamp shows what a lit fire drops to overnight, with a note that says so.
+  // Days with something to say have a note, shown on hover, focus or a tap (see streakNotes.ts).
   const tomorrow = shiftDay(today, 1);
-  const dropsTo = carriedLevel(state.level);
-  const dropName = LEVEL_NAME[dropsTo];
-  const dropNote = state.level === OUT ? null : dropName ? line('streak.tomorrow-drops').replaceAll('{level}', line(dropName).toLowerCase()) : line('streak.tomorrow-out');
-  const dropNoteId = useId();
+  const yesterday = shiftDay(today, -1);
+  const noteId = useId();
   // The surprise levels (above hot) get a card only once one has been reached.
   const reached = Math.max(OUT, ...walk.map((d) => d.level));
   const cards = CARDS.filter((l) => l <= LEVEL_RULES.announced || l <= reached);
@@ -126,30 +116,31 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
           <h3>{line('streak.this-week')}</h3>
           <ol className="streak-week" data-testid="streak-week">
             {thisWeek.map((day) => {
-              // Tomorrow's lamp is the fire as it'll be before anything's finished. Hover, focus or a tap shows its note.
-              const note = day === tomorrow ? dropNote : null;
-              const level = note ? dropsTo : levelOn(day);
+              // A day still to come shows its lamp greyed out, at the level the fire will have dropped to. Hover, focus or a tap shows its note.
+              const coming = day > today;
+              const when = day === yesterday ? line('streak.yesterday') : date(day, { weekday: 'long' });
+              const note = coming ? comingNote(state.level, today, day, when) : day === today ? todayNote(state) : dayNote(walk, day, when);
+              const level = coming ? levelAfter(state.level, daysBetween(today, day)) : levelOn(day);
               const name = LEVEL_NAME[level];
               return (
                 <li
                   key={day}
-                  className={`streak-week-day ${LEVEL_CLASS[level]}${day === today ? ' today' : ''}${day > today ? ' future' : ''}${note ? ' tomorrow' : ''}`}
+                  className={`streak-week-day ${LEVEL_CLASS[level]}${day === today ? ' today' : ''}${coming ? ' future' : ''}${coming && note ? ' preview' : ''}${note ? ' has-note' : ''}`}
                   data-day={day}
                   data-level={level}
                   tabIndex={note ? 0 : undefined}
-                  aria-describedby={note ? dropNoteId : undefined}
+                  aria-describedby={note ? `${noteId}-${day}` : undefined}
                 >
                   <span className="streak-week-weekday">
                     <Weekday day={day} />
                   </span>
                   <Flame level={level} still />
                   <span className="streak-week-date">{Number(day.slice(8))}</span>
-                  {note ? (
-                    <span id={dropNoteId} role="tooltip" className="streak-week-note" data-testid="streak-tomorrow-note">
+                  {name && !coming && <span className="visually-hidden">{line(name)}</span>}
+                  {note && (
+                    <span id={`${noteId}-${day}`} role="tooltip" className="streak-note" data-testid={day === tomorrow ? 'streak-tomorrow-note' : undefined}>
                       {note}
                     </span>
-                  ) : (
-                    name && <span className="visually-hidden">{line(name)}</span>
                   )}
                 </li>
               );
@@ -180,10 +171,16 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
                     {week.map((day) => {
                       const level = levelOn(day);
                       const name = LEVEL_NAME[level];
+                      const note = dayNote(walk, day, date(day, { weekday: 'short', ...SHORT }));
                       return (
-                        <td key={day} title={name ? `${date(day, SHORT)}: ${line(name)}` : undefined} data-day={day} data-level={level}>
+                        <td key={day} className={note ? 'has-note' : undefined} tabIndex={note ? 0 : undefined} aria-describedby={note ? `${noteId}-${day}` : undefined} data-day={day} data-level={level}>
                           <FlameMark level={level} />
                           {name && <span className="visually-hidden">{line(name)}</span>}
+                          {note && (
+                            <span id={`${noteId}-${day}`} role="tooltip" className="streak-note">
+                              {note}
+                            </span>
+                          )}
                         </td>
                       );
                     })}

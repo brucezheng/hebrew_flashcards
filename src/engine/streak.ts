@@ -100,6 +100,13 @@ const EARLIEST_DAY = '2020-01-01';
 /** The level a fire starts the next day at, before anything's finished: one lower, and never above what carries. */
 export const carriedLevel = (level: StreakLevel, rules: LevelRules = LEVEL_RULES) => Math.max(Math.min(level - 1, rules.carries), OUT) as StreakLevel;
 
+/** The level a fire starts at `n` days on, if nothing's finished before then. */
+export function levelAfter(level: StreakLevel, n: number, rules: LevelRules = LEVEL_RULES): StreakLevel {
+  let then = level;
+  for (let i = 0; i < n && then !== OUT; i++) then = carriedLevel(then, rules);
+  return then;
+}
+
 const walkable = (day: string, today: string) => isDay(day) && day >= EARLIEST_DAY && day <= shiftDay(today, 1);
 
 /**
