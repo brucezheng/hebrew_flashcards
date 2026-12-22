@@ -7101,8 +7101,10 @@ tbody th {
   color: var(--again);
 }
 
+/* A split that was missed looks like the gap it was left as: nothing there yet. */
 .split-mark.missing::before {
-  border-left-style: dashed;
+  border-left: 2px dotted var(--muted);
+  opacity: 0.5;
 }
 
 /* Open or closed: a card per syllable, on Sight Reading's tiles (.breakdown). */

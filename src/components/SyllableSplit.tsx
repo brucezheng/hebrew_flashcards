@@ -204,8 +204,8 @@ function SplitBox({ word, picked, phase, state, onToggle }: { word: SplitWord; p
 /** What each mark on a split says to a screen reader, and shows. */
 const SPLIT_MARKS = {
   right: { label: 'Split here', mark: '✓' },
-  extra: { label: 'No split here', mark: '×' },
-  missing: { label: 'A split goes here', mark: '+' },
+  extra: { label: 'No split here', mark: '✕' },
+  missing: { label: 'A split goes here', mark: '✕' },
   shown: { label: 'Split here', mark: '' },
 };
 
