@@ -5015,10 +5015,19 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   opacity: 0.4;
 }
 
-/* Tomorrow's lamp: greyed out, at the level today's fire drops to overnight.
-   Under the pointer, or on keyboard focus or a tap, its column becomes a tile,
-   the lamp comes up to full strength, and its note shows above it. */
-.streak-week-day.tomorrow {
+/* A day still to come: its lamp greyed out, at the level the fire will have
+   dropped to by then if nothing's finished before it. */
+.streak-week-day.preview .flame {
+  opacity: 0.6;
+  filter: grayscale(1);
+  transition: opacity 0.15s ease;
+}
+
+/* A day with a note: under the pointer, or on keyboard focus or a tap, its
+   column becomes a tile, a greyed lamp comes up to full strength, and the
+   note shows above it. Today keeps its tint. */
+.streak-week-day.has-note,
+.streak-past td.has-note {
   position: relative;
   cursor: help;
   transition:
@@ -5026,35 +5035,42 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
     box-shadow 0.15s ease;
 }
 
-.streak-week-day.tomorrow .flame {
-  opacity: 0.6;
-  filter: grayscale(1);
-  transition: opacity 0.15s ease;
-}
-
-.streak-week-day.tomorrow:is(:hover, :focus) {
+.streak-week-day.has-note:is(:hover, :focus):not(.today) {
   background: var(--surface-2);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.streak-week-day.tomorrow:is(:hover, :focus) .flame {
+.streak-week-day.has-note:is(:hover, :focus) .flame {
   opacity: 1;
 }
 
-.streak-week-day.tomorrow:is(:hover, :focus) .streak-week-weekday {
+.streak-week-day.has-note:is(:hover, :focus) .streak-week-weekday {
   color: var(--ink);
 }
 
+.streak-past td.has-note {
+  border-radius: 8px;
+}
+
+.streak-past td.has-note:is(:hover, :focus) {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
 /* The note stays inside the card: it lines up with its column's near edge,
-   except in the middle column, where it's centered. */
-.streak-week-note {
+   except in the middle column, where it's centered. Where the columns from
+   there to the card's far edge (--room of them) are narrower than the note, as
+   on a phone, it slides back by the difference. */
+.streak-note {
   display: none;
   position: absolute;
+  --note-max: min(16.25rem, 70vw);
+  --slide: min(0px, 100% * var(--room, 7) - var(--note-max));
   bottom: calc(100% + 0.375rem);
-  left: 0;
+  left: var(--slide);
   z-index: 2;
   width: max-content;
-  max-width: min(16.25rem, 70vw);
+  max-width: var(--note-max);
   padding: 0.375rem 0.625rem;
   border-radius: 8px;
   background: var(--ink);
@@ -5064,19 +5080,43 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   font-weight: 400;
   line-height: 1.35;
   text-align: center;
+  white-space: normal;
+  text-wrap: balance;
+  pointer-events: none;
 }
 
-.streak-week-day:nth-child(4) .streak-week-note {
+:is(.streak-week-day:nth-child(2), .streak-past td:nth-child(3)) { --room: 6; }
+:is(.streak-week-day:nth-child(3), .streak-past td:nth-child(4)) { --room: 5; }
+.streak-week-day:nth-child(5) { --room: 5; }
+.streak-week-day:nth-child(6) { --room: 6; }
+
+:is(.streak-week-day:nth-child(4), .streak-past td:nth-child(5)) .streak-note {
   left: 50%;
   transform: translateX(-50%);
 }
 
-.streak-week-day:nth-child(n + 5) .streak-week-note {
-  right: 0;
+:is(.streak-week-day:nth-child(n + 5), .streak-past td:nth-child(n + 6)) .streak-note {
+  right: var(--slide);
   left: auto;
 }
 
-.streak-week-day.tomorrow:is(:hover, :focus) .streak-week-note {
+/* The past weeks' dates leave room on the left, so notes that open that way
+   never slide. They also push the middle column to the right, so on a phone its
+   note slides like the ones before it. */
+.streak-past td:nth-child(n + 6) .streak-note {
+  right: 0;
+}
+
+@media (max-width: 30rem) {
+  .streak-past td:nth-child(5) { --room: 4; }
+
+  .streak-past td:nth-child(5) .streak-note {
+    left: var(--slide);
+    transform: none;
+  }
+}
+
+:is(.streak-week-day, .streak-past td).has-note:is(:hover, :focus) .streak-note {
   display: block;
 }
 

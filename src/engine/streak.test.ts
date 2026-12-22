@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayCounts, legacySessions } from './sessions';
-import { carriedLevel, dayKey, daysBetween, deriveStreak, EMBERS, HOT, longestStreak, OUT, parseStreak, shiftDay, STEADY, streakDays, streakEvent, streakStart, WEAK, weeksSince, weeksUpTo, type StreakState } from './streak';
+import { carriedLevel, dayKey, daysBetween, deriveStreak, EMBERS, HOT, levelAfter, longestStreak, OUT, parseStreak, shiftDay, STEADY, streakDays, streakEvent, streakStart, WEAK, weeksSince, weeksUpTo, type StreakState } from './streak';
 
 /** Days practiced, one round each. */
 const practiced = (...days: string[]) => Object.fromEntries(days.map((d) => [d, { lessons: 0, rounds: 1 }]));
@@ -150,6 +150,17 @@ describe('streak levels', () => {
 describe('carriedLevel', () => {
   it('is one level lower, and never above steady', () => {
     expect([5, 4, HOT, STEADY, WEAK, EMBERS, OUT].map((level) => carriedLevel(level as StreakState['level']))).toEqual([STEADY, STEADY, STEADY, WEAK, EMBERS, OUT, OUT]);
+  });
+});
+
+describe('levelAfter', () => {
+  it('cools a hot fire a level a day until it is out, and stays out', () => {
+    expect([0, 1, 2, 3, 4, 5].map((n) => levelAfter(HOT, n))).toEqual([HOT, STEADY, WEAK, EMBERS, OUT, OUT]);
+  });
+
+  it('matches what the days themselves do when nothing is finished', () => {
+    const [start, ...rest] = streakDays({ '2026-12-14': { lessons: 0, rounds: 14 } }, '2026-12-20');
+    expect(rest.map((d) => d.level)).toEqual(rest.map((_, i) => levelAfter(start.level, i + 1)));
   });
 });
 
