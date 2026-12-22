@@ -308,7 +308,11 @@ It sounds the same, but you hold it longer.
 
 ## dagesh-notes.credit
 
-Piano note from the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, shortened and retuned, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Piano note from the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, shortened and retuned, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Letter sounds by [Peter Isotalo](https://commons.wikimedia.org/wiki/File:Bilabial_nasal.ogg) (*b* and *m*, cut, and the held *m* made longer), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and [Nixinova](https://commons.wikimedia.org/wiki/File:Voiced_labio-dental_fricative.ogg) (*v*), via Wikimedia Commons.
+
+## italian-words.credit
+
+Recordings by [Happypheasant](https://commons.wikimedia.org/wiki/File:LL-Q652_(ita)-Happypheasant-nonno.wav), via Lingua Libre and Wikimedia Commons, trimmed, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## quiz.sound-one-prompt
 

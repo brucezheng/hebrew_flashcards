@@ -15,6 +15,7 @@ import { DageshLetter } from './DageshLetter';
 import { DageshNotes } from './DageshNotes';
 import { DivineNameDemo } from './DivineNameDemo';
 import { DoubledLetterDemo, SwallowedLetterDemo } from './DoublingSteps';
+import { ItalianWords } from './ItalianWords';
 import { LetterSounds } from './LetterSounds';
 import { LetterCardTour } from './LetterCardTour';
 import { AlphabetChart } from './LetterChart';
@@ -60,4 +61,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'doubled-letter': DoubledLetterDemo,
   'swallowed-letter': SwallowedLetterDemo,
   'dagesh-notes': DageshNotes,
+  'italian-words': ItalianWords,
 };
