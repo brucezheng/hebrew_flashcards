@@ -55,6 +55,7 @@ import {
 } from './lessons';
 import type { SectionDef } from './types';
 import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, isVowelLetter, readLetters, ROUND_SIZES, wordVowelsNote } from './words';
+import { syllableEnd, syllablesIn } from './syllables';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -70,7 +71,7 @@ const alphabet = sections[1].sections[1]; // 1.2 Letters
 const lesson = (id: string) => allLessons.find((l) => l.id === id)!;
 
 describe('course', () => {
-  it('is numbered from its outline: Section 0, then Section 1 with 1.1–1.4', () => {
+  it('is numbered from its outline: Section 0, then Section 1 with 1.1–1.5', () => {
     const outline = (list: typeof sections): unknown[] =>
       list.map((s) => [s.number, s.title, s.lessons.length, outline(s.sections)]);
     expect(outline(sections)).toEqual([
@@ -84,6 +85,7 @@ describe('course', () => {
           ['1.2', 'Letters', 12, []],
           ['1.3', 'Letter Variants', 7, []],
           ['1.4', 'Vowel Marks', 9, []],
+          ['1.5', 'Syllables', 1, []],
         ],
       ],
     ]);
@@ -325,6 +327,29 @@ describe('hiding sections', () => {
   });
 });
 
+describe('the Syllables lesson', () => {
+  it('ends its last page with words to split, each split at its vowels', () => {
+    const syllables = lesson('syllables');
+    const split = syllables.exercises.flat().find((e) => e.kind === 'split');
+    if (split?.kind !== 'split') throw new Error('Syllables has no syllable split');
+    expect(split.words.length).toBeGreaterThan(5);
+    // Every word starts on a letter with a vowel, and every part after a split has one.
+    for (const w of split.words) {
+      expect(w.parts[0].role, w.word).toBe('vowel');
+      for (const b of w.breaks) expect(w.parts[b].role, w.word).toBe('vowel');
+    }
+    // One word of one syllable, so leaving it whole is an answer too.
+    expect(split.words.some((w) => w.breaks.length === 0)).toBe(true);
+  });
+
+  it('then has words to mark open or closed, with both kinds of syllable and both silent endings', () => {
+    const marks = lesson('syllables').exercises.flat().find((e) => e.kind === 'open-closed');
+    if (marks?.kind !== 'open-closed') throw new Error('Syllables has no open or closed practice');
+    const ends = new Set(marks.words.flatMap((w) => syllablesIn(w).map(syllableEnd)));
+    expect([...ends].sort()).toEqual(['closing', 'silent', 'vowel', 'vowel-letter']);
+  });
+});
+
 describe('locked lessons', () => {
   it('keeps Letter Variants and Vowel Marks locked until Sight Reading is complete', () => {
     for (const id of ['shin-sin', 'vowel-marks']) {
@@ -341,7 +366,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2', 'syllables']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {

@@ -92,6 +92,10 @@ export interface VowelEntry {
  *   from a few (the others are the other letters' sounds).
  * - 'chart', "## Vowel Chart": put each vowel mark taught so far in its place
  *   in the chart of qualities and lengths. Its text is the instructions.
+ * - 'split', "## Syllable Split": words written with their vowel marks, each
+ *   to split into its syllables (src/engine/syllables.ts).
+ * - 'open-closed', "## Open or Closed": the same, shown split into their
+ *   syllables, each syllable to mark open or closed.
  *
  * `source` is the whole section, for the copy editor.
  */
@@ -100,7 +104,9 @@ export type PageExercise =
   | { kind: 'letters'; source: Copy; letters: string[] }
   | { kind: 'words'; source: Copy; words: WordBankEntry[] }
   | { kind: 'sounds'; source: Copy; letters: string[] }
-  | { kind: 'chart'; source: Copy };
+  | { kind: 'chart'; source: Copy }
+  | { kind: 'split'; source: Copy; words: WordBankEntry[] }
+  | { kind: 'open-closed'; source: Copy; words: WordBankEntry[] };
 
 /**
  * 'reading': pages of text, each optionally followed by true/false questions.

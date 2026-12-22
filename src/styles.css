@@ -6970,3 +6970,396 @@ tbody th {
     animation: none;
   }
 }
+
+/* The syllable practices (SyllableSplit.tsx), laid out as Sight Reading is: what
+   the learner answers sits in a box where its text box goes, then Check or
+   Continue, then the feedback. As tall as that takes, without a card's usual
+   empty space below. */
+.card.split-card {
+  min-height: 0;
+}
+
+/* Coloured after Check the way a text box is (.word-input). */
+.split-box {
+  margin: 1rem 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.split-box.right {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--surface));
+}
+
+.split-box.wrong {
+  border-color: var(--again);
+  background: color-mix(in srgb, var(--again) 14%, var(--surface));
+}
+
+.split-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+/* A syllable split: the word as its letters, each with its vowel, and a gap
+   between each two that splits the word when tapped. A gap shows a faint line,
+   a split a solid one. Once answered, only the splits are left. */
+.split-word {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: 1.5rem 0.4rem;
+  direction: rtl;
+}
+
+.split-part {
+  font-size: clamp(2.2rem, 11vw, 3.4rem);
+  line-height: 1.5;
+  padding: 0 0.05em;
+}
+
+/* Gaps give way before the letters do, for a long word on a narrow phone. */
+.split-gap {
+  position: relative;
+  flex: 0 1 1.9rem;
+  min-width: 1rem;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.split-gap::before {
+  content: '';
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  left: 50%;
+  border-left: 2px dotted var(--muted);
+  transform: translateX(-1px);
+  opacity: 0.6;
+}
+
+.split-gap:hover:not(.picked)::before {
+  border-left-style: dashed;
+  opacity: 1;
+}
+
+.split-gap.picked::before {
+  border-left: 3px solid var(--accent);
+  top: 6%;
+  bottom: 6%;
+  opacity: 1;
+}
+
+.split-gap:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+/* The gap's number key, small, in the box's space under the line, clear of a split. Not on a touch screen, which has no keys. */
+.split-gap-key {
+  position: absolute;
+  bottom: -1.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 0.65rem;
+  direction: ltr;
+}
+
+@media (hover: none) {
+  .split-gap-key {
+    display: none;
+  }
+
+  .split-word {
+    padding-block: 0.75rem;
+  }
+}
+
+/* A split as it was made, once answered. */
+.split-cut {
+  margin: 0.4rem 0.6rem;
+  border-left: 3px solid var(--muted);
+}
+
+/* The feedback: the word's letters on tiles like Sight Reading's (.breakdown),
+   with a line at each split, marked right, extra or missing. */
+.split-marks {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.split-letter,
+.split-tile {
+  flex: 0 1 2.9rem;
+  min-width: 0;
+}
+
+.split-letter + .split-letter {
+  margin-right: 0.2rem;
+}
+
+.split-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: min(2.9rem, 11vw);
+  padding: 0.15rem 0.1rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.split-tile .he {
+  font-size: clamp(1.7rem, 8vw, 2.3rem);
+  line-height: 1.35;
+}
+
+/* A line as tall as the tiles, with its mark under them. */
+.split-mark {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  color: var(--muted);
+}
+
+.split-mark::before {
+  content: '';
+  height: 3.6rem;
+  border-left: 3px solid currentColor;
+}
+
+.split-mark.right {
+  color: var(--good);
+}
+
+.split-mark.extra,
+.split-mark.missing {
+  color: var(--again);
+}
+
+/* A split that was missed looks like the gap it was left as: nothing there yet. */
+.split-mark.missing::before {
+  border-left: 2px dotted var(--muted);
+  opacity: 0.5;
+}
+
+/* Open or closed: a card per syllable, on Sight Reading's tiles (.breakdown). */
+.breakdown.syllable-cards li {
+  flex-basis: 5.4rem;
+  padding-inline: 0.3rem;
+}
+
+.syllable-card-kind {
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.syllable-card-miss {
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: var(--again);
+}
+
+/* Its dashes aren't places to break the line. */
+.split-card .word-answer .word-translit {
+  white-space: nowrap;
+}
+
+.split-gloss {
+  font-size: 1.05rem;
+}
+
+/* Why something was off, in a grey box each. */
+.split-note {
+  max-width: 32rem;
+  margin: 0.6rem auto 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.feedback .split-note p {
+  margin: 0;
+}
+
+/* A word's syllables side by side, right to left, each with how it reads and
+   whether it's open or closed (open in the accent colour, closed in ink). */
+.syllable-row {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  direction: rtl;
+}
+
+.syllable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.5rem;
+  padding: 0.2rem 0.6rem 0.4rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.syllable.open {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.syllable.closed {
+  border-color: var(--ink);
+}
+
+.syllable-he {
+  font-size: 2rem;
+  line-height: 1.5;
+}
+
+.syllable-translit {
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  direction: ltr;
+}
+
+.syllable-kind {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  direction: ltr;
+}
+
+.syllables-demo {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.syllables-demo-word {
+  margin: 0;
+}
+
+.syllables-demo-he {
+  font-size: 1.8rem;
+}
+
+/* On a narrow phone, four syllables still fit on one line. */
+@media (max-width: 380px) {
+  .syllable-row {
+    gap: 0.3rem;
+  }
+
+  .syllable {
+    min-width: 0;
+    padding: 0.1rem 0.4rem 0.3rem;
+  }
+
+  .syllable-he {
+    font-size: 1.6rem;
+  }
+
+  .syllable-kind {
+    font-size: 0.65rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Open or Closed (SyllableSplit.tsx): the word's syllables side by side in the
+   box, right to left, each a button with how it reads and what it's marked: a
+   tap marks it open, the next switches it to closed and back. */
+.open-closed-row {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.75rem 0.5rem;
+  padding: 1.75rem 0.4rem;
+}
+
+.open-closed-syllable {
+  position: relative;
+  min-width: 5.5rem;
+  padding: 0.15rem 0.5rem 0.45rem;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.open-closed-syllable .syllable-he {
+  font-size: clamp(2rem, 10vw, 2.6rem);
+}
+
+.open-closed-syllable.open {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.open-closed-syllable.open .syllable-kind {
+  color: var(--accent);
+}
+
+.open-closed-syllable.closed .syllable-kind {
+  color: var(--ink);
+}
+
+/* Not marked yet: a dashed outline and a hint where the label goes. */
+.open-closed-syllable:not(.open, .closed) {
+  border-style: dashed;
+}
+
+.open-closed-unset {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.open-closed-syllable:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+/* A syllable's number key, in the box's space under its card, clear of the
+   letters. Not on a touch screen, which has no keys. */
+.open-closed-key {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 0.65rem;
+}
+
+@media (hover: none) {
+  .open-closed-row {
+    row-gap: 0.5rem;
+    padding-block: 0.75rem;
+  }
+
+  .open-closed-key {
+    display: none;
+  }
+}
+

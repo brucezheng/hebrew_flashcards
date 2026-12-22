@@ -8,6 +8,7 @@ import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
 import { pointedWordItem } from './pointedWords';
+import { splitWord, type SplitWord } from './syllables';
 import { GUTTURALS, lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
 import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, wordsInRound, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
@@ -129,14 +130,18 @@ export interface Section {
  * words (שׁ, שׂ), for spotting look-alikes. 'sounds': letters with two sounds,
  * as the Letters lessons first taught them (ב b and v), to pick both of.
  * 'chart': the names of the vowel marks taught so far in the section, to
- * place in the chart.
+ * place in the chart. 'split': words read with their vowels, each to split
+ * into its syllables. 'open-closed': the same, shown split, each syllable to
+ * mark open or closed.
  */
 export type Exercise =
   | { kind: 'quiz'; source: Copy; questions: TrueFalse[] }
   | { kind: 'letters'; source: Copy; items: LessonItem[] }
   | { kind: 'words'; source: Copy; words: WordItem[]; known: LessonItem[] }
   | { kind: 'sounds'; source: Copy; items: TaughtLetter[] }
-  | { kind: 'chart'; source: Copy; marks: string[] };
+  | { kind: 'chart'; source: Copy; marks: string[] }
+  | { kind: 'split'; source: Copy; words: SplitWord[] }
+  | { kind: 'open-closed'; source: Copy; words: SplitWord[] };
 
 /** A words lesson's rounds. */
 export interface Rounds {
@@ -371,8 +376,18 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
           if (vowelsHere.length === 0) throw new Error(`Lesson ${lesson.id}: a vowel chart needs a vowels lesson before it in its section`);
           return { kind: 'chart', source: exercise.source, marks: vowelsHere.map(({ vowel }) => vowel.name) };
         }
-        if (exercise.kind !== 'words') return exercise;
         const read = asWritten.size ? letterTable(letters, asWritten) : table;
+        if (exercise.kind === 'split' || exercise.kind === 'open-closed') {
+          const words = exercise.words.map((w) => {
+            try {
+              return splitWord(pointedWordItem({ ...w, shevas: w.shevas ?? '' }, read, vowels));
+            } catch (e) {
+              throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
+            }
+          });
+          return exercise.kind === 'split' ? { kind: 'split', source: exercise.source, words } : { kind: 'open-closed', source: exercise.source, words };
+        }
+        if (exercise.kind !== 'words') return exercise;
         const items = exercise.words.map((w) => {
           try {
             // Read with its vowels (Vowel Mark Exceptions): see src/engine/pointedWords.ts.

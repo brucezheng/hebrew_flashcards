@@ -186,6 +186,62 @@ You read the letter right! The vowel is {vowel}, which reads `{translit}`.
 
 (silent at the start)
 
+## split.prompt
+
+Split this word into its syllables.
+
+## split.untouched
+
+Tap the space between two letters to split the word there. A new syllable starts at every letter with a vowel of its own. Have a go!
+
+## split.shown
+
+Here's how it splits
+
+## split.rule
+
+A new syllable starts at every letter with a vowel of its own. A letter without one stays with the syllable before it.
+
+## split.missing
+
+{letter} has a vowel of its own, so a new syllable starts there.
+
+## split.extra-closing
+
+{letter} has no vowel, so it can't start a syllable. It closes the one before it.
+
+## split.extra-vowel-letter
+
+{letter} is part of the vowel before it, so it stays in that syllable.
+
+## split.extra-silent
+
+{letter} is silent here, with no vowel of its own, so it stays in the syllable before it.
+
+## open-closed.prompt
+
+Is each syllable open or closed?
+
+## open-closed.shown
+
+Here's how each one ends
+
+## open-closed.vowel
+
+{syllable} ends in its vowel, so it's open.
+
+## open-closed.silent
+
+{syllable} ends in {letter}, but that's silent here, so the syllable ends in its vowel. It's open.
+
+## open-closed.vowel-letter
+
+{syllable} ends in {letter}, which is part of its vowel, so the syllable ends in its vowel. It's open.
+
+## open-closed.closing
+
+{syllable} ends in {letter}, a letter with no vowel, so it's closed.
+
 ## quiz.sound-one-prompt
 
 This letter has two sounds, so it has two transliterations. Type one of them. Either one is fine!

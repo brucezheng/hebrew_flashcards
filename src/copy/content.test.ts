@@ -1,4 +1,5 @@
 import { demoWordItem } from '../components/SightReadingDemo';
+import { demoSplitWord } from '../components/SyllableSplit';
 import { describe, expect, it } from 'vitest';
 import { courseLetters, letters, vowels } from '../data/alphabet';
 import { nouns } from '../data/nouns';
@@ -99,6 +100,20 @@ describe('content files', () => {
     expect(demoWordItem('הַשָּׁמַיִם', true)?.translit).toBe('hashamayim');
     expect(demoWordItem('יַצְלִיחַ', true)?.translit).toBe('yatsliaẖ');
     expect(demoWordItem('שָׁלוֹם', true)).toBeNull();
+  });
+
+  it('give the syllables demo only words it can split', () => {
+    const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
+    let demos = 0;
+    for (const [file, text] of Object.entries(files)) {
+      for (const [, params] of renderMarkdown(text).matchAll(/data-demo="syllables" data-params="([^"]*)"/g)) {
+        const word = new URLSearchParams(params.replaceAll('&amp;', '&')).get('word');
+        expect(word && demoSplitWord(word), `${file}, ${word}`).toBeTruthy();
+        demos++;
+      }
+    }
+    expect(demos, 'a syllables demo in the lessons').toBeGreaterThan(0);
+    expect(demoSplitWord('שָׁלוֹם')).toBeNull();
   });
 
   it('spell the abjad steps\' sentence the same way at every step', () => {
