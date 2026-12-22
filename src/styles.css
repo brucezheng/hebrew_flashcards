@@ -5120,6 +5120,21 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   display: block;
 }
 
+/* One note at a time: a day that was clicked gives way to the one under the pointer. */
+.streak-page:has(.has-note:hover) .has-note:focus:not(:hover, :focus-visible) .streak-note {
+  display: none;
+}
+
+.streak-page:has(.has-note:hover) .has-note:focus:not(:hover, :focus-visible, .today) {
+  background: none;
+  box-shadow: none;
+}
+
+/* With one open from the keyboard too, the one under the pointer is on top. */
+.has-note:hover .streak-note {
+  z-index: 3;
+}
+
 /* The weeks before this one, newest first: a row each, with the fire's mark
    for each day. The days share the width left beside the dates. */
 .streak-past {

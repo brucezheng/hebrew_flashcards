@@ -3,7 +3,7 @@
 // be on a day still to come if nothing's finished before it.
 
 import { ui, type UiKey } from '../copy/content';
-import { daysBetween, EMBERS, levelAfter, OUT, shiftDay, type StreakLevel, type streakDays } from '../engine/streak';
+import { daysBetween, EMBERS, levelAfter, OUT, shiftDay, type streakDays, type StreakLevel, type StreakState } from '../engine/streak';
 
 const line = (key: UiKey) => ui(key).text.trim();
 const fill = (key: UiKey, values: Record<string, string | number>) => Object.entries(values).reduce((text, [k, v]) => text.replaceAll(`{${k}}`, String(v)), line(key));
@@ -36,22 +36,23 @@ export function comingNote(level: StreakLevel, today: string, day: string, when:
   return then === EMBERS ? fill('streak.later-embers', { day: when }) : fill('streak.later-drops', { level: levelWord(then), day: when });
 }
 
+/** The note on today, from the streak as the rest of the page shows it. None when there's no fire. */
+export function todayNote({ level, sessionsToday: n }: StreakState): string | null {
+  if (level === OUT) return null;
+  if (n > 0) return fill(n === 1 ? 'streak.today-finished-one' : 'streak.today-finished', { n, level: levelWord(level) });
+  return level === EMBERS ? line('streak.today-carried-embers') : fill('streak.today-carried', { level: levelWord(level) });
+}
+
 /**
- * The note on today or a day before it, from the days streakDays walks through.
- * None for a day with no fire, except the one it went out on. `when` is how the
- * note names the day; today's names itself.
+ * The note on a day before today, from the days streakDays walks through. None
+ * for a day with no fire, except the one it went out on. `when` is how the note
+ * names the day.
  */
-export function dayNote(walk: ReturnType<typeof streakDays>, today: string, day: string, when: string): string | null {
+export function dayNote(walk: ReturnType<typeof streakDays>, day: string, when: string): string | null {
   const d = walk.find((w) => w.day === day);
   if (!d) return null;
   const before = walk.find((w) => w.day === shiftDay(day, -1))?.length ?? 0;
   const level = levelWord(d.level);
-
-  if (day === today) {
-    if (d.level === OUT) return null;
-    if (d.sessions > 0) return fill(d.sessions === 1 ? 'streak.today-finished-one' : 'streak.today-finished', { n: d.sessions, level });
-    return d.level === EMBERS ? line('streak.today-carried-embers') : fill('streak.today-carried', { level });
-  }
 
   if (d.level === OUT) return before > 0 ? fill('streak.past-out', { day: when }) : null;
   const rested = d.sessions === 0;

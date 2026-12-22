@@ -10,7 +10,7 @@ import { ui, type UiKey } from '../copy/content';
 import type { DayCounts } from '../engine/sessions';
 import { daysBetween, deriveStreak, EMBERS, HOT, LEVEL_RULES, levelAfter, longestStreak, OUT, shiftDay, STEADY, streakDays, streakStart, WEAK, weeksSince, type StreakLevel } from '../engine/streak';
 import { Flame, FlameMark, hintKey, LEVEL_CLASS, StreakProgress } from './Streak';
-import { comingNote, dayNote, LEVEL_NAME } from './streakNotes';
+import { comingNote, dayNote, LEVEL_NAME, todayNote } from './streakNotes';
 
 const line = (key: UiKey) => ui(key).text.trim();
 
@@ -66,8 +66,8 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
   const state = deriveStreak(days, today);
   const longest = longestStreak(walk);
   const levels = useMemo(() => new Map(walk.map((d) => [d.day, d.level])), [walk]);
-  /** A day's level: none for a day still to come. */
-  const levelOn = (day: string): StreakLevel => (day > today ? OUT : (levels.get(day) ?? OUT));
+  /** A day's level: none for a day still to come. Today's is the streak's, which counts a day practiced after today as today. */
+  const levelOn = (day: string): StreakLevel => (day > today ? OUT : day === today ? state.level : (levels.get(day) ?? OUT));
   // The first day ever practiced: the history never opens on weeks from before it.
   const first = walk.at(0)?.day;
   // The day the streak running now began. None while there's no streak.
@@ -119,7 +119,7 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
               // A day still to come shows its lamp greyed out, at the level the fire will have dropped to. Hover, focus or a tap shows its note.
               const coming = day > today;
               const when = day === yesterday ? line('streak.yesterday') : date(day, { weekday: 'long' });
-              const note = coming ? comingNote(state.level, today, day, when) : dayNote(walk, today, day, when);
+              const note = coming ? comingNote(state.level, today, day, when) : day === today ? todayNote(state) : dayNote(walk, day, when);
               const level = coming ? levelAfter(state.level, daysBetween(today, day)) : levelOn(day);
               const name = LEVEL_NAME[level];
               return (
@@ -171,7 +171,7 @@ export function StreakPage({ days, today }: { days: Record<string, DayCounts>; t
                     {week.map((day) => {
                       const level = levelOn(day);
                       const name = LEVEL_NAME[level];
-                      const note = dayNote(walk, today, day, date(day, { weekday: 'short', ...SHORT }));
+                      const note = dayNote(walk, day, date(day, { weekday: 'short', ...SHORT }));
                       return (
                         <td key={day} className={note ? 'has-note' : undefined} tabIndex={note ? 0 : undefined} aria-describedby={note ? `${noteId}-${day}` : undefined} data-day={day} data-level={level}>
                           <FlameMark level={level} />

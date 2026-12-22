@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { EMBERS, HOT, OUT, STEADY, streakDays, type StreakLevel } from '../engine/streak';
-import { comingNote, dayNote } from './streakNotes';
+import { deriveStreak, EMBERS, HOT, OUT, STEADY, streakDays, type StreakLevel } from '../engine/streak';
+import { comingNote, dayNote, todayNote } from './streakNotes';
 
 const TODAY = '2026-12-21';
-/** The note on a day, given how many rounds were finished on each day up to TODAY. */
-const note = (rounds: Record<string, number>, day: string) => {
-  const days = Object.fromEntries(Object.entries(rounds).map(([d, n]) => [d, { lessons: 0, rounds: n }]));
-  return dayNote(streakDays(days, TODAY), TODAY, day, 'Friday');
-};
+/** How many rounds were finished on each day. */
+const counts = (rounds: Record<string, number>) => Object.fromEntries(Object.entries(rounds).map(([d, n]) => [d, { lessons: 0, rounds: n }]));
+const note = (rounds: Record<string, number>, day: string) => dayNote(streakDays(counts(rounds), TODAY), day, 'Friday');
 
 describe('dayNote', () => {
   it('says what was finished and what it did for the streak', () => {
@@ -29,13 +27,22 @@ describe('dayNote', () => {
     expect(note(rounds, '2026-12-15')).toBeNull();
   });
 
+});
+
+describe('todayNote', () => {
+  const today = (rounds: Record<string, number>) => todayNote(deriveStreak(counts(rounds), TODAY));
+
   it("says how today's fire is doing", () => {
-    expect(note({ [TODAY]: 7 }, TODAY)).toBe("Today, you've finished 7. Your fire is hot.");
-    expect(note({ [TODAY]: 1 }, TODAY)).toBe("Today, you've finished 1. Your fire is weak.");
-    expect(note({ '2026-12-20': 7 }, TODAY)).toBe('Today, your fire is steady, carried over from yesterday.');
-    expect(note({ '2026-12-20': 1 }, TODAY)).toBe('Today, your fire is down to embers. Any lesson or round keeps it going.');
-    expect(note({ '2026-12-10': 1 }, TODAY)).toBeNull();
-    expect(note({}, TODAY)).toBeNull();
+    expect(today({ [TODAY]: 7 })).toBe("Today, you've finished 7. Your fire is hot.");
+    expect(today({ [TODAY]: 1 })).toBe("Today, you've finished 1. Your fire is weak.");
+    expect(today({ '2026-12-20': 7 })).toBe('Today, your fire is steady, carried over from yesterday.');
+    expect(today({ '2026-12-20': 1 })).toBe('Today, your fire is down to embers. Any lesson or round keeps it going.');
+    expect(today({ '2026-12-10': 1 })).toBeNull();
+    expect(today({})).toBeNull();
+  });
+
+  it('counts a day practiced after today (a clock that ran ahead) as today, like the rest of the page', () => {
+    expect(today({ [TODAY]: 1, '2026-12-22': 7 })).toBe("Today, you've finished 7. Your fire is hot.");
   });
 });
 
