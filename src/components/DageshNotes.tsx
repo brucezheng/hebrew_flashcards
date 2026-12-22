@@ -1,10 +1,10 @@
 // The `dagesh-notes` demo, for the Doubling Dagesh lesson: each of a dagesh's two
 // jobs next to what it's like in written music. A card for each, with a switch
 // that puts the dagesh in its letter and changes the note with it: a dagesh kal
-// (ב `v` to בּ `b`) flattens a B, and a dagesh hazak (מ `m` to מּ `mm`) turns a
+// (ב `v` to בּ `b`) flattens a B, and a dagesh hazak (נ `n` to נּ `nn`) turns a
 // quarter note into a half note. The flat, the hollow note and the dagesh are in
-// red. The buttons play the note, on a piano, and the letter, between two a's, each
-// as it's written now.
+// red. The buttons play the note, on a piano, and the letter between two vowels
+// (*ava*, *aba*, and the Italian *ono*, *onno*), each as it's written now.
 
 import { useState } from 'react';
 import { ui, type UiKey } from '../copy/content';
@@ -18,7 +18,7 @@ import { Switch } from './VowelMarks';
 interface Card {
   name: string;
   letter: string;
-  translit: { off: 'v' | 'm'; on: 'b' | 'mm' };
+  translit: { off: 'v' | 'n'; on: 'b' | 'nn' };
   says: { off: UiKey; on: UiKey };
   /** What the dagesh does to the note. */
   note: 'flat' | 'half';
@@ -26,7 +26,7 @@ interface Card {
 
 const CARDS: Card[] = [
   { name: 'Dagesh kal', letter: 'ב', translit: { off: 'v', on: 'b' }, says: { off: 'dagesh-notes.kal-off', on: 'dagesh-notes.kal-on' }, note: 'flat' },
-  { name: 'Dagesh hazak', letter: 'מ', translit: { off: 'm', on: 'mm' }, says: { off: 'dagesh-notes.hazak-off', on: 'dagesh-notes.hazak-on' }, note: 'half' },
+  { name: 'Dagesh hazak', letter: 'נ', translit: { off: 'n', on: 'nn' }, says: { off: 'dagesh-notes.hazak-off', on: 'dagesh-notes.hazak-on' }, note: 'half' },
 ];
 
 /** A B on a staff: a quarter note, with a flat before it or its head hollow (a half note), either in red. */

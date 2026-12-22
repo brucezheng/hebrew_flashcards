@@ -20,9 +20,9 @@ It turns out that languages also have a concept of making sounds longer.
 
 The first language I learned as a grown-up was Italian. One of my favorite things about Italian is doubled consonants. It's one of the things that makes Italian sound Italian.
 
-Take *nono* "ninth" and *nonno* "grandfather". These are the same sounds, but the difference is how long you hold the *n*, and Italian shows you by writing it twice. Press play to hear each word, then the same word without its first *n*:
+Take *nono* "ninth" and *nonno* "grandfather". These are the same sounds, but the difference is how long you hold the *n* in the middle, and Italian shows you by writing it twice. Press play to hear each word:
 
-![An Italian speaker saying nono "ninth" and nonno "grandfather". Under each is the word without its first n, with a bar of how long each sound lasts. The n in red is held about three times as long in nonno.](demo:italian-words)
+![An Italian speaker saying nono "ninth" and nonno "grandfather".](demo:italian-words)
 
 Biblical Hebrew has doubled consonants too, but it only writes the letter once. To show that it's doubled, it uses a dagesh. Modern Hebrew doesn't hold doubled letters anymore, so you can just say the letter once.
 
@@ -76,7 +76,7 @@ They look exactly the same, which is the confusing part. In a sense, doubling a 
 
 Let's go back to written music. A **dagesh kal** is like a flat: the note sounds different. A **dagesh hazak** is like a half note: it sounds the same, but you hold it twice as long. Try each one:
 
-![Two cards, each with a Dagesh switch, a note to play and a letter. Dagesh kal turns B into B flat, and ב v into בּ b. Dagesh hazak turns a quarter note into a half note, and מ m into מּ mm.](demo:dagesh-notes)
+![Two cards, each with a Dagesh switch, a note to play and a letter. Dagesh kal turns B into B flat, and ב v into בּ b. Dagesh hazak turns a quarter note into a half note, and נ n into נּ nn.](demo:dagesh-notes)
 
 Music has a different sign for each one. Hebrew uses the same dot for both.
 
@@ -97,11 +97,11 @@ One thing that makes it easier to remember what the dagesh does is that when app
 
 You may notice that these letters can get a dagesh without the doubling effect, just like ב, כ and פ. What's up with that?
 
-They used to have two sounds. For example, ת could make a *th* sound, and then the dagesh would harden it to *t*. For a long time, Hebrew speakers said *Ruth*, with a soft ת at the end. Modern Hebrew lost that sound, so today it's *Rut*, but English kept the *th*.
+They used to have two sounds. For example, ת could make a *th* sound, and then the dagesh would harden it to *t*. For a long time, Hebrew speakers said *Ruth*, with a soft ת at the end. Modern Hebrew lost that sound, so today it's pronounced *Rut*, but English kept the *th*.
 
 ### Letters that don't double
 
-The gutturals א, ה, ח and ע don't get doubled, and neither does ר. This mostly matters because there are some grammatical constructs that cause doubling, and the fact these letters don't do that causes some issues.
+The gutturals א, ה, ח and ע don't get doubled, and neither does ר. This mostly matters because there are some grammatical constructs that cause doubling, and the fact these letters don't do that creates some complexity.
 
 Now we'll do some practice for these concepts.
 
