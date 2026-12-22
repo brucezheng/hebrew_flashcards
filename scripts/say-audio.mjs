@@ -20,8 +20,10 @@
 // nothing changed does nothing. Files for words no longer in WORDS are deleted,
 // with their manifest entries. Other manifest entries are left alone.
 //
-// Which words: WORDS below, from the app's own data, so a renamed letter is
-// picked up on the next run. Add a group there to record more.
+// Which words: WORDS below, from the app's own data and lesson copy, so a renamed
+// letter or a new example word is picked up on the next run: every letter's name,
+// every vowel mark's name and example word, and the example words in lessons that
+// have a play button. Add a group there to record more.
 //
 // When the voice misreads a word, give it a spelling it reads right in SAY_AS
 // (the pointed word → what to say instead: unpointed, respelled, or with macOS
@@ -53,14 +55,32 @@ const SAY_AS = {
   // 'דָּלֶת': 'דאלט',
 };
 
-/** The words to record, by group. Each is { text: pointed Hebrew, name: a transliteration for the file name }. */
+/** The words to record, by group. Each is { text: pointed Hebrew, name: a transliteration for the file name (optional) }. */
 const WORDS = {
+  /** Every letter's name, as the letter pages, quick checks and charts say it. */
   async letters() {
     const { courseLetters } = await load('/src/data/alphabet.ts');
     return courseLetters.flatMap((l) => [
       { text: l.hebrewName, name: l.nameTranslit },
       ...(l.taught?.hebrewName ? [{ text: l.taught.hebrewName, name: l.taught.nameTranslit ?? l.nameTranslit }] : []),
     ]);
+  },
+  /** Every vowel mark's name, as the vowel lessons say it, and each vowel's example word (the Reference tables). */
+  async vowels() {
+    const { vowels } = await load('/src/data/alphabet.ts');
+    return vowels.flatMap((v) => [
+      ...(v.hebrewName ? [{ text: v.hebrewName, name: v.nameTranslit }] : []),
+      ...(v.example ? [{ text: v.example.word, name: v.example.translit }] : []),
+    ]);
+  },
+  /** The example words in lesson copy that have a play button: `demo:syllables?word=הָאָרֶץ`. */
+  async examples() {
+    const dir = join(ROOT, 'src/content');
+    return readdirSync(dir, { recursive: true })
+      .filter((file) => file.endsWith('.md'))
+      .flatMap((file) => [...readFileSync(join(dir, file), 'utf8').matchAll(/!\[([^\]]*)\]\(demo:syllables\?word=([^)&\s]+)/g)])
+      // The alt text starts with the word and its transliteration: ![הָאָרֶץ ha'arets split into…]
+      .map(([, alt, word]) => ({ text: decodeURIComponent(word), name: alt.match(/^\S+\s+([a-zẖ'-]+)/i)?.[1] }));
   },
 };
 
@@ -71,9 +91,22 @@ async function load(path) {
 
 const nfc = (s) => s.normalize('NFC');
 
+/** Each bare letter's transliteration, for file names of words with no name given. */
+let letterTranslit = null;
+
+async function consonants(text) {
+  if (!letterTranslit) {
+    const { letters } = await load('/src/data/alphabet.ts');
+    letterTranslit = new Map(letters.map((l) => [stripPoints(l.letter), (l.taught?.translit ?? l.translit).replace("'", '')]));
+  }
+  return [...stripPoints(text)].map((c) => letterTranslit.get(c) ?? (c === ' ' ? '-' : '')).join('');
+}
+
+const stripPoints = (s) => s.normalize('NFD').replace(/[\u0591-\u05C7]/g, '');
+
 /** A file name that reads as the word and is unique to its exact spelling: dalet-3f9a2c.m4a. */
-function fileName(text, name) {
-  const slug = name
+async function fileName(text, name) {
+  const slug = (name ?? (await consonants(text)))
     .normalize('NFD')
     .replace(/[^\x00-\x7f]/g, '')
     .toLowerCase()
@@ -157,7 +190,7 @@ async function main() {
   for (const group of Object.values(WORDS)) {
     for (const { text, name } of await group()) {
       const key = nfc(text);
-      if (!words.has(key)) words.set(key, { text: key, say: nfc(SAY_AS[text] ?? SAY_AS[key] ?? key), file: fileName(key, name) });
+      if (!words.has(key)) words.set(key, { text: key, say: nfc(SAY_AS[text] ?? SAY_AS[key] ?? key), file: await fileName(key, name) });
     }
   }
   // A word on the command line is pointed Hebrew, a file name, or the name before its hash (dalet: both Dalets).
