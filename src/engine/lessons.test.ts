@@ -55,7 +55,7 @@ import {
 } from './lessons';
 import type { SectionDef } from './types';
 import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, isVowelLetter, readLetters, ROUND_SIZES, wordVowelsNote } from './words';
-import { syllableEnd, syllablesIn } from './syllables';
+import { isDoubled, isHardened, splitTranslit, syllableEnd, syllablesIn } from './syllables';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -85,7 +85,7 @@ describe('course', () => {
           ['1.2', 'Letters', 12, []],
           ['1.3', 'Letter Variants', 7, []],
           ['1.4', 'Vowel Marks', 9, []],
-          ['1.5', 'Syllables', 1, []],
+          ['1.5', 'Syllables', 2, []],
         ],
       ],
     ]);
@@ -350,6 +350,24 @@ describe('the Syllables lesson', () => {
   });
 });
 
+describe('the Doubling Dagesh lesson', () => {
+  const exercises = lesson('doubling-dagesh').exercises.flat();
+
+  it('asks about doubled letters and not doubled ones, with hard letters and others at the start of a word', () => {
+    const doubled = exercises.find((e) => e.kind === 'doubled');
+    if (doubled?.kind !== 'doubled') throw new Error('Doubling Dagesh has no Doubled or Not');
+    expect(new Set(doubled.words.map((q) => `${isDoubled(q) ? 'doubled' : 'start'}${isHardened(q.word.parts[q.at]) ? ' hard' : ''}`))).toEqual(new Set(['doubled', 'doubled hard', 'start', 'start hard']));
+  });
+
+  it('then has words to split, most with a doubled letter and one whose dagesh only starts the word', () => {
+    const split = exercises.find((e) => e.kind === 'split');
+    if (split?.kind !== 'split') throw new Error('Doubling Dagesh has no syllable split');
+    expect(split.words.map((w) => splitTranslit(w))).toEqual(['ham-ma-yim', 'ẖay-ya', 'yit-ten', "ba-'a-rets", 'hay-yom', 'ap-po', 'hin-ne', 'hash-sha-ma-yim']);
+    // A letter that isn't doubled gets "{letter} starts the word" when it's split, so that has to be true.
+    for (const w of split.words) w.parts.forEach((p, i) => p.dagesh && !p.dagesh.doubles && expect(i, w.word).toBe(0));
+  });
+});
+
 describe('locked lessons', () => {
   it('keeps Letter Variants and Vowel Marks locked until Sight Reading is complete', () => {
     for (const id of ['shin-sin', 'vowel-marks']) {
@@ -366,7 +384,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2', 'syllables']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2', 'syllables', 'doubling-dagesh']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {

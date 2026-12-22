@@ -91,4 +91,4 @@ Your turn! We'll go through some practice problems to help you learn how to spli
 
 ## Complete
 
-That's syllables! Every one starts with a letter and has one vowel, and it's open or closed depending on how it ends. Coming up next: how syllables tell a vocal Sheva from a silent one.
+That's syllables! Every one starts with a letter and has one vowel, and it's open or closed depending on how it ends. Coming up next: a dagesh that doubles its letter.

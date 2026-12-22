@@ -194,6 +194,14 @@ Split this word into its syllables.
 
 Tap the space between two letters to split the word there. A new syllable starts at every letter with a vowel of its own. Have a go!
 
+## split.untouched-doubled
+
+Tap the space between two letters to split the word there, or tap a doubled letter to split it in two. Have a go!
+
+## split.doubled-hint
+
+To split a doubled letter, tap the letter itself.
+
 ## split.shown
 
 Here's how it splits
@@ -201,6 +209,10 @@ Here's how it splits
 ## split.rule
 
 A new syllable starts at every letter with a vowel of its own. A letter without one stays with the syllable before it.
+
+## split.rule-doubled
+
+A new syllable starts at every letter with a vowel of its own. A doubled letter closes one syllable and starts the next.
 
 ## split.missing
 
@@ -217,6 +229,18 @@ A new syllable starts at every letter with a vowel of its own. A letter without 
 ## split.extra-silent
 
 {letter} is silent here, with no vowel of its own, so it stays in the syllable before it.
+
+## split.missing-doubled
+
+{letter} is doubled, so it closes one syllable and starts the next.
+
+## split.beside-doubled
+
+{letter} is doubled, so the split goes through it. Half closes one syllable, and half starts the next.
+
+## split.extra-single
+
+{letter} starts the word, so its dagesh isn't doubling it.
 
 ## open-closed.prompt
 
@@ -241,6 +265,54 @@ Here's how each one ends
 ## open-closed.closing
 
 {syllable} ends in {letter}, a letter with no vowel, so it's closed.
+
+## doubled.prompt
+
+Is the highlighted letter doubled?
+
+## doubled.shown-yes
+
+Yes, it's doubled
+
+## doubled.shown-no
+
+No, it isn't doubled
+
+## doubled.after-vowel
+
+The dagesh on this {letter} comes right after a vowel, so it doubles the letter.
+
+## doubled.start-hard
+
+This {letter} starts the word, so there's no vowel before it. Its dagesh is only there for its hard sound.
+
+## doubled.start
+
+This {letter} starts the word, so there's no vowel before it. Its dagesh isn't doubling it.
+
+## dagesh-notes.kal-off
+
+No dagesh, so it keeps its soft sound.
+
+## dagesh-notes.kal-on
+
+It sounds different, like a flat.
+
+## dagesh-notes.hazak-off
+
+No dagesh, so you don't hold it.
+
+## dagesh-notes.hazak-on
+
+It sounds the same, but you hold it longer.
+
+## dagesh-notes.credit
+
+Piano note from the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, shortened and retuned, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Letter sounds by [Peter Isotalo](https://commons.wikimedia.org/wiki/File:Bilabial_nasal.ogg) (*b* and *m*, cut, and the held *m* made longer), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and [Nixinova](https://commons.wikimedia.org/wiki/File:Voiced_labio-dental_fricative.ogg) (*v*), via Wikimedia Commons.
+
+## italian-words.credit
+
+Recordings by [Happypheasant](https://commons.wikimedia.org/wiki/File:LL-Q652_(ita)-Happypheasant-nonno.wav), via Lingua Libre and Wikimedia Commons, trimmed, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## quiz.sound-one-prompt
 

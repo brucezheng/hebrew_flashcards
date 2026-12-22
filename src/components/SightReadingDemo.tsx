@@ -60,12 +60,12 @@ const box = (el: Element): Box => {
  * `withVowels`, a letter and its vowel at a time, for a word in Sight Reading
  * Vowels' bank or the exceptions, or null for any other.
  */
-export function demoWordItem(word: string, withVowels = false): WordItem | null {
+export function demoWordItem(word: string, withVowels = false, everyDagesh = false): WordItem | null {
   const table = hasMark(word) ? letterTable(alphabet, AS_WRITTEN) : letterTable(alphabet);
   try {
     if (withVowels) {
       const entry = [...VOWEL_WORDS, ...EXCEPTION_WORDS].find((w) => nfc(w.word) === nfc(word));
-      return entry ? pointedWordItem(entry, letterTable(alphabet, AS_WRITTEN), vowels) : null;
+      return entry ? pointedWordItem(entry, letterTable(alphabet, AS_WRITTEN), vowels, { everyDagesh }) : null;
     }
     return wordItem({ word, count: 0 }, table);
   } catch {

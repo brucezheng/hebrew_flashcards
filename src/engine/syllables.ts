@@ -11,12 +11,17 @@
 // A syllable that ends in a vowel is open (בָּ); one that ends in a letter with
 // no vowel that's said is closed (רֶץ).
 //
+// A letter a dagesh doubles (the מ of הַמַּיִם) is read twice: once closing the
+// syllable before it, and once starting its own (`ham-ma-yim`). So the split goes
+// through it. Where a split goes is a number: `i` is before parts[i], and
+// `through(i)`, halfway to the next, is through parts[i] itself.
+//
 // The word comes read the way Sight Reading Vowels reads it
 // (src/engine/pointedWords.ts): its letters each with their vowel, and how each
 // is typed. A Shuruk at the start of a word (וּ "and") is a syllable of its own,
 // the one syllable that starts with a vowel.
 
-import { nfc, stripPoints } from './hebrew';
+import { DAGESH, nfc, stripPoints } from './hebrew';
 import type { WordItem } from './words';
 
 /**
@@ -33,6 +38,8 @@ export interface SplitPart {
   /** How it's typed (`ba`); '' for a silent letter. */
   translit: string;
   role: SplitRole;
+  /** A letter with a dagesh, which can be split in two whether or not it should be: what the dagesh does, and the letter's two halves. */
+  dagesh?: { doubles: boolean; name: string; halves: [SplitPart, SplitPart] };
 }
 
 export interface SplitWord {
@@ -43,7 +50,7 @@ export interface SplitWord {
   gloss?: string;
   /** Its letters in reading order, each with its vowel. */
   parts: SplitPart[];
-  /** Where it splits: index i means a new syllable starts at parts[i]. Ascending, never 0. */
+  /** Where it splits: index i means a new syllable starts at parts[i], and through(i) that one starts halfway through it. Ascending, never 0. */
   breaks: number[];
 }
 
@@ -55,6 +62,12 @@ export interface Syllable {
   closed: boolean;
 }
 
+/** The split through parts[at], between the two halves of a doubled letter. */
+export const through = (at: number) => at + 0.5;
+
+/** The letters a dagesh gives their hard sound, doubled or not: half of פּ is still פּ. */
+const HARDENED = new Set(['ב', 'כ', 'פ']);
+
 /** Vav as a vowel: Holam vav and Shuruk, as Sight Reading Vowels writes them. */
 const VAV_VOWELS = new Set([nfc('וֹ'), nfc('וּ')]);
 
@@ -64,7 +77,7 @@ export function splitWord(item: WordItem): SplitWord {
   if (!parts || item.pointed?.divine) throw new Error(`Word ${item.word} isn't read letter by letter with its vowels, so it can't be split`);
   const split: SplitPart[] = parts.map((p, i) => {
     const form = item.letters[i].letter;
-    const translit = item.letters[i].translit;
+    const single = item.letters[i].translit;
     const bare = stripPoints(p.letter.letter);
     let role: SplitRole;
     const vavVowel = (j: number) => j < parts.length && VAV_VOWELS.has(nfc(parts[j].letter.letter));
@@ -72,28 +85,49 @@ export function splitWord(item: WordItem): SplitWord {
     // A letter before Holam vav or Shuruk has that for its vowel (טוֹב, the א of הָאוֹר).
     else if ((p.vowel && !p.furtive) || vavVowel(i + 1)) role = 'vowel';
     else if (bare === 'א') role = 'silent';
-    else if ((bare === 'י' || bare === 'ה') && translit === '') role = 'vowel-letter';
+    else if ((bare === 'י' || bare === 'ה') && single === '') role = 'vowel-letter';
     else role = 'closing';
-    return { form, translit, role };
+    if (!p.dagesh) return { form, translit: single, role };
+    // Written twice when it's doubled (`mma`), except a two-letter spelling (שּׁ `sh`): docs/TRANSLITERATION.md.
+    const doubles = p.dagesh === 'doubles';
+    const translit = doubles && p.letter.translit.length === 1 ? p.letter.translit + single : single;
+    const undotted = (s: string) => (HARDENED.has(bare) ? nfc(s) : nfc(s.normalize('NFD').replace(DAGESH, '')));
+    const halves: [SplitPart, SplitPart] = [
+      { form: undotted(p.vowel ? form.normalize('NFD').replace(p.vowel.sign, '') : form), translit: p.letter.translit, role: 'closing' },
+      { form: undotted(form), translit: single, role },
+    ];
+    return { form, translit, role, dagesh: { doubles, name: p.letter.name, halves } };
   });
   if (split[0]?.role !== 'vowel') throw new Error(`Word ${item.word}: its first letter has no vowel, so its first syllable has none`);
-  const breaks = split.flatMap((p, i) => (i > 0 && p.role === 'vowel' ? [i] : []));
-  return { word: item.word, translit: item.translit, gloss: item.gloss, parts: split, breaks };
+  const breaks = split.flatMap((p, i) => (i > 0 && p.role === 'vowel' ? [p.dagesh?.doubles ? through(i) : i] : []));
+  return { word: item.word, translit: split.map((p) => p.translit).join(''), gloss: item.gloss, parts: split, breaks };
 }
 
 /** A word's syllables, split at `breaks` (the right ones by default). */
 export function syllablesIn(word: SplitWord, breaks: number[] = word.breaks): Syllable[] {
-  const starts = [0, ...[...new Set(breaks)].filter((b) => b > 0 && b < word.parts.length).sort((a, b) => a - b)];
-  return starts.map((start, i) => {
-    const parts = word.parts.slice(start, starts[i + 1] ?? word.parts.length);
-    return {
-      parts,
-      form: parts.map((p) => p.form).join(''),
-      translit: parts.map((p) => p.translit).join(''),
-      closed: parts.at(-1)!.role === 'closing',
-    };
+  const at = new Set(breaks);
+  const syllables: SplitPart[][] = [[]];
+  word.parts.forEach((part, i) => {
+    if (i > 0 && at.has(i)) syllables.push([]);
+    if (part.dagesh && at.has(through(i))) {
+      syllables.at(-1)!.push(part.dagesh.halves[0]);
+      syllables.push([part.dagesh.halves[1]]);
+    } else syllables.at(-1)!.push(part);
   });
+  return syllables.map((parts) => ({
+    parts,
+    form: parts.map((p) => p.form).join(''),
+    translit: parts.map((p) => p.translit).join(''),
+    closed: parts.at(-1)!.role === 'closing',
+  }));
 }
+
+/** Everywhere a word can be split, right or not, in reading order: before each letter and, with `letters`, through each one with a dagesh. */
+export const splitPlaces = (word: SplitWord, letters: boolean): number[] =>
+  word.parts.flatMap((p, i) => [...(i > 0 ? [i] : []), ...(letters && p.dagesh ? [through(i)] : [])]);
+
+/** Whether any of a practice's words has a doubled letter, so its letters with a dagesh can be split too. */
+export const hasDoubled = (words: SplitWord[]) => words.some((w) => w.parts.some((p) => p.dagesh?.doubles));
 
 /** How a word reads with a dash between its syllables: `ha-'a-rets`. */
 export const splitTranslit = (word: SplitWord, breaks?: number[]) =>
@@ -106,11 +140,13 @@ export type SplitMark = 'right' | 'close' | 'miss';
 
 /**
  * Something a split got wrong, to teach: 'missing', no split before a letter
- * with a vowel of its own; 'extra', a split before one with none.
+ * with a vowel of its own; 'extra', a split before one with none. For a letter with
+ * a dagesh: 'missing-doubled', a doubled letter left whole; 'beside-doubled', one
+ * split beside, not through; 'extra-single', one split that isn't doubled.
  */
 export interface SplitNote {
-  kind: 'missing' | 'extra';
-  /** Where: the split goes (or doesn't) before parts[at]. */
+  kind: 'missing' | 'extra' | 'missing-doubled' | 'beside-doubled' | 'extra-single';
+  /** Which letter it's about: the split goes (or doesn't) before parts[at], or through it. */
   at: number;
   part: SplitPart;
 }
@@ -130,14 +166,51 @@ export function markSplit(word: SplitWord, picked: number[]): SplitResult {
   const right = new Set(word.breaks);
   const missing = word.breaks.filter((b) => !chosen.has(b));
   const extra = [...chosen].filter((b) => !right.has(b));
-  const notes: SplitNote[] = [
-    ...missing.map((at) => ({ kind: 'missing' as const, at, part: word.parts[at] })),
-    ...extra.map((at) => ({ kind: 'extra' as const, at, part: word.parts[at] })),
-  ].sort((a, b) => a.at - b.at);
-  if (notes.length === 0) return { mark: 'right', notes };
-  const moved = missing.length === 1 && extra.length === 1 && Math.abs(missing[0] - extra[0]) === 1;
-  return { mark: notes.length === 1 || moved ? 'close' : 'miss', notes };
+  if (missing.length + extra.length === 0) return { mark: 'right', notes: [] };
+  const notes = word.parts.flatMap((part, at): SplitNote[] => {
+    const said: SplitNote['kind'][] = [];
+    if (part.dagesh?.doubles) {
+      // One note for the letter, whichever side of it was split and whether or not it was split too.
+      const left = missing.includes(through(at));
+      if (extra.includes(at) || (left && extra.includes(at + 1))) said.push('beside-doubled');
+      else if (left) said.push('missing-doubled');
+    } else {
+      if (missing.includes(at)) said.push('missing');
+      if (extra.includes(at)) said.push('extra');
+      if (extra.includes(through(at))) said.push('extra-single');
+    }
+    return said.map((kind) => ({ kind, at, part }));
+  });
+  const moved = missing.length === 1 && extra.length === 1 && Math.abs(missing[0] - extra[0]) <= 1;
+  return { mark: missing.length + extra.length === 1 || moved ? 'close' : 'miss', notes };
 }
+
+/** A "Doubled or Not" question: a word with one of its letters that have a dagesh picked out. */
+export interface DoubledQuestion {
+  word: SplitWord;
+  /** The letter: word.parts[at]. */
+  at: number;
+}
+
+/**
+ * The question a word asks: whether the dagesh in `letter` doubles it. A word with
+ * one dagesh needs no `letter`. The lessons teach two cases, a dagesh right after a
+ * vowel and one that starts the word; one after a silent Sheva waits for Sheva's own.
+ */
+export function doubledQuestion(word: SplitWord, letter?: string): DoubledQuestion {
+  const dotted = word.parts.flatMap((p, i) => (p.dagesh && (!letter || stripPoints(p.form) === stripPoints(letter)) ? [i] : []));
+  if (dotted.length !== 1) {
+    throw new Error(`Word ${word.word}: ${dotted.length === 0 ? 'no' : 'more than one'} letter with a dagesh${letter ? ` that's ${letter}` : ''} to ask about; write it as "word: letter"`);
+  }
+  const [at] = dotted;
+  if (at > 0 && !word.parts[at].dagesh!.doubles) throw new Error(`Word ${word.word}: the dagesh in ${word.parts[at].form} neither follows a vowel nor starts the word`);
+  return { word, at };
+}
+
+export const isDoubled = ({ word, at }: DoubledQuestion) => word.parts[at].dagesh!.doubles;
+
+/** Whether a letter's dagesh gives it its hard sound (בּ כּ פּ), as well as whatever else it does. */
+export const isHardened = (part: SplitPart) => HARDENED.has(stripPoints(part.form));
 
 /**
  * Whether a split looks like the task wasn't understood rather than the word:
@@ -163,17 +236,17 @@ export function markOpenClosed(word: SplitWord, closed: boolean[]): OpenClosedRe
 /** Why a syllable is open or closed: it ends in its vowel, a silent letter, a vowel letter, or a letter with no vowel. */
 export const syllableEnd = (s: Syllable): SplitRole => s.parts.at(-1)!.role;
 
-/** A split practice (or an open or closed one): the words left to ask, the current one first. */
-export interface SplitPractice {
-  queue: SplitWord[];
+/** A split practice (or an open or closed, or doubled or not, one): the words left to ask, the current one first. */
+export interface SplitPractice<T = SplitWord> {
+  queue: T[];
   correct: number;
   missed: number;
 }
 
-export const startSplitPractice = (words: SplitWord[]): SplitPractice => ({ queue: [...words], correct: 0, missed: 0 });
+export const startSplitPractice = <T = SplitWord>(words: T[]): SplitPractice<T> => ({ queue: [...words], correct: 0, missed: 0 });
 
 /** Past the current word. A miss sends it back `gap` words later. */
-export function advanceSplit(practice: SplitPractice, right: boolean, gap: number): SplitPractice {
+export function advanceSplit<T>(practice: SplitPractice<T>, right: boolean, gap: number): SplitPractice<T> {
   const [current, ...rest] = practice.queue;
   if (!current) return practice;
   if (right) return { ...practice, queue: rest, correct: practice.correct + 1 };

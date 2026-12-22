@@ -11,6 +11,10 @@
 // A missed word comes back a few words later. Nothing is counted but how far
 // through the words it is.
 //
+// In a practice with a doubled letter (הַמַּיִם), each letter with a dagesh is a
+// button too: a tap splits it in two, half in one syllable and half in the next,
+// and another puts it back together.
+//
 // "## Open or Closed" (PageExercise 'open-closed') is the other way round: the
 // word comes split, each syllable with how it reads, and each is to be marked
 // open or closed: a tap marks it open, and the next switches it. Its feedback
@@ -28,14 +32,17 @@ import { nfc, stripPoints } from '../engine/hebrew';
 import { progressThrough, RETRY_GAP } from '../engine/lessons';
 import {
   advanceSplit,
+  hasDoubled,
   isUntouched,
   markOpenClosed,
   markSplit,
   syllableEnd,
+  splitPlaces,
   splitTranslit,
   splitWord,
   startSplitPractice,
   syllablesIn,
+  through,
   type SplitMark,
   type SplitNote,
   type SplitPart,
@@ -65,7 +72,7 @@ export function SyllableRow({ syllables }: { syllables: Syllable[] }) {
 }
 
 /** Over a practice: its title, how far through it is (see progressThrough), and the bar. */
-function SessionHead({ title, answered, left }: { title: string; answered: number; left: number }) {
+export function SessionHead({ title, answered, left }: { title: string; answered: number; left: number }) {
   const { current, total, fraction } = progressThrough(answered, left);
   return (
     <>
@@ -83,7 +90,7 @@ function SessionHead({ title, answered, left }: { title: string; answered: numbe
 }
 
 /** Enter (or Space) on the page: check, then continue. A button reached with Tab keeps them for its own click. */
-const ownKey = (e: KeyboardEvent) => e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible');
+export const ownKey = (e: KeyboardEvent) => e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible');
 
 /** The number keys a question takes, for the keys hint: 1–4, or just 1. */
 function NumberKeys({ last }: { last: number }) {
@@ -158,22 +165,36 @@ function LetterTile({ part }: { part: SplitPart }) {
 /** Why one split is off, as a sentence (split.missing and the like), with the letter it's before. */
 function noteText(note: SplitNote): string {
   const key: UiKey =
-    note.kind === 'missing'
-      ? 'split.missing'
-      : note.part.role === 'vowel-letter'
-        ? 'split.extra-vowel-letter'
-        : note.part.role === 'silent'
-          ? 'split.extra-silent'
-          : 'split.extra-closing';
-  return ui(key).text.replaceAll('{letter}', note.part.form);
+    note.kind !== 'missing' && note.kind !== 'extra'
+      ? `split.${note.kind}`
+      : note.kind === 'missing'
+        ? 'split.missing'
+        : note.part.role === 'vowel-letter'
+          ? 'split.extra-vowel-letter'
+          : note.part.role === 'silent'
+            ? 'split.extra-silent'
+            : 'split.extra-closing';
+  // About its dagesh, not its vowel: the letter without one (מּ).
+  const form = note.kind === 'missing' || note.kind === 'extra' ? note.part.form : withoutVowel(note.part.form);
+  return ui(key).text.replaceAll('{letter}', form);
 }
+
+/** A letter with its dagesh and shin or sin dot, but no vowel mark: מַּ is מּ. */
+const withoutVowel = (form: string) => nfc(form.normalize('NFD').replace(/[\u05B0-\u05BB\u05C7]/g, ''));
 
 /**
  * The word in a box, where Sight Reading has its text box: its letters with a gap
- * between each two, each gap a button that splits the word there. Once
- * answered, it's the word the way it was split.
+ * between each two, each gap a button that splits the word there. With `letters`,
+ * so is each letter with a dagesh, which comes apart in two. Once answered, it's
+ * the word the way it was split.
  */
-function SplitBox({ word, picked, phase, state, onToggle }: { word: SplitWord; picked: number[]; phase: Phase; state: string; onToggle: (at: number) => void }) {
+function SplitBox({ word, picked, phase, state, letters, onToggle }: { word: SplitWord; picked: number[]; phase: Phase; state: string; letters: boolean; onToggle: (at: number) => void }) {
+  // Numbered from the right, the way the word reads, for the number keys.
+  const places = splitPlaces(word, letters);
+  const keyFor = (at: number) => {
+    const n = places.indexOf(at) + 1;
+    return n <= 9 && <kbd className="split-gap-key">{n}</kbd>;
+  };
   return (
     <div className={`split-box split-word ${state}`} lang="he" dir="rtl" role="group" aria-label="The word, with a gap between each two letters">
       {word.parts.map((part, i) => (
@@ -188,16 +209,36 @@ function SplitBox({ word, picked, phase, state, onToggle }: { word: SplitWord; p
                 data-gap={i}
                 onClick={() => onToggle(i)}
               >
-                {/* Numbered from the right, the way the word reads, for the number keys. */}
-                {i <= 9 && <kbd className="split-gap-key">{i}</kbd>}
+                {keyFor(i)}
               </button>
             ) : (
               picked.includes(i) && <span className="split-cut" aria-hidden="true" />
             ))}
-          <span className="split-part he">{part.form}</span>
+          <SplitLetter part={part} at={through(i)} inTwo={picked.includes(through(i))} tappable={letters && phase === 'asking'} hint={keyFor(through(i))} onToggle={onToggle} />
         </Fragment>
       ))}
     </div>
+  );
+}
+
+/** A letter in the box: whole, or the two halves it was split in. With a dagesh, it's a button that does that. */
+function SplitLetter({ part, at, inTwo, tappable, hint, onToggle }: { part: SplitPart; at: number; inTwo: boolean; tappable: boolean; hint: ReactNode; onToggle: (at: number) => void }) {
+  const letter =
+    inTwo && part.dagesh ? (
+      <>
+        <span className="split-part he">{part.dagesh.halves[0].form}</span>
+        <span className="split-cut" aria-hidden="true" />
+        <span className="split-part he">{part.dagesh.halves[1].form}</span>
+      </>
+    ) : (
+      <span className="split-part he">{part.form}</span>
+    );
+  if (!part.dagesh || !tappable) return letter;
+  return (
+    <button type="button" className={`split-through ${inTwo ? 'picked' : ''}`} aria-pressed={inTwo} aria-label={`Split ${part.form} in two`} data-gap={at} onClick={() => onToggle(at)}>
+      {letter}
+      {hint}
+    </button>
   );
 }
 
@@ -209,7 +250,7 @@ const SPLIT_MARKS = {
   shown: { label: 'Split here', mark: '' },
 };
 
-/** The word's letters, with a mark at each split: right, extra or missing. Where it splits, after "I don't know". */
+/** The word's letters, with a mark at each split: right, extra or missing. Where it splits, after "I don't know". A letter split in two, or that should be, is two tiles. */
 function MarkedSplits({ word, picked, phase }: { word: SplitWord; picked: number[]; phase: Phase }) {
   const markAt = (at: number): keyof typeof SPLIT_MARKS | null => {
     const splits = word.breaks.includes(at);
@@ -217,15 +258,23 @@ function MarkedSplits({ word, picked, phase }: { word: SplitWord; picked: number
     if (picked.includes(at)) return splits ? 'right' : 'extra';
     return splits ? 'missing' : null;
   };
+  const tiles = word.parts.flatMap((part, i): { part: SplitPart; at: number }[] =>
+    part.dagesh && markAt(through(i))
+      ? [
+          { part: part.dagesh.halves[0], at: i },
+          { part: part.dagesh.halves[1], at: through(i) },
+        ]
+      : [{ part, at: i }],
+  );
   return (
     <ol className="split-marks" dir="rtl" aria-label="Letter by letter, with each split" data-testid="split-marks">
-      {word.parts.map((part, i) => {
-        const at = i > 0 ? markAt(i) : null;
+      {tiles.map(({ part, at }) => {
+        const mark = at > 0 ? markAt(at) : null;
         return (
-          <Fragment key={i}>
-            {at && (
-              <li className={`split-mark ${at}`} data-state={at} aria-label={SPLIT_MARKS[at].label}>
-                <span aria-hidden="true">{SPLIT_MARKS[at].mark}</span>
+          <Fragment key={at}>
+            {mark && (
+              <li className={`split-mark ${mark}`} data-state={mark} aria-label={SPLIT_MARKS[mark].label}>
+                <span aria-hidden="true">{SPLIT_MARKS[mark].mark}</span>
               </li>
             )}
             <li className="split-letter">
@@ -249,9 +298,12 @@ export function SyllableSplitSession({ title, words, header, onFinish }: { title
   const word = practice.queue[0];
   const asking = phase === 'asking';
   const result = markSplit(word, picked);
+  /** Whether letters with a dagesh can be split too: only once a practice has a doubled one. */
+  const doubling = useMemo(() => hasDoubled(words), [words]);
+  const places = splitPlaces(word, doubling);
 
   const toggle = (at: number) => {
-    if (!asking || at < 1 || at >= word.parts.length) return;
+    if (!asking) return;
     setEverSplit(true);
     setNudge(false);
     setPicked((now) => (now.includes(at) ? now.filter((b) => b !== at) : [...now, at]));
@@ -278,12 +330,12 @@ export function SyllableSplitSession({ title, words, header, onFinish }: { title
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
       const n = Number(e.key);
-      if (asking && Number.isInteger(n) && n >= 1 && n < word.parts.length) {
+      if (asking && Number.isInteger(n) && n >= 1 && n <= places.length) {
         e.preventDefault();
-        toggle(n);
+        toggle(places[n - 1]);
       } else if (e.key === 'Enter' || e.key === ' ') {
         // A button reached with Tab: its own click. But Enter on a gap checks, as everywhere else (Space or a click splits there).
-        const onGap = e.target instanceof Element && e.target.closest('.split-gap') !== null && e.key === 'Enter';
+        const onGap = e.target instanceof Element && e.target.closest('.split-gap, .split-through') !== null && e.key === 'Enter';
         if (!onGap && ownKey(e)) return;
         e.preventDefault();
         if (asking) check();
@@ -300,21 +352,23 @@ export function SyllableSplitSession({ title, words, header, onFinish }: { title
       {header}
       <div className="card quiz-card split-card" data-answer={word.breaks.join(' ')}>
         <Markdown copy={ui('split.prompt')} className="quiz-prompt" />
-        <SplitBox word={word} picked={picked} phase={phase} state={boxState(phase, result.mark)} onToggle={toggle} />
+        <SplitBox word={word} picked={picked} phase={phase} state={boxState(phase, result.mark)} letters={doubling} onToggle={toggle} />
+        {/* On the first word only, and not over the note that says the same. */}
+        {doubling && asking && !nudge && practice.correct + practice.missed === 0 && <Markdown copy={ui('split.doubled-hint')} className="split-hint" />}
         <AnswerButtons asking={asking} onCheck={check} onGiveUp={giveUp} onContinue={proceed} />
         {nudge && (
           <div className="feedback hint" role="status" data-testid="split-nudge">
-            <Markdown copy={ui('split.untouched')} />
+            <Markdown copy={ui(doubling ? 'split.untouched-doubled' : 'split.untouched')} />
           </div>
         )}
         {!asking && (
-          <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="split.shown" notes={phase === 'shown' ? [ui('split.rule').text] : result.notes.map(noteText)}>
+          <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="split.shown" notes={phase === 'shown' ? [ui(hasDoubled([word]) ? 'split.rule-doubled' : 'split.rule').text] : result.notes.map(noteText)}>
             <MarkedSplits word={word} picked={picked} phase={phase} />
           </SplitFeedback>
         )}
       </div>
       <p className="keys-hint">
-        <NumberKeys last={word.parts.length - 1} /> split · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
+        <NumberKeys last={places.length} /> split · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>
     </div>
   );
@@ -468,7 +522,7 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
 
 /** A word from Sight Reading Vowels' bank split into its syllables, or null if it can't be. */
 export function demoSplitWord(word: string): SplitWord | null {
-  const item = demoWordItem(nfc(word), true);
+  const item = demoWordItem(nfc(word), true, true);
   if (!item) return null;
   try {
     return { ...splitWord(item), gloss: POINTED_GLOSSES[nfc(word)] ?? GLOSSES[stripPoints(word)] };

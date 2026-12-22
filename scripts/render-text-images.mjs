@@ -67,12 +67,33 @@
 // per alphabet (headed by its `label`), so each letter sits next to itself in the
 // other alphabet.
 
+// An image with `notes` shows notes on a staff, left to right with an arrow between
+// them, each over its `name`: a B, with a `flat` in front or a hollow head (`half`), which
+// is in red. A note can have a row under it: a letter (`text`, its dagesh in red) over
+// its name (`letter`) and `sound`, or how many `beats` it lasts, as bars.
+
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PALEO_HEBREW_GLYPHS } from '../src/data/paleoHebrewGlyphs.ts';
 
 const IMAGES = [
+  // Doubling Dagesh: a dagesh changes a letter's sound the way a flat changes a note's.
+  {
+    file: 'dagesh-flat.png',
+    notes: [
+      { name: 'B', text: 'ב', letter: 'Vet', sound: 'v' },
+      { name: 'B flat', flat: true, text: 'בּ', letter: 'Bet', sound: 'b' },
+    ],
+  },
+  // Doubling Dagesh: the same note, held twice as long.
+  {
+    file: 'quarter-half-note.png',
+    notes: [
+      { name: 'quarter note', beats: 1 },
+      { name: 'half note', half: true, beats: 2 },
+    ],
+  },
   // Vowel Marks: a vowel mark sits under its letter the way the subscript 2 sits in H₂O.
   {
     file: 'vowel-mark-subscript.png',
@@ -564,7 +585,29 @@ function scriptsCard({ text, rows, names, caption, byLetter }) {
   return `<div class="card scripts"><div class="grid" dir="rtl" style="grid-template-columns: repeat(${letters.length}, 112px) auto">${cells}${nameRow}</div>${captionDiv}</div>`;
 }
 
-function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, flow, scripts }) {
+/** Notes side by side (see `notes` at the top): each a B on the middle line of a staff, which stops either side of a hollow head. */
+function notesCard(notes) {
+  const head = (style) => `<ellipse cx="56" cy="42" rx="7.4" ry="5.2" transform="rotate(-20 56 42)" stroke-width="2.2" ${style}/>`;
+  const staff = ({ flat, half }) => `<svg class="staff" viewBox="0 12 104 70">
+    ${[22, 32, 42, 52, 62].map((y) => `<path d="M2 ${y}H${half && y === 42 ? '49M63 42H' : ''}102" stroke="#6b665e" stroke-width="1"/>`).join('')}
+    ${flat ? `<path d="M0 14V51C6 47 11 42 10 37.5C9 33 3 34 0 38" transform="translate(30 0)" fill="none" stroke="${RED}" stroke-width="2.4" stroke-linejoin="round"/>` : ''}
+    <line x1="49" x2="49" y1="44" y2="78" stroke="#1f1d1a" stroke-width="2.2"/>
+    ${half ? head(`fill="none" stroke="${RED}"`) : head('fill="#1f1d1a" stroke="#1f1d1a"')}</svg>`;
+  const arrow = '<svg class="to" viewBox="0 0 40 24"><path d="M4 12H33M25 4l9 8-9 8" fill="none" stroke="#6b665e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const row = (cells) => `<div class="notes-row">${cells.join(arrow)}</div>`;
+  const rows = [
+    row(notes.map(staff)),
+    `<div class="notes-row">${notes.map((n) => `<div class="cell"><div class="name">${escape(n.name)}</div>${n.beats ? `<div class="beats">${`<span style="background:${n.half ? RED : '#1f1d1a'}"></span>`.repeat(n.beats)}</div><div class="sound">${n.beats} beat${n.beats > 1 ? 's' : ''}</div>` : ''}</div>`).join('<div class="to"></div>')}</div>`,
+  ];
+  if (notes[0].text) {
+    rows.push(row(notes.map((n) => `<div class="cell he" lang="he">${redMarks(n.text)}</div>`)));
+    rows.push(`<div class="notes-row">${notes.map((n) => `<div class="cell"><div class="name">${n.letter}</div><div class="sound">${n.sound}</div></div>`).join('<div class="to"></div>')}</div>`);
+  }
+  return `<div class="card notes">${rows.join('')}</div>`;
+}
+
+function card({ text, hebrew, marks, pairs, words, sounds, filled, lookalikes, flow, scripts, notes }) {
+  if (notes) return notesCard(notes);
   if (scripts) return scriptsCard(scripts);
   if (flow) return flowCard(flow);
   if (lookalikes) {
@@ -688,6 +731,15 @@ for (const image of IMAGES.filter((image) => !only.length || only.includes(image
       .lookalikes.many .item { min-width: 0; }
       .lookalikes.many .guide { left: 0; right: 0; }
       .lookalikes .caption { font-size: 26px; color: #6b665e; font-style: italic; margin-top: 16px; }
+      .notes { line-height: 1.3; }
+      .notes-row { display: flex; justify-content: center; align-items: center; gap: 24px; }
+      .notes .staff, .notes .cell { width: 230px; }
+      .notes .to { width: 72px; }
+      .notes .name { font-size: 28px; }
+      .notes .sound { font-size: 26px; color: #6b665e; }
+      .notes .he { font-size: 130px; line-height: 1.2; margin-top: 12px; }
+      .notes .beats { display: flex; gap: 6px; margin-top: 14px; }
+      .notes .beats span { width: 72px; height: 16px; border-radius: 4px; }
       .flow { line-height: 1.3; }
       .flow .box { border: 1.5px solid #1f1d1a; border-radius: 12px; }
       .flow .question { width: fit-content; margin: 0 auto; padding: 10px 24px; font-size: 24px; }

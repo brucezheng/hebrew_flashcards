@@ -185,7 +185,11 @@ const OUTLINE: SectionOrder[] = [
         id: 'syllables',
         // How a word splits into syllables, which is what tells a vocal Sheva from a silent one and a doubling dagesh from the
         // dagesh already taught. The first lesson splits words with neither, so every syllable closes at the end of its word.
-        lessons: [{ id: 'syllables', kind: 'reading', requires: 'transliteration' }],
+        lessons: [
+          { id: 'syllables', kind: 'reading', requires: 'transliteration' },
+          // Then a dagesh that doubles its letter, which closes one syllable and starts the next. Its words have no Sheva yet.
+          { id: 'doubling-dagesh', kind: 'reading', requires: 'transliteration' },
+        ],
       },
     ],
   },
@@ -221,6 +225,7 @@ const EXERCISE_SECTIONS: { heading: RegExp; kind: PageExercise['kind'] }[] = [
   { heading: /^Vowel Chart(?::|$)/, kind: 'chart' },
   { heading: /^Syllable Split(?::|$)/, kind: 'split' },
   { heading: /^Open or Closed(?::|$)/, kind: 'open-closed' },
+  { heading: /^Doubled or Not(?::|$)/, kind: 'doubled' },
 ];
 /** In any lesson, the text on its "Lesson complete" screen. */
 const COMPLETE_SECTION = 'Complete';
@@ -259,6 +264,9 @@ function parseList(text: string): string[] {
     });
 }
 
+/** A word for the syllable practices, as Sight Reading Vowels reads it: one from its bank brings how its Shevas are said. */
+const pointedEntry = (word: string): WordBankEntry => SPLIT_WORDS.get(nfc(word)) ?? { word: nfc(word), count: 0, shevas: '', gloss: GLOSSES[stripPoints(word)] };
+
 /** What an exercise section asks, read from its text. Throws on a line that doesn't fit. */
 function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
   switch (kind) {
@@ -271,9 +279,16 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
       return { kind, source };
     case 'split':
     case 'open-closed': {
-      // Read the way Sight Reading Vowels reads them: a word from its bank brings how its Shevas are said.
-      const words = parseList(source.text).map((word) => SPLIT_WORDS.get(nfc(word)) ?? { word: nfc(word), count: 0, shevas: '', gloss: GLOSSES[stripPoints(word)] });
+      const words = parseList(source.text).map(pointedEntry);
       return kind === 'split' ? { kind, source, words } : { kind, source, words };
+    }
+    case 'doubled': {
+      // "- word", or "- word: letter" for a word with more than one dagesh.
+      const words = parseList(source.text).map((line) => {
+        const [word, letter] = line.split(':').map((s) => s.trim());
+        return { ...pointedEntry(word), ...(letter ? { letter: nfc(letter) } : {}) };
+      });
+      return { kind, source, words };
     }
     case 'words':
       // A word's meaning is its unpointed spelling's, from src/data/glosses.ts. A word from

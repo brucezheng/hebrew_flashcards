@@ -477,7 +477,7 @@ function VowelDots({ vowel }: { vowel: VowelEntry }) {
  * An on/off switch: a track with a thumb that slides. `children` names the on
  * side, on the right; `before`, when given, names the off side, on the left.
  */
-function Switch({ on, onChange, label, before, children }: { on: boolean; onChange: (on: boolean) => void; label: string; before?: string; children: ReactNode }) {
+export function Switch({ on, onChange, label, before, children }: { on: boolean; onChange: (on: boolean) => void; label: string; before?: string; children: ReactNode }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} className="vowel-switch" onClick={() => onChange(!on)}>
       {before && <span className={on ? 'vowel-switch-label' : 'vowel-switch-label is-on'}>{before}</span>}
