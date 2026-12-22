@@ -431,6 +431,17 @@ function readAsOthers(item: WordItem, answer: string, others: Map<string, WordLe
   return readings && readings.length > 0 ? readings : null;
 }
 
+/**
+ * The letter whose note explains a mix-up: the one read as its look-alike, as
+ * the breakdown shows it. In a word read with its vowels that's the letter
+ * with its vowel (חַ, for ח read as ה), though the mix-up is between the bare
+ * letters. Null when that letter lined up as read right, so it has no note.
+ */
+export function mixUpReading(item: WordItem, readings: LetterReading[], mixUp: MixUp): LetterReading | null {
+  const bare = (r: LetterReading, i: number) => item.pointed?.parts[i].letter ?? r.letter;
+  return readings.find((r, i) => !r.right && bare(r, i).letter === mixUp.letter.letter) ?? null;
+}
+
 /** The heading of a pair's hint in src/content/look-alikes.md: its two letters in Unicode order. */
 export function lookAlikeKey(a: string, b: string): string {
   return [nfc(a), nfc(b)].sort().join(' ');

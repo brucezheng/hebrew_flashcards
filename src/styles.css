@@ -5454,7 +5454,6 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
 
 .streak-up {
   position: relative;
-  z-index: 91; /* above the confetti */
   display: flex;
   align-items: center;
   gap: 1rem;

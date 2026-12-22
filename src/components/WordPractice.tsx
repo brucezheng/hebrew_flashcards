@@ -16,6 +16,7 @@ import {
   isVowelLetter,
   isRoundOver,
   lookAlikeKey,
+  mixUpReading,
   readingsOf,
   readLetters,
   specialCharacters,
@@ -255,7 +256,7 @@ function WordFeedback({
     .map((r) => r.letter)
     .filter((l) => !seen.has(l.letter) && seen.add(l.letter));
   // A near miss is explained in its letter's note (or on its own, should that letter have lined up as read right).
-  const mixUpNoted = !!mixUp && seen.has(mixUp.letter.letter);
+  const mixUpAt = mixUp && mixUpReading(item, readings, mixUp)?.letter.letter;
   const yodNoted = shapes && seen.has(YOD);
   return (
     <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
@@ -280,7 +281,7 @@ function WordFeedback({
           ))}
         </ol>
       )}
-      {mixUp && !mixUpNoted && <MixUpNote mixUp={mixUp} />}
+      {mixUp && !mixUpAt && <MixUpNote mixUp={mixUp} />}
       {slip && <VowelSlipNote item={item} slip={slip} />}
       {furtive && <FurtiveNote item={item} part={furtive} />}
       {shapes && !yodNoted && <YodNote />}
@@ -290,7 +291,7 @@ function WordFeedback({
             <li key={l.letter}>
               <LetterNote
                 letter={l}
-                mixUp={mixUp?.letter.letter === l.letter ? mixUp : null}
+                mixUp={mixUpAt === l.letter ? mixUp : null}
                 yod={shapes && l.letter === YOD}
                 divine={!!item.pointed?.divine}
               />
@@ -369,9 +370,9 @@ function LetterNote({
             {/* The two side by side, the same size, so the difference shows. */}
             <div className="compare">
               <figure>
-                <He>{letter.letter}</He>
+                <He>{mixUp.letter.letter}</He>
                 <figcaption>
-                  {letter.name} <span className="word-translit">{readingsOf(letter).join('/')}</span>
+                  {mixUp.letter.name} <span className="word-translit">{readingsOf(mixUp.letter).join('/')}</span>
                 </figcaption>
               </figure>
               <figure className="yours">
