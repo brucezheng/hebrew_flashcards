@@ -157,6 +157,16 @@ function pickVoice(wanted) {
   return found;
 }
 
+/** The voice --list compares recordings against: the one a run here would record with. Where that can't be known (off a Mac, or with no Carmit installed) it is null, and the voice isn't compared. */
+function listVoice(wanted, onMac) {
+  if (wanted || !onMac) return wanted;
+  try {
+    return pickVoice(null);
+  } catch {
+    return null;
+  }
+}
+
 const hebrew = (voices) => voices.filter((v) => /^(he|iw)/i.test(v.lang)).map((v) => v.name).join(', ') || 'none';
 
 /** Record one word to public/audio/words/<file>: say to AIFF, then afconvert to AAC. */
@@ -202,10 +212,10 @@ async function main() {
 
   const sources = readJson(SOURCES);
   const onMac = process.platform === 'darwin';
-  const voice = onMac && !opts.list ? pickVoice(opts.voice) : (opts.voice ?? VOICES[0]);
+  const voice = opts.list ? listVoice(opts.voice, onMac) : onMac ? pickVoice(opts.voice) : opts.voice;
   const isCurrent = (w) => {
     const s = sources[w.file];
-    return s && s.text === w.text && s.say === w.say && s.voice === voice && s.rate === opts.rate && existsSync(join(OUT, w.file));
+    return s && s.text === w.text && s.say === w.say && (!voice || s.voice === voice) && s.rate === opts.rate && existsSync(join(OUT, w.file));
   };
 
   if (opts.list) {
