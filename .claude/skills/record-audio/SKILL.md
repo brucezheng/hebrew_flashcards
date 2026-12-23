@@ -20,7 +20,10 @@ or commit the key, or ask for it in chat. How it works is in the header of
    say a recording sounds right.
 5. For each word they say is misread, change its line in `SOUNDS`, run `npm run audio`
    again (only that word is recorded again), and have them listen again.
-6. `npm test` checks that every file the manifest names is there.
+6. If a recorded word is one a lesson shows with `demo:syllables?word=`, run
+   `uv run scripts/syllable-times.py`, so its syllables light up in time with the new recording.
+7. `npm test` checks that every file the manifest names is there.
 
-Commit `public/audio/words/` together with `public/audio/manifest.json`, so the manifest
+Commit `public/audio/words/` together with `public/audio/manifest.json` (and
+`src/data/syllableTimes.json`, if it changed), so the manifest
 never names a file that isn't committed.

@@ -51,6 +51,8 @@ import {
   type SplitWord,
   type Syllable,
 } from '../engine/syllables';
+import { speaker } from '../audio/speaker';
+import { syllableAt } from '../audio/syllableTimes';
 import type { DemoProps } from './demos';
 import { He, PlayButton, RedVowel } from './Hebrew';
 import { demoWordItem } from './SightReadingDemo';
@@ -65,15 +67,16 @@ function RedSheva({ text, className }: { text: string; className: string }) {
 /**
  * A word's syllables side by side, right to left: each with how it reads, and
  * open or closed. A Sheva is red, as is the `e` it's said as, with a tag under
- * its syllable saying whether it's vocal or silent.
+ * its syllable saying whether it's vocal or silent. While the word is being said,
+ * `saying` is the syllable it's on, and the others fade back.
  */
-export function SyllableRow({ syllables }: { syllables: Syllable[] }) {
+export function SyllableRow({ syllables, saying = null }: { syllables: Syllable[]; saying?: number | null }) {
   return (
     <ol className={`syllable-row${syllables.some(shevaIn) ? ' with-shevas' : ''}`} data-testid="syllable-row">
       {syllables.map((s, i) => {
         const sheva = shevaIn(s);
         return (
-          <li key={i} className={`syllable ${s.closed ? 'closed' : 'open'}`}>
+          <li key={i} className={`syllable ${s.closed ? 'closed' : 'open'}${saying !== null && saying !== i ? ' unsaid' : ''}`}>
             <RedSheva text={s.form} className="syllable-he" />
             {/* Plain, not boxed like a single sound: every syllable here reads the same way. */}
             <span className="syllable-translit">
@@ -561,17 +564,23 @@ export function demoSplitWord(word: string): SplitWord | null {
   }
 }
 
-/** `demo:syllables?word=הָאָרֶץ`: the word whole, then split into its syllables. */
+/**
+ * `demo:syllables?word=הָאָרֶץ`: the word whole, then split into its syllables.
+ * Playing it steps through the syllables as they're said, in a recording whose
+ * times are known (src/data/syllableTimes.json).
+ */
 export function SyllablesDemo({ alt, params }: DemoProps) {
   const word = useMemo(() => demoSplitWord(params.word ?? ''), [params.word]);
+  const [saying, setSaying] = useState<number | null>(null);
   if (!word) return null;
+  const play = () => speaker.speakTimed(word.word, (seconds) => setSaying(seconds === null ? null : syllableAt(word.word, seconds)));
   return (
     <figure className="syllables-demo" aria-label={alt}>
       <p className="syllables-demo-word">
         <RedSheva text={word.word} className="syllables-demo-he" /> <span className="word-translit">{word.translit}</span>
-        {word.gloss && <span className="muted"> "{word.gloss}"</span>} <PlayButton text={word.word} />
+        {word.gloss && <span className="muted"> "{word.gloss}"</span>} <PlayButton text={word.word} onPlay={play} />
       </p>
-      <SyllableRow syllables={syllablesIn(word)} />
+      <SyllableRow syllables={syllablesIn(word)} saying={saying} />
     </figure>
   );
 }

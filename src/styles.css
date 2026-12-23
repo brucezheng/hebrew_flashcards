@@ -7302,6 +7302,13 @@ tbody th {
   border: 2px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
+  /* Short: a syllable can be said in 0.15 seconds. */
+  transition: opacity 80ms linear;
+}
+
+/* While the word plays, the syllables not being said. */
+.syllable.unsaid {
+  opacity: 0.3;
 }
 
 .syllable.open {

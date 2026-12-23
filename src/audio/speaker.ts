@@ -75,7 +75,7 @@ export class Speaker {
   private audio: HTMLAudioElement | null = null;
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private generation = 0;
-  /** Ends the speakEach run that is playing, if there is one. */
+  /** Ends the speakEach run or speakTimed text that is playing, if there is one. */
   private sequenceEnd: (() => void) | null = null;
   private version = 0;
   private searching = true;
@@ -169,6 +169,30 @@ export class Speaker {
       this.say(texts[i], () => this.later(SEQUENCE_GAP_MS, () => (this.failures !== failuresBefore ? end() : step(i + 1))));
     };
     step(0);
+  }
+
+  /**
+   * Say a text, following its recording: `onTime` gets how far into it playback
+   * is, in seconds, every frame, then null once it has ended or anything else is
+   * played. Speech synthesis has no such time, so it only gets the null.
+   */
+  speakTimed(text: string, onTime: (seconds: number | null) => void): void {
+    this.endSequence();
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      if (this.sequenceEnd === end) this.sequenceEnd = null;
+      onTime(null);
+    };
+    this.sequenceEnd = end;
+    this.say(text, end);
+    const tick = () => {
+      if (ended) return;
+      if (this.audio) onTime(this.audio.currentTime);
+      requestAnimationFrame(tick);
+    };
+    tick();
   }
 
   /** Stop whatever is playing. Returns true if something was cancelled. */
