@@ -7410,6 +7410,25 @@ tbody th {
   border-style: dashed;
 }
 
+/* Once checked, each in its own answer's colour, in place of open's or closed's. */
+.open-closed-syllable.right {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--surface));
+}
+
+.open-closed-syllable.wrong {
+  border-color: var(--again);
+  background: color-mix(in srgb, var(--again) 14%, var(--surface));
+}
+
+.open-closed-syllable.right .syllable-kind {
+  color: var(--good);
+}
+
+.open-closed-syllable.wrong .syllable-kind {
+  color: var(--again);
+}
+
 .open-closed-unset {
   text-transform: none;
   letter-spacing: normal;
