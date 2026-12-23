@@ -2,8 +2,8 @@
 // transliteration letter by letter (אלהים → 'lhym). It goes in rounds of a few
 // words, asked once each, short and common ones first (or shuffled, for a
 // practice that asks for it; see WordOrder). Each round draws fresh
-// words, more common words more often, after any missed in earlier rounds:
-// a missed word comes back in the next round, in that round's order.
+// words, more common words more often. A missed word comes back a few words
+// later in the same round, until it's read right.
 
 import { isMark, nfc } from './hebrew';
 import { shuffle } from './srs';
@@ -513,22 +513,22 @@ export const ROUNDS_TO_COMPLETE = 5;
 /** The first rounds, planned so that between them they ask every letter (plannedRounds). Later ones are drawn at random. */
 export const PLANNED_ROUNDS = 2;
 
-/** One round: each word asked once. */
+/** One round: each word asked until it's read right. */
 export interface WordPractice {
   /**
-   * The round's questions, in the order asked: its words, then letters to
-   * practise again (see answerWord), each on its own as a one-letter item.
+   * The round's questions, in the order asked: its words (missed ones asked
+   * again among them), then letters to practise again (see answerWord), each
+   * on its own as a one-letter item.
    */
   words: WordItem[];
   /**
-   * How many of `words` are the round's words; those after are letters. 0 in
-   * a letters practice, where every question is a letter on its own.
+   * How many of `words` are the round's words, missed ones asked again
+   * included; those after are letters. 0 in a letters practice, where every
+   * question is a letter on its own.
    */
   wordCount: number;
   /** How many have been answered; words[answered] is the current one. */
   answered: number;
-  /** Words answered wrong this round (not letters: they're practised in the round). */
-  missed: string[];
   /** How much reading the round has had (see answerWord). */
   reading: Reading;
 }
@@ -743,30 +743,21 @@ export function roundPlan(
 
 /**
  * A round of words, easiest first (see easiestFirst) or shuffled (`order`). With a plan: its
- * required words, then words missed earlier (as many as fit), then its filler.
- * Without one: the missed words, then fresh ones picked from the bank, by the
- * `root` of how often they occur (see pickWords).
+ * required words, then its filler. Without one (or to fill it out): fresh
+ * words picked from the bank, by the `root` of how often they occur (see pickWords).
  */
 export function startWordPractice(
   bank: WordItem[],
-  carried: string[] = [],
   random: Random = Math.random,
   count = WORDS_PER_SESSION,
   plan?: PlannedRound,
   { order = 'easiest-first', root = FREQUENCY_ROOT }: { order?: WordOrder; root?: number } = {},
 ): WordPractice {
-  const byWord = new Map(bank.map((item) => [item.word, item]));
-  const required = plan?.required ?? [];
-  const again = carried
-    .flatMap((w) => byWord.get(nfc(w)) ?? [])
-    .filter((w) => !required.includes(w))
-    .slice(0, Math.max(0, count - required.length));
-  const filler = (plan?.filler ?? []).filter((w) => !again.includes(w));
-  const chosen = [...required, ...again, ...filler].slice(0, count);
+  const chosen = [...(plan?.required ?? []), ...(plan?.filler ?? [])].slice(0, count);
   const rest = bank.filter((item) => !chosen.includes(item));
   const picked = [...chosen, ...pickWords(rest, count - chosen.length, random, root)];
   const words = order === 'shuffled' ? shuffle(picked, random) : picked.sort(easiestFirst);
-  return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
+  return { words, wordCount: words.length, answered: 0, reading: { words: 0, letters: 0, ms: 0 } };
 }
 
 /**
@@ -774,16 +765,16 @@ export function startWordPractice(
  * in a random order, each asked as a letter on its own (see isLetterQuestion).
  */
 export function startLetterPractice(bank: WordItem[], random: Random = Math.random): WordPractice {
-  return { words: shuffle(bank, random), wordCount: 0, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
+  return { words: shuffle(bank, random), wordCount: 0, answered: 0, reading: { words: 0, letters: 0, ms: 0 } };
 }
 
 /**
  * The words a lesson page asks after it (its "## Sight Reading" section), in
- * the order written, each once. A missed word's letters come back at the end
- * (answerWord), as in a round.
+ * the order written. A missed word comes back a few words later, and its
+ * letters at the end (answerWord), as in a round.
  */
 export function startPageWords(words: WordItem[]): WordPractice {
-  return { words, wordCount: words.length, answered: 0, missed: [], reading: { words: 0, letters: 0, ms: 0 } };
+  return { words, wordCount: words.length, answered: 0, reading: { words: 0, letters: 0, ms: 0 } };
 }
 
 /** A letter asked on its own, as a one-letter item. */
@@ -797,22 +788,26 @@ export function isLetterQuestion(practice: WordPractice): boolean {
 }
 
 /**
- * Move past the current question. A missed word is noted (it starts the next
- * round), and its `missedLetters`, the letters it didn't read right, go to the
- * end of the round to be practised on their own; so does a letter missed
- * there. A letter already waiting isn't added twice. `readMs`, the time from
- * the question appearing to its answer, adds to the round's reading, right or
- * not: it's the reading that counts. A word adds a word and its letters; a
- * letter on its own, just the letter. Leave `readMs` out when nothing was read
- * (I don't know).
+ * Move past the current question. A missed word comes back `gap` words later
+ * (sooner if fewer are left), still among the round's words, and again each
+ * time it's missed, so every word is read right before the round is over.
+ * Its `missedLetters`, the letters it didn't read right, go to the end of the
+ * round to be practised on their own; so does a letter missed there. A letter
+ * already waiting isn't added twice. `readMs`, the time from the question
+ * appearing to its answer, adds to the round's reading, right or not: it's
+ * the reading that counts. A word adds a word and its letters; a letter on
+ * its own, just the letter. Leave `readMs` out when nothing was read (I don't
+ * know).
  */
-export function answerWord(practice: WordPractice, wasCorrect: boolean, readMs?: number, missedLetters: WordLetter[] = []): WordPractice {
+export function answerWord(practice: WordPractice, wasCorrect: boolean, gap: number, readMs?: number, missedLetters: WordLetter[] = []): WordPractice {
   const current = practice.words[practice.answered];
   if (!current) return practice;
   const letter = isLetterQuestion(practice);
-  const missed = wasCorrect || letter ? practice.missed : [...practice.missed, current.word];
+  const next = practice.answered + 1;
+  const retry = wasCorrect || letter ? [] : [current];
+  const at = Math.min(next + gap, practice.wordCount);
   const again = wasCorrect ? [] : letter ? current.letters : missedLetters;
-  const waiting = new Set(practice.words.slice(Math.max(practice.answered + 1, practice.wordCount)).map((w) => w.word));
+  const waiting = new Set(practice.words.slice(Math.max(next, practice.wordCount)).map((w) => w.word));
   const added = again.filter((l) => !waiting.has(l.letter) && waiting.add(l.letter)).map(letterItem);
   const reading =
     readMs === undefined
@@ -822,18 +817,10 @@ export function answerWord(practice: WordPractice, wasCorrect: boolean, readMs?:
           letters: practice.reading.letters + current.letters.length,
           ms: practice.reading.ms + Math.min(Math.max(readMs, 0), MAX_READING_MS),
         };
-  return { ...practice, words: [...practice.words, ...added], answered: practice.answered + 1, missed, reading };
+  const words = [...practice.words.slice(0, at), ...retry, ...practice.words.slice(at), ...added];
+  return { ...practice, words, wordCount: practice.wordCount + retry.length, answered: next, reading };
 }
 
 export function isRoundOver(practice: WordPractice): boolean {
   return practice.answered >= practice.words.length;
-}
-
-/**
- * The words to bring back after a round: those missed in it, then those missed
- * before that didn't fit in it. A word answered right in it is dropped.
- */
-export function stillMissed(before: string[], round: WordPractice): string[] {
-  const asked = new Set(round.words.slice(0, round.wordCount).map((w) => w.word));
-  return [...round.missed, ...before.filter((w) => !asked.has(w))];
 }
