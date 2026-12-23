@@ -5587,38 +5587,132 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   }
 }
 
-/* Sight Reading: how much was read this round, and how fast. */
-.reading-stat {
-  max-width: 30rem;
-  margin: 0.5rem auto 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 10px;
-  background: var(--surface-2);
-  font-size: 1.15rem;
-  line-height: 1.5;
+/* The end of a round (RoundDone): one column as wide as the streak's card, with
+   the practice's name over a bigger heading. */
+.round-lesson {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
 }
 
-.reading-stat p {
+.round-done h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.round-done .lesson-complete-text {
+  max-width: 30rem;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* The round's card, laid out like the streak's (.streak-up) so the two read as a
+   pair: the practice's target where the lamp is, how fast the round went beside
+   it, and under that the practice's record. The clear border and the target's
+   column are the streak card's sizes, so the text of both starts on one line. */
+.round-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 1rem;
+  max-width: 30rem;
+  margin: 0.5rem auto 1rem;
+  padding: 1.05rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--surface-2);
+  text-align: start;
+}
+
+.round-card .practice-medal {
+  grid-row: 1 / span 2;
+  width: 4.2rem;
+}
+
+.round-card .practice-target {
+  height: 3.9rem;
+}
+
+.round-card-body {
+  grid-column: 2;
+  min-width: 0;
+}
+
+/* "Your best yet!", over the rate. */
+.round-best {
+  width: fit-content;
+  margin: 0 0 0.4rem;
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--good) 15%, var(--surface-2));
+  color: color-mix(in srgb, var(--good) 75%, var(--ink));
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* The round's letters a minute, written like the streak's day count. */
+.round-rate {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.round-rate-count {
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.round-read {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.round-read + .round-read {
+  margin-top: 0.1rem;
+}
+
+.round-read p {
   margin: 0;
 }
 
-.reading-stat .reading-best {
-  margin-top: 0.35rem;
-  font-weight: 700;
-  color: var(--good);
+.round-card .practice-stats {
+  grid-column: 2;
+  margin: 0;
 }
 
-.reading-stat .reading-totals {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
+.round-card-body + .practice-stats {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
   border-top: 1px solid var(--line);
-  font-size: 1rem;
-  color: var(--muted);
 }
 
-/* Rounds done and the best rate, under the totals. */
-.reading-stat .reading-totals p + p {
-  margin-top: 0.35rem;
+/* On a phone the record goes under the target and the text, across the card,
+   and the main button takes a row of its own. */
+@media (max-width: 30rem) {
+  .round-card {
+    row-gap: 0.1rem;
+  }
+
+  .round-card .practice-medal {
+    grid-row: auto;
+  }
+
+  .round-card .practice-stats {
+    grid-column: 1 / -1;
+  }
+
+  .round-done .row button {
+    flex: 1 1 0;
+  }
+
+  .round-done .row button.primary {
+    flex-basis: 100%;
+  }
 }
 
 @media (hover: none) {

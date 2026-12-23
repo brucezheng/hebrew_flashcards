@@ -8,7 +8,18 @@ import type { PracticeRecord } from '../engine/storage';
 
 const count = (n: number) => n.toLocaleString('en');
 
-export function PracticeStats({ lesson, record, completed }: { lesson: Lesson; record?: PracticeRecord; completed: boolean }) {
+export function PracticeStats({
+  lesson,
+  record,
+  completed,
+  best: showBest = true,
+}: {
+  lesson: Lesson;
+  record?: PracticeRecord;
+  completed: boolean;
+  /** Whether to show the fastest round. The end of a round leaves it out: it says how fast that round was, and the best if it wasn't it. */
+  best?: boolean;
+}) {
   const rounds = record?.rounds ?? 0;
   if (rounds === 0) return null;
   const toComplete = lesson.rounds?.toComplete ?? rounds;
@@ -18,7 +29,7 @@ export function PracticeStats({ lesson, record, completed }: { lesson: Lesson; r
   const stats: { value: string; label: string; id: string }[] = [
     { id: 'rounds', value: completed ? count(rounds) : `${rounds} of ${toComplete}`, label: `round${rounds === 1 && completed ? '' : 's'} done` },
   ];
-  if (best !== undefined) stats.push({ id: 'best', value: count(Math.round(best)), label: 'best letters/min' });
+  if (showBest && best !== undefined) stats.push({ id: 'best', value: count(Math.round(best)), label: 'best letters/min' });
   if (totals && totals.letters > 0) {
     // A letters practice reads no words.
     if (!lesson.rounds?.lettersOnly) stats.push({ id: 'words', value: count(totals.words), label: 'words read' });

@@ -450,6 +450,38 @@ My recommendation is to move on once it feels easy.
 
 Nice work! Do one more round to complete the lesson.
 
+## round.title
+
+Practice done
+
+## round.title-complete
+
+Practice complete
+
+## round.rate
+
+letters a minute
+
+## round.rate-one
+
+letter a minute
+
+## round.read
+
+{letters} in {time}.
+
+## round.best
+
+Your best yet!
+
+## round.best-nth
+
+Your {n} best!
+
+## round.best-rate
+
+Your best is **{rate} a minute**.
+
 ## practice.progress-complete
 
 **You've completed this practice the minimum number of times.**
