@@ -137,6 +137,8 @@ describe('a doubled letter', () => {
     // After it, before the וֹ that's its vowel: that split has a note of its own too.
     expect(kindsOf(word('הַיּוֹם'), [2])).toEqual([['beside-doubled', 1], ['extra', 2]]);
     expect(kindsOf(word('בָּאָרֶץ'), [through(0), 1, 2])).toEqual([['extra-single', 0]]);
+    // One after a silent Sheva doesn't start the word, so it gets a note of its own.
+    expect(kindsOf(word('מַבְדִּיל'), [2, through(2)])).toEqual([['extra-after-sheva', 2]]);
     expect(markSplit(hammayim, []).mark).toBe('miss');
   });
 
