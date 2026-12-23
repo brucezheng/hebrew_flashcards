@@ -57,7 +57,6 @@ import {
   startWordPractice,
   wordsInRound,
   type Reading,
-  type ReadingTotals,
   type WordLetter,
   type WordPractice,
 } from '../engine/words';
@@ -67,7 +66,7 @@ import type { SessionKind } from '../engine/sessions';
 import type { StreakChange, StreakState } from '../engine/streak';
 import { hasHet } from '../engine/hetShortcut';
 import { useGoingBack } from '../router/router';
-import { ui } from '../copy/content';
+import { ui, type UiKey } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { CopyHeading, Markdown, RichText } from '../copy/Markdown';
 import { pageHeadingProblem } from '../data/course';
@@ -875,10 +874,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <RoundDone
         lesson={lesson}
         next={next}
-        rounds={record?.rounds ?? 0}
+        record={record}
         reading={phase.reading}
         rank={phase.rank ?? null}
-        totals={record?.reading}
         completed={completed}
         streakUp={streakUp}
         streak={streak}
@@ -1435,16 +1433,16 @@ function SoundCheckCard({
 }
 
 /**
- * The end of a words lesson's round. No score: just how many rounds are done.
+ * The end of a words lesson's round. No score: how fast the round went and how
+ * much has been read, on a card beside the practice's target, under the streak's.
  * The round it takes to complete (`lesson.rounds`) completes the lesson; after that, every round is extra.
  */
 function RoundDone({
   lesson,
   next,
-  rounds,
+  record,
   reading,
   rank,
-  totals,
   completed,
   streakUp,
   streak,
@@ -1454,13 +1452,12 @@ function RoundDone({
 }: {
   lesson: Lesson;
   next?: Lesson;
-  rounds: number;
+  /** The practice's record, this round included: the rounds done and all the reading in them. */
+  record?: PracticeRecord;
   /** The round's reading, for how fast it went. */
   reading?: Reading;
   /** Where its speed ranks among earlier rounds: 1 for the fastest yet, up to 3; null otherwise. */
   rank: number | null;
-  /** All the reading done in this practice, this round included. */
-  totals?: ReadingTotals;
   /** Completed now or before (a lesson finished when it took fewer rounds counts). */
   completed: boolean;
   /** How this round changed the streak, if it did. */
@@ -1470,67 +1467,54 @@ function RoundDone({
   onOpen: (lessonId: string) => void;
   onExit: () => void;
 }) {
+  const rounds = record?.rounds ?? 0;
   const toComplete = lesson.rounds!.toComplete;
   const left = completed ? 0 : toComplete - rounds;
   const justCompleted = rounds === toComplete;
   const rate = reading ? lettersPerMinute(reading) : null;
-  /** The fastest round's letters a minute, this one included. */
-  const best = totals?.best[0];
-  const statCard = reading !== undefined && rate !== null;
-  /** How many rounds so far and the best rate, once the lesson is done (it goes in the stat card when there is one). */
-  const roundsDone = left <= 0 && !justCompleted && (
-    <p className="rounds-done" data-testid="rounds-done">
-      You've done {rounds} round{rounds === 1 ? '' : 's'}.
-      {/* Not when this round was the best: the card already says so. */}
-      {best !== undefined && rank !== 1 && (
-        <>
-          <br />
-          Your best performance is {plural(Math.round(best), 'letter')} a minute.
-        </>
-      )}
-    </p>
-  );
+  /** The fastest round's letters a minute, when an earlier round was faster than this one. */
+  const best = record?.reading?.best[0];
+  const faster = best !== undefined && rate !== null && rank !== 1 && Math.round(best) > rate ? Math.round(best) : null;
+  const text = (key: UiKey) => ui(key).text.trim();
   return (
-    <div className="session-done" data-testid="lesson-done" data-rounds={rounds}>
+    <div className="session-done round-done" data-testid="lesson-done" data-rounds={rounds}>
       {left <= 0 && <Confetti variant="fall" />}
-      {/* "Practice: Sight Reading Words" → Sight Reading Words Practice Done */}
-      <h2>{justCompleted ? 'Lesson complete' : `${lesson.title.replace(/^Practice:\s*/, '')} Practice Done`}</h2>
+      {/* "Practice: Sight Reading Words" → Sight Reading Words, over the heading */}
+      <p className="round-lesson">{lesson.title.replace(/^Practice:\s*/, '')}</p>
+      <h2>{text(justCompleted ? 'round.title-complete' : 'round.title')}</h2>
       <StreakUp state={streak} change={streakUp} />
-      {reading && rate !== null && (
-        <div className="reading-stat" data-testid="reading-stat">
-          <p>
-            You sight read <strong>{plural(reading.letters, 'letter')}</strong> in {duration(reading.ms)}. That's a rate of{' '}
-            <strong>{plural(rate, 'letter')} a minute</strong>!
-          </p>
-          {rank !== null && (
-            <p className="reading-best" data-testid="reading-best">
-              That's your {rank === 1 ? 'best' : `${ordinal(rank)} best`} performance!
+      {/* Laid out like the streak's card: the practice's target where the lamp is, filled as far as the rounds done. */}
+      <div className="round-card" data-testid="reading-stat">
+        <span className="practice-medal">
+          <PracticeTarget stage={targetStage(rounds, toComplete, left <= 0)} />
+        </span>
+        {reading && rate !== null && (
+          <div className="round-card-body">
+            {rank !== null && (
+              <p className="round-best" data-testid="reading-best">
+                {rank === 1 ? text('round.best') : text('round.best-nth').replaceAll('{n}', ordinal(rank))}
+              </p>
+            )}
+            <p className="round-rate" data-testid="reading-rate">
+              <span className="round-rate-count">{rate.toLocaleString('en')}</span> {text(rate === 1 ? 'round.rate-one' : 'round.rate')}
             </p>
-          )}
-          {(totals || roundsDone) && (
-            <div className="reading-totals" data-testid="reading-totals">
-              {totals && (
-                <p>
-                  {/* A letters practice reads no words. */}
-                  {lesson.rounds?.lettersOnly
-                    ? `You have sight read ${plural(totals.letters, 'letter')}.`
-                    : `You have sight read ${plural(totals.words, 'word')} and ${plural(totals.letters, 'letter')}.`}
-                </p>
-              )}
-              {roundsDone}
-            </div>
-          )}
-        </div>
-      )}
+            <p className="round-read">
+              {text('round.read').replaceAll('{letters}', plural(reading.letters, 'letter')).replaceAll('{time}', duration(reading.ms))}
+            </p>
+            {faster !== null && (
+              <RichText text={text('round.best-rate').replaceAll('{rate}', plural(faster, 'letter'))} className="round-read" />
+            )}
+          </div>
+        )}
+        {/* Rounds done and how much has been read, as the practice's intro shows them. */}
+        <PracticeStats lesson={lesson} record={record} completed={left <= 0} best={false} />
+      </div>
       {left === 1 ? (
         <Markdown copy={ui('practice.round-one-done')} className="prose lesson-complete-text" />
       ) : left > 1 ? (
-        <p>{left} more rounds to complete the lesson.</p>
+        <p className="lesson-complete-text">{left} more rounds to complete the lesson.</p>
       ) : (
-        <>
-          {!statCard && roundsDone}
-          <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
-        </>
+        <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
       )}
       <DoneActions
         next={left <= 0 ? next : undefined}
@@ -1538,6 +1522,7 @@ function RoundDone({
         onAgain={onAgain}
         onOpen={onOpen}
         onExit={onExit}
+        hint={false}
       />
     </div>
   );
@@ -1568,6 +1553,7 @@ function DoneActions({
   onAgain,
   onOpen,
   onExit,
+  hint = true,
 }: {
   /** The lesson to offer next; none, and going again is the main button. */
   next?: Lesson;
@@ -1575,6 +1561,8 @@ function DoneActions({
   onAgain: () => void;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
+  /** Whether to list the keys again under the buttons. The end of a round doesn't: each button already shows its key. */
+  hint?: boolean;
 }) {
   const primary = next ? () => onOpen(next.id) : onAgain;
   useEffect(() => {
@@ -1607,16 +1595,18 @@ function DoneActions({
           Home <kbd>Esc</kbd>
         </button>
       </div>
-      <p className="keys-hint">
-        <kbd>Enter</kbd> {next ? 'next lesson' : again.toLowerCase()}
-        {next && (
-          <>
-            {' '}
-            · <kbd>R</kbd> {again.toLowerCase()}
-          </>
-        )}{' '}
-        · <kbd>Esc</kbd> home
-      </p>
+      {hint && (
+        <p className="keys-hint">
+          <kbd>Enter</kbd> {next ? 'next lesson' : again.toLowerCase()}
+          {next && (
+            <>
+              {' '}
+              · <kbd>R</kbd> {again.toLowerCase()}
+            </>
+          )}{' '}
+          · <kbd>Esc</kbd> home
+        </p>
+      )}
     </>
   );
 }
