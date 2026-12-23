@@ -28,11 +28,12 @@ import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { GLOSSES, POINTED_GLOSSES } from '../data/glosses';
-import { nfc, stripPoints } from '../engine/hebrew';
+import { nfc, SHEWA, stripPoints } from '../engine/hebrew';
 import { progressThrough, RETRY_GAP } from '../engine/lessons';
 import {
   advanceSplit,
   hasDoubled,
+  hasSheva,
   isUntouched,
   markOpenClosed,
   markSplit,
@@ -40,6 +41,7 @@ import {
   splitPlaces,
   splitTranslit,
   splitWord,
+  shevaIn,
   startSplitPractice,
   syllablesIn,
   through,
@@ -50,26 +52,49 @@ import {
   type Syllable,
 } from '../engine/syllables';
 import type { DemoProps } from './demos';
-import { He, PlayButton } from './Hebrew';
+import { He, PlayButton, RedVowel } from './Hebrew';
 import { demoWordItem } from './SightReadingDemo';
 import { isTypingTarget } from './StudySession';
 import { feedbackHead } from './TranslitAnswer';
 
-/** A word's syllables side by side, right to left: each with how it reads, and open or closed. */
+/** A word or syllable with every Sheva in it in red. */
+function RedSheva({ text, className }: { text: string; className: string }) {
+  return text.includes(SHEWA) ? <RedVowel form={text} letter={text.replaceAll(SHEWA, '')} className={className} /> : <He className={className}>{text}</He>;
+}
+
+/**
+ * A word's syllables side by side, right to left: each with how it reads, and
+ * open or closed. A Sheva is red, as is the `e` it's said as, with a tag under
+ * its syllable saying whether it's vocal or silent.
+ */
 export function SyllableRow({ syllables }: { syllables: Syllable[] }) {
   return (
-    <ol className="syllable-row" data-testid="syllable-row">
-      {syllables.map((s, i) => (
-        <li key={i} className={`syllable ${s.closed ? 'closed' : 'open'}`}>
-          <He className="syllable-he">{s.form}</He>
-          {/* Plain, not boxed like a single sound: every syllable here reads the same way. */}
-          <span className="syllable-translit">{s.translit || '–'}</span>
-          <span className="syllable-kind">{s.closed ? 'closed' : 'open'}</span>
-        </li>
-      ))}
+    <ol className={`syllable-row${syllables.some(shevaIn) ? ' with-shevas' : ''}`} data-testid="syllable-row">
+      {syllables.map((s, i) => {
+        const sheva = shevaIn(s);
+        return (
+          <li key={i} className={`syllable ${s.closed ? 'closed' : 'open'}`}>
+            <RedSheva text={s.form} className="syllable-he" />
+            {/* Plain, not boxed like a single sound: every syllable here reads the same way. */}
+            <span className="syllable-translit">
+              {sheva?.vocal ? s.parts.map((p, j) => (p === sheva.part ? <SaidSheva key={j} translit={p.translit} /> : p.translit)) : s.translit || '–'}
+            </span>
+            <span className="syllable-kind">{s.closed ? 'closed' : 'open'}</span>
+            {sheva && <span className={`sheva-tag ${sheva.vocal ? 'vocal' : 'silent'}`}>{ui(sheva.vocal ? 'sheva.tag-vocal' : 'sheva.tag-silent').text}</span>}
+          </li>
+        );
+      })}
     </ol>
   );
 }
+
+/** How a letter with a vocal Sheva reads (`be`), with the Sheva's `e` in red. */
+const SaidSheva = ({ translit }: { translit: string }) => (
+  <>
+    {translit.slice(0, -1)}
+    <span className="sheva-said">{translit.slice(-1)}</span>
+  </>
+);
 
 /** Over a practice: its title, how far through it is (see progressThrough), and the bar. */
 export function SessionHead({ title, answered, left }: { title: string; answered: number; left: number }) {
@@ -164,6 +189,10 @@ function LetterTile({ part }: { part: SplitPart }) {
 
 /** Why one split is off, as a sentence (split.missing and the like), with the letter it's before. */
 function noteText(note: SplitNote): string {
+  // A letter with a Sheva: whether it's said is what decides (a vocal one counts as a vowel, a silent one closes).
+  if ((note.kind === 'missing' && note.part.sheva?.said === 'vocal') || (note.kind === 'extra' && note.part.sheva?.said === 'silent')) {
+    return ui(note.kind === 'missing' ? 'split.missing-sheva' : 'split.extra-sheva').text.replaceAll('{letter}', withoutVowel(note.part.form));
+  }
   const key: UiKey =
     note.kind !== 'missing' && note.kind !== 'extra'
       ? `split.${note.kind}`
@@ -362,7 +391,7 @@ export function SyllableSplitSession({ title, words, header, onFinish }: { title
           </div>
         )}
         {!asking && (
-          <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="split.shown" notes={phase === 'shown' ? [ui(hasDoubled([word]) ? 'split.rule-doubled' : 'split.rule').text] : result.notes.map(noteText)}>
+          <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="split.shown" notes={phase === 'shown' ? [ui(hasDoubled([word]) ? 'split.rule-doubled' : 'split.rule').text, ...(hasSheva(word) ? [ui('split.rule-sheva').text] : [])] : result.notes.map(noteText)}>
             <MarkedSplits word={word} picked={picked} phase={phase} />
           </SplitFeedback>
         )}
@@ -539,7 +568,7 @@ export function SyllablesDemo({ alt, params }: DemoProps) {
   return (
     <figure className="syllables-demo" aria-label={alt}>
       <p className="syllables-demo-word">
-        <He className="syllables-demo-he">{word.word}</He> <span className="word-translit">{word.translit}</span>
+        <RedSheva text={word.word} className="syllables-demo-he" /> <span className="word-translit">{word.translit}</span>
         {word.gloss && <span className="muted"> "{word.gloss}"</span>} <PlayButton text={word.word} />
       </p>
       <SyllableRow syllables={syllablesIn(word)} />

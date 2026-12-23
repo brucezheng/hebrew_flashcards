@@ -55,7 +55,7 @@ import {
 } from './lessons';
 import type { SectionDef } from './types';
 import { findMixUp, findShapeReadings, hasVowels, isRight, isRightWithVowels, isVowelLetter, readLetters, ROUND_SIZES, wordVowelsNote } from './words';
-import { isDoubled, isHardened, splitTranslit, syllableEnd, syllablesIn } from './syllables';
+import { isDoubled, isHardened, isVocal, splitTranslit, syllableEnd, syllablesIn } from './syllables';
 
 /** Deterministic random numbers, so failures reproduce. */
 function seeded(seed: number) {
@@ -85,7 +85,7 @@ describe('course', () => {
           ['1.2', 'Letters', 12, []],
           ['1.3', 'Letter Variants', 7, []],
           ['1.4', 'Vowel Marks', 9, []],
-          ['1.5', 'Syllables', 2, []],
+          ['1.5', 'Syllables', 3, []],
         ],
       ],
     ]);
@@ -350,6 +350,23 @@ describe('the Syllables lesson', () => {
   });
 });
 
+describe('the Silent Sheva lesson', () => {
+  const exercises = lesson('silent-sheva').exercises.flat();
+
+  it('asks about every kind of vocal and silent Sheva the rules settle, as many of each', () => {
+    const sheva = exercises.find((e) => e.kind === 'sheva');
+    if (sheva?.kind !== 'sheva') throw new Error('Silent Sheva has no Vocal or Silent');
+    expect(new Set(sheva.words.map((q) => q.reason))).toEqual(new Set(['start', 'doubled', 'second', 'short', 'end']));
+    expect(sheva.words.filter(isVocal).length).toBe(sheva.words.length / 2);
+  });
+
+  it('then has words to split, with Shevas of both kinds', () => {
+    const split = exercises.find((e) => e.kind === 'split');
+    if (split?.kind !== 'split') throw new Error('Silent Sheva has no syllable split');
+    expect(split.words.map((w) => splitTranslit(w))).toEqual(['be-re-shit', 'vay-hi', 'mav-dil', 'de-rekh', 'yish-re-tsu', "ham-me-'o-rot", 'le-mem-she-let', "ve-ha-'a-rets"]);
+  });
+});
+
 describe('the Doubling Dagesh lesson', () => {
   const exercises = lesson('doubling-dagesh').exercises.flat();
 
@@ -384,7 +401,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2', 'syllables', 'doubling-dagesh']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2', 'syllables', 'doubling-dagesh', 'silent-sheva']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {

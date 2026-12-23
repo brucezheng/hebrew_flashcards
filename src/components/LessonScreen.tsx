@@ -79,7 +79,7 @@ import { Confetti } from './Confetti';
 import { useUnlockAll } from './DevChips';
 import { StreakUp } from './Streak';
 import { OpenClosedSession, SyllableSplitSession } from './SyllableSplit';
-import { DoubledOrNotSession } from './DoubledOrNot';
+import { DoubledOrNotSession, VocalOrSilentSession } from './DoubledOrNot';
 import { lengthLabel, QualityLabel, TeachCard } from './TeachCard';
 import { isTypingTarget } from './StudySession';
 import { Translit, Translits } from './Translit';
@@ -425,7 +425,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
-      if (phase.name === 'words' || exercise?.kind === 'words' || exercise?.kind === 'sounds' || exercise?.kind === 'chart' || exercise?.kind === 'split' || exercise?.kind === 'open-closed' || exercise?.kind === 'doubled') return; // these handle their own keys
+      if (phase.name === 'words' || exercise?.kind === 'words' || exercise?.kind === 'sounds' || exercise?.kind === 'chart' || exercise?.kind === 'split' || exercise?.kind === 'open-closed' || exercise?.kind === 'doubled' || exercise?.kind === 'sheva') return; // these handle their own keys
       const go = e.key === 'Enter' || e.key === ' ';
       if (go && isChartButton(e.target)) return; // Play, or a letter: the button's own click
       if (e.key === 's' || e.key === 'S') {
@@ -491,7 +491,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** The label of the button that goes on from page `page` (0 is the first page) by `way`. */
   const wayLabel = (page: number, way: PageWay) => {
     const asks = lesson.exercises[page]?.[0];
-    if (way === 'ask' && asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading', sounds: 'Start practice', chart: 'Fill in the chart', split: 'Start practice', 'open-closed': 'Start practice', doubled: 'Start practice' }[asks.kind];
+    if (way === 'ask' && asks) return { quiz: 'Start the quiz', letters: 'Start practice', words: 'Start sight reading', sounds: 'Start practice', chart: 'Fill in the chart', split: 'Start practice', 'open-closed': 'Start practice', doubled: 'Start practice', sheva: 'Start practice' }[asks.kind];
     if (lesson.kind !== 'reading') return 'Start the lesson';
     return page < lesson.pages.length ? 'Next page' : 'Finish lesson';
   };
@@ -625,6 +625,19 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     return (
       <DoubledOrNotSession
         key={`page-doubled-${phase.run}`}
+        title={`${exerciseTitle(page)} · practice`}
+        questions={exercise.words}
+        header={<ExerciseSource source={exercise.source} />}
+        onFinish={() => beginExercise(page, index + 1)}
+      />
+    );
+  }
+
+  if (phase.name === 'exercise' && exercise?.kind === 'sheva') {
+    const { page, index } = phase;
+    return (
+      <VocalOrSilentSession
+        key={`page-sheva-${phase.run}`}
         title={`${exerciseTitle(page)} · practice`}
         questions={exercise.words}
         header={<ExerciseSource source={exercise.source} />}

@@ -214,6 +214,10 @@ A new syllable starts at every letter with a vowel of its own. A letter without 
 
 A new syllable starts at every letter with a vowel of its own. A doubled letter closes one syllable and starts the next.
 
+## split.rule-sheva
+
+A vocal Sheva is a vowel, so its letter starts a syllable. A letter with a silent Sheva closes the syllable before it.
+
 ## split.missing
 
 {letter} has a vowel of its own, so a new syllable starts there.
@@ -241,6 +245,18 @@ A new syllable starts at every letter with a vowel of its own. A doubled letter 
 ## split.extra-single
 
 {letter} starts the word, so its dagesh isn't doubling it.
+
+## split.extra-after-sheva
+
+{letter} comes right after a silent Sheva, so its dagesh isn't doubling it.
+
+## split.missing-sheva
+
+The Sheva under {letter} is vocal, so {letter} starts a syllable of its own.
+
+## split.extra-sheva
+
+The Sheva under {letter} is silent, so {letter} closes the syllable before it.
 
 ## open-closed.prompt
 
@@ -289,6 +305,50 @@ This {letter} starts the word, so there's no vowel before it. Its dagesh is only
 ## doubled.start
 
 This {letter} starts the word, so there's no vowel before it. Its dagesh isn't doubling it.
+
+## sheva.prompt
+
+Is the Sheva on the highlighted letter vocal or silent?
+
+## sheva.shown-vocal
+
+It's vocal
+
+## sheva.shown-silent
+
+It's silent
+
+## sheva.tag-vocal
+
+vocal
+
+## sheva.tag-silent
+
+silent
+
+## sheva.start
+
+This {letter} starts the word, so it starts a syllable, and every syllable needs a vowel. Its Sheva is vocal.
+
+## sheva.doubled
+
+This {letter} is doubled. Its second half starts a syllable, so its Sheva is vocal.
+
+## sheva.second
+
+The letter before this {letter} has a silent Sheva and closes a syllable, so {letter} starts the next one. Its Sheva is vocal.
+
+## sheva.short
+
+The vowel before this {letter} is short, so {letter} closes that syllable. Its Sheva is silent.
+
+## sheva.end
+
+This {letter} ends the word, so it closes the last syllable. Its Sheva is silent.
+
+## sheva.first
+
+This {letter} closes a syllable, and the letter after it starts the next. Its Sheva is silent.
 
 ## dagesh-notes.kal-off
 
