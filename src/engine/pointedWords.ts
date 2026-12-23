@@ -8,7 +8,9 @@
 // - a silent Sheva isn't shown, and adds nothing (וַיְהִי shows as וַיהִי, `vayhi`);
 // - a dagesh is shown only in ב כ פ, where it says which sound the letter
 //   makes. Anywhere else it only doubles the letter (or is the dot in a final
-//   He), so it isn't shown. The syllable practices show every dagesh (`everyDagesh`).
+//   He), so it isn't shown.
+// The syllable practices show the word as written instead (`everyMark`): every
+// dagesh, and every Sheva, silent ones too.
 // And some spellings can be typed more than one way:
 // - a doubled letter typed once or twice (הַמַּיִם `hamayim` or `hammayim`);
 // - a vowel letter after its vowel, typed or not: Yod after Hirik, Tsere or
@@ -91,10 +93,11 @@ function pairings(consonants: string[], vowels: string[]): string[] {
  * the lessons have taught (see the top of this file), its letters each with
  * their vowel, and each part's readings. `table` reads a letter as the variants
  * practice does (בּ `b`, ב `v`, שׁ `sh`); `vowels` gives each vowel mark's `translit`.
- * `everyDagesh` shows a dagesh in any letter (הַמַּיִם), not only in ב כ פ, for the
- * syllable practices, where a doubled letter is split in two.
+ * `everyMark` shows the word as written, for the syllable practices: a dagesh in
+ * any letter (הַמַּיִם), not only in ב כ פ, since a doubled letter is split in two,
+ * and a silent Sheva (מַבְדִּיל), since it's what closes its syllable.
  */
-export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLetter>, vowels: VowelEntry[], { everyDagesh = false } = {}): WordItem {
+export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLetter>, vowels: VowelEntry[], { everyMark = false } = {}): WordItem {
   const word = nfc(entry.word);
   const divine = DIVINE_NAMES[word];
   if (divine) return divineNameItem(entry, divine);
@@ -172,9 +175,10 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
     const sounds = vowel ? (said === 'm' ? [vowel.translit, ''] : [vowel.translit]) : [''];
     const readings = furtive ? pairings(sounds, own) : pairings(own, sounds);
     // What the practice shows: the letter, its dagesh if it's one that's shown (and a final He's dot), its dot,
-    // and its vowel if it's said (a kamats katan as the Kamats it's written as).
+    // and its vowel if it's said (a kamats katan as the Kamats it's written as), or as written, a silent Sheva too.
     const mark = point === KAMATS_KATAN ? KAMATS : point;
-    const shown = nfc(c.letter + (keepDagesh || (dagesh && (furtive || everyDagesh)) ? DAGESH : '') + dot + (vowel ? mark : ''));
+    const silentSheva = point === SHEWA && !vocalSheva;
+    const shown = nfc(c.letter + (keepDagesh || (dagesh && (furtive || everyMark)) ? DAGESH : '') + dot + (vowel || (silentSheva && everyMark) ? mark : ''));
     voiced.push(!vowelless);
     const vowelName = vowel && (furtive ? `furtive ${vowel.name}` : vowel.name);
     parts.push({
@@ -198,6 +202,7 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
       sounds,
       ...(vowel ? { vowel: { sign: mark!, name: vowelName!, translit: vowel.translit } } : {}),
       ...(furtive ? { furtive } : {}),
+      ...(point === SHEWA ? { sheva: said === 'v' ? 'vocal' : said === 's' ? 'silent' : 'either' } as const : {}),
       // A final He's dot (mappiq) isn't a dagesh.
       ...(dagesh && !(c.letter === 'ה' && last) ? { dagesh: doubled ? 'doubles' : 'single' } : {}),
     });

@@ -53,6 +53,8 @@ export interface PointedPart {
   sounds: string[];
   /** A furtive Patah: said before its letter, not after (רוּחַ `ruaẖ`). */
   furtive?: boolean;
+  /** A Sheva under it: said ('vocal'), not said ('silent'), or said by the rules but often not ('either'). */
+  sheva?: 'vocal' | 'silent' | 'either';
   /** What a dagesh in it does: 'doubles' its letter (הַמַּיִם), or doesn't ('single': its hard sound, or a letter that starts its word). */
   dagesh?: 'doubles' | 'single';
 }

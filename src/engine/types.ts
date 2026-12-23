@@ -98,6 +98,8 @@ export interface VowelEntry {
  *   syllables, each syllable to mark open or closed.
  * - 'doubled', "## Doubled or Not": the same kind of words, each with one letter
  *   that has a dagesh picked out, to say whether the dagesh doubles it.
+ * - 'sheva', "## Vocal or Silent": the same kind of words, each with one letter
+ *   that has a Sheva picked out, to say whether the Sheva is said.
  *
  * `source` is the whole section, for the copy editor.
  */
@@ -109,7 +111,8 @@ export type PageExercise =
   | { kind: 'chart'; source: Copy }
   | { kind: 'split'; source: Copy; words: WordBankEntry[] }
   | { kind: 'open-closed'; source: Copy; words: WordBankEntry[] }
-  | { kind: 'doubled'; source: Copy; words: (WordBankEntry & { letter?: string })[] };
+  | { kind: 'doubled'; source: Copy; words: (WordBankEntry & { letter?: string })[] }
+  | { kind: 'sheva'; source: Copy; words: (WordBankEntry & { letter?: string })[] };
 
 /**
  * 'reading': pages of text, each optionally followed by true/false questions.

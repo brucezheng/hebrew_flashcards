@@ -33,7 +33,13 @@ import { VOWEL_WORDS } from './vowelWords';
 //                                      each to split into its syllables;
 //                                      "## Open or Closed": the same kind of
 //                                      list, each word shown split, to mark
-//                                      each syllable open or closed.
+//                                      each syllable open or closed;
+//                                      "## Doubled or Not": the same kind of
+//                                      list, each word asking whether its
+//                                      dagesh doubles its letter ("- word:
+//                                      letter" for one with several);
+//                                      "## Vocal or Silent": the same, asking
+//                                      whether its Sheva is said.
 //                                      Headings must differ, so use
 //                                      "## Quiz: <page>" for several.
 //                                    'letters' lessons: one section per letter
@@ -189,6 +195,8 @@ const OUTLINE: SectionOrder[] = [
           { id: 'syllables', kind: 'reading', requires: 'transliteration' },
           // Then a dagesh that doubles its letter, which closes one syllable and starts the next. Its words have no Sheva yet.
           { id: 'doubling-dagesh', kind: 'reading', requires: 'transliteration' },
+          // Then Sheva's two jobs: vocal where its letter starts a syllable, silent where it closes one. Its words show every Sheva.
+          { id: 'silent-sheva', kind: 'reading', requires: 'transliteration' },
         ],
       },
     ],
@@ -226,6 +234,7 @@ const EXERCISE_SECTIONS: { heading: RegExp; kind: PageExercise['kind'] }[] = [
   { heading: /^Syllable Split(?::|$)/, kind: 'split' },
   { heading: /^Open or Closed(?::|$)/, kind: 'open-closed' },
   { heading: /^Doubled or Not(?::|$)/, kind: 'doubled' },
+  { heading: /^Vocal or Silent(?::|$)/, kind: 'sheva' },
 ];
 /** In any lesson, the text on its "Lesson complete" screen. */
 const COMPLETE_SECTION = 'Complete';
@@ -282,8 +291,9 @@ function parseExercise(kind: PageExercise['kind'], source: Copy): PageExercise {
       const words = parseList(source.text).map(pointedEntry);
       return kind === 'split' ? { kind, source, words } : { kind, source, words };
     }
-    case 'doubled': {
-      // "- word", or "- word: letter" for a word with more than one dagesh.
+    case 'doubled':
+    case 'sheva': {
+      // "- word", or "- word: letter" for a word with more than one dagesh (or Sheva).
       const words = parseList(source.text).map((line) => {
         const [word, letter] = line.split(':').map((s) => s.trim());
         return { ...pointedEntry(word), ...(letter ? { letter: nfc(letter) } : {}) };

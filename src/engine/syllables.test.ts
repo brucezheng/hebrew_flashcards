@@ -3,7 +3,7 @@ import { courseLetters, vowels } from '../data/alphabet';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { pointedWordItem } from './pointedWords';
-import { advanceSplit, doubledQuestion, hasDoubled, isDoubled, isHardened, isUntouched, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
+import { advanceSplit, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isUntouched, isVocal, shevaQuestion, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
 import { letterTable } from './words';
 
 const table = letterTable(courseLetters, new Set(['ב', 'כ', 'פ']));
@@ -11,7 +11,7 @@ const table = letterTable(courseLetters, new Set(['ב', 'כ', 'פ']));
 const word = (w: string): SplitWord => {
   const entry = VOWEL_WORDS.find((x) => nfc(x.word) === nfc(w));
   if (!entry) throw new Error(`${w} isn't in the bank`);
-  return splitWord(pointedWordItem(entry, table, vowels, { everyDagesh: true }));
+  return splitWord(pointedWordItem(entry, table, vowels, { everyMark: true }));
 };
 const reads = splitTranslit;
 /** Open or closed, as `o o c`. */
@@ -149,6 +149,52 @@ describe('a doubled letter', () => {
     expect(doubledQuestion(hammayim)).toEqual({ word: hammayim, at: 1 });
     expect(() => doubledQuestion(bayyom)).toThrow(/more than one letter with a dagesh/);
     expect(() => doubledQuestion(word('אָדָם'))).toThrow(/no letter with a dagesh/);
+  });
+});
+
+describe('a letter with a Sheva', () => {
+  const mavdil = word('מַבְדִּיל');
+  const yishretsu = word('יִשְׁרְצוּ');
+
+  it('shows its Sheva, silent or not, and starts a syllable when it is said and closes one when it is not', () => {
+    expect(mavdil.word).toBe(nfc('מַבְדִּיל'));
+    expect(reads(mavdil)).toBe('mav-dil');
+    expect(kinds(mavdil)).toBe('c c');
+    expect(reads(word('בְּרֵאשִׁית'))).toBe('be-re-shit');
+    expect(reads(yishretsu)).toBe('yish-re-tsu');
+    expect(reads(word('הַמְּאֹרֹת'))).toBe("ham-me-'o-rot");
+    expect(reads(word('דֶּרֶךְ'))).toBe('de-rekh');
+    expect(hasSheva(mavdil)).toBe(true);
+    expect(hasSheva(word('הָאָרֶץ'))).toBe(false);
+  });
+
+  it('says why its Sheva is vocal or silent, by where it sits', () => {
+    expect(shevaReason(word('בְּרֵאשִׁית'), 0)).toBe('start');
+    expect(shevaReason(word('הַמְּאֹרֹת'), 1)).toBe('doubled');
+    expect(shevaReason(yishretsu, 1)).toBe('first');
+    expect(shevaReason(yishretsu, 2)).toBe('second');
+    expect(shevaReason(mavdil, 1)).toBe('short');
+    expect(shevaReason(word('דֶּרֶךְ'), 2)).toBe('end');
+    expect(shevaReason(word('שֹׁפְטֵי'), 1)).toBe('long');
+    expect(shevaReason(word('וּרְבוּ'), 1)).toBe('long');
+  });
+
+  it('can be asked about on its own, but only where the rules settle it', () => {
+    expect(isVocal(shevaQuestion(yishretsu, 'ר'))).toBe(true);
+    expect(isVocal(shevaQuestion(yishretsu, 'שׁ'))).toBe(false);
+    expect(shevaQuestion(mavdil)).toEqual({ word: mavdil, at: 1, reason: 'short' });
+    expect(() => shevaQuestion(yishretsu)).toThrow(/more than one letter with a Sheva/);
+    expect(() => shevaQuestion(word('אָדָם'))).toThrow(/no letter with a Sheva/);
+    // After a long vowel, and one often left unsaid.
+    expect(() => shevaQuestion(word('שֹׁפְטֵי'))).toThrow(/rules don't settle it/);
+    expect(() => shevaQuestion(word('לָיְלָה'))).toThrow(/rules don't settle it/);
+    expect(() => shevaQuestion(word('מַלְכֵי'))).toThrow(/rules don't settle it/);
+  });
+
+  it('gets a split note on its Sheva', () => {
+    expect(markSplit(mavdil, [1]).notes.map((n) => [n.kind, n.part.sheva?.said])).toEqual([['extra', 'silent'], ['missing', undefined]]);
+    expect(markSplit(word('בְּרֵאשִׁית'), [3]).notes.map((n) => [n.kind, n.part.sheva?.said])).toEqual([['missing', undefined]]);
+    expect(markSplit(yishretsu, [3]).notes.map((n) => [n.kind, n.part.sheva?.said])).toEqual([['missing', 'vocal']]);
   });
 });
 

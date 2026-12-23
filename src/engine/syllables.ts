@@ -11,6 +11,10 @@
 // A syllable that ends in a vowel is open (בָּ); one that ends in a letter with
 // no vowel that's said is closed (רֶץ).
 //
+// A Sheva is a vowel when it's said (vocal: בְּ starts בְּרֵאשִׁית `be-re-shit`) and
+// none when it isn't (silent: the ב of מַבְדִּיל closes `mav-dil`), as the word
+// bank says (src/data/vowelWords.ts).
+//
 // A letter a dagesh doubles (the מ of הַמַּיִם) is read twice: once closing the
 // syllable before it, and once starting its own (`ham-ma-yim`). So the split goes
 // through it. Where a split goes is a number: `i` is before parts[i], and
@@ -38,6 +42,8 @@ export interface SplitPart {
   /** How it's typed (`ba`); '' for a silent letter. */
   translit: string;
   role: SplitRole;
+  /** A Sheva under it: said ('vocal', so its letter starts a syllable), not ('silent', so it closes one), or often not ('either'). And its letter's name, for the feedback. */
+  sheva?: { said: 'vocal' | 'silent' | 'either'; name: string };
   /** A letter with a dagesh, which can be split in two whether or not it should be: what the dagesh does, and the letter's two halves. */
   dagesh?: { doubles: boolean; name: string; halves: [SplitPart, SplitPart] };
 }
@@ -87,7 +93,8 @@ export function splitWord(item: WordItem): SplitWord {
     else if (bare === 'א') role = 'silent';
     else if ((bare === 'י' || bare === 'ה') && single === '') role = 'vowel-letter';
     else role = 'closing';
-    if (!p.dagesh) return { form, translit: single, role };
+    const sheva = p.sheva ? { sheva: { said: p.sheva, name: p.letter.name } } : {};
+    if (!p.dagesh) return { form, translit: single, role, ...sheva };
     // Written twice when it's doubled (`mma`), except a two-letter spelling (שּׁ `sh`): docs/TRANSLITERATION.md.
     const doubles = p.dagesh === 'doubles';
     const translit = doubles && p.letter.translit.length === 1 ? p.letter.translit + single : single;
@@ -96,7 +103,7 @@ export function splitWord(item: WordItem): SplitWord {
       { form: undotted(p.vowel ? form.normalize('NFD').replace(p.vowel.sign, '') : form), translit: p.letter.translit, role: 'closing' },
       { form: undotted(form), translit: single, role },
     ];
-    return { form, translit, role, dagesh: { doubles, name: p.letter.name, halves } };
+    return { form, translit, role, ...sheva, dagesh: { doubles, name: p.letter.name, halves } };
   });
   if (split[0]?.role !== 'vowel') throw new Error(`Word ${item.word}: its first letter has no vowel, so its first syllable has none`);
   const breaks = split.flatMap((p, i) => (i > 0 && p.role === 'vowel' ? [p.dagesh?.doubles ? through(i) : i] : []));
@@ -195,7 +202,8 @@ export interface DoubledQuestion {
 /**
  * The question a word asks: whether the dagesh in `letter` doubles it. A word with
  * one dagesh needs no `letter`. The lessons teach two cases, a dagesh right after a
- * vowel and one that starts the word; one after a silent Sheva waits for Sheva's own.
+ * vowel and one that starts the word; one after a silent Sheva, which Silent Sheva
+ * teaches, isn't asked.
  */
 export function doubledQuestion(word: SplitWord, letter?: string): DoubledQuestion {
   const dotted = word.parts.flatMap((p, i) => (p.dagesh && (!letter || stripPoints(p.form) === stripPoints(letter)) ? [i] : []));
@@ -219,6 +227,67 @@ export const isHardened = (part: SplitPart) => HARDENED.has(stripPoints(part.for
  * another try.
  */
 export const isUntouched = (word: SplitWord, picked: number[], everSplit: boolean) => !everSplit && picked.length === 0 && word.breaks.length > 0;
+
+/**
+ * Why a Sheva is vocal or silent, by where it sits (Silent Sheva's page 2). Vocal,
+ * as its letter starts a syllable: 'start' of the word, under a 'doubled' letter,
+ * or the 'second' of two in a row. Silent, as its letter closes one: after a
+ * 'short' vowel, at the 'end' of the word, or the 'first' of two in a row. After a
+ * 'long' vowel it's vocal by the rules, but often not said, or silent when that
+ * vowel has the stress (לָיְלָה), so the practice leaves it out.
+ */
+export type ShevaReason = 'start' | 'doubled' | 'second' | 'short' | 'end' | 'first' | 'long';
+
+/** The vowels after which a Sheva is silent: Patah, Seggol, Hirik, Kubbuts, when no vowel letter follows them. */
+const SHORT_VOWELS = /[\u05B4\u05B6\u05B7\u05BB\u05C7]/;
+
+export function shevaReason(word: SplitWord, at: number): ShevaReason {
+  const { parts } = word;
+  const part = parts[at];
+  if (!part?.sheva) throw new Error(`Word ${word.word}: no Sheva under its letter ${at + 1}`);
+  const last = parts.length - 1;
+  if (at === 0) return 'start';
+  if (part.dagesh?.doubles) return 'doubled';
+  if (at === last) return 'end';
+  if (parts[at - 1].sheva?.said === 'silent') return 'second';
+  if (parts[at + 1].sheva && at + 1 < last) return 'first';
+  const before = parts[at - 1];
+  return before.role === 'vowel' && SHORT_VOWELS.test(before.form) ? 'short' : 'long';
+}
+
+/** Whether a Sheva of this reason is said. */
+export const VOCAL_REASONS: ReadonlySet<ShevaReason> = new Set(['start', 'doubled', 'second']);
+
+/** A "Vocal or Silent" question: a word with one of its letters that have a Sheva picked out. */
+export interface ShevaQuestion {
+  word: SplitWord;
+  /** The letter: word.parts[at]. */
+  at: number;
+  reason: ShevaReason;
+}
+
+/**
+ * The question a word asks: whether the Sheva under `letter` is said. A word with
+ * one Sheva needs no `letter`. It has to be one the rules settle, and that the
+ * word bank says the same about: not after a long vowel, and not one often left unsaid.
+ */
+export function shevaQuestion(word: SplitWord, letter?: string): ShevaQuestion {
+  const marked = word.parts.flatMap((p, i) => (p.sheva && (!letter || stripPoints(p.form) === stripPoints(letter)) ? [i] : []));
+  if (marked.length !== 1) {
+    throw new Error(`Word ${word.word}: ${marked.length === 0 ? 'no' : 'more than one'} letter with a Sheva${letter ? ` that's ${letter}` : ''} to ask about; write it as "word: letter"`);
+  }
+  const [at] = marked;
+  const reason = shevaReason(word, at);
+  const sheva = word.parts[at].sheva!.said;
+  if (reason === 'long' || sheva === 'either') throw new Error(`Word ${word.word}: the Sheva under ${word.parts[at].form} comes after a long vowel or is often left unsaid, so the rules don't settle it`);
+  if ((sheva === 'vocal') !== VOCAL_REASONS.has(reason)) throw new Error(`Word ${word.word}: the word bank has the Sheva under ${word.parts[at].form} ${sheva}, but by where it sits (${reason}) it isn't`);
+  return { word, at, reason };
+}
+
+export const isVocal = ({ word, at }: ShevaQuestion) => word.parts[at].sheva!.said === 'vocal';
+
+/** Whether any of a word's letters has a Sheva, shown as written in the syllable practices. */
+export const hasSheva = (word: SplitWord) => word.parts.some((p) => p.sheva);
 
 /** How a word's syllables were marked open or closed: right, one syllable off (a near miss), or further off. */
 export interface OpenClosedResult {

@@ -33,6 +33,7 @@ import { progressThrough, RETRY_GAP } from '../engine/lessons';
 import {
   advanceSplit,
   hasDoubled,
+  hasSheva,
   isUntouched,
   markOpenClosed,
   markSplit,
@@ -164,6 +165,10 @@ function LetterTile({ part }: { part: SplitPart }) {
 
 /** Why one split is off, as a sentence (split.missing and the like), with the letter it's before. */
 function noteText(note: SplitNote): string {
+  // A letter with a Sheva: whether it's said is what decides (a vocal one counts as a vowel, a silent one closes).
+  if ((note.kind === 'missing' && note.part.sheva?.said === 'vocal') || (note.kind === 'extra' && note.part.sheva?.said === 'silent')) {
+    return ui(note.kind === 'missing' ? 'split.missing-sheva' : 'split.extra-sheva').text.replaceAll('{letter}', withoutVowel(note.part.form));
+  }
   const key: UiKey =
     note.kind !== 'missing' && note.kind !== 'extra'
       ? `split.${note.kind}`
@@ -362,7 +367,7 @@ export function SyllableSplitSession({ title, words, header, onFinish }: { title
           </div>
         )}
         {!asking && (
-          <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="split.shown" notes={phase === 'shown' ? [ui(hasDoubled([word]) ? 'split.rule-doubled' : 'split.rule').text] : result.notes.map(noteText)}>
+          <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="split.shown" notes={phase === 'shown' ? [ui(hasDoubled([word]) ? 'split.rule-doubled' : 'split.rule').text, ...(hasSheva(word) ? [ui('split.rule-sheva').text] : [])] : result.notes.map(noteText)}>
             <MarkedSplits word={word} picked={picked} phase={phase} />
           </SplitFeedback>
         )}
