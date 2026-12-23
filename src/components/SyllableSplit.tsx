@@ -482,16 +482,17 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
       {header}
       <div className="card quiz-card split-card" data-answer={syllables.map((s) => (s.closed ? 'c' : 'o')).join(' ')}>
         <Markdown copy={ui('open-closed.prompt')} className="quiz-prompt" />
-        {/* The syllables in a box, where Sight Reading has its text box. Once answered, they stay as they were marked. */}
+        {/* The syllables in a box, where Sight Reading has its text box. Once checked, they stay as they were marked, each green or red. */}
         <ol className={`split-box open-closed-row ${boxState(phase, result.mark)}`} dir="rtl">
           {syllables.map((s, i) => {
             const on = marked[i];
             const kind = on === undefined ? '' : kindOf(on);
+            const answered = phase !== 'checked' ? '' : result.wrong.includes(i) ? 'wrong' : 'right';
             return (
               <li key={i}>
                 <button
                   type="button"
-                  className={`syllable open-closed-syllable ${kind}`}
+                  className={`syllable open-closed-syllable ${kind} ${answered}`}
                   data-syllable={i}
                   aria-label={`${s.form}, ${s.translit}: ${kind || 'not marked'}${asking ? '. Tap to switch.' : ''}`}
                   disabled={!asking}
