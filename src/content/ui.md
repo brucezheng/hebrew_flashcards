@@ -250,6 +250,10 @@ A vocal Sheva is a vowel, so its letter starts a syllable. A letter with a silen
 
 {letter} starts the word, so its dagesh isn't doubling it.
 
+## split.extra-after-sheva
+
+{letter} comes right after a silent Sheva, so its dagesh isn't doubling it.
+
 ## split.missing-sheva
 
 The Sheva under {letter} is vocal, so {letter} starts a syllable of its own.

@@ -158,10 +158,11 @@ export type SplitMark = 'right' | 'close' | 'miss';
  * Something a split got wrong, to teach: 'missing', no split before a letter
  * with a vowel of its own; 'extra', a split before one with none. For a letter with
  * a dagesh: 'missing-doubled', a doubled letter left whole; 'beside-doubled', one
- * split beside, not through; 'extra-single', one split that isn't doubled.
+ * split beside, not through; 'extra-single', one split that only starts the word;
+ * 'extra-after-sheva', one split whose dagesh follows a silent Sheva, so it doesn't double.
  */
 export interface SplitNote {
-  kind: 'missing' | 'extra' | 'missing-doubled' | 'beside-doubled' | 'extra-single';
+  kind: 'missing' | 'extra' | 'missing-doubled' | 'beside-doubled' | 'extra-single' | 'extra-after-sheva';
   /** Which letter it's about: the split goes (or doesn't) before parts[at], or through it. */
   at: number;
   part: SplitPart;
@@ -193,7 +194,7 @@ export function markSplit(word: SplitWord, picked: number[]): SplitResult {
     } else {
       if (missing.includes(at)) said.push('missing');
       if (extra.includes(at)) said.push('extra');
-      if (extra.includes(through(at))) said.push('extra-single');
+      if (extra.includes(through(at))) said.push(at === 0 ? 'extra-single' : 'extra-after-sheva');
     }
     return said.map((kind) => ({ kind, at, part }));
   });

@@ -102,6 +102,7 @@ export const UI_KEYS = [
   'split.missing-doubled',
   'split.beside-doubled',
   'split.extra-single',
+  'split.extra-after-sheva',
   'split.missing-sheva',
   'split.extra-sheva',
   'open-closed.prompt',
