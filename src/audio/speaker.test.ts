@@ -294,6 +294,8 @@ describe('Speaker.speakTimed', () => {
   class FakeAudio {
     static last: FakeAudio;
     currentTime = 0;
+    paused = false;
+    ended = false;
     private listeners: Record<string, () => void> = {};
     constructor(public src: string) {
       FakeAudio.last = this;
@@ -337,6 +339,26 @@ describe('Speaker.speakTimed', () => {
     const times: (number | null)[] = [];
     sp.speakTimed('א', (t) => times.push(t));
     sp.speak('ב');
+    vi.advanceTimersByTime(100);
+    expect(times).toEqual([0, null]);
+  });
+
+  it('gives null when the file fails and speech synthesis takes over', async () => {
+    const sp = speakerWith(new FakeSynth());
+    Object.assign(sp, { manifest: new Map([['א', 'a.m4a']]) });
+    const times: (number | null)[] = [];
+    sp.speakTimed('א', (t) => times.push(t));
+    FakeAudio.last.emit('error');
+    vi.advanceTimersByTime(16);
+    expect(times).toEqual([0, null]);
+    await vi.runAllTimersAsync();
+    expect(times).toEqual([0, null]);
+  });
+
+  it('gives null when the recording is paused from outside the app', () => {
+    const times: (number | null)[] = [];
+    withRecording().speakTimed('א', (t) => times.push(t));
+    FakeAudio.last.paused = true;
     vi.advanceTimersByTime(100);
     expect(times).toEqual([0, null]);
   });

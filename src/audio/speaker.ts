@@ -173,8 +173,9 @@ export class Speaker {
 
   /**
    * Say a text, following its recording: `onTime` gets how far into it playback
-   * is, in seconds, every frame, then null once it has ended or anything else is
-   * played. Speech synthesis has no such time, so it only gets the null.
+   * is, in seconds, every frame, then null once it has ended, stopped part way or
+   * anything else is played. Speech synthesis has no such time, so it only gets
+   * the null, at once, also when it takes over from a file that won't play.
    */
   speakTimed(text: string, onTime: (seconds: number | null) => void): void {
     this.endSequence();
@@ -187,9 +188,12 @@ export class Speaker {
     };
     this.sequenceEnd = end;
     this.say(text, end);
+    const audio = this.audio;
     const tick = () => {
       if (ended) return;
-      if (this.audio) onTime(this.audio.currentTime);
+      // Paused from outside the app (a phone call, a media key): no `ended` is coming.
+      if (!audio || this.audio !== audio || (audio.paused && !audio.ended)) return end();
+      onTime(audio.currentTime);
       requestAnimationFrame(tick);
     };
     tick();
