@@ -7067,10 +7067,10 @@ tbody th {
   border-radius: 6px;
 }
 
-/* The gap's number key, small, in the box's space under the line, clear of a split. Not on a touch screen, which has no keys. */
+/* The gap's number key, small, in the box's space under the line, clear of a split and of a tappable letter's outline. Not on a touch screen, which has no keys. */
 .split-gap-key {
   position: absolute;
-  bottom: -1.15rem;
+  bottom: -1.3rem;
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
@@ -7096,9 +7096,9 @@ tbody th {
   align-items: stretch;
   justify-content: center;
   min-width: 2.75rem;
-  margin: 0.2rem 0;
+  margin: 0;
   padding: 0 0.2rem;
-  border: 1.5px dashed color-mix(in srgb, var(--muted) 70%, transparent);
+  border: none;
   border-radius: 10px;
   background: none;
   color: inherit;
@@ -7107,18 +7107,30 @@ tbody th {
   cursor: pointer;
 }
 
-/* Level with the gaps' keys, and clear of the outline. */
+/* Drawn over the button, not as its border, which would push the letter off the
+   others' line. */
+.split-through::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px dashed color-mix(in srgb, var(--muted) 70%, transparent);
+  border-radius: inherit;
+}
+
+/* On the box's own background, not the letter's when it's picked. */
 .split-through .split-gap-key {
-  bottom: -1.45rem;
   color: var(--muted);
 }
 
-.split-through:hover {
+.split-through:hover::before {
   border-color: var(--muted);
 }
 
-.split-through.picked {
+.split-through.picked::before {
   border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+}
+
+.split-through.picked {
   background: color-mix(in srgb, var(--accent) 14%, var(--surface));
 }
 
