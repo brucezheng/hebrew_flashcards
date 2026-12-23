@@ -519,7 +519,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         : 'Start practice';
 
   if (phase.name === 'words') {
-    const carried = record?.missed ?? [];
     const round = record?.rounds ?? 0;
     return (
       <WordPracticeSession
@@ -530,7 +529,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
             ? startLetterPractice(lesson.words)
             : startWordPractice(
                 lesson.words,
-                carried,
                 Math.random,
                 lesson.rounds?.size ?? wordsInRound(round),
                 roundPlan(lesson.words, round, { size: lesson.rounds?.size, order: lesson.rounds?.order, fresh: lesson.rounds?.fresh, early: lesson.rounds?.early }),
