@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
-import { progressThrough, tooLongForLetter, typedBoth, typedName, type LessonItem } from '../engine/lessons';
+import { progressThrough, RETRY_GAP, tooLongForLetter, typedBoth, typedName, type LessonItem } from '../engine/lessons';
 import type { Copy } from '../engine/types';
 import { hasHet } from '../engine/hetShortcut';
 import {
@@ -57,7 +57,7 @@ interface Props {
  * One round of a words lesson: type each word's transliteration. Enter checks,
  * then Enter again continues; "I don't know" shows the answer straight away.
  * There's no score: the bar shows how far through the round you are, and a
- * missed word comes back next round. After each answer, the word letter by
+ * missed word quietly comes back a few words later. After each answer, the word letter by
  * letter shows which letters were read right, with a small card for each of the others.
  */
 export function WordPracticeSession({ title, start, words, known: knownItems, lookAlikes, header, onFinish, onExit }: Props) {
@@ -100,10 +100,10 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
 
   const proceed = () => {
     if (!answered) return;
-    // The letters it didn't read (all of them, after I don't know) come back at the end of the round.
-    // A word read with its vowels doesn't ask a letter on its own: the word comes back next round.
+    // A missed word comes back a few words later. The letters it didn't read (all of them, after I don't know)
+    // come back at the end of the round; a word read with its vowels doesn't ask a letter on its own.
     const missedLetters = right || pointed ? [] : gaveUp ? item.letters : readLetters(item, answer, known).filter((r) => !r.right).map((r) => r.letter);
-    const after = answerWord(practice, right, gaveUp ? undefined : readMs, missedLetters);
+    const after = answerWord(practice, right, RETRY_GAP, gaveUp ? undefined : readMs, missedLetters);
     if (isRoundOver(after)) return onFinish(after);
     setPractice(after);
     setAnswer(null);

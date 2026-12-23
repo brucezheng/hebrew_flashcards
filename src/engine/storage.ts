@@ -34,7 +34,11 @@ export type LessonProgress = Record<string, LessonRecord>;
 export interface PracticeRecord {
   /** Rounds finished, ever. */
   rounds: number;
-  /** Words missed and not yet answered right; they start the next round. */
+  /**
+   * Always written empty now, and never read: a missed word comes back in
+   * the same round instead. It's kept because sync (and earlier versions of
+   * the app) only accept a record that has it.
+   */
   missed: string[];
   /** Epoch ms of the last round; the newer record wins when syncing. */
   updatedAt: number;
