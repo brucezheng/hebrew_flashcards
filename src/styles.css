@@ -7331,6 +7331,40 @@ tbody th {
   direction: ltr;
 }
 
+/* A tag under each syllable with a Sheva: filled in for one that's said, just an
+   outline for a silent one. The row leaves room for it, under every line of cards. */
+.syllable-row.with-shevas {
+  row-gap: 2.25rem;
+  margin-bottom: 2rem;
+}
+
+.with-shevas .syllable {
+  position: relative;
+}
+
+.sheva-tag {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.05rem 0.55rem;
+  border: 1.5px solid var(--mark);
+  border-radius: 999px;
+  color: var(--mark);
+  font-size: 0.75rem;
+  font-weight: 600;
+  direction: ltr;
+}
+
+.sheva-tag.vocal {
+  background: var(--mark);
+  color: var(--surface);
+}
+
+.sheva-said {
+  color: var(--mark);
+}
+
 .syllables-demo {
   margin: 1.25rem 0;
   padding: 0.75rem 1rem;

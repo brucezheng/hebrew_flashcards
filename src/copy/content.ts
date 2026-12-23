@@ -118,6 +118,8 @@ export const UI_KEYS = [
   'sheva.prompt',
   'sheva.shown-vocal',
   'sheva.shown-silent',
+  'sheva.tag-vocal',
+  'sheva.tag-silent',
   'sheva.start',
   'sheva.doubled',
   'sheva.second',

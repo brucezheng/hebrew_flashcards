@@ -314,6 +314,14 @@ It's vocal
 
 It's silent
 
+## sheva.tag-vocal
+
+vocal
+
+## sheva.tag-silent
+
+silent
+
 ## sheva.start
 
 This {letter} starts the word, so it starts a syllable, and every syllable needs a vowel. Its Sheva is vocal.

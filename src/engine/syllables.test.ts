@@ -3,7 +3,7 @@ import { courseLetters, vowels } from '../data/alphabet';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { pointedWordItem } from './pointedWords';
-import { advanceSplit, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isUntouched, isVocal, shevaQuestion, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
+import { advanceSplit, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isUntouched, isVocal, shevaQuestion, shevaIn, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
 import { letterTable } from './words';
 
 const table = letterTable(courseLetters, new Set(['ב', 'כ', 'פ']));
@@ -166,6 +166,15 @@ describe('a letter with a Sheva', () => {
     expect(reads(word('דֶּרֶךְ'))).toBe('de-rekh');
     expect(hasSheva(mavdil)).toBe(true);
     expect(hasSheva(word('הָאָרֶץ'))).toBe(false);
+  });
+
+  it('is found in its syllable, vocal or silent, on the second half of a doubled letter too', () => {
+    const tags = (w: string) => syllablesIn(word(w)).map((s) => shevaIn(s)?.vocal);
+    expect(tags('יִשְׁרְצוּ')).toEqual([false, true, undefined]);
+    expect(tags('הַמְּאֹרֹת')).toEqual([undefined, true, undefined, undefined]);
+    expect(tags('לָיְלָה')).toEqual([false, undefined]);
+    // Often not said, but split here as if it is.
+    expect(tags('שֹׁפְטֵי')).toEqual([undefined, true, undefined]);
   });
 
   it('says why its Sheva is vocal or silent, by where it sits', () => {

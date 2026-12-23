@@ -101,7 +101,7 @@ export function splitWord(item: WordItem): SplitWord {
     const undotted = (s: string) => (HARDENED.has(bare) ? nfc(s) : nfc(s.normalize('NFD').replace(DAGESH, '')));
     const halves: [SplitPart, SplitPart] = [
       { form: undotted(p.vowel ? form.normalize('NFD').replace(p.vowel.sign, '') : form), translit: p.letter.translit, role: 'closing' },
-      { form: undotted(form), translit: single, role },
+      { form: undotted(form), translit: single, role, ...sheva },
     ];
     return { form, translit, role, ...sheva, dagesh: { doubles, name: p.letter.name, halves } };
   });
@@ -127,6 +127,15 @@ export function syllablesIn(word: SplitWord, breaks: number[] = word.breaks): Sy
     translit: parts.map((p) => p.translit).join(''),
     closed: parts.at(-1)!.role === 'closing',
   }));
+}
+
+/**
+ * The letter of a syllable with a Sheva under it, and whether that Sheva is said
+ * as the word is split here: a vocal one gives its letter a syllable of its own.
+ */
+export function shevaIn(syllable: Syllable): { part: SplitPart; vocal: boolean } | undefined {
+  const part = syllable.parts.find((p) => p.sheva);
+  return part && { part, vocal: part.role === 'vowel' };
 }
 
 /** Everywhere a word can be split, right or not, in reading order: before each letter and, with `letters`, through each one with a dagesh. */
