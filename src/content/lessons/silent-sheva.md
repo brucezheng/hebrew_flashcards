@@ -27,18 +27,7 @@ Now מַבְדִּיל `mavdil` "separating". מַ already has its vowel, so the
 
 If you've heard Israelis say *bresheet*, that's a vocal Sheva gone silent. It breaks rule 1, since *bre* starts with two letters, but Modern Hebrew is happy to pile them up, a bit like English. Biblical Hebrew wasn't, and the vowel marks were written for Biblical Hebrew.
 
-## Quiz: Start or Close?
-
-- True: A Sheva is silent when its letter closes a syllable.
-  The syllable already has its vowel, so the Sheva just says there's none here: מַבְ `mav`.
-- False: A Sheva at the start of a word can be silent.
-  A word's first letter starts its first syllable, and every syllable needs a vowel. So it's always vocal: בְּרֵאשִׁית `bereshit`.
-- True: In מַבְדִּיל `mavdil`, the Sheva under ב is silent.
-  מַ already has its vowel, so ב closes that syllable: `mav-dil`.
-- False: A letter with a vocal Sheva closes the syllable before it.
-  A vocal Sheva is a vowel, so its letter starts a syllable of its own: `be-re-shit`.
-
-## Telling Them Apart
+### Telling Them Apart
 
 Most of the time, where a Sheva sits tells you which job it has. Here's every case, sorted by job.
 
@@ -70,8 +59,12 @@ That makes a handy clue. When ב, ג, ד, כ, פ or ת right after a Sheva has a
 
 Now let's practice telling them apart.
 
-## Quiz: Telling Them Apart
+## Quiz: Start or Close?
 
+- False: A Sheva at the start of a word can be silent.
+  A word's first letter starts its first syllable, and every syllable needs a vowel. So it's always vocal: בְּרֵאשִׁית `bereshit`.
+- False: A letter with a vocal Sheva closes the syllable before it.
+  A vocal Sheva is a vowel, so its letter starts a syllable of its own: `be-re-shit`.
 - True: The Sheva under the מּ of הַמְּאֹרֹת is vocal.
   מּ is doubled. Its second half starts a syllable, so it needs a vowel: `ham-me-'o-rot`.
 - False: When two Shevas come in a row, both are silent.
