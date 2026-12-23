@@ -288,3 +288,85 @@ describe('Speaker.speakEach', () => {
     expect(steps).toEqual([0, 1, null]);
   });
 });
+
+describe('Speaker.speakTimed', () => {
+  /** A recording that plays for as long as the test likes. */
+  class FakeAudio {
+    static last: FakeAudio;
+    currentTime = 0;
+    paused = false;
+    ended = false;
+    private listeners: Record<string, () => void> = {};
+    constructor(public src: string) {
+      FakeAudio.last = this;
+    }
+    addEventListener(type: string, fn: () => void) {
+      this.listeners[type] = fn;
+    }
+    play = () => Promise.resolve();
+    pause = () => {};
+    emit = (type: string) => this.listeners[type]();
+  }
+  const withRecording = () => {
+    const sp = speakerWith(null);
+    Object.assign(sp, { manifest: new Map([['א', 'a.m4a'], ['ב', 'b.m4a']]) });
+    return sp;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
+    vi.stubGlobal('Audio', FakeAudio);
+    vi.stubGlobal('requestAnimationFrame', (fn: () => void) => setTimeout(fn, 16));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("gives the recording's time as it plays, then null once it has ended", () => {
+    const times: (number | null)[] = [];
+    withRecording().speakTimed('א', (t) => times.push(t));
+    FakeAudio.last.currentTime = 0.2;
+    vi.advanceTimersByTime(16);
+    FakeAudio.last.emit('ended');
+    vi.advanceTimersByTime(100);
+    expect(times).toEqual([0, 0.2, null]);
+  });
+
+  it('gives null when something else is played, and nothing after', () => {
+    const sp = withRecording();
+    const times: (number | null)[] = [];
+    sp.speakTimed('א', (t) => times.push(t));
+    sp.speak('ב');
+    vi.advanceTimersByTime(100);
+    expect(times).toEqual([0, null]);
+  });
+
+  it('gives null when the file fails and speech synthesis takes over', async () => {
+    const sp = speakerWith(new FakeSynth());
+    Object.assign(sp, { manifest: new Map([['א', 'a.m4a']]) });
+    const times: (number | null)[] = [];
+    sp.speakTimed('א', (t) => times.push(t));
+    FakeAudio.last.emit('error');
+    vi.advanceTimersByTime(16);
+    expect(times).toEqual([0, null]);
+    await vi.runAllTimersAsync();
+    expect(times).toEqual([0, null]);
+  });
+
+  it('gives null when the recording is paused from outside the app', () => {
+    const times: (number | null)[] = [];
+    withRecording().speakTimed('א', (t) => times.push(t));
+    FakeAudio.last.paused = true;
+    vi.advanceTimersByTime(100);
+    expect(times).toEqual([0, null]);
+  });
+
+  it('gives only null for speech synthesis, which has no time', async () => {
+    const times: (number | null)[] = [];
+    speakerWith(new FakeSynth()).speakTimed('א', (t) => times.push(t));
+    await vi.runAllTimersAsync();
+    expect(times).toEqual([null]);
+  });
+});

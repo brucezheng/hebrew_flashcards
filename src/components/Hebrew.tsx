@@ -66,7 +66,8 @@ export const SpeakerIcon = () => (
   </svg>
 );
 
-export function PlayButton({ text, label = 'Play audio' }: { text: string; label?: string }) {
+/** Plays a text, or does `onPlay` instead, to play it in a way of its own. */
+export function PlayButton({ text, label = 'Play audio', onPlay }: { text: string; label?: string; onPlay?: () => void }) {
   const speaker = useSpeaker();
   const playable = speaker.canPlay(text);
   return (
@@ -76,7 +77,7 @@ export function PlayButton({ text, label = 'Play audio' }: { text: string; label
       disabled={!playable}
       aria-label={label}
       title={playable ? `${label} (S)` : 'No Hebrew voice available'}
-      onClick={() => speaker.speak(text)}
+      onClick={onPlay ?? (() => speaker.speak(text))}
     >
       <SpeakerIcon />
     </button>

@@ -29,6 +29,16 @@ A new word needs a line in `SOUNDS` first; the script stops and names any word w
 
 Behind a proxy, add `NODE_USE_ENV_PROXY=1` so Node uses it.
 
+## When each syllable starts
+
+Playing a word in the `syllables` demo lights up each syllable as it's said, from the times in `src/data/syllableTimes.json`. After recording one of those words again, or adding one to a lesson, run:
+
+```sh
+uv run scripts/syllable-times.py
+```
+
+It lines each recording up with its sounds using a speech model that runs on your machine (a 320 MB download the first time, licensed for non-commercial use), since Azure doesn't send times with a recording. A word with no times still plays, without the steps.
+
 ## Changing the voice
 
 Set `VOICE` and `SPEED` in the script and run it again: every word counts as changed. The app plays whatever `public/audio/manifest.json` names, so nothing else has to change. A word with no recording falls back to the browser's speech synthesis. `src/audio/manifest.test.ts` checks that every file the manifest names is there.
