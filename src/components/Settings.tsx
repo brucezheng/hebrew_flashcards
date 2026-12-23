@@ -193,6 +193,7 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
                   ? 'No Hebrew speech voice found. Audio buttons are disabled except for recorded files.'
                   : 'Looking for a Hebrew speech voice…'}
             </p>
+            <p className="muted small">{ui('settings.recorded-voice').text.trim()}</p>
             <SpeechLog />
           </div>
         )}

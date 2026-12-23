@@ -46,6 +46,7 @@ export const UI_KEYS = [
   'sync.signed-out',
   'speech.no-voice',
   'speech.failed',
+  'settings.recorded-voice',
   'settings.speech-log',
   'settings.speech-log-empty',
   'settings.speech-log-refresh',

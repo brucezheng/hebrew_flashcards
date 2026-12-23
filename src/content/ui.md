@@ -26,6 +26,10 @@ There's no Hebrew voice on this device, so most audio buttons won't play yet. On
 
 Sorry! Something went wrong with audio playback.
 
+## settings.recorded-voice
+
+The recorded Hebrew words are a computer voice, not a person: Avri, from Microsoft Azure.
+
 ## settings.speech-log
 
 Speech log

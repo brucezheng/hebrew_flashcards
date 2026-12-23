@@ -1,24 +1,34 @@
-# Recorded Hebrew audio: Carmit is a placeholder
+# Recorded Hebrew audio
 
-The Hebrew words in `public/audio/words/` are recorded with Carmit, the macOS Hebrew voice, by `npm run audio` (`scripts/say-audio.mjs`). They are a stopgap until a long-term voice is chosen.
+The Hebrew words in `public/audio/words/` are recorded with Avri (`he-IL-AvriNeural`), one of Microsoft Azure's Hebrew text-to-speech voices, at 80% of its normal speed. `npm run audio` (`scripts/record-audio.mjs`) makes them.
 
-## Why Carmit for now
+## Why Avri
 
-- **It says a word the same way every time.** A generative voice tried first read Biblical Hebrew differently from run to run: it added syllables (*a-LAF a-LEF A-lef*), moved the stress, and dropped vowels (*dalt* for דָּלֶת). Carmit doesn't change between runs, and a word it misreads can be fixed once with a respelling (`SAY_AS` in the script).
-- **It's free and runs on a Mac**, with no API key.
+- **It says exactly the sounds it's given.** Each word goes to the voice in IPA (`SOUNDS` in the script), not as pointed Hebrew to work out. From vowel points alone it gets some biblical words wrong: it leaves out the vocal Sheva of בְּרֵאשִׁית `bereshit`, and stresses the end of חֹשֶׁךְ `ẖoshekh`.
+- **A recording doesn't change.** Each word is recorded once and saved, so a learner hears the same thing every time.
+- **80% speed**, because the voice's normal speed is quick for someone still learning the letters.
 
-## Why it's temporary
+It replaced Carmit, the macOS Hebrew voice, a placeholder whose license may not allow publishing recordings of it.
 
-Apple's macOS license covers its system voices. Older versions (for example the [macOS 10.12 license](https://www.apple.com/legal/sla/docs/macOS1012TouchID.pdf)) allow recordings of them only in personal, non-commercial projects and don't allow redistributing those recordings. We haven't checked the current wording. Until we do, treat these recordings as placeholders that may have to come out of the public app.
+## Azure's terms
 
-## Still to decide
+- **Use the paid tier (S0), not the free one (F0).** Microsoft's [Product Terms](https://www.microsoft.com/licensing/terms/productoffering/MicrosoftAzure/EAEAS) are reported to give the right to publish the audio only to paid-tier customers. We have this from answers on Microsoft's forum ([one example](https://learn.microsoft.com/answers/a/12933078)), not from reading the terms themselves.
+- **Say that the voice is synthetic.** Microsoft's [code of conduct](https://learn.microsoft.com/en-us/legal/ai-code-of-conduct) asks for this. The app says so in Settings (`settings.recorded-voice` in `src/content/ui.md`). Keep that line as long as these recordings are in the app.
 
-The long-term voice, and whether it can be published under its terms. Options include:
+## Recording
 
-- the current macOS license, if it turns out to allow this app's use;
-- a cloud text-to-speech voice whose terms allow publishing the audio, such as Google Cloud or Microsoft Azure Hebrew voices (these need an API key);
-- a person recording the words.
+You need ffmpeg and an Azure Speech resource. Put its key in `SPEECH_KEY`, and its region in `SPEECH_REGION` if it isn't `eastus`. Never commit the key.
 
-## Swapping it out
+```sh
+SPEECH_KEY=… npm run audio     # record what is new or changed
+npm run audio -- --list        # what is new, changed or recorded, and how each word is said
+npm run audio -- --play dalet  # listen to one (leave the name out for all of them)
+```
 
-Everything Carmit made is in `public/audio/words/`, and its manifest entries all start with `words/`. To take it out, delete that folder and those entries from `public/audio/manifest.json`. The app then falls back to the browser's speech synthesis. To replace it, write the new files and manifest entries the same way. The app plays whatever the manifest names, so nothing else has to change. `src/audio/manifest.test.ts` checks that every file the manifest names is there.
+A new word needs a line in `SOUNDS` first; the script stops and names any word without one. To fix how a word is said, change its line and run the script again: only that word is recorded again.
+
+Behind a proxy, add `NODE_USE_ENV_PROXY=1` so Node uses it.
+
+## Changing the voice
+
+Set `VOICE` and `SPEED` in the script and run it again: every word counts as changed. The app plays whatever `public/audio/manifest.json` names, so nothing else has to change. A word with no recording falls back to the browser's speech synthesis. `src/audio/manifest.test.ts` checks that every file the manifest names is there.

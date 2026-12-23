@@ -1,25 +1,26 @@
 ---
 name: record-audio
-description: Record the app's Hebrew words with the macOS voice Carmit (npm run audio), listen to them, and fix misread words. Use on a Mac when asked to record, re-record or check the Hebrew audio.
+description: Record the app's Hebrew words with the Azure voice Avri (npm run audio), have someone listen, and fix misread words. Use when asked to record, re-record or check the Hebrew audio, or after adding a word with a play button.
 ---
 
-# Record Hebrew audio with Carmit
+# Record Hebrew audio with Avri
 
-This runs on a Mac only: it needs `say`, `afconvert` and `afplay`, and a Carmit voice
-(System Settings → Accessibility → Spoken Content → System voice → Manage Voices;
-Enhanced or Premium sounds best). How it works is in the header of
-`scripts/say-audio.mjs`.
+This needs ffmpeg and an Azure Speech key in `SPEECH_KEY` (or a network that adds the
+key to requests; there, and behind any proxy, set `NODE_USE_ENV_PROXY=1`). Never print
+or commit the key, or ask for it in chat. How it works is in the header of
+`scripts/record-audio.mjs`, and why this voice in `docs/AUDIO.md`.
 
-1. `npm run audio -- --list` shows each word, its file, and whether it is new or changed.
-2. `npm run audio` records what is new or changed. With nothing changed it records nothing.
-3. Ask the person to listen: `npm run audio -- --play` plays each word in turn and prints it,
+1. `npm run audio -- --list` shows each word, its file, how it is said, and whether it is
+   new, changed or has no sounds yet.
+2. For a word with no sounds, add it to `SOUNDS` in the script, in IPA. Follow the
+   word's `translit` in the app: Modern Hebrew sounds, a vocal Sheva as e, a silent one left out.
+3. `npm run audio` records what is new or changed. With nothing changed it records nothing.
+4. Ask the person to listen: `npm run audio -- --play` plays each word in turn and prints it,
    or `npm run audio -- --play dalet` for one. You can't hear them yourself, so don't
    say a recording sounds right.
-4. For each word they say is misread, add the pointed word to `SAY_AS` in the script with a
-   spelling Carmit reads right (unpointed, respelled, or with `[[slnc 100]]` pauses), run
-   `npm run audio` again (only that word is recorded again), and have them listen again.
-5. `npm test` checks that every file the manifest names is there.
+5. For each word they say is misread, change its line in `SOUNDS`, run `npm run audio`
+   again (only that word is recorded again), and have them listen again.
+6. `npm test` checks that every file the manifest names is there.
 
 Commit `public/audio/words/` together with `public/audio/manifest.json`, so the manifest
-never names a file that isn't committed. Carmit is a placeholder voice because of Apple's
-license for its system voices; see `docs/AUDIO.md` before changing that or adding a new voice.
+never names a file that isn't committed.
