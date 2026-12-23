@@ -1,65 +1,61 @@
 # Silent Sheva
 
-## Start or Close?
+## Silent Sheva
 
-### Back to Sheva
+So far we've introduced Sheva as making a quick *e* sound. However, sometimes it makes no sound at all: a **silent Sheva**. Now that we've learned about syllables, we can learn about this case.
 
-Remember Sheva, the vowel mark with two jobs? Sometimes it's a quick `e`, a *vocal Sheva*. Sometimes it's no sound at all, a *silent Sheva*. They look exactly the same, so up to now we've only shown you the vocal ones. The silent ones were quietly hidden in Sight Reading.
-
-Now that you know how syllables work, we can bring them back, because syllables are what tell the two apart. Here's the whole trick:
+Syllables are what can tell a vocal Sheva apart from a silent one.
 
 - **Vocal Sheva:** its letter **starts** a syllable.
 - **Silent Sheva:** its letter **closes** a syllable.
 
-Remember the two rules: every syllable starts with a single letter, and every syllable has a single vowel. A letter that starts a syllable needs a vowel, so if all it has is a Sheva, that Sheva has to make a sound. A letter that closes a syllable doesn't need one, since the syllable already has its vowel. Its Sheva is just there to say "no vowel here".
+In fact, a closed syllable in the middle of a word nearly always has a silent Sheva. We just didn't show it because it would have been confusing.
 
 ### Two examples
 
-Take בְּרֵאשִׁית `bereshit` "in the beginning", the first word of the Bible. There's nothing before the בּ, so it has to start a syllable, and every syllable needs a vowel. Its Sheva is vocal:
+We'll look at בְּרֵאשִׁית `bereshit` "in the beginning" as an example. There's nothing before the בּ, so it has to start a syllable, and its Sheva makes a sound:
 
 ![בְּרֵאשִׁית bereshit split into its three syllables: בְּ be, open, רֵא re, also open, as its Alef is silent, and שִׁית shit, closed](demo:syllables?word=בְּרֵאשִׁית)
 
-Now מַבְדִּיל `mavdil` "separating". מַ already has its vowel, so the ב after it can close that syllable. Its Sheva is silent:
+However, in מַבְדִּיל `mavdil` "separating", מַ already has its vowel, so the ב after it can close that syllable. Thus, its Sheva is silent:
 
 ![מַבְדִּיל mavdil split into its two syllables: מַבְ mav, closed by the ב with a silent Sheva, and דִּיל dil, closed](demo:syllables?word=מַבְדִּיל)
 
-### What about Modern Hebrew?
+### Determining if it makes a sound
 
-If you've heard Israelis say *bresheet*, that's a vocal Sheva gone silent. It breaks rule 1, since *bre* starts with two letters, but Modern Hebrew is happy to pile them up, a bit like English. Biblical Hebrew wasn't, and the vowel marks were written for Biblical Hebrew.
+Here's a set of rules that determines whether or not it makes a sound:
 
-### Telling Them Apart
+1. **At the start of a word: always vocal.** There's nothing before it to close: בְּרֵאשִׁית `be-re-shit`.
 
-Most of the time, where a Sheva sits tells you which job it has. Here's every case, sorted by job.
+   ![בְּרֵאשִׁית bereshit split into its three syllables: בְּ be, open, רֵא re, also open, as its Alef is silent, and שִׁית shit, closed](demo:syllables?word=בְּרֵאשִׁית)
 
-### Vocal: its letter starts a syllable
+2. **Under a doubled letter: always vocal.** The first half of the letter closes one syllable, and the second half starts the next, so it needs a vowel: הַמְּאֹרֹת `hamme'orot` "the lights" is `ham-me-'o-rot`.
 
-1. **At the start of a word.** There's nothing before it to close: בְּרֵאשִׁית `be-re-shit`.
-2. **Under a doubled letter.** The first half of the letter closes one syllable, and the second half starts the next, so it needs a vowel: הַמְּאֹרֹת `hamme'orot` "the lights" is `ham-me-'o-rot`.
-3. **The second of two in a row.** The first one closes a syllable, so the second has to start the next: יִשְׁרְצוּ `yishretsu` "let them swarm" is `yish-re-tsu`.
+   ![הַמְּאֹרֹת hamme'orot split into its four syllables: ham, closed by the first half of the doubled מ, me, open, as its Sheva is vocal, אֹ 'o, open, and רֹת rot, closed](demo:syllables?word=הַמְּאֹרֹת)
 
-### Silent: its letter closes a syllable
+3. **After a short vowel: always silent.** Patah, Seggol, Hirik and Kubbuts like company: when the stress isn't on them, they almost always sit in a closed syllable. So וַיְהִי `vayhi` "and there was" is `vay-hi`.
 
-1. **After a short vowel.** Patah, Seggol, Hirik and Kubbuts like company: when the stress isn't on them, they almost always sit in a closed syllable. So the letter after one closes it: וַיְהִי `vayhi` "and there was" is `vay-hi`.
-2. **At the end of a word.** Nothing comes after it, so there's nothing for it to start: דֶּרֶךְ `derekh` "way". A final Kaf nearly always gets one, ךְ, even though it's silent.
-3. **The first of two in a row.** That's the שׁ in יִשְׁרְצוּ `yish-re-tsu`.
+   ![וַיְהִי vayhi split into its two syllables: וַיְ vay, closed by the י with a silent Sheva, and הִי hi, open](demo:syllables?word=וַיְהִי)
 
-![יִשְׁרְצוּ yishretsu split into its three syllables: יִשְׁ yish, closed by the שׁ with a silent Sheva, רְ re, open, as its Sheva is vocal, and צוּ tsu, open](demo:syllables?word=יִשְׁרְצוּ)
+4. **At the end of a word: always silent.** A vocal Sheva is such a weak sound that it can't really survive at the end of a word. You'll almost always see a silent Sheva here under a final Kaf, like in דֶּרֶךְ `derekh` "way". Under any other final letter, it's usually just left out.
 
-### The tricky one: after a long vowel
+   ![דֶּרֶךְ derekh split into its two syllables: דֶּ de, open, and רֶךְ rekh, closed by the final Kaf with a silent Sheva](demo:syllables?word=דֶּרֶךְ)
 
-After a long vowel like Kamats, Tsere or Holam, the rules say a Sheva is vocal: שֹׁפְטֵי `shofete` "judges of". But most readers today skip it and say *shofte*, and when the long vowel has the stress, it really is silent: לָיְלָה `layla` "night". We'll leave these out of the practice. In Sight Reading, either way is right.
+5. **Two in a row: first is silent, second is vocal.** In יִשְׁרְצוּ `yishretsu` "let them swarm", שׁ closes the first syllable and ר starts the next: `yish-re-tsu`.
 
-### Back to the dagesh
+   ![יִשְׁרְצוּ yishretsu split into its three syllables: יִשְׁ yish, closed by the שׁ with a silent Sheva, רְ re, open, as its Sheva is vocal, and צוּ tsu, open](demo:syllables?word=יִשְׁרְצוּ)
 
-In Doubling Dagesh, a dagesh right after a vowel doubled its letter, and one at the start of a word didn't. There's a third case: right after a silent Sheva.
+6. **After a long vowel: it depends on stress.** In לָיְלָה `layla` "night" it's silent, and in שֹׁפְטֵי `shofete` "judges of" it's vocal. If the long vowel is part of the stressed syllable, it turns the Sheva silent, but otherwise it's vocal. How do you know if it's stressed? There are some rules we'll cover later, but honestly, you'll probably just memorize and internalize it.
 
-Look at the ד in מַבְדִּיל `mavdil`. The silent Sheva before it already closed the syllable, so ד starts a new one, just like a letter at the start of a word. Its dagesh is only there for the hard sound, and the ד is said once: `mav-dil`.
+   ![לָיְלָה layla split into its two syllables: לָיְ lay, closed by the י with a silent Sheva, and לָה la, open](demo:syllables?word=לָיְלָה)
 
-That makes a handy clue. When ב, ג, ד, כ, פ or ת right after a Sheva has a dagesh, the Sheva is silent.
+   ![שֹׁפְטֵי shofete split into its three syllables: שֹׁ sho, open, פְ fe, open, as its Sheva is vocal, and טֵי te, open](demo:syllables?word=שֹׁפְטֵי)
 
-Now let's practice telling them apart.
+### Modern Hebrew
 
-## Quiz: Start or Close?
+We've taught syllabification rules like the ones you'd see in a Biblical Hebrew course. However, Modern Hebrew has moved on. Like we mentioned previously, many vocal Shevas have turned into silent ones. You're learning בְּרֵאשִׁית as `bereshit`, but you'll hear Israelis say *bresheet*, because the vocal Sheva has gone silent. Israelis have also turned every Sheva after a long vowel silent: שֹׁפְטֵי is *shofte*.
+
+## Quiz: Silent Sheva
 
 - False: A Sheva at the start of a word can be silent.
   A word's first letter starts its first syllable, and every syllable needs a vowel. So it's always vocal: בְּרֵאשִׁית `bereshit`.
@@ -71,8 +67,6 @@ Now let's practice telling them apart.
   The first closes a syllable, and the second starts the next one, so it's vocal: יִשְׁרְצוּ `yish-re-tsu`.
 - True: The Sheva in a final ךְ is silent.
   Nothing comes after it, so it closes the word's last syllable: דֶּרֶךְ `derekh`.
-- True: The dagesh in the ד of מַבְדִּיל doesn't double it.
-  The silent Sheva before it already closed the syllable, so ד starts a new one. Its dagesh just gives it its hard sound.
 
 ## Vocal or Silent
 
@@ -84,6 +78,18 @@ Now let's practice telling them apart.
 - מַבְדִּיל
 - שְׁלִישִׁי
 - בִּרְעָדָה
+
+## One extra dagesh rule
+
+Now that we've learned about Silent Sheva, we have to learn another case for whether or not a dagesh doubles its letter.
+
+![מַבְדִּיל mavdil split into its two syllables: מַבְ mav, closed by the ב with a silent Sheva, and דִּיל dil, closed](demo:syllables?word=מַבְדִּיל)
+
+Look at the ד in מַבְדִּיל `mavdil`. The silent Sheva before it already closed the syllable, so ד starts a new one, just like a letter at the start of a word. Its dagesh is only there for the hard sound, and the ד is said once: `mav-dil`.
+
+That makes a handy clue. When ב, ג, ד, כ, פ or ת right after a Sheva has a dagesh, the Sheva is silent.
+
+Now let's practice these rules!
 
 ## Syllable Split
 
