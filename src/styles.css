@@ -7553,7 +7553,7 @@ tbody th {
   }
 }
 
-/* Two Italian words to hear, with a bar of how long each sound lasts (ItalianWords.tsx). */
+/* Two Italian words to hear (ItalianWords.tsx). */
 .italian-words {
   display: grid;
   gap: 0.75rem;
@@ -7574,27 +7574,6 @@ tbody th {
 
 .italian-word-name {
   font-size: 1.5rem;
-  font-weight: 600;
-}
-
-.italian-word-bar {
-  display: flex;
-}
-
-.italian-word-bar span {
-  box-sizing: border-box;
-  padding: 0.15rem 0;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-.italian-word-bar .is-red {
-  border-color: var(--mark);
-  background: color-mix(in srgb, var(--mark) 18%, transparent);
-  color: var(--mark);
   font-weight: 600;
 }
 
