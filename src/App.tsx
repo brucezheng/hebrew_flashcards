@@ -116,10 +116,13 @@ export function App() {
   }, [settings.speechRate]);
   // ---------- Onboarding: sign in (screen 1), then straight into the first lesson ----------
   const onboardingPending = (saved.onboarding?.version ?? 0) < ONBOARDING.version;
+  // Opened at any other address than Home (a link to a lesson, say), that's
+  // what was asked for, so it stays after the sign-in screen instead of the first lesson.
+  const [openedAtHome] = useState(() => route.name === 'home');
   const startOnboarding = () => {
     setSaved((s) => ({ ...s, onboarding: { version: ONBOARDING.version, at: Date.now() } }));
     // In place of the address it opened on, so Back doesn't land somewhere that sends it here again.
-    navigate({ name: 'lesson', lessonId: ONBOARDING.lessonId, page: 1 }, { replace: true });
+    if (openedAtHome) navigate({ name: 'lesson', lessonId: ONBOARDING.lessonId, page: 1 }, { replace: true });
   };
   // Signed in (or no cloud sync): open the lesson. After signing in, wait for the
   // synced state first: an account that already went through onboarding skips it.
@@ -137,19 +140,15 @@ export function App() {
   }, [onboardingPending, readyToOnboard]);
 
   // The sign-in screen: nothing else shows until someone signs in (when cloud
-  // sync is set up; without it there's nothing to sign in to). While the existing
+  // sync is set up; without it there's nothing to sign in to). It covers
+  // whatever address was opened, which stays, so signing in (or skipping it)
+  // shows the screen that was asked for. While the existing
   // sign-in is checked, it shows only the brand. While a new sign-in is loading
   // its synced state during onboarding, it stays up (as a splash) so the home
   // screen doesn't flash past.
   // In dev tools builds (npm run dev, PR previews) it can be skipped; see DevChips.tsx.
   const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
   const showSignIn = !signInSkipped && (cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out' || loadingSignIn);
-  // Signed out, every address goes to Home, where the sign-in screen is, in
-  // place of the one asked for. Not while the sign-in is still being checked:
-  // someone already signed in keeps the address they opened.
-  useLayoutEffect(() => {
-    if (!signInSkipped && cloudStatus.state === 'signed-out' && route.name !== 'home') navigate({ name: 'home' }, { replace: true });
-  }, [signInSkipped, cloudStatus.state, route, navigate]);
 
   // Esc = up a level, from anywhere but the sign-in screen, which covers the screen it would leave.
   useEffect(() => {
@@ -262,7 +261,8 @@ export function App() {
   const storedQueue = route.name === 'session' ? router.state.queue : undefined;
   const studyMode = route.name === 'session' ? route.mode : undefined;
   const queue = useMemo(() => {
-    if (!storedQueue || !deck) return undefined;
+    // None under the sign-in screen: signing in can change which cards are due, so it's worked out once that's gone.
+    if (showSignIn || !storedQueue || !deck) return undefined;
     // Cards the deck no longer has (it changed since) are left out; with none left, it's planned afresh.
     const inDeck = new Set(deck.cards.map((c) => c.id));
     const cards = storedQueue.filter((id) => inDeck.has(id));
@@ -276,12 +276,13 @@ export function App() {
     const at = Date.now();
     const left = cards.filter((id) => isNew(id, progress) || isDue(id, progress, at));
     return left.length === 0 && cards.length > 0 ? undefined : left;
-  }, [storedQueue, deck, studyMode]);
-  // A session opened from its address (a reload, a link) has no cards yet: plan them now.
+  }, [showSignIn, storedQueue, deck, studyMode]);
+  // A session opened from its address (a reload, a link) has no cards yet: plan them now,
+  // or once the sign-in screen is gone, from the progress that came with signing in.
   useLayoutEffect(() => {
-    if (route.name !== 'session' || queue) return;
+    if (showSignIn || route.name !== 'session' || queue) return;
     navigate(route, { replace: true, state: { run, queue: planQueue(route.deckId, route.mode, route.group) } });
-  }, [route, queue]);
+  }, [showSignIn, route, queue]);
 
   // The drill chip last chosen on each deck, so going back into a deck from the list keeps it.
   const lastGroup = useRef(new Map<string, string | null>());

@@ -15,7 +15,8 @@ interface Props {
 
 /**
  * Fullscreen sign-in for signed-out visitors (only when cloud sync is set up),
- * shown at Home: signed out, every other address goes there (App.tsx).
+ * shown over whatever address was opened (App.tsx). The address stays, so
+ * signing in, or skipping it, shows the screen that was asked for.
  * While the existing sign-in is being checked, only the brand shows, so someone
  * who is already signed in never sees the sign-in options flash past. If the
  * check is slow, the options appear anyway so nobody is stuck.

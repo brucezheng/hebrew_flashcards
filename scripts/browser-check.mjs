@@ -110,7 +110,7 @@ await page.goto(APP);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
 
-// ---------- Signed out: only the sign-in screen, at / ----------
+// ---------- Signed out: only the sign-in screen, at whatever address was opened ----------
 const signIn = page.getByRole('button', { name: 'Sign in with Google' });
 const onboardingLesson = page.getByTestId('lesson-intro');
 await signIn.or(page.getByTestId('home')).or(onboardingLesson).first().waitFor();
@@ -120,8 +120,8 @@ if (await signIn.isVisible()) {
   await page.screenshot({ path: SHOTS + '00-sign-in.png' });
   for (const path of ['/lessons', '/practice', '/reference', '/lessons/alphabet-1/2', '/legacy']) {
     await page.goto(new URL(path, APP).href);
-    await page.waitForURL((url) => url.pathname === '/');
-    check(await signIn.isVisible(), `signed out, ${path} goes to the sign-in screen at /`);
+    await signIn.waitFor();
+    check(new URL(page.url()).pathname === path && !(await page.isVisible('.top')), `signed out, ${path} shows the sign-in screen and keeps its address`);
   }
   await browser.close();
   const failed = results.filter((r) => !r.ok);
