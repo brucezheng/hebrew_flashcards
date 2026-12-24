@@ -10,6 +10,8 @@ npm run images  # re-render the text images in public/images/ink/ (add -- <file>
 npm run audio   # record Hebrew words with the Azure voice Avri into public/audio/words/ (needs a key: see docs/AUDIO.md)
 ```
 
+To show someone a lesson, link its review, every screen of it at once: `/review/<lesson id>` on the PR's Firebase preview, or on `npm run dev` (see [README.md](README.md#lessons)).
+
 Interface text and lesson text live in `src/content/` (Markdown), not in components. Add new UI strings to `src/content/ui.md` and `UI_KEYS` in `src/copy/content.ts`.
 
 In copy, write Hebrew as is, transliteration in `backticks`, pronunciation (and English words as words) in *italics*, and translation in "double quotes", in that order: יום `yom` "day". A test checks it; the details are in [docs/FORMATTING.md](docs/FORMATTING.md).
