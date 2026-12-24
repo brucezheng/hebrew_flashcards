@@ -408,9 +408,11 @@ function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
   // A vowel left out (or a silent letter's, typed as nothing) can't be shown as what was typed.
   const key = slip.typed ? 'quiz.word-vowel-slip' : 'quiz.word-vowel-left-out';
   const text = Object.entries(blanks).reduce((t, [blank, value]) => t.replaceAll(`{${blank}}`, value), ui(key).text);
+  // A kamats katan is the one Kamats that isn't `a`: say it's an exception, to learn with its word.
+  const katan = part.vowel?.name === 'Kamats katan' ? ui('quiz.word-kamats-katan').text.replaceAll('{word}', item.word) : null;
   return (
     <div className="word-mixup" data-testid="word-vowel-slip">
-      <RichText text={text} />
+      <RichText text={katan ? `${text} ${katan}` : text} />
     </div>
   );
 }
