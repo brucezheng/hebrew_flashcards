@@ -30,7 +30,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, typ
 import { ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { GLOSSES, POINTED_GLOSSES } from '../data/glosses';
-import { nfc, SHEWA, stripPoints } from '../engine/hebrew';
+import { nfc, SHEWA, stripPoints, withoutVowel } from '../engine/hebrew';
 import { progressThrough, RETRY_GAP } from '../engine/lessons';
 import { MAX_READING_MS, type Reading } from '../engine/words';
 import {
@@ -242,9 +242,6 @@ export function noteText(note: SplitNote): string {
   const form = note.kind === 'missing' || note.kind === 'extra' ? note.part.form : withoutVowel(note.part.form);
   return ui(key).text.replaceAll('{letter}', form);
 }
-
-/** A letter with its dagesh and shin or sin dot, but no vowel mark: מַּ is מּ. */
-export const withoutVowel = (form: string) => nfc(form.normalize('NFD').replace(/[\u05B0-\u05BB\u05C7]/g, ''));
 
 /** About how wide a letter is, in ems, with the space round it (.split-part). */
 const letterEms = (form: string) => (/^[גוזינן]/.test(form) ? 0.48 : /^ש/.test(form) ? 0.84 : 0.72);

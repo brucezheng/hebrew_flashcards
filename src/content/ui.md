@@ -296,7 +296,7 @@ You typed it twice:
 
 ## by-syllable.no-dagesh
 
-There's no dagesh in this {letter}, so it's only said once.
+But in {word} there's no dagesh in the {letter}, so it's only said once.
 
 ## by-syllable.vowel-as
 
@@ -509,6 +509,10 @@ That Patah at the end is a furtive one, so it's said before the {letter}: `{answ
 ## quiz.word-divine-name
 
 These four letters are God's name, and they're read as another word: `adonay` "my Lord". Type that, and try again.
+
+## quiz.word-divine-name-miss
+
+This one isn't sounded out. You just recognize {word} as God's name, and read it `{answer}` {meaning}.
 
 ## quiz.word-reversed
 

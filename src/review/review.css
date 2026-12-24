@@ -1,0 +1,94 @@
+/* The lesson review (ReviewApp.tsx). Dev tools only. */
+
+.review {
+  padding: 1rem 24px;
+}
+
+.review h1 {
+  margin: 0.5rem 0 0.25rem;
+}
+
+.review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  font-size: 0.9rem;
+}
+
+.review-head select {
+  max-width: 24rem;
+}
+
+.review-widths a {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  margin-right: 0.3rem;
+}
+
+.review-widths a[aria-current='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.review-list ul {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.review-row h2 {
+  font-size: 0.95rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+/* Every screen in one row, in lesson order, scrolling sideways; each page or letter's screens under its name. */
+.review-strip {
+  display: flex;
+  gap: 32px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.review-group {
+  flex: none;
+}
+
+.review-group h2 {
+  /* Stays in view while its screens scroll past. */
+  position: sticky;
+  left: 0;
+  width: max-content;
+  font-size: 0.95rem;
+  margin: 1rem 0 0.25rem;
+  white-space: nowrap;
+}
+
+.review-frames {
+  display: flex;
+  gap: 16px;
+}
+
+.review-frames figure {
+  margin: 0;
+  flex: none;
+}
+
+.review-frames figcaption {
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+
+/* A screen taller than the window scrolls inside its frame, so the row fits on screen. */
+.review-frames iframe {
+  display: block;
+  width: 390px;
+  height: clamp(480px, calc(100vh - 250px), 844px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.review.wide .review-frames iframe {
+  width: 1024px;
+}
