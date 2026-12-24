@@ -7139,7 +7139,7 @@ tbody th {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  padding: 1.5rem 0.4rem;
+  padding: 2.1rem 0.4rem 1.25rem; /* the number keys go in the space above */
   direction: rtl;
 }
 
@@ -7192,10 +7192,10 @@ tbody th {
   border-radius: 6px;
 }
 
-/* The gap's number key, small, in the box's space under the line, clear of a split and of a tappable letter's outline. Not on a touch screen, which has no keys. */
+/* The gap's number key, small, in the box's space above the line, clear of a split, of a tappable letter's outline and of the box's edge. Not on a touch screen, which has no keys. */
 .split-gap-key {
   position: absolute;
-  bottom: -1.3rem;
+  top: -1.35rem;
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
