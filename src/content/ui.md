@@ -418,6 +418,10 @@ You read {letter} as `{typed}`. {vowel} is `{translit}`.
 
 You read {letter} without its vowel. {vowel} is `{translit}`.
 
+## quiz.word-kamats-katan
+
+You read {letter} as `{typed}`. This is an exception! {word} is one of the few words where Kamats is a kamats katan, `o` instead of `a`.
+
 ## quiz.word-furtive
 
 That Patah at the end is a furtive one, so it's said before the {letter}: `{answer}`.

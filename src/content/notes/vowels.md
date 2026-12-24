@@ -4,7 +4,7 @@ Notes on the back of the Vowels flashcards. Each `##` heading is the vowel's nam
 
 ## Kamats
 
-The same sign is kamats hatuf, a short *o*, in a closed unaccented syllable: כָּל־ `kol` "all".
+In a handful of words it's a kamats katan, said `o`. The most common by far is כָּל־ `kol` "all".
 
 ## Patah
 
@@ -64,4 +64,4 @@ Sheva + seggol. Found under gutturals, most often א.
 
 ## Hataf kamats
 
-Sheva + kamats (here a short *o*). The rarest of the three hataf vowels.
+Sheva + kamats, but said `o`, not `a`: it's the extra-short *o*. The rarest of the three hataf vowels.
