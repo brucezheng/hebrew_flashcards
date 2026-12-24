@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { speaker } from '../audio/speaker';
 import { ui, type UiKey } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
-import { isMark } from '../engine/hebrew';
+import { DAGESH, isMark, SHIN_DOT, SIN_DOT } from '../engine/hebrew';
 import type { LessonItem } from '../engine/lessons';
 import type { VowelLength, VowelQuality } from '../engine/types';
 import { readingsOf } from '../engine/words';
@@ -24,10 +24,13 @@ function splitFirst(word: string): [string, string] {
   return [word.slice(0, end), word.slice(end)];
 }
 
+/** A letter with its points, keeping only the ones that belong to the letter: dagesh and the shin or sin dot. */
+const withoutVowels = (letter: string) => [...letter].filter((ch) => !isMark(ch) || ch === DAGESH || ch === SHIN_DOT || ch === SIN_DOT).join('');
+
 /**
  * A letter's page in a lesson: its name (in Hebrew, starting with the letter
- * itself in red, then in English), the letter, how it sounds and is written, and
- * a tip. With `focus`, the other parts are dimmed. A vowel mark's page is the
+ * itself in red but not its vowel mark, then in English), the letter, how it
+ * sounds and is written, and a tip. With `focus`, the other parts are dimmed. A vowel mark's page is the
  * same, with the mark on Alef; its Hebrew name starts with the mark, too (קָמָץ),
  * and there only the mark is red. In a lesson that asks it, the page shows the
  * vowel's quality as well as its length.
@@ -60,7 +63,14 @@ export function TeachCard({ item, autoPlay, focus }: { item: LessonItem; autoPla
             ) : item.carrier ? (
               first
             ) : (
-              <span className="teach-name-first">{first}</span>
+              // A letter's name starts with that letter: it's red, its vowel mark isn't (בֵּית).
+              <>
+                <span className="red-letter" aria-hidden="true">
+                  <span>{first}</span>
+                  <span className="red-letter-letter">{withoutVowels(first)}</span>
+                </span>
+                <span className="visually-hidden">{first}</span>
+              </>
             )}
             {rest}
           </He>{' '}

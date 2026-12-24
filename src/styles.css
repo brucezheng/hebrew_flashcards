@@ -1058,11 +1058,6 @@ a.lesson-tile:hover {
   white-space: nowrap;
 }
 
-/* Every letter's name starts with the letter itself. */
-.teach-name-first {
-  color: var(--mark);
-}
-
 .teach-front {
   text-align: center;
   padding-bottom: 0.75rem;
@@ -2449,8 +2444,11 @@ button.sound:focus-visible {
 }
 
 /* The Vowel Marks demos (VowelMarks.tsx). A vowel mark in red: the letter with
-   its vowel in red, under the same letter without it in ink. */
-.red-vowel {
+   its vowel in red, under the same letter without it in ink. A letter in red
+   (the start of its name on its page, TeachCard.tsx) is the other way round:
+   the letter with its vowel in ink, under the letter alone in red. */
+.red-vowel,
+.red-letter {
   position: relative;
   display: inline-block;
 }
@@ -2459,7 +2457,12 @@ button.sound:focus-visible {
   color: var(--mark);
 }
 
-.red-vowel-letter {
+.red-letter-letter {
+  color: var(--mark);
+}
+
+.red-vowel-letter,
+.red-letter-letter {
   position: absolute;
   top: 0;
   left: 0;
