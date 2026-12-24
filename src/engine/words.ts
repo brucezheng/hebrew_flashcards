@@ -21,7 +21,7 @@ export interface WordLetter {
   unshown?: string[];
   /** How to say it, as the lessons teach it ('b as in "boy" or v as in "vine"' for ב). Set by letterTable. */
   sound?: string;
-  /** Pointed Hebrew name, as the lessons teach it, for audio. Set by letterTable. */
+  /** Pointed Hebrew name, as the lessons teach it, for audio. Set by letterTable; left out of a word read with its vowels, whose letters are known by then. */
   hebrewName?: string;
 }
 

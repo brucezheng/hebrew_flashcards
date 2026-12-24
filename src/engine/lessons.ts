@@ -922,7 +922,13 @@ export function tooLongForLetter(answer: string, known: LessonItem[]): boolean {
  * letter once, in a random one of the ways it asks (`asks`), except a vowels
  * review, which asks every mark each way, a round per way.
  */
-export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Random = Math.random): Practice {
+/**
+ * `first` (the lesson review): start at the first question asked that way,
+ * with those before it counted as answered so the bar shows where it is. A
+ * review that picks a way for each letter at random may have drawn none that
+ * way, so then its first question is asked that way instead.
+ */
+export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Random = Math.random, first?: Direction): Practice {
   const ask = (item: LessonItem, direction: Direction): Question => {
     const question: Question = { item, direction, options: optionsFor(item, direction, lesson.known, lookAlikes, random) };
     if (direction === 'quality') question.qualities = lesson.qualities;
@@ -953,7 +959,12 @@ export function startPractice(lesson: Lesson, lookAlikes: string[][], random: Ra
       queue.push(...round);
     }
   }
-  return { queue, total: queue.length, correct: 0, missed: 0 };
+  const practice = { queue, total: queue.length, correct: 0, missed: 0 };
+  if (!first) return practice;
+  const at = queue.findIndex((q) => q.direction === first);
+  if (at >= 0) return { ...practice, queue: queue.slice(at), correct: at };
+  const item = queue.find((q) => first !== 'quality' || q.item.quality)?.item;
+  return item ? { ...practice, queue: [ask(item, first), ...queue.slice(1)] } : practice;
 }
 
 /** The letters with a diacritic that a lesson's page practices ask about, each once, in order. */

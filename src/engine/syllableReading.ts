@@ -7,7 +7,7 @@
 // syllable split practices do (src/engine/syllables.ts). So a word read right but
 // split wrong is told apart from one read wrong.
 
-import { nfc } from './hebrew';
+import { DAGESH, nfc, withoutVowel } from './hebrew';
 import { findPointedMixUp, findVowelSlip, isLettersOnly, isVavVowel } from './pointedWords';
 import { markSplit, syllablesIn, through, type SplitNote, type SplitPart, type SplitWord, type Syllable } from './syllables';
 import { isRight, mixUpReading, normalizeAnswer, readingsOf, readLetters, type LetterReading, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
@@ -113,8 +113,29 @@ export interface Span {
 
 const spanOf = (syllables: Pick<Syllable, 'form' | 'translit'>[]): Span => ({ forms: syllables.map((s) => s.form), translit: syllables.map((s) => s.translit).join('-') });
 
+/** A letter with a dagesh added: ר → רּ. */
+const withDagesh = (form: string) => nfc(form + DAGESH);
+
+/**
+ * A letter with no dagesh typed twice (`bar-ra` for the ר of בָּרָא) split in
+ * two, as Syllable Splitting draws a split letter: once with no vowel, closing
+ * a syllable, and again with it, each with the dagesh that would double it.
+ * Anything else as it is.
+ */
+function asTypedTwice(part: SplitPart, way: string): SplitPart {
+  const once = way.slice(0, way.length - part.translit.length);
+  if (part.dagesh || !once || way !== once + part.translit || !part.translit.startsWith(once)) return part;
+  const halves: [SplitPart, SplitPart] = [
+    { form: withDagesh(withoutVowel(part.form)), translit: once, role: 'closing' },
+    { form: withDagesh(part.form), translit: part.translit, role: part.role },
+  ];
+  return { ...part, dagesh: { doubles: false, name: '', halves } };
+}
+
 /** The word's syllables from `first` to `last`, as typed: `ways` is what was typed for each letter, and `syllables` the answer's own. */
-export function typedSpan(word: SplitWord, ways: string[], syllables: string[], first = 0, last = Infinity): Span {
+export function typedSpan(shown: SplitWord, ways: string[], syllables: string[], first = 0, last = Infinity): Span {
+  // A letter typed twice is shown twice, whether or not it has a dagesh that doubles it.
+  const word = { ...shown, parts: shown.parts.map((part, i) => asTypedTwice(part, ways[i])) };
   const inside = new Set(syllablesIn(word).slice(first, last + 1).flatMap((s) => s.parts));
   const starts = startsOf(ways);
   // Its letters. A doubled one at the edge is half in: that half, if it was typed twice, or all of it with the syllable it starts.

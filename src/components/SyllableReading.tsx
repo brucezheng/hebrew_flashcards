@@ -18,7 +18,6 @@ import { syllableAt } from '../audio/syllableTimes';
 import { useSpeaker } from '../audio/useSpeaker';
 import { findCopy, ui } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
-import { vowels } from '../data/alphabet';
 import { hasHet } from '../engine/hetShortcut';
 import { nfc } from '../engine/hebrew';
 import { progressThrough, RETRY_GAP, type LessonItem } from '../engine/lessons';
@@ -42,8 +41,9 @@ import { answerWord, isRoundOver, readingsOf, specialCharacters, type WordItem, 
 import { shevaWhy } from './DoubledOrNot';
 import { He, SpeakerIcon } from './Hebrew';
 import { isTypingTarget } from './StudySession';
-import { noteText, SyllableRow, withoutVowel } from './SyllableSplit';
+import { noteText, SyllableRow } from './SyllableSplit';
 import { feedbackHead, TranslitAnswer } from './TranslitAnswer';
+import { Compare, FormsFigure, VowelCompare } from './VowelCompare';
 import { Switch } from './VowelMarks';
 import { LetterNote, VowelSlipNote } from './WordPractice';
 
@@ -368,9 +368,6 @@ function MissCard({ item, word, miss, brief }: { item: WordItem; word: SplitWord
     );
   }
   const { vowel } = miss.part;
-  const bare = miss.part.letter;
-  // With its dagesh, so the vowel mark is all that's different.
-  const form = withoutVowel(letter.letter);
   // A kamats katan is an exception, not a vowel mark to tell apart from another: its note says so. A vowel letter (וֹ) has no mark to take off.
   if (!vowel || vowel.name === KAMATS_KATAN) {
     return (
@@ -379,29 +376,15 @@ function MissCard({ item, word, miss, brief }: { item: WordItem; word: SplitWord
       </LetterNote>
     );
   }
-  const marks = VOWEL_MARKS.filter((v) => v.translit === miss.typed);
-  const reads = (sound: string) => (bare.also?.includes('') ? '' : bare.translit) + sound;
   return (
     <LetterNote letter={letter} mixUp={null} yod={false}>
       <RichText text={ui(miss.typed ? 'by-syllable.vowel-as' : 'by-syllable.vowel-left-out').text.replaceAll('{vowel}', vowel.name).replaceAll('{typed}', miss.typed)} />
-      <Compare
-        right={<FormsFigure forms={[letter.letter]} name={vowel.name} translit={reads(vowel.translit)} />}
-        yours={
-          marks.length > 0 ? (
-            <FormsFigure forms={marks.map((v) => nfc(form + v.sign))} name={marks.map((v) => v.name).join(', ')} translit={reads(miss.typed)} />
-          ) : (
-            <FormsFigure forms={[form]} name={ui('by-syllable.no-vowel').text.trim()} translit={bare.translit} />
-          )
-        }
-      />
+      <VowelCompare form={letter.letter} part={miss.part} typed={miss.typed} />
     </LetterNote>
   );
 }
 
 const KAMATS_KATAN = 'Kamats katan';
-
-/** The vowel marks that say a vowel by themselves, to show which one says what was typed. */
-const VOWEL_MARKS = vowels.filter((v) => v.kind === 'long' || v.kind === 'short');
 
 /** Every sound right, but split in another place: the word split both ways, and why each letter goes where it does. Not a card, as it's about the word and not one letter. */
 function SplitCompare({ word, split, notes, typed }: { word: SplitWord; split: SplitReading; notes: SplitNote[]; typed: string[] }) {
@@ -430,18 +413,11 @@ function whyShevaAt(word: SplitWord, at: number): string {
 function whyDoubledAt(word: SplitWord, at: number, name: string): string {
   const part = word.parts[at];
   if (part.dagesh?.doubles) return `${ui('doubled.after-vowel').text.trim()} ${ui('by-syllable.doubled').text.trim()}`.replaceAll('{letter}', name);
-  if (!part.dagesh) return ui('by-syllable.no-dagesh').text.replaceAll('{letter}', name);
+  // Under the typed side, which draws it twice with a dagesh: the word itself has none.
+  if (!part.dagesh) return ui('by-syllable.no-dagesh').text.replaceAll('{letter}', name).replaceAll('{word}', word.word);
   if (at > 0) return noteText({ kind: 'extra-after-sheva', at, part });
   return ui(isHardened(part) ? 'doubled.start-hard' : 'doubled.start').text.replaceAll('{letter}', name);
 }
-
-/** The right reading and the one typed, side by side, as a look-alike's note shows its two letters. */
-const Compare = ({ right, yours }: { right: ReactNode; yours: ReactNode }) => (
-  <div className="compare">
-    <figure>{right}</figure>
-    <figure className="yours">{yours}</figure>
-  </div>
-);
 
 /** Syllables with a bar at each split, over how they read, and which kind of `sheva` that makes it. As typed, when they can't be shown in Hebrew. */
 const SpanFigure = ({ span, sheva }: { span: Span; sheva?: 'vocal' | 'silent' }) =>
@@ -463,20 +439,6 @@ const SpanFigure = ({ span, sheva }: { span: Span; sheva?: 'vocal' | 'silent' })
   ) : (
     <span className="span-typed">{span.translit}</span>
   );
-
-/** A letter, or each that reads the same way, over its name and how it reads. Left to right, as the names are. */
-const FormsFigure = ({ forms, name, translit }: { forms: string[]; name: string; translit: string }) => (
-  <>
-    <span className="compare-forms" dir="ltr">
-      {forms.map((form) => (
-        <He key={form}>{form}</He>
-      ))}
-    </span>
-    <figcaption>
-      {name} <span className="word-translit">{translit}</span>
-    </figcaption>
-  </>
-);
 
 /**
  * A letter as its note teaches it here, named in full ("Doubled Gimel with vocal

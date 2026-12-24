@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Children, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { findCopy, ui } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { progressThrough, RETRY_GAP, tooLongForLetter, typedBoth, typedName, type LessonItem } from '../engine/lessons';
@@ -32,6 +32,7 @@ import {
 import { findFurtiveSwap, findPointedMixUp, findVowelSlip, isDivineNameSpelledOut, isLettersOnly, type VowelSlip } from '../engine/pointedWords';
 import { He, PlayButton } from './Hebrew';
 import { Translits } from './Translit';
+import { VowelCompare } from './VowelCompare';
 import { feedbackHead, isVariantMixUp, MixUpNote, TranslitAnswer, VariantNote, YodNote } from './TranslitAnswer';
 
 /** The letter typed as an apostrophe (SHAPE_ALIKES); its note goes with it. */
@@ -259,6 +260,9 @@ function WordFeedback({
   // A near miss is explained in its letter's note (or on its own, should that letter have lined up as read right).
   const mixUpAt = mixUp && mixUpReading(item, readings, mixUp)?.letter.letter;
   const yodNoted = shapes && seen.has(YOD);
+  // A vowel read wrong, or a furtive Patah read after its letter, is explained in that letter's note too (or on its own, if it has none).
+  const slipAt = slip && item.letters[slip.index].letter;
+  const furtiveAt = furtive && item.letters[item.pointed!.parts.indexOf(furtive)]?.letter;
   return (
     <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
       <p className="feedback-head">{gaveUp ? "Here's how it reads" : feedbackHead(right, !!mixUp || !!slip || !!furtive || shapes)}</p>
@@ -283,10 +287,11 @@ function WordFeedback({
         </ol>
       )}
       {mixUp && !mixUpAt && <MixUpNote mixUp={mixUp} />}
-      {slip && <VowelSlipNote item={item} slip={slip} />}
-      {furtive && <FurtiveNote item={item} part={furtive} />}
+      {slip && !(slipAt && seen.has(slipAt)) && <VowelSlipNote item={item} slip={slip} />}
+      {furtive && !(furtiveAt && seen.has(furtiveAt)) && <FurtiveNote item={item} part={furtive} />}
       {shapes && !yodNoted && <YodNote />}
-      {toLearn.length > 0 && (
+      {item.pointed?.divine && toLearn.length > 0 && <DivineNameNote item={item} />}
+      {!item.pointed?.divine && toLearn.length > 0 && (
         <ul className="letter-notes" dir="rtl" aria-label="Letters to look at again" data-testid="letter-notes">
           {toLearn.map((l) => (
             <li key={l.letter}>
@@ -294,8 +299,19 @@ function WordFeedback({
                 letter={l}
                 mixUp={mixUpAt === l.letter ? mixUp : null}
                 yod={shapes && l.letter === YOD}
-                divine={!!item.pointed?.divine}
-              />
+              >
+                {slip && slipAt === l.letter && (
+                  <>
+                    <VowelSlipNote item={item} slip={slip} />
+                    {/* Its vowel mark beside the ones that say what was typed, as Sight Reading Syllables shows it. Not a
+                        kamats katan, which is an exception rather than a mark to tell apart, or a furtive Patah, said first. */}
+                    {slip.part.vowel && slip.part.vowel.name !== KAMATS_KATAN && !slip.part.furtive && (
+                      <VowelCompare form={l.letter} part={slip.part} typed={slip.typed} />
+                    )}
+                  </>
+                )}
+                {furtive && furtiveAt === l.letter && <FurtiveNote item={item} part={furtive} />}
+              </LetterNote>
             </li>
           ))}
         </ul>
@@ -315,13 +331,16 @@ function BreakdownLetter({ reading }: { reading: LetterReading }) {
   const state = right ? 'right' : 'missed';
   const readings = shownReadings(letter);
   // A letter that can go untyped in a word read with its vowels (the yod in אֱלֹהִים) shows that as a dash.
-  const written = (right ? [typed, ...readings.filter((r) => r !== typed)] : readings).map((r) => r || '–').join('/');
+  const ways = (right ? [typed, ...readings.filter((r) => r !== typed)] : readings).map((r) => r || '–');
+  const written = ways.join('/');
   const label = right ? `${letter.name}, ${written}: read right` : `${letter.name}, ${written}: you typed ${typed || 'nothing'}`;
   return (
     <li className={state} data-state={state} title={letter.name} aria-label={label}>
       <He>{letter.letter}</He>
+      {/* A long one (sha/shsha) can break after a slash, to fit its tile on a phone. A
+          zero-width space, not <wbr>, which Chrome breaks at even where the line mustn't. */}
       <span className="breakdown-translit" dir="ltr">
-        {written}
+        {ways.join('/\u200B')}
       </span>
       {state === 'right' && (
         <span className="breakdown-mark" aria-hidden="true">
@@ -346,14 +365,11 @@ export function LetterNote({
   letter,
   mixUp,
   yod,
-  divine = false,
   children,
 }: {
   letter: WordLetter;
   mixUp: MixUp | null;
   yod: boolean;
-  /** The divine name: only its main reading, since adonai and 'adonay are just accepted, not taught. */
-  divine?: boolean;
   /** Any other reason it was missed, where the look-alike would go. */
   children?: ReactNode;
 }) {
@@ -367,7 +383,7 @@ export function LetterNote({
           {letter.hebrewName && <PlayButton text={letter.hebrewName} label={`Say ${letter.name}`} />}
         </p>
         <p className="letter-note-sound">
-          <Translits boxed={!divine} readings={divine ? [letter.translit] : shownReadings(letter)} /> {letter.sound}
+          <Translits boxed readings={shownReadings(letter)} /> {letter.sound}
         </p>
         {mixUp && (
           <div className="letter-note-why" data-testid="word-mixup">
@@ -396,10 +412,17 @@ export function LetterNote({
             <YodNote />
           </div>
         )}
-        {children && <div className="letter-note-why">{children}</div>}
+        {hasContent(children) && <div className="letter-note-why">{children}</div>}
       </div>
     </div>
   );
+}
+
+const KAMATS_KATAN = 'Kamats katan';
+
+/** Whether any of a note's children shows something (a `false` from `{x && …}` doesn't). */
+function hasContent(children: ReactNode): boolean {
+  return Children.toArray(children).length > 0;
 }
 
 /** "You read בָּ as `be`. Kamats is `a`.": the one vowel read wrong, and what it is. A vowel letter (וֹ) is its own vowel. */
@@ -413,12 +436,26 @@ export function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip 
   };
   // A vowel left out (or a silent letter's, typed as nothing) can't be shown as what was typed.
   // A kamats katan read as something else: say it's an exception, a word where Kamats isn't `a`.
-  const katan = part.vowel?.name === 'Kamats katan';
+  const katan = part.vowel?.name === KAMATS_KATAN;
   const leftOut = part.vowel ? 'quiz.word-vowel-left-out' : 'quiz.word-vowel-letter-left-out';
   const key = !slip.typed ? leftOut : katan ? 'quiz.word-kamats-katan' : 'quiz.word-vowel-slip';
   const text = Object.entries({ ...blanks, word: item.word }).reduce((t, [blank, value]) => t.replaceAll(`{${blank}}`, value), ui(key).text);
   return (
     <div className="word-mixup" data-testid="word-vowel-slip">
+      <RichText text={text} />
+    </div>
+  );
+}
+
+/**
+ * "This one isn't sounded out…": God's name, missed. It's read as another word,
+ * so there are no letters to look at again, just the custom.
+ */
+function DivineNameNote({ item }: { item: WordItem }) {
+  const name = item.letters[0];
+  const text = ui('quiz.word-divine-name-miss').text.replaceAll('{word}', item.word).replaceAll('{answer}', name.translit).replaceAll('{meaning}', name.sound ?? '');
+  return (
+    <div className="word-mixup" data-testid="word-divine-name-miss">
       <RichText text={text} />
     </div>
   );

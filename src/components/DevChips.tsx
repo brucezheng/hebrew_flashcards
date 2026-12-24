@@ -1,6 +1,7 @@
 // Controls for working on the app, bottom right: "Edit copy" (npm run dev only,
-// since it saves through the dev server) and "Unlock all lessons" (npm run dev
-// and the PR preview builds, which set VITE_DEV_TOOLS). Production builds leave
+// since it saves through the dev server), "Unlock all lessons" and, on a
+// lesson, "Review lesson" (npm run dev and the PR preview builds, which set
+// VITE_DEV_TOOLS). Production builds leave
 // both out.
 //
 // Unlock all opens every locked lesson, for testing. It's kept in this browser
@@ -107,10 +108,23 @@ function UnlockToggle() {
   );
 }
 
+/** On a lesson: its lesson review, every screen of it at once (src/review/). */
+function ReviewLink() {
+  // App re-renders on every new screen, so the address is current.
+  const lesson = /^\/lessons\/([^/]+)/.exec(window.location.pathname)?.[1];
+  if (!lesson) return null;
+  return (
+    <a className="dev-chip dev-link" href={`/review/${lesson}`} title="Dev only: every screen of this lesson at once.">
+      Review lesson
+    </a>
+  );
+}
+
 export function DevChips() {
   if (!DEV_TOOLS) return null;
   return (
     <div className="dev-chips">
+      <ReviewLink />
       <UnlockToggle />
       {import.meta.env.DEV && <CopyEditToggle />}
     </div>
