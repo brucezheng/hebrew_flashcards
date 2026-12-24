@@ -40,7 +40,7 @@ export const FADE_OUT = 400;
  * animation's first keyframe until the next frame, so the first Play after
  * loading measured the words where they start, already moved.
  */
-export function layout(el: HTMLElement) {
+function layout(el: HTMLElement) {
   let left = 0;
   let top = 0;
   for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) {

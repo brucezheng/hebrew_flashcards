@@ -118,8 +118,9 @@ describe('content files', () => {
     }
     expect(demos, 'a syllables demo in the lessons').toBeGreaterThan(0);
     expect(demoSplitWord('שָׁלוֹם')).toBeNull();
-    // The split demo's doubled letter comes from the same letter of the word twice.
-    expect(splitPieces(demoSplitWord('הַמְּאֹרֹת')!).map((s) => s.map((p) => p.from))).toEqual([[0, 1], [1], [2], [3, 4]]);
+    // The split demo's doubled letter ends one syllable and starts the next, as it's written until it's split.
+    const pieces = splitPieces(demoSplitWord('הַמְּאֹרֹת')!);
+    expect(pieces.map((s) => s.map((p) => p.half ?? p.whole ?? ''))).toEqual([['', 'first'], [nfc('מְּ')], [''], ['', '']]);
     // A Sheva after a short vowel is silent, as Silent Sheva teaches, even one some readers say.
     expect(demoSplitWord('מַלְכֵי')?.translit).toBe('malkhe');
     expect(demoSplitWord('וַיְבָרֶךְ')?.translit).toBe('vayvarekh');

@@ -6155,21 +6155,25 @@ tbody th {
   border-color: var(--muted);
 }
 
-/* Syllable Splitting: a word, then the same word split, a bar between its syllables (SplitDemo.tsx). */
-.split-demo-word,
-.split-demo-out {
-  font-size: clamp(2.6rem, 11vw, 4rem);
+/* Syllable Splitting: a word splitting into its syllables, with a bar between each two (SplitDemo.tsx). */
+.split-demo-word {
+  display: flex;
+  font-size: clamp(2.8rem, 13vw, 4.5rem);
   line-height: 1.5;
   white-space: nowrap;
 }
 
-.split-demo-letter,
 .split-demo-piece {
+  position: relative;
   display: inline-block; /* so it can move */
 }
 
-.split-demo-out {
-  display: flex;
+/* A doubled letter as it's written, over its second half: only seen until it splits. */
+.split-demo-whole {
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0;
 }
 
 .split-demo-bar {
