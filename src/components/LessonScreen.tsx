@@ -62,7 +62,8 @@ import {
   type WordPractice,
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
-import type { Copy, VowelLength, VowelQuality } from '../engine/types';
+import type { Copy, Direction, VowelLength, VowelQuality } from '../engine/types';
+import type { ReviewAt } from '../engine/review';
 import type { SessionKind } from '../engine/sessions';
 import type { StreakChange, StreakState } from '../engine/streak';
 import { hasHet } from '../engine/hetShortcut';
@@ -90,6 +91,16 @@ import { VowelChartSort } from './VowelChartSort';
 import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
 import { WordPracticeSession } from './WordPractice';
 import { useScrollTop } from './useScrollTop';
+
+/**
+ * The lesson review: `practice` from its first question asked `direction`
+ * (with those before it counted as answered, so the bar shows where it is), or
+ * as it is with none.
+ */
+function startingAt(practice: Practice, direction: Direction | undefined): Practice {
+  const at = direction ? practice.queue.findIndex((q) => q.direction === direction) : -1;
+  return at > 0 ? { ...practice, queue: practice.queue.slice(at), correct: practice.correct + at } : practice;
+}
 
 /** Where a letter's quick check is: its step, and at 'other', the transliteration typed at 'one'. */
 interface CheckAt {
@@ -140,6 +151,8 @@ interface Props {
   page: number;
   /** The lesson moved to another page: give it that address. */
   onPage: (page: number) => void;
+  /** The lesson review (dev tools only): open at this screen instead of `page`. */
+  review?: ReviewAt;
 }
 
 /** What's known about a finished lesson or round, beyond what it was. */
@@ -148,7 +161,7 @@ export interface SessionDetails {
   words?: number;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage }: Props) {
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage, review }: Props) {
   const [phase, setPhase] = useState<Phase>(() => placeAt(lesson, page));
   // The page on screen and the address agree. Back or Forward to another page's
   // address shows that page, leaving a quiz, quick check or practice in
@@ -214,13 +227,14 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       ? { index: phase.index, step: phase.step, first: phase.first }
       : null;
 
-  const beginPractice = () => {
+  /** `from`: the lesson review, starting at the first question of that kind. */
+  const beginPractice = (from?: Direction) => {
     if (lesson.kind === 'words') {
       setPhase({ name: 'words', run: wordRuns });
       setWordRuns(wordRuns + 1);
       return;
     }
-    setPractice(startPractice(lesson, lookAlikes));
+    setPractice(startingAt(startPractice(lesson, lookAlikes), from));
     setChosen(null);
     setTyped(null);
     setPhase({ name: 'practice', at: pageOf(lesson, phase) });
@@ -276,8 +290,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** Done reading page `page`: its main way on. */
   const leavePage = (page: number) => goOn(page, ways(page).main);
 
-  /** Reading lessons: page `page`'s `index`th exercise, or once they're all done, the next page. */
-  const beginExercise = (page: number, index: number) => {
+  /** Reading lessons: page `page`'s `index`th exercise, or once they're all done, the next page. `from`: as for beginPractice. */
+  const beginExercise = (page: number, index: number, from?: Direction) => {
     const asks = lesson.exercises[page][index];
     if (!asks) {
       // Everything this page asks is done, so it no longer counts as skipped.
@@ -289,7 +303,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       setQuiz(startQuiz(asks.questions.length));
       setTfChosen(null);
     } else if (asks.kind === 'letters') {
-      setPractice(startPractice(exerciseLesson(lesson, asks.items), lookAlikes));
+      setPractice(startingAt(startPractice(exerciseLesson(lesson, asks.items), lookAlikes), from));
       setChosen(null);
       setTyped(null);
     }
@@ -423,6 +437,29 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         : question && (chosen || typed !== null || question.direction === 'letter')
         ? audioOf(question)
         : null;
+
+  // The lesson review: straight to its screen, the way a learner would get there.
+  useEffect(() => {
+    if (!review) return;
+    switch (review.name) {
+      case 'intro':
+      case 'ready':
+      case 'page':
+      case 'teach':
+        return setPhase(review);
+      case 'exercise':
+        return beginExercise(review.page, review.index, review.direction);
+      case 'check':
+        // The other of two sounds, after typing the first.
+        return beginCheck(review.index, { step: review.step, first: review.step === 'other' ? lesson.items[review.index].translit : undefined });
+      case 'practice':
+        return beginPractice(review.direction);
+      case 'words':
+        return beginPractice();
+      case 'done':
+        return setPhase({ name: 'done', at: 1 });
+    }
+  }, []);
 
   useEffect(() => () => void speaker.stop(), []);
 
@@ -707,7 +744,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           {otherPageButton(0)}
           {/* Not past an intro quiz still to be asked: its way past, for testing, is beside it (pageWays). */}
           {lesson.items.length > 0 && ways(0).main !== 'ask' && (
-            <button type="button" className="secondary" onClick={beginPractice}>
+            <button type="button" className="secondary" onClick={() => beginPractice()}>
               Skip to practice
             </button>
           )}
@@ -901,7 +938,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           <button type="button" className="secondary" onClick={back}>
             Back
           </button>
-          <button type="button" className="primary" onClick={beginPractice}>
+          <button type="button" className="primary" onClick={() => beginPractice()}>
             Start practice <kbd>Enter</kbd>
           </button>
         </div>
@@ -920,7 +957,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         completed={completed}
         streakUp={streakUp}
         streak={streak}
-        onAgain={beginPractice}
+        onAgain={() => beginPractice()}
         onOpen={onOpen}
         onExit={onExit}
       />
@@ -938,7 +975,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         <DoneActions
           next={next}
           again={reading ? 'Repeat lesson' : 'Practice again'}
-          onAgain={reading ? () => setPhase({ name: 'intro' }) : beginPractice}
+          onAgain={reading ? () => setPhase({ name: 'intro' }) : () => beginPractice()}
           onOpen={onOpen}
           onExit={onExit}
         />
