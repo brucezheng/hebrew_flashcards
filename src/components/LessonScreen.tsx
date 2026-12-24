@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
+import { soundKey, VOWEL_SOUNDS, vowelSoundFiles } from '../data/vowelSounds';
 import {
   advance,
   answerOf,
@@ -70,7 +71,8 @@ import { ui, type UiKey } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { CopyHeading, Markdown, RichText } from '../copy/Markdown';
 import { pageHeadingProblem } from '../data/course';
-import { He, ItemGlyph, PlayButton } from './Hebrew';
+import { He, ItemGlyph, PlayButton, SpeakerIcon } from './Hebrew';
+import { useSpeaker } from '../audio/useSpeaker';
 import { LetterChart } from './LetterChart';
 import { PracticeStats } from './PracticeStats';
 import { PracticeTarget } from './PracticeTarget';
@@ -378,7 +380,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   const choose = (id: string) => {
     if (!question || chosen) return;
     setChosen(id);
-    if (autoPlay) speaker.speak(question.item.hebrewName);
+    const sound = audioOf(question);
+    if (autoPlay && sound) speaker.speak(sound);
   };
 
   const answerTyped = (answer: string) => {
@@ -416,7 +419,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       : soundCheck
         ? lesson.items[soundCheck.index].hebrewName
         : question && (chosen || typed !== null || question.direction === 'letter')
-        ? question.item.hebrewName
+        ? audioOf(question)
         : null;
 
   useEffect(() => () => void speaker.stop(), []);
@@ -957,7 +960,12 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           </>
         ) : (
           <>
-            <kbd>1</kbd>–<kbd>{choicesOf(question).length}</kbd> answer · <kbd>Enter</kbd> continue · <kbd>S</kbd> audio · <kbd>Esc</kbd> leave
+            <kbd>1</kbd>–<kbd>{choicesOf(question).length}</kbd> answer · <kbd>Enter</kbd> continue · {audioOf(question) && (
+              <>
+                <kbd>S</kbd> audio ·{' '}
+              </>
+            )}
+            <kbd>Esc</kbd> leave
           </>
         )}
       </p>
@@ -980,7 +988,8 @@ function ExerciseSource({ source }: { source: Copy }) {
 
 /**
  * A button in a letter chart (Play, or a letter), the alphabet family tree (an
- * alphabet, or a letter) or a switch in a demo (Shin and Sin, Dagesh) reached with the keyboard:
+ * alphabet, or a letter), a switch in a demo (Shin and Sin, Dagesh) or a vowel mark in a
+ * missed quality's comparison, reached with the keyboard:
  * Enter and Space press it rather than move the lesson on. After a mouse click
  * the button keeps focus but isn't :focus-visible, so Enter still does what the
  * lesson's hint says.
@@ -993,7 +1002,7 @@ const isTabbedButton = (target: EventTarget | null) => target instanceof HTMLBut
 
 const isChartButton = (target: EventTarget | null) =>
   target instanceof Element &&
-  target.closest('.letter-chart button, .family button, .letter-trees button, .shin-sin button, .dagesh-alphabet button') !== null &&
+  target.closest('.letter-chart button, .family button, .letter-trees button, .shin-sin button, .dagesh-alphabet button, .compare-play') !== null &&
   target.matches(':focus-visible');
 
 /**
@@ -1008,6 +1017,25 @@ export function LetterList({ items, className }: { items: LessonItem[]; classNam
       ))}
     </span>
   );
+}
+
+speaker.addSounds(vowelSoundFiles());
+
+/** A vowel mark's sound in Modern Hebrew, as the speaker plays it, or null for one that has none (a letter). */
+const modernSound = (item: LessonItem): string | null => (item.carrier && VOWEL_SOUNDS.modern[item.name] ? soundKey('modern', item.name) : null);
+
+/**
+ * What a question's audio plays, once it's been answered. A quality question
+ * asks how a vowel mark sounds, so it plays the sound (Modern: its *e* is the
+ * same *e* in either pronunciation, and it's the voice the words are in). A
+ * length question plays nothing: Modern Hebrew doesn't hold a long vowel any
+ * longer, so its sound would say there's no difference. Every other question
+ * plays the item's name.
+ */
+function audioOf(question: Question): string | null {
+  if (question.direction === 'length') return null;
+  if (question.direction === 'quality') return modernSound(question.item) ?? question.item.hebrewName;
+  return question.item.hebrewName;
 }
 
 function QuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
@@ -1074,12 +1102,13 @@ function GroupQuestionCard({ question, chosen, onChoose, lesson }: { question: Q
   const answerText = quality
     ? ui('quiz.quality-answer').text.trim().replaceAll('{name}', item.name).replaceAll('{quality}', item.quality!)
     : ui('quiz.length-answer').text.trim().replaceAll('{name}', item.name).replaceAll('{length}', groupOf(item));
+  const audio = audioOf(question);
   return (
     <div className="card quiz-card" data-answer={answer} data-direction={question.direction}>
       <Markdown copy={ui(quality ? 'quiz.quality-prompt' : 'quiz.length-prompt')} className="quiz-prompt" />
       <div className="card-front">
         <ItemGlyph item={item} className="quiz-glyph" plain />
-        {chosen && <PlayButton text={item.hebrewName} />}
+        {chosen && audio && <PlayButton text={audio} />}
       </div>
       <div className={`options ${quality ? 'options-qualities' : 'options-lengths'}`}>
         {choicesOf(question).map((choice, i) => {
@@ -1097,22 +1126,49 @@ function GroupQuestionCard({ question, chosen, onChoose, lesson }: { question: Q
           <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
           <RichText text={answerText} />
           {!right && (
-            <div className="compare">
+            <div className={`compare ${quality ? 'compare-sounds' : ''}`}>
               {lesson.items
                 .filter((i) => (quality ? i.quality : i.length))
-                .map((i) => (
-                  <figure key={i.id}>
-                    <ItemGlyph item={i} plain />
+                .map((i) => {
+                  const caption = (
                     <figcaption>
                       {i.name}: {quality ? <QualityLabel quality={i.quality!} /> : groupOf(i)}
                     </figcaption>
-                  </figure>
-                ))}
+                  );
+                  // A quality's vowel marks play their sounds, so one *i* and one *e* can be heard side by side.
+                  const sound = quality ? modernSound(i) : null;
+                  return (
+                    <figure key={i.id}>
+                      {sound ? (
+                        <CompareSound sound={sound} name={i.name}>
+                          <ItemGlyph item={i} plain />
+                          {caption}
+                        </CompareSound>
+                      ) : (
+                        <>
+                          <ItemGlyph item={i} plain />
+                          {caption}
+                        </>
+                      )}
+                    </figure>
+                  );
+                })}
             </div>
           )}
         </div>
       )}
     </div>
+  );
+}
+
+/** A vowel mark in a miss's comparison that plays its sound when clicked. */
+function CompareSound({ sound, name, children }: { sound: string; name: string; children: ReactNode }) {
+  const sp = useSpeaker();
+  return (
+    <button type="button" className="compare-play" disabled={!sp.canPlay(sound)} title={`Hear ${name}`} onClick={() => sp.speak(sound)}>
+      {children}
+      <SpeakerIcon />
+    </button>
   );
 }
 

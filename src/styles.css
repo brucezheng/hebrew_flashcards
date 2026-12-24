@@ -3781,6 +3781,37 @@ button.link.give-up {
   text-align: center;
 }
 
+/* A quality miss's vowel marks play their sounds: each one is a quiet button, glyph, name and a small speaker. */
+.compare-sounds {
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.compare-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.2rem 0.6rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+}
+
+.compare-play:not(:disabled):hover {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+.compare-play svg {
+  margin-top: 0.3rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--accent);
+}
+
 /* ---------- Word practice ---------- */
 
 .quiz-word {
