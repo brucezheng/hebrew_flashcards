@@ -2,7 +2,7 @@
 
 Time to put the whole section together! Each round is 25 words from Genesis 1 and Psalms 1 and 2 to split into syllables, with a bit of everything: vocal and silent Shevas, doubled letters, vowel letters and silent Alefs.
 
-![לְמֶמְשֶׁלֶת lememshelet split into its four syllables: לְ le, open, as its Sheva is vocal, מֶמְ mem, closed by the מ with a silent Sheva, שֶׁ she, open, and לֶת let, closed](demo:syllables?word=לְמֶמְשֶׁלֶת)
+![הַמְּאֹרֹת hamme'orot split into its four syllables: ham, closed by the first half of the doubled מ, me, open, as its Sheva is vocal, אֹ 'o, open, and רֹת rot, closed](demo:syllables?word=הַמְּאֹרֹת)
 
 A quick reminder of how it works:
 
