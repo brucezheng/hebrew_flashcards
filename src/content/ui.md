@@ -296,7 +296,7 @@ You typed it twice:
 
 ## by-syllable.no-dagesh
 
-There's no dagesh in this {letter}, so it's only said once.
+But in {word} there's no dagesh in the {letter}, so it's only said once.
 
 ## by-syllable.vowel-as
 

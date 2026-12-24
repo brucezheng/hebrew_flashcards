@@ -7,7 +7,7 @@
 // syllable split practices do (src/engine/syllables.ts). So a word read right but
 // split wrong is told apart from one read wrong.
 
-import { nfc, withoutVowel } from './hebrew';
+import { DAGESH, nfc, withoutVowel } from './hebrew';
 import { findPointedMixUp, findVowelSlip, isLettersOnly } from './pointedWords';
 import { markSplit, syllablesIn, through, type SplitNote, type SplitPart, type SplitWord, type Syllable } from './syllables';
 import { isRight, mixUpReading, normalizeAnswer, readingsOf, readLetters, type LetterReading, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
@@ -113,17 +113,21 @@ export interface Span {
 
 const spanOf = (syllables: Pick<Syllable, 'form' | 'translit'>[]): Span => ({ forms: syllables.map((s) => s.form), translit: syllables.map((s) => s.translit).join('-') });
 
+/** A letter with a dagesh added: ר → רּ. */
+const withDagesh = (form: string) => nfc(form + DAGESH);
+
 /**
  * A letter with no dagesh typed twice (`bar-ra` for the ר of בָּרָא) split in
- * two, as a doubled one is: once with no vowel, closing a syllable, and again
- * with it. Anything else as it is.
+ * two, as Syllable Splitting draws a split letter: once with no vowel, closing
+ * a syllable, and again with it, each with the dagesh that would double it.
+ * Anything else as it is.
  */
 function asTypedTwice(part: SplitPart, way: string): SplitPart {
   const once = way.slice(0, way.length - part.translit.length);
   if (part.dagesh || !once || way !== once + part.translit || !part.translit.startsWith(once)) return part;
   const halves: [SplitPart, SplitPart] = [
-    { form: withoutVowel(part.form), translit: once, role: 'closing' },
-    { form: part.form, translit: part.translit, role: part.role },
+    { form: withDagesh(withoutVowel(part.form)), translit: once, role: 'closing' },
+    { form: withDagesh(part.form), translit: part.translit, role: part.role },
   ];
   return { ...part, dagesh: { doubles: false, name: '', halves } };
 }

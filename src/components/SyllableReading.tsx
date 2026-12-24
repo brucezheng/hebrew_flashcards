@@ -413,7 +413,8 @@ function whyShevaAt(word: SplitWord, at: number): string {
 function whyDoubledAt(word: SplitWord, at: number, name: string): string {
   const part = word.parts[at];
   if (part.dagesh?.doubles) return `${ui('doubled.after-vowel').text.trim()} ${ui('by-syllable.doubled').text.trim()}`.replaceAll('{letter}', name);
-  if (!part.dagesh) return ui('by-syllable.no-dagesh').text.replaceAll('{letter}', name);
+  // Under the typed side, which draws it twice with a dagesh: the word itself has none.
+  if (!part.dagesh) return ui('by-syllable.no-dagesh').text.replaceAll('{letter}', name).replaceAll('{word}', word.word);
   if (at > 0) return noteText({ kind: 'extra-after-sheva', at, part });
   return ui(isHardened(part) ? 'doubled.start-hard' : 'doubled.start').text.replaceAll('{letter}', name);
 }

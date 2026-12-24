@@ -166,9 +166,9 @@ describe('findMisses', () => {
     expect(found('בָּרָא', 'bar-ra').misses).toMatchObject([{ kind: 'doubled', at: 1, doubles: false, typed: { translit: 'bar-ra' } }]);
   });
 
-  it('shows a letter with no dagesh typed twice in Hebrew, twice, as a doubled one is', () => {
-    expect(found('בָּרָא', 'bar-ra').misses[0]).toMatchObject({ typed: { forms: ['בָּר', 'רָא'].map(nfc), translit: 'bar-ra' } });
-    expect(found('אֱלֹהִים', 'el-lo-him').misses[0]).toMatchObject({ typed: { forms: ['אֱל', 'לֹ'].map(nfc), translit: 'el-lo' } });
+  it('shows a letter with no dagesh typed twice in Hebrew, twice and with a dagesh, as Syllable Splitting draws a split letter', () => {
+    expect(found('בָּרָא', 'bar-ra').misses[0]).toMatchObject({ typed: { forms: ['בָּרּ', 'רָּא'].map(nfc), translit: 'bar-ra' } });
+    expect(found('אֱלֹהִים', 'el-lo-him').misses[0]).toMatchObject({ typed: { forms: ['אֱלּ', 'לֹּ'].map(nfc), translit: 'el-lo' } });
   });
 
   it('finds a letter read as its look-alike, or as another', () => {
