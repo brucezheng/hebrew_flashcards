@@ -62,7 +62,8 @@ import { VOWEL_WORDS } from './vowelWords';
 //                                      mark in its place by quality and length
 //                                    'words' lessons: no sections; the words
 //                                      come from the outline's `words` (single
-//                                      letters, for a letters practice)
+//                                      letters, for a letters practice), to
+//                                      read or, with `split`, to split
 //                                  Any lesson: "## Complete", shown on the
 //                                    "Lesson complete" screen (optional)
 //
@@ -97,6 +98,8 @@ interface LessonOrder {
    * 'words' lessons: the words are written with their vowel marks and read with them (src/engine/pointedWords.ts); each needs its `shevas`.
    */
   vowels?: boolean;
+  /** 'words' lessons read with their vowels: split each word into its syllables instead of typing how it reads (a syllable splitting practice). */
+  split?: boolean;
 }
 
 interface SectionOrder {
@@ -197,6 +200,11 @@ const OUTLINE: SectionOrder[] = [
           { id: 'doubling-dagesh', kind: 'reading', requires: 'transliteration' },
           // Then Sheva's two jobs: vocal where its letter starts a syllable, silent where it closes one. Its words show every Sheva.
           { id: 'silent-sheva', kind: 'reading', requires: 'transliteration' },
+          // Splitting words into syllables, on repeat: Sight Reading Vowels 2's words, but only those of more than one syllable
+          // whose split the rules settle (splitPracticeWords: no Sheva after a long vowel, which turns on stress, no furtive
+          // Patah, and not the divine name, which isn't read by its letters). 25 words a round (SPLIT_ROUND_SIZE), with a mix of Shevas, doubled letters and neither (splitRound).
+          // It has less to give round after round than sight reading, so it takes three rounds to complete.
+          { id: 'syllable-splitting', kind: 'words', vowels: true, split: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS]), roundsToComplete: 3, requires: 'transliteration' },
         ],
       },
     ],
@@ -404,7 +412,7 @@ export function reviewChart(file: string, sections: Copy[], vowels: boolean): Pa
   return parseExercise('chart', first);
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan, earlyRounds }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, split, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan, earlyRounds }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -424,6 +432,9 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
   if (asks?.length === 0) throw new Error(`Lesson ${id}: \`asks\` needs at least one way to ask`);
   if (vowels && kind !== 'review' && kind !== 'words') throw new Error(`Lesson ${id}: only a review or words lesson has \`vowels\``);
   if (kind === 'words' && vowels && words.some((w) => w.shevas === undefined)) throw new Error(`Lesson ${id}: a words lesson read with its vowels needs every word's \`shevas\``);
+  if (split && !(kind === 'words' && vowels)) throw new Error(`Lesson ${id}: only a words lesson read with its vowels (\`vowels: true\`) has \`split\``);
+  if (split && (wordOrder !== undefined || frequencyRoot !== undefined || freshInPlan !== undefined || earlyRounds !== undefined))
+    throw new Error(`Lesson ${id}: a syllable splitting practice deals its rounds by topic (splitRound), so \`wordOrder\`, \`frequencyRoot\`, \`freshInPlan\` and \`earlyRounds\` do nothing there`);
   if (vowels && reviewFrom) throw new Error(`Lesson ${id}: a vowels review asks every vowel mark the section taught, so \`reviewFrom\` does nothing there`);
   // 'length' and 'quality' are only for a vowel mark; a letters review asks about letters, which have neither.
   for (const way of ['length', 'quality'] as const)
@@ -462,6 +473,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
     reviewFrom,
     asks,
     vowels,
+    split,
     roundsToComplete,
     roundSize,
     wordOrder,

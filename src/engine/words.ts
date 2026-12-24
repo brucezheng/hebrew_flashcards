@@ -548,6 +548,8 @@ export interface Reading {
   words: number;
   letters: number;
   ms: number;
+  /** A syllable splitting practice: the syllables in the words split (it reads no letters). */
+  syllables?: number;
 }
 
 /**
@@ -556,11 +558,14 @@ export interface Reading {
  */
 export const MAX_READING_MS = 2 * 60 * 1000;
 
-const rate = (reading: Reading) => reading.letters / (reading.ms / 60000);
+/** What a round's speed counts: the letters read, or in a syllable splitting practice, the syllables split. */
+const paced = (reading: Reading) => reading.syllables ?? reading.letters;
 
-/** Letters read a minute, rounded; null if there's too little to go on. */
-export function lettersPerMinute(reading: Reading): number | null {
-  if (reading.letters === 0 || reading.ms <= 0) return null;
+const rate = (reading: Reading) => paced(reading) / (reading.ms / 60000);
+
+/** Letters read (or syllables split) a minute, rounded; null if there's too little to go on. */
+export function perMinute(reading: Reading): number | null {
+  if (paced(reading) === 0 || reading.ms <= 0) return null;
   return Math.round(rate(reading));
 }
 
@@ -568,32 +573,37 @@ export function lettersPerMinute(reading: Reading): number | null {
 export interface ReadingTotals {
   words: number;
   letters: number;
-  /** The fastest rounds' letters a minute, fastest first, at most BEST_KEPT of them. */
+  /** The fastest rounds' letters (or syllables split) a minute, fastest first, at most BEST_KEPT of them. */
   best: number[];
+  /** A syllable splitting practice: the syllables in all the words split. Absent until there are some. */
+  syllables?: number;
 }
 
 /** How many of the fastest rounds are kept, and so how far down a round can rank (3rd best). */
 export const BEST_KEPT = 3;
 
 /**
- * The fewest letters a round needs to count towards the fastest rounds: a
+ * The fewest letters (or syllables split) a round needs to count towards the fastest rounds: a
  * round of mostly "I don't know" says little about reading speed.
  */
 export const MIN_RANKED_LETTERS = 10;
 
-const ranked = (round: Reading) => round.letters >= MIN_RANKED_LETTERS && round.ms > 0;
+const ranked = (round: Reading) => paced(round) >= MIN_RANKED_LETTERS && round.ms > 0;
 
 /** The totals with a round added. */
 export function addReading(totals: ReadingTotals | undefined, round: Reading): ReadingTotals {
   // A count that isn't one (missing, NaN, as saved by an older version) counts as 0 rather than spoiling the totals.
   const count = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : 0);
-  const thisRound = { words: count(round.words), letters: count(round.letters), ms: count(round.ms) };
+  const syllables = round.syllables === undefined ? {} : { syllables: count(round.syllables) };
+  const thisRound: Reading = { words: count(round.words), letters: count(round.letters), ms: count(round.ms), ...syllables };
   const before = (Array.isArray(totals?.best) ? totals.best : []).filter((b) => count(b) > 0);
   const best = ranked(thisRound) ? [...before, rate(thisRound)].sort((a, b) => b - a).slice(0, BEST_KEPT) : before;
+  const split = count(totals?.syllables) + count(round.syllables);
   return {
     words: count(totals?.words) + thisRound.words,
     letters: count(totals?.letters) + thisRound.letters,
     best,
+    ...(split > 0 ? { syllables: split } : {}),
   };
 }
 
@@ -616,7 +626,9 @@ export function parseReadingTotals(v: unknown): ReadingTotals | undefined {
   const count = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
   if (typeof t !== 'object' || t === null || !count(t.words) || !count(t.letters) || !Array.isArray(t.best)) return undefined;
   if (!t.best.every(count)) return undefined;
-  return { words: t.words, letters: t.letters, best: [...t.best].sort((a, b) => b - a).slice(0, BEST_KEPT) };
+  // Syllables are extra: a count that isn't one is dropped, the rest kept.
+  const syllables = count(t.syllables) && t.syllables! > 0 ? { syllables: t.syllables } : {};
+  return { words: t.words, letters: t.letters, best: [...t.best].sort((a, b) => b - a).slice(0, BEST_KEPT), ...syllables };
 }
 
 type Random = () => number;

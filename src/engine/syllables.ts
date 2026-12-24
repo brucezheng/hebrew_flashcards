@@ -26,6 +26,7 @@
 // the one syllable that starts with a vowel.
 
 import { DAGESH, nfc, stripPoints } from './hebrew';
+import { shuffle } from './srs';
 import type { WordItem } from './words';
 
 /**
@@ -331,4 +332,49 @@ export function advanceSplit<T>(practice: SplitPractice<T>, right: boolean, gap:
   if (right) return { ...practice, queue: rest, correct: practice.correct + 1 };
   const at = Math.min(gap, rest.length);
   return { queue: [...rest.slice(0, at), current, ...rest.slice(at)], correct: practice.correct, missed: practice.missed + 1 };
+}
+
+/**
+ * Whether the rules the Syllables lessons teach settle where a word splits, so a
+ * syllable splitting practice can ask it: every Sheva in it is one they settle
+ * and the word bank says the same about. Not one after a long vowel, which turns
+ * on stress (לָיְלָה, שֹׁפְטֵי), unless that's וּ "and", and not one often left unsaid.
+ */
+export function isSettled(word: SplitWord): boolean {
+  return word.parts.every((part, at) => {
+    if (!part.sheva) return true;
+    const reason = shevaReason(word, at);
+    // After וּ "and", which is a syllable of its own and never has the stress, it starts the next one: וּבְכָל `u-ve-khol`.
+    const afterAnd = at === 1 && word.parts[0].role === 'vowel' && word.parts[0].form === nfc('וּ');
+    if (afterAnd) return part.sheva.said === 'vocal';
+    return reason !== 'long' && part.sheva.said !== 'either' && (part.sheva.said === 'vocal') === VOCAL_REASONS.has(reason);
+  });
+}
+
+/**
+ * What a word gives a syllable splitting practice to work on, for mixing a
+ * round: a Sheva to tell vocal from silent, a doubled letter to split through,
+ * or neither (vowel letters, a silent Alef, closed syllables).
+ */
+export type SplitTopic = 'sheva' | 'doubled' | 'plain';
+
+export const splitTopic = (word: SplitWord): SplitTopic => (hasSheva(word) ? 'sheva' : hasDoubled([word]) ? 'doubled' : 'plain');
+
+/** The order topics are dealt in, so a round short of one topic still gets the others. */
+const SPLIT_TOPICS: SplitTopic[] = ['sheva', 'doubled', 'plain'];
+
+/** Words in a round of a syllable splitting practice, unless the outline gives it a `roundSize`. */
+export const SPLIT_ROUND_SIZE = 25;
+
+/**
+ * A round of a syllable splitting practice: `size` different words, dealt from
+ * each topic in turn so every round has some of each, in a random order.
+ */
+export function splitRound(words: SplitWord[], size: number, random: () => number = Math.random): SplitWord[] {
+  const byTopic = SPLIT_TOPICS.map((topic) => shuffle(words.filter((w) => splitTopic(w) === topic), random));
+  const round: SplitWord[] = [];
+  while (round.length < size && byTopic.some((pile) => pile.length > 0)) {
+    for (const pile of byTopic) if (round.length < size && pile.length > 0) round.push(pile.pop()!);
+  }
+  return shuffle(round, random);
 }

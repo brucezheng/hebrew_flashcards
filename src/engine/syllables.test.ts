@@ -3,8 +3,10 @@ import { courseLetters, vowels } from '../data/alphabet';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { pointedWordItem } from './pointedWords';
-import { advanceSplit, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isUntouched, isVocal, shevaQuestion, shevaIn, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
+import { advanceSplit, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isSettled, isUntouched, SPLIT_ROUND_SIZE, splitRound, splitTopic, isVocal, shevaQuestion, shevaIn, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
 import { letterTable } from './words';
+import { course } from '../data/course';
+import { buildCourse, lessonsIn } from './lessons';
 
 const table = letterTable(courseLetters, new Set(['ב', 'כ', 'פ']));
 /** A word from Sight Reading Vowels' bank, ready to split. */
@@ -14,6 +16,15 @@ const word = (w: string): SplitWord => {
   return splitWord(pointedWordItem(entry, table, vowels, { everyMark: true }));
 };
 const reads = splitTranslit;
+/** A repeatable stand-in for Math.random. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 /** Open or closed, as `o o c`. */
 const kinds = (w: SplitWord) => syllablesIn(w).map((s) => (s.closed ? 'c' : 'o')).join(' ');
 
@@ -232,5 +243,52 @@ describe('a split practice', () => {
     const right = advanceSplit(missed, true, 3);
     expect(right.queue).toHaveLength(4);
     expect(right.correct).toBe(1);
+  });
+});
+
+describe('a syllable splitting practice', () => {
+  const practice = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'syllable-splitting')!;
+  const bank = practice.rounds!.split!;
+
+  it('only asks words whose split the rules settle', () => {
+    expect(isSettled(word('בְּרֵאשִׁית'))).toBe(true);
+    expect(isSettled(word('מַבְדִּיל'))).toBe(true);
+    // After וּ "and", a Sheva is vocal: וּ is a syllable of its own, and never has the stress.
+    expect(isSettled(word('וּרְבוּ'))).toBe(true);
+    // After a long vowel, it turns on stress.
+    expect(isSettled(word('לָיְלָה'))).toBe(false);
+    expect(isSettled(word('שֹׁפְטֵי'))).toBe(false);
+    expect(isSettled(word('הָיְתָה'))).toBe(false);
+  });
+
+  it('asks words of more than one syllable, not the divine name, a furtive Patah or a Sheva that turns on stress', () => {
+    const asked = new Set(bank.map((w) => w.word));
+    expect(bank.length).toBeGreaterThan(200);
+    expect(bank.every((w) => w.breaks.length > 0 && isSettled(w))).toBe(true);
+    for (const w of ['בְּרֵאשִׁית', 'וַיְהִי', 'הַמַּיִם', 'הָאָרֶץ', 'וּבְכָל']) expect(asked, w).toContain(nfc(w));
+    for (const w of ['טוֹב', 'לָיְלָה', 'שֹׁפְטֵי', 'יְהוָה', 'רָקִיעַ', 'זֹרֵעַ']) expect(asked, w).not.toContain(nfc(w));
+  });
+
+  it('shows each word as written, every dagesh and Sheva in it', () => {
+    const mavdil = bank.find((w) => w.word === nfc('מַבְדִּיל'))!;
+    expect(reads(mavdil)).toBe('mav-dil');
+    expect(mavdil.parts[1].sheva?.said).toBe('silent');
+  });
+
+  it('deals each round 25 different words, with some of each topic', () => {
+    expect(SPLIT_ROUND_SIZE).toBe(25);
+    for (let seed = 1; seed <= 30; seed++) {
+      const round = splitRound(bank, SPLIT_ROUND_SIZE, seeded(seed));
+      expect(round).toHaveLength(25);
+      expect(new Set(round.map((w) => w.word)).size).toBe(25);
+      expect(new Set(round.map(splitTopic))).toEqual(new Set(['sheva', 'doubled', 'plain']));
+    }
+  });
+
+  it('deals what there is when a topic runs short', () => {
+    const few = [word('הַמַּיִם'), word('הָאָרֶץ'), word('אָדָם'), word('עֶרֶב')];
+    const round = splitRound(few, 3, seeded(1));
+    expect(round.map(splitTopic).sort()).toEqual(['doubled', 'plain', 'plain']);
+    expect(splitRound(few, 10, seeded(1))).toHaveLength(4);
   });
 });

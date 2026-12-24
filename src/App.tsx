@@ -28,7 +28,7 @@ import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
 import { buildCourse, chooseSection, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
-import { addReading, type WordPractice } from './engine/words';
+import { addReading, type Reading } from './engine/words';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSectionChoices, loadState, saveSectionChoices, saveState, type Settings } from './engine/storage';
 import { dayCounts, MAX_SESSION_MS, newSessionId, type Session, type SessionKind } from './engine/sessions';
@@ -171,7 +171,7 @@ export function App() {
   /**
    * A round of a words lesson is over: count it, add its reading to the totals, and complete the lesson once it has had the rounds it takes.
    */
-  const finishRound = (lessonId: string, round: WordPractice) =>
+  const finishRound = (lessonId: string, reading: Reading) =>
     setSaved((s) => {
       const now = Date.now();
       const before = s.practice[lessonId];
@@ -180,7 +180,7 @@ export function App() {
         rounds,
         missed: [],
         updatedAt: now,
-        reading: addReading(before?.reading, round.reading),
+        reading: addReading(before?.reading, reading),
       };
       const toComplete = allLessons.find((l) => l.id === lessonId)?.rounds?.toComplete;
       const complete = toComplete !== undefined && rounds >= toComplete && !s.lessons[lessonId];

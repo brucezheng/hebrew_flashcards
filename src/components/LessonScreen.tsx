@@ -47,7 +47,7 @@ import {
   hasVowels,
   isRight,
   isVowelLetter,
-  lettersPerMinute,
+  perMinute,
   normalizeAnswer,
   roundPlan,
   readingRank,
@@ -59,7 +59,6 @@ import {
   wordsInRound,
   type Reading,
   type WordLetter,
-  type WordPractice,
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
 import type { Copy, VowelLength, VowelQuality } from '../engine/types';
@@ -80,6 +79,7 @@ import { Confetti } from './Confetti';
 import { useUnlockAll } from './DevChips';
 import { StreakUp } from './Streak';
 import { OpenClosedSession, SyllableSplitSession } from './SyllableSplit';
+import { SPLIT_ROUND_SIZE, splitRound } from '../engine/syllables';
 import { DoubledOrNotSession, VocalOrSilentSession } from './DoubledOrNot';
 import { lengthLabel, QualityLabel, TeachCard } from './TeachCard';
 import { isTypingTarget } from './StudySession';
@@ -126,8 +126,8 @@ interface Props {
   practice?: PracticeRecord;
   /** Whether the lesson has been completed (now or before). */
   completed: boolean;
-  /** Words lessons: a round is over. Counting it (and completing the lesson) is up to the caller. */
-  onRound: (lessonId: string, round: WordPractice) => void;
+  /** Words lessons: a round is over, with the reading it had. Counting it (and completing the lesson) is up to the caller. */
+  onRound: (lessonId: string, reading: Reading) => void;
   /** A lesson or round was finished (the end screen is up). Returns how the streak changed just now, if it did. */
   onPractice: (kind: SessionKind, details?: SessionDetails) => StreakChange;
   /** The streak, as the header shows it. */
@@ -520,6 +520,24 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         ? 'Start the lesson'
         : 'Start practice';
 
+  if (phase.name === 'words' && lesson.rounds?.split) {
+    const bank = lesson.rounds.split;
+    return (
+      <SyllableSplitSession
+        key={phase.run}
+        title={lesson.title}
+        words={bank}
+        start={() => splitRound(bank, lesson.rounds?.size ?? SPLIT_ROUND_SIZE)}
+        onFinish={(reading) => {
+          // Ranked against the rounds before it: `record` doesn't have this one yet.
+          const rank = readingRank(record?.reading, reading);
+          onRound(lesson.id, reading);
+          showDone({ reading, rank });
+        }}
+      />
+    );
+  }
+
   if (phase.name === 'words') {
     const round = record?.rounds ?? 0;
     return (
@@ -543,7 +561,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         onFinish={(round) => {
           // Ranked against the rounds before it: `record` doesn't have this one yet.
           const rank = readingRank(record?.reading, round.reading);
-          onRound(lesson.id, round);
+          onRound(lesson.id, round.reading);
           showDone({ reading: round.reading, rank });
         }}
         onExit={onExit}
@@ -1527,8 +1545,11 @@ function RoundDone({
   const toComplete = lesson.rounds!.toComplete;
   const left = completed ? 0 : toComplete - rounds;
   const justCompleted = rounds === toComplete;
-  const rate = reading ? lettersPerMinute(reading) : null;
-  /** The fastest round's letters a minute, when an earlier round was faster than this one. */
+  const rate = reading ? perMinute(reading) : null;
+  /** What the round's speed counts: letters read, or syllables split. */
+  const unit = lesson.rounds?.split ? 'syllable' : 'letter';
+  const amount = reading?.syllables ?? reading?.letters ?? 0;
+  /** The fastest round's letters (or syllables) a minute, when an earlier round was faster than this one. */
   const best = record?.reading?.best[0];
   const faster = best !== undefined && rate !== null && rank !== 1 && Math.round(best) > rate ? Math.round(best) : null;
   const text = (key: UiKey) => ui(key).text.trim();
@@ -1552,13 +1573,13 @@ function RoundDone({
               </p>
             )}
             <p className="round-rate" data-testid="reading-rate">
-              <span className="round-rate-count">{rate.toLocaleString('en')}</span> {text(rate === 1 ? 'round.rate-one' : 'round.rate')}
+              <span className="round-rate-count">{rate.toLocaleString('en')}</span> {text(unit === 'syllable' ? (rate === 1 ? 'round.rate-syllable' : 'round.rate-syllables') : rate === 1 ? 'round.rate-one' : 'round.rate')}
             </p>
             <p className="round-read">
-              {text('round.read').replaceAll('{letters}', plural(reading.letters, 'letter')).replaceAll('{time}', duration(reading.ms))}
+              {text('round.read').replaceAll('{amount}', plural(amount, unit)).replaceAll('{time}', duration(reading.ms))}
             </p>
             {faster !== null && (
-              <RichText text={text('round.best-rate').replaceAll('{rate}', plural(faster, 'letter'))} className="round-read" />
+              <RichText text={text('round.best-rate').replaceAll('{rate}', plural(faster, unit))} className="round-read" />
             )}
           </div>
         )}

@@ -160,6 +160,8 @@ export const UI_KEYS = [
   'round.title-complete',
   'round.rate',
   'round.rate-one',
+  'round.rate-syllables',
+  'round.rate-syllable',
   'round.read',
   'round.best',
   'round.best-nth',

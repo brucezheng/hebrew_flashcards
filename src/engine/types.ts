@@ -188,6 +188,8 @@ export interface LessonDef {
   asks?: Direction[];
   /** 'review' lessons: it reviews the vowel marks its section's vowels lessons taught, instead of the letters. */
   vowels?: boolean;
+  /** 'words' lessons read with their vowels: split each word into its syllables instead of typing how it reads. */
+  split?: boolean;
   /** 'words' lessons: rounds it takes to complete the lesson (default ROUNDS_TO_COMPLETE). */
   roundsToComplete?: number;
   /** 'words' lessons: words in every round, when they don't grow as the rounds go on (ROUND_SIZES). */

@@ -470,9 +470,17 @@ letters a minute
 
 letter a minute
 
+## round.rate-syllables
+
+syllables a minute
+
+## round.rate-syllable
+
+syllable a minute
+
 ## round.read
 
-{letters} in {time}.
+{amount} in {time}.
 
 ## round.best
 

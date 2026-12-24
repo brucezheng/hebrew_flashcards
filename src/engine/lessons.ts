@@ -8,7 +8,7 @@ import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
 import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
 import { pointedWordItem } from './pointedWords';
-import { doubledQuestion, shevaQuestion, splitWord, type DoubledQuestion, type ShevaQuestion, type SplitWord } from './syllables';
+import { doubledQuestion, isSettled, shevaQuestion, splitWord, type DoubledQuestion, type ShevaQuestion, type SplitWord } from './syllables';
 import { GUTTURALS, lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
 import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, wordsInRound, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
 
@@ -162,6 +162,8 @@ export interface Rounds {
   fresh?: FreshWords;
   /** Words the first rounds always ask, a list per round (NFC, as in `words`); no rounds are planned (see roundPlan). */
   early?: string[][];
+  /** A syllable splitting practice: its words, to split into syllables rather than read (see splitRound). */
+  split?: SplitWord[];
 }
 
 /** A letter as the lessons teach it: everything on its lesson page but the tip. */
@@ -232,6 +234,30 @@ function earlyRoundWords(id: string, bank: WordBankEntry[], items: WordItem[], {
     if (round.length > size(i)) throw new Error(`Lesson ${id}: round ${i + 1} holds ${size(i)} words, too few for its ${round.length} from \`earlyRounds\``);
   });
   return dealt;
+}
+
+/**
+ * The words a syllable splitting practice asks, from its bank: each shown as
+ * written, every dagesh and Sheva in it (`everyMark`), and split. Only those of
+ * more than one syllable, whose split the rules settle (isSettled). Not the
+ * divine name, which isn't read by its letters, nor a Sheva after a long vowel,
+ * which turns on stress, nor a furtive Patah (רָקִיעַ), a vowel mark that starts no
+ * syllable, which the syllable lessons don't cover. Throws if that leaves none.
+ */
+export function splitPracticeWords(id: string, bank: WordBankEntry[], table: Map<string, WordLetter>, vowels: VowelEntry[]): { item: WordItem; split: SplitWord }[] {
+  const asked = bank.flatMap((w) => {
+    let item: WordItem;
+    try {
+      item = pointedWordItem({ ...w, shevas: w.shevas ?? '' }, table, vowels, { everyMark: true });
+    } catch (e) {
+      throw new Error(`Lesson ${id}: ${(e as Error).message}`);
+    }
+    if (item.pointed?.divine || item.pointed?.parts.some((p) => p.furtive)) return [];
+    const split = splitWord(item);
+    return split.breaks.length > 0 && isSettled(split) ? [{ item, split }] : [];
+  });
+  if (asked.length === 0) throw new Error(`Lesson ${id}: none of its words splits into syllables the rules settle`);
+  return asked;
 }
 
 function qualityOf(vowel: VowelEntry): VowelQuality {
@@ -345,7 +371,9 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         const tip = card?.note ?? { text: '', file: 'notes/letters.md', section: taught.id };
         return { ...taught, tip };
       };
-      const words = lesson.words.map(toWord);
+      // A syllable splitting practice: the words it can ask, each as read and as split (see splitPracticeWords).
+      const splitting = lesson.kind === 'words' && lesson.split ? splitPracticeWords(lesson.id, lesson.words, lessonTable, vowels) : undefined;
+      const words = splitting ? splitting.map((s) => s.item) : lesson.words.map(toWord);
       // In order, so a practice's letters count for the sight reading after it.
       const exercises = lesson.exercises.map((page) => page.map((exercise): Exercise => {
         if (exercise.kind === 'letters') {
@@ -467,6 +495,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
                   count: lesson.freshInPlan.count,
                 },
                 early: lesson.earlyRounds && earlyRoundWords(lesson.id, lesson.words, words, lesson.earlyRounds, (round) => lesson.roundSize ?? wordsInRound(round)),
+                split: splitting?.map((s) => s.split),
               }
             : undefined,
         requires: lesson.requires,
