@@ -7762,7 +7762,7 @@ tbody th {
   margin-top: 0.5rem;
 }
 
-/* A word being split (SplitSteps.tsx): each split's line grows down as its gap opens. */
+/* A word being split (SplitSteps.tsx): each split's line fades in as its gap opens. */
 .split-steps-word .he {
   line-height: inherit; /* so every letter sits on the same line */
 }
@@ -7774,15 +7774,11 @@ tbody th {
   left: 50%;
   border-left: 3px solid var(--accent);
   transform: translateX(-50%);
-  transform-origin: top;
-  transition:
-    opacity 0.4s ease,
-    transform 0.7s cubic-bezier(0.33, 1, 0.68, 1);
+  transition: opacity 0.7s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .split-steps-line.is-off {
   opacity: 0;
-  transform: translateX(-50%) scaleY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {

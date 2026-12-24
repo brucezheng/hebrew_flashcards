@@ -3,7 +3,7 @@
 // closed syllable at the end.
 //
 // 1. Its vowels turn red: four of them, so four syllables.
-// 2. A split drops in before each letter with a vowel, but the first.
+// 2. A split fades in before each letter with a vowel, but the first.
 // 3. The doubled Mem comes apart, so its split goes through it.
 // 4. The Tav, with no vowel, closes the last syllable, and each syllable gets
 //    how it reads and whether it's open or closed.
@@ -34,7 +34,7 @@ function Marked({ letter, form, red }: { letter: string; form: string; red: bool
   );
 }
 
-/** Where a split goes: a gap that opens as its line drops in. */
+/** Where a split goes: a gap that opens as its line fades in. */
 const Split = ({ on }: { on: boolean }) => (
   <span className="doubling-slot" style={wide(on ? 0.5 : 0)}>
     <span className={`split-steps-line${on ? '' : ' is-off'}`} />
