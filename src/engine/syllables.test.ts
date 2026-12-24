@@ -3,7 +3,7 @@ import { courseLetters, vowels } from '../data/alphabet';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { pointedWordItem } from './pointedWords';
-import { advanceSplit, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isSettled, isUntouched, splitRound, splitTopic, isVocal, shevaQuestion, shevaIn, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
+import { advanceSplit, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isSettled, isUntouched, SPLIT_ROUND_SIZE, splitRound, splitTopic, isVocal, shevaQuestion, shevaIn, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
 import { letterTable } from './words';
 import { course } from '../data/course';
 import { buildCourse, lessonsIn } from './lessons';
@@ -275,11 +275,12 @@ describe('a syllable splitting practice', () => {
     expect(mavdil.parts[1].sheva?.said).toBe('silent');
   });
 
-  it('deals each round ten different words, with some of each topic', () => {
+  it('deals each round 25 different words, with some of each topic', () => {
+    expect(SPLIT_ROUND_SIZE).toBe(25);
     for (let seed = 1; seed <= 30; seed++) {
-      const round = splitRound(bank, 10, seeded(seed));
-      expect(round).toHaveLength(10);
-      expect(new Set(round.map((w) => w.word)).size).toBe(10);
+      const round = splitRound(bank, SPLIT_ROUND_SIZE, seeded(seed));
+      expect(round).toHaveLength(25);
+      expect(new Set(round.map((w) => w.word)).size).toBe(25);
       expect(new Set(round.map(splitTopic))).toEqual(new Set(['sheva', 'doubled', 'plain']));
     }
   });

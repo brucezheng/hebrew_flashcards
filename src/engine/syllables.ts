@@ -364,7 +364,7 @@ export const splitTopic = (word: SplitWord): SplitTopic => (hasSheva(word) ? 'sh
 const SPLIT_TOPICS: SplitTopic[] = ['sheva', 'doubled', 'plain'];
 
 /** Words in a round of a syllable splitting practice, unless the outline gives it a `roundSize`. */
-export const SPLIT_ROUND_SIZE = 10;
+export const SPLIT_ROUND_SIZE = 25;
 
 /**
  * A round of a syllable splitting practice: `size` different words, dealt from

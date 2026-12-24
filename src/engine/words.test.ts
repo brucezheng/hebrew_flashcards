@@ -604,6 +604,15 @@ describe('word practice', () => {
       expect(addReading(fromStorage, round(30))).toEqual({ words: 10, letters: 116, best: [83, 30] });
     });
 
+    it("adds up a syllable splitting practice's syllables, and keeps them when read back", () => {
+      const split = (words: number, syllables: number): Reading => ({ words, letters: 0, ms: minute, syllables });
+      const totals = addReading(addReading(undefined, split(25, 70)), split(25, 64));
+      expect(totals).toEqual({ words: 50, letters: 0, best: [], syllables: 134 });
+      expect(addReading(undefined, round(30))).not.toHaveProperty('syllables'); // a sight reading has none
+      expect(parseReadingTotals(totals)).toEqual(totals);
+      expect(parseReadingTotals({ ...totals, syllables: 'lots' })).toEqual({ words: 50, letters: 0, best: [] });
+    });
+
     it('reads totals back only if they make sense', () => {
       expect(parseReadingTotals({ words: 3, letters: 9, best: [10, 30] })).toEqual({ words: 3, letters: 9, best: [30, 10] });
       expect(parseReadingTotals({ words: 3, letters: 9, best: [1, 2, 3, 4] })?.best).toEqual([4, 3, 2]);

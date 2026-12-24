@@ -1567,7 +1567,11 @@ function RoundDone({
             <p className="round-rate" data-testid="split-count">
               <span className="round-rate-count">{reading.words.toLocaleString('en')}</span> {text(reading.words === 1 ? 'round.split-one' : 'round.split')}
             </p>
-            <p className="round-read">{text('round.split-time').replaceAll('{time}', duration(reading.ms))}</p>
+            <p className="round-read">
+              {text('round.split-time')
+                .replaceAll('{syllables}', plural(reading.syllables ?? 0, 'syllable'))
+                .replaceAll('{time}', duration(reading.ms))}
+            </p>
           </div>
         )}
         {reading && rate !== null && (

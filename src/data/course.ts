@@ -202,7 +202,7 @@ const OUTLINE: SectionOrder[] = [
           { id: 'silent-sheva', kind: 'reading', requires: 'transliteration' },
           // Splitting words into syllables, on repeat: Sight Reading Vowels 2's words, but only those of more than one syllable
           // whose split the rules settle (splitPracticeWords: no Sheva after a long vowel, which turns on stress, and not the divine
-          // name, which isn't read by its letters). Ten words a round (SPLIT_ROUND_SIZE), with a mix of Shevas, doubled letters and neither (splitRound).
+          // name, which isn't read by its letters). 25 words a round (SPLIT_ROUND_SIZE), with a mix of Shevas, doubled letters and neither (splitRound).
           // It has less to give round after round than sight reading, so it takes three rounds to complete.
           { id: 'syllable-splitting', kind: 'words', vowels: true, split: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS]), roundsToComplete: 3, requires: 'transliteration' },
         ],

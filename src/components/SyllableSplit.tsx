@@ -326,7 +326,8 @@ function MarkedSplits({ word, picked, phase }: { word: SplitWord; picked: number
  * A syllable split: `words`, in order, or with `start`, the words it gives (a
  * round of a syllable splitting practice, from its bank, `words`). Whether
  * letters with a dagesh can be split goes by `words`, so it's the same every
- * round. It finishes with how many words were split and how long that took:
+ * round. It finishes with how many words were split, how many syllables they
+ * had, and how long that took:
  * every word checked counts, right or not, but not "I don't know" or a word
  * asked again, as in Sight Reading (answerWord).
  */
@@ -344,8 +345,8 @@ export function SyllableSplitSession({
   onFinish: (reading: Reading) => void;
 }) {
   const [practice, setPractice] = useState(() => startSplitPractice(start ? start() : words));
-  /** The words split so far, and the time spent on them; letters aren't counted, as none are read. */
-  const [reading, setReading] = useState<Reading>({ words: 0, letters: 0, ms: 0 });
+  /** The words split so far, the syllables in them, and the time spent on them; letters aren't counted, as none are read. */
+  const [reading, setReading] = useState<Reading>({ words: 0, letters: 0, ms: 0, syllables: 0 });
   /** Words already answered (or shown), so one asked again doesn't count twice. */
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
   /** When the word on screen appeared. */
@@ -375,7 +376,7 @@ export function SyllableSplitSession({
     setPhase('checked');
     if (answered.has(word.word)) return;
     setAnswered(new Set([...answered, word.word]));
-    setReading((r) => ({ ...r, words: r.words + 1, ms: r.ms + Math.min(Date.now() - shownAt.current, MAX_READING_MS) }));
+    setReading((r) => ({ ...r, words: r.words + 1, syllables: (r.syllables ?? 0) + word.breaks.length + 1, ms: r.ms + Math.min(Date.now() - shownAt.current, MAX_READING_MS) }));
   };
   const giveUp = () => {
     setNudge(false);

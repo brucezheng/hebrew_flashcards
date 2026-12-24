@@ -548,6 +548,8 @@ export interface Reading {
   words: number;
   letters: number;
   ms: number;
+  /** A syllable splitting practice: the syllables in the words split (it reads no letters). */
+  syllables?: number;
 }
 
 /**
@@ -570,6 +572,8 @@ export interface ReadingTotals {
   letters: number;
   /** The fastest rounds' letters a minute, fastest first, at most BEST_KEPT of them. */
   best: number[];
+  /** A syllable splitting practice: the syllables in all the words split. Absent until there are some. */
+  syllables?: number;
 }
 
 /** How many of the fastest rounds are kept, and so how far down a round can rank (3rd best). */
@@ -590,10 +594,12 @@ export function addReading(totals: ReadingTotals | undefined, round: Reading): R
   const thisRound = { words: count(round.words), letters: count(round.letters), ms: count(round.ms) };
   const before = (Array.isArray(totals?.best) ? totals.best : []).filter((b) => count(b) > 0);
   const best = ranked(thisRound) ? [...before, rate(thisRound)].sort((a, b) => b - a).slice(0, BEST_KEPT) : before;
+  const syllables = count(totals?.syllables) + count(round.syllables);
   return {
     words: count(totals?.words) + thisRound.words,
     letters: count(totals?.letters) + thisRound.letters,
     best,
+    ...(syllables > 0 ? { syllables } : {}),
   };
 }
 
@@ -616,7 +622,9 @@ export function parseReadingTotals(v: unknown): ReadingTotals | undefined {
   const count = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
   if (typeof t !== 'object' || t === null || !count(t.words) || !count(t.letters) || !Array.isArray(t.best)) return undefined;
   if (!t.best.every(count)) return undefined;
-  return { words: t.words, letters: t.letters, best: [...t.best].sort((a, b) => b - a).slice(0, BEST_KEPT) };
+  // Syllables are extra: a count that isn't one is dropped, the rest kept.
+  const syllables = count(t.syllables) && t.syllables! > 0 ? { syllables: t.syllables } : {};
+  return { words: t.words, letters: t.letters, best: [...t.best].sort((a, b) => b - a).slice(0, BEST_KEPT), ...syllables };
 }
 
 type Random = () => number;

@@ -484,7 +484,7 @@ word split
 
 ## round.split-time
 
-in {time}.
+{syllables} in {time}.
 
 ## round.best
 
