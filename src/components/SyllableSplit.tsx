@@ -377,7 +377,7 @@ export function SyllableSplitSession({
   /** Words already answered (or shown), so one asked again doesn't count twice. */
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
   /** When the word on screen appeared. */
-  const shownAt = useRef(Date.now());
+  const shownAt = useRef(performance.now());
   const [picked, setPicked] = useState<number[]>([]);
   const [phase, setPhase] = useState<Phase>('asking');
   /** A note that the task was misread, shown with another try (see isUntouched). */
@@ -398,12 +398,13 @@ export function SyllableSplitSession({
     setPicked((now) => (now.includes(at) ? now.filter((b) => b !== at) : [...now, at]));
   };
   const check = () => {
-    if (isUntouched(word, picked, everSplit)) return setNudge(true);
+    // A splitting practice's words all have a split, so nothing split is never an answer there, only a stray Enter.
+    if (isUntouched(word, picked, everSplit && !start)) return setNudge(true);
     setNudge(false);
     setPhase('checked');
     if (answered.has(word.word)) return;
     setAnswered(new Set([...answered, word.word]));
-    setReading((r) => ({ ...r, words: r.words + 1, syllables: (r.syllables ?? 0) + word.breaks.length + 1, ms: r.ms + Math.min(Date.now() - shownAt.current, MAX_READING_MS) }));
+    setReading((r) => ({ ...r, words: r.words + 1, syllables: (r.syllables ?? 0) + word.breaks.length + 1, ms: r.ms + Math.min(Math.max(performance.now() - shownAt.current, 0), MAX_READING_MS) }));
   };
   const giveUp = () => {
     setNudge(false);
@@ -417,7 +418,7 @@ export function SyllableSplitSession({
     setPractice(after);
     setPicked([]);
     setPhase('asking');
-    shownAt.current = Date.now();
+    shownAt.current = performance.now();
   };
 
   useEffect(() => {

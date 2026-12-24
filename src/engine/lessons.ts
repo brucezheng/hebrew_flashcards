@@ -243,7 +243,8 @@ function earlyRoundWords(id: string, bank: WordBankEntry[], items: WordItem[], {
  * written, every dagesh and Sheva in it (`everyMark`), and split. Only those of
  * more than one syllable, whose split the rules settle (isSettled). Not the
  * divine name, which isn't read by its letters, nor a Sheva after a long vowel,
- * which turns on stress. Throws if that leaves none.
+ * which turns on stress, nor a furtive Patah (רָקִיעַ), a vowel mark that starts no
+ * syllable, which the syllable lessons don't cover. Throws if that leaves none.
  */
 export function splitPracticeWords(id: string, bank: WordBankEntry[], table: Map<string, WordLetter>, vowels: VowelEntry[]): { item: WordItem; split: SplitWord }[] {
   const asked = bank.flatMap((w) => {
@@ -253,7 +254,7 @@ export function splitPracticeWords(id: string, bank: WordBankEntry[], table: Map
     } catch (e) {
       throw new Error(`Lesson ${id}: ${(e as Error).message}`);
     }
-    if (item.pointed?.divine) return [];
+    if (item.pointed?.divine || item.pointed?.parts.some((p) => p.furtive)) return [];
     const split = splitWord(item);
     return split.breaks.length > 0 && isSettled(split) ? [{ item, split }] : [];
   });
