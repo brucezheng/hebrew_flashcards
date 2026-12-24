@@ -510,6 +510,10 @@ That Patah at the end is a furtive one, so it's said before the {letter}: `{answ
 
 These four letters are God's name, and they're read as another word: `adonay` "my Lord". Type that, and try again.
 
+## quiz.word-divine-name-miss
+
+This one isn't sounded out. You just recognize {word} as God's name, and read it `{answer}` {meaning}.
+
 ## quiz.word-reversed
 
 The letters are all there, just read left to right! Hebrew goes the other way, so start with the letter on the right and try again.

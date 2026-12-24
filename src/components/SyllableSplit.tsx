@@ -30,7 +30,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { GLOSSES, POINTED_GLOSSES } from '../data/glosses';
-import { nfc, SHEWA, stripPoints } from '../engine/hebrew';
+import { nfc, SHEWA, stripPoints, withoutVowel } from '../engine/hebrew';
 import { progressThrough, RETRY_GAP } from '../engine/lessons';
 import { MAX_READING_MS, type Reading } from '../engine/words';
 import {
@@ -244,8 +244,6 @@ export function noteText(note: SplitNote): string {
 }
 
 /** A letter with its dagesh and shin or sin dot, but no vowel mark: מַּ is מּ. */
-export const withoutVowel = (form: string) => nfc(form.normalize('NFD').replace(/[\u05B0-\u05BB\u05C7]/g, ''));
-
 /**
  * The word in a box, where Sight Reading has its text box: its letters with a gap
  * between each two, each gap a button that splits the word there. With `letters`,

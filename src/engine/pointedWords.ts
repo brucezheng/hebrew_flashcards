@@ -197,7 +197,7 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
           readings[0] === '' && consonant.sound !== 'silent'
           ? `silent here, or ${consonant.sound}`
           : consonant.sound,
-      hebrewName: consonant.hebrewName,
+      // No hebrewName: by now the letters' names are known, so their notes have nothing to play.
     });
     const alone = { ...consonant, letter: nfc(c.letter + (keepDagesh ? DAGESH : '') + dot), translit: own[0], also: own.slice(1) };
     pointedParts.push({
