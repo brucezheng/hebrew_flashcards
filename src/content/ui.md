@@ -420,7 +420,7 @@ You read {letter} without its vowel. {vowel} is `{translit}`.
 
 ## quiz.word-kamats-katan
 
-It looks like a regular Kamats, but {word} is one of the few words where it isn't `a`. That one's easiest to just learn as a word.
+You read {letter} as `{typed}`. This is an exception! {word} is one of the few words where Kamats is a kamats katan, `o` instead of `a`.
 
 ## quiz.word-furtive
 
