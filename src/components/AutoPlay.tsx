@@ -66,6 +66,8 @@ export interface AutoPlay {
   held: boolean;
   /** Pauses, or carries on at once. */
   toggle: () => void;
+  /** Carries on at once, even from a click that would have stopped it, like one on a demo's own Start over. */
+  resume: () => void;
 }
 
 /**
@@ -151,6 +153,11 @@ export function useAutoPlay(
     };
   }, [ref, off]);
 
+  const resume = () => {
+    setPaused(false);
+    setUsedAt(null);
+  };
+
   return {
     playing,
     stop: () => setUsedAt(Date.now()),
@@ -163,11 +170,10 @@ export function useAutoPlay(
     active,
     held: paused || usedAt !== null,
     toggle: () => {
-      if (paused || usedAt !== null) {
-        setPaused(false);
-        setUsedAt(null);
-      } else setPaused(true);
+      if (paused || usedAt !== null) resume();
+      else setPaused(true);
     },
+    resume,
   };
 }
 
