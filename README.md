@@ -15,9 +15,9 @@ Mistakes are part of practice. Feedback never scolds, there are no scores or rig
 
 ## Onboarding
 
-When cloud sync is set up, the app needs an account: signed out, it shows only the sign-in screen, at `/`, and any other address goes there in its place (not while the existing sign-in is still being checked, so someone already signed in keeps the address they opened). There's no way to continue without signing in for now. Without cloud sync (a local `npm run dev` with no `VITE_FIREBASE_*`), there's nothing to sign in to, so nothing is gated.
+When cloud sync is set up, the app needs an account: signed out, it shows only the sign-in screen, over whatever address was opened. The address stays, so after signing in (or **Continue without signing in**, in previews and local dev) the screen it names shows: a link to a lesson opens that lesson. Production has no way to continue without signing in for now. Without cloud sync (a local `npm run dev` with no `VITE_FIREBASE_*`), there's nothing to sign in to, so nothing is gated.
 
-The first time someone signs in (or opens the app, without cloud sync), it goes straight into the first lesson, *Welcome*.
+The first time someone signs in (or opens the app, without cloud sync), it goes straight into the first lesson, *Welcome*, if they opened the app at Home (`/`). Opened at any other address, such as a link to a lesson, they get the screen they asked for instead, and onboarding counts as done.
 
 - **When it's done:** onboarding counts as done once that lesson opens. The version they went through is saved as `onboarding: { version, at }` in the browser, and synced with their account. When two devices disagree, the higher version wins. An account that already onboarded on another device skips the lesson after signing in.
 - **To show it again:** after changing onboarding, raise `version` in [src/data/onboarding.ts](src/data/onboarding.ts). Everyone below that version goes through it again. The lesson it opens is set there too (`lessonId`).
@@ -73,7 +73,7 @@ Every screen has its own address, so the browser's Back and Forward, reloading, 
 - **Nothing in memory goes in the address.** A quiz or a practice round in progress starts again from its start on a reload. A study session's cards are kept with its history entry, so Back and Forward (and a reload) return to the same session, less the cards already graded (once they all are, it's planned afresh as a new session); one opened from a link plans its cards then.
 - **Up and back.** `Esc` goes up a level (Lessons, Practice, Reference and the deck list to Home, a lesson to Lessons, or back to Home or Practice when it was opened from there, a session to its deck, a deck to the deck list), and so do the top bar's links and the app's name when they lead there (`upTargets` in `src/router/routes.ts`); there's no Back button in the bar. When that's where the screen was opened from, as it usually is, they go back in history rather than adding an entry. Choosing a drill chip, or a link to the screen already showing, replaces the address rather than adding one. Opening Settings adds an entry at the same address, so Back closes it and Forward opens it again. A press or click while a Back is still on its way waits for it to land, and then acts on the screen it landed on.
 - **Addresses that name nothing real** (a renamed or removed lesson, which goes to Lessons, a deck that doesn't exist, `/flashcards`, a trailing slash) are replaced with the nearest real screen, so Back never returns to them. A page number the lesson doesn't have goes to its intro. Renaming a lesson ID breaks links to it as well as its progress.
-- **Onboarding** replaces the address it opened on with `/lessons/welcome`.
+- **Onboarding** replaces Home (`/`) with `/lessons/welcome` when that's where the app opened. Any other address stays, signed out too, under the sign-in screen.
 - The tab title names the screen ("Alef to Dalet · Learn Biblical Hebrew"). Back and Forward put a screen back where it was scrolled when it was left; after a reload, screens open at the top.
 - Firebase Hosting (`rewrites` in `firebase.json`) and Vite's dev and preview servers answer every path with `index.html`. The static folders (`/audio`, `/images`, `/animations`) and the dev server's `/__copy` aren't screens: no route may start with them. Pictures in lesson files are linked as `images/...` and served from the site's root whatever the page's address (`imageSrc` in `src/copy/render.ts`).
 
@@ -93,7 +93,7 @@ Transliteration everywhere in the app follows the Academy of the Hebrew Language
 
 ## Syncing between devices (optional)
 
-Progress is always saved in the browser. To sync it between devices, sign in with Google; the data goes to Firebase (Firestore). Setup, hosting and deployment are covered in **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**. With sync set up, a signed-out device shows only a fullscreen sign-in screen, and every address goes to it (see [Onboarding](#onboarding)). Without the `VITE_FIREBASE_*` settings the app runs local-only and shows no sign-in screen or button.
+Progress is always saved in the browser. To sync it between devices, sign in with Google; the data goes to Firebase (Firestore). Setup, hosting and deployment are covered in **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**. With sync set up, a signed-out device shows only a fullscreen sign-in screen, at every address, and the address stays for after signing in (see [Onboarding](#onboarding)). Without the `VITE_FIREBASE_*` settings the app runs local-only and shows no sign-in screen or button.
 
 ## Editing text (copy)
 
