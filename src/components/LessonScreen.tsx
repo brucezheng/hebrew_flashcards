@@ -988,7 +988,8 @@ function ExerciseSource({ source }: { source: Copy }) {
 
 /**
  * A button in a letter chart (Play, or a letter), the alphabet family tree (an
- * alphabet, or a letter) or a switch in a demo (Shin and Sin, Dagesh) reached with the keyboard:
+ * alphabet, or a letter), a switch in a demo (Shin and Sin, Dagesh) or a vowel mark in a
+ * missed quality's comparison, reached with the keyboard:
  * Enter and Space press it rather than move the lesson on. After a mouse click
  * the button keeps focus but isn't :focus-visible, so Enter still does what the
  * lesson's hint says.
@@ -1001,7 +1002,7 @@ const isTabbedButton = (target: EventTarget | null) => target instanceof HTMLBut
 
 const isChartButton = (target: EventTarget | null) =>
   target instanceof Element &&
-  target.closest('.letter-chart button, .family button, .letter-trees button, .shin-sin button, .dagesh-alphabet button') !== null &&
+  target.closest('.letter-chart button, .family button, .letter-trees button, .shin-sin button, .dagesh-alphabet button, .compare-play') !== null &&
   target.matches(':focus-visible');
 
 /**
