@@ -251,6 +251,18 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "malkhe-2161c1.m4a": {
+    "text": "מַלְכֵי",
+    "sounds": "mal.ˈxe",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "malki-6d350e.m4a": {
+    "text": "מַלְכִּי",
+    "sounds": "mal.ˈki",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "mavdil-eed8ee.m4a": {
     "text": "מַבְדִּיל",
     "sounds": "mav.ˈdil",

@@ -49,7 +49,7 @@ export interface PointedPart {
   letter: WordLetter;
   /** Its vowel mark, if it has one that's said. */
   vowel?: { sign: string; name: string; translit: string };
-  /** Every way its vowel is typed: [''] for none, ['e', ''] for a Sheva that's often not said. */
+  /** Every way its vowel is typed: [''] for none, ['e', ''] for a Sheva that's often not said, ['', 'e'] for a silent one some readers say. */
   sounds: string[];
   /** A furtive Patah: said before its letter, not after (רוּחַ `ruaẖ`). */
   furtive?: boolean;

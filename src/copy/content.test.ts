@@ -117,7 +117,7 @@ describe('content files', () => {
     }
     expect(demos, 'a syllables demo in the lessons').toBeGreaterThan(0);
     expect(demoSplitWord('שָׁלוֹם')).toBeNull();
-    // A Sheva after a short vowel is silent, even one the bank takes either way; after a long one it's as the bank has it.
+    // A Sheva after a short vowel is silent, as Silent Sheva teaches, even one some readers say.
     expect(demoSplitWord('מַלְכֵי')?.translit).toBe('malkhe');
     expect(demoSplitWord('וַיְבָרֶךְ')?.translit).toBe('vayvarekh');
     expect(demoSplitWord('שֹׁפְטֵי')?.translit).toBe('shofete');

@@ -5,7 +5,8 @@
 // Each letter of the word, with its vowel, is one part of the answer: בָּ is
 // `ba`, and the answer is those parts in order (בָּרָא `bara`). What the
 // lessons haven't taught yet is hidden rather than asked:
-// - a silent Sheva isn't shown, and adds nothing (וַיְהִי shows as וַיהִי, `vayhi`);
+// - a silent Sheva isn't shown, and adds nothing (וַיְהִי shows as וַיהִי, `vayhi`),
+//   though in a few words its `e` is right too (מַלְכֵי `malkhe` or `malekhe`);
 // - a dagesh is shown only in ב כ פ, where it says which sound the letter
 //   makes. Anywhere else it only doubles the letter (or is the dot in a final
 //   He), so it isn't shown.
@@ -30,7 +31,7 @@ import { DAGESH, nfc, SHEWA, SHIN_DOT, SIN_DOT } from './hebrew';
 import type { VowelEntry, WordBankEntry } from './types';
 import { misreadingsAs, normalizeAnswer, readingsOf, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
 
-/** A word in the pointed bank: as the text has it, and how each of its Shevas is said (v vocal, s silent, m either). */
+/** A word in the pointed bank: as the text has it, and how each of its Shevas is said (v vocal, s silent, m either, e silent but right said too). */
 export interface PointedEntry extends WordBankEntry {
   shevas: string;
 }
@@ -107,8 +108,8 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
   const holam = vowelBySign.get(HOLAM);
   if (kamats && holam) vowelBySign.set(KAMATS_KATAN, { ...kamats, name: 'Kamats katan', translit: holam.translit, sound: holam.sound });
   const shevaCount = cs.filter((c) => has(c, SHEWA)).length;
-  if (entry.shevas.length !== shevaCount || /[^vsm]/.test(entry.shevas)) {
-    throw new Error(`Word ${word}: it has ${shevaCount} Sheva${shevaCount === 1 ? '' : 's'}, so it needs that many of v (vocal), s (silent), or m (either), not "${entry.shevas}"`);
+  if (entry.shevas.length !== shevaCount || /[^vsme]/.test(entry.shevas)) {
+    throw new Error(`Word ${word}: it has ${shevaCount} Sheva${shevaCount === 1 ? '' : 's'}, so it needs that many of v (vocal), s (silent), m (either), or e (silent, but right said too), not "${entry.shevas}"`);
   }
   let shevaAt = 0;
   /** Whether each part has a vowel that's said (so a dagesh after it doubles its letter). */
@@ -171,8 +172,8 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
 
     const vowel = point && !vowelless ? vowelBySign.get(point) : undefined;
     if (point && !vowelless && !vowel) throw new Error(`Word ${word}: no vowel mark ${point} in the alphabet data`);
-    // A Sheva most people don't say, though the rules have it said: `e` or nothing.
-    const sounds = vowel ? (said === 'm' ? [vowel.translit, ''] : [vowel.translit]) : [''];
+    // A Sheva most people don't say, though the rules have it said: `e` or nothing. A silent one some readers say: nothing or `e`.
+    const sounds = vowel ? (said === 'm' ? [vowel.translit, ''] : [vowel.translit]) : said === 'e' ? ['', vowelBySign.get(SHEWA)!.translit] : [''];
     const readings = furtive ? pairings(sounds, own) : pairings(own, sounds);
     // What the practice shows: the letter, its dagesh if it's one that's shown (and a final He's dot), its dot,
     // and its vowel if it's said (a kamats katan as the Kamats it's written as), or as written, a silent Sheva too.
@@ -202,7 +203,7 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
       sounds,
       ...(vowel ? { vowel: { sign: mark!, name: vowelName!, translit: vowel.translit } } : {}),
       ...(furtive ? { furtive } : {}),
-      ...(point === SHEWA ? { sheva: said === 'v' ? 'vocal' : said === 's' ? 'silent' : 'either' } as const : {}),
+      ...(point === SHEWA ? { sheva: said === 'v' ? 'vocal' : said === 'm' ? 'either' : 'silent' } as const : {}),
       // A final He's dot (mappiq) isn't a dagesh.
       ...(dagesh && !(c.letter === 'ה' && last) ? { dagesh: doubled ? 'doubles' : 'single' } : {}),
     });
