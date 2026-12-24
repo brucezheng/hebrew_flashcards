@@ -475,7 +475,7 @@ describe('word practice', () => {
     p = answerWord(p, false, GAP);
     expect(p.words).toHaveLength(WORDS_PER_SESSION + 1);
     expect(at(1)).toBe(1 + GAP);
-    expect(p.kinds[1 + GAP]).toBe('again');
+    expect(p.kinds[1 + GAP]).toBe('word-again');
     // Missed again when it comes back: back again, as many words later.
     while (p.answered < 1 + GAP) p = answerWord(p, true, GAP);
     p = answerWord(p, false, GAP);
@@ -490,11 +490,11 @@ describe('word practice', () => {
     const [tet, vav] = item('טוב').letters;
     p = answerWord(p, false, GAP, 1000, [tet, vav]); // טוב, its ט and ו misread
     expect(p.words.map((w) => w.word)).toEqual(['אלהים', 'טוב', 'ט', 'ו', 'טוב']);
-    expect(p.kinds).toEqual(['word', 'word', 'letter', 'letter', 'again']);
+    expect(p.kinds).toEqual(['word', 'word', 'letter-again', 'letter-again', 'word-again']);
     expect(isLetterQuestion(p)).toBe(true);
   });
 
-  it("doesn't count a word asked again towards the reading: it was just shown", () => {
+  it("counts each word once: one asked again adds nothing to the reading", () => {
     let p = startPageWords([item('אלהים'), item('טוב')]);
     p = answerWord(p, false, GAP, 1000); // אלהים, comes back after טוב
     p = answerWord(p, true, GAP, 1000); // טוב
@@ -519,7 +519,7 @@ describe('word practice', () => {
   describe('letters missed in a word', () => {
     // A round of two words: אלהים, then טוב.
     const start = () => startPageWords([item('אלהים'), item('טוב')]);
-    const letters = (p: WordPractice) => p.words.filter((_, i) => p.kinds[i] === 'letter').map((w) => w.word);
+    const letters = (p: WordPractice) => p.words.filter((_, i) => p.kinds[i] === 'letter-again').map((w) => w.word);
     const [alef, , he] = item('אלהים').letters;
 
     it('come back at the end of the round, each on its own', () => {
@@ -544,11 +544,11 @@ describe('word practice', () => {
       expect(p.answered).toBe(9); // 2 words, each asked again, and 5 letters
     });
 
-    it('count towards the letters read, not the words', () => {
+    it("don't count towards the reading: they were read in the word already", () => {
       let p = answerWord(start(), false, GAP, 1000, [he]);
       p = answerWord(p, true, GAP, 1000); // טוב
       p = answerWord(p, true, GAP, 500); // ה
-      expect(p.reading).toEqual({ words: 2, letters: 5 + 3 + 1, ms: 2500 });
+      expect(p.reading).toEqual({ words: 2, letters: 5 + 3, ms: 2000 });
     });
   });
 
@@ -724,14 +724,19 @@ describe('letters practice (Sight Reading Letters)', () => {
 
   it('asks each one as a letter on its own, and reads no words', () => {
     let p = startLetterPractice(letters.words, seeded(1));
-    expect(isLetterQuestion(p)).toBe(true);
+    expect(p.kinds.every((k) => k === 'letter')).toBe(true);
     const missed = p.words[0];
     p = answerWord(p, false, GAP, 1000);
-    // A missed letter comes back at the end of the round.
+    // A missed letter comes back at the end of the round, still a letter on its own.
     expect(p.words.at(-1)?.word).toBe(missed.word);
-    expect(p.kinds.every((k) => k === 'letter')).toBe(true);
-    while (!isRoundOver(p)) p = answerWord(p, true, GAP, 1000);
-    expect(p.reading).toMatchObject({ words: 0, letters: 28 });
+    expect(p.kinds.at(-1)).toBe('letter-again');
+    while (!isRoundOver(p)) {
+      expect(isLetterQuestion(p)).toBe(true);
+      p = answerWord(p, true, GAP, 1000);
+    }
+    // Each letter counts once: the one asked again adds nothing.
+    expect(p.answered).toBe(28);
+    expect(p.reading).toMatchObject({ words: 0, letters: 27, ms: 27000 });
   });
 });
 
