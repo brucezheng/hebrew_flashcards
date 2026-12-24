@@ -908,11 +908,12 @@ export function typedBoth(answer: string, letter: Pick<WordLetter, 'translit' | 
  * Whether an answer is longer than any transliteration of a letter in play
  * (`known`) could be: a word, a name spelled another way ("aleph"), "silent".
  * A letter's own is a character or two, so this isn't a reading of the letter
- * at all, but of the question.
+ * at all, but of the question. A letter's name (`bet`) is long too, but it gets
+ * its own note on Check (typedName), so it isn't held back here.
  */
-export function tooLongForLetter(answer: string, known: Pick<WordLetter, 'translit' | 'also'>[]): boolean {
+export function tooLongForLetter(answer: string, known: LessonItem[]): boolean {
   const longest = Math.max(2, ...known.flatMap(readingsOf).map((r) => r.length));
-  return normalizeAnswer(answer).length > longest;
+  return normalizeAnswer(answer).length > longest && !typedName(answer, known);
 }
 
 /**

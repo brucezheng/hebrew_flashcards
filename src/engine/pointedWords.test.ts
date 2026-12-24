@@ -161,6 +161,17 @@ describe('findVowelSlip', () => {
     expect(findVowelSlip(word('בָּרָא'), 'bra')?.typed).toBe('');
   });
 
+  it('counts a vowel letter like a vowel mark, left out or read as another vowel', () => {
+    const slip = findVowelSlip(word('טוֹב'), 'tv');
+    expect(slip).toMatchObject({ index: 1, typed: '', part: { letter: { name: 'Holam vav', translit: 'o' } } });
+    expect(slip?.part.vowel).toBeUndefined();
+    expect(findVowelSlip(word('טוֹב'), 'tav')).toMatchObject({ index: 1, typed: 'a' });
+    // Only the vowel is off in the breakdown, too.
+    expect(readLetters(word('טוֹב'), 'tav', lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }))).map((r) => r.typed)).toEqual(['t', 'a', 'v']);
+    expect(findVowelSlip(word('טוֹב'), 'tov')).toBeNull();
+    expect(findVowelSlip(word('טוֹב'), 'dv')).toBeNull();
+  });
+
   it("isn't a slip when it's right, or more than one vowel is off", () => {
     expect(findVowelSlip(word('בָּרָא'), 'bara')).toBeNull();
     expect(findVowelSlip(word('בָּרָא'), 'beri')).toBeNull();
@@ -275,5 +286,6 @@ describe('Vowel Mark Exceptions', () => {
     expect(isDivineNameSpelledOut(exception('יְהוָה'), 'adonay')).toBe(false);
     expect(isDivineNameSpelledOut(exception('רוּחַ'), 'yhvh')).toBe(false);
     expect(isLettersOnly(exception('יְהוָה'), 'yhvh')).toBe(false);
+    expect(findVowelSlip(exception('יְהוָה'), 'a')).toBeNull();
   });
 });

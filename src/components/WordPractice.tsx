@@ -402,19 +402,20 @@ export function LetterNote({
   );
 }
 
-/** "You read בָּ as `be`. Kamats is `a`.": the one vowel read wrong, and what it is. */
+/** "You read בָּ as `be`. Kamats is `a`.": the one vowel read wrong, and what it is. A vowel letter (וֹ) is its own vowel. */
 export function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
   const { part } = slip;
   const blanks: Record<string, string> = {
     letter: item.letters[slip.index].letter,
-    typed: part.furtive ? slip.typed + part.letter.translit : part.letter.translit + slip.typed,
-    vowel: part.vowel?.name ?? '',
-    translit: part.vowel?.translit ?? '',
+    typed: !part.vowel ? slip.typed : part.furtive ? slip.typed + part.letter.translit : part.letter.translit + slip.typed,
+    vowel: (part.vowel ?? part.letter).name,
+    translit: (part.vowel ?? part.letter).translit,
   };
   // A vowel left out (or a silent letter's, typed as nothing) can't be shown as what was typed.
   // A kamats katan read as something else: say it's an exception, a word where Kamats isn't `a`.
   const katan = part.vowel?.name === 'Kamats katan';
-  const key = !slip.typed ? 'quiz.word-vowel-left-out' : katan ? 'quiz.word-kamats-katan' : 'quiz.word-vowel-slip';
+  const leftOut = part.vowel ? 'quiz.word-vowel-left-out' : 'quiz.word-vowel-letter-left-out';
+  const key = !slip.typed ? leftOut : katan ? 'quiz.word-kamats-katan' : 'quiz.word-vowel-slip';
   const text = Object.entries({ ...blanks, word: item.word }).reduce((t, [blank, value]) => t.replaceAll(`{${blank}}`, value), ui(key).text);
   return (
     <div className="word-mixup" data-testid="word-vowel-slip">
