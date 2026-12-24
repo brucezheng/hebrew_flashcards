@@ -11,11 +11,9 @@
 // lesson, stepped through with tour.tsx's buttons (and ← and →) under the word,
 // like the letter sounds (LetterSounds.tsx). Every part of every step is laid out
 // all along: a step only changes how wide the gaps are and which parts show, and
-// CSS moves between them (.doubling-*, still with reduced motion). SplitSteps.tsx
-// is built from the same parts, and plays by itself.
+// CSS moves between them (.doubling-*, still with reduced motion).
 
-import { useRef, type CSSProperties, type ReactNode } from 'react';
-import { AutoPlayBar, AutoPlayToggle, useAutoPlay } from './AutoPlay';
+import type { CSSProperties, ReactNode } from 'react';
 import type { DemoProps } from './demos';
 import { TourNav, useTourSteps } from './tour';
 
@@ -23,34 +21,19 @@ import { TourNav, useTourSteps } from './tour';
 export const DOUBLING_STEPS = 4;
 
 /** A part's classes: shown or faded out, and in red when it's what the step is about. */
-export const part = (on: boolean, red = false, more = '') => `doubling-part${on ? '' : ' is-off'}${red ? ' is-red' : ''}${more && ` ${more}`}`;
+const part = (on: boolean, red = false, more = '') => `doubling-part${on ? '' : ' is-off'}${red ? ' is-red' : ''}${more && ` ${more}`}`;
 /** A width in the Hebrew's em, which the parts beside it slide along with. */
-export const wide = (em: number): CSSProperties => ({ width: `${em}em` });
+const wide = (em: number): CSSProperties => ({ width: `${em}em` });
 
-interface SteppedProps extends Pick<DemoProps, 'alt' | 'steps'> {
-  /** How many steps the picture has. */
-  pictures?: number;
-  /** Plays through the steps by itself, this many ms on each. Without it, only the buttons and arrow keys move it. */
-  playMs?: number;
-  children: (step: number) => ReactNode;
-}
-
-export function Stepped({ alt, steps, pictures = DOUBLING_STEPS, playMs, children }: SteppedProps) {
-  const root = useRef<HTMLElement>(null);
-  const count = steps.length || pictures;
-  const { step, last, go, move, onKeyDown, onKeyUp } = useTourSteps(count);
-  const auto = useAutoPlay(root, { count: playMs && steps.length ? count : 0, index: step, advance: go, ms: playMs });
+function Stepped({ alt, steps, children }: Pick<DemoProps, 'alt' | 'steps'> & { children: (step: number) => ReactNode }) {
+  const count = steps.length || DOUBLING_STEPS;
+  const { step, go, move, onKeyDown, onKeyUp } = useTourSteps(count);
   // With no steps written, it's the last one, standing still.
-  const shown = steps.length ? Math.min(step, pictures - 1) : pictures - 1;
-  // Start over plays it again from the start.
-  const goTo = (to: number) => {
-    go(to);
-    if (playMs && to === 0 && step === last) auto.resume();
-  };
+  const shown = steps.length ? Math.min(step, DOUBLING_STEPS - 1) : DOUBLING_STEPS - 1;
   const text = (html: string) => <div className="card-tour-text markdown" dangerouslySetInnerHTML={{ __html: html }} />;
   return (
     // Focusable, so ← and → work once it's clicked or tabbed to, not only from its buttons.
-    <figure className="card-tour doubling-steps" aria-label={alt} tabIndex={steps.length ? 0 : undefined} onKeyDown={onKeyDown} onKeyUp={onKeyUp} ref={root}>
+    <figure className="card-tour doubling-steps" aria-label={alt} tabIndex={steps.length ? 0 : undefined} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
       <div className="doubling-stage" data-step={shown + 1} aria-hidden="true">
         {children(shown)}
       </div>
@@ -58,21 +41,14 @@ export function Stepped({ alt, steps, pictures = DOUBLING_STEPS, playMs, childre
         <div className="card-tour-tip scroll-tour-under" data-side="under">
           {/* Every step's text takes up the same place, all but this one unseen, so the page doesn't jump. */}
           <div className="scroll-tour-texts">
-            {/* Not read out while it's playing by itself, only when the learner moves it. */}
-            <div aria-live={auto.playing ? 'off' : 'polite'}>{text(steps[step] ?? '')}</div>
+            <div aria-live="polite">{text(steps[step] ?? '')}</div>
             {steps.map((html, n) => (
               <div key={n} className="scroll-tour-sizer" aria-hidden="true" inert>
                 {text(html)}
               </div>
             ))}
           </div>
-          <TourNav step={step} count={count} go={goTo} move={move} />
-          {playMs && <AutoPlayBar auto={auto} />}
-        </div>
-      )}
-      {playMs && steps.length > 0 && (
-        <div className="doubling-play">
-          <AutoPlayToggle auto={auto} />
+          <TourNav step={step} count={count} go={go} move={move} />
         </div>
       )}
     </figure>
@@ -80,7 +56,7 @@ export function Stepped({ alt, steps, pictures = DOUBLING_STEPS, playMs, childre
 }
 
 /** What a syllable reads, under it, and whether it's open or closed. */
-export function Reads({ on, kind, children }: { on: boolean; kind?: string; children: ReactNode }) {
+function Reads({ on, kind, children }: { on: boolean; kind?: string; children: ReactNode }) {
   return (
     <span className={part(on, false, 'doubling-reads')} dir="ltr">
       <span className="doubling-translit">{children}</span>
@@ -89,7 +65,7 @@ export function Reads({ on, kind, children }: { on: boolean; kind?: string; chil
   );
 }
 
-export const Red = ({ when = true, children }: { when?: boolean; children: ReactNode }) => <span className={when ? 'is-red' : undefined}>{children}</span>;
+const Red = ({ when = true, children }: { when?: boolean; children: ReactNode }) => <span className={when ? 'is-red' : undefined}>{children}</span>;
 
 export function DoubledLetterDemo({ alt, steps }: DemoProps) {
   return (

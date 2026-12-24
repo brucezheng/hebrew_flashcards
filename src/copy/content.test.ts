@@ -1,4 +1,5 @@
 import { demoWordItem } from '../components/SightReadingDemo';
+import { splitPieces } from '../components/SplitDemo';
 import { demoSplitWord } from '../components/SyllableSplit';
 import { describe, expect, it } from 'vitest';
 import { courseLetters, letters, vowels } from '../data/alphabet';
@@ -9,7 +10,6 @@ import { DEFAULT_SCROLL_TOUR, SCROLL_TOURS } from '../components/ScrollTour';
 import { ABJAD_SENTENCE, ABJAD_STEPS } from '../components/AbjadSteps';
 import { RA_STEPS } from '../components/RaName';
 import { DOUBLING_STEPS } from '../components/DoublingSteps';
-import { SPLIT_STEPS } from '../components/SplitSteps';
 import { HARDENED } from '../components/DageshAlphabet';
 import { noteKey, soundHistoryFor } from '../components/SoundChanges';
 import { letterSoundsFor } from '../components/LetterSounds';
@@ -55,13 +55,12 @@ describe('content files', () => {
       'ra-name': RA_STEPS,
       'doubled-letter': DOUBLING_STEPS,
       'swallowed-letter': DOUBLING_STEPS,
-      'split-steps': SPLIT_STEPS,
       ...Object.fromEntries(Object.entries(SCROLL_TOURS).map(([tour, s]) => [`scroll-tour?tour=${tour}`, s.length])),
       ...Object.fromEntries(Object.entries(LETTER_SOUNDS).map(([word, w]) => [`letter-sounds?word=${word}`, letterSoundsSteps(w)])),
     };
     const seen = new Set<string>();
     for (const [file, text] of Object.entries(files)) {
-      for (const [, name, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour|abjad-steps|letter-sounds|ra-name|doubled-letter|swallowed-letter|split-steps)"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
+      for (const [, name, params = '', steps = ''] of renderMarkdown(text).matchAll(/data-demo="(letter-card|scroll-tour|abjad-steps|letter-sounds|ra-name|doubled-letter|swallowed-letter)"(?: data-params="([^"]*)")?[^>]*>(?:<ol class="md-demo-steps">(.*?)<\/ol>\s*)?<\/div>/gs)) {
         const query = new URLSearchParams(params.replaceAll('&amp;', '&'));
         const demo =
           name === 'scroll-tour'
@@ -107,11 +106,11 @@ describe('content files', () => {
     expect(demoWordItem('שָׁלוֹם', true)).toBeNull();
   });
 
-  it('give the syllables demo only words it can split', () => {
+  it('give the syllables and split demos only words they can split', () => {
     const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
     let demos = 0;
     for (const [file, text] of Object.entries(files)) {
-      for (const [, params] of renderMarkdown(text).matchAll(/data-demo="syllables" data-params="([^"]*)"/g)) {
+      for (const [, params] of renderMarkdown(text).matchAll(/data-demo="(?:syllables|split)" data-params="([^"]*)"/g)) {
         const word = new URLSearchParams(params.replaceAll('&amp;', '&')).get('word');
         expect(word && demoSplitWord(word), `${file}, ${word}`).toBeTruthy();
         demos++;
@@ -119,6 +118,8 @@ describe('content files', () => {
     }
     expect(demos, 'a syllables demo in the lessons').toBeGreaterThan(0);
     expect(demoSplitWord('שָׁלוֹם')).toBeNull();
+    // The split demo's doubled letter comes from the same letter of the word twice.
+    expect(splitPieces(demoSplitWord('הַמְּאֹרֹת')!).map((s) => s.map((p) => p.from))).toEqual([[0, 1], [1], [2], [3, 4]]);
     // A Sheva after a short vowel is silent, as Silent Sheva teaches, even one some readers say.
     expect(demoSplitWord('מַלְכֵי')?.translit).toBe('malkhe');
     expect(demoSplitWord('וַיְבָרֶךְ')?.translit).toBe('vayvarekh');

@@ -2,12 +2,7 @@
 
 Time to put the whole section together! Each round is 25 words from Genesis 1 and Psalms 1 and 2 to split into syllables, with a bit of everything: vocal and silent Shevas, doubled letters, vowel letters and silent Alefs.
 
-![הַמְּאֹרֹת hamme'orot "the lights" split step by step: its four vowels, a split before each letter with a vowel, the doubled Mem coming apart in two, and its four syllables, ham-me-'o-rot](demo:split-steps)
-
-1. Let's split הַמְּאֹרֹת `hamme'orot` "the lights". Start with the vowels. There are four, counting the vocal Sheva, so it has four syllables.
-2. Each letter with a vowel starts a syllable. Put a split before every one of them, except the one that starts the word.
-3. The Mem is doubled, so it's in two syllables at once. Split it down the middle: one half closes `ham`, and the other starts `me`.
-4. The Tav at the end has no vowel, so it closes the last syllable. That's the whole word: `ham-me-'o-rot`.
+![הַמְּאֹרֹת hamme'orot split into its four syllables, one at a time: ham, me, 'o and rot, with a bar between each two. Its doubled Mem ends the first and starts the second](demo:split?word=הַמְּאֹרֹת)
 
 A quick reminder of how it works:
 

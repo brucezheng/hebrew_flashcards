@@ -6155,6 +6155,28 @@ tbody th {
   border-color: var(--muted);
 }
 
+/* Syllable Splitting: a word, then the same word split, a bar between its syllables (SplitDemo.tsx). */
+.split-demo-word,
+.split-demo-out {
+  font-size: clamp(2.6rem, 11vw, 4rem);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.split-demo-letter,
+.split-demo-piece {
+  display: inline-block; /* so it can move */
+}
+
+.split-demo-out {
+  display: flex;
+}
+
+.split-demo-bar {
+  margin: 0.15em 0.22em;
+  border-left: 3px solid var(--accent);
+}
+
 /* The divine name demo (DivineNameDemo.tsx): Adonay's vowel marks moving onto
    God's name. Resting styles are the finished picture; Adonay is only seen while
    it plays. */
@@ -7743,47 +7765,8 @@ tbody th {
   white-space: nowrap;
 }
 
-/* One that plays by itself: its bar along the bottom of the text, and the pause button under it. */
-.doubling-steps .card-tour-tip:has(.auto-play-bar) {
-  overflow: hidden;
-}
-
-.doubling-steps .auto-play-bar {
-  background: rgb(255 255 255 / 0.2);
-}
-
-.doubling-steps .auto-play-fill {
-  background: currentColor;
-}
-
-.doubling-play {
-  display: flex;
-  justify-content: center;
-  margin-top: 0.5rem;
-}
-
-/* A word being split (SplitSteps.tsx): each split's line fades in as its gap opens. */
-.split-steps-word .he {
-  line-height: inherit; /* so every letter sits on the same line */
-}
-
-.split-steps-line {
-  position: absolute;
-  top: 14%;
-  bottom: 10%;
-  left: 50%;
-  border-left: 3px solid var(--accent);
-  transform: translateX(-50%);
-  transition: opacity 0.7s cubic-bezier(0.33, 1, 0.68, 1);
-}
-
-.split-steps-line.is-off {
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .doubling-slot,
-  .split-steps-line,
   .doubling-part {
     transition: none;
   }

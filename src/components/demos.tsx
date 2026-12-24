@@ -26,7 +26,7 @@ import { ScrollTour } from './ScrollTour';
 import { ShinSinDemo } from './ShinSinDemo';
 import { SightReadingDemo } from './SightReadingDemo';
 import { SoundChanges } from './SoundChanges';
-import { SplitStepsDemo } from './SplitSteps';
+import { SplitDemo } from './SplitDemo';
 import { SyllablesDemo } from './SyllableSplit';
 import { VavDemo } from './VavDemo';
 import { VowelChart, VowelGroups, VowelOnLetter } from './VowelMarks';
@@ -59,7 +59,7 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'divine-name': DivineNameDemo,
   'adonay-elohim': AdonayElohimDemo,
   syllables: SyllablesDemo,
-  'split-steps': SplitStepsDemo,
+  split: SplitDemo,
   'doubled-letter': DoubledLetterDemo,
   'swallowed-letter': SwallowedLetterDemo,
   'dagesh-notes': DageshNotes,
