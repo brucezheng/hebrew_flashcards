@@ -22,17 +22,17 @@ import { vowels } from '../data/alphabet';
 import { hasHet } from '../engine/hetShortcut';
 import { nfc } from '../engine/hebrew';
 import { progressThrough, RETRY_GAP, type LessonItem } from '../engine/lessons';
-import { isLettersOnly } from '../engine/pointedWords';
 import {
   findMisses,
   findUndoubled,
   isUnsplit,
+  isVowelless,
   markSyllables,
   readSplit,
   syllablesOff,
   typedSpan,
   typedSyllables,
-  withoutHyphens,
+  withFullDoubles,
   type Miss,
   type Span,
   type SplitReading,
@@ -86,7 +86,9 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
   const item = practice.words[practice.answered];
   const word = useMemo(() => splitWord(item), [item]);
   const answered = answer !== null;
-  const split = answered && !gaveUp ? readSplit(item, word, answer) : null;
+  /** The answer as it's read. */
+  const read = answered ? withFullDoubles(word, answer) : '';
+  const split = answered && !gaveUp ? readSplit(item, word, read) : null;
   const right = !!split?.right;
   const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
 
@@ -114,7 +116,7 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
 
   /** The Hebrew read right but the task misread: say so, and they try again. */
   const sendBack = (typed: string) => {
-    if (isUnsplit(item, word, typed)) {
+    if (isUnsplit(item, word, withFullDoubles(word, typed))) {
       const example = EXAMPLES.find((e) => e.word !== item.word)!.text;
       return (
         <div data-testid="word-unsplit">
@@ -122,7 +124,7 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
         </div>
       );
     }
-    return isLettersOnly(item, withoutHyphens(typed)) ? (
+    return isVowelless(item, word, typed) ? (
       <div data-testid="word-letters-only">
         <Markdown copy={ui('quiz.word-letters-only')} />
       </div>
@@ -187,7 +189,7 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
           onExit={onExit}
         />
         {answered && (
-          <SyllableFeedback item={item} word={word} answer={answer} gaveUp={gaveUp} split={split} known={known} lookAlikes={lookAlikes} saying={saying}>
+          <SyllableFeedback item={item} word={word} answer={read} gaveUp={gaveUp} split={split} known={known} lookAlikes={lookAlikes} saying={saying}>
             <SoundButtons text={item.word} autoPlay={autoPlay} onReplay={play} onToggle={toggleAutoPlay} />
           </SyllableFeedback>
         )}

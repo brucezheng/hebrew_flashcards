@@ -8,7 +8,7 @@
 // split wrong is told apart from one read wrong.
 
 import { nfc } from './hebrew';
-import { findPointedMixUp, findVowelSlip } from './pointedWords';
+import { findPointedMixUp, findVowelSlip, isLettersOnly } from './pointedWords';
 import { markSplit, syllablesIn, through, type SplitNote, type SplitPart, type SplitWord, type Syllable } from './syllables';
 import { isRight, mixUpReading, normalizeAnswer, readingsOf, readLetters, type LetterReading, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
 
@@ -26,6 +26,17 @@ export const typedSyllables = (answer: string): string[] =>
 
 /** An answer without its hyphens, to compare the way Sight Reading Vowels does. */
 export const withoutHyphens = (answer: string): string => typedSyllables(answer).join('');
+
+/**
+ * An answer with a doubled שׁ or צ typed in full. Their spelling is two letters,
+ * so doubling just the first (`has-sha` for הַשָּׁ, `yat-tse` for יַצְּ) says the same
+ * as `hash-sha`, and isn't an `s` or a `t` read there.
+ */
+export const withFullDoubles = (word: SplitWord, answer: string): string =>
+  word.parts.reduce((typed, part) => {
+    const once = doubledLetter(part);
+    return once?.length === 2 ? typed.replace(new RegExp(`${once[0]}(?=${BETWEEN.source.replace(/\+$/, '*')}${once})`, 'gi'), once) : typed;
+  }, answer);
 
 /** Every way each letter of `item` can be typed so that together they make `typed`. */
 function waysToRead(item: WordItem, typed: string): string[][] {
@@ -317,6 +328,16 @@ export function findMisses(item: WordItem, word: SplitWord, answer: string, lett
     return typedOnce ? [doubledMiss(word, at, ways, syllables)] : [];
   });
   return { misses: [...misses, ...once].sort((a, b) => a.at - b.at), near };
+}
+
+/**
+ * Whether an answer is the word's letters without its vowels (isLettersOnly): the
+ * task misread, not the word. Not one that only takes vocal Shevas for silent, in
+ * a word whose other vowels are letters: `ur-du` for וּרְדוּ is a miss like any other.
+ */
+export function isVowelless(item: WordItem, word: SplitWord, answer: string): boolean {
+  const typed = withoutHyphens(answer);
+  return isLettersOnly(item, typed) && !onlyShevasAndDoubles(item, word, typed);
 }
 
 /** What's off about each letter's sound, for findMisses. */
