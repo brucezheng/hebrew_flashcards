@@ -26,7 +26,7 @@
 // `demo:syllables?word=הָאָרֶץ` shows a word from Sight Reading Vowels' bank
 // split into its syllables, each with how it reads and whether it's open or closed.
 
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { GLOSSES, POINTED_GLOSSES } from '../data/glosses';
@@ -248,7 +248,20 @@ export function noteText(note: SplitNote): string {
   return ui(key).text.replaceAll('{letter}', form);
 }
 
-/** A letter with its dagesh and shin or sin dot, but no vowel mark: מַּ is מּ. */
+/** About how wide a letter is, in ems, with the space round it (.split-part). */
+const letterEms = (form: string) => (/^[גוזינן]/.test(form) ? 0.48 : /^ש/.test(form) ? 0.84 : 0.72);
+
+/**
+ * The room a word needs in the box however it's split, for its letters' size
+ * (.split-part). It counts both halves of every letter that could come apart, so
+ * the letters stay the same size as splits come and go.
+ */
+export function roomFor(word: SplitWord, letters: boolean) {
+  const halved = letters ? word.parts.filter((p) => p.dagesh) : [];
+  const ems = [...word.parts, ...halved].reduce((sum, p) => sum + letterEms(p.form), 0);
+  return { '--ems': ems.toFixed(2), '--gaps': word.parts.length - 1, '--halved': halved.length } as CSSProperties;
+}
+
 /**
  * The word in a box, where Sight Reading has its text box: its letters with a gap
  * between each two, each gap a button that splits the word there. With `letters`,
@@ -263,7 +276,7 @@ function SplitBox({ word, picked, phase, state, letters, onToggle }: { word: Spl
     return n <= 9 && <kbd className="split-gap-key">{n}</kbd>;
   };
   return (
-    <div className={`split-box split-word ${state}`} lang="he" dir="rtl" role="group" aria-label="The word, with a gap between each two letters">
+    <div className={`split-box split-word ${state}`} style={roomFor(word, letters)} lang="he" dir="rtl" role="group" aria-label="The word, with a gap between each two letters">
       {word.parts.map((part, i) => (
         <Fragment key={i}>
           {i > 0 &&
