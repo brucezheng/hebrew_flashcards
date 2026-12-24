@@ -92,16 +92,6 @@ import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnsw
 import { WordPracticeSession } from './WordPractice';
 import { useScrollTop } from './useScrollTop';
 
-/**
- * The lesson review: `practice` from its first question asked `direction`
- * (with those before it counted as answered, so the bar shows where it is), or
- * as it is with none.
- */
-function startingAt(practice: Practice, direction: Direction | undefined): Practice {
-  const at = direction ? practice.queue.findIndex((q) => q.direction === direction) : -1;
-  return at > 0 ? { ...practice, queue: practice.queue.slice(at), correct: practice.correct + at } : practice;
-}
-
 /** Where a letter's quick check is: its step, and at 'other', the transliteration typed at 'one'. */
 interface CheckAt {
   step: CheckStep;
@@ -234,7 +224,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       setWordRuns(wordRuns + 1);
       return;
     }
-    setPractice(startingAt(startPractice(lesson, lookAlikes), from));
+    setPractice(startPractice(lesson, lookAlikes, Math.random, from));
     setChosen(null);
     setTyped(null);
     setPhase({ name: 'practice', at: pageOf(lesson, phase) });
@@ -303,7 +293,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       setQuiz(startQuiz(asks.questions.length));
       setTfChosen(null);
     } else if (asks.kind === 'letters') {
-      setPractice(startingAt(startPractice(exerciseLesson(lesson, asks.items), lookAlikes), from));
+      setPractice(startPractice(exerciseLesson(lesson, asks.items), lookAlikes, Math.random, from));
       setChosen(null);
       setTyped(null);
     }

@@ -74,6 +74,8 @@ function seeded(seed = 1): () => number {
 
 /** The kinds of question a practice on `lesson` asks, in the order it first asks them. */
 function directionsOf(lesson: Lesson): Direction[] {
+  // A review that picks a way for each letter at random can ask any of its ways (quality only of a mark that has one).
+  if (lesson.review && !lesson.everyWay) return lesson.asks.filter((d) => d !== 'quality' || lesson.practiceItems.some((i) => i.quality));
   const { queue } = startPractice(lesson, [], seeded());
   return [...new Set(queue.map((q) => q.direction))];
 }

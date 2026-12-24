@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
-import { buildCourse, checkSteps, lessonsIn } from './lessons';
+import { buildCourse, checkSteps, lessonsIn, startPractice } from './lessons';
 import { reviewStops } from './review';
 
 const lessons = lessonsIn(buildCourse(course, courseLetters, vowels));
@@ -34,5 +34,14 @@ describe('reviewStops', () => {
       'practice-length',
       'practice-translit',
     ]);
+  });
+
+  it("starts each practice frame at its kind of question, even in a review that picks kinds at random", () => {
+    for (const lesson of lessons.filter((l) => l.kind !== 'reading' && l.kind !== 'words')) {
+      for (const stop of reviewStops(lesson)) {
+        if (stop.at.name !== 'practice') continue;
+        for (let run = 0; run < 20; run++) expect(startPractice(lesson, [], Math.random, stop.at.direction).queue[0].direction).toBe(stop.at.direction);
+      }
+    }
   });
 });

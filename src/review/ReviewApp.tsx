@@ -29,7 +29,10 @@ const noop = () => {};
 // In a frame, a screen that focuses its answer box would scroll the review page
 // over to that frame (the browser brings focus into view, frames and all). Focus
 // in a frame never scrolls, so the review stays put while frames load.
+// And a link in a screen opens in the review's window, not inside the frame,
+// where an address outside /review would load the real app.
 if (window.self !== window.top) {
+  document.head.append(Object.assign(document.createElement('base'), { target: '_top' }));
   const focus = HTMLElement.prototype.focus;
   HTMLElement.prototype.focus = function (options) {
     focus.call(this, { ...options, preventScroll: true });
@@ -162,8 +165,8 @@ function Frame({ lesson, next, at }: { lesson: Lesson; next?: Lesson; at: Parame
           onRound={noop}
           onPractice={() => ({ event: null, before: streak })}
           streak={streak}
-          onOpen={noop}
-          onExit={noop}
+          onOpen={(id) => (window.location.href = `/review/${encodeURIComponent(id)}/intro`)}
+          onExit={() => (window.location.href = `/review/${encodeURIComponent(lesson.id)}/intro`)}
           page={1}
           onPage={noop}
           review={at}
