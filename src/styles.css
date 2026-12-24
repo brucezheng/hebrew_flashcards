@@ -7436,12 +7436,24 @@ tbody th {
   opacity: 0.3;
 }
 
-.syllable.open {
+.syllable.open,
+.syllable.plain {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
 }
 
 .syllable.closed {
   border-color: var(--ink);
+}
+
+/* What was typed for a syllable, in Sight Reading Syllables: right, or not, as on Sight Reading's tiles. */
+.syllable.right {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 10%, var(--surface));
+}
+
+.syllable.missed {
+  border-color: var(--again);
+  background: color-mix(in srgb, var(--again) 10%, var(--surface));
 }
 
 .syllable-he {
@@ -7532,6 +7544,67 @@ tbody th {
     font-size: 0.65rem;
     letter-spacing: 0.02em;
   }
+}
+
+/* Sight Reading Syllables (SyllableReading.tsx). Its hyphens aren't places to break the line. */
+.syllable-reading .word-answer .word-translit,
+.syllable-reading .md-translit {
+  white-space: nowrap;
+}
+
+.syllable-reading .feedback.hint p {
+  margin: 0;
+}
+
+/* Replay, and whether the word plays by itself, under its syllables. */
+.word-sound {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.word-sound svg {
+  width: 16px;
+  height: 16px;
+}
+
+.word-auto-play.on {
+  color: var(--accent);
+}
+
+.split-lead p {
+  margin: 0;
+}
+
+/* Where the hyphens split the word: green where it does split, red where it doesn't. */
+.feedback .typed-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem 0.8rem;
+  margin: 0.3rem 0 0;
+}
+
+.typed-split-he {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 1.8rem;
+  line-height: 1.5;
+}
+
+.typed-split-he i {
+  width: 3px;
+  height: 1.2em;
+  border-radius: 2px;
+  background: var(--again);
+}
+
+.typed-split-he i.right {
+  background: var(--good);
 }
 
 /* Open or Closed (SyllableSplit.tsx): the word's syllables side by side in the

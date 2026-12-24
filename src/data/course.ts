@@ -8,6 +8,7 @@ import { EXCEPTION_WORDS } from './exceptionWords';
 import { GLOSSES, POINTED_GLOSSES } from './glosses';
 import { PSALM_2 } from './psalm2';
 import { VARIANT_WORDS } from './variantWords';
+import READING_WORDS from './syllableReadingWords.json';
 import { VOWEL_WORDS } from './vowelWords';
 
 // The course outline: which sections and lessons there are, and their order.
@@ -63,7 +64,9 @@ import { VOWEL_WORDS } from './vowelWords';
 //                                    'words' lessons: no sections; the words
 //                                      come from the outline's `words` (single
 //                                      letters, for a letters practice), to
-//                                      read or, with `split`, to split
+//                                      read, or with `split`, to split, or
+//                                      with `bySyllable`, to read a syllable
+//                                      at a time
 //                                  Any lesson: "## Complete", shown on the
 //                                    "Lesson complete" screen (optional)
 //
@@ -100,6 +103,8 @@ interface LessonOrder {
   vowels?: boolean;
   /** 'words' lessons read with their vowels: split each word into its syllables instead of typing how it reads (a syllable splitting practice). */
   split?: boolean;
+  /** 'words' lessons read with their vowels: type each word a syllable at a time, with a hyphen between syllables (`be-re-shit`), and hear it after each answer. */
+  bySyllable?: boolean;
 }
 
 interface SectionOrder {
@@ -111,6 +116,9 @@ interface SectionOrder {
 
 /** The words Sight Reading reads: Genesis 1 and Psalm 2 (Genesis 1 alone has no ס). */
 const SIGHT_READING = mergeWordBanks(GENESIS_1, PSALM_2);
+
+/** The words Sight Reading Syllables reads: those of Sight Reading Vowels' that are in syllableReadingWords.json, the ones recorded for it. */
+const SYLLABLE_READING_WORDS = VOWEL_WORDS.filter((w) => Object.keys(READING_WORDS).some((word) => nfc(word) === nfc(w.word)));
 
 const OUTLINE: SectionOrder[] = [
   {
@@ -205,6 +213,9 @@ const OUTLINE: SectionOrder[] = [
           // name, which isn't read by its letters). 25 words a round (SPLIT_ROUND_SIZE), with a mix of Shevas, doubled letters and neither (splitRound).
           // It has less to give round after round than sight reading, so it takes three rounds to complete.
           { id: 'syllable-splitting', kind: 'words', vowels: true, split: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS]), roundsToComplete: 3, requires: 'transliteration' },
+          // Reading whole words again, now a syllable at a time, and hearing each after it's answered. For now its bank is one round's words
+          // (SYLLABLE_READING_WORDS), so every round asks all of them; each word needs a recording and its syllables' times before it joins.
+          { id: 'sight-reading-syllables', kind: 'words', vowels: true, bySyllable: true, words: glossed(SYLLABLE_READING_WORDS), roundSize: SYLLABLE_READING_WORDS.length, wordOrder: 'shuffled', requires: 'transliteration' },
         ],
       },
     ],
@@ -412,7 +423,7 @@ export function reviewChart(file: string, sections: Copy[], vowels: boolean): Pa
   return parseExercise('chart', first);
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, split, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan, earlyRounds }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, split, bySyllable, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan, earlyRounds }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -433,6 +444,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
   if (vowels && kind !== 'review' && kind !== 'words') throw new Error(`Lesson ${id}: only a review or words lesson has \`vowels\``);
   if (kind === 'words' && vowels && words.some((w) => w.shevas === undefined)) throw new Error(`Lesson ${id}: a words lesson read with its vowels needs every word's \`shevas\``);
   if (split && !(kind === 'words' && vowels)) throw new Error(`Lesson ${id}: only a words lesson read with its vowels (\`vowels: true\`) has \`split\``);
+  if (bySyllable && !(kind === 'words' && vowels && !split)) throw new Error(`Lesson ${id}: only a words lesson read with its vowels (\`vowels: true\`), and not split, has \`bySyllable\``);
   if (split && (wordOrder !== undefined || frequencyRoot !== undefined || freshInPlan !== undefined || earlyRounds !== undefined))
     throw new Error(`Lesson ${id}: a syllable splitting practice deals its rounds by topic (splitRound), so \`wordOrder\`, \`frequencyRoot\`, \`freshInPlan\` and \`earlyRounds\` do nothing there`);
   if (vowels && reviewFrom) throw new Error(`Lesson ${id}: a vowels review asks every vowel mark the section taught, so \`reviewFrom\` does nothing there`);
@@ -474,6 +486,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
     asks,
     vowels,
     split,
+    bySyllable,
     roundsToComplete,
     roundSize,
     wordOrder,

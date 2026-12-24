@@ -262,6 +262,34 @@ The Sheva under {letter} is vocal, so {letter} starts a syllable of its own.
 
 The Sheva under {letter} is silent, so {letter} closes the syllable before it.
 
+## by-syllable.prompt
+
+Type this word a syllable at a time, with a hyphen between syllables.
+
+## by-syllable.unsplit
+
+Those are all the right sounds! Here the syllables count too, though: put a hyphen between them, like {example}, and try again.
+
+## by-syllable.split
+
+Every sound is right! The syllables just split in a different place.
+
+## by-syllable.you-typed
+
+You typed
+
+## by-syllable.replay
+
+Replay
+
+## by-syllable.auto-play-on
+
+Auto-play on
+
+## by-syllable.auto-play-off
+
+Auto-play off
+
 ## open-closed.prompt
 
 Is each syllable open or closed?

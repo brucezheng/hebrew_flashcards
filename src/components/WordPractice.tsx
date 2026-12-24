@@ -342,7 +342,7 @@ function BreakdownLetter({ reading }: { reading: LetterReading }) {
  * to say it, then why it was a near miss, if it was: read as its look-alike
  * (and the hint telling them apart), or Yod typed as an apostrophe.
  */
-function LetterNote({
+export function LetterNote({
   letter,
   mixUp,
   yod,
@@ -399,7 +399,7 @@ function LetterNote({
 }
 
 /** "You read בָּ as `be`. Kamats is `a`.": the one vowel read wrong, and what it is. */
-function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
+export function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
   const { part } = slip;
   const blanks: Record<string, string> = {
     letter: item.letters[slip.index].letter,

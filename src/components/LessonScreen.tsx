@@ -59,6 +59,7 @@ import {
   wordsInRound,
   type Reading,
   type WordLetter,
+  type WordPractice,
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
 import type { Copy, VowelLength, VowelQuality } from '../engine/types';
@@ -78,6 +79,7 @@ import { PracticeTarget } from './PracticeTarget';
 import { Confetti } from './Confetti';
 import { useUnlockAll } from './DevChips';
 import { StreakUp } from './Streak';
+import { SyllableReadingSession } from './SyllableReading';
 import { OpenClosedSession, SyllableSplitSession } from './SyllableSplit';
 import { SPLIT_ROUND_SIZE, splitRound } from '../engine/syllables';
 import { DoubledOrNotSession, VocalOrSilentSession } from './DoubledOrNot';
@@ -540,6 +542,27 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
 
   if (phase.name === 'words') {
     const round = record?.rounds ?? 0;
+    const onFinish = (round: WordPractice) => {
+      // Ranked against the rounds before it: `record` doesn't have this one yet.
+      const rank = readingRank(record?.reading, round.reading);
+      onRound(lesson.id, round.reading);
+      showDone({ reading: round.reading, rank });
+    };
+    if (lesson.rounds?.bySyllable) {
+      const { size, order, frequencyRoot: root } = lesson.rounds;
+      return (
+        <SyllableReadingSession
+          key={phase.run}
+          title={lesson.title}
+          start={() => startWordPractice(lesson.words, Math.random, size, undefined, { order, root })}
+          words={lesson.words}
+          known={lesson.known}
+          lookAlikes={lookAlikes}
+          onFinish={onFinish}
+          onExit={onExit}
+        />
+      );
+    }
     return (
       <WordPracticeSession
         key={phase.run}
@@ -558,12 +581,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         words={lesson.words}
         known={lesson.known}
         lookAlikes={lookAlikes}
-        onFinish={(round) => {
-          // Ranked against the rounds before it: `record` doesn't have this one yet.
-          const rank = readingRank(record?.reading, round.reading);
-          onRound(lesson.id, round.reading);
-          showDone({ reading: round.reading, rank });
-        }}
+        onFinish={onFinish}
         onExit={onExit}
       />
     );

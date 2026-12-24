@@ -190,6 +190,8 @@ export interface LessonDef {
   vowels?: boolean;
   /** 'words' lessons read with their vowels: split each word into its syllables instead of typing how it reads. */
   split?: boolean;
+  /** 'words' lessons read with their vowels: each word is typed a syllable at a time, with hyphens (`be-re-shit`), and shown with every mark. */
+  bySyllable?: boolean;
   /** 'words' lessons: rounds it takes to complete the lesson (default ROUNDS_TO_COMPLETE). */
   roundsToComplete?: number;
   /** 'words' lessons: words in every round, when they don't grow as the rounds go on (ROUND_SIZES). */
