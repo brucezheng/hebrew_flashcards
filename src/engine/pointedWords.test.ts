@@ -7,7 +7,7 @@ import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import { findFurtiveSwap, findPointedMixUp, findVowelSlip, isDivineNameSpelledOut, isLettersOnly } from './pointedWords';
-import { isRight, lookAlikeKey, mixUpPairs, mixUpReading, plannedRounds, readLetters, type WordItem, type WordLetter } from './words';
+import { isRight, lookAlikeKey, mixUpPairs, mixUpReading, plannedRounds, readLetters, shownReadings, type WordItem, type WordLetter } from './words';
 
 const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-vowels')!;
 /** A bank word, by how it's written in the text (each item shows it without the marks it hides). */
@@ -118,6 +118,9 @@ describe('reading a word with its vowels', () => {
     expect(isRight(word('מַלְכֵי'), 'malkhe')).toBe(true);
     expect(isRight(word('מַלְכֵי'), 'malekhe')).toBe(true);
     expect(isRight(word('מַלְכִּי'), 'maleki')).toBe(false);
+    // Nothing on the page explains the e, so the ל is shown as l only; a said Sheva often left out shows both.
+    expect(shownReadings(word('מַלְכֵי').letters[1])).toEqual(['l']);
+    expect(shownReadings(word('שֹׁפְטֵי').letters[1])).toEqual(['fe', 'f']);
   });
 
   it('hides the silent Sheva after a stressed long vowel', () => {

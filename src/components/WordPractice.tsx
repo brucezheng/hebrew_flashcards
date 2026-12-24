@@ -18,6 +18,7 @@ import {
   lookAlikeKey,
   mixUpReading,
   readingsOf,
+  shownReadings,
   readLetters,
   specialCharacters,
   type LetterReading,
@@ -248,7 +249,7 @@ function WordFeedback({
 }) {
   const readings = readLetters(item, answer, readable);
   // As the answer read it (v for ב, if that's what was typed); a letter on its own shows every reading.
-  const shown = letterOnly ? readingsOf(item.letters[0]).join(' or ') : asRead(readings);
+  const shown = letterOnly ? shownReadings(item.letters[0]).join(' or ') : asRead(readings);
   // A note for each letter to look at again, once each, in reading order.
   const seen = new Set<string>();
   const toLearn = readings
@@ -306,12 +307,13 @@ function WordFeedback({
 /**
  * One letter of the breakdown: read right (a check), or not, with what was
  * typed for it underneath. Over that, every way it's written (b/v for ב),
- * the one typed first when it's right (s/sh for ש typed s).
+ * the one typed first when it's right (s/sh for ש typed s). One that's right but
+ * not shown (shownReadings) is there only if it was typed.
  */
 function BreakdownLetter({ reading }: { reading: LetterReading }) {
   const { letter, typed, right } = reading;
   const state = right ? 'right' : 'missed';
-  const readings = readingsOf(letter);
+  const readings = shownReadings(letter);
   // A letter that can go untyped in a word read with its vowels (the yod in אֱלֹהִים) shows that as a dash.
   const written = (right ? [typed, ...readings.filter((r) => r !== typed)] : readings).map((r) => r || '–').join('/');
   const label = right ? `${letter.name}, ${written}: read right` : `${letter.name}, ${written}: you typed ${typed || 'nothing'}`;
@@ -362,7 +364,7 @@ function LetterNote({
           {letter.hebrewName && <PlayButton text={letter.hebrewName} label={`Say ${letter.name}`} />}
         </p>
         <p className="letter-note-sound">
-          <Translits readings={divine ? [letter.translit] : readingsOf(letter)} /> {letter.sound}
+          <Translits readings={divine ? [letter.translit] : shownReadings(letter)} /> {letter.sound}
         </p>
         {mixUp && (
           <div className="letter-note-why" data-testid="word-mixup">
@@ -372,7 +374,7 @@ function LetterNote({
               <figure>
                 <He>{mixUp.letter.letter}</He>
                 <figcaption>
-                  {mixUp.letter.name} <span className="word-translit">{readingsOf(mixUp.letter).join('/')}</span>
+                  {mixUp.letter.name} <span className="word-translit">{shownReadings(mixUp.letter).join('/')}</span>
                 </figcaption>
               </figure>
               <figure className="yours">

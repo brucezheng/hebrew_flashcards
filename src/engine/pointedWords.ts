@@ -187,6 +187,8 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
       name: vowel ? `${consonant.name} with ${vowelName}` : consonant.name,
       translit: readings[0],
       ...(readings.length > 1 ? { also: readings.slice(1) } : {}),
+      // The `e` of a hidden Sheva is right, but there's no mark on the page for it, so it isn't shown.
+      ...(said === 'e' ? { unshown: readings.filter((r) => !own.includes(r)) } : {}),
       sound: vowel
         ? furtive
           ? `${vowel.sound}, then ${consonant.sound}`
