@@ -7188,6 +7188,7 @@ tbody th {
    between each two that splits the word when tapped. A gap shows a faint line,
    a split a solid one. Once answered, only the splits are left. */
 .split-word {
+  container-type: inline-size;
   display: flex;
   justify-content: center;
   align-items: stretch;
@@ -7195,8 +7196,14 @@ tbody th {
   direction: rtl;
 }
 
+/* A long word's letters are smaller on a narrow screen, so it fits however it's
+   split, with its gaps at their narrowest: --ems is how wide its letters are and
+   --gaps how many gaps it has, and --halved how many letters could come apart in
+   two (roomFor in SyllableSplit.tsx). */
 .split-part {
-  font-size: clamp(2.2rem, 11vw, 3.4rem);
+  --cut: 1.4rem; /* the room a letter in two takes besides its halves */
+  font-size: min(clamp(2.2rem, 11vw, 3.4rem), calc((100cqi - var(--gaps, 0) * 1rem - var(--halved, 0) * var(--cut)) / var(--ems, 1)));
+  align-self: center;
   line-height: 1.5;
   padding: 0 0.05em;
 }
@@ -7266,9 +7273,11 @@ tbody th {
 }
 
 /* A letter with a dagesh, in a practice with doubled letters: a tap splits it in
-   two, a dashed outline round it, and another puts it back together. */
+   two, a dashed outline round it, and another puts it back together. It never
+   shrinks, or its two halves would spill out of it. */
 .split-through {
   position: relative;
+  flex: none;
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -7312,7 +7321,27 @@ tbody th {
 }
 
 .split-through.picked .split-cut {
+  margin-inline: 0.4rem;
   border-left-color: var(--accent);
+}
+
+/* On a phone, splits are packed closer, which leaves more room for the letters. */
+@container (max-width: 30rem) {
+  .split-part {
+    --cut: 0.9rem;
+  }
+
+  .split-through {
+    padding-inline: 0.1rem;
+  }
+
+  .split-through.picked .split-cut {
+    margin-inline: 0.25rem;
+  }
+
+  .split-word > .split-cut {
+    margin-inline: 0.35rem;
+  }
 }
 
 .split-through:focus-visible {
