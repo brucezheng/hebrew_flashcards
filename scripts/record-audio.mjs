@@ -61,6 +61,8 @@ const TAIL = 0.2;
  * with every vocal Sheva as e. A dot between syllables, ˈ at the start of the stressed
  * one, and a space between words, as in the Hebrew. The letters are the ones Azure
  * takes for Hebrew: ʁ for ר, x for ח and כ, ʔ for א and ע, j for י, t͡s for צ.
+ * A space inside a single word is a stop the voice would run through: without one,
+ * the last two syllables of וַיַּעַשׂ come out as one long a.
  */
 const SOUNDS = {
   'אָדָם': 'ʔa.ˈdam',
@@ -171,7 +173,7 @@ const SOUNDS = {
   'זֶרַע': 'ˈze.ʁa',
   'פְּרִי': 'pe.ˈʁi',
   'וְאֶת': 've.ˈʔet',
-  'וַיַּעַשׂ': 'va.ˈja.ʔas',
+  'וַיַּעַשׂ': 'va.ˈja ʔas',
   'הַיּוֹם': 'ha.ˈjom',
   'קָרָא': 'ka.ˈʁa',
   'אֶחָד': 'ʔe.ˈxad',
@@ -471,7 +473,7 @@ function run(cmd, args, input) {
 /** The request for one word: each Hebrew word in it with its own sounds. */
 function ssml({ text, sounds }) {
   const words = text.split(' ');
-  const said = sounds.split(' ');
+  const said = words.length === 1 ? [sounds] : sounds.split(' ');
   if (words.length !== said.length) throw new Error(`SOUNDS for ${text} needs one group of sounds for each of its ${words.length} words`);
   const body = words.map((w, i) => `<phoneme alphabet="ipa" ph="${said[i]}">${w}</phoneme>`).join(' ');
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="he-IL"><voice name="${VOICE}"><prosody rate="${SPEED}">${body}</prosody></voice></speak>`;
