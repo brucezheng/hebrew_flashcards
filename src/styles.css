@@ -7696,6 +7696,17 @@ tbody th {
   line-height: 2;
 }
 
+/* Vocal or silent, beside how it reads. Grey on both sides: the red and green are for right and typed. */
+.kind-chip {
+  display: inline-block;
+  margin-inline-end: 0.15rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.8rem;
+}
+
 /* More than one letter or vowel mark that reads the same way. */
 .compare-forms {
   display: inline-flex;

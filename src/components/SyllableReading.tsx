@@ -339,7 +339,7 @@ function MissCard({ item, word, miss, brief }: { item: WordItem; word: SplitWord
     return (
       <LetterNote letter={{ ...letter, name: `${part.sheva!.name} with ${kind} Sheva` }} mixUp={null} yod={false}>
         <Markdown copy={ui(miss.vocal ? 'by-syllable.sheva-as-silent' : 'by-syllable.sheva-as-vocal')} />
-        <Compare right={<SpanFigure span={miss.right} name={kind} />} yours={<SpanFigure span={miss.typed} name={other} />} />
+        <Compare right={<SpanFigure span={miss.right} kind={kind} />} yours={<SpanFigure span={miss.typed} kind={other} />} />
         <RichText text={whyShevaAt(word, miss.at)} />
       </LetterNote>
     );
@@ -448,8 +448,8 @@ const Compare = ({ right, yours }: { right: ReactNode; yours: ReactNode }) => (
   </div>
 );
 
-/** Syllables with a bar at each split, over how they read. As typed, when they can't be shown in Hebrew. */
-const SpanFigure = ({ span, name }: { span: Span; name?: string }) =>
+/** Syllables with a bar at each split, over how they read, and what `kind` of Sheva that makes it. As typed, when they can't be shown in Hebrew. */
+const SpanFigure = ({ span, kind }: { span: Span; kind?: string }) =>
   span.forms ? (
     <>
       <span className="span-he" dir="rtl">
@@ -461,7 +461,7 @@ const SpanFigure = ({ span, name }: { span: Span; name?: string }) =>
         ))}
       </span>
       <figcaption>
-        {name} <span className="word-translit">{span.translit}</span>
+        {kind && <span className="kind-chip">{kind}</span>} <span className="word-translit">{span.translit}</span>
       </figcaption>
     </>
   ) : (
