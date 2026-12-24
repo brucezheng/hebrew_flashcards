@@ -6155,6 +6155,37 @@ tbody th {
   border-color: var(--muted);
 }
 
+/* Syllable Splitting: a word splitting into its syllables, with a bar between each two (SplitDemo.tsx). */
+.split-demo-word {
+  display: flex;
+  font-size: clamp(2.8rem, 13vw, 4.5rem);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* A Holam sticks out past its letter's left edge, and Safari cuts a moving element
+   off at its own box, so each letter's box is wider than it is, over its neighbours. */
+.split-demo-piece {
+  position: relative;
+  display: inline-block; /* so it can move */
+  margin: 0 -0.3em;
+  padding: 0 0.3em;
+}
+
+/* A doubled letter as it's written, over its second half: only seen until it splits. */
+.split-demo-whole {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: inherit;
+  opacity: 0;
+}
+
+.split-demo-bar {
+  margin: 0.15em 0.22em;
+  border-left: 3px solid var(--accent);
+}
+
 /* The divine name demo (DivineNameDemo.tsx): Adonay's vowel marks moving onto
    God's name. Resting styles are the finished picture; Adonay is only seen while
    it plays. */

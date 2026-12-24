@@ -1,4 +1,5 @@
-// What the divine name demos share (DivineNameDemo, AdonayElohimDemo): vowel
+// What the divine name demos share (DivineNameDemo, AdonayElohimDemo), and the
+// splitting demo's keyframes and player (SplitDemo): vowel
 // marks drawn apart from their letters so they can move, the keyframes, and a
 // Play button. Each demo's resting CSS is its finished picture, and every
 // animation only plays from a starting state back to it (fill: backwards).
@@ -7,8 +8,8 @@
 // its letter in red (`.dn-marks`), cut down (clip-path) to just the part above
 // or below the letter, and that moves. Over it, the letter is drawn again in ink.
 //
-// They don't play by themselves: they wait on their first picture until Play is
-// pressed. With reduced motion they're the finished picture and nothing moves.
+// The divine name demos don't play by themselves: they wait on their first picture
+// until Play is pressed. With reduced motion they're the finished picture and nothing moves.
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { ui } from '../copy/content';
@@ -150,10 +151,15 @@ export function timeline(end: number, replay: boolean) {
  * Shows a demo's first picture once the Hebrew font has loaded (positions depend
  * on it), and plays it on Play. `build` measures the stage and starts its
  * animations; it's called again for every play, so a resized window doesn't
- * leave positions out of date.
+ * leave positions out of date. With `whenSeen`, it plays by itself instead, once,
+ * when at least half of it is in view.
  */
-export function usePlayer(stage: RefObject<HTMLElement | null>, build: (root: HTMLElement, replay: boolean) => Animation[]) {
-  // Waiting for the font: the stage is hidden so the finished picture doesn't flash first.
+export function usePlayer(
+  stage: RefObject<HTMLElement | null>,
+  build: (root: HTMLElement, replay: boolean) => Animation[],
+  { whenSeen = false }: { whenSeen?: boolean } = {},
+) {
+  // Waiting for the font (or to be seen): the stage is hidden so the finished picture doesn't flash first.
   const [waiting, setWaiting] = useState(canAnimate);
   // Off with reduced motion: the picture stays still, so there's nothing to play.
   const [motion, setMotion] = useState(canAnimate);
@@ -176,20 +182,36 @@ export function usePlayer(stage: RefObject<HTMLElement | null>, build: (root: HT
     [stage, build],
   );
 
-  // The first picture, paused, until Play.
+  // The first picture, paused, until Play, or playing once it's seen.
   useEffect(() => {
-    if (!canAnimate()) return setWaiting(false);
+    const root = stage.current;
+    if (!root || !canAnimate()) return setWaiting(false);
     let cancelled = false;
-    document.fonts.ready.then(() => {
-      if (cancelled) return;
-      start(false, true);
-      setWaiting(false);
-    });
+    const show = () =>
+      document.fonts.ready.then(() => {
+        if (cancelled) return;
+        start(false, !whenSeen);
+        setPlayed(whenSeen);
+        setWaiting(false);
+      });
+    let observer: IntersectionObserver | undefined;
+    if (whenSeen) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          observer?.disconnect();
+          show();
+        },
+        { threshold: 0.5 },
+      );
+      observer.observe(root);
+    } else show();
     return () => {
       cancelled = true;
+      observer?.disconnect();
       for (const a of animations.current) a.cancel();
     };
-  }, [start]);
+  }, [start, stage, whenSeen]);
 
   // Reduced motion switched on part way through: jump to the finished picture.
   useEffect(() => {
