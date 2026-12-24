@@ -212,6 +212,7 @@
   "betorat-cae0a5.m4a": {
     "text": "בְּתוֹרַת",
     "sounds": "be.to.ˈʁat",
+    "given": "be.to.ˈʁa.at",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -968,6 +969,7 @@
   "na-ase-89b621.m4a": {
     "text": "נַעֲשֶׂה",
     "sounds": "na.ʔa.ˈse",
+    "given": "na.ʔ.ʔa.ˈseː",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -1483,7 +1485,8 @@
   },
   "vayya-as-33a7f2.m4a": {
     "text": "וַיַּעַשׂ",
-    "sounds": "va.ˈja ʔas",
+    "sounds": "va.ˈja.ʔas",
+    "given": "va.ˈja ʔas",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },

@@ -28,7 +28,8 @@
 // How each word sounds: SOUNDS below, in IPA. The voice is given the exact sounds
 // rather than left to read the vowel points, which it gets wrong for some biblical
 // words (it leaves out vocal Shevas and moves the stress). A new word needs a line
-// there before it can be recorded.
+// there before it can be recorded. A word it still gets wrong can be given something
+// else to say, in GIVEN.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -61,8 +62,6 @@ const TAIL = 0.2;
  * with every vocal Sheva as e. A dot between syllables, ˈ at the start of the stressed
  * one, and a space between words, as in the Hebrew. The letters are the ones Azure
  * takes for Hebrew: ʁ for ר, x for ח and כ, ʔ for א and ע, j for י, t͡s for צ.
- * A space inside a single word is a stop the voice would run through: without one,
- * the last two syllables of וַיַּעַשׂ come out as one long a.
  */
 const SOUNDS = {
   'אָדָם': 'ʔa.ˈdam',
@@ -173,7 +172,7 @@ const SOUNDS = {
   'זֶרַע': 'ˈze.ʁa',
   'פְּרִי': 'pe.ˈʁi',
   'וְאֶת': 've.ˈʔet',
-  'וַיַּעַשׂ': 'va.ˈja ʔas',
+  'וַיַּעַשׂ': 'va.ˈja.ʔas',
   'הַיּוֹם': 'ha.ˈjom',
   'קָרָא': 'ka.ˈʁa',
   'אֶחָד': 'ʔe.ˈxad',
@@ -388,6 +387,18 @@ const SOUNDS = {
   'וּלְכָל': 'u.le.ˈxol',
 };
 
+/**
+ * What the voice is given for the few words it gets wrong from their own sounds, chosen by
+ * ear from several tries. Not how they're said: that's in SOUNDS, which their syllables are timed by.
+ */
+const GIVEN = {
+  // It ran the last two syllables together, so three sounded like two. A space, or an extra ʔ, makes it stop between them.
+  'וַיַּעַשׂ': 'va.ˈja ʔas',
+  'נַעֲשֶׂה': 'na.ʔ.ʔa.ˈseː',
+  // It stressed the o. A longer a takes the stress back.
+  'בְּתוֹרַת': 'be.to.ˈʁa.at',
+};
+
 /** The words to record, by group. Each is { text: pointed Hebrew, name: a transliteration for the file name (optional) }. */
 const WORDS = {
   /** Every letter's name, as the letter pages, quick checks and charts say it. */
@@ -471,9 +482,9 @@ function run(cmd, args, input) {
 }
 
 /** The request for one word: each Hebrew word in it with its own sounds. */
-function ssml({ text, sounds }) {
+function ssml({ text, sounds, given }) {
   const words = text.split(' ');
-  const said = words.length === 1 ? [sounds] : sounds.split(' ');
+  const said = given ? [given] : sounds.split(' ');
   if (words.length !== said.length) throw new Error(`SOUNDS for ${text} needs one group of sounds for each of its ${words.length} words`);
   const body = words.map((w, i) => `<phoneme alphabet="ipa" ph="${said[i]}">${w}</phoneme>`).join(' ');
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="he-IL"><voice name="${VOICE}"><prosody rate="${SPEED}">${body}</prosody></voice></speak>`;
@@ -541,14 +552,16 @@ function parseArgs(argv) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const soundsOf = new Map(Object.entries(SOUNDS).map(([text, sounds]) => [nfc(text), sounds]));
+  const byWord = (map) => new Map(Object.entries(map).map(([text, sounds]) => [nfc(text), sounds]));
+  const soundsOf = byWord(SOUNDS);
+  const givenFor = byWord(GIVEN);
 
   // Every word, once each, with its file.
   const words = new Map();
   for (const group of Object.values(WORDS)) {
     for (const { text, name } of await group()) {
       const key = nfc(text);
-      if (!words.has(key)) words.set(key, { text: key, sounds: soundsOf.get(key), file: await fileName(key, name) });
+      if (!words.has(key)) words.set(key, { text: key, sounds: soundsOf.get(key), given: givenFor.get(key), file: await fileName(key, name) });
     }
   }
   // A word on the command line is pointed Hebrew, a file name, or the name before its hash (dalet: both Dalets).
@@ -561,7 +574,7 @@ async function main() {
   const sources = readJson(SOURCES);
   const isCurrent = (w) => {
     const s = sources[w.file];
-    return s && s.text === w.text && s.sounds === w.sounds && s.voice === VOICE && s.speed === SPEED && existsSync(join(OUT, w.file));
+    return s && s.text === w.text && s.sounds === w.sounds && s.given === w.given && s.voice === VOICE && s.speed === SPEED && existsSync(join(OUT, w.file));
   };
 
   if (opts.list) {
@@ -592,9 +605,9 @@ async function main() {
     for (const w of words.values()) {
       const redo = opts.only.length ? picked(w) : opts.all || !isCurrent(w);
       if (redo) {
-        console.log(`recording ${w.file.padEnd(24)} ${w.text}  ${w.sounds}`);
+        console.log(`recording ${w.file.padEnd(24)} ${w.text}  ${w.given ?? w.sounds}`);
         await record(w);
-        sources[w.file] = { text: w.text, sounds: w.sounds, voice: VOICE, speed: SPEED };
+        sources[w.file] = { text: w.text, sounds: w.sounds, given: w.given, voice: VOICE, speed: SPEED };
         recorded++;
       }
       if (existsSync(join(OUT, w.file))) manifest[w.text] = `${DIR}/${w.file}`;
