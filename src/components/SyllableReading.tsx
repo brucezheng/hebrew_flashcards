@@ -460,7 +460,7 @@ const SpanFigure = ({ span, kind }: { span: Span; kind?: string }) =>
           </Fragment>
         ))}
       </span>
-      <figcaption>
+      <figcaption className="span-caption">
         {kind && <span className="kind-chip">{kind}</span>} <span className="word-translit">{span.translit}</span>
       </figcaption>
     </>
