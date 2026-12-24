@@ -17,15 +17,10 @@
 //
 // `&syllables=yes` reads a word from the same banks the way Sight Reading Syllables
 // does: every mark shown, a syllable at a time (הִים him), and the syllables come
-// together with a hyphen fading in between them, e-lo-him. Its Listen button
-// says the word, each syllable lighting up as it's said. Not for a word with a
-// doubled letter, which would have to be in two syllables at once.
+// together with a hyphen fading in between them, e-lo-him. Not for a word with
+// a doubled letter, which would have to be in two syllables at once.
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { speaker } from '../audio/speaker';
-import { syllableAt } from '../audio/syllableTimes';
-import { useSpeaker } from '../audio/useSpeaker';
-import { ui } from '../copy/content';
 import { courseLetters as alphabet, vowels } from '../data/alphabet';
 import { EXCEPTION_WORDS } from '../data/exceptionWords';
 import { VOWEL_WORDS } from '../data/vowelWords';
@@ -34,7 +29,6 @@ import { pointedWordItem } from '../engine/pointedWords';
 import { splitWord, syllablesIn } from '../engine/syllables';
 import { letterTable, wordItem, type WordItem } from '../engine/words';
 import type { DemoProps } from './demos';
-import { SpeakerIcon } from './Hebrew';
 
 const WORD = 'אלהים';
 /** Read as their own card, one sound, once a word has marks: ב is then v. */
@@ -118,9 +112,6 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
   // A word it can't read falls back to the default rather than breaking the page (a test checks the lessons' words).
   const columns = useMemo(() => syllables ?? letterColumns(demoWordItem(word, withVowels) ?? demoWordItem(WORD)!), [syllables, word, withVowels]);
   const step = syllables ? SYLLABLE_STEP : SOUND_STEP;
-  /** The syllable being said, while the word plays. */
-  const [saying, setSaying] = useState<number | null>(null);
-  const playable = useSpeaker().canPlay(word);
   const stage = useRef<HTMLDivElement>(null);
   // Waiting to play: the stage is hidden so the finished picture doesn't flash first.
   const [waiting, setWaiting] = useState(canAnimate);
@@ -227,17 +218,6 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
     setWaiting(false);
   }, [columns, step]);
 
-  /** Say the word over the finished picture, each syllable lighting up as it's said. */
-  const listen = () => {
-    for (const a of animations.current) a.finish();
-    setWaiting(false);
-    speaker.speakTimed(word, (seconds) => setSaying(seconds === null ? null : syllableAt(word, seconds)));
-  };
-  const replay = () => {
-    if (saying !== null) speaker.stop();
-    play();
-  };
-
   // Play once, when at least half of it is in view and the Hebrew font has loaded (positions depend on it).
   useEffect(() => {
     const root = stage.current;
@@ -284,7 +264,7 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
         </div>
         <div className={`sr-columns${columns.length > 5 ? ' sr-long' : ''}`} dir="rtl" aria-hidden="true">
           {columns.map((c, i) => (
-            <div key={i} className={`sr-col${saying !== null && saying !== i ? ' unsaid' : ''}`}>
+            <div key={i} className="sr-col">
               <span className={`sr-letter he${c.marked ? ' sr-marked' : ''}`}>{c.form}</span>
               <span className="sr-sound">{c.translit}</span>
             </div>
@@ -302,30 +282,20 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
           ))}
         </div>
       </div>
-      {(motion || syllables) && (
-        <div className="sr-buttons">
-          {syllables && (
-            <button type="button" className="sr-replay" disabled={!playable} onClick={listen}>
-              <SpeakerIcon />
-              {ui('by-syllable.listen').text.trim()}
-            </button>
-          )}
-          {motion && (
-            <button type="button" className="sr-replay" onClick={replay}>
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                <path
-                  d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              Replay
-            </button>
-          )}
-        </div>
+      {motion && (
+        <button type="button" className="sr-replay" onClick={play}>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Replay
+        </button>
       )}
     </figure>
   );

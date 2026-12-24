@@ -272,13 +272,7 @@ Those are all the right sounds! Here the syllables count too, though: put a hyph
 
 ## by-syllable.split
 
-**Every sound is right!**
-
-The syllables just split in a different place.
-
-## by-syllable.you-typed
-
-You split it like this:
+**Every sound is right!** The syllables just split in a different place:
 
 ## by-syllable.sheva-as-silent
 
@@ -319,10 +313,6 @@ no vowel
 ## by-syllable.letter-as
 
 You read it as `{typed}`:
-
-## by-syllable.listen
-
-Listen
 
 ## by-syllable.replay
 

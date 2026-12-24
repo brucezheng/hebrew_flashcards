@@ -320,7 +320,7 @@ function SyllableFeedback({
           ))}
         </ul>
       )}
-      {split && !right && (elsewhere.length > 0 || misses.length === 0) && <SplitCard word={word} split={split} notes={elsewhere} typed={typed} />}
+      {split && !right && (elsewhere.length > 0 || misses.length === 0) && <SplitCompare word={word} split={split} notes={elsewhere} typed={typed} />}
     </div>
   );
 }
@@ -333,24 +333,22 @@ function SyllableFeedback({
 function MissCard({ item, word, miss, brief }: { item: WordItem; word: SplitWord; miss: Miss; brief: boolean }) {
   const part = word.parts[miss.at];
   const letter = asSaidHere(item.letters[miss.at], part);
+  const bareName = item.pointed!.parts[miss.at].letter.name;
   if (miss.kind === 'sheva') {
-    const kind = ui(miss.vocal ? 'sheva.tag-vocal' : 'sheva.tag-silent').text.trim();
-    const other = ui(miss.vocal ? 'sheva.tag-silent' : 'sheva.tag-vocal').text.trim();
     return (
-      <LetterNote letter={{ ...letter, name: `${part.sheva!.name} with ${kind} Sheva` }} mixUp={null} yod={false}>
+      <LetterNote letter={letter} mixUp={null} yod={false}>
         <Markdown copy={ui(miss.vocal ? 'by-syllable.sheva-as-silent' : 'by-syllable.sheva-as-vocal')} />
-        <Compare right={<SpanFigure span={miss.right} kind={kind} />} yours={<SpanFigure span={miss.typed} kind={other} />} />
+        <Compare right={<SpanFigure span={miss.right} sheva={miss.vocal ? 'vocal' : 'silent'} />} yours={<SpanFigure span={miss.typed} sheva={miss.vocal ? 'silent' : 'vocal'} />} />
         <RichText text={whyShevaAt(word, miss.at)} />
       </LetterNote>
     );
   }
   if (miss.kind === 'doubled') {
-    const name = item.pointed!.parts[miss.at].letter.name;
     return (
-      <LetterNote letter={miss.doubles ? { ...letter, name: `Doubled ${name}` } : letter} mixUp={null} yod={false}>
+      <LetterNote letter={letter} mixUp={null} yod={false}>
         <Markdown copy={ui(miss.doubles ? 'by-syllable.kept-together' : 'by-syllable.typed-twice')} />
         <Compare right={<SpanFigure span={miss.right} />} yours={<SpanFigure span={miss.typed} />} />
-        <RichText text={whyDoubledAt(word, miss.at, name)} />
+        <RichText text={whyDoubledAt(word, miss.at, bareName)} />
       </LetterNote>
     );
   }
@@ -403,23 +401,18 @@ const KAMATS_KATAN = 'Kamats katan';
 /** The vowel marks that say a vowel by themselves, to show which one says what was typed. */
 const VOWEL_MARKS = vowels.filter((v) => v.kind === 'long' || v.kind === 'short');
 
-/** Every sound right, but split in another place: the word split both ways, and why each letter goes where it does. */
-function SplitCard({ word, split, notes, typed }: { word: SplitWord; split: SplitReading; notes: SplitNote[]; typed: string[] }) {
+/** Every sound right, but split in another place: the word split both ways, and why each letter goes where it does. Not a card, as it's about the word and not one letter. */
+function SplitCompare({ word, split, notes, typed }: { word: SplitWord; split: SplitReading; notes: SplitNote[]; typed: string[] }) {
   // A hyphen between a letter and its vowel, with the rest right, has no letter's note to explain it: the rule does.
   const why = notes.length > 0 ? notes.map((n) => (n.part.sheva ? whyShevaAt(word, n.at) : noteText(n))) : [ui('split.rule').text];
   const right = { forms: syllablesIn(word).map((s) => s.form), translit: splitTranslit(word) };
   return (
-    <div className="letter-note split-card" data-testid="split-card">
-      <div className="letter-note-body">
-        <Markdown copy={ui('by-syllable.split')} className="split-card-lead" />
-        <div className="letter-note-why">
-          <Markdown copy={ui('by-syllable.you-typed')} />
-          <Compare right={<SpanFigure span={right} />} yours={<SpanFigure span={typedSpan(word, split.ways, typed)} />} />
-          {why.map((text) => (
-            <RichText key={text} text={text} />
-          ))}
-        </div>
-      </div>
+    <div className="split-compare" data-testid="split-compare">
+      <Markdown copy={ui('by-syllable.split')} />
+      <Compare right={<SpanFigure span={right} />} yours={<SpanFigure span={typedSpan(word, split.ways, typed)} />} />
+      {why.map((text) => (
+        <RichText key={text} text={text} />
+      ))}
     </div>
   );
 }
@@ -448,8 +441,8 @@ const Compare = ({ right, yours }: { right: ReactNode; yours: ReactNode }) => (
   </div>
 );
 
-/** Syllables with a bar at each split, over how they read, and what `kind` of Sheva that makes it. As typed, when they can't be shown in Hebrew. */
-const SpanFigure = ({ span, kind }: { span: Span; kind?: string }) =>
+/** Syllables with a bar at each split, over how they read, and which kind of `sheva` that makes it. As typed, when they can't be shown in Hebrew. */
+const SpanFigure = ({ span, sheva }: { span: Span; sheva?: 'vocal' | 'silent' }) =>
   span.forms ? (
     <>
       <span className="span-he" dir="rtl">
@@ -461,7 +454,8 @@ const SpanFigure = ({ span, kind }: { span: Span; kind?: string }) =>
         ))}
       </span>
       <figcaption className="span-caption">
-        {kind && <span className="kind-chip">{kind}</span>} <span className="word-translit">{span.translit}</span>
+        <span className="word-translit">{span.translit}</span>
+        {sheva && <span className={`kind-chip ${sheva}`}>{ui(`sheva.tag-${sheva}`).text.trim()}</span>}
       </figcaption>
     </>
   ) : (
@@ -483,14 +477,17 @@ const FormsFigure = ({ forms, name, translit }: { forms: string[]; name: string;
 );
 
 /**
- * A letter as its note teaches it here: a doubled one as it starts its syllable
- * (`me`, not `mme`), and a vocal Sheva without the "or silent" it has on its own,
- * since where it sits says which it is.
+ * A letter as its note teaches it here, named in full ("Doubled Gimel with vocal
+ * Sheva"): a doubled one as it starts its syllable (`me`, not `mme`), and a vocal
+ * Sheva without the "or silent" it has on its own, since where it sits says which it is.
  */
 function asSaidHere(letter: WordLetter, part: SplitPart): WordLetter {
+  const sheva = part.sheva && ui(part.sheva.said === 'silent' ? 'sheva.tag-silent' : 'sheva.tag-vocal').text.trim();
+  const name = sheva ? `${part.sheva!.name} with ${sheva} Sheva` : letter.name;
   const twice = part.dagesh?.doubles ? part.dagesh.halves[0].translit.repeat(2) : null;
   return {
     ...letter,
+    name: part.dagesh?.doubles ? `Doubled ${name}` : name,
     unshown: [...(letter.unshown ?? []), ...(twice ? readingsOf(letter).filter((r) => r.startsWith(twice)) : [])],
     sound: part.sheva?.said === 'vocal' ? letter.sound?.replace(/, or silent$/, '') : letter.sound,
   };

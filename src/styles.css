@@ -6098,8 +6098,13 @@ tbody th {
   line-height: 1.3;
 }
 
+/* A mark can hang outside its letter's width, like the Holem in לֹ. While the letter
+   moves, a browser may only draw what's inside its box, so the box reaches past it
+   on both sides, without taking up more room. */
 .sr-letter {
   display: block;
+  margin-inline: -0.25em;
+  padding-inline: 0.25em;
 }
 
 /* A letter with a dagesh or other mark on it (כּ, וֹ), red throughout. */
@@ -6147,26 +6152,6 @@ tbody th {
   margin: 0 0.06em;
   color: var(--accent);
   font-style: normal;
-}
-
-/* While the word is said, every syllable but the one being said fades back. */
-.sr-col {
-  transition: opacity 80ms linear;
-}
-
-.sr-col.unsaid {
-  opacity: 0.3;
-}
-
-.sr-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.sr-buttons svg {
-  width: 16px;
-  height: 16px;
 }
 
 .sr-replay {
@@ -7648,22 +7633,31 @@ tbody th {
   grid-template-columns: 1fr;
 }
 
-.split-card {
+/* The word split both ways, on its own under the buttons. */
+.split-compare {
   max-width: 32rem;
-  height: auto;
   margin: 0.9rem auto 0;
 }
 
-.split-card-lead,
-.feedback .split-card-lead p {
-  margin: 0;
+.split-compare .markdown,
+.feedback .split-compare p {
+  margin: 0 0 0.25rem;
 }
 
 /* The syllables around a letter, or the whole word, split the right way and as typed: a bar at each split. */
-.syllable-reading .letter-note-why .compare {
+.syllable-reading .compare {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.4rem 2rem;
+}
+
+.split-compare .compare {
+  margin: 0.4rem 0 0.6rem;
+}
+
+.split-compare .compare .word-translit {
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .span-he {
@@ -7672,7 +7666,7 @@ tbody th {
   gap: 0.35rem;
 }
 
-.letter-note-why .compare .span-he .he {
+.syllable-reading .compare .span-he .he {
   font-size: 2.3rem;
   line-height: 1.5;
 }
@@ -7696,27 +7690,27 @@ tbody th {
   line-height: 2;
 }
 
-/* Vocal or silent, beside how it reads. Grey on both sides: the red and green are for right and typed. */
+/* Vocal or silent, under how it reads: the tag under a syllable (.sheva-tag), filled in for
+   vocal and an outline for silent. Grey on both sides: red and green are for typed and right. */
 .kind-chip {
   padding: 0.05rem 0.55rem;
+  border: 1.5px solid var(--muted);
   border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: 0.8rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.kind-chip.vocal {
+  background: var(--muted);
+  color: var(--surface);
 }
 
 .span-caption {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
-}
-
-/* The chip goes above how it reads on a phone, so the two still fit side by side. */
-@media (max-width: 480px) {
-  .span-caption {
-    flex-direction: column;
-    gap: 0.1rem;
-  }
+  gap: 0.25rem;
 }
 
 /* More than one letter or vowel mark that reads the same way. */
