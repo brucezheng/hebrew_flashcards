@@ -154,6 +154,54 @@ describe('findMisses', () => {
     expect(kinds('הַמַּיִם', 'ham-ma-yem')).toEqual([['vowel', 2]]);
   });
 
+  it('leaves a consonant with its own letter, not the Vav after it', () => {
+    // Typed twice, so not kept in one syllable: only the vowel is off.
+    expect(kinds('בַּיּוֹם', 'bay-yam')).toEqual([['other', 2]]);
+    expect(kinds('בַּיּוֹם', 'bay-yem')).toEqual([['other', 2]]);
+    expect(kinds('הָאוֹר', 'ha-hor')).toEqual([['letter', 1]]);
+  });
+
+  it('finds half of a doubled letter read as another, as one thing', () => {
+    for (const answer of ['ham-la-yim', 'hal-ma-yim']) {
+      expect(found('הַמַּיִם', answer).misses, answer).toMatchObject([{ kind: 'letter', at: 1, typed: 'l' }]);
+    }
+  });
+
+  it('finds a Vav vowel that is off alongside another letter', () => {
+    expect(kinds('לְמִינֵהוּ', 'le-ma-ne-ho')).toEqual([['vowel', 1], ['look-alike', 5]]);
+    expect(kinds('הָאוֹר', "he-'ur")).toEqual([['vowel', 0], ['look-alike', 2]]);
+    expect(kinds('בַּיּוֹם', 'bey-yum')).toEqual([['vowel', 0], ['look-alike', 2]]);
+  });
+
+  it('finds one vowel or consonant that is off at its own letter, in every word', () => {
+    let tried = 0;
+    const off: string[] = [];
+    for (const w of lesson.words) {
+      const word = splitWord(w);
+      const syllables = syllablesIn(word).map((s) => s.parts);
+      syllables.forEach((parts, k) =>
+        parts.forEach((part, j) => {
+          // Either half of a doubled letter, too.
+          const at = word.parts.findIndex((p) => p === part || p.dagesh?.halves.includes(part));
+          if (part.translit === '') return;
+          const [, consonant, vowel] = /^(.*?)([aeiou]?)$/.exec(part.translit)!;
+          const others = [
+            ...(vowel ? ['a', 'e', 'i', 'o', 'u'].filter((v) => v !== vowel).map((v) => consonant + v) : []),
+            ...(consonant && !part.dagesh ? ['l', 'g', 'z', 'n'].filter((c) => c !== consonant).map((c) => c + vowel) : []),
+          ];
+          for (const other of others) {
+            const answer = syllables.map((ps, k2) => ps.map((p, j2) => (k2 === k && j2 === j ? other : p.translit)).join('')).join('-');
+            tried++;
+            const at2 = findMisses(w, word, answer, known, LOOK_ALIKES).misses.map((m) => m.at);
+            if (at2.join() !== String(at)) off.push(`${w.word} ${answer}: ${at} but ${at2.join()}`);
+          }
+        }),
+      );
+    }
+    expect(off).toEqual([]);
+    expect(tried).toBeGreaterThan(300);
+  });
+
   it('finds nothing off when every sound is right', () => {
     expect(found('מַבְדִּיל', 'ma-vdil')).toEqual({ misses: [], near: true });
   });

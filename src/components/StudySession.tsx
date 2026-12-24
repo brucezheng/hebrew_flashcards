@@ -28,6 +28,12 @@ export function isTypingTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 }
 
+/**
+ * A button reached with the keyboard. One clicked keeps focus too, but not
+ * :focus-visible, so Enter after a click still does what Enter does on the page.
+ */
+export const isTabbedButton = (target: EventTarget | null) => target instanceof HTMLButtonElement && target.matches(':focus-visible');
+
 export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onRestart }: Props) {
   const cardsById = useMemo(() => new Map<string, Card>(deck.cards.map((c) => [c.id, c])), [deck]);
   const [session, setSession] = useState(() => startSession(queue));

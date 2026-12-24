@@ -221,6 +221,20 @@ function onlyShevasAndDoubles(item: WordItem, word: SplitWord, typed: string): s
 const typedTwice = (word: SplitWord, part: PointedPart, i: number): string[] =>
   word.parts[i].dagesh?.doubles || /^[aeiou']?$/.test(part.letter.translit) ? [] : part.sounds.map((s) => part.letter.translit.repeat(2) + s);
 
+/** A Vav that's a vowel: וֹ or וּ. */
+const isVavVowel = (part: PointedPart) => /^[aeiou]$/.test(part.letter.translit);
+
+/** What was typed for a letter, as its consonant and vowel. A doubled letter with one half read as another (`ham-la-yim`) is that other. */
+function soundsOf(typed: string, part: PointedPart, once?: string): { consonant: string; vowel: string } {
+  if (isVavVowel(part)) return { consonant: typed, vowel: '' };
+  const [, consonant, vowel] = /^(.*?)([aeiou]?)$/.exec(typed)!;
+  if (once !== undefined && consonant !== once + once && consonant.length > once.length) {
+    if (consonant.startsWith(once)) return { consonant: consonant.slice(once.length), vowel };
+    if (consonant.endsWith(once)) return { consonant: consonant.slice(0, -once.length), vowel };
+  }
+  return { consonant, vowel };
+}
+
 /** What a letter that was read as `typed` was read as. */
 function missOf(item: WordItem, word: SplitWord, at: number, ways: string[], syllables: string[], letters: WordLetter[], lookAlikes: string[][]): Miss {
   const typed = ways[at];
@@ -229,7 +243,7 @@ function missOf(item: WordItem, word: SplitWord, at: number, ways: string[], syl
   const said = word.parts[at].sheva?.said;
   if (said && (said === 'silent' ? bare.some((r) => typed === `${r}e`) : bare.includes(typed))) return shevaMiss(item, word, at);
   if (typedTwice(word, part, at).includes(typed)) return doubledMiss(word, at, ways, syllables);
-  const [, consonant, vowel] = /^(.*?)([aeiou]?)$/.exec(typed)!;
+  const { consonant, vowel } = soundsOf(typed, part, doubledLetter(word.parts[at]));
   if (part.vowel && !part.furtive && typed !== '' && bare.includes(consonant) && !part.sounds.includes(vowel)) return { at, kind: 'vowel', part, typed: vowel };
   if (consonant !== '' && part.sounds.includes(vowel)) {
     const own = nfc(part.letter.letter);
@@ -244,13 +258,31 @@ function missOf(item: WordItem, word: SplitWord, at: number, ways: string[], syl
 }
 
 /**
+ * What was typed for each letter, with no consonant left on a וֹ or וּ: it goes
+ * with the letter before. So `yam` for יּוֹם is a Yod and an `a`, not a Yod left
+ * out and `ya`, which readLetters takes as just as close.
+ */
+function consonantsFirst(ways: string[], parts: PointedPart[]): string[] {
+  const settled = [...ways];
+  parts.forEach((part, i) => {
+    const [, consonant, vowel] = /^(.*?)([aeiou]?)$/.exec(settled[i])!;
+    if (i === 0 || !isVavVowel(part) || consonant === '') return;
+    settled[i - 1] += consonant;
+    settled[i] = vowel;
+  });
+  return settled;
+}
+
+/**
  * The answer lined up with the word's letters, as readLetters does it. With as
  * many syllables as the word has, each is lined up with its own letters only, so
  * `ash-er` for אַשְׁרֵי is off in `er` alone.
  */
 function lineUp(item: WordItem, word: SplitWord, typed: string[], letters: WordLetter[]): LetterReading[] {
   const syllables = syllablesIn(word);
-  if (typed.length !== syllables.length) return readLetters(item, typed.join(''), letters);
+  const pointed = item.pointed!.parts;
+  const lined = (ways: string[]) => item.letters.map((letter, i) => ({ letter, typed: ways[i], right: readingsOf(letter).includes(ways[i]) }));
+  if (typed.length !== syllables.length) return lined(consonantsFirst(readLetters(item, typed.join(''), letters).map((r) => r.typed), pointed));
   const ways = word.parts.map(() => '');
   syllables.forEach((s, k) => {
     // Its letters, by where each is in the word. Half of a doubled letter is typed once.
@@ -261,9 +293,10 @@ function lineUp(item: WordItem, word: SplitWord, typed: string[], letters: WordL
       if (part === word.parts[at].dagesh!.halves[0]) return { at, letter: item.pointed!.parts[at].letter };
       return { at, letter: { ...item.letters[at], also: item.letters[at].also?.filter((r) => !r.startsWith(once + once)) } };
     });
-    readLetters({ ...item, letters: own.map((o) => o.letter) }, typed[k], letters).forEach((r, i) => (ways[own[i].at] += r.typed));
+    const readings = readLetters({ ...item, letters: own.map((o) => o.letter) }, typed[k], letters);
+    consonantsFirst(readings.map((r) => r.typed), own.map((o) => pointed[o.at])).forEach((way, i) => (ways[own[i].at] += way));
   });
-  return item.letters.map((letter, i) => ({ letter, typed: ways[i], right: readingsOf(letter).includes(ways[i]) }));
+  return lined(ways);
 }
 
 /**
@@ -280,7 +313,8 @@ export function findMisses(item: WordItem, word: SplitWord, answer: string, lett
   const ways = lineUp(item, word, syllables, letters).map((r) => r.typed);
   const once = word.parts.flatMap((part, at) => {
     const letter = doubledLetter(part);
-    return letter !== undefined && ways[at].startsWith(letter) && !ways[at].startsWith(letter + letter) ? [doubledMiss(word, at, ways, syllables)] : [];
+    const typedOnce = letter !== undefined && ways[at].startsWith(letter) && /^[aeiou]?$/.test(ways[at].slice(letter.length));
+    return typedOnce ? [doubledMiss(word, at, ways, syllables)] : [];
   });
   return { misses: [...misses, ...once].sort((a, b) => a.at - b.at), near };
 }
@@ -290,8 +324,8 @@ function findMisread(item: WordItem, word: SplitWord, answer: string, letters: W
   const typed = withoutHyphens(answer);
   if (isRight(item, typed)) return { misses: [], near: true };
   const syllables = typedSyllables(answer);
-  // A letter that's silent here (the Yod of רֵי) isn't what was misread: what's typed there belongs to the letter before it.
-  const silent = (at: number) => word.parts[at].role === 'vowel-letter' || word.parts[at].role === 'silent';
+  // A letter that's silent here (the Yod of רֵי, but not וֹ or וּ) isn't what was misread: what's typed there belongs to the letter before it.
+  const silent = (at: number) => (word.parts[at].role === 'vowel-letter' && !isVavVowel(item.pointed!.parts[at])) || word.parts[at].role === 'silent';
   const each = (ways: string[]): Miss[] => {
     const off = ways.flatMap((way, at) => (readingsOf(item.letters[at]).includes(way) ? [] : [at]));
     const said = off.filter((at) => !silent(at));

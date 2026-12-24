@@ -6,11 +6,15 @@
 
 const KEY = 'hebrew-flashcards:word-auto-play';
 
+/** The setting when storage won't keep it (blocked or full): it lasts until the page is closed. */
+let unsaved: boolean | null = null;
+
 export function isWordAutoPlayOn(): boolean {
+  if (unsaved !== null) return unsaved;
   try {
     return localStorage.getItem(KEY) !== 'off';
   } catch {
-    return true; // storage unavailable: no way to remember, so it's back on next time
+    return true;
   }
 }
 
@@ -18,7 +22,8 @@ export function setWordAutoPlay(on: boolean): void {
   try {
     if (on) localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, 'off');
+    unsaved = null;
   } catch {
-    // storage unavailable: it still changes until the page is closed
+    unsaved = on;
   }
 }

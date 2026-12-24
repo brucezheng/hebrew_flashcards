@@ -38,7 +38,7 @@ import {
   type SplitReading,
 } from '../engine/syllableReading';
 import { hasDoubled, hasSheva, isHardened, shevaReason, splitTranslit, splitWord, syllablesIn, type SplitNote, type SplitPart, type SplitWord } from '../engine/syllables';
-import { answerWord, isRoundOver, readingsOf, shownReadings, specialCharacters, type WordItem, type WordLetter, type WordPractice } from '../engine/words';
+import { answerWord, isRoundOver, readingsOf, specialCharacters, type WordItem, type WordLetter, type WordPractice } from '../engine/words';
 import { shevaWhy } from './DoubledOrNot';
 import { He, SpeakerIcon } from './Hebrew';
 import { isTypingTarget } from './StudySession';
@@ -359,7 +359,7 @@ function MissCard({ item, word, miss, brief }: { item: WordItem; word: SplitWord
       <LetterNote letter={letter} mixUp={null} yod={false}>
         <RichText text={ui('by-syllable.letter-as').text.replaceAll('{typed}', miss.typed)} />
         <Compare
-          right={<FormsFigure forms={[miss.letter.letter]} name={miss.letter.name} translit={shownReadings(miss.letter).join('/')} />}
+          right={<FormsFigure forms={[miss.letter.letter]} name={miss.letter.name} translit={miss.letter.translit || '–'} />}
           yours={<FormsFigure forms={miss.readAs.map((l) => l.letter)} name={miss.readAs.map((l) => l.name).join(', ')} translit={miss.typed} />}
         />
       </LetterNote>

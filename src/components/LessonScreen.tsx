@@ -84,7 +84,7 @@ import { OpenClosedSession, SyllableSplitSession } from './SyllableSplit';
 import { SPLIT_ROUND_SIZE, splitRound } from '../engine/syllables';
 import { DoubledOrNotSession, VocalOrSilentSession } from './DoubledOrNot';
 import { lengthLabel, QualityLabel, TeachCard } from './TeachCard';
-import { isTypingTarget } from './StudySession';
+import { isTabbedButton, isTypingTarget } from './StudySession';
 import { Translit, Translits } from './Translit';
 import { VowelChartSort } from './VowelChartSort';
 import { feedbackHead, MixUpNote, TranslitAnswer, YodNote } from './TranslitAnswer';
@@ -1031,12 +1031,6 @@ function ExerciseSource({ source }: { source: Copy }) {
  * the button keeps focus but isn't :focus-visible, so Enter still does what the
  * lesson's hint says.
  */
-/**
- * A button reached with the keyboard. One clicked keeps focus too, but not
- * :focus-visible, so Enter after a click still does what Enter does on the page.
- */
-const isTabbedButton = (target: EventTarget | null) => target instanceof HTMLButtonElement && target.matches(':focus-visible');
-
 const isChartButton = (target: EventTarget | null) =>
   target instanceof Element &&
   target.closest('.letter-chart button, .family button, .letter-trees button, .shin-sin button, .dagesh-alphabet button, .compare-play') !== null &&
