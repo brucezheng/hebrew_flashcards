@@ -40,6 +40,7 @@ import {
   syllableEnd,
   splitPlaces,
   splitTranslit,
+  shevaReason,
   splitWord,
   shevaIn,
   startSplitPractice,
@@ -553,12 +554,22 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
   );
 }
 
-/** A word from Sight Reading Vowels' bank split into its syllables, or null if it can't be. */
+/**
+ * A word from Sight Reading Vowels' bank split into its syllables, or null if it can't be.
+ * A Sheva after a short vowel is silent, as Silent Sheva teaches, even where the bank takes
+ * it either way (מַלְכֵי: `mal-khe`, not `ma-le-khe`).
+ */
 export function demoSplitWord(word: string): SplitWord | null {
   const item = demoWordItem(nfc(word), true, true);
   if (!item) return null;
   try {
-    return { ...splitWord(item), gloss: POINTED_GLOSSES[nfc(word)] ?? GLOSSES[stripPoints(word)] };
+    let split = splitWord(item);
+    const isSilent = (at: number) => split.parts[at].sheva!.said === 'either' && shevaReason(split, at) === 'short';
+    if (split.parts.some((p, at) => p.sheva && isSilent(at))) {
+      const shevas = split.parts.map(({ sheva }, at) => (!sheva ? '' : isSilent(at) || sheva.said === 'silent' ? 's' : sheva.said === 'either' ? 'm' : 'v')).join('');
+      split = splitWord(demoWordItem(nfc(word), true, true, shevas)!);
+    }
+    return { ...split, gloss: POINTED_GLOSSES[nfc(word)] ?? GLOSSES[stripPoints(word)] };
   } catch {
     return null;
   }

@@ -89,6 +89,20 @@ Look at the ד in מַבְדִּיל `mavdil`. The silent Sheva before it alread
 
 That makes a handy clue. When ב, ג, ד, כ, פ or ת right after a Sheva has a dagesh, the Sheva is silent.
 
+### Exceptions
+
+After a silent Sheva, those six letters normally do get that dagesh, so they make their hard sound. מַלְכִּי `malki` "my king" follows the rule:
+
+![מַלְכִּי malki split into its two syllables: מַלְ mal, closed by the ל with a silent Sheva, and כִּי ki, open](demo:syllables?word=מַלְכִּי)
+
+But once in a while there's no dagesh, and the letter stays soft. מַלְכֵי `malkhe` "kings of" looks almost the same, but its כ is a `kh`:
+
+![מַלְכֵי malkhe split into its two syllables: מַלְ mal, closed by the ל with a silent Sheva, and כֵי khe, open](demo:syllables?word=מַלְכֵי)
+
+Why? It comes from מְלָכִים `melakhim` "kings", where כ is soft because it's right after a vowel. In "kings of", that vowel dropped out, but the כ stayed soft anyway.
+
+There's nothing to work out when you're reading. A dagesh means the hard sound, no dagesh means the soft one, and the Sheva is silent either way.
+
 Now let's practice these rules!
 
 ## Syllable Split
