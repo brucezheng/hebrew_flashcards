@@ -7221,10 +7221,11 @@ a.dev-link {
 /* A long word's letters are smaller on a narrow screen, so it fits however it's
    split, with its gaps at their narrowest: --ems is how wide its letters are and
    --gaps how many gaps it has, and --halved how many letters could come apart in
-   two (roomFor in SyllableSplit.tsx). */
+   two (roomFor in SyllableSplit.tsx). The widths taken off, and the ones they stand
+   for below, are in px: in rem, a larger text size would leave the letters no room. */
 .split-part {
-  --cut: 1.4rem; /* the room a letter in two takes besides its halves */
-  font-size: min(clamp(2.2rem, 11vw, 3.4rem), calc((100cqi - var(--gaps, 0) * 1rem - var(--halved, 0) * var(--cut)) / var(--ems, 1)));
+  --cut: 22px; /* the room a letter in two takes besides its halves */
+  font-size: min(clamp(2.2rem, 11vw, 3.4rem), calc((100cqi - var(--gaps, 0) * 16px - var(--halved, 0) * var(--cut)) / var(--ems, 1)));
   align-self: center;
   line-height: 1.5;
   padding: 0 0.05em;
@@ -7234,7 +7235,7 @@ a.dev-link {
 .split-gap {
   position: relative;
   flex: 0 1 1.9rem;
-  min-width: 1rem;
+  min-width: 16px;
   min-height: 3rem;
   margin: 0;
   padding: 0;
@@ -7303,9 +7304,9 @@ a.dev-link {
   display: flex;
   align-items: stretch;
   justify-content: center;
-  min-width: 2.75rem;
+  min-width: 44px;
   margin: 0;
-  padding: 0 0.2rem;
+  padding: 0 3px;
   border: none;
   border-radius: 10px;
   background: none;
@@ -7343,26 +7344,26 @@ a.dev-link {
 }
 
 .split-through.picked .split-cut {
-  margin-inline: 0.4rem;
+  margin-inline: 6px;
   border-left-color: var(--accent);
 }
 
 /* On a phone, splits are packed closer, which leaves more room for the letters. */
-@container (max-width: 30rem) {
+@container (max-width: 480px) {
   .split-part {
-    --cut: 0.9rem;
+    --cut: 14px;
   }
 
   .split-through {
-    padding-inline: 0.1rem;
+    padding-inline: 1.5px;
   }
 
   .split-through.picked .split-cut {
-    margin-inline: 0.25rem;
+    margin-inline: 4px;
   }
 
   .split-word > .split-cut {
-    margin-inline: 0.35rem;
+    margin-inline: 5px;
   }
 }
 
@@ -7384,7 +7385,7 @@ a.dev-link {
 
 /* A split as it was made, once answered. */
 .split-cut {
-  margin: 0.4rem 0.6rem;
+  margin: 0.4rem 9px;
   border-left: 3px solid var(--muted);
 }
 
