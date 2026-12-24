@@ -244,7 +244,7 @@ export function noteText(note: SplitNote): string {
 }
 
 /** A letter with its dagesh and shin or sin dot, but no vowel mark: מַּ is מּ. */
-const withoutVowel = (form: string) => nfc(form.normalize('NFD').replace(/[\u05B0-\u05BB\u05C7]/g, ''));
+export const withoutVowel = (form: string) => nfc(form.normalize('NFD').replace(/[\u05B0-\u05BB\u05C7]/g, ''));
 
 /**
  * The word in a box, where Sight Reading has its text box: its letters with a gap

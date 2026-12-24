@@ -42,7 +42,7 @@ import { answerWord, isRoundOver, readingsOf, shownReadings, specialCharacters, 
 import { shevaWhy } from './DoubledOrNot';
 import { He, SpeakerIcon } from './Hebrew';
 import { isTypingTarget } from './StudySession';
-import { noteText, SyllableRow } from './SyllableSplit';
+import { noteText, SyllableRow, withoutVowel } from './SyllableSplit';
 import { feedbackHead, TranslitAnswer } from './TranslitAnswer';
 import { Switch } from './VowelMarks';
 import { LetterNote, VowelSlipNote } from './WordPractice';
@@ -369,6 +369,8 @@ function MissCard({ item, word, miss, brief }: { item: WordItem; word: SplitWord
   }
   const vowel = miss.part.vowel!;
   const bare = miss.part.letter;
+  // With its dagesh, so the vowel mark is all that's different.
+  const form = withoutVowel(letter.letter);
   // A kamats katan is an exception, not a vowel mark to tell apart from another: its note says so.
   if (vowel.name === KAMATS_KATAN) {
     return (
@@ -386,9 +388,9 @@ function MissCard({ item, word, miss, brief }: { item: WordItem; word: SplitWord
         right={<FormsFigure forms={[letter.letter]} name={vowel.name} translit={reads(vowel.translit)} />}
         yours={
           marks.length > 0 ? (
-            <FormsFigure forms={marks.map((v) => nfc(bare.letter + v.sign))} name={marks.map((v) => v.name).join(', ')} translit={reads(miss.typed)} />
+            <FormsFigure forms={marks.map((v) => nfc(form + v.sign))} name={marks.map((v) => v.name).join(', ')} translit={reads(miss.typed)} />
           ) : (
-            <FormsFigure forms={[bare.letter]} name={ui('by-syllable.no-vowel').text.trim()} translit={bare.translit} />
+            <FormsFigure forms={[form]} name={ui('by-syllable.no-vowel').text.trim()} translit={bare.translit} />
           )
         }
       />
