@@ -11,7 +11,7 @@
 // Frames keep each screen's keys, scroll and audio to itself. Nothing is saved:
 // the frames start with no progress and record nothing.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { LessonScreen } from '../components/LessonScreen';
 import { courseLetters, vowels } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
@@ -73,7 +73,7 @@ function LessonList() {
   );
 }
 
-/** /review/:lessonId: every stop in the lesson, a row per page or letter. */
+/** /review/:lessonId: every stop in the lesson, in one row, under the page or letter it's on. */
 function LessonReview({ lesson }: { lesson: Lesson }) {
   const wide = new URLSearchParams(window.location.search).has('wide');
   const stops = useMemo(() => reviewStops(lesson), [lesson]);
@@ -113,12 +113,12 @@ function LessonReview({ lesson }: { lesson: Lesson }) {
       </header>
       <h1>{lesson.title}</h1>
       <p className="muted small">
-        {stops.length} screens. Each frame is the real lesson, opened at that screen, and still works: click through to see what comes next. A
-        frame's title opens it on its own.
+        {stops.length} screens, left to right in lesson order. Each frame is the real lesson, opened at that screen, and still works: click
+        through to see what comes next. A frame's title opens it on its own.
       </p>
-      <div className="review-rows">
-      {rows.map(([group, row]) => (
-        <section key={group} className="review-row">
+      <div className="review-strip">
+        {rows.map(([group, row]) => (
+          <section key={group} className="review-group">
           <h2>{group}</h2>
           <div className="review-frames">
             {row.map((stop) => (
@@ -128,30 +128,15 @@ function LessonReview({ lesson }: { lesson: Lesson }) {
                     {stop.label}
                   </a>
                 </figcaption>
-                <AutoHeightFrame src={`${base}/${stop.id}`} title={stop.label} />
+                <iframe src={`${base}/${stop.id}`} title={stop.label} loading="lazy" />
               </figure>
             ))}
           </div>
-        </section>
-      ))}
+          </section>
+        ))}
       </div>
     </div>
   );
-}
-
-/** A frame as tall as the screen in it, so nothing scrolls inside it. */
-function AutoHeightFrame({ src, title }: { src: string; title: string }) {
-  const ref = useRef<HTMLIFrameElement>(null);
-  const [height, setHeight] = useState(600);
-  // The screen loads after the frame does, so watch the body, which grows when it arrives.
-  const watch = () => {
-    const doc = ref.current?.contentDocument;
-    if (!doc) return;
-    const fit = () => setHeight(Math.ceil((doc.querySelector('.review-frame') ?? doc.body).getBoundingClientRect().height) + 8);
-    fit();
-    new ResizeObserver(fit).observe(doc.body);
-  };
-  return <iframe ref={ref} src={src} title={title} loading="lazy" style={{ height }} onLoad={watch} />;
 }
 
 /** /review/:lessonId/:stopId: one screen, in the app's layout. */

@@ -1,7 +1,7 @@
 /* The lesson review (ReviewApp.tsx). Dev tools only. */
 
 .review {
-  padding: 1rem 24px 4rem;
+  padding: 1rem 24px;
 }
 
 .review h1 {
@@ -42,19 +42,30 @@
   margin: 1.5rem 0 0.5rem;
 }
 
-/* The pages and letters flow on, wrapping, each with its screens side by side. */
-.review-rows {
+/* Every screen in one row, in lesson order, scrolling sideways; each page or letter's screens under its name. */
+.review-strip {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0 32px;
+  gap: 32px;
+  overflow-x: auto;
+  padding-bottom: 12px;
 }
 
-/* A long row wraps. */
+.review-group {
+  flex: none;
+}
+
+.review-group h2 {
+  /* Stays in view while its screens scroll past. */
+  position: sticky;
+  left: 0;
+  width: max-content;
+  font-size: 0.95rem;
+  margin: 1rem 0 0.25rem;
+  white-space: nowrap;
+}
+
 .review-frames {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
   gap: 16px;
 }
 
@@ -68,9 +79,11 @@
   margin-bottom: 4px;
 }
 
+/* A screen taller than the window scrolls inside its frame, so the row fits on screen. */
 .review-frames iframe {
   display: block;
   width: 390px;
+  height: clamp(480px, calc(100vh - 250px), 844px);
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--bg);
@@ -78,9 +91,4 @@
 
 .review.wide .review-frames iframe {
   width: 1024px;
-}
-
-/* In a frame: as tall as its screen, which the review fits the frame to. */
-.review-frame {
-  overflow: hidden;
 }
