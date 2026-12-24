@@ -19,8 +19,8 @@ When cloud sync is set up, the app needs an account: signed out, it shows only t
 
 The first time someone signs in (or opens the app, without cloud sync), it goes straight into the first lesson, *Welcome*, if they opened the app at Home (`/`). Opened at any other address, such as a link to a lesson, they get the screen they asked for instead, and onboarding counts as done.
 
-- **When it's done:** onboarding counts as done once that lesson opens. The version they went through is saved as `onboarding: { version, at }` in the browser, and synced with their account. When two devices disagree, the higher version wins. An account that already onboarded on another device skips the lesson after signing in.
-- **To show it again:** after changing onboarding, raise `version` in [src/data/onboarding.ts](src/data/onboarding.ts). Everyone below that version goes through it again. The lesson it opens is set there too (`lessonId`).
+- **When it's done:** onboarding counts as done once that lesson, or the screen they asked for instead, opens. The version is saved as `onboarding: { version, at }` in the browser, and synced with their account. When two devices disagree, the higher version wins. An account that already onboarded on another device skips the lesson after signing in.
+- **To show it again:** after changing onboarding, raise `version` in [src/data/onboarding.ts](src/data/onboarding.ts). Everyone below that version goes through it again the next time they open the app, unless they open it at an address other than Home, which counts as done without showing it. The lesson it opens is set there too (`lessonId`).
 
 ## Lessons
 

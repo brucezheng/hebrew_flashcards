@@ -149,6 +149,7 @@ export function App() {
   // In dev tools builds (npm run dev, PR previews) it can be skipped; see DevChips.tsx.
   const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
   const showSignIn = !signInSkipped && (cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out' || loadingSignIn);
+
   // Esc = up a level, from anywhere but the sign-in screen, which covers the screen it would leave.
   useEffect(() => {
     if (showSignIn) return;
@@ -260,7 +261,8 @@ export function App() {
   const storedQueue = route.name === 'session' ? router.state.queue : undefined;
   const studyMode = route.name === 'session' ? route.mode : undefined;
   const queue = useMemo(() => {
-    if (!storedQueue || !deck) return undefined;
+    // None under the sign-in screen: signing in can change which cards are due, so it's worked out once that's gone.
+    if (showSignIn || !storedQueue || !deck) return undefined;
     // Cards the deck no longer has (it changed since) are left out; with none left, it's planned afresh.
     const inDeck = new Set(deck.cards.map((c) => c.id));
     const cards = storedQueue.filter((id) => inDeck.has(id));
@@ -274,12 +276,13 @@ export function App() {
     const at = Date.now();
     const left = cards.filter((id) => isNew(id, progress) || isDue(id, progress, at));
     return left.length === 0 && cards.length > 0 ? undefined : left;
-  }, [storedQueue, deck, studyMode]);
-  // A session opened from its address (a reload, a link) has no cards yet: plan them now.
+  }, [showSignIn, storedQueue, deck, studyMode]);
+  // A session opened from its address (a reload, a link) has no cards yet: plan them now,
+  // or once the sign-in screen is gone, from the progress that came with signing in.
   useLayoutEffect(() => {
-    if (route.name !== 'session' || queue) return;
+    if (showSignIn || route.name !== 'session' || queue) return;
     navigate(route, { replace: true, state: { run, queue: planQueue(route.deckId, route.mode, route.group) } });
-  }, [route, queue]);
+  }, [showSignIn, route, queue]);
 
   // The drill chip last chosen on each deck, so going back into a deck from the list keeps it.
   const lastGroup = useRef(new Map<string, string | null>());
