@@ -514,11 +514,13 @@ export const ROUNDS_TO_COMPLETE = 5;
 export const PLANNED_ROUNDS = 2;
 
 /**
- * What a question in a round is: one of the round's words, a missed word
- * asked again, or a letter on its own (a letter to practise again, or any
- * question in a letters practice).
+ * What a question in a round is: one of the round's words, or a letter on
+ * its own (every question in a letters practice); or, after a miss, a word
+ * asked again or a letter to practise again on its own.
  */
-export type QuestionKind = 'word' | 'again' | 'letter';
+export type QuestionKind = 'word' | 'letter' | 'word-again' | 'letter-again';
+
+const isLetterKind = (kind: QuestionKind | undefined) => kind === 'letter' || kind === 'letter-again';
 
 /** One round: each word asked until it's read right. */
 export interface WordPractice {
@@ -786,7 +788,7 @@ export function letterItem(letter: WordLetter): WordItem {
 
 /** Whether the current question is a letter on its own, not a word. */
 export function isLetterQuestion(practice: WordPractice): boolean {
-  return practice.kinds[practice.answered] === 'letter';
+  return isLetterKind(practice.kinds[practice.answered]);
 }
 
 /**
@@ -800,27 +802,28 @@ export function isLetterQuestion(practice: WordPractice): boolean {
  * `readMs`, the time from the question appearing to its answer, adds to the
  * round's reading, right or not: it's the reading that counts. A word adds a
  * word and its letters; a letter on its own, just the letter. Leave `readMs`
- * out when nothing was read (I don't know). A word asked again adds nothing:
- * it was just shown, so it would only make the reading look faster.
+ * out when nothing was read (I don't know). Each word and letter counts once:
+ * one asked again after a miss adds nothing, since it was read already (and
+ * just shown, so it would only make the reading look faster).
  */
 export function answerWord(practice: WordPractice, wasCorrect: boolean, gap: number, readMs?: number, missedLetters: WordLetter[] = []): WordPractice {
   const current = practice.words[practice.answered];
   if (!current) return practice;
   const kind = practice.kinds[practice.answered];
-  const letter = kind === 'letter';
+  const letter = isLetterKind(kind);
   const next = practice.answered + 1;
   const again = wasCorrect ? [] : letter ? current.letters : missedLetters;
-  const waiting = new Set(practice.words.filter((_, i) => i >= next && practice.kinds[i] === 'letter').map((w) => w.word));
+  const waiting = new Set(practice.words.filter((_, i) => i >= next && isLetterKind(practice.kinds[i])).map((w) => w.word));
   const added = again.filter((l) => !waiting.has(l.letter) && waiting.add(l.letter)).map(letterItem);
   const words = [...practice.words, ...added];
-  const kinds: QuestionKind[] = [...practice.kinds, ...added.map((): QuestionKind => 'letter')];
+  const kinds: QuestionKind[] = [...practice.kinds, ...added.map((): QuestionKind => 'letter-again')];
   if (!wasCorrect && !letter) {
     const at = Math.min(next + gap, words.length);
     words.splice(at, 0, current);
-    kinds.splice(at, 0, 'again');
+    kinds.splice(at, 0, 'word-again');
   }
   const reading =
-    readMs === undefined || kind === 'again'
+    readMs === undefined || (kind !== 'word' && kind !== 'letter')
       ? practice.reading
       : {
           words: practice.reading.words + (letter ? 0 : 1),
