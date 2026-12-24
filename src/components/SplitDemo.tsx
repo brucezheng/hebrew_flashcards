@@ -16,11 +16,11 @@ import { EASE_IN_OUT, PlayButton, timeline, usePlayer, type Frames } from './wor
 
 // Timings, in ms from the start.
 const APPEAR = 250;
-const HOLD = 1000; // the word, whole
-const STEP = 1300; // one syllable after another, right to left
-const RED = 250; // it turns red…
-const MOVE = 650; // …and comes away from the rest
+const HOLD = 800; // the word, whole
+const RED = 200; // a syllable turns red…
+const MOVE = 600; // …and comes away from the rest
 const INK = 300; // and back to ink
+const STEP = RED + MOVE; // the next one starts as soon as it's in place
 
 interface Piece {
   part: SplitPart;
@@ -47,6 +47,8 @@ function build(root: HTMLElement, replay: boolean): Animation[] {
   const last = syllables.length - 1;
 
   const width = (el: HTMLElement) => el.getBoundingClientRect().width;
+  /** A letter's own width, without the room round it for marks that stick out (see .split-demo-piece). */
+  const letterWidth = (el: HTMLElement) => width(el) - 2 * parseFloat(getComputedStyle(el).paddingLeft);
   const barSpace = bars[0] ? width(bars[0]) + 2 * parseFloat(getComputedStyle(bars[0]).marginLeft) : 0;
 
   /**
@@ -59,7 +61,7 @@ function build(root: HTMLElement, replay: boolean): Animation[] {
     syllables.forEach((pieces, s) => {
       for (const el of pieces) {
         places.set(el, x);
-        if (s < split || el.dataset.half !== 'first') x -= width(el);
+        if (s < split || el.dataset.half !== 'first') x -= letterWidth(el);
       }
       if (s === last) return;
       places.set(bars[s], x);

@@ -6163,9 +6163,13 @@ tbody th {
   white-space: nowrap;
 }
 
+/* A Holam sticks out past its letter's left edge, and Safari cuts a moving element
+   off at its own box, so each letter's box is wider than it is, over its neighbours. */
 .split-demo-piece {
   position: relative;
   display: inline-block; /* so it can move */
+  margin: 0 -0.3em;
+  padding: 0 0.3em;
 }
 
 /* A doubled letter as it's written, over its second half: only seen until it splits. */
@@ -6173,6 +6177,7 @@ tbody th {
   position: absolute;
   top: 0;
   right: 0;
+  padding: inherit;
   opacity: 0;
 }
 
