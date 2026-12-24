@@ -7,8 +7,12 @@
 // syllable split practices do (src/engine/syllables.ts). So a word read right but
 // split wrong is told apart from one read wrong.
 
-import { markSplit, syllablesIn, through, type SplitNote, type SplitPart, type SplitWord } from './syllables';
-import { isRight, normalizeAnswer, readingsOf, type WordItem } from './words';
+import { nfc } from './hebrew';
+import { findPointedMixUp, findVowelSlip } from './pointedWords';
+import { markSplit, syllablesIn, through, type SplitNote, type SplitPart, type SplitWord, type Syllable } from './syllables';
+import { isRight, mixUpReading, normalizeAnswer, readingsOf, readLetters, type LetterReading, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
+
+const FINAL_LETTERS = new Set(['ך', 'ם', 'ן', 'ף', 'ץ']);
 
 /** What can go between two syllables: a hyphen (or a dash or maqaf typed for one), a dot, or a space. */
 const BETWEEN = /[\s\-‐‑‒–—−־·.]+/;
@@ -42,31 +46,39 @@ export interface SplitReading {
   whole: boolean;
   /** What's off about the split, in reading order. */
   notes: SplitNote[];
+  /** What was typed for each of the word's letters. */
+  ways: string[];
 }
 
 /** How a doubled letter is typed on its own (`m` for מַּ), or undefined for one that isn't doubled. */
 const doubledLetter = (part: SplitPart): string | undefined => (part.dagesh?.doubles ? part.dagesh.halves[0].translit : undefined);
 
+/** Where each letter starts in the answer, when they're typed as `ways`. */
+const startsOf = (ways: string[]): number[] => ways.map((_, i) => ways.slice(0, i).join('').length);
+
+/** Where each hyphen is in the answer without them. */
+const hyphensIn = (syllables: string[]): number[] => startsOf(syllables).slice(1);
+
+/** Where a hyphen `at` characters in falls among the letters typed as `ways`: beside one, or through one typed twice. Null inside a letter and its vowel. */
+function placeHyphen({ parts, breaks }: Pick<SplitWord, 'parts' | 'breaks'>, ways: string[], at: number): number | null {
+  const starts = startsOf(ways);
+  const inside = parts.findIndex((part, i) => {
+    const once = part.dagesh?.halves[0].translit;
+    return once !== undefined && ways[i].startsWith(once + once) && at === starts[i] + once.length;
+  });
+  if (inside >= 0) return through(inside);
+  // A silent letter is typed as nothing, so a hyphen can be on either side of it: the right side, when one of them is.
+  const beside = starts.flatMap((start, i) => (i > 0 && start === at ? [i] : []));
+  return beside.find((i) => breaks.includes(i)) ?? beside.at(-1) ?? null;
+}
+
 /** Where the hyphens fall when the letters are typed as `ways`. */
 function splitAt(word: SplitWord, syllables: string[], ways: string[]): SplitReading {
-  const starts = ways.map((_, i) => ways.slice(0, i).join('').length);
-  const picked: number[] = [];
-  let whole = true;
-  let at = 0;
-  for (const syllable of syllables.slice(0, -1)) {
-    at += syllable.length;
-    // A silent letter is typed as nothing, so a hyphen can be on either side of it: the right side, when one of them is.
-    const beside = starts.flatMap((start, i) => (i > 0 && start === at ? [i] : []));
-    const inside = starts.findIndex((start, i) => {
-      const once = doubledLetter(word.parts[i]);
-      return once !== undefined && ways[i].startsWith(once + once) && at === start + once.length;
-    });
-    if (inside >= 0) picked.push(through(inside));
-    else if (beside.length > 0) picked.push(beside.find((i) => word.breaks.includes(i)) ?? beside.at(-1)!);
-    else whole = false;
-  }
+  const places = hyphensIn(syllables).map((at) => placeHyphen(word, ways, at));
+  const picked = places.filter((p) => p !== null);
+  const whole = picked.length === places.length;
   const { mark, notes } = markSplit(word, picked);
-  return { right: whole && mark === 'right', picked, whole, notes };
+  return { right: whole && mark === 'right', picked, whole, notes, ways };
 }
 
 /** How an answer whose sounds are right splits the word; null when they aren't right. */
@@ -81,26 +93,229 @@ export function readSplit(item: WordItem, word: SplitWord, answer: string): Spli
 export const isUnsplit = (item: WordItem, word: SplitWord, answer: string): boolean =>
   word.breaks.length > 0 && typedSyllables(answer).length === 1 && isRight(item, withoutHyphens(answer));
 
-/** A Sheva read as the other kind: a silent one said (`ma-ve-dil`), or a vocal one left out (`bre-shit`). */
-export interface ShevaSlip {
-  /** Which of the word's letters it's under. */
-  at: number;
-  /** Whether that Sheva is vocal. */
-  vocal: boolean;
+/** Some of a word, split into syllables: הַמ|מְ `ham-me`. */
+export interface Span {
+  /** In Hebrew, by syllable. None when it's as typed, with a hyphen where the Hebrew can't be split (`ham-a`). */
+  forms?: string[];
+  translit: string;
 }
 
-/** The first Sheva an answer read as the other kind, when that's all its sounds got wrong. Null otherwise. */
-export function findShevaSlip(item: WordItem, word: SplitWord, answer: string): ShevaSlip | null {
-  const typed = withoutHyphens(answer);
-  if (isRight(item, typed)) return null;
-  const parts = item.pointed?.parts ?? [];
+const spanOf = (syllables: Pick<Syllable, 'form' | 'translit'>[]): Span => ({ forms: syllables.map((s) => s.form), translit: syllables.map((s) => s.translit).join('-') });
+
+/** The word's syllables from `first` to `last`, as typed: `ways` is what was typed for each letter, and `syllables` the answer's own. */
+export function typedSpan(word: SplitWord, ways: string[], syllables: string[], first = 0, last = Infinity): Span {
+  const inside = new Set(syllablesIn(word).slice(first, last + 1).flatMap((s) => s.parts));
+  const starts = startsOf(ways);
+  // Its letters. A doubled one at the edge is half in: that half, if it was typed twice, or all of it with the syllable it starts.
+  const pieces = word.parts.flatMap((part, i) => {
+    const all = { part, at: i, from: starts[i], way: ways[i] };
+    const once = doubledLetter(part);
+    if (once === undefined) return inside.has(part) ? [all] : [];
+    const [closes, begins] = part.dagesh!.halves.map((h) => inside.has(h));
+    if (closes && begins) return [all];
+    if (!ways[i].startsWith(once + once)) return begins ? [all] : [];
+    if (begins) return [{ part: part.dagesh!.halves[1], at: i, from: starts[i] + once.length, way: ways[i].slice(once.length) }];
+    return closes ? [{ part: part.dagesh!.halves[0], at: i, from: starts[i], way: once }] : [];
+  });
+  const from = pieces[0].from;
+  const typed = pieces.map((p) => p.way).join('');
+  const cuts = hyphensIn(syllables).map((at) => at - from).filter((at) => at > 0 && at < typed.length);
+  const some: SplitWord = { ...word, parts: pieces.map((p) => p.part), breaks: word.breaks.map((b) => b - pieces[0].at) };
+  const places = cuts.map((at) => placeHyphen(some, pieces.map((p) => p.way), at));
+  const translit = [0, ...cuts].map((at, i) => typed.slice(at, cuts[i])).join('-');
+  return places.includes(null) ? { translit } : { forms: syllablesIn(some, places as number[]).map((s) => s.form), translit };
+}
+
+/** Why one letter of an answer is off, by what the answer read it as. */
+export type Miss = {
+  /** Which of the word's letters. */
+  at: number;
+} & (
+  | {
+      /** Its Sheva read as the other kind: a silent one said (`ma-ve-dil`), or a vocal one left out (`bre-shit`). */
+      kind: 'sheva';
+      /** Whether that Sheva is vocal. */
+      vocal: boolean;
+      /** The syllables it's in, as they split, and as they'd split if the Sheva were what the answer read it as. */
+      right: Span;
+      typed: Span;
+    }
+  | {
+      /** Doubled, but kept in one syllable (`ha-ma-yim`), or not doubled, but typed twice (`mav-ddil`). */
+      kind: 'doubled';
+      doubles: boolean;
+      /** The syllable it starts and the one before it, as they split and as typed. */
+      right: Span;
+      typed: Span;
+    }
+  /** Read as its look-alike, which has a hint telling the two apart. */
+  | { kind: 'look-alike'; mixUp: MixUp }
+  /** Its vowel right, but the letter read as another: every letter that's typed that way. */
+  | { kind: 'letter'; letter: WordLetter; typed: string; readAs: WordLetter[] }
+  /** The letter right, but its vowel read as another, or left out (''). */
+  | { kind: 'vowel'; part: PointedPart; typed: string }
+  /** Anything else. */
+  | { kind: 'other' }
+);
+
+/** What's off about an answer's sounds, letter by letter. */
+export interface Misses {
+  misses: Miss[];
+  /** Nearly right: only Shevas read as the other kind and letters doubled that aren't, or only one letter read as its look-alike, or only one vowel. */
+  near: boolean;
+}
+
+/** The ways a letter is typed without its vowel: twice, too, for one that could be taken as doubled. */
+const bareReadings = (part: PointedPart): string[] => readingsOf(part.letter).flatMap((r) => (r === '' ? [r] : [r, r + r]));
+
+/** A Sheva read as the other kind, with the syllables around it both ways. */
+function shevaMiss(item: WordItem, word: SplitWord, at: number): Miss {
+  const part = word.parts[at];
+  const vocal = part.sheva!.said !== 'silent';
+  const once = item.pointed!.parts[at].letter.translit;
+  const syllables = syllablesIn(word);
+  const own = part.dagesh?.doubles ? part.dagesh.halves[1] : part;
+  const k = syllables.findIndex((s) => s.parts.includes(own));
+  const join = (parts: SplitPart[]) => ({ form: parts.map((p) => p.form).join(''), translit: parts.map((p) => p.translit).join('') });
+  const as = (translit: string): SplitPart => ({ ...part, translit });
+  if (!vocal) {
+    const { parts } = syllables[k];
+    const i = parts.indexOf(own);
+    return { at, kind: 'sheva', vocal, right: spanOf([syllables[k]]), typed: spanOf([join(parts.slice(0, i)), join([as(`${once}e`), ...parts.slice(i + 1)])]) };
+  }
+  // Without its vowel it can't start a syllable: it closes the one before it, or at the start of the word it runs into the next.
+  if (k === 0) return { at, kind: 'sheva', vocal, right: spanOf(syllables.slice(0, 2)), typed: spanOf([join([as(once), ...(syllables[1]?.parts ?? [])])]) };
+  const before = syllables[k - 1].parts.filter((p) => p !== part.dagesh?.halves[0]);
+  return { at, kind: 'sheva', vocal, right: spanOf(syllables.slice(k - 1, k + 1)), typed: spanOf([join([...before, as(once)])]) };
+}
+
+/** A doubled letter kept in one syllable, or one that isn't doubled typed twice. */
+function doubledMiss(word: SplitWord, at: number, ways: string[], syllables: string[]): Miss {
+  const part = word.parts[at];
+  const doubles = !!part.dagesh?.doubles;
+  const own = doubles ? part.dagesh!.halves[1] : part;
+  const k = syllablesIn(word).findIndex((s) => s.parts.includes(own));
+  const first = Math.max(0, k - 1);
+  return { at, kind: 'doubled', doubles, right: spanOf(syllablesIn(word).slice(first, k + 1)), typed: typedSpan(word, ways, syllables, first, k) };
+}
+
+/**
+ * What was typed for each letter, when all the answer's sounds got wrong is
+ * Shevas read as the other kind and letters typed twice that aren't doubled.
+ */
+function onlyShevasAndDoubles(item: WordItem, word: SplitWord, typed: string): string[] | null {
   const either: WordItem = {
     ...item,
-    letters: item.letters.map((l, i) => (word.parts[i].sheva ? { ...l, also: [...readingsOf(parts[i].letter), ...readingsOf(parts[i].letter).map((r) => `${r}e`)] } : l)),
+    letters: item.letters.map((l, i) => {
+      const part = item.pointed!.parts[i];
+      const bare = bareReadings(part);
+      const flipped = word.parts[i].sheva ? [...bare, ...bare.map((r) => `${r}e`)] : [];
+      return { ...l, also: [...readingsOf(l), ...flipped, ...typedTwice(word, part, i)] };
+    }),
   };
-  const ways = waysToRead(either, typed)[0];
-  const at = ways?.findIndex((r, i) => !readingsOf(item.letters[i]).includes(r)) ?? -1;
-  return at < 0 ? null : { at, vocal: word.parts[at].sheva!.said !== 'silent' };
+  const off = (ways: string[]) => ways.filter((r, i) => !readingsOf(item.letters[i]).includes(r)).length;
+  return waysToRead(either, typed).sort((a, b) => off(a) - off(b))[0] ?? null;
+}
+
+/** The ways a letter that isn't doubled is typed as if it were (`ddi` for the דּ of מַבְדִּיל). Not a vowel, or a letter that can be left out. */
+const typedTwice = (word: SplitWord, part: PointedPart, i: number): string[] =>
+  word.parts[i].dagesh?.doubles || /^[aeiou']?$/.test(part.letter.translit) ? [] : part.sounds.map((s) => part.letter.translit.repeat(2) + s);
+
+/** What a letter that was read as `typed` was read as. */
+function missOf(item: WordItem, word: SplitWord, at: number, ways: string[], syllables: string[], letters: WordLetter[], lookAlikes: string[][]): Miss {
+  const typed = ways[at];
+  const part = item.pointed!.parts[at];
+  const bare = bareReadings(part);
+  const said = word.parts[at].sheva?.said;
+  if (said && (said === 'silent' ? bare.some((r) => typed === `${r}e`) : bare.includes(typed))) return shevaMiss(item, word, at);
+  if (typedTwice(word, part, at).includes(typed)) return doubledMiss(word, at, ways, syllables);
+  const [, consonant, vowel] = /^(.*?)([aeiou]?)$/.exec(typed)!;
+  if (part.vowel && !part.furtive && typed !== '' && bare.includes(consonant) && !part.sounds.includes(vowel)) return { at, kind: 'vowel', part, typed: vowel };
+  if (consonant !== '' && part.sounds.includes(vowel)) {
+    const own = nfc(part.letter.letter);
+    // A final form is only ever the word's last letter.
+    const last = at === item.letters.length - 1;
+    const readAs = letters.filter((l) => nfc(l.letter) !== own && readingsOf(l).includes(consonant) && !readingsOf(l).some((r) => readingsOf(part.letter).includes(r)) && (last || !FINAL_LETTERS.has(l.letter)));
+    const similar = readAs.find((l) => lookAlikes.some((g) => [own, nfc(l.letter)].every((x) => g.map(nfc).includes(x))));
+    if (similar) return { at, kind: 'look-alike', mixUp: { letter: part.letter, readAs: similar } };
+    if (readAs.length > 0) return { at, kind: 'letter', letter: part.letter, typed: consonant, readAs };
+  }
+  return { at, kind: 'other' };
+}
+
+/**
+ * The answer lined up with the word's letters, as readLetters does it. With as
+ * many syllables as the word has, each is lined up with its own letters only, so
+ * `ash-er` for אַשְׁרֵי is off in `er` alone.
+ */
+function lineUp(item: WordItem, word: SplitWord, typed: string[], letters: WordLetter[]): LetterReading[] {
+  const syllables = syllablesIn(word);
+  if (typed.length !== syllables.length) return readLetters(item, typed.join(''), letters);
+  const ways = word.parts.map(() => '');
+  syllables.forEach((s, k) => {
+    // Its letters, by where each is in the word. Half of a doubled letter is typed once.
+    const own = s.parts.map((part) => {
+      const at = word.parts.findIndex((p) => p === part || p.dagesh?.halves.includes(part));
+      const once = doubledLetter(word.parts[at]);
+      if (once === undefined) return { at, letter: item.letters[at] };
+      if (part === word.parts[at].dagesh!.halves[0]) return { at, letter: item.pointed!.parts[at].letter };
+      return { at, letter: { ...item.letters[at], also: item.letters[at].also?.filter((r) => !r.startsWith(once + once)) } };
+    });
+    readLetters({ ...item, letters: own.map((o) => o.letter) }, typed[k], letters).forEach((r, i) => (ways[own[i].at] += r.typed));
+  });
+  return item.letters.map((letter, i) => ({ letter, typed: ways[i], right: readingsOf(letter).includes(ways[i]) }));
+}
+
+/**
+ * What's off about an answer whose sounds aren't right, letter by letter. When
+ * one kind of slip explains all of it, that's what it was; otherwise each letter
+ * is taken as readLetters lines it up with the answer. `letters` are the ones an
+ * answer can read a letter as.
+ */
+export function findMisses(item: WordItem, word: SplitWord, answer: string, letters: WordLetter[], lookAlikes: string[][]): Misses {
+  const { misses, near } = findMisread(item, word, answer, letters, lookAlikes);
+  const syllables = typedSyllables(answer);
+  if (misses.length === 0 || syllables.length !== syllablesIn(word).length) return { misses, near };
+  // A doubled letter typed only where it starts its syllable (`va-ya-mer` for וַיֹּאמֶר) leaves the one before it off as well.
+  const ways = lineUp(item, word, syllables, letters).map((r) => r.typed);
+  const once = word.parts.flatMap((part, at) => {
+    const letter = doubledLetter(part);
+    return letter !== undefined && ways[at].startsWith(letter) && !ways[at].startsWith(letter + letter) ? [doubledMiss(word, at, ways, syllables)] : [];
+  });
+  return { misses: [...misses, ...once].sort((a, b) => a.at - b.at), near };
+}
+
+/** What's off about each letter's sound, for findMisses. */
+function findMisread(item: WordItem, word: SplitWord, answer: string, letters: WordLetter[], lookAlikes: string[][]): Misses {
+  const typed = withoutHyphens(answer);
+  if (isRight(item, typed)) return { misses: [], near: true };
+  const syllables = typedSyllables(answer);
+  // A letter that's silent here (the Yod of רֵי) isn't what was misread: what's typed there belongs to the letter before it.
+  const silent = (at: number) => word.parts[at].role === 'vowel-letter' || word.parts[at].role === 'silent';
+  const each = (ways: string[]): Miss[] => {
+    const off = ways.flatMap((way, at) => (readingsOf(item.letters[at]).includes(way) ? [] : [at]));
+    const said = off.filter((at) => !silent(at));
+    return (said.length > 0 ? said : off).map((at) => missOf(item, word, at, ways, syllables, letters, lookAlikes));
+  };
+  const ways = onlyShevasAndDoubles(item, word, typed);
+  if (ways) return { misses: each(ways), near: true };
+  const readings = lineUp(item, word, syllables, letters);
+  const mixUp = findPointedMixUp(item, typed, letters, lookAlikes);
+  const mixedUp = mixUp && mixUpReading(item, readings, mixUp);
+  if (mixUp && mixedUp) return { misses: [{ at: readings.indexOf(mixedUp), kind: 'look-alike', mixUp }], near: true };
+  const slip = findVowelSlip(item, typed);
+  if (slip) return { misses: [{ at: slip.index, kind: 'vowel', part: slip.part, typed: slip.typed }], near: true };
+  return { misses: each(readings.map((r) => r.typed)), near: !!mixUp };
+}
+
+/** The doubled letters an answer kept in one syllable, when its sounds are right. The rest of `split.notes` is about where other syllables start. */
+export const findUndoubled = (word: SplitWord, split: SplitReading, answer: string): Miss[] =>
+  split.notes.flatMap(({ kind, at }) => (kind === 'beside-doubled' || kind === 'missing-doubled' ? [doubledMiss(word, at, split.ways, typedSyllables(answer))] : []));
+
+/** Which of the word's syllables have a letter that's off. */
+export function syllablesOff(word: SplitWord, misses: Miss[]): boolean[] {
+  const off = new Set(misses.map(({ at }) => word.parts[at].dagesh?.doubles ? word.parts[at].dagesh!.halves[1] : word.parts[at]));
+  return syllablesIn(word).map((s) => s.parts.some((p) => off.has(p)));
 }
 
 /**

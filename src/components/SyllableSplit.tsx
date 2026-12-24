@@ -73,16 +73,18 @@ function RedSheva({ text, className }: { text: string; className: string }) {
  * its syllable saying whether it's vocal or silent. While the word is being said,
  * `saying` is the syllable it's on, and the others fade back. `plain` leaves it
  * at the syllable and how it reads, and `marks` says how each was answered:
- * null for right, otherwise what was typed for it.
+ * null for right, what was typed for it, '' for off when that can't be said, or
+ * undefined for no mark.
  */
-export function SyllableRow({ syllables, saying = null, plain = false, marks }: { syllables: Syllable[]; saying?: number | null; plain?: boolean; marks?: (string | null)[] | null }) {
+export function SyllableRow({ syllables, saying = null, plain = false, marks }: { syllables: Syllable[]; saying?: number | null; plain?: boolean; marks?: (string | null | undefined)[] | null }) {
   if (plain) {
     return (
       <ol className="syllable-row" aria-label="Syllable by syllable" data-testid="syllable-row">
         {syllables.map((s, i) => {
-          const state = !marks ? 'plain' : marks[i] === null ? 'right' : 'missed';
+          const mark = marks?.[i];
+          const state = mark === undefined ? 'plain' : mark === null ? 'right' : 'missed';
           return (
-            <li key={i} className={`syllable ${state}${saying !== null && saying !== i ? ' unsaid' : ''}`} data-state={state} aria-label={`${s.form}, ${s.translit}${state === 'plain' ? '' : state === 'right' ? ': read right' : `: you typed ${marks![i]}`}`}>
+            <li key={i} className={`syllable ${state}${saying !== null && saying !== i ? ' unsaid' : ''}`} data-state={state} aria-label={`${s.form}, ${s.translit}${state === 'plain' ? '' : state === 'right' ? ': read right' : mark ? `: you typed ${mark}` : ': look at this one again'}`}>
               <He className="syllable-he">{s.form}</He>
               <span className="syllable-translit">{s.translit}</span>
               {state === 'right' && (
@@ -90,9 +92,9 @@ export function SyllableRow({ syllables, saying = null, plain = false, marks }: 
                   ✓
                 </span>
               )}
-              {state === 'missed' && (
+              {mark && (
                 <span className="breakdown-typed" dir="ltr" aria-hidden="true">
-                  {marks![i]}
+                  {mark}
                 </span>
               )}
             </li>

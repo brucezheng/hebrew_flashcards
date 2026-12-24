@@ -272,11 +272,53 @@ Those are all the right sounds! Here the syllables count too, though: put a hyph
 
 ## by-syllable.split
 
-Every sound is right! The syllables just split in a different place.
+**Every sound is right!**
+
+The syllables just split in a different place.
 
 ## by-syllable.you-typed
 
-You typed
+You split it like this:
+
+## by-syllable.sheva-as-silent
+
+You read its Sheva as silent:
+
+## by-syllable.sheva-as-vocal
+
+You read its Sheva as vocal:
+
+## by-syllable.kept-together
+
+You kept it in one syllable:
+
+## by-syllable.doubled
+
+So type it twice: once to close a syllable, and once to start the next.
+
+## by-syllable.typed-twice
+
+You typed it twice:
+
+## by-syllable.no-dagesh
+
+There's no dagesh in this {letter}, so it's only said once.
+
+## by-syllable.vowel-as
+
+You read its {vowel} as `{typed}`:
+
+## by-syllable.vowel-left-out
+
+You left out its {vowel}:
+
+## by-syllable.no-vowel
+
+no vowel
+
+## by-syllable.letter-as
+
+You read it as `{typed}`:
 
 ## by-syllable.listen
 

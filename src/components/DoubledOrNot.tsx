@@ -51,13 +51,16 @@ const DOUBLED: Asking<DoubledQuestion> = {
   letterName: (q) => q.word.parts[q.at].dagesh!.name,
 };
 
-/** Why a Sheva is vocal or silent, by where it sits, as a sentence with its letter's name. */
+/** Why a Sheva the rules settle is vocal or silent, by where it sits, as a sentence with its letter's name. */
+export const shevaWhy = (q: ShevaQuestion): string =>
+  ui(`sheva.${q.reason as Exclude<ShevaQuestion['reason'], 'long'>}`).text.replaceAll('{letter}', q.word.parts[q.at].sheva!.name);
+
 const SHEVA: Asking<ShevaQuestion> = {
   prompt: 'sheva.prompt',
   answers: ['Vocal', 'Silent'],
   isFirst: isVocal,
   shown: ['sheva.shown-vocal', 'sheva.shown-silent'],
-  why: (q) => ui(`sheva.${q.reason as Exclude<ShevaQuestion['reason'], 'long'>}`).text.replaceAll('{letter}', q.word.parts[q.at].sheva!.name),
+  why: shevaWhy,
   letterName: (q) => q.word.parts[q.at].sheva!.name,
 };
 

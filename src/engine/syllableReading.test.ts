@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { SYLLABLE_TIMES } from '../audio/syllableTimes';
 import { courseLetters, vowels } from '../data/alphabet';
-import { course } from '../data/course';
+import { course, LOOK_ALIKES } from '../data/course';
 import READING_WORDS from '../data/syllableReadingWords.json';
 import { nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
-import { findShevaSlip, isUnsplit, markSyllables, readSplit, typedSyllables } from './syllableReading';
-import { isSettled, splitTranslit, splitWord, syllablesIn, through } from './syllables';
+import { findMisses, findUndoubled, isUnsplit, markSyllables, readSplit, syllablesOff, typedSyllables } from './syllableReading';
+import { isSettled, shevaReason, splitTranslit, splitWord, syllablesIn, through } from './syllables';
 import { startWordPractice } from './words';
 
 const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-syllables')!;
@@ -15,6 +15,7 @@ const item = (word: string) => {
   if (!found) throw new Error(`${word} isn't in the practice`);
   return found;
 };
+const known = lesson.known.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
 const split = (word: string, answer: string) => readSplit(item(word), splitWord(item(word)), answer);
 
 describe('Sight Reading Syllables', () => {
@@ -91,17 +92,90 @@ describe('isUnsplit', () => {
   });
 });
 
-describe('findShevaSlip', () => {
-  const slip = (word: string, answer: string) => findShevaSlip(item(word), splitWord(item(word)), answer);
-  it('finds a silent Sheva said, and a vocal one left out', () => {
-    expect(slip('מַבְדִּיל', 'ma-ve-dil')).toEqual({ at: 1, vocal: false });
-    expect(slip('בְּרֵאשִׁית', 'bre-shit')).toEqual({ at: 0, vocal: true });
-    expect(slip('הַמְּאֹרֹת', "ham-'o-rot")).toEqual({ at: 1, vocal: true });
+describe('findMisses', () => {
+  const found = (word: string, answer: string) => findMisses(item(word), splitWord(item(word)), answer, known, LOOK_ALIKES);
+  const kinds = (word: string, answer: string) => found(word, answer).misses.map((m) => [m.kind, m.at]);
+
+  it('finds a silent Sheva said, and a vocal one left out, with how the word would split', () => {
+    expect(found('מַבְדִּיל', 'ma-ve-dil')).toEqual({ near: true, misses: [{ kind: 'sheva', at: 1, vocal: false, right: { forms: ['מַבְ'].map(nfc), translit: 'mav' }, typed: { forms: ['מַ', 'בְ'].map(nfc), translit: 'ma-ve' } }] });
+    expect(found('בְּרֵאשִׁית', 'bre-shit').misses).toMatchObject([{ kind: 'sheva', at: 0, vocal: true, right: { translit: 'be-re' }, typed: { translit: 'bre' } }]);
+    expect(found('הַמְּאֹרֹת', 'ham-o-rot').misses).toMatchObject([{ kind: 'sheva', at: 1, vocal: true, right: { translit: 'ham-me' }, typed: { translit: 'ham' } }]);
+    expect(found('וַיְהִי', 'va-ye-hi').misses).toMatchObject([{ kind: 'sheva', at: 1, vocal: false, right: { translit: 'vay' }, typed: { translit: 'va-ye' } }]);
   });
-  it('is null for anything else', () => {
-    expect(slip('מַבְדִּיל', 'mav-dil')).toBeNull();
-    expect(slip('מַבְדִּיל', 'ma-ve-del')).toBeNull();
-    expect(slip('בָּרָא', 'be-ra')).toBeNull();
+
+  it('finds every Sheva read as the other kind, in every word that has one', () => {
+    let shevas = 0;
+    for (const w of lesson.words) {
+      const word = splitWord(w);
+      word.parts.forEach((part, at) => {
+        if (!part.sheva) return;
+        shevas++;
+        const bare = w.pointed!.parts[at].letter.translit;
+        const answer = w.letters.map((l, i) => (i !== at ? l.translit : part.sheva!.said === 'silent' ? `${bare}e` : bare)).join('');
+        const { misses, near } = findMisses(w, word, answer, known, LOOK_ALIKES);
+        expect(misses.map((m) => [m.kind, m.at]), `${w.word} ${answer}`).toEqual([['sheva', at]]);
+        expect(near).toBe(true);
+        expect(shevaReason(word, at), w.word).not.toBe('long');
+      });
+    }
+    expect(shevas).toBeGreaterThan(10);
+  });
+
+  it('finds two Shevas at once, and one alongside another miss', () => {
+    expect(found('לְמֶמְשֶׁלֶת', 'lme-me-she-let')).toMatchObject({ near: true, misses: [{ kind: 'sheva', at: 0 }, { kind: 'sheva', at: 2 }] });
+    expect(found('מַבְדִּיל', 'ma-ve-del')).toMatchObject({ near: false, misses: [{ kind: 'sheva', at: 1 }, { kind: 'vowel', at: 2, typed: 'e' }] });
+  });
+
+  it('finds a letter typed twice that is not doubled', () => {
+    expect(found('מַבְדִּיל', 'mav-ddil').misses).toMatchObject([{ kind: 'doubled', at: 2, doubles: false, right: { translit: 'mav-dil' }, typed: { translit: 'mav-ddil' } }]);
+    expect(found('בָּרָא', 'bar-ra').misses).toMatchObject([{ kind: 'doubled', at: 1, doubles: false, typed: { translit: 'bar-ra' } }]);
+  });
+
+  it('finds a letter read as its look-alike, or as another', () => {
+    expect(found('בַּיּוֹם', 'vay-yom')).toMatchObject({ near: true, misses: [{ kind: 'look-alike', at: 0, mixUp: { readAs: { name: 'Vet' } } }] });
+    const [miss] = found('לְמִינֵהוּ', 'ke-mi-ne-hu').misses;
+    expect(miss).toMatchObject({ kind: 'letter', at: 0, typed: 'k' });
+    expect(miss.kind === 'letter' && miss.readAs.map((l) => l.name)).toEqual(['Kof', 'Kaf']);
+  });
+
+  it('finds a vowel read as another, or left out', () => {
+    expect(found('הַמְּאֹרֹת', "ham-ma-'o-rot")).toMatchObject({ near: true, misses: [{ kind: 'vowel', at: 1, typed: 'a' }] });
+    expect(found('אָדָם', 'e-dam')).toMatchObject({ near: true, misses: [{ kind: 'vowel', at: 0, typed: 'e' }] });
+    expect(kinds('בָּרָא', 'be-ra')).toEqual([['vowel', 0]]);
+    expect(found('אָדָם', 'a-dm').misses).toMatchObject([{ kind: 'vowel', at: 1, typed: '' }]);
+  });
+
+  it('looks for what is off only in the syllables that are, when there are as many as the word has', () => {
+    expect(kinds('אַשְׁרֵי', 'ash-er')).toEqual([['other', 2]]);
+    expect(kinds('הַמַּיִם', 'ham-ma-dem')).toEqual([['other', 2]]);
+    expect(kinds('צַדִּיקִים', 'sad-di-kem')).toEqual([['letter', 0], ['vowel', 3]]);
+    // Doubled and typed once, alongside something else.
+    expect(kinds('הַמַּיִם', 'ha-ma-yem')).toEqual([['doubled', 1], ['vowel', 2]]);
+    expect(kinds('הַמַּיִם', 'ham-ma-yem')).toEqual([['vowel', 2]]);
+  });
+
+  it('finds nothing off when every sound is right', () => {
+    expect(found('מַבְדִּיל', 'ma-vdil')).toEqual({ misses: [], near: true });
+  });
+});
+
+describe('findUndoubled', () => {
+  const undoubled = (word: string, answer: string) => findUndoubled(splitWord(item(word)), split(word, answer)!, answer);
+  it('finds a doubled letter kept in one syllable, with the two syllables it is in', () => {
+    expect(undoubled('הַגְּדֹלִים', 'ha-ge-do-lim')).toEqual([{ kind: 'doubled', at: 1, doubles: true, right: { forms: ['הַג', 'גְ'].map(nfc), translit: 'hag-ge' }, typed: { forms: ['הַ', 'גְּ'].map(nfc), translit: 'ha-ge' } }]);
+    expect(undoubled('הַמַּיִם', 'ha-mma-yim')).toMatchObject([{ typed: { translit: 'ha-mma' } }]);
+    // A hyphen between a letter and its vowel can't be shown in Hebrew.
+    expect(undoubled('הַמַּיִם', 'ham-a-yim')).toEqual([{ kind: 'doubled', at: 1, doubles: true, right: { forms: ['הַמ', 'מַ'].map(nfc), translit: 'ham-ma' }, typed: { translit: 'ham-a' } }]);
+  });
+  it('finds none in a split that is off for another reason', () => {
+    expect(undoubled('מַבְדִּיל', 'ma-vdil')).toEqual([]);
+  });
+});
+
+describe('syllablesOff', () => {
+  it('is the syllables with a letter that is off', () => {
+    const word = splitWord(item('הַמְּאֹרֹת'));
+    expect(syllablesOff(word, findMisses(item('הַמְּאֹרֹת'), word, 'ham-o-rot', known, LOOK_ALIKES).misses)).toEqual([false, true, false, false]);
   });
 });
 
