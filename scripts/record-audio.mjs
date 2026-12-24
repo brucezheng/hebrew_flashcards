@@ -143,6 +143,7 @@ const SOUNDS = {
   'שֹׁפְטֵי': 'ʃo.fe.ˈte',
   'מַלְכִּי': 'mal.ˈki',
   'מַלְכֵי': 'mal.ˈxe',
+  'מְלָכִים': 'me.la.ˈxim',
 };
 
 /** The words to record, by group. Each is { text: pointed Hebrew, name: a transliteration for the file name (optional) }. */

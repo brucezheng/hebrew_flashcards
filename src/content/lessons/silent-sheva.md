@@ -99,7 +99,11 @@ But once in a while there's no dagesh, and the letter stays soft. מַלְכֵי
 
 ![מַלְכֵי malkhe split into its two syllables: מַלְ mal, closed by the ל with a silent Sheva, and כֵי khe, open](demo:syllables?word=מַלְכֵי)
 
-Why? It comes from מְלָכִים `melakhim` "kings", where כ is soft because it's right after a vowel. In "kings of", that vowel dropped out, but the כ stayed soft anyway.
+Why? It comes from מְלָכִים `melakhim` "kings", where כ is soft because it's right after a vowel:
+
+![מְלָכִים melakhim split into its three syllables: מְ me, open, as its Sheva is vocal, לָ la, open, and כִים khim, closed](demo:syllables?word=מְלָכִים)
+
+In "kings of", that vowel dropped out, but the כ stayed soft anyway.
 
 There's nothing to work out when you're reading. A dagesh means the hard sound, no dagesh means the soft one, and the Sheva is silent either way.
 
