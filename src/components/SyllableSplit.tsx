@@ -71,9 +71,38 @@ function RedSheva({ text, className }: { text: string; className: string }) {
  * A word's syllables side by side, right to left: each with how it reads, and
  * open or closed. A Sheva is red, as is the `e` it's said as, with a tag under
  * its syllable saying whether it's vocal or silent. While the word is being said,
- * `saying` is the syllable it's on, and the others fade back.
+ * `saying` is the syllable it's on, and the others fade back. `plain` leaves it
+ * at the syllable and how it reads, and `marks` says how each was answered:
+ * null for right, what was typed for it, '' for off when that can't be said, or
+ * undefined for no mark.
  */
-export function SyllableRow({ syllables, saying = null }: { syllables: Syllable[]; saying?: number | null }) {
+export function SyllableRow({ syllables, saying = null, plain = false, marks }: { syllables: Syllable[]; saying?: number | null; plain?: boolean; marks?: (string | null | undefined)[] | null }) {
+  if (plain) {
+    return (
+      <ol className="syllable-row" aria-label="Syllable by syllable" data-testid="syllable-row">
+        {syllables.map((s, i) => {
+          const mark = marks?.[i];
+          const state = mark === undefined ? 'plain' : mark === null ? 'right' : 'missed';
+          return (
+            <li key={i} className={`syllable ${state}${saying !== null && saying !== i ? ' unsaid' : ''}`} data-state={state} aria-label={`${s.form}, ${s.translit}${state === 'plain' ? '' : state === 'right' ? ': read right' : mark ? `: you typed ${mark}` : ': look at this one again'}`}>
+              <He className="syllable-he">{s.form}</He>
+              <span className="syllable-translit">{s.translit}</span>
+              {state === 'right' && (
+                <span className="breakdown-mark" aria-hidden="true">
+                  ✓
+                </span>
+              )}
+              {mark && (
+                <span className="breakdown-typed" dir="ltr" aria-hidden="true">
+                  {mark}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
   return (
     <ol className={`syllable-row${syllables.some(shevaIn) ? ' with-shevas' : ''}`} data-testid="syllable-row">
       {syllables.map((s, i) => {
@@ -194,7 +223,7 @@ function LetterTile({ part }: { part: SplitPart }) {
 }
 
 /** Why one split is off, as a sentence (split.missing and the like), with the letter it's before. */
-function noteText(note: SplitNote): string {
+export function noteText(note: SplitNote): string {
   // A letter with a Sheva: whether it's said is what decides (a vocal one counts as a vowel, a silent one closes).
   if ((note.kind === 'missing' && note.part.sheva?.said === 'vocal') || (note.kind === 'extra' && note.part.sheva?.said === 'silent')) {
     return ui(note.kind === 'missing' ? 'split.missing-sheva' : 'split.extra-sheva').text.replaceAll('{letter}', withoutVowel(note.part.form));
@@ -215,7 +244,7 @@ function noteText(note: SplitNote): string {
 }
 
 /** A letter with its dagesh and shin or sin dot, but no vowel mark: מַּ is מּ. */
-const withoutVowel = (form: string) => nfc(form.normalize('NFD').replace(/[\u05B0-\u05BB\u05C7]/g, ''));
+export const withoutVowel = (form: string) => nfc(form.normalize('NFD').replace(/[\u05B0-\u05BB\u05C7]/g, ''));
 
 /**
  * The word in a box, where Sight Reading has its text box: its letters with a gap

@@ -5,7 +5,7 @@ import { HET, HET_SHORTCUT, hasHet, hasHetShortcut, isDesktop, isHetTipOff, shou
 import { isMark, stripPoints } from '../engine/hebrew';
 import { lookAlikeKey, normalizeAnswer, readingsOf, shownReadings, type MixUp, type WordLetter } from '../engine/words';
 import { He } from './Hebrew';
-import { isTypingTarget } from './StudySession';
+import { isTabbedButton, isTypingTarget } from './StudySession';
 
 interface Props {
   /** The answer as submitted; null while still typing. */
@@ -112,11 +112,11 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
   // The cursor starts in the box.
   useEffect(() => input.current?.focus(), []);
 
-  // Enter continues even when focus has left the box (e.g. after clicking a button).
+  // Enter continues even when focus has left the box (e.g. after clicking a button). On a button reached with Tab, it presses that button.
   useEffect(() => {
     if (!answered) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target) || isTabbedButton(e.target)) return;
       e.preventDefault();
       onContinue();
     };

@@ -20,6 +20,7 @@ describe('unlockedPractices', () => {
       'sight-reading-vowels',
       'sight-reading-vowels-2',
       'syllable-splitting',
+      'sight-reading-syllables',
     ]);
   });
 
@@ -75,6 +76,13 @@ describe('unlockedPractices', () => {
     expect(before('syllable-splitting')).toBe('silent-sheva');
     expect(unlocked(syllables)).not.toContain('syllable-splitting');
     expect(unlocked({ ...syllables, ...done('silent-sheva') })).toContain('syllable-splitting');
+  });
+
+  it('unlocks Sight Reading Syllables once Syllable Splitting is complete', () => {
+    const splitting = done('alphabet-review', 'sight-reading-letters', 'transliteration', 'silent-sheva');
+    expect(before('sight-reading-syllables')).toBe('syllable-splitting');
+    expect(unlocked(splitting)).not.toContain('sight-reading-syllables');
+    expect(unlocked({ ...splitting, ...done('syllable-splitting') })).toContain('sight-reading-syllables');
   });
 
   it('keeps a practice locked while the lesson it requires is not complete, whatever else is', () => {

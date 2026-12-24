@@ -342,17 +342,20 @@ function BreakdownLetter({ reading }: { reading: LetterReading }) {
  * to say it, then why it was a near miss, if it was: read as its look-alike
  * (and the hint telling them apart), or Yod typed as an apostrophe.
  */
-function LetterNote({
+export function LetterNote({
   letter,
   mixUp,
   yod,
   divine = false,
+  children,
 }: {
   letter: WordLetter;
   mixUp: MixUp | null;
   yod: boolean;
   /** The divine name: only its main reading, since adonai and 'adonay are just accepted, not taught. */
   divine?: boolean;
+  /** Any other reason it was missed, where the look-alike would go. */
+  children?: ReactNode;
 }) {
   const hint = mixUp && findCopy('look-alikes.md', lookAlikeKey(mixUp.letter.letter, mixUp.readAs.letter));
   return (
@@ -364,7 +367,7 @@ function LetterNote({
           {letter.hebrewName && <PlayButton text={letter.hebrewName} label={`Say ${letter.name}`} />}
         </p>
         <p className="letter-note-sound">
-          <Translits readings={divine ? [letter.translit] : shownReadings(letter)} /> {letter.sound}
+          <Translits boxed={!divine} readings={divine ? [letter.translit] : shownReadings(letter)} /> {letter.sound}
         </p>
         {mixUp && (
           <div className="letter-note-why" data-testid="word-mixup">
@@ -393,13 +396,14 @@ function LetterNote({
             <YodNote />
           </div>
         )}
+        {children && <div className="letter-note-why">{children}</div>}
       </div>
     </div>
   );
 }
 
 /** "You read בָּ as `be`. Kamats is `a`.": the one vowel read wrong, and what it is. */
-function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
+export function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
   const { part } = slip;
   const blanks: Record<string, string> = {
     letter: item.letters[slip.index].letter,

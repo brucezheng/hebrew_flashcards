@@ -17,6 +17,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "ashre-36467b.m4a": {
+    "text": "אַשְׁרֵי",
+    "sounds": "ʔaʃ.ˈʁe",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "ayin-a3c47a.m4a": {
     "text": "עַיִן",
     "sounds": "ˈʔa.jin",
@@ -125,9 +131,27 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "haggedolim-2576ed.m4a": {
+    "text": "הַגְּדֹלִים",
+    "sounds": "ha.ge.do.ˈlim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "hammayim-d7825e.m4a": {
+    "text": "הַמַּיִם",
+    "sounds": "ha.ˈma.jim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "hamme-orot-c6b347.m4a": {
     "text": "הַמְּאֹרֹת",
     "sounds": "ha.me.ʔo.ˈʁot",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "haromeset-5029a3.m4a": {
+    "text": "הָרֹמֶשֶׂת",
+    "sounds": "ha.ʁo.ˈme.set",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -251,6 +275,18 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "lememshelet-0046af.m4a": {
+    "text": "לְמֶמְשֶׁלֶת",
+    "sounds": "le.mem.ˈʃe.let",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "leminehu-b06976.m4a": {
+    "text": "לְמִינֵהוּ",
+    "sounds": "le.mi.ˈne.hu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "mavdil-eed8ee.m4a": {
     "text": "מַבְדִּיל",
     "sounds": "mav.ˈdil",
@@ -314,6 +350,12 @@
   "resh-ec7a97.m4a": {
     "text": "רֵישׁ",
     "sounds": "ˈʁeʃ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "resha-im-8ff337.m4a": {
+    "text": "רְשָׁעִים",
+    "sounds": "ʁe.ʃa.ˈʔim",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -401,6 +443,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "tsaddikim-442c2c.m4a": {
+    "text": "צַדִּיקִים",
+    "sounds": "t͡sa.di.ˈkim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "tsade-e7b162.m4a": {
     "text": "צָדֵי",
     "sounds": "t͡sa.ˈde",
@@ -428,6 +476,30 @@
   "vayhi-aac579.m4a": {
     "text": "וַיְהִי",
     "sounds": "vaj.ˈhi",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "vayyar-022e5c.m4a": {
+    "text": "וַיַּרְא",
+    "sounds": "va.ˈjaʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "vayyavdel-48bb48.m4a": {
+    "text": "וַיַּבְדֵּל",
+    "sounds": "va.jav.ˈdel",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "vayyikra-35d35f.m4a": {
+    "text": "וַיִּקְרָא",
+    "sounds": "va.jik.ˈʁa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "vayyomer-6186ac.m4a": {
+    "text": "וַיֹּאמֶר",
+    "sounds": "va.ˈjo.mer",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },

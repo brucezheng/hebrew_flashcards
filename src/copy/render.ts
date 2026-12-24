@@ -66,7 +66,8 @@ const marked = new Marked({
     // `Backticks` in copy are always a transliteration (docs/FORMATTING.md), so they're
     // styled as one, not as code. A single sound (`'`, `kh`) is boxed, as on the cards.
     codespan({ text }) {
-      const kind = isTranslitSound(text) ? 'md-translit translit-symbol' : 'md-translit';
+      // A word split into syllables (`be-re-shit`) stays on one line: broken at a hyphen, it looks like a word that ran out of room.
+      const kind = isTranslitSound(text) ? 'md-translit translit-symbol' : /^[^\s-]+(-[^\s-]+)+$/.test(text) ? 'md-translit translit-split' : 'md-translit';
       return `<span class="${kind}">${escapeHtml(text)}</span>`;
     },
     image({ href, title, text }) {

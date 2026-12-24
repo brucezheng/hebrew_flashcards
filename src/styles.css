@@ -5863,6 +5863,11 @@ tbody th {
   font-style: normal;
 }
 
+/* Split into syllables (be-re-shit): never broken over two lines at a hyphen. */
+.translit-split {
+  white-space: nowrap;
+}
+
 .md-translit:not(.translit-symbol) {
   padding: 0 0.25em;
   border-radius: 4px;
@@ -6093,8 +6098,13 @@ tbody th {
   line-height: 1.3;
 }
 
+/* A mark can hang outside its letter's width, like the Holem in לֹ. While the letter
+   moves, a browser may only draw what's inside its box, so the box reaches past it
+   on both sides, without taking up more room. */
 .sr-letter {
   display: block;
+  margin-inline: -0.25em;
+  padding-inline: 0.25em;
 }
 
 /* A letter with a dagesh or other mark on it (כּ, וֹ), red throughout. */
@@ -6132,8 +6142,16 @@ tbody th {
   line-height: 1.3;
 }
 
-.sr-out span {
+.sr-out span,
+.sr-hyphen {
   display: inline-block;
+}
+
+/* Between syllables (be-re-shit): the part that's typed besides the sounds. */
+.sr-hyphen {
+  margin: 0 0.06em;
+  color: var(--accent);
+  font-style: normal;
 }
 
 .sr-replay {
@@ -7467,12 +7485,24 @@ tbody th {
   opacity: 0.3;
 }
 
-.syllable.open {
+.syllable.open,
+.syllable.plain {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
 }
 
 .syllable.closed {
   border-color: var(--ink);
+}
+
+/* What was typed for a syllable, in Sight Reading Syllables: right, or not, as on Sight Reading's tiles. */
+.syllable.right {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 10%, var(--surface));
+}
+
+.syllable.missed {
+  border-color: var(--again);
+  background: color-mix(in srgb, var(--again) 10%, var(--surface));
 }
 
 .syllable-he {
@@ -7563,6 +7593,161 @@ tbody th {
     font-size: 0.65rem;
     letter-spacing: 0.02em;
   }
+}
+
+/* Sight Reading Syllables (SyllableReading.tsx). Its hyphens aren't places to break the line. */
+.syllable-reading .word-answer .word-translit,
+.syllable-reading .md-translit {
+  white-space: nowrap;
+}
+
+.syllable-reading .feedback.hint p {
+  margin: 0;
+}
+
+/* Whether words play by themselves, on the intro just above Start. */
+.auto-play-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.25rem 0;
+  padding: 0.8rem 0.8rem 0.8rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.auto-play-card-icon {
+  display: grid;
+  flex: none;
+  color: var(--muted);
+}
+
+.auto-play-card-icon.on {
+  color: var(--accent);
+}
+
+.auto-play-card .markdown {
+  flex: 1;
+  margin: 0;
+}
+
+.auto-play-card p {
+  margin: 0;
+}
+
+.auto-play-card p + p {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* Replay, and whether the word plays by itself, under its syllables. */
+.word-sound {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.word-sound svg {
+  width: 16px;
+  height: 16px;
+}
+
+.word-auto-play.on {
+  color: var(--accent);
+}
+
+/* A card on each thing that was off, one under the other: each compares two readings, so it needs the width. */
+.letter-notes.explained {
+  grid-template-columns: 1fr;
+}
+
+/* The word split both ways, on its own under the buttons. */
+.split-compare {
+  max-width: 32rem;
+  margin: 0.9rem auto 0;
+}
+
+.split-compare .markdown,
+.feedback .split-compare p {
+  margin: 0 0 0.25rem;
+}
+
+/* The syllables around a letter, or the whole word, split the right way and as typed: a bar at each split. */
+.syllable-reading .compare {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.4rem 2rem;
+}
+
+.split-compare .compare {
+  margin: 0.4rem 0 0.6rem;
+}
+
+.split-compare .compare .word-translit {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.span-he {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.syllable-reading .compare .span-he .he {
+  font-size: 2.3rem;
+  line-height: 1.5;
+}
+
+.span-he i {
+  width: 3px;
+  height: 2.4rem;
+  border-radius: 2px;
+  background: var(--good);
+}
+
+.yours .span-he i {
+  background: var(--again);
+}
+
+.span-typed {
+  align-self: center;
+  color: var(--again);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 2;
+}
+
+/* Vocal or silent, under how it reads: the tag under a syllable (.sheva-tag), filled in for
+   vocal and an outline for silent. Grey on both sides: red and green are for typed and right. */
+.kind-chip {
+  padding: 0.05rem 0.55rem;
+  border: 1.5px solid var(--muted);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.kind-chip.vocal {
+  background: var(--muted);
+  color: var(--surface);
+}
+
+.span-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* More than one letter or vowel mark that reads the same way. */
+.compare-forms {
+  display: inline-flex;
+  gap: 0.8rem;
 }
 
 /* Open or Closed (SyllableSplit.tsx): the word's syllables side by side in the

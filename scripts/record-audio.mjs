@@ -22,8 +22,8 @@
 //
 // Which words: WORDS below, from the app's own data and lesson copy, so a renamed
 // letter or a new example word is picked up on the next run: every letter's name,
-// every vowel mark's name and example word, and the example words in lessons that
-// have a play button. Add a group there to record more.
+// every vowel mark's name and example word, the example words in lessons that
+// have a play button, and Sight Reading Syllables' words. Add a group there to record more.
 //
 // How each word sounds: SOUNDS below, in IPA. The voice is given the exact sounds
 // rather than left to read the vowel points, which it gets wrong for some biblical
@@ -141,6 +141,18 @@ const SOUNDS = {
   'יִשְׁרְצוּ': 'jiʃ.ʁe.ˈt͡su',
   'לָיְלָה': 'ˈlaj.la',
   'שֹׁפְטֵי': 'ʃo.fe.ˈte',
+  'הַמַּיִם': 'ha.ˈma.jim',
+  'וַיֹּאמֶר': 'va.ˈjo.mer',
+  'וַיִּקְרָא': 'va.jik.ˈʁa',
+  'רְשָׁעִים': 'ʁe.ʃa.ˈʔim',
+  'צַדִּיקִים': 't͡sa.di.ˈkim',
+  'לְמִינֵהוּ': 'le.mi.ˈne.hu',
+  'וַיַּבְדֵּל': 'va.jav.ˈdel',
+  'הַגְּדֹלִים': 'ha.ge.do.ˈlim',
+  'אַשְׁרֵי': 'ʔaʃ.ˈʁe',
+  'לְמֶמְשֶׁלֶת': 'le.mem.ˈʃe.let',
+  'הָרֹמֶשֶׂת': 'ha.ʁo.ˈme.set',
+  'וַיַּרְא': 'va.ˈjaʁ',
 };
 
 /** The words to record, by group. Each is { text: pointed Hebrew, name: a transliteration for the file name (optional) }. */
@@ -169,6 +181,11 @@ const WORDS = {
       .flatMap((file) => [...readFileSync(join(dir, file), 'utf8').matchAll(/!\[([^\]]*)\]\(demo:syllables\?word=([^)&\s]+)/g)])
       // The alt text starts with the word and its transliteration: ![הָאָרֶץ ha'arets split into…]
       .map(([, alt, word]) => ({ text: decodeURIComponent(word), name: alt.match(/^\S+\s+([a-zẖ'-]+)/i)?.[1] }));
+  },
+  /** Sight Reading Syllables' words, which play after every answer. */
+  async syllableReading() {
+    const words = JSON.parse(readFileSync(join(ROOT, 'src/data/syllableReadingWords.json'), 'utf8'));
+    return Object.entries(words).map(([text, split]) => ({ text, name: split.replaceAll('-', '') }));
   },
 };
 

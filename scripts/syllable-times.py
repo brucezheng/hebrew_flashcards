@@ -2,12 +2,12 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy", "onnxruntime"]
 # ///
-"""Find when each syllable starts in the recordings of the words the `syllables` demo shows,
-so the demo can light up each syllable as it's said (src/data/syllableTimes.json).
+"""Find when each syllable starts in the recordings of the words the `syllables` demo shows and
+Sight Reading Syllables asks, so each syllable can light up as it's said (src/data/syllableTimes.json).
 
   uv run scripts/syllable-times.py
 
-Run it after `npm run audio` records one of those words again, or a lesson gets a new one.
+Run it after `npm run audio` records one of those words again, or a lesson or the practice gets a new one.
 A word with no times still plays; its syllables just don't step.
 
 Azure doesn't send timings with a recording, so this lines each recording up with its sounds
@@ -47,9 +47,9 @@ def download(name):
     return path
 
 
-def demo_words():
-    """The words lessons show with the demo: `demo:syllables?word=הָאָרֶץ`."""
-    found = set()
+def timed_words():
+    """The words lessons show with the demo (`demo:syllables?word=הָאָרֶץ`), and Sight Reading Syllables' words."""
+    found = set(json.loads((ROOT / "src/data/syllableReadingWords.json").read_text("utf8")))
     for file in (ROOT / "src/content").rglob("*.md"):
         found |= set(re.findall(r"demo:syllables\?word=([^)&\s]+)", file.read_text("utf8")))
     return {unicodedata.normalize("NFC", w) for w in found}
@@ -90,7 +90,7 @@ def align(log_probs, tokens):
 def main():
     vocab = json.loads(download("vocab.json").read_text())
     model = onnxruntime.InferenceSession(str(download("onnx/model_int8.onnx")))
-    wanted = demo_words()
+    wanted = timed_words()
     times = {}
     for file, source in json.loads((WORDS / "sources.json").read_text("utf8")).items():
         if source["text"] not in wanted:

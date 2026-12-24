@@ -164,6 +164,8 @@ export interface Rounds {
   early?: string[][];
   /** A syllable splitting practice: its words, to split into syllables rather than read (see splitRound). */
   split?: SplitWord[];
+  /** Each word is typed a syllable at a time, and heard after each answer (src/engine/syllableReading.ts). */
+  bySyllable?: boolean;
 }
 
 /** A letter as the lessons teach it: everything on its lesson page but the tip. */
@@ -356,7 +358,8 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
       const toWord = (w: WordBankEntry) => {
         try {
           // Read with its vowels: the shevas say which Shevas are said (src/engine/pointedWords.ts).
-          if (w.shevas !== undefined) return pointedWordItem({ ...w, shevas: w.shevas }, lessonTable, vowels);
+          // Read a syllable at a time, it's shown with every mark: a doubled letter and a silent Sheva are part of how it splits.
+          if (w.shevas !== undefined) return pointedWordItem({ ...w, shevas: w.shevas }, lessonTable, vowels, { everyMark: lesson.bySyllable });
           return wordItem(w, lessonTable);
         } catch (e) {
           throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
@@ -496,6 +499,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
                 },
                 early: lesson.earlyRounds && earlyRoundWords(lesson.id, lesson.words, words, lesson.earlyRounds, (round) => lesson.roundSize ?? wordsInRound(round)),
                 split: splitting?.map((s) => s.split),
+                bySyllable: lesson.bySyllable,
               }
             : undefined,
         requires: lesson.requires,

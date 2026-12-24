@@ -262,6 +262,86 @@ The Sheva under {letter} is vocal, so {letter} starts a syllable of its own.
 
 The Sheva under {letter} is silent, so {letter} closes the syllable before it.
 
+## by-syllable.prompt
+
+Type this word a syllable at a time, with a hyphen between syllables.
+
+## by-syllable.unsplit
+
+Those are all the right sounds! Here the syllables count too, though: put a hyphen between them, like {example}, and try again.
+
+## by-syllable.split
+
+**Every sound is right!** The syllables just split in a different place:
+
+## by-syllable.sheva-as-silent
+
+You read its Sheva as silent:
+
+## by-syllable.sheva-as-vocal
+
+You read its Sheva as vocal:
+
+## by-syllable.kept-together
+
+You kept it in one syllable:
+
+## by-syllable.doubled
+
+So type it twice: once to close a syllable, and once to start the next.
+
+## by-syllable.typed-twice
+
+You typed it twice:
+
+## by-syllable.no-dagesh
+
+There's no dagesh in this {letter}, so it's only said once.
+
+## by-syllable.vowel-as
+
+You read its {vowel} as `{typed}`:
+
+## by-syllable.vowel-left-out
+
+You left out its {vowel}:
+
+## by-syllable.no-vowel
+
+no vowel
+
+## by-syllable.letter-as
+
+You read it as `{typed}`:
+
+## by-syllable.replay
+
+Replay
+
+## by-syllable.auto-play
+
+Auto-play
+
+## by-syllable.auto-play-card-on
+
+**Auto-play is on**
+
+You'll hear each word as soon as you answer.
+
+## by-syllable.auto-play-card-off
+
+**Auto-play is off**
+
+Words stay quiet unless you press Replay.
+
+## by-syllable.auto-play-on
+
+Auto-play on
+
+## by-syllable.auto-play-off
+
+Auto-play off
+
 ## open-closed.prompt
 
 Is each syllable open or closed?
