@@ -29,8 +29,8 @@ const withoutVowels = (letter: string) => [...letter].filter((ch) => !isMark(ch)
 
 /**
  * A letter's page in a lesson: its name (in Hebrew, starting with the letter
- * itself in red but its vowel mark not, then in English), the letter, how it sounds and is written, and
- * a tip. With `focus`, the other parts are dimmed. A vowel mark's page is the
+ * itself in red but not its vowel mark, then in English), the letter, how it
+ * sounds and is written, and a tip. With `focus`, the other parts are dimmed. A vowel mark's page is the
  * same, with the mark on Alef; its Hebrew name starts with the mark, too (קָמָץ),
  * and there only the mark is red. In a lesson that asks it, the page shows the
  * vowel's quality as well as its length.
