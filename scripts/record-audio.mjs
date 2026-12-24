@@ -28,13 +28,15 @@
 // How each word sounds: SOUNDS below, in IPA. The voice is given the exact sounds
 // rather than left to read the vowel points, which it gets wrong for some biblical
 // words (it leaves out vocal Shevas and moves the stress). A new word needs a line
-// there before it can be recorded.
+// there before it can be recorded. A word it still gets wrong can be given something
+// else to say, in GIVEN, or have its recording edited, in WHISPERED.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { runnerImport } from 'vite';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -153,7 +155,262 @@ const SOUNDS = {
   'לְמֶמְשֶׁלֶת': 'le.mem.ˈʃe.let',
   'הָרֹמֶשֶׂת': 'ha.ʁo.ˈme.set',
   'וַיַּרְא': 'va.ˈjaʁ',
+  // The rest of Sight Reading Syllables' words, the most common first.
+  'אֲשֶׁר': 'ʔa.ˈʃeʁ',
+  'הַשָּׁמַיִם': 'ha.ʃa.ˈma.jim',
+  'עֶרֶב': 'ˈʔe.ʁev',
+  'בֹקֶר': 'ˈvo.keʁ',
+  'וְאֵת': 've.ˈʔet',
+  'פְּנֵי': 'pe.ˈne',
+  'עֵשֶׂב': 'ˈʔe.sev',
+  'אֹתָם': 'ʔo.ˈtam',
+  'נֶפֶשׁ': 'ˈne.feʃ',
+  'חַיָּה': 'xa.ˈja',
+  'וּבֵין': 'u.ˈven',
+  'לְמִינָהּ': 'le.mi.ˈnah',
+  'יְהִי': 'je.ˈhi',
+  'אֶרֶץ': 'ˈʔe.ʁet͡s',
+  'זֶרַע': 'ˈze.ʁa',
+  'פְּרִי': 'pe.ˈʁi',
+  'וְאֶת': 've.ˈʔet',
+  'וַיַּעַשׂ': 'va.ˈja.ʔas',
+  'הַיּוֹם': 'ha.ˈjom',
+  'קָרָא': 'ka.ˈʁa',
+  'אֶחָד': 'ʔe.ˈxad',
+  'דֶּשֶׁא': 'ˈde.ʃe',
+  'עֹשֶׂה': 'ʔo.ˈse',
+  'פְּרוּ': 'pe.ˈʁu',
+  'חַיַּת': 'xa.ˈjat',
+  'הַיָּם': 'ha.ˈjam',
+  'לָכֶם': 'la.ˈxem',
+  'אָרֶץ': 'ˈʔa.ʁet͡s',
+  'הַמָּיִם': 'ha.ˈma.jim',
+  'הַחֹשֶׁךְ': 'ha.ˈxo.ʃex',
+  'מִתַּחַת': 'mi.ˈta.xat',
+  'זַרְעוֹ': 'zaʁ.ˈʔo',
+  'וְהָיוּ': 've.ha.ˈju',
+  'וּרְבוּ': 'u.ʁe.ˈvu',
+  'גוֹיִם': 'go.ˈjim',
+  'לְהָאִיר': 'le.ha.ˈʔiʁ',
+  'הַמָּאוֹר': 'ha.ma.ˈʔoʁ',
+  'הַשָּׁמָיִם': 'ha.ʃa.ˈma.jim',
+  'וַיִּבְרָא': 'va.jiv.ˈʁa',
+  'וַיְבָרֶךְ': 'vaj.ˈva.ʁex',
+  'וּמִלְאוּ': 'u.mil.ˈʔu',
+  'וּבְעוֹף': 'u.ve.ˈʔof',
+  'תֹהוּ': 'ˈto.hu',
+  'מַיִם': 'ˈma.jim',
+  'מֵעַל': 'me.ˈʔal',
+  'שֵׁנִי': 'ʃe.ˈni',
+  'וְעֵץ': 've.ˈʔet͡s',
+  'שְׁנֵי': 'ʃe.ˈne',
+  'שֶׁרֶץ': 'ˈʃe.ʁet͡s',
+  'כָּנָף': 'ka.ˈnaf',
+  'יִרֶב': 'ˈji.ʁev',
+  'רֶמֶשׂ': 'ˈʁe.mes',
+  'אֹתוֹ': 'ʔo.ˈto',
+  'זָכָר': 'za.ˈxaʁ',
+  'לָהֶם': 'la.ˈhem',
+  'הִנֵּה': 'hi.ˈne',
+  'הָעֵץ': 'ha.ˈʔet͡s',
+  'פְרִי': 'fe.ˈʁi',
+  'זָרַע': 'ˈza.ʁa',
+  'יֶרֶק': 'ˈje.ʁek',
+  'עָשָׂה': 'ʔa.ˈsa',
+  'מְאֹד': 'me.ˈʔod',
+  'הָלַךְ': 'ha.ˈlax',
+  'עָמָד': 'ʔa.ˈmad',
+  'יָשָׁב': 'ja.ˈʃav',
+  'כְּעֵץ': 'ke.ˈʔet͡s',
+  'מָיִם': 'ˈma.jim',
+  'יִתֵּן': 'ji.ˈten',
+  'וְכֹל': 've.ˈxol',
+  'כַּמֹּץ': 'ka.ˈmot͡s',
+  'לָמָּה': 'ˈla.ma',
+  'יָחַד': 'ˈja.xad',
+  'וְעַל': 've.ˈʔal',
+  'לָמוֹ': 'ˈla.mo',
+  'אָמַר': 'ʔa.ˈmaʁ',
+  'אֵלַי': 'ʔe.ˈlaj',
+  'בְּנִי': 'be.ˈni',
+  'אַתָּה': 'ʔa.ˈta',
+  'שְׁאַל': 'ʃe.ˈʔal',
+  'אַפּוֹ': 'ʔa.ˈpo',
+  'וָבֹהוּ': 'va.ˈvo.hu',
+  'וְחֹשֶׁךְ': 've.ˈxo.ʃex',
+  'תְהוֹם': 'te.ˈhom',
+  'לָאוֹר': 'la.ˈʔoʁ',
+  'בְּתוֹךְ': 'be.ˈtox',
+  'וִיהִי': 'vi.ˈhi',
+  'לָמָיִם': 'la.ˈma.jim',
+  'שָׁמָיִם': 'ʃa.ˈma.jim',
+  'יִקָּווּ': 'ji.ka.ˈvu',
+  'מָקוֹם': 'ma.ˈkom',
+  'יַמִּים': 'ja.ˈmim',
+  'תַּדְשֵׁא': 'tad.ˈʃe',
+  'מְאֹרֹת': 'me.ʔo.ˈʁot',
+  'לְאֹתֹת': 'le.ʔo.ˈtot',
+  'הַגָּדֹל': 'ha.ga.ˈdol',
+  'הַקָּטֹן': 'ha.ka.ˈton',
+  'וַיִּתֵּן': 'va.ji.ˈten',
+  'וְעוֹף': 've.ˈʔof',
+  'הַחַיָּה': 'ha.xa.ˈja',
+  'לֵאמֹר': 'le.ˈmoʁ',
+  'בָּאָרֶץ': 'ba.ˈʔa.ʁet͡s',
+  'תּוֹצֵא': 'to.ˈt͡se',
+  'בְּהֵמָה': 'be.he.ˈma',
+  'וָרֶמֶשׂ': 'va.ˈʁe.mes',
+  'נַעֲשֶׂה': 'na.ʔa.ˈse',
+  'בִדְגַת': 'vid.ˈgat',
+  'הָרֶמֶשׂ': 'ha.ˈʁe.mes',
+  'הָרֹמֵשׂ': 'ha.ʁo.ˈmes',
+  'הָאָדָם': 'ha.ʔa.ˈdam',
+  'בְּצֶלֶם': 'be.ˈt͡se.lem',
+  'וּרְדוּ': 'u.ʁe.ˈdu',
+  'בִּדְגַת': 'bid.ˈgat',
+  'נָתַתִּי': 'na.ˈta.ti',
+  'יִהְיֶה': 'jih.ˈje',
+  'וּלְכֹל': 'u.le.ˈxol',
+  'רוֹמֵשׂ': 'ʁo.ˈmes',
+  'וְהִנֵּה': 've.hi.ˈne',
+  'הַשִּׁשִּׁי': 'ha.ʃi.ˈʃi',
+  'הָאִישׁ': 'ha.ˈʔiʃ',
+  'בַּעֲצַת': 'ba.ʔa.ˈt͡sat',
+  'לֵצִים': 'le.ˈt͡sim',
+  'חֶפְצוֹ': 'xef.ˈt͡so',
+  'יֶהְגֶּה': 'jeh.ˈge',
+  'יוֹמָם': 'jo.ˈmam',
+  'וְהָיָה': 've.ha.ˈja',
+  'שָׁתוּל': 'ʃa.ˈtul',
+  'פַּלְגֵי': 'pal.ˈge',
+  'פִּרְיוֹ': 'piʁ.ˈjo',
+  'בְּעִתּוֹ': 'be.ʔi.ˈto',
+  'יִבּוֹל': 'ji.ˈbol',
+  'יַעֲשֶׂה': 'ja.ʔa.ˈse',
+  'יָקֻמוּ': 'ja.ˈku.mu',
+  'בַּעֲדַת': 'ba.ʔa.ˈdat',
+  'וְדֶרֶךְ': 've.ˈde.ʁex',
+  'תֹּאבֵד': 'to.ˈved',
+  'יֶהְגּוּ': 'jeh.ˈgu',
+  'מַלְכֵי': 'mal.ˈxe',
+  'מִמֶּנּוּ': 'mi.ˈme.nu',
+  'יוֹשֵׁב': 'jo.ˈʃev',
+  'יִשְׂחָק': 'jis.ˈxak',
+  'אֲדֹנָי': 'ʔa.do.ˈnaj',
+  'יִלְעַג': 'jil.ˈʔag',
+  'יְדַבֵּר': 'je.da.ˈbeʁ',
+  'בְאַפּוֹ': 've.ʔa.ˈpo',
+  'וַאֲנִי': 'va.ʔa.ˈni',
+  'מַלְכִּי': 'mal.ˈki',
+  'צִיּוֹן': 't͡si.ˈjon',
+  'מִמֶּנִּי': 'mi.ˈme.ni',
+  'אַפְסֵי': 'ʔaf.ˈse',
+  'תְּרֹעֵם': 'te.ʁo.ˈʔem',
+  'בְּשֵׁבֶט': 'be.ˈʃe.vet',
+  'בַּרְזֶל': 'baʁ.ˈzel',
+  'כִּכְלִי': 'kix.ˈli',
+  'יוֹצֵר': 'jo.ˈt͡seʁ',
+  'וְעַתָּה': 've.ʔa.ˈta',
+  'עִבְדוּ': 'ʔiv.ˈdu',
+  'נַשְּׁקוּ': 'na.ʃe.ˈku',
+  'יֶאֱנַף': 'je.ʔe.ˈnaf',
+  'יִבְעַר': 'jiv.ˈʔaʁ',
+  'כִּמְעַט': 'kim.ˈʔat',
+  'חוֹסֵי': 'xo.ˈse',
+  'וְהָאָרֶץ': 've.ha.ˈʔa.ʁet͡s',
+  'מְרַחֶפֶת': 'me.ʁa.ˈxe.fet',
+  'וְלַחֹשֶׁךְ': 've.la.ˈxo.ʃex',
+  'וְתֵרָאֶה': 've.te.ʁa.ˈʔe',
+  'הַיַּבָּשָׁה': 'ha.ja.ba.ˈʃa',
+  'לַיַּבָּשָׁה': 'la.ja.ba.ˈʃa',
+  'לְמִינוֹ': 'le.mi.ˈno',
+  'וַתּוֹצֵא': 'va.to.ˈt͡se',
+  'שְׁלִישִׁי': 'ʃe.li.ˈʃi',
+  'וְשָׁנִים': 've.ʃa.ˈnim',
+  'הַלַּיְלָה': 'ha.ˈlaj.la',
+  'וְלִמְשֹׁל': 've.lim.ˈʃol',
+  'רְבִיעִי': 'ʁe.vi.ˈʔi',
+  'יְעוֹפֵף': 'je.ʔo.ˈfef',
+  'בַּיַּמִּים': 'ba.ja.ˈmim',
+  'וְהָעוֹף': 've.ha.ˈʔof',
+  'חֲמִישִׁי': 'xa.mi.ˈʃi',
+  'וְחַיְתוֹ': 've.xaj.ˈto',
+  'הַבְּהֵמָה': 'ha.be.he.ˈma',
+  'הָאֲדָמָה': 'ha.ʔa.da.ˈma',
+  'וְיִרְדּוּ': 've.jiʁ.ˈdu',
+  'בְּצַלְמוֹ': 'be.t͡sal.ˈmo',
+  'וּנְקֵבָה': 'u.ne.ke.ˈva',
+  'וְכִבְשֻׁהָ': 've.xiv.ˈʃu.ha',
+  'וּבְדֶרֶךְ': 'u.ve.ˈde.ʁex',
+  'חַטָּאִים': 'xa.ta.ˈʔim',
+  'בְּתוֹרַת': 'be.to.ˈʁat',
+  'וְעָלֵהוּ': 've.ʔa.ˈle.hu',
+  'תִּדְּפֶנּוּ': 'ti.de.ˈfe.nu',
+  'בַּמִּשְׁפָּט': 'ba.miʃ.ˈpat',
+  'מְשִׁיחוֹ': 'me.ʃi.ˈxo',
+  'נְנַתְּקָה': 'ne.na.te.ˈka',
+  'בַּשָּׁמַיִם': 'ba.ʃa.ˈma.jim',
+  'אֵלֵימוֹ': 'ʔe.ˈle.mo',
+  'נָסַכְתִּי': 'na.ˈsax.ti',
+  'אֲסַפְּרָה': 'ʔa.sa.pe.ˈʁa',
+  'וְאֶתְּנָה': 've.ʔe.te.ˈna',
+  'נַחֲלָתֶךָ': 'na.xa.la.ˈte.xa',
+  'תְּנַפְּצֵם': 'te.na.pe.ˈt͡sem',
+  'מְלָכִים': 'me.la.ˈxim',
+  'בְּיִרְאָה': 'be.jiʁ.ˈʔa',
+  'וְגִילוּ': 've.ˈgi.lu',
+  'בִּרְעָדָה': 'biʁ.ʔa.ˈda',
+  'וּלְמִקְוֵה': 'u.le.mik.ˈve',
+  'לְהַבְדִּיל': 'le.hav.ˈdil',
+  'וּלְיָמִים': 'u.le.ja.ˈmim',
+  'לִמְאוֹרֹת': 'lim.ʔo.ˈʁot',
+  'וּבַלַּיְלָה': 'u.va.ˈlaj.la',
+  'הַתַּנִּינִם': 'ha.ta.ni.ˈnim',
+  'לְמִינֵהֶם': 'le.mi.ne.ˈhem',
+  'בְּצַלְמֵנוּ': 'be.t͡sal.ˈme.nu',
+  'וּבַבְּהֵמָה': 'u.va.be.he.ˈma',
+  'וּבְמוֹשַׁב': 'u.ve.mo.ˈʃav',
+  'וְחַטָּאִים': 've.xa.ta.ˈʔim',
+  'וּלְאֻמִּים': 'u.le.ʔu.ˈmim',
+  'יִתְיַצְּבוּ': 'jit.ja.t͡se.ˈvu',
+  'עֲבֹתֵימוֹ': 'ʔa.vo.ˈte.mo',
+  'יְבַהֲלֵמוֹ': 'je.va.ha.ˈle.mo',
+  'יְלִדְתִּיךָ': 'je.lid.ˈti.xa',
+  'הַשְׂכִּילוּ': 'has.ˈki.lu',
+  'הַכּוֹכָבִים': 'ha.ko.xa.ˈvim',
+  'וּלֲהַבְדִּיל': 'u.la.hav.ˈdil',
+  'כִּדְמוּתֵנוּ': 'kid.mu.ˈte.nu',
+  'וּבְתוֹרָתוֹ': 'u.ve.to.ʁa.ˈto',
+  'וְנַשְׁלִיכָה': 've.naʃ.ˈli.xa',
+  'וּבַחֲרוֹנוֹ': 'u.va.xa.ʁo.ˈno',
+  'וּלְמוֹעֲדִים': 'u.le.mo.ʔa.ˈdim',
+  'וּבְכָל': 'u.ve.ˈxol',
+  'וּלְכָל': 'u.le.ˈxol',
 };
+
+/**
+ * What the voice is given for the few words it gets wrong from their own sounds, chosen by
+ * ear from several tries. Not how they're said: that's in SOUNDS, which their syllables are timed by.
+ */
+const GIVEN = {
+  // It ran the last two syllables together, so three sounded like two. A space, or an extra ʔ, makes it stop between them.
+  'וַיַּעַשׂ': 'va.ˈja ʔas',
+  'נַעֲשֶׂה': 'na.ʔ.ʔa.ˈseː',
+  // It stressed the o. A longer a takes the stress back.
+  'בְּתוֹרַת': 'be.to.ˈʁa.at',
+};
+
+/**
+ * Words with an ה that closes a syllable. The voice hums it, which sounds like one more vowel (yeh-hi-ge),
+ * whatever it's given, so its recording is edited: from `from` to `to`, in seconds into what Azure
+ * sends, the ה becomes WHISPER of breath. Chosen by ear from several tries. Time them again if VOICE or SPEED changes.
+ */
+const WHISPERED = {
+  'יֶהְגֶּה': { from: 0.455, to: 0.575 },
+  'יֶהְגּוּ': { from: 0.465, to: 0.595 },
+};
+/** How long a whispered ה is, in seconds. */
+const WHISPER = 0.06;
 
 /** The words to record, by group. Each is { text: pointed Hebrew, name: a transliteration for the file name (optional) }. */
 const WORDS = {
@@ -238,9 +495,9 @@ function run(cmd, args, input) {
 }
 
 /** The request for one word: each Hebrew word in it with its own sounds. */
-function ssml({ text, sounds }) {
+function ssml({ text, sounds, given }) {
   const words = text.split(' ');
-  const said = sounds.split(' ');
+  const said = given ? [given] : sounds.split(' ');
   if (words.length !== said.length) throw new Error(`SOUNDS for ${text} needs one group of sounds for each of its ${words.length} words`);
   const body = words.map((w, i) => `<phoneme alphabet="ipa" ph="${said[i]}">${w}</phoneme>`).join(' ');
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="he-IL"><voice name="${VOICE}"><prosody rate="${SPEED}">${body}</prosody></voice></speak>`;
@@ -282,9 +539,65 @@ function trim(pcm, text) {
   return pcm.subarray(start * 2, end * 2);
 }
 
+/** The same sound as breath: how loud it is at each pitch, in short windows, with none of the voice's hum. */
+function whisper(x) {
+  const N = 192;
+  const HOP = N / 4;
+  const window = Float64Array.from({ length: N }, (_, n) => 0.5 - 0.5 * Math.cos((2 * Math.PI * n) / (N - 1)));
+  const y = new Float64Array(x.length);
+  const weight = new Float64Array(x.length);
+  // The same noise every time, so recording a word again gives the same file.
+  let seed = 3;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let at = 0; at + N <= x.length; at += HOP) {
+    for (let k = 0; k <= N / 2; k++) {
+      const step = (2 * Math.PI * k) / N;
+      let re = 0;
+      let im = 0;
+      for (let n = 0; n < N; n++) {
+        re += x[at + n] * window[n] * Math.cos(step * n);
+        im -= x[at + n] * window[n] * Math.sin(step * n);
+      }
+      const size = (Math.hypot(re, im) * (k === 0 || k === N / 2 ? 1 : 2)) / N;
+      const phase = 2 * Math.PI * random();
+      for (let n = 0; n < N; n++) y[at + n] += size * Math.cos(step * n + phase) * window[n];
+    }
+    for (let n = 0; n < N; n++) weight[at + n] += window[n] ** 2;
+  }
+  return y.map((v, i) => v / Math.max(weight[i], 1e-3));
+}
+
+/** The samples with the hummed ה between `from` and `to` whispered, and shorter. */
+function whisperHe(pcm, { from, to }) {
+  const x = Float64Array.from({ length: Math.floor(pcm.length / 2) }, (_, i) => pcm.readInt16LE(i * 2));
+  const at = (seconds) => Math.floor(seconds * SAMPLE_RATE);
+  // Each piece fades into the next.
+  const fade = at(0.018);
+  const margin = 400;
+  const length = at(WHISPER) + 2 * fade;
+  const breath = whisper(x.subarray(at(from) - margin, at(from) + length + margin)).subarray(margin, margin + length);
+  // Breath has little in the lows: take most of them out, make up for it, and let it die away.
+  const lows = (i) => breath.subarray(Math.max(0, i - 12), i + 12).reduce((sum, v) => sum + v, 0) / 24;
+  const he = breath.map((v, i) => (v - 0.75 * lows(i)) * 1.58 * (1 - (0.55 * i) / (length - 1)));
+
+  const rest = x.subarray(at(to) - fade);
+  const y = new Float64Array(at(from) + length - fade + rest.length);
+  const up = (i) => Math.sin((Math.PI / 2) * Math.min(1, i / (fade - 1)));
+  const add = (piece, start, fadeIn, fadeOut) =>
+    piece.forEach((v, i) => (y[start + i] += v * (fadeIn ? up(i) : 1) * (fadeOut ? up(piece.length - 1 - i) : 1)));
+  add(x.subarray(0, at(from) + fade), 0, false, true);
+  add(he, at(from), true, true);
+  add(rest, at(from) + length - fade, true, false);
+
+  const out = Buffer.alloc(y.length * 2);
+  y.forEach((v, i) => out.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(v))), i * 2));
+  return out;
+}
+
 /** Record one word to public/audio/words/<file>. */
 async function record(word) {
-  const pcm = trim(await synthesize(word), word.text);
+  const sent = await synthesize(word);
+  const pcm = trim(word.whispered ? whisperHe(sent, word.whispered) : sent, word.text);
   const input = ['-f', 's16le', '-ar', String(SAMPLE_RATE), '-ac', '1', '-i', 'pipe:0'];
   run('ffmpeg', ['-v', 'error', '-y', ...input, '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', join(OUT, word.file)], pcm);
 }
@@ -308,14 +621,17 @@ function parseArgs(argv) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const soundsOf = new Map(Object.entries(SOUNDS).map(([text, sounds]) => [nfc(text), sounds]));
+  const byWord = (map) => new Map(Object.entries(map).map(([text, sounds]) => [nfc(text), sounds]));
+  const soundsOf = byWord(SOUNDS);
+  const givenFor = byWord(GIVEN);
+  const whisperedIn = byWord(WHISPERED);
 
   // Every word, once each, with its file.
   const words = new Map();
   for (const group of Object.values(WORDS)) {
     for (const { text, name } of await group()) {
       const key = nfc(text);
-      if (!words.has(key)) words.set(key, { text: key, sounds: soundsOf.get(key), file: await fileName(key, name) });
+      if (!words.has(key)) words.set(key, { text: key, sounds: soundsOf.get(key), given: givenFor.get(key), whispered: whisperedIn.get(key), file: await fileName(key, name) });
     }
   }
   // A word on the command line is pointed Hebrew, a file name, or the name before its hash (dalet: both Dalets).
@@ -328,7 +644,7 @@ async function main() {
   const sources = readJson(SOURCES);
   const isCurrent = (w) => {
     const s = sources[w.file];
-    return s && s.text === w.text && s.sounds === w.sounds && s.voice === VOICE && s.speed === SPEED && existsSync(join(OUT, w.file));
+    return s && s.text === w.text && s.sounds === w.sounds && s.given === w.given && isDeepStrictEqual(s.whispered, w.whispered) && s.voice === VOICE && s.speed === SPEED && existsSync(join(OUT, w.file));
   };
 
   if (opts.list) {
@@ -359,9 +675,9 @@ async function main() {
     for (const w of words.values()) {
       const redo = opts.only.length ? picked(w) : opts.all || !isCurrent(w);
       if (redo) {
-        console.log(`recording ${w.file.padEnd(24)} ${w.text}  ${w.sounds}`);
+        console.log(`recording ${w.file.padEnd(24)} ${w.text}  ${w.given ?? w.sounds}`);
         await record(w);
-        sources[w.file] = { text: w.text, sounds: w.sounds, voice: VOICE, speed: SPEED };
+        sources[w.file] = { text: w.text, sounds: w.sounds, given: w.given, whispered: w.whispered, voice: VOICE, speed: SPEED };
         recorded++;
       }
       if (existsSync(join(OUT, w.file))) manifest[w.text] = `${DIR}/${w.file}`;

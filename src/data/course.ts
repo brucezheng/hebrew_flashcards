@@ -117,8 +117,12 @@ interface SectionOrder {
 /** The words Sight Reading reads: Genesis 1 and Psalm 2 (Genesis 1 alone has no ס). */
 const SIGHT_READING = mergeWordBanks(GENESIS_1, PSALM_2);
 
-/** The words Sight Reading Syllables reads: those of Sight Reading Vowels' that are in syllableReadingWords.json, the ones recorded for it. */
-const SYLLABLE_READING_WORDS = VOWEL_WORDS.filter((w) => Object.keys(READING_WORDS).some((word) => nfc(word) === nfc(w.word)));
+/**
+ * The words Sight Reading Syllables reads: those of Sight Reading Vowels 2's that are in syllableReadingWords.json, the ones
+ * recorded for it. That file writes a word as the text does, so a kamats katan (\u05C7 in the bank) is a Kamats.
+ */
+const RECORDED = new Set(Object.keys(READING_WORDS).map(nfc));
+const SYLLABLE_READING_WORDS = [...VOWEL_WORDS, ...EXCEPTION_WORDS].filter((w) => RECORDED.has(nfc(w.word.replace('\u05C7', '\u05B8'))));
 
 const OUTLINE: SectionOrder[] = [
   {
@@ -213,9 +217,9 @@ const OUTLINE: SectionOrder[] = [
           // Patah, and not the divine name, which isn't read by its letters). 25 words a round (SPLIT_ROUND_SIZE), with a mix of Shevas, doubled letters and neither (splitRound).
           // It has less to give round after round than sight reading, so it takes three rounds to complete.
           { id: 'syllable-splitting', kind: 'words', vowels: true, split: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS]), roundsToComplete: 3, requires: 'transliteration' },
-          // Reading whole words again, now a syllable at a time, and hearing each after it's answered. For now its bank is one round's words
-          // (SYLLABLE_READING_WORDS), so every round asks all of them; each word needs a recording and its syllables' times before it joins.
-          { id: 'sight-reading-syllables', kind: 'words', vowels: true, bySyllable: true, words: glossed(SYLLABLE_READING_WORDS), roundSize: SYLLABLE_READING_WORDS.length, wordOrder: 'shuffled', requires: 'transliteration' },
+          // Reading whole words again, now a syllable at a time, and hearing each after it's answered. It asks the same words as Syllable Splitting,
+          // 25 a round, common ones more often, like Sight Reading Vowels. Each word needs a recording and its syllables' times before it joins (SYLLABLE_READING_WORDS).
+          { id: 'sight-reading-syllables', kind: 'words', vowels: true, bySyllable: true, words: glossed(SYLLABLE_READING_WORDS), roundSize: 25, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
         ],
       },
     ],

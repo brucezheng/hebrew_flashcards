@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { demoSplitWord } from '../components/SyllableSplit';
+import READING_WORDS from '../data/syllableReadingWords.json';
+import { nfc } from '../engine/hebrew';
 import { syllablesIn } from '../engine/syllables';
 import { SYLLABLE_TIMES, syllableAt } from './syllableTimes';
 
+/** How many syllables a word has: Sight Reading Syllables' by its list, a lesson's by how it splits. */
+const listed = new Map(Object.entries(READING_WORDS).map(([word, split]) => [nfc(word), split.split('-').length]));
+const count = (word: string) => listed.get(word) ?? syllablesIn(demoSplitWord(word)!).length;
+
 describe('syllable times', () => {
   it.each([...SYLLABLE_TIMES])('%s has a time for each syllable, in order', (word, starts) => {
-    expect(starts).toHaveLength(syllablesIn(demoSplitWord(word)!).length);
+    expect(starts).toHaveLength(count(word));
     expect(starts).toEqual([...new Set(starts)].sort((a, b) => a - b));
   });
 
