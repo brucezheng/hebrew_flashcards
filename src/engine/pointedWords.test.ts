@@ -7,7 +7,7 @@ import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import { findFurtiveSwap, findPointedMixUp, findVowelSlip, isDivineNameSpelledOut, isLettersOnly } from './pointedWords';
-import { isRight, lookAlikeKey, mixUpPairs, mixUpReading, plannedRounds, readLetters, type WordItem, type WordLetter } from './words';
+import { isRight, lookAlikeKey, mixUpPairs, mixUpReading, plannedRounds, readLetters, shownReadings, type WordItem, type WordLetter } from './words';
 
 const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'sight-reading-vowels')!;
 /** A bank word, by how it's written in the text (each item shows it without the marks it hides). */
@@ -28,7 +28,7 @@ describe('the Sight Reading Vowels word bank', () => {
 
   it('marks every Sheva as vocal, silent or either', () => {
     for (const { word: w, shevas } of VOWEL_WORDS) {
-      expect(shevas, w).toMatch(/^[vsm]*$/);
+      expect(shevas, w).toMatch(/^[vsme]*$/);
       expect(shevas.length, w).toBe([...w].filter((c) => c === SHEVA).length);
     }
   });
@@ -36,7 +36,7 @@ describe('the Sight Reading Vowels word bank', () => {
   it('shows a vocal Sheva and hides a silent one', () => {
     lesson.words.forEach((w, i) => {
       const { shevas } = VOWEL_WORDS[i];
-      expect([...w.word].filter((c) => c === SHEVA).length, w.word).toBe(shevas.replace(/s/g, '').length);
+      expect([...w.word].filter((c) => c === SHEVA).length, w.word).toBe(shevas.replace(/[se]/g, '').length);
     });
   });
 
@@ -110,6 +110,17 @@ describe('reading a word with its vowels', () => {
   it('takes a Sheva marked "either" typed or left out', () => {
     expect(isRight(word('שֹׁפְטֵי'), 'shofete')).toBe(true);
     expect(isRight(word('שֹׁפְטֵי'), 'shofte')).toBe(true);
+  });
+
+  it('hides a silent Sheva some readers say, and takes it typed or left out', () => {
+    expect(nfc(word('מַלְכֵי').word)).toBe(nfc('מַלכֵי'));
+    expect(word('מַלְכֵי').translit).toBe('malkhe');
+    expect(isRight(word('מַלְכֵי'), 'malkhe')).toBe(true);
+    expect(isRight(word('מַלְכֵי'), 'malekhe')).toBe(true);
+    expect(isRight(word('מַלְכִּי'), 'maleki')).toBe(false);
+    // Nothing on the page explains the e, so the ל is shown as l only; a said Sheva often left out shows both.
+    expect(shownReadings(word('מַלְכֵי').letters[1])).toEqual(['l']);
+    expect(shownReadings(word('שֹׁפְטֵי').letters[1])).toEqual(['fe', 'f']);
   });
 
   it('hides the silent Sheva after a stressed long vowel', () => {

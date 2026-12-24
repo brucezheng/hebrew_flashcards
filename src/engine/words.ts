@@ -17,6 +17,8 @@ export interface WordLetter {
   translit: string;
   /** Other transliterations that are just as right: ['v'] for ב (b or v). */
   also?: string[];
+  /** Those of its transliterations that are right but not shown, since nothing on the page explains them: ['le'] for the ל of מַלְכֵי, whose hidden silent Sheva some readers say. */
+  unshown?: string[];
   /** How to say it, as the lessons teach it ('b as in "boy" or v as in "vine"' for ב). Set by letterTable. */
   sound?: string;
   /** Pointed Hebrew name, as the lessons teach it, for audio. Set by letterTable. */
@@ -49,7 +51,7 @@ export interface PointedPart {
   letter: WordLetter;
   /** Its vowel mark, if it has one that's said. */
   vowel?: { sign: string; name: string; translit: string };
-  /** Every way its vowel is typed: [''] for none, ['e', ''] for a Sheva that's often not said. */
+  /** Every way its vowel is typed: [''] for none, ['e', ''] for a Sheva that's often not said, ['', 'e'] for a silent one some readers say. */
   sounds: string[];
   /** A furtive Patah: said before its letter, not after (רוּחַ `ruaẖ`). */
   furtive?: boolean;
@@ -63,6 +65,9 @@ export interface PointedPart {
 export function readingsOf(letter: Pick<WordLetter, 'translit' | 'also'>): string[] {
   return [letter.translit, ...(letter.also ?? [])];
 }
+
+/** The ways of writing a letter to show the learner: all but the ones that are only accepted. */
+export const shownReadings = (letter: Pick<WordLetter, 'translit' | 'also' | 'unshown'>): string[] => readingsOf(letter).filter((r) => !letter.unshown?.includes(r));
 
 /**
  * The letter a bare ש is read as: Shin, which the lessons teach as sh or s

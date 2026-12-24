@@ -196,10 +196,11 @@ describe('a letter with a Sheva', () => {
     expect(shevaQuestion(mavdil)).toEqual({ word: mavdil, at: 1, reason: 'short' });
     expect(() => shevaQuestion(yishretsu)).toThrow(/more than one letter with a Sheva/);
     expect(() => shevaQuestion(word('אָדָם'))).toThrow(/no letter with a Sheva/);
-    // After a long vowel, and one often left unsaid.
+    // After a short vowel it's silent, even where some readers say it.
+    expect(isVocal(shevaQuestion(word('מַלְכֵי')))).toBe(false);
+    // After a long vowel.
     expect(() => shevaQuestion(word('שֹׁפְטֵי'))).toThrow(/rules don't settle it/);
     expect(() => shevaQuestion(word('לָיְלָה'))).toThrow(/rules don't settle it/);
-    expect(() => shevaQuestion(word('מַלְכֵי'))).toThrow(/rules don't settle it/);
   });
 
   it('gets a split note on its Sheva', () => {

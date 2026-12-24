@@ -15,18 +15,20 @@ import type { WordBankEntry } from '../engine/types';
 // listed once, with both counts (a test checks).
 //
 // The third item says, for each Sheva in the word in reading order, whether it
-// is said (v, vocal), not said (s, silent), or said by the rules but often not
-// in practice (m: shown, and typed `e` or left out, both right). It was worked out by the usual rules
+// is said (v, vocal), not said (s, silent), said by the rules but often not in
+// practice (m: shown, and typed `e` or left out, both right), or not said, but
+// said by some readers (e: hidden like an s, and typed `e` or left out, both right). It was worked out by the usual rules
 // and then checked by hand: a Sheva under a word's first letter, the second of
 // two, or under a doubled letter is vocal; one at the end of a word, the first
 // of two, or after a short vowel is silent; one after a long vowel (Kamats,
 // Tsere, Holam, a vowel letter) is vocal, unless that vowel's syllable has the
-// stress: לָיְלָה is said láy-la, so its Sheva is silent. Where a ב ג ד כ פ ת
-// right after the Sheva has no dagesh, the Sheva was said, so it's vocal
-// whatever the vowel before it (מַלְכֵי malekhe, וַיְבָרֶךְ vayevarekh). Those, and
-// the ones after a long vowel (שֹׁפְטֵי shofete), are the m's: most people say
-// them as silent (malkhe, shofte), so that's right too. A test checks that every
-// Sheva has one.
+// stress: לָיְלָה is said láy-la, so its Sheva is silent. The ones after a long
+// vowel (שֹׁפְטֵי shofete) are the m's: most people say them as silent (shofte),
+// so that's right too. The e's come after a short vowel, but the ב ג ד כ פ ת
+// right after them has no dagesh, since a vowel used to come before it (מַלְכֵי
+// malkhe, וַיְבָרֶךְ vayvarekh). They're silent, as Silent Sheva teaches, but some
+// readers say them (malekhe, vayevarekh), so that's right too. A test checks
+// that every Sheva has one.
 //
 // Left out, as the practice can't read them right yet: words with a furtive
 // Patah, said before its letter (רוּחַ ruaẖ, רָקִיעַ rakia); words with a
@@ -48,7 +50,7 @@ const WORDS: [word: string, count: number, shevas: string][] = [
   ['הַיָּם', 2, ''], ['לָכֶם', 2, ''], ['אָרֶץ', 2, ''], ['הַמָּיִם', 2, ''], ['הַחֹשֶׁךְ', 2, 's'],
   ['מִתַּחַת', 2, ''], ['זַרְעוֹ', 2, 's'], ['וְהָיוּ', 2, 'v'], ['וּרְבוּ', 2, 'v'], ['אַשְׁרֵי', 2, 's'],
   ['גוֹיִם', 2, ''], ['וַיַּבְדֵּל', 2, 's'], ['לְהָאִיר', 2, 'v'], ['הַמָּאוֹר', 2, ''],
-  ['הַשָּׁמָיִם', 2, ''], ['וַיִּבְרָא', 2, 's'], ['הָרֹמֶשֶׂת', 2, ''], ['וַיְבָרֶךְ', 2, 'ms'],
+  ['הַשָּׁמָיִם', 2, ''], ['וַיִּבְרָא', 2, 's'], ['הָרֹמֶשֶׂת', 2, ''], ['וַיְבָרֶךְ', 2, 'es'],
   ['וּמִלְאוּ', 2, 's'], ['וּבְעוֹף', 2, 'v'], ['הַגְּדֹלִים', 2, 'v'], ['לְמֶמְשֶׁלֶת', 2, 'vs'],
   ['צַדִּיקִים', 2, ''], ['דֶּרֶךְ', 2, 's'], ['אֵת', 1, ''], ['כֵּן', 1, ''], ['אָז', 1, ''], ['הַר', 1, ''], ['חֹק', 1, ''],
   ['בַר', 1, ''], ['פֶּן', 1, ''], ['תֹהוּ', 1, ''], ['מַיִם', 1, ''], ['מֵעַל', 1, ''], ['שֵׁנִי', 1, ''],
@@ -65,24 +67,24 @@ const WORDS: [word: string, count: number, shevas: string][] = [
   ['מָקוֹם', 1, ''], ['יַמִּים', 1, ''], ['תַּדְשֵׁא', 1, 's'], ['מְאֹרֹת', 1, 'v'], ['לְאֹתֹת', 1, 'v'],
   ['הַגָּדֹל', 1, ''], ['הַקָּטֹן', 1, ''], ['וַיִּתֵּן', 1, ''], ['בַּיּוֹם', 1, ''], ['וְעוֹף', 1, 'v'],
   ['הַחַיָּה', 1, ''], ['שָׁרְצוּ', 1, 'm'], ['לֵאמֹר', 1, ''], ['בָּאָרֶץ', 1, ''], ['תּוֹצֵא', 1, ''],
-  ['בְּהֵמָה', 1, 'v'], ['וָרֶמֶשׂ', 1, ''], ['נַעֲשֶׂה', 1, ''], ['בִדְגַת', 1, 'm'], ['הָרֶמֶשׂ', 1, ''],
-  ['הָרֹמֵשׂ', 1, ''], ['הָאָדָם', 1, ''], ['בְּצֶלֶם', 1, 'v'], ['וּרְדוּ', 1, 'v'], ['בִּדְגַת', 1, 'm'],
+  ['בְּהֵמָה', 1, 'v'], ['וָרֶמֶשׂ', 1, ''], ['נַעֲשֶׂה', 1, ''], ['בִדְגַת', 1, 'e'], ['הָרֶמֶשׂ', 1, ''],
+  ['הָרֹמֵשׂ', 1, ''], ['הָאָדָם', 1, ''], ['בְּצֶלֶם', 1, 'v'], ['וּרְדוּ', 1, 'v'], ['בִּדְגַת', 1, 'e'],
   ['נָתַתִּי', 1, ''], ['יִהְיֶה', 1, 's'], ['וּלְכֹל', 1, 'v'], ['רוֹמֵשׂ', 1, ''], ['וְהִנֵּה', 1, 'v'],
   ['הַשִּׁשִּׁי', 1, ''], ['הָאִישׁ', 1, ''], ['בַּעֲצַת', 1, ''], ['לֵצִים', 1, ''], ['חֶפְצוֹ', 1, 's'],
-  ['יֶהְגֶּה', 1, 's'], ['יוֹמָם', 1, ''], ['וְהָיָה', 1, 'v'], ['שָׁתוּל', 1, ''], ['פַּלְגֵי', 1, 'm'],
+  ['יֶהְגֶּה', 1, 's'], ['יוֹמָם', 1, ''], ['וְהָיָה', 1, 'v'], ['שָׁתוּל', 1, ''], ['פַּלְגֵי', 1, 'e'],
   ['פִּרְיוֹ', 1, 's'], ['בְּעִתּוֹ', 1, 'v'], ['יִבּוֹל', 1, ''], ['יַעֲשֶׂה', 1, ''], ['יָקֻמוּ', 1, ''],
   ['בַּעֲדַת', 1, ''], ['וְדֶרֶךְ', 1, 'vs'], ['תֹּאבֵד', 1, ''], ['רָגְשׁוּ', 1, 'm'], ['יֶהְגּוּ', 1, 's'],
-  ['מַלְכֵי', 1, 'm'], ['מִמֶּנּוּ', 1, ''], ['יוֹשֵׁב', 1, ''], ['יִשְׂחָק', 1, 's'], ['אֲדֹנָי', 1, ''],
+  ['מַלְכֵי', 1, 'e'], ['מִמֶּנּוּ', 1, ''], ['יוֹשֵׁב', 1, ''], ['יִשְׂחָק', 1, 's'], ['אֲדֹנָי', 1, ''],
   ['יִלְעַג', 1, 's'], ['יְדַבֵּר', 1, 'v'], ['בְאַפּוֹ', 1, 'v'], ['וַאֲנִי', 1, ''], ['מַלְכִּי', 1, 's'],
   ['צִיּוֹן', 1, ''], ['מִמֶּנִּי', 1, ''], ['אַפְסֵי', 1, 's'], ['תְּרֹעֵם', 1, 'v'], ['בְּשֵׁבֶט', 1, 'v'],
   ['בַּרְזֶל', 1, 's'], ['כִּכְלִי', 1, 's'], ['יוֹצֵר', 1, ''], ['וְעַתָּה', 1, 'v'], ['שֹׁפְטֵי', 1, 'm'],
-  ['עִבְדוּ', 1, 'm'], ['נַשְּׁקוּ', 1, 'v'], ['יֶאֱנַף', 1, ''], ['יִבְעַר', 1, 's'], ['כִּמְעַט', 1, 's'],
+  ['עִבְדוּ', 1, 'e'], ['נַשְּׁקוּ', 1, 'v'], ['יֶאֱנַף', 1, ''], ['יִבְעַר', 1, 's'], ['כִּמְעַט', 1, 's'],
   ['חוֹסֵי', 1, ''], ['וְהָאָרֶץ', 1, 'v'], ['מְרַחֶפֶת', 1, 'v'], ['וְלַחֹשֶׁךְ', 1, 'vs'],
   ['מַבְדִּיל', 1, 's'], ['וְתֵרָאֶה', 1, 'v'], ['הַיַּבָּשָׁה', 1, ''], ['לַיַּבָּשָׁה', 1, ''],
   ['לְמִינוֹ', 1, 'v'], ['וַתּוֹצֵא', 1, ''], ['שְׁלִישִׁי', 1, 'v'], ['הַלָּיְלָה', 1, 's'],
   ['וְשָׁנִים', 1, 'v'], ['הַמְּאֹרֹת', 1, 'v'], ['הַלַּיְלָה', 1, 's'], ['וְלִמְשֹׁל', 1, 'vs'],
   ['רְבִיעִי', 1, 'v'], ['יִשְׁרְצוּ', 1, 'sv'], ['יְעוֹפֵף', 1, 'v'], ['בַּיַּמִּים', 1, ''],
-  ['וְהָעוֹף', 1, 'v'], ['חֲמִישִׁי', 1, ''], ['וְחַיְתוֹ', 1, 'vm'], ['הַבְּהֵמָה', 1, 'v'],
+  ['וְהָעוֹף', 1, 'v'], ['חֲמִישִׁי', 1, ''], ['וְחַיְתוֹ', 1, 've'], ['הַבְּהֵמָה', 1, 'v'],
   ['הָאֲדָמָה', 1, ''], ['וְיִרְדּוּ', 1, 'vs'], ['בְּצַלְמוֹ', 1, 'vs'], ['וּנְקֵבָה', 1, 'v'],
   ['וְכִבְשֻׁהָ', 1, 'vs'], ['וּבְדֶרֶךְ', 1, 'vs'], ['חַטָּאִים', 1, ''], ['בְּתוֹרַת', 1, 'v'],
   ['וָלָיְלָה', 1, 's'], ['וְעָלֵהוּ', 1, 'v'], ['תִּדְּפֶנּוּ', 1, 'v'], ['בַּמִּשְׁפָּט', 1, 's'],

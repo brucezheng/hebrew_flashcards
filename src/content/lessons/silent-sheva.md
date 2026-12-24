@@ -89,6 +89,8 @@ Look at the ד in מַבְדִּיל `mavdil`. The silent Sheva before it alread
 
 That makes a handy clue. When ב, ג, ד, כ, פ or ת right after a Sheva has a dagesh, the Sheva is silent.
 
+It doesn't work the other way around, though. מַלְכֵי `malkhe` "kings of" has no dagesh in its כ, but the Sheva is still silent.
+
 Now let's practice these rules!
 
 ## Syllable Split

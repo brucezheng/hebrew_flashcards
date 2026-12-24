@@ -3,7 +3,7 @@ import { findCopy, ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { HET, HET_SHORTCUT, hasHet, hasHetShortcut, isDesktop, isHetTipOff, shouldShowHetTip, turnOffHetTip, typeHetShortcut } from '../engine/hetShortcut';
 import { isMark, stripPoints } from '../engine/hebrew';
-import { lookAlikeKey, normalizeAnswer, readingsOf, type MixUp, type WordLetter } from '../engine/words';
+import { lookAlikeKey, normalizeAnswer, readingsOf, shownReadings, type MixUp, type WordLetter } from '../engine/words';
 import { He } from './Hebrew';
 import { isTypingTarget } from './StudySession';
 
@@ -263,7 +263,7 @@ export function YodNote() {
 export function LetterRef({ letter }: { letter: WordLetter }) {
   return (
     <>
-      <He className="inline-he">{letter.letter}</He> ({letter.name} <span className="word-translit">{readingsOf(letter).join('/')}</span>)
+      <He className="inline-he">{letter.letter}</He> ({letter.name} <span className="word-translit">{shownReadings(letter).join('/')}</span>)
     </>
   );
 }

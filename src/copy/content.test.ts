@@ -117,6 +117,10 @@ describe('content files', () => {
     }
     expect(demos, 'a syllables demo in the lessons').toBeGreaterThan(0);
     expect(demoSplitWord('שָׁלוֹם')).toBeNull();
+    // A Sheva after a short vowel is silent, as Silent Sheva teaches, even one some readers say.
+    expect(demoSplitWord('מַלְכֵי')?.translit).toBe('malkhe');
+    expect(demoSplitWord('וַיְבָרֶךְ')?.translit).toBe('vayvarekh');
+    expect(demoSplitWord('שֹׁפְטֵי')?.translit).toBe('shofete');
   });
 
   it('spell the abjad steps\' sentence the same way at every step', () => {
