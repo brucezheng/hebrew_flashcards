@@ -16,8 +16,8 @@
 // marks the practice hides left out. Every letter there has a mark, so none stays red.
 //
 // `&syllables=yes` reads a word from the same banks the way Sight Reading Syllables
-// does: every mark shown, a syllable at a time (רֵא re), and the syllables come
-// together with a hyphen popping in between them, be-re-shit. Its Listen button
+// does: every mark shown, a syllable at a time (הִים him), and the syllables come
+// together with a hyphen fading in between them, e-lo-him. Its Listen button
 // says the word, each syllable lighting up as it's said. Not for a word with a
 // doubled letter, which would have to be in two syllables at once.
 
@@ -220,19 +220,8 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
     });
     const landed = joinStart + (outEls.length - 1) * FLY_STEP + FLY;
     add(arrow, [{ opacity: 0, transform: 'translateY(-0.5em)' }, { opacity: 1, transform: 'none' }], landed - 200, 400);
-    // Then the hyphens pop in between the syllables: big at first, then down to size.
-    hyphenEls.forEach((el, i) =>
-      add(
-        el,
-        [
-          { transform: 'scale(0)', opacity: 0, offset: 0 },
-          { transform: 'scale(1.8)', opacity: 1, offset: 0.55 },
-          { transform: 'none', opacity: 1, offset: 1 },
-        ],
-        landed + i * HYPHEN_STEP,
-        HYPHEN,
-      ),
-    );
+    // Then the hyphens fade in between the syllables.
+    hyphenEls.forEach((el, i) => add(el, [{ opacity: 0 }, { opacity: 1 }], landed + i * HYPHEN_STEP, HYPHEN));
 
     animations.current = run;
     setWaiting(false);
