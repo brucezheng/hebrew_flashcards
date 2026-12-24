@@ -79,7 +79,7 @@ import { PracticeTarget } from './PracticeTarget';
 import { Confetti } from './Confetti';
 import { useUnlockAll } from './DevChips';
 import { StreakUp } from './Streak';
-import { SyllableReadingSession } from './SyllableReading';
+import { AutoPlayCard, SyllableReadingSession } from './SyllableReading';
 import { OpenClosedSession, SyllableSplitSession } from './SyllableSplit';
 import { SPLIT_ROUND_SIZE, splitRound } from '../engine/syllables';
 import { DoubledOrNotSession, VocalOrSilentSession } from './DoubledOrNot';
@@ -699,6 +699,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         {lesson.kind === 'reading' && pageCount > 1 && <p className="muted small">Page 1 of {pageCount}</p>}
         {lesson.rounds && <PracticeProgress lesson={lesson} record={record} completed={completed} />}
         <Markdown copy={lesson.intro} className="prose" />
+        {lesson.rounds?.bySyllable && <AutoPlayCard />}
         <div className="row">
           <button type="button" className="primary" onClick={forward}>
             {startLabel} <kbd>Enter</kbd>

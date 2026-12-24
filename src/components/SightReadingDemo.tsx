@@ -14,15 +14,27 @@
 // or one of the exceptions Sight Reading Vowels 2 adds (src/data/exceptionWords.ts),
 // the way those practices do: a letter and its vowel at a time (הַ ha), with the
 // marks the practice hides left out. Every letter there has a mark, so none stays red.
+//
+// `&syllables=yes` reads a word from the same banks the way Sight Reading Syllables
+// does: every mark shown, a syllable at a time (רֵא re), and the syllables come
+// together with a hyphen popping in between them, be-re-shit. Its Listen button
+// says the word, each syllable lighting up as it's said. Not for a word with a
+// doubled letter, which would have to be in two syllables at once.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { speaker } from '../audio/speaker';
+import { syllableAt } from '../audio/syllableTimes';
+import { useSpeaker } from '../audio/useSpeaker';
+import { ui } from '../copy/content';
 import { courseLetters as alphabet, vowels } from '../data/alphabet';
 import { EXCEPTION_WORDS } from '../data/exceptionWords';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { isMark, nfc } from '../engine/hebrew';
 import { pointedWordItem } from '../engine/pointedWords';
+import { splitWord, syllablesIn } from '../engine/syllables';
 import { letterTable, wordItem, type WordItem } from '../engine/words';
 import type { DemoProps } from './demos';
+import { SpeakerIcon } from './Hebrew';
 
 const WORD = 'אלהים';
 /** Read as their own card, one sound, once a word has marks: ב is then v. */
@@ -38,9 +50,12 @@ const RISE = 700; // up to the top
 const SPREAD = 600; // apart into one letter per column
 const SOUND_START = HOLD + RISE + SPREAD + 250;
 const SOUND_STEP = 450; // one letter's sound after another, right to left
+const SYLLABLE_STEP = 650; // a syllable takes longer to read than a letter
 const SOUND = 400;
 const FLY = 800; // each sound down into the typed word
 const FLY_STEP = 180; // one after another, in reading order
+const HYPHEN = 450; // the hyphens, once the syllables have landed
+const HYPHEN_STEP = 200;
 const EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
 
 interface Box {
@@ -73,13 +88,39 @@ export function demoWordItem(word: string, withVowels = false, everyMark = false
   }
 }
 
+/** What the demo reads at a time, right to left: a letter (with its vowel), or a syllable. */
+interface Column {
+  form: string;
+  translit: string;
+  /** Red all along: a letter with a mark, in a word read without its vowels. */
+  marked: boolean;
+}
+
+/** A word from Sight Reading Vowels' bank or the exceptions a syllable at a time, or null if it can't be shown that way. */
+export function demoSyllables(word: string): Column[] | null {
+  const item = demoWordItem(nfc(word), true, true);
+  if (!item) return null;
+  try {
+    const columns = syllablesIn(splitWord(item)).map((s) => ({ form: s.form, translit: s.translit, marked: false }));
+    // A doubled letter is in two syllables, so they no longer spell the word it starts as.
+    return nfc(columns.map((c) => c.form).join('')) === nfc(word) ? columns : null;
+  } catch {
+    return null;
+  }
+}
+
+const letterColumns = (item: WordItem): Column[] => item.letters.map((l) => ({ form: l.letter, translit: l.translit, marked: !item.pointed && hasMark(l.letter) }));
+
 export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Partial<Pick<DemoProps, 'params'>>) {
   const word = nfc(params?.word ?? WORD);
   const withVowels = params?.vowels === 'yes';
+  const syllables = useMemo(() => (params?.syllables === 'yes' ? demoSyllables(word) : null), [word, params?.syllables]);
   // A word it can't read falls back to the default rather than breaking the page (a test checks the lessons' words).
-  const item = useMemo(() => demoWordItem(word, withVowels) ?? demoWordItem(WORD)!, [word, withVowels]);
-  // Red all along: a letter with a mark, in a word read without its vowels.
-  const marked = useCallback((letter: string) => !item.pointed && hasMark(letter), [item]);
+  const columns = useMemo(() => syllables ?? letterColumns(demoWordItem(word, withVowels) ?? demoWordItem(WORD)!), [syllables, word, withVowels]);
+  const step = syllables ? SYLLABLE_STEP : SOUND_STEP;
+  /** The syllable being said, while the word plays. */
+  const [saying, setSaying] = useState<number | null>(null);
+  const playable = useSpeaker().canPlay(word);
   const stage = useRef<HTMLDivElement>(null);
   // Waiting to play: the stage is hidden so the finished picture doesn't flash first.
   const [waiting, setWaiting] = useState(canAnimate);
@@ -99,6 +140,7 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
     const ghostEls = all('.sr-ghost span');
     const soundEls = all('.sr-sound');
     const outEls = all('.sr-out span');
+    const hyphenEls = all('.sr-hyphen');
     const arrow = root.querySelector('.sr-arrow');
     // Where things end up is where they are now; measure before anything moves.
     const letterBoxes = letterEls.map(box);
@@ -139,11 +181,11 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
       );
     });
 
-    // Each letter, from the right, turns red while its sound appears under it.
+    // Each letter (or syllable), from the right, turns red while its sound appears under it.
     // A letter with a mark is red all along, so it only gets its sound.
     letterEls.forEach((el, i) => {
-      const at = SOUND_START + i * SOUND_STEP;
-      if (!marked(item.letters[i].letter)) add(
+      const at = SOUND_START + i * step;
+      if (!columns[i].marked) add(
         el,
         [
           { color: ink, offset: 0 },
@@ -159,7 +201,7 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
 
     // The sounds come together below, in reading order: ' first, though it started on the right.
     // The arrow joins them once they've landed, so nothing flies across it.
-    const joinStart = SOUND_START + item.letters.length * SOUND_STEP + 300;
+    const joinStart = SOUND_START + columns.length * step + 300;
     outEls.forEach((el, i) => {
       const from = soundBoxes[i];
       const to = outBoxes[i];
@@ -178,10 +220,34 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
     });
     const landed = joinStart + (outEls.length - 1) * FLY_STEP + FLY;
     add(arrow, [{ opacity: 0, transform: 'translateY(-0.5em)' }, { opacity: 1, transform: 'none' }], landed - 200, 400);
+    // Then the hyphens pop in between the syllables: big at first, then down to size.
+    hyphenEls.forEach((el, i) =>
+      add(
+        el,
+        [
+          { transform: 'scale(0)', opacity: 0, offset: 0 },
+          { transform: 'scale(1.8)', opacity: 1, offset: 0.55 },
+          { transform: 'none', opacity: 1, offset: 1 },
+        ],
+        landed + i * HYPHEN_STEP,
+        HYPHEN,
+      ),
+    );
 
     animations.current = run;
     setWaiting(false);
-  }, [item, marked]);
+  }, [columns, step]);
+
+  /** Say the word over the finished picture, each syllable lighting up as it's said. */
+  const listen = () => {
+    for (const a of animations.current) a.finish();
+    setWaiting(false);
+    speaker.speakTimed(word, (seconds) => setSaying(seconds === null ? null : syllableAt(word, seconds)));
+  };
+  const replay = () => {
+    if (saying !== null) speaker.stop();
+    play();
+  };
 
   // Play once, when at least half of it is in view and the Hebrew font has loaded (positions depend on it).
   useEffect(() => {
@@ -223,15 +289,15 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
       <div ref={stage} className={`sr-stage${waiting ? ' sr-waiting' : ''}`} role="img" aria-label={alt}>
         {/* The word as written, where it starts: only measured, never seen. */}
         <div className="sr-ghost he" dir="rtl" aria-hidden="true">
-          {item.letters.map((l, i) => (
-            <span key={i}>{l.letter}</span>
+          {columns.map((c, i) => (
+            <span key={i}>{c.form}</span>
           ))}
         </div>
-        <div className={`sr-columns${item.letters.length > 5 ? ' sr-long' : ''}`} dir="rtl" aria-hidden="true">
-          {item.letters.map((l, i) => (
-            <div key={i} className="sr-col">
-              <span className={`sr-letter he${marked(l.letter) ? ' sr-marked' : ''}`}>{l.letter}</span>
-              <span className="sr-sound">{l.translit}</span>
+        <div className={`sr-columns${columns.length > 5 ? ' sr-long' : ''}`} dir="rtl" aria-hidden="true">
+          {columns.map((c, i) => (
+            <div key={i} className={`sr-col${saying !== null && saying !== i ? ' unsaid' : ''}`}>
+              <span className={`sr-letter he${c.marked ? ' sr-marked' : ''}`}>{c.form}</span>
+              <span className="sr-sound">{c.translit}</span>
             </div>
           ))}
         </div>
@@ -239,25 +305,38 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
           ↓
         </div>
         <div className="sr-out" dir="ltr" aria-hidden="true">
-          {item.letters.map((l, i) => (
-            <span key={i}>{l.translit}</span>
+          {columns.map((c, i) => (
+            <Fragment key={i}>
+              {syllables && i > 0 && <i className="sr-hyphen">-</i>}
+              <span>{c.translit}</span>
+            </Fragment>
           ))}
         </div>
       </div>
-      {motion && (
-        <button type="button" className="sr-replay" onClick={play}>
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path
-              d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          Replay
-        </button>
+      {(motion || syllables) && (
+        <div className="sr-buttons">
+          {syllables && (
+            <button type="button" className="sr-replay" disabled={!playable} onClick={listen}>
+              <SpeakerIcon />
+              {ui('by-syllable.listen').text.trim()}
+            </button>
+          )}
+          {motion && (
+            <button type="button" className="sr-replay" onClick={replay}>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path
+                  d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Replay
+            </button>
+          )}
+        </div>
       )}
     </figure>
   );

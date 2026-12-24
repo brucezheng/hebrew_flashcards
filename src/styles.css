@@ -5863,6 +5863,11 @@ tbody th {
   font-style: normal;
 }
 
+/* Split into syllables (be-re-shit): never broken over two lines at a hyphen. */
+.translit-split {
+  white-space: nowrap;
+}
+
 .md-translit:not(.translit-symbol) {
   padding: 0 0.25em;
   border-radius: 4px;
@@ -6132,8 +6137,36 @@ tbody th {
   line-height: 1.3;
 }
 
-.sr-out span {
+.sr-out span,
+.sr-hyphen {
   display: inline-block;
+}
+
+/* Between syllables (be-re-shit): the part that's typed besides the sounds. */
+.sr-hyphen {
+  margin: 0 0.06em;
+  color: var(--accent);
+  font-style: normal;
+}
+
+/* While the word is said, every syllable but the one being said fades back. */
+.sr-col {
+  transition: opacity 80ms linear;
+}
+
+.sr-col.unsaid {
+  opacity: 0.3;
+}
+
+.sr-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.sr-buttons svg {
+  width: 16px;
+  height: 16px;
 }
 
 .sr-replay {
@@ -7554,6 +7587,42 @@ tbody th {
 
 .syllable-reading .feedback.hint p {
   margin: 0;
+}
+
+/* Whether words play by themselves, on the intro just above Start. */
+.auto-play-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.25rem 0;
+  padding: 0.8rem 0.8rem 0.8rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.auto-play-card-icon {
+  display: grid;
+  flex: none;
+  color: var(--muted);
+}
+
+.auto-play-card-icon.on {
+  color: var(--accent);
+}
+
+.auto-play-card .markdown {
+  flex: 1;
+  margin: 0;
+}
+
+.auto-play-card p {
+  margin: 0;
+}
+
+.auto-play-card p + p {
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 
 /* Replay, and whether the word plays by itself, under its syllables. */

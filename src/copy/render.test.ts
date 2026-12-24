@@ -24,6 +24,7 @@ describe('renderMarkdown', () => {
     expect(renderMarkdown('`yom` and `av` and `kh` and `\'`')).toBe(
       '<p><span class="md-translit">yom</span> and <span class="md-translit">av</span> and <span class="md-translit translit-symbol">kh</span> and <span class="md-translit translit-symbol">&#39;</span></p>\n',
     );
+    expect(renderMarkdown('`be-re-shit`')).toContain('<span class="md-translit translit-split">be-re-shit</span>');
   });
 
   it('shows raw HTML as text instead of inserting it', () => {

@@ -278,9 +278,29 @@ Every sound is right! The syllables just split in a different place.
 
 You typed
 
+## by-syllable.listen
+
+Listen
+
 ## by-syllable.replay
 
 Replay
+
+## by-syllable.auto-play
+
+Auto-play
+
+## by-syllable.auto-play-card-on
+
+**Auto-play is on**
+
+You'll hear each word as soon as you answer.
+
+## by-syllable.auto-play-card-off
+
+**Auto-play is off**
+
+Words stay quiet unless you press Replay.
 
 ## by-syllable.auto-play-on
 

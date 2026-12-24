@@ -630,24 +630,20 @@ export function demoSplitWord(word: string): SplitWord | null {
 /**
  * `demo:syllables?word=הָאָרֶץ`: the word whole, then split into its syllables.
  * Playing it steps through the syllables as they're said, in a recording whose
- * times are known (src/data/syllableTimes.json). `&plain=yes` leaves out open and
- * closed and the Sheva tags, and puts hyphens in how it reads, as Sight Reading
- * Syllables does.
+ * times are known (src/data/syllableTimes.json).
  */
 export function SyllablesDemo({ alt, params }: DemoProps) {
   const word = useMemo(() => demoSplitWord(params.word ?? ''), [params.word]);
   const [saying, setSaying] = useState<number | null>(null);
   if (!word) return null;
-  const plain = params.plain === 'yes';
   const play = () => speaker.speakTimed(word.word, (seconds) => setSaying(seconds === null ? null : syllableAt(word.word, seconds)));
   return (
     <figure className="syllables-demo" aria-label={alt}>
       <p className="syllables-demo-word">
-        {plain ? <He className="syllables-demo-he">{word.word}</He> : <RedSheva text={word.word} className="syllables-demo-he" />}{' '}
-        <span className="word-translit">{plain ? splitTranslit(word) : word.translit}</span>
+        <RedSheva text={word.word} className="syllables-demo-he" /> <span className="word-translit">{word.translit}</span>
         {word.gloss && <span className="muted"> "{word.gloss}"</span>} <PlayButton text={word.word} onPlay={play} />
       </p>
-      <SyllableRow syllables={syllablesIn(word)} saying={saying} plain={plain} />
+      <SyllableRow syllables={syllablesIn(word)} saying={saying} />
     </figure>
   );
 }

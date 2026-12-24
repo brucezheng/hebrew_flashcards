@@ -1,5 +1,5 @@
 // Whether Sight Reading Syllables plays each word once it's answered. On unless
-// it's turned off, with the button under the word.
+// it's turned off, with the switch on the practice's intro or the button under a word.
 //
 // Kept on this device only, not synced: whether sound is welcome depends on where
 // you are, like a phone on a train, not on whose account it is.

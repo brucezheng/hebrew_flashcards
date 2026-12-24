@@ -26,6 +26,7 @@ import { He, SpeakerIcon } from './Hebrew';
 import { isTypingTarget } from './StudySession';
 import { noteText, SyllableRow } from './SyllableSplit';
 import { feedbackHead, MixUpNote, TranslitAnswer } from './TranslitAnswer';
+import { Switch } from './VowelMarks';
 import { LetterNote, VowelSlipNote } from './WordPractice';
 
 /** How to split a word, in the note for one typed in one piece: never the word being asked. */
@@ -183,6 +184,25 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
         )}{' '}
         · <kbd>Esc</kbd> leave
       </p>
+    </div>
+  );
+}
+
+/** Above the intro's Start button: the same Auto-play as under each word, to turn off before anything plays. */
+export function AutoPlayCard() {
+  const [on, setOn] = useState(isWordAutoPlayOn);
+  return (
+    <div className="auto-play-card" data-testid="auto-play-card">
+      <span className={`auto-play-card-icon ${on ? 'on' : ''}`}>{on ? <SpeakerIcon /> : <SpeakerOffIcon />}</span>
+      <Markdown copy={ui(on ? 'by-syllable.auto-play-card-on' : 'by-syllable.auto-play-card-off')} />
+      <Switch
+        on={on}
+        label={ui('by-syllable.auto-play').text.trim()}
+        onChange={(next) => {
+          setWordAutoPlay(next);
+          setOn(next);
+        }}
+      />
     </div>
   );
 }

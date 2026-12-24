@@ -2,9 +2,9 @@
 
 Time to put your syllables to work! You're reading whole words again, but now you type them a syllable at a time, with a hyphen between syllables: בְּרֵאשִׁית `be-re-shit` "in the beginning".
 
-![בְּרֵאשִׁית bereshit split into its three syllables: בְּ be, רֵא re and שִׁית shit](demo:syllables?word=בְּרֵאשִׁית&plain=yes)
+![בְּרֵאשִׁית, a syllable at a time from the right: בְּ be · רֵא re · שִׁית shit, typed as be-re-shit](demo:sight-reading?word=בְּרֵאשִׁית&syllables=yes)
 
-After every answer you'll hear the word, and each syllable lights up as it's said. Try saying it along with the recording! If now's not a good time for sound, turn Auto-play off under the word, and it'll stay off on this device.
+After every answer you'll hear the word, and each syllable lights up as it's said. Try saying it along with the recording! If now's not a good time for sound, turn Auto-play off below. You can switch it back anytime, here or under a word.
 
 The words are written out in full now, with every Sheva and dagesh:
 
