@@ -474,6 +474,18 @@ letter a minute
 
 {letters} in {time}.
 
+## round.split
+
+words split
+
+## round.split-one
+
+word split
+
+## round.split-time
+
+in {time}.
+
 ## round.best
 
 Your best yet!

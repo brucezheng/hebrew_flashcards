@@ -1,6 +1,7 @@
 // A practice's record at a glance, on Practice's recommended card and above a
 // practice's intro: the rounds done, the fastest round's letters a minute, and
-// how much has been read. Reps and speed only, never how many were right.
+// how much has been read (or, in a syllable splitting practice, how many words
+// were split). Reps and speed only, never how many were right.
 
 import type { Lesson } from '../engine/lessons';
 import { addReading } from '../engine/words';
@@ -30,7 +31,10 @@ export function PracticeStats({
     { id: 'rounds', value: completed ? count(rounds) : `${rounds} of ${toComplete}`, label: `round${rounds === 1 && completed ? '' : 's'} done` },
   ];
   if (showBest && best !== undefined) stats.push({ id: 'best', value: count(Math.round(best)), label: 'best letters/min' });
-  if (totals && totals.letters > 0) {
+  // A syllable splitting practice splits words and reads no letters.
+  if (lesson.rounds?.split) {
+    if (totals && totals.words > 0) stats.push({ id: 'words', value: count(totals.words), label: 'words split' });
+  } else if (totals && totals.letters > 0) {
     // A letters practice reads no words.
     if (!lesson.rounds?.lettersOnly) stats.push({ id: 'words', value: count(totals.words), label: 'words read' });
     stats.push({ id: 'letters', value: count(totals.letters), label: 'letters read' });

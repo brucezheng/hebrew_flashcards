@@ -1,5 +1,6 @@
 // Splitting words into syllables: a reading page's "## Syllable Split"
-// (PageExercise 'split'), and the `syllables` demo a page can show.
+// (PageExercise 'split'), a syllable splitting practice's rounds (a words
+// lesson with `split`), and the `syllables` demo a page can show.
 //
 // The practice shows a word as its letters, each with its vowel, with a gap
 // between each two. Tapping a gap (or its number key) splits the word there.
@@ -9,7 +10,8 @@
 // with a mark at each split, right, extra or missing, and says why each one
 // that's off is off (src/engine/syllables.ts). "I don't know" shows the splits.
 // A missed word comes back a few words later. Nothing is counted but how far
-// through the words it is.
+// through the words it is, and, for a syllable splitting practice's end of
+// round, how many words were split and how long that took.
 //
 // In a practice with a doubled letter (הַמַּיִם), each letter with a dagesh is a
 // button too: a tap splits it in two, half in one syllable and half in the next,
@@ -24,12 +26,13 @@
 // `demo:syllables?word=הָאָרֶץ` shows a word from Sight Reading Vowels' bank
 // split into its syllables, each with how it reads and whether it's open or closed.
 
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { GLOSSES, POINTED_GLOSSES } from '../data/glosses';
 import { nfc, SHEWA, stripPoints } from '../engine/hebrew';
 import { progressThrough, RETRY_GAP } from '../engine/lessons';
+import { MAX_READING_MS, type Reading } from '../engine/words';
 import {
   advanceSplit,
   hasDoubled,
@@ -319,8 +322,34 @@ function MarkedSplits({ word, picked, phase }: { word: SplitWord; picked: number
   );
 }
 
-export function SyllableSplitSession({ title, words, header, onFinish }: { title: string; words: SplitWord[]; header?: ReactNode; onFinish: () => void }) {
-  const [practice, setPractice] = useState(() => startSplitPractice(words));
+/**
+ * A syllable split: `words`, in order, or with `start`, the words it gives (a
+ * round of a syllable splitting practice, from its bank, `words`). Whether
+ * letters with a dagesh can be split goes by `words`, so it's the same every
+ * round. It finishes with how many words were split and how long that took:
+ * every word checked counts, right or not, but not "I don't know" or a word
+ * asked again, as in Sight Reading (answerWord).
+ */
+export function SyllableSplitSession({
+  title,
+  words,
+  start,
+  header,
+  onFinish,
+}: {
+  title: string;
+  words: SplitWord[];
+  start?: () => SplitWord[];
+  header?: ReactNode;
+  onFinish: (reading: Reading) => void;
+}) {
+  const [practice, setPractice] = useState(() => startSplitPractice(start ? start() : words));
+  /** The words split so far, and the time spent on them; letters aren't counted, as none are read. */
+  const [reading, setReading] = useState<Reading>({ words: 0, letters: 0, ms: 0 });
+  /** Words already answered (or shown), so one asked again doesn't count twice. */
+  const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
+  /** When the word on screen appeared. */
+  const shownAt = useRef(Date.now());
   const [picked, setPicked] = useState<number[]>([]);
   const [phase, setPhase] = useState<Phase>('asking');
   /** A note that the task was misread, shown with another try (see isUntouched). */
@@ -344,18 +373,23 @@ export function SyllableSplitSession({ title, words, header, onFinish }: { title
     if (isUntouched(word, picked, everSplit)) return setNudge(true);
     setNudge(false);
     setPhase('checked');
+    if (answered.has(word.word)) return;
+    setAnswered(new Set([...answered, word.word]));
+    setReading((r) => ({ ...r, words: r.words + 1, ms: r.ms + Math.min(Date.now() - shownAt.current, MAX_READING_MS) }));
   };
   const giveUp = () => {
     setNudge(false);
     setPicked([]);
     setPhase('shown');
+    setAnswered(new Set([...answered, word.word]));
   };
   const proceed = () => {
     const after = advanceSplit(practice, phase === 'checked' && result.mark === 'right', RETRY_GAP);
-    if (after.queue.length === 0) return onFinish();
+    if (after.queue.length === 0) return onFinish(reading);
     setPractice(after);
     setPicked([]);
     setPhase('asking');
+    shownAt.current = Date.now();
   };
 
   useEffect(() => {
