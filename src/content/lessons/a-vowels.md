@@ -12,7 +12,7 @@ What's the point of length then? It matters for syllabification rules, and for s
 
 Kamats looks like a little *T* under the letter. It's the long one of the *a* vowels, at least according to grammar books.
 
-Sometimes Kamats actually says `o` instead. That's not a common exception, and we'll cover it when it comes up.
+Sometimes Kamats actually says `o` instead. That only happens in a handful of words, and we'll cover them when they come up.
 
 ## Patah
 

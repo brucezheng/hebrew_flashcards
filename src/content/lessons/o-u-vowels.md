@@ -18,11 +18,11 @@ That's the same dot as the one on top of Holam vav (וֹ), which is how Holam's 
 
 Hataf kamats is a Kamats with two dots next to it, the extra-short *o*. Yes, it looks like Kamats, but it's an *o* vowel!
 
-Here's why: the Tiberians said Kamats as *ɔ*, the vowel in *thought*, which is a lot closer to an *o* than to the *a* we use for it today. A snatched Kamats came out as a quick *ɔ*, and that turned into `o`.
+Here's why: the Tiberians said Kamats as *ɔ*, the vowel in *thought*, which is a lot closer to an *o* than to the *a* we use for it today. Hataf kamats was a quick *ɔ*, and that turned into `o`. It usually shows up where a word had an *o* to begin with.
 
-Like the other hataf vowels, you'll almost only see it under the gutturals, א ה ח ע. For example, חֳדָשִׁים `ẖodashim` "months" starts with one.
+Like the other hataf vowels, you'll almost only see it under the gutturals, א ה ח ע. For example, חֳדָשִׁים `ẖodashim` "months" starts with one, and it comes from חֹדֶשׁ `ẖodesh` "month".
 
-I almost removed this mark from the course, because very often the same *o* sound is just written with a plain Kamats, like in כָּל־ `kol` "all".
+I almost removed this mark from the course, because a plain Kamats said `o`, like in כָּל־ `kol` "all", is a lot more common. That's a different thing, though, a full short *o* rather than a snatched one, and we'll get to it in Vowel Mark Exceptions.
 
 ## Kubbuts
 

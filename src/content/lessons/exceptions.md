@@ -51,7 +51,7 @@ This occurs for a small set of words, but one of the words is very important. On
 
 That Kamats is a *kamats katan*, "small Kamats" (it's also called *kamats hatuf*, "hurried Kamats"). It's the very same mark as a regular Kamats, but it's said `o`.
 
-You're familiar with the reduced Kamats, which we taught as a Kamats with a Sheva next to it. But most Hebrew texts write כָּל with a regular Kamats anyway.
+Don't mix it up with Hataf kamats, the extra-short *o* from The O and U Vowels. That one has a Sheva's two dots right beside the Kamats, under the same letter. A kamats katan is a plain Kamats with nothing added, and it's a full short `o`, not a snatched one.
 
 When the Masoretes added the vowel marks, Kamats was a single sound for them, close to the *aw* in *law*. Over the centuries, different communities said it differently:
 
@@ -60,14 +60,16 @@ When the Masoretes added the vowel marks, Kamats was a single sound for them, cl
 
 So kamats katan isn't a different mark. It's a spot where two traditions that had merged split apart again, and the mark didn't change.
 
-### How to spot it
+### Words to know
 
-This one is tough because there isn't a simple diagnostic for when it happens. Here are two helpful clues though:
+There are rules for spotting a kamats katan, but they lean on stress and syllables, and even then they don't always work. It's easier to just learn the words. Here are the ones you'll run into most:
 
-- **כָּל joined to the next word.** כָּל almost always comes with a little dash (a maqaf) tying it to the next word: כָּל־הָאָרֶץ `kol ha'arets` "all the earth". That's `kol`.
-- **A Kamats right before a silent Sheva.** For example, there is קָדְשִׁי `kodshi` "my holiness" in Psalm 2:6. You haven't learned how to tell the difference between silent and vocal Sheva yet, so you'll have to wait on that.
+- כָּל `kol` "all, every", by far the most common. It almost always comes with a little dash (a maqaf) tying it to the next word: כָּל־הָאָרֶץ `kol ha'arets` "all the earth". It stays `o` with something stuck on the front, too: וּבְכָל `uvekhol` "and in all", וּלְכָל `ulekhol` "and to all".
+- חָכְמָה `ẖokhma` "wisdom", all over Proverbs.
+- קָדְשִׁי `kodshi` "my holiness", as in Psalm 2:6.
+- אָכְלָה `okhla` "food", as in לְאָכְלָה `le'okhla` "for food" in Genesis 1:29.
 
-Until then, it's fine to learn these as words. Just be aware it can happen.
+You'll pick up the rest as you go.
 
 ## Quiz: Kamats Katan
 
