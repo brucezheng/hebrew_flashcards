@@ -5,6 +5,9 @@
 //
 // Unlock all opens every locked lesson, for testing. It's kept in this browser
 // only (localStorage) and changes no progress: turn it off and the locks are back.
+// PR previews start with it on: each preview is a new site with nothing saved,
+// so a link to a lesson further on would otherwise only show its lock. Turning it
+// off there is remembered. `npm run dev` starts with it off.
 //
 // The sign-in screen also gets "Continue without signing in" in the same builds
 // (SignInScreen.tsx), so a slow or failing sign-in check never blocks testing.
@@ -19,15 +22,18 @@ import { CopyEditToggle } from '../copy/editor';
 export const DEV_TOOLS = import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true';
 
 const UNLOCK_KEY = 'hebrew-flashcards:unlock-all';
+/** On until turned off in the PR previews; off until turned on in `npm run dev`. */
+const UNLOCK_BY_DEFAULT = !import.meta.env.DEV;
 const listeners = new Set<() => void>();
 let unlockAll: boolean | undefined;
 
 function getUnlockAll(): boolean {
   if (unlockAll === undefined) {
     try {
-      unlockAll = localStorage.getItem(UNLOCK_KEY) === '1';
+      const stored = localStorage.getItem(UNLOCK_KEY);
+      unlockAll = stored === null ? UNLOCK_BY_DEFAULT : stored === '1';
     } catch {
-      unlockAll = false;
+      unlockAll = UNLOCK_BY_DEFAULT;
     }
   }
   return unlockAll;
@@ -36,8 +42,7 @@ function getUnlockAll(): boolean {
 function setUnlockAll(on: boolean): void {
   unlockAll = on;
   try {
-    if (on) localStorage.setItem(UNLOCK_KEY, '1');
-    else localStorage.removeItem(UNLOCK_KEY);
+    localStorage.setItem(UNLOCK_KEY, on ? '1' : '0');
   } catch {
     // not remembered across reloads
   }
