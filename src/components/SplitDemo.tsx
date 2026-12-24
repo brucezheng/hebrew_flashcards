@@ -17,9 +17,9 @@ import { PlayButton, timeline, usePlayer, type Frames } from './wordDemo';
 
 // Timings, in ms from the start.
 const APPEAR = 250;
-const HOLD = 800; // the word, whole
-const MOVE = 800; // a syllable comes away from the rest
-const STEP = 500; // the next one starts before it's done
+const HOLD = 900; // the word, whole
+const MOVE = 1000; // a syllable comes away from the rest
+const STEP = 750; // the next one starts before it's done
 const FRAME = 25; // how often a letter's place is worked out, while splits overlap
 
 interface Piece {
