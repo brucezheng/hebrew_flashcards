@@ -1,8 +1,9 @@
 // The Syllable Splitting practice's intro example, animated: `demo:split?word=הַמְּאֹרֹת`.
 // The word appears whole, then splits where it is, a syllable at a time from the
-// first to the last: each turns red as it comes away from the rest of the word
-// and a bar fades in after it. A doubled letter comes apart as its first syllable
-// does: one half goes with it, and the other loses the dagesh and starts the next.
+// first to the last: each comes away from the rest of the word and a bar fades in
+// after it, the next one starting before it's done, so it's one movement. A doubled
+// letter comes apart as its first syllable does: one half goes with it, and the
+// other loses the dagesh and starts the next.
 //
 // It plays once when it comes into view, with a Replay button, and ends on the
 // split word, which is the page's own layout. With reduced motion it's that
@@ -12,15 +13,14 @@ import { Fragment, useMemo, useRef } from 'react';
 import { syllablesIn, through, type SplitPart, type SplitWord } from '../engine/syllables';
 import type { DemoProps } from './demos';
 import { demoSplitWord } from './SyllableSplit';
-import { EASE_IN_OUT, PlayButton, timeline, usePlayer, type Frames } from './wordDemo';
+import { PlayButton, timeline, usePlayer, type Frames } from './wordDemo';
 
 // Timings, in ms from the start.
 const APPEAR = 250;
 const HOLD = 800; // the word, whole
-const RED = 200; // a syllable turns red…
-const MOVE = 600; // …and comes away from the rest
-const INK = 300; // and back to ink
-const STEP = RED + MOVE; // the next one starts as soon as it's in place
+const MOVE = 800; // a syllable comes away from the rest
+const STEP = 500; // the next one starts before it's done
+const FRAME = 25; // how often a letter's place is worked out, while splits overlap
 
 interface Piece {
   part: SplitPart;
@@ -37,13 +37,13 @@ export function splitPieces(word: SplitWord): Piece[][] {
   return syllablesIn(word).map((s) => s.parts.map((part) => ({ part, ...letters[next++] })));
 }
 
+/** Slow at both ends, from 0 to 1, and still before and after. */
+const eased = (t: number) => (1 - Math.cos(Math.PI * Math.min(Math.max(t, 0), 1))) / 2;
+
 function build(root: HTMLElement, replay: boolean): Animation[] {
   const all = (selector: string, within: Element = root) => Array.from(within.querySelectorAll<HTMLElement>(selector));
   const syllables = all('.split-demo-syllable').map((el) => all('.split-demo-piece', el));
   const bars = all('.split-demo-bar');
-  const css = getComputedStyle(root);
-  const ink = css.color;
-  const red = css.getPropertyValue('--mark').trim() || ink;
   const last = syllables.length - 1;
 
   const width = (el: HTMLElement) => el.getBoundingClientRect().width;
@@ -71,20 +71,25 @@ function build(root: HTMLElement, replay: boolean): Animation[] {
     return places;
   };
   const stages = Array.from({ length: last + 1 }, (_, split) => placesAfter(split));
-  /** Where it is after `split` syllables have come away, from where it ends up. */
-  const shift = (el: HTMLElement, split: number) => `translateX(${stages[split].get(el)! - stages[last].get(el)!}px)`;
 
+  /** When syllable s starts to come away. */
   const startOf = (s: number) => HOLD + s * STEP;
-  const end = startOf(last) + RED + MOVE + INK;
+  const end = startOf(Math.max(last - 1, 0)) + MOVE;
   const { add, run } = timeline(end, replay);
 
-  /** Moves it through every stage: syllable s comes away between stages s and s + 1. */
+  /**
+   * How far it is at `time` from where it ends up. Syllable s takes it from its
+   * place at stage s to the next; with two under way at once, it's partway through both.
+   */
+  const shiftAt = (el: HTMLElement, time: number) => {
+    let x = stages[0].get(el)!;
+    for (let s = 0; s < last; s++) x += (stages[s + 1].get(el)! - stages[s].get(el)!) * eased((time - startOf(s)) / MOVE);
+    return x - stages[last].get(el)!;
+  };
   const move = (el: HTMLElement) => {
-    const frames: Frames = [[0, { transform: shift(el, 0) }]];
-    for (let s = 0; s < last; s++) {
-      const at = startOf(s) + RED;
-      frames.push([at, { transform: shift(el, s) }, EASE_IN_OUT], [at + MOVE, { transform: shift(el, s + 1) }]);
-    }
+    const at = (time: number): Frames[number] => [time, { transform: `translateX(${shiftAt(el, time)}px)` }];
+    const frames: Frames = [at(0)];
+    for (let time = HOLD; time < end; time += FRAME) frames.push(at(time));
     add(el, [...frames, [end, { transform: 'none' }]]);
   };
   /** Fades it in from `from` to `to`. */
@@ -97,33 +102,23 @@ function build(root: HTMLElement, replay: boolean): Animation[] {
     ]);
 
   syllables.forEach((pieces, s) => {
-    const at = startOf(s);
     for (const el of pieces) {
       move(el);
       // A doubled letter's first half isn't seen until it comes out from under the second.
-      if (el.dataset.half === 'first') fadeIn(el, at + RED, at + RED + 1);
+      if (el.dataset.half === 'first') fadeIn(el, startOf(s), startOf(s) + 1);
       else fadeIn(el, 0, APPEAR);
-      add(el, [
-        [0, { color: ink }],
-        [at, { color: ink }],
-        [at + RED, { color: red }],
-        [at + RED + MOVE, { color: red }],
-        [at + RED + MOVE + INK, { color: ink }],
-        [end, { color: ink }],
-      ]);
-      // The dagesh goes as the letter comes apart, with the syllable before.
-      const apart = startOf(s - 1) + RED;
+      // The second half's dagesh goes as the letter comes apart, with the syllable before.
       add(all('.split-demo-whole', el)[0], [
         [0, { opacity: 1 }],
-        [apart, { opacity: 1 }],
-        [apart + MOVE / 2, { opacity: 0 }],
+        [startOf(s - 1), { opacity: 1 }],
+        [startOf(s - 1) + MOVE / 2, { opacity: 0 }],
         [end, { opacity: 0 }],
       ]);
     }
-    // The bar after it moves with the word all along, and fades in as the gap opens.
+    // The bar after it fades in as the gap opens.
     if (s === last) return;
     move(bars[s]);
-    fadeIn(bars[s], at + RED + MOVE / 3, at + RED + MOVE);
+    fadeIn(bars[s], startOf(s) + MOVE / 3, startOf(s) + MOVE);
   });
   return run;
 }
