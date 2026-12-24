@@ -1,5 +1,5 @@
 // A practice's record at a glance, on Practice's recommended card and above a
-// practice's intro: the rounds done, the fastest round's letters a minute, and
+// practice's intro: the rounds done, the fastest round's letters (or syllables) a minute, and
 // how much has been read (or, in a syllable splitting practice, how many words
 // and syllables were split). Reps and speed only, never how many were right.
 
@@ -30,7 +30,7 @@ export function PracticeStats({
   const stats: { value: string; label: string; id: string }[] = [
     { id: 'rounds', value: completed ? count(rounds) : `${rounds} of ${toComplete}`, label: `round${rounds === 1 && completed ? '' : 's'} done` },
   ];
-  if (showBest && best !== undefined) stats.push({ id: 'best', value: count(Math.round(best)), label: 'best letters/min' });
+  if (showBest && best !== undefined) stats.push({ id: 'best', value: count(Math.round(best)), label: lesson.rounds?.split ? 'best syllables/min' : 'best letters/min' });
   // A syllable splitting practice splits words and reads no letters.
   if (lesson.rounds?.split) {
     if (totals && totals.words > 0) stats.push({ id: 'words', value: count(totals.words), label: 'words split' });

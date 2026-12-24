@@ -16,7 +16,7 @@ import {
   WORDS_PER_SESSION,
   addReading,
   answerWord,
-  lettersPerMinute,
+  perMinute,
   parseReadingTotals,
   readingRank,
   type Reading,
@@ -553,9 +553,9 @@ describe('word practice', () => {
   });
 
   it('works out letters a minute', () => {
-    expect(lettersPerMinute({ words: 10, letters: 35, ms: 20 * 60 * 1000 })).toBe(2);
-    expect(lettersPerMinute({ words: 10, letters: 30, ms: 90 * 1000 })).toBe(20);
-    expect(lettersPerMinute({ words: 0, letters: 0, ms: 0 })).toBeNull(); // every word was I don't know
+    expect(perMinute({ words: 10, letters: 35, ms: 20 * 60 * 1000 })).toBe(2);
+    expect(perMinute({ words: 10, letters: 30, ms: 90 * 1000 })).toBe(20);
+    expect(perMinute({ words: 0, letters: 0, ms: 0 })).toBeNull(); // every word was I don't know
   });
 
   describe('reading over many rounds', () => {
@@ -607,10 +607,14 @@ describe('word practice', () => {
     it("adds up a syllable splitting practice's syllables, and keeps them when read back", () => {
       const split = (words: number, syllables: number): Reading => ({ words, letters: 0, ms: minute, syllables });
       const totals = addReading(addReading(undefined, split(25, 70)), split(25, 64));
-      expect(totals).toEqual({ words: 50, letters: 0, best: [], syllables: 134 });
+      expect(totals).toEqual({ words: 50, letters: 0, best: [70, 64], syllables: 134 }); // its speed is syllables a minute
+      expect(perMinute(split(25, 70))).toBe(70);
+      expect(perMinute(split(0, 0))).toBeNull();
+      expect(readingRank(totals, split(25, 80))).toBe(1);
+      expect(readingRank(totals, split(25, 66))).toBe(2);
       expect(addReading(undefined, round(30))).not.toHaveProperty('syllables'); // a sight reading has none
       expect(parseReadingTotals(totals)).toEqual(totals);
-      expect(parseReadingTotals({ ...totals, syllables: 'lots' })).toEqual({ words: 50, letters: 0, best: [] });
+      expect(parseReadingTotals({ ...totals, syllables: 'lots' })).toEqual({ words: 50, letters: 0, best: [70, 64] });
     });
 
     it('reads totals back only if they make sense', () => {
