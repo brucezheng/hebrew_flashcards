@@ -1,4 +1,5 @@
 import { demoSyllables, demoWordItem } from '../components/SightReadingDemo';
+import { splitPieces } from '../components/SplitDemo';
 import { demoSplitWord } from '../components/SyllableSplit';
 import { describe, expect, it } from 'vitest';
 import { courseLetters, letters, vowels } from '../data/alphabet';
@@ -108,11 +109,11 @@ describe('content files', () => {
     expect(demoSyllables('הַמַּיִם'), 'a doubled letter is in two syllables').toBeNull();
   });
 
-  it('give the syllables demo only words it can split', () => {
+  it('give the syllables and split demos only words they can split', () => {
     const files = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
     let demos = 0;
     for (const [file, text] of Object.entries(files)) {
-      for (const [, params] of renderMarkdown(text).matchAll(/data-demo="syllables" data-params="([^"]*)"/g)) {
+      for (const [, params] of renderMarkdown(text).matchAll(/data-demo="(?:syllables|split)" data-params="([^"]*)"/g)) {
         const word = new URLSearchParams(params.replaceAll('&amp;', '&')).get('word');
         expect(word && demoSplitWord(word), `${file}, ${word}`).toBeTruthy();
         demos++;
@@ -120,6 +121,9 @@ describe('content files', () => {
     }
     expect(demos, 'a syllables demo in the lessons').toBeGreaterThan(0);
     expect(demoSplitWord('שָׁלוֹם')).toBeNull();
+    // The split demo's doubled letter ends one syllable and starts the next, as it's written until it's split.
+    const pieces = splitPieces(demoSplitWord('הַמְּאֹרֹת')!);
+    expect(pieces.map((s) => s.map((p) => p.half ?? p.whole ?? ''))).toEqual([['', 'first'], [nfc('מְּ')], [''], ['', '']]);
     // A Sheva after a short vowel is silent, as Silent Sheva teaches, even one some readers say.
     expect(demoSplitWord('מַלְכֵי')?.translit).toBe('malkhe');
     expect(demoSplitWord('וַיְבָרֶךְ')?.translit).toBe('vayvarekh');
