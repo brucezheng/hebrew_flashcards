@@ -25,7 +25,7 @@ npm run audio -- --list        # what is new, changed or recorded, and how each 
 npm run audio -- --play dalet  # listen to one (leave the name out for all of them)
 ```
 
-A new word needs a line in `SOUNDS` first; the script stops and names any word without one. To fix how a word is said, change its line and run the script again: only that word is recorded again. When its sounds are right but the voice still gets it wrong, give it something else to say in `GIVEN`, and pick by ear.
+A new word needs a line in `SOUNDS` first; the script stops and names any word without one. To fix how a word is said, change its line and run the script again: only that word is recorded again. When its sounds are right but the voice still gets it wrong, give it something else to say in `GIVEN`, and pick by ear. It hums an ה that closes a syllable, whatever it's given, so in the words in `WHISPERED` the script turns that ה into breath.
 
 Behind a proxy, add `NODE_USE_ENV_PROXY=1` so Node uses it.
 

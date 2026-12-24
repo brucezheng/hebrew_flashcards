@@ -29,13 +29,14 @@
 // rather than left to read the vowel points, which it gets wrong for some biblical
 // words (it leaves out vocal Shevas and moves the stress). A new word needs a line
 // there before it can be recorded. A word it still gets wrong can be given something
-// else to say, in GIVEN.
+// else to say, in GIVEN, or have its recording edited, in WHISPERED.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { runnerImport } from 'vite';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -399,6 +400,18 @@ const GIVEN = {
   'בְּתוֹרַת': 'be.to.ˈʁa.at',
 };
 
+/**
+ * Words with an ה that closes a syllable. The voice hums it, which sounds like one more vowel (yeh-hi-ge),
+ * whatever it's given, so its recording is edited: from `from` to `to`, in seconds into what Azure
+ * sends, the ה becomes WHISPER of breath. Chosen by ear from several tries. Time them again if VOICE or SPEED changes.
+ */
+const WHISPERED = {
+  'יֶהְגֶּה': { from: 0.455, to: 0.575 },
+  'יֶהְגּוּ': { from: 0.465, to: 0.595 },
+};
+/** How long a whispered ה is, in seconds. */
+const WHISPER = 0.06;
+
 /** The words to record, by group. Each is { text: pointed Hebrew, name: a transliteration for the file name (optional) }. */
 const WORDS = {
   /** Every letter's name, as the letter pages, quick checks and charts say it. */
@@ -526,9 +539,65 @@ function trim(pcm, text) {
   return pcm.subarray(start * 2, end * 2);
 }
 
+/** The same sound as breath: how loud it is at each pitch, in short windows, with none of the voice's hum. */
+function whisper(x) {
+  const N = 192;
+  const HOP = N / 4;
+  const window = Float64Array.from({ length: N }, (_, n) => 0.5 - 0.5 * Math.cos((2 * Math.PI * n) / (N - 1)));
+  const y = new Float64Array(x.length);
+  const weight = new Float64Array(x.length);
+  // The same noise every time, so recording a word again gives the same file.
+  let seed = 3;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let at = 0; at + N <= x.length; at += HOP) {
+    for (let k = 0; k <= N / 2; k++) {
+      const step = (2 * Math.PI * k) / N;
+      let re = 0;
+      let im = 0;
+      for (let n = 0; n < N; n++) {
+        re += x[at + n] * window[n] * Math.cos(step * n);
+        im -= x[at + n] * window[n] * Math.sin(step * n);
+      }
+      const size = (Math.hypot(re, im) * (k === 0 || k === N / 2 ? 1 : 2)) / N;
+      const phase = 2 * Math.PI * random();
+      for (let n = 0; n < N; n++) y[at + n] += size * Math.cos(step * n + phase) * window[n];
+    }
+    for (let n = 0; n < N; n++) weight[at + n] += window[n] ** 2;
+  }
+  return y.map((v, i) => v / Math.max(weight[i], 1e-3));
+}
+
+/** The samples with the hummed ה between `from` and `to` whispered, and shorter. */
+function whisperHe(pcm, { from, to }) {
+  const x = Float64Array.from({ length: Math.floor(pcm.length / 2) }, (_, i) => pcm.readInt16LE(i * 2));
+  const at = (seconds) => Math.floor(seconds * SAMPLE_RATE);
+  // Each piece fades into the next.
+  const fade = at(0.018);
+  const margin = 400;
+  const length = at(WHISPER) + 2 * fade;
+  const breath = whisper(x.subarray(at(from) - margin, at(from) + length + margin)).subarray(margin, margin + length);
+  // Breath has little in the lows: take most of them out, make up for it, and let it die away.
+  const lows = (i) => breath.subarray(Math.max(0, i - 12), i + 12).reduce((sum, v) => sum + v, 0) / 24;
+  const he = breath.map((v, i) => (v - 0.75 * lows(i)) * 1.58 * (1 - (0.55 * i) / (length - 1)));
+
+  const rest = x.subarray(at(to) - fade);
+  const y = new Float64Array(at(from) + length - fade + rest.length);
+  const up = (i) => Math.sin((Math.PI / 2) * Math.min(1, i / (fade - 1)));
+  const add = (piece, start, fadeIn, fadeOut) =>
+    piece.forEach((v, i) => (y[start + i] += v * (fadeIn ? up(i) : 1) * (fadeOut ? up(piece.length - 1 - i) : 1)));
+  add(x.subarray(0, at(from) + fade), 0, false, true);
+  add(he, at(from), true, true);
+  add(rest, at(from) + length - fade, true, false);
+
+  const out = Buffer.alloc(y.length * 2);
+  y.forEach((v, i) => out.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(v))), i * 2));
+  return out;
+}
+
 /** Record one word to public/audio/words/<file>. */
 async function record(word) {
-  const pcm = trim(await synthesize(word), word.text);
+  const sent = await synthesize(word);
+  const pcm = trim(word.whispered ? whisperHe(sent, word.whispered) : sent, word.text);
   const input = ['-f', 's16le', '-ar', String(SAMPLE_RATE), '-ac', '1', '-i', 'pipe:0'];
   run('ffmpeg', ['-v', 'error', '-y', ...input, '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', join(OUT, word.file)], pcm);
 }
@@ -555,13 +624,14 @@ async function main() {
   const byWord = (map) => new Map(Object.entries(map).map(([text, sounds]) => [nfc(text), sounds]));
   const soundsOf = byWord(SOUNDS);
   const givenFor = byWord(GIVEN);
+  const whisperedIn = byWord(WHISPERED);
 
   // Every word, once each, with its file.
   const words = new Map();
   for (const group of Object.values(WORDS)) {
     for (const { text, name } of await group()) {
       const key = nfc(text);
-      if (!words.has(key)) words.set(key, { text: key, sounds: soundsOf.get(key), given: givenFor.get(key), file: await fileName(key, name) });
+      if (!words.has(key)) words.set(key, { text: key, sounds: soundsOf.get(key), given: givenFor.get(key), whispered: whisperedIn.get(key), file: await fileName(key, name) });
     }
   }
   // A word on the command line is pointed Hebrew, a file name, or the name before its hash (dalet: both Dalets).
@@ -574,7 +644,7 @@ async function main() {
   const sources = readJson(SOURCES);
   const isCurrent = (w) => {
     const s = sources[w.file];
-    return s && s.text === w.text && s.sounds === w.sounds && s.given === w.given && s.voice === VOICE && s.speed === SPEED && existsSync(join(OUT, w.file));
+    return s && s.text === w.text && s.sounds === w.sounds && s.given === w.given && isDeepStrictEqual(s.whispered, w.whispered) && s.voice === VOICE && s.speed === SPEED && existsSync(join(OUT, w.file));
   };
 
   if (opts.list) {
@@ -607,7 +677,7 @@ async function main() {
       if (redo) {
         console.log(`recording ${w.file.padEnd(24)} ${w.text}  ${w.given ?? w.sounds}`);
         await record(w);
-        sources[w.file] = { text: w.text, sounds: w.sounds, given: w.given, voice: VOICE, speed: SPEED };
+        sources[w.file] = { text: w.text, sounds: w.sounds, given: w.given, whispered: w.whispered, voice: VOICE, speed: SPEED };
         recorded++;
       }
       if (existsSync(join(OUT, w.file))) manifest[w.text] = `${DIR}/${w.file}`;

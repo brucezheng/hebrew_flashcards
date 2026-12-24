@@ -1769,12 +1769,20 @@
   "yehge-1ede88.m4a": {
     "text": "יֶהְגֶּה",
     "sounds": "jeh.ˈge",
+    "whispered": {
+      "from": 0.455,
+      "to": 0.575
+    },
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
   "yehgu-c17c98.m4a": {
     "text": "יֶהְגּוּ",
     "sounds": "jeh.ˈgu",
+    "whispered": {
+      "from": 0.465,
+      "to": 0.595
+    },
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
