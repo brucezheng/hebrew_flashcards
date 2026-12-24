@@ -149,8 +149,13 @@ export function SessionHead({ title, answered, left }: { title: string; answered
   );
 }
 
-/** Enter (or Space) on the page: check, then continue. A button reached with Tab keeps them for its own click. */
-export const ownKey = (e: KeyboardEvent) => e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible');
+/**
+ * Enter (or Space) on the page: check, then continue. A button reached with Tab keeps them for its own click.
+ * But Enter on one of the question's own answers (`answers`, a selector) checks, as everywhere else: one that was
+ * just clicked still has the focus, and Enter would take the pick back. Space or a click changes it.
+ */
+export const ownKey = (e: KeyboardEvent, answers?: string) =>
+  e.target instanceof HTMLButtonElement && !(e.key === 'Enter' && answers && e.target.matches(answers)) && e.target.matches(':focus-visible');
 
 /** The number keys a question takes, for the keys hint: 1–4, or just 1. */
 function NumberKeys({ last }: { last: number }) {
@@ -442,9 +447,7 @@ export function SyllableSplitSession({
         e.preventDefault();
         toggle(places[n - 1]);
       } else if (e.key === 'Enter' || e.key === ' ') {
-        // A button reached with Tab: its own click. But Enter on a gap checks, as everywhere else (Space or a click splits there).
-        const onGap = e.target instanceof Element && e.target.closest('.split-gap, .split-through') !== null && e.key === 'Enter';
-        if (!onGap && ownKey(e)) return;
+        if (ownKey(e, '.split-gap, .split-through')) return;
         e.preventDefault();
         if (asking) check();
         else proceed();
@@ -574,7 +577,7 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
         e.preventDefault();
         mark(next, key === 'c');
       } else if (e.key === 'Enter' || e.key === ' ') {
-        if (ownKey(e)) return;
+        if (ownKey(e, '.open-closed-syllable')) return;
         e.preventDefault();
         if (asking) check();
         else proceed();

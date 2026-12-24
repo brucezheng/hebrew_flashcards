@@ -204,13 +204,13 @@ export function VowelChartSort({
       </div>
       {done ? (
         <>
-          <div className="feedback right" role="status">
-            <Markdown copy={ui('chart.done')} />
-          </div>
           <div className="actions">
             <button ref={continueRef} type="button" className="primary wide" onClick={onFinish}>
               Continue <kbd>Enter</kbd>
             </button>
+          </div>
+          <div className="feedback right" role="status">
+            <Markdown copy={ui('chart.done')} />
           </div>
         </>
       ) : (

@@ -181,6 +181,8 @@ describe('findMisses', () => {
   it('finds a vowel read as another, or left out', () => {
     expect(found('הַמְּאֹרֹת', "ham-ma-'o-rot")).toMatchObject({ near: true, misses: [{ kind: 'vowel', at: 1, typed: 'a' }] });
     expect(found('אָדָם', 'e-dam')).toMatchObject({ near: true, misses: [{ kind: 'vowel', at: 0, typed: 'e' }] });
+    // A vowel letter is the vowel itself.
+    expect(found('הָאוֹר', "ha-'r")).toMatchObject({ near: true, misses: [{ kind: 'vowel', at: 2, typed: '' }] });
     expect(kinds('בָּרָא', 'be-ra')).toEqual([['vowel', 0]]);
     expect(found('אָדָם', 'a-dm').misses).toMatchObject([{ kind: 'vowel', at: 1, typed: '' }]);
   });
@@ -196,8 +198,8 @@ describe('findMisses', () => {
 
   it('leaves a consonant with its own letter, not the Vav after it', () => {
     // Typed twice, so not kept in one syllable: only the vowel is off.
-    expect(kinds('בַּיּוֹם', 'bay-yam')).toEqual([['other', 2]]);
-    expect(kinds('בַּיּוֹם', 'bay-yem')).toEqual([['other', 2]]);
+    expect(kinds('בַּיּוֹם', 'bay-yam')).toEqual([['vowel', 2]]);
+    expect(kinds('בַּיּוֹם', 'bay-yem')).toEqual([['vowel', 2]]);
     expect(kinds('הָאוֹר', 'ha-hor')).toEqual([['letter', 1]]);
   });
 

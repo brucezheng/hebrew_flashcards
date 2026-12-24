@@ -164,6 +164,7 @@ export const UI_KEYS = [
   'quiz.word-letters-only',
   'quiz.word-vowel-slip',
   'quiz.word-vowel-left-out',
+  'quiz.word-vowel-letter-left-out',
   'quiz.word-kamats-katan',
   'quiz.word-furtive',
   'quiz.word-divine-name-miss',

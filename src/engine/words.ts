@@ -292,6 +292,8 @@ export function readLetters(item: WordItem, answer: string, letters: WordLetter[
     const text = part.join('');
     if (readings.includes(text)) return 0;
     if (text === '' || whole(text)) return 1;
+    // A vowel letter (וֹ) read as another vowel is one misreading, so it isn't taken for the vowel of the letter before it (`tav` for טוֹב).
+    if (item.pointed && [text, ...readings].every((r) => /^[aeiou]$/.test(r))) return 1;
     return 1 + Math.min(...readings.map((r) => editDistance(part, Array.from(r))));
   };
   // cost[i][j]: least cost of reading the first i letters as the first j characters; start[i][j]: where letter i-1's part began.
@@ -450,6 +452,10 @@ export function mixUpReading(item: WordItem, readings: LetterReading[], mixUp: M
   const bare = (r: LetterReading, i: number) => item.pointed?.parts[i].letter ?? r.letter;
   return readings.find((r, i) => !r.right && bare(r, i).letter === mixUp.letter.letter) ?? null;
 }
+
+/** Whether two letters, or two vowel marks, are look-alikes: in the same `lookAlikes` group. */
+export const areLookAlikes = (a: string, b: string, lookAlikes: string[][]): boolean =>
+  lookAlikes.some((group) => [a, b].every((x) => group.some((g) => nfc(g) === nfc(x))));
 
 /** The heading of a pair's hint in src/content/look-alikes.md: its two letters in Unicode order. */
 export function lookAlikeKey(a: string, b: string): string {

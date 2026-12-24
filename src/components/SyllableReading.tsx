@@ -367,9 +367,9 @@ function MissCard({ item, word, miss, brief }: { item: WordItem; word: SplitWord
       </LetterNote>
     );
   }
-  const vowel = miss.part.vowel!;
-  // A kamats katan is an exception, not a vowel mark to tell apart from another: its note says so.
-  if (vowel.name === KAMATS_KATAN) {
+  const { vowel } = miss.part;
+  // A kamats katan is an exception, not a vowel mark to tell apart from another: its note says so. A vowel letter (וֹ) has no mark to take off.
+  if (!vowel || vowel.name === KAMATS_KATAN) {
     return (
       <LetterNote letter={letter} mixUp={null} yod={false}>
         <VowelSlipNote item={item} slip={{ index: miss.at, part: miss.part, typed: miss.typed }} />

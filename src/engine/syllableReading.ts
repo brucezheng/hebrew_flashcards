@@ -8,7 +8,7 @@
 // split wrong is told apart from one read wrong.
 
 import { DAGESH, nfc, withoutVowel } from './hebrew';
-import { findPointedMixUp, findVowelSlip, isLettersOnly } from './pointedWords';
+import { findPointedMixUp, findVowelSlip, isLettersOnly, isVavVowel } from './pointedWords';
 import { markSplit, syllablesIn, through, type SplitNote, type SplitPart, type SplitWord, type Syllable } from './syllables';
 import { isRight, mixUpReading, normalizeAnswer, readingsOf, readLetters, type LetterReading, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
 
@@ -184,7 +184,7 @@ export type Miss = {
   | { kind: 'look-alike'; mixUp: MixUp }
   /** Its vowel right, but the letter read as another: every letter that's typed that way. */
   | { kind: 'letter'; letter: WordLetter; typed: string; readAs: WordLetter[] }
-  /** The letter right, but its vowel read as another, or left out (''). */
+  /** The letter right, but its vowel read as another, or left out (''). For a vowel letter (וֹ), which is the vowel, `part` has no `vowel`. */
   | { kind: 'vowel'; part: PointedPart; typed: string }
   /** Anything else. */
   | { kind: 'other' }
@@ -253,9 +253,6 @@ function onlyShevasAndDoubles(item: WordItem, word: SplitWord, typed: string): s
 const typedTwice = (word: SplitWord, part: PointedPart, i: number): string[] =>
   word.parts[i].dagesh?.doubles || /^[aeiou']?$/.test(part.letter.translit) ? [] : part.sounds.map((s) => part.letter.translit.repeat(2) + s);
 
-/** A Vav that's a vowel: וֹ or וּ. */
-const isVavVowel = (part: PointedPart) => /^[aeiou]$/.test(part.letter.translit);
-
 /** What was typed for a letter, as its consonant and vowel. A doubled letter with one half read as another (`ham-la-yim`) is that other. */
 function soundsOf(typed: string, part: PointedPart, once?: string): { consonant: string; vowel: string } {
   if (isVavVowel(part)) return { consonant: typed, vowel: '' };
@@ -286,6 +283,7 @@ function missOf(item: WordItem, word: SplitWord, at: number, ways: string[], syl
     if (similar) return { at, kind: 'look-alike', mixUp: { letter: part.letter, readAs: similar } };
     if (readAs.length > 0) return { at, kind: 'letter', letter: part.letter, typed: consonant, readAs };
   }
+  if (isVavVowel(part) && /^[aeiou]?$/.test(typed)) return { at, kind: 'vowel', part, typed };
   return { at, kind: 'other' };
 }
 

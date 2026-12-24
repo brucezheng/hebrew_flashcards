@@ -155,6 +155,14 @@ kbd {
   margin-inline-start: 0.3em;
 }
 
+/* A touch screen has no keys to press, so no key hints anywhere. */
+@media (hover: none) {
+  kbd,
+  .keys-hint {
+    display: none;
+  }
+}
+
 .he {
   font-family: var(--font-he);
   direction: rtl;
@@ -4206,14 +4214,6 @@ button.link.give-up {
   background: none;
 }
 
-@media (hover: none) {
-  .option kbd,
-  .word-form kbd,
-  .lesson .row kbd {
-    display: none;
-  }
-}
-
 /* ---------- Deck screen ---------- */
 
 .chips {
@@ -5763,14 +5763,6 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   }
 }
 
-@media (hover: none) {
-  .keys-hint,
-  .actions kbd,
-  .session-done kbd {
-    display: none;
-  }
-}
-
 /* ---------- Reference ---------- */
 
 .tabs {
@@ -7286,10 +7278,6 @@ a.dev-link {
 }
 
 @media (hover: none) {
-  .split-gap-key {
-    display: none;
-  }
-
   .split-word {
     padding-block: 0.75rem;
   }
@@ -7891,10 +7879,6 @@ a.dev-link {
   .open-closed-row {
     row-gap: 0.5rem;
     padding-block: 0.75rem;
-  }
-
-  .open-closed-key {
-    display: none;
   }
 }
 
