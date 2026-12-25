@@ -45,12 +45,12 @@ import {
   type SplitReading,
   type WholeReading,
 } from '../engine/syllableReading';
-import { hasDoubled, hasSheva, isHardened, shevaReason, splitTranslit, splitWord, syllablesIn, type SplitNote, type SplitPart, type SplitWord } from '../engine/syllables';
+import { isHardened, shevaReason, splitTranslit, splitWord, syllablesIn, type SplitNote, type SplitPart, type SplitWord } from '../engine/syllables';
 import { answerWord, isRoundOver, readingsOf, specialCharacters, type WordItem, type WordLetter, type WordPractice } from '../engine/words';
 import { shevaWhy } from './DoubledOrNot';
 import { He, SpeakerIcon } from './Hebrew';
 import { isTypingTarget } from './StudySession';
-import { noteText, SyllableRow } from './SyllableSplit';
+import { noteText, splitRules, SyllableRow } from './SyllableSplit';
 import { feedbackHead, TranslitAnswer } from './TranslitAnswer';
 import { Compare, FormsFigure, VowelCompare } from './VowelCompare';
 import { Switch } from './VowelMarks';
@@ -314,7 +314,7 @@ function SyllableFeedback({
   /** In Full Sight Reading, the answer is the whole word: no syllables to line it up by. */
   const asTyped = full ? withoutHyphens(answer) : answer;
   // A furtive Patah read after its letter (`ruẖa` for רוּחַ): a near miss, with its own note.
-  const furtive = !gaveUp && !soundsRight && word ? findFurtiveSwap(item, asTyped) : null;
+  const furtive = !gaveUp && !soundsRight && word ? findFurtiveSwap(item, withoutHyphens(answer)) : null;
   const found = !gaveUp && !soundsRight && !furtive && word ? findMisses(item, word, asTyped, known, lookAlikes) : null;
   const misses = found?.misses ?? (whole ? whole.misses : split && !right && word ? findUndoubled(word, split, answer) : []);
   /** The splits that are off for any reason but a doubled letter, which has its own card. */
@@ -328,7 +328,7 @@ function SyllableFeedback({
   const marks = !word || right || gaveUp ? null : (markSyllables(item, word, asTyped) ?? syllablesOff(word, off).map((off) => (off ? '' : undefined)));
   const reads = !word ? item.translit : full ? (right ? asTyped : word.translit) : syllables.map((s) => s.translit).join('-');
 
-  const rules = gaveUp && word ? [ui(hasDoubled([word]) ? 'split.rule-doubled' : 'split.rule').text, ...(hasSheva(word) ? [ui('split.rule-sheva').text] : [])] : [];
+  const rules = gaveUp && word ? splitRules(word) : [];
   // Each letter once, however many times it's in the word.
   const cards = misses.filter((m, i) => misses.findIndex((o) => o.kind === m.kind && item.letters[o.at].letter === item.letters[m.at].letter) === i);
   const brief = cards.length > EXPLAINED;
@@ -416,8 +416,8 @@ function MissCard({ item, word, miss, brief, full }: { item: WordItem; word: Spl
     );
   }
   const { vowel } = miss.part;
-  // A kamats katan is an exception, not a vowel mark to tell apart from another: its note says so. A vowel letter (וֹ) has no mark to take off.
-  if (!vowel || vowel.name === KAMATS_KATAN) {
+  // A kamats katan is an exception, not a vowel mark to tell apart from another: its note says so. Nor is a furtive Patah, said before its letter. A vowel letter (וֹ) has no mark to take off.
+  if (!vowel || vowel.name === KAMATS_KATAN || miss.part.furtive) {
     return (
       <LetterNote letter={letter} mixUp={null} yod={false}>
         <VowelSlipNote item={item} slip={{ index: miss.at, part: miss.part, typed: miss.typed }} />

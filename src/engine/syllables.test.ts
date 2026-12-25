@@ -261,12 +261,20 @@ describe('a syllable splitting practice', () => {
     expect(isSettled(word('הָיְתָה'))).toBe(false);
   });
 
-  it('asks words of more than one syllable, not the divine name, a furtive Patah or a Sheva that turns on stress', () => {
+  it('asks words of more than one syllable, not the divine name or a Sheva that turns on stress', () => {
     const asked = new Set(bank.map((w) => w.word));
     expect(bank.length).toBeGreaterThan(200);
     expect(bank.every((w) => w.breaks.length > 0 && isSettled(w))).toBe(true);
-    for (const w of ['בְּרֵאשִׁית', 'וַיְהִי', 'הַמַּיִם', 'הָאָרֶץ', 'וּבְכָל']) expect(asked, w).toContain(nfc(w));
-    for (const w of ['טוֹב', 'לָיְלָה', 'שֹׁפְטֵי', 'יְהוָה', 'רָקִיעַ', 'זֹרֵעַ']) expect(asked, w).not.toContain(nfc(w));
+    for (const w of ['בְּרֵאשִׁית', 'וַיְהִי', 'הַמַּיִם', 'הָאָרֶץ', 'וּבְכָל', 'רָקִיעַ', 'יַצְלִיחַ']) expect(asked, w).toContain(nfc(w));
+    for (const w of ['טוֹב', 'לָיְלָה', 'שֹׁפְטֵי', 'יְהוָה', 'רוּחַ']) expect(asked, w).not.toContain(nfc(w));
+  });
+
+  it('keeps a furtive Patah in the syllable before it, which its letter closes', () => {
+    const rakia = bank.find((w) => w.word === nfc('רָקִיעַ'))!;
+    expect(reads(rakia)).toBe('ra-kia');
+    expect(syllablesIn(rakia).map((s) => s.closed)).toEqual([false, true]);
+    // רָ|קִי|עַ: one split too many, before the Ayin.
+    expect(markSplit(rakia, [1, 3])).toMatchObject({ mark: 'close', notes: [{ kind: 'extra', at: 3, part: { furtive: true } }] });
   });
 
   it('shows each word as written, every dagesh and Sheva in it', () => {

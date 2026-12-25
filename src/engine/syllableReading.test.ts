@@ -278,4 +278,11 @@ describe('markSyllables', () => {
   it('is null when the syllables do not line up', () => {
     expect(marks('מַבְדִּיל', 'ma-ve-dil')).toBeNull();
   });
+
+  it('reads a furtive Patah in the syllable before it, and marks one split off on its own', () => {
+    expect(split('רָקִיעַ', 'ra-kia')).toMatchObject({ right: true });
+    expect(split('יַצְלִיחַ', 'yats-liaẖ')).toMatchObject({ right: true });
+    expect(split('רָקִיעַ', 'ra-ki-a')).toMatchObject({ right: false, whole: true, notes: [{ kind: 'extra', at: 3, part: { furtive: true } }] });
+    expect(split('יַצְלִיחַ', 'yats-li-aẖ')).toMatchObject({ right: false, whole: true, notes: [{ kind: 'extra', part: { furtive: true } }] });
+  });
 });

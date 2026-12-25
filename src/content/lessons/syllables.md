@@ -24,6 +24,8 @@ In the middle of a word, the transliteration shows that Alef with an apostrophe.
 
 ![הָאָרֶץ ha'arets split into its three syllables: הָ ha, open, אָ 'a, open, and רֶץ rets, closed](demo:syllables?word=הָאָרֶץ)
 
+It's fine to hear more than one vowel sound in a syllable, as long as only one of them counts as its vowel. In אֵלַי `elay` "to me", the end of `lay` slides from *ah* to *ee*, but that *ee* is really the letter Yod, so the syllable is closed. The furtive Patah in רָקִיעַ `rakia` "expanse" doesn't count either. It just slips in before the Ayin, so there are only two syllables: רָ `ra` and קִיעַ `kia`. The second one ends in Ayin, so it's closed, even though we don't say the Ayin.
+
 ### Why only two rules?
 
 The real exception here is English. Why are syllables in English so complex?
@@ -77,6 +79,7 @@ Your turn! We'll go through some practice problems to help you learn how to spli
 - טוֹב
 - שֵׁנִי
 - הָרֹמֶשֶׂת
+- רָקִיעַ
 
 ## Open or Closed
 
@@ -88,6 +91,8 @@ Your turn! We'll go through some practice problems to help you learn how to spli
 - עָשָׂה
 - גוֹיִם
 - אֹתוֹ
+- אֵלַי
+- זֹרֵעַ
 
 ## Complete
 
