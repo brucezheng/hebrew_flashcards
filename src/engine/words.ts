@@ -51,12 +51,12 @@ export interface PointedPart {
   letter: WordLetter;
   /** Its vowel mark, if it has one that's said. */
   vowel?: { sign: string; name: string; translit: string };
-  /** Every way its vowel is typed: [''] for none, ['e', ''] for a Sheva that's often not said, ['', 'e'] for a silent one some readers say. */
+  /** Every way its vowel is typed: [''] for none, ['', 'e'] for a silent one some readers say. */
   sounds: string[];
   /** A furtive Patah: said before its letter, not after (רוּחַ `ruaẖ`). */
   furtive?: boolean;
-  /** A Sheva under it: said ('vocal'), not said ('silent'), or said by the rules but often not ('either'). */
-  sheva?: 'vocal' | 'silent' | 'either';
+  /** A Sheva under it: said ('vocal') or not ('silent'). */
+  sheva?: 'vocal' | 'silent';
   /** What a dagesh in it does: 'doubles' its letter (הַמַּיִם), or doesn't ('single': its hard sound, or a letter that starts its word). */
   dagesh?: 'doubles' | 'single';
 }

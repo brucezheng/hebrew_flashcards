@@ -98,6 +98,17 @@ describe('Full Sight Reading', () => {
     expect(read('וַיְהִי', 'vayehi')).toBeNull();
   });
 
+  it('takes a Sheva after a long vowel as vocal, with or without hyphens', () => {
+    const word = splitWord(item('שֹׁפְטֵי'));
+    expect(read('שֹׁפְטֵי', 'shofete')).toMatchObject({ right: true });
+    expect(readSplit(item('שֹׁפְטֵי'), word, 'sho-fe-te')).toMatchObject({ right: true });
+    expect(read('שֹׁפְטֵי', 'shofte')).toBeNull();
+    expect(readSplit(item('שֹׁפְטֵי'), word, 'shof-te')).toBeNull();
+    for (const answer of ['shofte', 'shof-te']) {
+      expect(findMisses(item('שֹׁפְטֵי'), word, answer, known, LOOK_ALIKES), answer).toMatchObject({ near: true, misses: [{ kind: 'sheva', vocal: true }] });
+    }
+  });
+
   it('has a recording of every word, and a time for each syllable (but God\'s name, which shows none), so it plays and lights up after each answer', () => {
     const recorded = new Set(Object.keys(manifest).map(nfc));
     for (const w of lesson.words) {

@@ -3,7 +3,7 @@ import type { WordBankEntry } from '../engine/types';
 // The words of Genesis 1 and Psalms 1 and 2 that Sight Reading Vowels leaves
 // out (see src/data/vowelWords.ts), for the Vowel Mark Exceptions lesson's
 // sight reading. Taken the same way as that bank, with the same Sheva codes
-// (v vocal, s silent, m either). Two more have a kamats katan, לְאׇכְלָה and
+// (v vocal, s silent). Two more have a kamats katan, לְאׇכְלָה and
 // קׇדְשִׁי, but they're left out: the silent Sheva after it is the clue to
 // reading it `o`, and telling a silent Sheva from a vocal one waits for the
 // syllable lessons. They're in KAMATS_KATAN_AFTER_SYLLABLES instead, for Full
