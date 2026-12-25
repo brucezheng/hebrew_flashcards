@@ -62,6 +62,15 @@ describe('renderMarkdown', () => {
     );
   });
 
+  it('puts words split into syllables one after another in a row, and one on its own or any other demo as it was', () => {
+    const demo = (word: string) => `![${word}](demo:syllables?word=${word})`;
+    const row = renderMarkdown(`${demo('אֵלַי')}\n\n${demo('בָּרָא')}\n\nAfter`);
+    expect(row).toMatch(/^<div class="md-demo-row">\n(<div class="md-demo" [^>]*><\/div>\n){2}<\/div>\n<p>After<\/p>\n$/);
+    expect(renderMarkdown(`${demo('אֵלַי')}\n\nText\n\n${demo('בָּרָא')}`)).not.toContain('md-demo-row');
+    expect(renderMarkdown('![a](demo:sight-reading)\n\n![b](demo:sight-reading)')).not.toContain('md-demo-row');
+    expect(renderMarkdown(`1. One\n\n   ${demo('אֵלַי')}\n\n   ${demo('בָּרָא')}`)).toContain('md-demo-row');
+  });
+
   it('keeps a demo link inside a sentence as an ordinary image', () => {
     expect(renderMarkdown('See ![x](demo:sight-reading) here')).toContain('<img src="demo:sight-reading"');
   });
