@@ -50,6 +50,12 @@ jobs:
           # Dev controls (Unlock all lessons) in the preview; production builds leave them out.
           VITE_DEV_TOOLS: "true"
 
+      # Browsers may keep a file for an hour by default, which hides a new push. Here they check for a newer one every time.
+      - name: Turn off caching
+        run: |
+          jq '.hosting.headers = [{ source: "**", headers: [{ key: "Cache-Control", value: "no-cache" }] }]' firebase.json > firebase.preview.json
+          mv firebase.preview.json firebase.json
+
       # Hosting only: the preview uses the production Firestore database and rules.
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
