@@ -7497,6 +7497,15 @@ a.dev-link {
   margin: 0;
 }
 
+/* The note is surface-2 already, so its chips take the page's surface, at the size of its text. */
+.feedback .split-note .md-translit {
+  background: var(--surface);
+}
+
+.feedback .split-note .translit-symbol {
+  font-size: 1em;
+}
+
 /* A word's syllables side by side, right to left, each with how it reads and
    whether it's open or closed (open in the accent colour, closed in ink). */
 .syllable-row {
