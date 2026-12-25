@@ -364,7 +364,7 @@ describe('the Silent Sheva lesson', () => {
   it('then has words to split, with Shevas of both kinds', () => {
     const split = exercises.find((e) => e.kind === 'split');
     if (split?.kind !== 'split') throw new Error('Silent Sheva has no syllable split');
-    expect(split.words.map((w) => splitTranslit(w))).toEqual(['be-re-shit', 'vay-hi', 'mav-dil', 'de-rekh', 'yish-re-tsu', "ham-me-'o-rot", 'le-mem-she-let', "ve-ha-'a-rets"]);
+    expect(split.words.map((w) => splitTranslit(w))).toEqual(['be-re-shit', 'vay-hi', 'mav-dil', 'de-rekh', 'yish-re-tsu', "ham-me-'o-rot", 'le-mem-she-let', "ve-ha-'a-rets", 'maz-ria', 'de-va-ray']);
   });
 });
 

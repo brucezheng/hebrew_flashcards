@@ -98,6 +98,7 @@ Your turn! We'll go through some practice problems to help you learn how to spli
 - שֵׁנִי
 - הָרֹמֶשֶׂת
 - רָקִיעַ
+- עָלַי
 
 ## Open or Closed
 

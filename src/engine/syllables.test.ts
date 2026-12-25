@@ -3,7 +3,7 @@ import { courseLetters, vowels } from '../data/alphabet';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { pointedWordItem } from './pointedWords';
-import { advanceSplit, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isSettled, isUntouched, SPLIT_ROUND_SIZE, splitRound, splitTopic, isVocal, shevaQuestion, shevaIn, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
+import { advanceSplit, slideOf, SLIDES_A_ROUND, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isSettled, isUntouched, SPLIT_ROUND_SIZE, splitRound, splitTopic, isVocal, shevaQuestion, shevaIn, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
 import { letterTable } from './words';
 import { course } from '../data/course';
 import { buildCourse, lessonsIn } from './lessons';
@@ -290,6 +290,20 @@ describe('a syllable splitting practice', () => {
       expect(round).toHaveLength(25);
       expect(new Set(round.map((w) => w.word)).size).toBe(25);
       expect(new Set(round.map(splitTopic))).toEqual(new Set(['sheva', 'doubled', 'plain']));
+    }
+  });
+
+  it('always deals some words with a furtive Patah and some with an ending Yod', () => {
+    const practice = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'syllable-splitting')!;
+    const words = practice.words.map(splitWord);
+    const count = (list: SplitWord[], kind: string) => list.filter((w) => slideOf(w) === kind).length;
+    expect(count(words, 'yod')).toBe(8);
+    expect(count(words, 'furtive')).toBe(10);
+    for (let seed = 1; seed <= 30; seed++) {
+      const round = splitRound(words, SPLIT_ROUND_SIZE, seeded(seed));
+      expect(new Set(round.map((w) => w.word)).size).toBe(25);
+      expect(count(round, 'furtive')).toBeGreaterThanOrEqual(SLIDES_A_ROUND);
+      expect(count(round, 'yod')).toBeGreaterThanOrEqual(SLIDES_A_ROUND);
     }
   });
 

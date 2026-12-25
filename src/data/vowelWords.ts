@@ -107,3 +107,17 @@ export const VOWEL_WORDS: (WordBankEntry & { shevas: string })[] = WORDS.map(([w
 
 /** Words a lesson's demo shows (`demo:syllables?word=הָיָה`) that aren't in the text the banks are taken from. No practice asks them. */
 export const DEMO_WORDS: (WordBankEntry & { shevas: string })[] = [{ word: 'הָיָה', count: 0, shevas: '', gloss: 'he was' }];
+
+/**
+ * Words that end in a Yod that closes the last syllable (עָלַי `a-lay`), as the
+ * Syllables lesson teaches. The text above has only two, אֵלַי and אֲדֹנָי, so these
+ * common ones from the rest of the Bible join them in the syllable practices.
+ */
+export const ENDING_YOD_WORDS: (WordBankEntry & { shevas: string })[] = [
+  { word: 'עָלַי', count: 1, shevas: '', gloss: 'on me' },
+  { word: 'אוּלַי', count: 1, shevas: '', gloss: 'perhaps' },
+  { word: 'אֱלֹהַי', count: 1, shevas: '', gloss: 'my God' },
+  { word: 'עֵינַי', count: 1, shevas: '', gloss: 'my eyes' },
+  { word: 'דְּבָרַי', count: 1, shevas: 'v', gloss: 'my words' },
+  { word: 'סִינַי', count: 1, shevas: '', gloss: 'Sinai' },
+];
