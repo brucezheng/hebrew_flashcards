@@ -104,6 +104,14 @@ export function readSplit(item: WordItem, word: SplitWord, answer: string): Spli
 export const isUnsplit = (item: WordItem, word: SplitWord, answer: string): boolean =>
   word.breaks.length > 0 && typedSyllables(answer).length === 1 && isRight(item, withoutHyphens(answer));
 
+/**
+ * Whether an answer in Full Sight Reading is split with hyphens, which it doesn't
+ * have to be. One that is has to have them all in the right places, so it's read
+ * like Sight Reading Syllables' (readSplit), and one that isn't is read whole
+ * (readWhole). The divine name has no syllables to split (`word` is null).
+ */
+export const isSplitUp = (word: SplitWord | null, answer: string): boolean => word !== null && typedSyllables(answer).length > 1;
+
 /** Some of a word, split into syllables: הַמ|מְ `ham-me`. */
 export interface Span {
   /** In Hebrew, by syllable. None when it's as typed, with a hyphen where the Hebrew can't be split (`ham-a`). */
@@ -427,9 +435,8 @@ export interface WholeReading {
 }
 
 /**
- * How an answer reads a whole word, typed with no hyphens (any that are typed
- * are left out), as Full Sight Reading asks it: null when its sounds aren't
- * right. Every mark is on the page by now, so a doubled letter is typed twice
+ * How an answer reads a whole word, typed with no hyphens (isSplitUp is for one
+ * with them), as Full Sight Reading asks it: null when its sounds aren't right. Every mark is on the page by now, so a doubled letter is typed twice
  * (`hammayim`), as the syllable practices have it; typed once, it's a near miss
  * with that letter's card. A two-letter spelling isn't written twice (שּׁ `sh`:
  * docs/TRANSLITERATION.md), so either is right for it. `word` is null for the

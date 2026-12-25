@@ -13,7 +13,8 @@
 //
 // Full Sight Reading (`full`) goes the same way, but each word is typed whole, with
 // no hyphens (readWhole): there's no split to get right, only each doubled letter
-// typed twice. Its words take in the exceptions too: a furtive Patah, and the divine
+// typed twice. An answer with hyphens anyway (isSplitUp) is read a syllable at a time
+// after all, so they all have to be in the right places. Its words take in the exceptions too: a furtive Patah, and the divine
 // name, which isn't read by its letters, so it has no syllables to show.
 
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -30,6 +31,7 @@ import { findFurtiveSwap, isDivineNameSpelledOut } from '../engine/pointedWords'
 import {
   findMisses,
   findUndoubled,
+  isSplitUp,
   isUnsplit,
   isVowelless,
   markSyllables,
@@ -100,9 +102,11 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
   const answered = answer !== null;
   /** The answer as it's read. */
   const read = answered && word ? withFullDoubles(word, answer) : (answer ?? '');
-  const split = answered && !gaveUp && !full && word ? readSplit(item, word, read) : null;
-  const whole = answered && !gaveUp && full ? readWhole(item, word, read) : null;
-  const right = full ? !!whole?.right : !!split?.right;
+  /** Read as a whole word, not a syllable at a time: in Full Sight Reading, unless it was typed with hyphens. */
+  const asWhole = full && !isSplitUp(word, read);
+  const split = answered && !gaveUp && !asWhole && word ? readSplit(item, word, read) : null;
+  const whole = answered && !gaveUp && asWhole ? readWhole(item, word, read) : null;
+  const right = asWhole ? !!whole?.right : !!split?.right;
   const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
 
   const play = () => speaker.speakTimed(item.word, (seconds) => setSaying(seconds === null ? null : syllableAt(item.word, seconds)));
@@ -211,7 +215,7 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
           onExit={onExit}
         />
         {answered && (
-          <SyllableFeedback item={item} word={word} answer={read} gaveUp={gaveUp} split={split} whole={full ? whole : undefined} known={known} lookAlikes={lookAlikes} saying={saying}>
+          <SyllableFeedback item={item} word={word} answer={read} gaveUp={gaveUp} split={split} whole={asWhole ? whole : undefined} known={known} lookAlikes={lookAlikes} saying={saying}>
             <SoundButtons text={item.word} autoPlay={autoPlay} onReplay={play} onToggle={toggleAutoPlay} />
           </SyllableFeedback>
         )}
@@ -300,7 +304,7 @@ function SyllableFeedback({
   gaveUp: boolean;
   /** How the answer splits the word, when its sounds are right. */
   split: SplitReading | null;
-  /** Full Sight Reading: how the answer reads the whole word, when its sounds are right (null when they aren't). */
+  /** An answer read as a whole word (Full Sight Reading, with no hyphens): how it reads, when its sounds are right (null when they aren't). */
   whole?: WholeReading | null;
   known: WordLetter[];
   lookAlikes: string[][];
@@ -311,7 +315,7 @@ function SyllableFeedback({
   const right = full ? !!whole?.right : !!split?.right;
   /** Every sound right: what's left is the split, or a doubled letter typed once. */
   const soundsRight = full ? !!whole : !!split;
-  /** In Full Sight Reading, the answer is the whole word: no syllables to line it up by. */
+  /** Read whole, the answer has no syllables to line it up by. */
   const asTyped = full ? withoutHyphens(answer) : answer;
   // A furtive Patah read after its letter (`ruẖa` for רוּחַ): a near miss, with its own note.
   const furtive = !gaveUp && !soundsRight && word ? findFurtiveSwap(item, withoutHyphens(answer)) : null;

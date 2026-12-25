@@ -448,6 +448,8 @@ const GIVEN = {
   'נַעֲשֶׂה': 'na.ʔ.ʔa.ˈseː',
   // It stressed the o. A longer a takes the stress back.
   'בְּתוֹרַת': 'be.to.ˈʁa.at',
+  // It swallowed the first a. A second one makes it long enough to hear.
+  'שָׁרְצוּ': 'ʃa.a.ʁe.ˈt͡su',
 };
 
 /**
