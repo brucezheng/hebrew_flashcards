@@ -58,6 +58,10 @@ English used to be more systematic. But it has a habit of dropping vowels, which
   That's an open syllable, like אָ `a`. A closed one ends in a letter, like דָם `dam`.
 - True: הָאָרֶץ `ha'arets` has three syllables.
   הָ, אָ and רֶץ: one for each vowel.
+- False: רָקִיעַ `rakia` has three syllables.
+  It has two, רָ and קִיעַ. The vowel in `kia` slides from *ee* to *ah*, but it still counts as one.
+- True: אֵלַי `elay` ends in a closed syllable, but בָּרָא `bara` ends in an open one.
+  The Yod closes לַי, even though it sounds like part of the vowel. A silent Alef or He at the end doesn't count.
 
 ## Syllabifying a Word
 
