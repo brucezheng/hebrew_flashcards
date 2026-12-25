@@ -46,8 +46,8 @@ export interface SplitPart {
   /** How it's typed (`ba`); '' for a silent letter. */
   translit: string;
   role: SplitRole;
-  /** A Sheva under it: said ('vocal', so its letter starts a syllable), not ('silent', so it closes one), or often not ('either'). And its letter's name, for the feedback. */
-  sheva?: { said: 'vocal' | 'silent' | 'either'; name: string };
+  /** A Sheva under it: said ('vocal', so its letter starts a syllable) or not ('silent', so it closes one). And its letter's name, for the feedback. */
+  sheva?: { said: 'vocal' | 'silent'; name: string };
   /** A letter with a dagesh, which can be split in two whether or not it should be: what the dagesh does, and the letter's two halves. */
   dagesh?: { doubles: boolean; name: string; halves: [SplitPart, SplitPart] };
   /** It has a furtive Patah, said before it (the עַ of רָקִיעַ `ra-kia`): a vowel mark, but not the vowel of a syllable, so its letter closes the one before. */
@@ -286,7 +286,7 @@ export interface ShevaQuestion {
 /**
  * The question a word asks: whether the Sheva under `letter` is said. A word with
  * one Sheva needs no `letter`. It has to be one the rules settle, and that the
- * word bank says the same about: not after a long vowel, and not one often left unsaid.
+ * word bank says the same about: not after a long vowel.
  */
 export function shevaQuestion(word: SplitWord, letter?: string): ShevaQuestion {
   const marked = word.parts.flatMap((p, i) => (p.sheva && (!letter || stripPoints(p.form) === stripPoints(letter)) ? [i] : []));
@@ -296,7 +296,7 @@ export function shevaQuestion(word: SplitWord, letter?: string): ShevaQuestion {
   const [at] = marked;
   const reason = shevaReason(word, at);
   const sheva = word.parts[at].sheva!.said;
-  if (reason === 'long' || sheva === 'either') throw new Error(`Word ${word.word}: the Sheva under ${word.parts[at].form} comes after a long vowel or is often left unsaid, so the rules don't settle it`);
+  if (reason === 'long') throw new Error(`Word ${word.word}: the Sheva under ${word.parts[at].form} comes after a long vowel, so the rules don't settle it`);
   if ((sheva === 'vocal') !== VOCAL_REASONS.has(reason)) throw new Error(`Word ${word.word}: the word bank has the Sheva under ${word.parts[at].form} ${sheva}, but by where it sits (${reason}) it isn't`);
   return { word, at, reason };
 }
@@ -344,7 +344,7 @@ export function advanceSplit<T>(practice: SplitPractice<T>, right: boolean, gap:
  * Whether the rules the Syllables lessons teach settle where a word splits, so a
  * syllable splitting practice can ask it: every Sheva in it is one they settle
  * and the word bank says the same about. Not one after a long vowel, which turns
- * on stress (לָיְלָה, שֹׁפְטֵי), unless that's וּ "and", and not one often left unsaid.
+ * on stress (לָיְלָה, שֹׁפְטֵי), unless that's וּ "and".
  */
 export function isSettled(word: SplitWord): boolean {
   return word.parts.every((part, at) => {
@@ -353,7 +353,7 @@ export function isSettled(word: SplitWord): boolean {
     // After וּ "and", which is a syllable of its own and never has the stress, it starts the next one: וּבְכָל `u-ve-khol`.
     const afterAnd = at === 1 && word.parts[0].role === 'vowel' && word.parts[0].form === nfc('וּ');
     if (afterAnd) return part.sheva.said === 'vocal';
-    return reason !== 'long' && part.sheva.said !== 'either' && (part.sheva.said === 'vocal') === VOCAL_REASONS.has(reason);
+    return reason !== 'long' && (part.sheva.said === 'vocal') === VOCAL_REASONS.has(reason);
   });
 }
 
