@@ -225,15 +225,15 @@ const OUTLINE: SectionOrder[] = [
           { id: 'sight-reading-syllables', kind: 'words', vowels: true, bySyllable: true, words: glossed(SYLLABLE_READING_WORDS), roundSize: 25, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
         ],
       },
-    ],
-  },
-  {
-    id: 'applying-reading',
-    lessons: [
-      // Everything the Writing system taught at once: every word of Genesis 1 and Psalms 1 and 2 as written, every dagesh and
-      // Sheva shown, typed whole, and heard after each answer. The exceptions too, and the two kamats katan words the exceptions
-      // lesson leaves for after the syllable lessons. 25 words a round, common ones more often, like Sight Reading Syllables.
-      { id: 'full-sight-reading', kind: 'words', vowels: true, full: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES]), roundSize: 25, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
+      {
+        id: 'wrapping-up',
+        lessons: [
+          // Everything the sections before taught at once: every word of Genesis 1 and Psalms 1 and 2 as written, every dagesh and
+          // Sheva shown, typed whole, and heard after each answer. The exceptions too, and the two kamats katan words the exceptions
+          // lesson leaves for after the syllable lessons. 25 words a round, common ones more often, like Sight Reading Syllables.
+          { id: 'full-sight-reading', kind: 'words', vowels: true, full: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES]), roundSize: 25, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
+        ],
+      },
     ],
   },
 ];

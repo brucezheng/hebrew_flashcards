@@ -8,8 +8,8 @@ import { VOWEL_WORDS } from '../data/vowelWords';
 import { DAGESH, nfc, SHEWA } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import { findFurtiveSwap, isDivineNameSpelledOut } from './pointedWords';
-import { findMisses, readWhole } from './syllableReading';
-import { splitWord, syllablesIn } from './syllables';
+import { findMisses, isSplitUp, readSplit, readWhole } from './syllableReading';
+import { splitTranslit, splitWord, syllablesIn } from './syllables';
 import { startWordPractice } from './words';
 
 const lessons = lessonsIn(buildCourse(course, courseLetters, vowels));
@@ -24,10 +24,10 @@ const read = (word: string, answer: string) => readWhole(item(word), wordOf(word
 const known = lesson.known.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
 
 describe('Full Sight Reading', () => {
-  it('opens a section of its own, after Sight Reading Syllables', () => {
+  it('is in a section of its own, right after Sight Reading Syllables', () => {
     const at = lessons.indexOf(lesson);
     expect(lessons[at - 1].id).toBe('sight-reading-syllables');
-    expect(lesson.sectionTitle).toBe('Applying Reading Skills');
+    expect(lesson.sectionTitle).toBe('Wrapping Up the Hebrew Writing System');
   });
 
   it('asks every word of Genesis 1 and Psalms 1 and 2, 25 a round, common ones more often', () => {
@@ -44,13 +44,29 @@ describe('Full Sight Reading', () => {
     expect(item('מַבְדִּיל').word).toBe(nfc('מַבְדִּיל'));
   });
 
-  it('takes the answer it shows for each word, and that answer with hyphens', () => {
+  it('takes the answer it shows for each word', () => {
     for (const w of lesson.words) {
       const word = wordOf(w.word);
       const shown = word ? word.translit : w.translit;
       expect(read(w.word, shown), w.word).toMatchObject({ right: true, misses: [] });
     }
-    expect(read('בְּרֵאשִׁית', 'be-re-shit')).toMatchObject({ right: true });
+  });
+
+  it('takes hyphens too, but only all of them, in the right places', () => {
+    const split = (word: string, answer: string) => {
+      expect(isSplitUp(wordOf(word), answer), answer).toBe(true);
+      return readSplit(item(word), splitWord(item(word)), answer);
+    };
+    for (const w of lesson.words) {
+      const word = wordOf(w.word);
+      if (word && word.breaks.length > 0) expect(split(w.word, splitTranslit(word)), w.word).toMatchObject({ right: true });
+    }
+    expect(split('הַמָּאוֹר', "ham-ma-'or")).toMatchObject({ right: true });
+    expect(split('הַמָּאוֹר', 'ham-maor')).toMatchObject({ right: false, whole: true, notes: [{ kind: 'missing', at: 2 }] });
+    // A word of one syllable has none to type.
+    expect(split('רוּחַ', 'ru-aẖ')).toMatchObject({ right: false, notes: [{ kind: 'extra', part: { furtive: true } }] });
+    expect(isSplitUp(wordOf('הַמָּאוֹר'), 'hammaor')).toBe(false);
+    expect(isSplitUp(wordOf('יְהוָה'), 'a-do-nay')).toBe(false);
   });
 
   it('reads the exceptions: a furtive Patah, a kamats katan (shown as the Kamats it is written as), the divine name', () => {

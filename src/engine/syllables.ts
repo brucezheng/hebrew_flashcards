@@ -11,6 +11,9 @@
 // A syllable that ends in a vowel is open (בָּ); one that ends in a letter with
 // no vowel that's said is closed (רֶץ).
 //
+// A furtive Patah (רָקִיעַ `ra-kia`) isn't its letter's vowel: it slips in before it,
+// as a second vowel sound in the same syllable, and the letter closes that one.
+//
 // A Sheva is a vowel when it's said (vocal: בְּ starts בְּרֵאשִׁית `be-re-shit`) and
 // none when it isn't (silent: the ב of מַבְדִּיל closes `mav-dil`), as the word
 // bank says (src/data/vowelWords.ts).
@@ -47,6 +50,8 @@ export interface SplitPart {
   sheva?: { said: 'vocal' | 'silent' | 'either'; name: string };
   /** A letter with a dagesh, which can be split in two whether or not it should be: what the dagesh does, and the letter's two halves. */
   dagesh?: { doubles: boolean; name: string; halves: [SplitPart, SplitPart] };
+  /** It has a furtive Patah, said before it (the עַ of רָקִיעַ `ra-kia`): a vowel mark, but not the vowel of a syllable, so its letter closes the one before. */
+  furtive?: true;
 }
 
 export interface SplitWord {
@@ -95,7 +100,8 @@ export function splitWord(item: WordItem): SplitWord {
     else if ((bare === 'י' || bare === 'ה') && single === '') role = 'vowel-letter';
     else role = 'closing';
     const sheva = p.sheva ? { sheva: { said: p.sheva, name: p.letter.name } } : {};
-    if (!p.dagesh) return { form, translit: single, role, ...sheva };
+    const furtive = p.furtive ? { furtive: true as const } : {};
+    if (!p.dagesh) return { form, translit: single, role, ...sheva, ...furtive };
     // Written twice when it's doubled (`mma`), except a two-letter spelling (שּׁ `sh`): docs/TRANSLITERATION.md.
     const doubles = p.dagesh === 'doubles';
     const translit = doubles && p.letter.translit.length === 1 ? p.letter.translit + single : single;

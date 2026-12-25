@@ -13,7 +13,8 @@
 //
 // Full Sight Reading (`full`) goes the same way, but each word is typed whole, with
 // no hyphens (readWhole): there's no split to get right, only each doubled letter
-// typed twice. Its words take in the exceptions too: a furtive Patah, and the divine
+// typed twice. An answer with hyphens anyway (isSplitUp) is read a syllable at a time
+// after all, so they all have to be in the right places. Its words take in the exceptions too: a furtive Patah, and the divine
 // name, which isn't read by its letters, so it has no syllables to show.
 
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -30,6 +31,7 @@ import { findFurtiveSwap, isDivineNameSpelledOut } from '../engine/pointedWords'
 import {
   findMisses,
   findUndoubled,
+  isSplitUp,
   isUnsplit,
   isVowelless,
   markSyllables,
@@ -45,12 +47,12 @@ import {
   type SplitReading,
   type WholeReading,
 } from '../engine/syllableReading';
-import { hasDoubled, hasSheva, isHardened, shevaReason, splitTranslit, splitWord, syllablesIn, type SplitNote, type SplitPart, type SplitWord } from '../engine/syllables';
+import { isHardened, shevaReason, splitTranslit, splitWord, syllablesIn, type SplitNote, type SplitPart, type SplitWord } from '../engine/syllables';
 import { answerWord, isRoundOver, readingsOf, specialCharacters, type WordItem, type WordLetter, type WordPractice } from '../engine/words';
 import { shevaWhy } from './DoubledOrNot';
 import { He, SpeakerIcon } from './Hebrew';
 import { isTypingTarget } from './StudySession';
-import { noteText, SyllableRow } from './SyllableSplit';
+import { noteText, splitRules, SyllableRow } from './SyllableSplit';
 import { feedbackHead, TranslitAnswer } from './TranslitAnswer';
 import { Compare, FormsFigure, VowelCompare } from './VowelCompare';
 import { Switch } from './VowelMarks';
@@ -100,9 +102,11 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
   const answered = answer !== null;
   /** The answer as it's read. */
   const read = answered && word ? withFullDoubles(word, answer) : (answer ?? '');
-  const split = answered && !gaveUp && !full && word ? readSplit(item, word, read) : null;
-  const whole = answered && !gaveUp && full ? readWhole(item, word, read) : null;
-  const right = full ? !!whole?.right : !!split?.right;
+  /** Read as a whole word, not a syllable at a time: in Full Sight Reading, unless it was typed with hyphens. */
+  const asWhole = full && !isSplitUp(word, read);
+  const split = answered && !gaveUp && !asWhole && word ? readSplit(item, word, read) : null;
+  const whole = answered && !gaveUp && asWhole ? readWhole(item, word, read) : null;
+  const right = asWhole ? !!whole?.right : !!split?.right;
   const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
 
   const play = () => speaker.speakTimed(item.word, (seconds) => setSaying(seconds === null ? null : syllableAt(item.word, seconds)));
@@ -211,7 +215,7 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
           onExit={onExit}
         />
         {answered && (
-          <SyllableFeedback item={item} word={word} answer={read} gaveUp={gaveUp} split={split} whole={full ? whole : undefined} known={known} lookAlikes={lookAlikes} saying={saying}>
+          <SyllableFeedback item={item} word={word} answer={read} gaveUp={gaveUp} split={split} whole={asWhole ? whole : undefined} known={known} lookAlikes={lookAlikes} saying={saying}>
             <SoundButtons text={item.word} autoPlay={autoPlay} onReplay={play} onToggle={toggleAutoPlay} />
           </SyllableFeedback>
         )}
@@ -300,7 +304,7 @@ function SyllableFeedback({
   gaveUp: boolean;
   /** How the answer splits the word, when its sounds are right. */
   split: SplitReading | null;
-  /** Full Sight Reading: how the answer reads the whole word, when its sounds are right (null when they aren't). */
+  /** An answer read as a whole word (Full Sight Reading, with no hyphens): how it reads, when its sounds are right (null when they aren't). */
   whole?: WholeReading | null;
   known: WordLetter[];
   lookAlikes: string[][];
@@ -311,10 +315,10 @@ function SyllableFeedback({
   const right = full ? !!whole?.right : !!split?.right;
   /** Every sound right: what's left is the split, or a doubled letter typed once. */
   const soundsRight = full ? !!whole : !!split;
-  /** In Full Sight Reading, the answer is the whole word: no syllables to line it up by. */
+  /** Read whole, the answer has no syllables to line it up by. */
   const asTyped = full ? withoutHyphens(answer) : answer;
   // A furtive Patah read after its letter (`ruẖa` for רוּחַ): a near miss, with its own note.
-  const furtive = !gaveUp && !soundsRight && word ? findFurtiveSwap(item, asTyped) : null;
+  const furtive = !gaveUp && !soundsRight && word ? findFurtiveSwap(item, withoutHyphens(answer)) : null;
   const found = !gaveUp && !soundsRight && !furtive && word ? findMisses(item, word, asTyped, known, lookAlikes) : null;
   const misses = found?.misses ?? (whole ? whole.misses : split && !right && word ? findUndoubled(word, split, answer) : []);
   /** The splits that are off for any reason but a doubled letter, which has its own card. */
@@ -328,7 +332,7 @@ function SyllableFeedback({
   const marks = !word || right || gaveUp ? null : (markSyllables(item, word, asTyped) ?? syllablesOff(word, off).map((off) => (off ? '' : undefined)));
   const reads = !word ? item.translit : full ? (right ? asTyped : word.translit) : syllables.map((s) => s.translit).join('-');
 
-  const rules = gaveUp && word ? [ui(hasDoubled([word]) ? 'split.rule-doubled' : 'split.rule').text, ...(hasSheva(word) ? [ui('split.rule-sheva').text] : [])] : [];
+  const rules = gaveUp && word ? splitRules(word) : [];
   // Each letter once, however many times it's in the word.
   const cards = misses.filter((m, i) => misses.findIndex((o) => o.kind === m.kind && item.letters[o.at].letter === item.letters[m.at].letter) === i);
   const brief = cards.length > EXPLAINED;
@@ -416,8 +420,8 @@ function MissCard({ item, word, miss, brief, full }: { item: WordItem; word: Spl
     );
   }
   const { vowel } = miss.part;
-  // A kamats katan is an exception, not a vowel mark to tell apart from another: its note says so. A vowel letter (וֹ) has no mark to take off.
-  if (!vowel || vowel.name === KAMATS_KATAN) {
+  // A kamats katan is an exception, not a vowel mark to tell apart from another: its note says so. Nor is a furtive Patah, said before its letter. A vowel letter (וֹ) has no mark to take off.
+  if (!vowel || vowel.name === KAMATS_KATAN || miss.part.furtive) {
     return (
       <LetterNote letter={letter} mixUp={null} yod={false}>
         <VowelSlipNote item={item} slip={{ index: miss.at, part: miss.part, typed: miss.typed }} />

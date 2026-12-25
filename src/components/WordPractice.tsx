@@ -431,7 +431,8 @@ export function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip 
   const blanks: Record<string, string> = {
     letter: item.letters[slip.index].letter,
     typed: !part.vowel ? slip.typed : part.furtive ? slip.typed + part.letter.translit : part.letter.translit + slip.typed,
-    vowel: (part.vowel ?? part.letter).name,
+    // It starts a sentence.
+    vowel: part.furtive ? 'Furtive Patah' : (part.vowel ?? part.letter).name,
     translit: (part.vowel ?? part.letter).translit,
   };
   // A vowel left out (or a silent letter's, typed as nothing) can't be shown as what was typed.

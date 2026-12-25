@@ -242,10 +242,22 @@ export function noteText(note: SplitNote): string {
           ? 'split.extra-vowel-letter'
           : note.part.role === 'silent'
             ? 'split.extra-silent'
-            : 'split.extra-closing';
+            : note.part.furtive
+              ? 'split.extra-furtive'
+              : 'split.extra-closing';
   // About its dagesh, not its vowel: the letter without one (מּ).
   const form = note.kind === 'missing' || note.kind === 'extra' ? note.part.form : withoutVowel(note.part.form);
   return ui(key).text.replaceAll('{letter}', form);
+}
+
+/** The rules behind how a word splits, for "I don't know": the main one, then its Shevas and its furtive Patah, if it has any. */
+export function splitRules(word: SplitWord): string[] {
+  const furtive = word.parts.findIndex((part) => part.furtive);
+  return [
+    ui(hasDoubled([word]) ? 'split.rule-doubled' : 'split.rule').text,
+    ...(hasSheva(word) ? [ui('split.rule-sheva').text] : []),
+    ...(furtive >= 0 ? [noteText({ kind: 'extra', at: furtive, part: word.parts[furtive] })] : []),
+  ];
 }
 
 /** About how wide a letter is, in ems, with the space round it (.split-part). */
@@ -473,7 +485,7 @@ export function SyllableSplitSession({
           </div>
         )}
         {!asking && (
-          <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="split.shown" notes={phase === 'shown' ? [ui(hasDoubled([word]) ? 'split.rule-doubled' : 'split.rule').text, ...(hasSheva(word) ? [ui('split.rule-sheva').text] : [])] : result.notes.map(noteText)}>
+          <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="split.shown" notes={phase === 'shown' ? splitRules(word) : result.notes.map(noteText)}>
             <MarkedSplits word={word} picked={picked} phase={phase} />
           </SplitFeedback>
         )}
@@ -488,7 +500,8 @@ export function SyllableSplitSession({
 /** Why a syllable is open or closed, as a sentence (open-closed.vowel and the like). */
 function endText(s: Syllable): string {
   const end = syllableEnd(s);
-  const key: UiKey = end === 'vowel' ? 'open-closed.vowel' : end === 'silent' ? 'open-closed.silent' : end === 'vowel-letter' ? 'open-closed.vowel-letter' : 'open-closed.closing';
+  const key: UiKey =
+    end === 'vowel' ? 'open-closed.vowel' : end === 'silent' ? 'open-closed.silent' : end === 'vowel-letter' ? 'open-closed.vowel-letter' : s.parts.at(-1)!.furtive ? 'open-closed.furtive' : 'open-closed.closing';
   return ui(key).text.replaceAll('{syllable}', s.form).replaceAll('{letter}', s.parts.at(-1)!.form);
 }
 
