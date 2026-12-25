@@ -1,10 +1,10 @@
 # Practice: Full Sight Reading
 
-This is it: reading Hebrew the way it's written, with everything you've learned at once. Every dagesh and every Sheva is on the page now, so it's up to you to spot a doubled letter and to tell a vocal Sheva from a silent one. No hyphens this time, just type the whole word: הַמַּיִם `hammayim` "the water".
+We are done with learning the Hebrew Writing System! Now for the finishing touches, we are just putting it all together. This is just sight reading with everything that you've learned so far. Note that marking syllables with hyphens is no longer needed.
 
-Every word of Genesis 1 and Psalms 1 and 2 is in here, exceptions and all. Don't worry if it feels slow at first. Reading without the syllables marked out for you takes some getting used to, and that's exactly what this practice is for.
+![וַיֹּאמֶר, a letter and its vowel at a time from the right: וַ va · יֹּ yyo, doubled · א, not said · מֶ me · ר r, typed as vayyomer](demo:sight-reading?word=וַיֹּאמֶר&full=yes)
 
-You'll hear each word after you answer. Turn Auto-play on or off below.
+You'll still hear each word spoken after you answer. Turn Auto-play on or off below.
 
 ## Complete
 

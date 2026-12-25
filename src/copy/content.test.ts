@@ -1,4 +1,4 @@
-import { demoSyllables, demoWordItem } from '../components/SightReadingDemo';
+import { demoFullLetters, demoSyllables, demoWordItem } from '../components/SightReadingDemo';
 import { splitPieces } from '../components/SplitDemo';
 import { demoSplitWord } from '../components/SyllableSplit';
 import { describe, expect, it } from 'vitest';
@@ -98,12 +98,14 @@ describe('content files', () => {
         const query = new URLSearchParams(params.replaceAll('&amp;', '&'));
         const word = query.get('word');
         if (word && query.get('syllables') === 'yes') expect(demoSyllables(word), `${file}, ${word}`).not.toBeNull();
+        else if (word && query.get('full') === 'yes') expect(demoFullLetters(word), `${file}, ${word}`).not.toBeNull();
         else if (word) expect(demoWordItem(word, query.get('vowels') === 'yes'), `${file}, ${word}`).not.toBeNull();
       }
     }
     expect(demoWordItem('הַכּוֹכָבִים')).toBeNull();
     expect(demoWordItem('הַשָּׁמַיִם', true)?.translit).toBe('hashamayim');
     expect(demoWordItem('יַצְלִיחַ', true)?.translit).toBe('yatsliaẖ');
+    expect(demoFullLetters('וַיֹּאמֶר')?.map((l) => l.translit)).toEqual(['va', 'yyo', '', 'me', 'r']);
     expect(demoWordItem('שָׁלוֹם', true)).toBeNull();
     expect(demoSyllables('בְּרֵאשִׁית')?.map((s) => s.translit)).toEqual(['be', 're', 'shit']);
     expect(demoSyllables('הַמַּיִם'), 'a doubled letter is in two syllables').toBeNull();

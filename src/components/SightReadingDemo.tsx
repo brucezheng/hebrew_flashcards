@@ -15,6 +15,9 @@
 // the way those practices do: a letter and its vowel at a time (הַ ha), with the
 // marks the practice hides left out. Every letter there has a mark, so none stays red.
 //
+// `&full=yes` reads one the same way, but as Full Sight Reading does: every mark
+// shown, so a doubled letter has its dagesh and is typed twice (יֹּ yyo).
+//
 // `&syllables=yes` reads a word from the same banks the way Sight Reading Syllables
 // does: every mark shown, a syllable at a time (הִים him), and the syllables come
 // together with a hyphen fading in between them, e-lo-him. Not for a word with
@@ -67,7 +70,8 @@ const box = (el: Element): Box => {
  * The word the demo reads, letter by letter, or null when it can't be read
  * that way (a vowel point with no card of its own, like a patah). With
  * `withVowels`, a letter and its vowel at a time, for a word in Sight Reading
- * Vowels' bank, the exceptions or DEMO_WORDS, or null for any other.
+ * Vowels' bank, the exceptions or DEMO_WORDS, or null for any other. `everyMark`
+ * shows every dagesh and Sheva in it.
  */
 export function demoWordItem(word: string, withVowels = false, everyMark = false): WordItem | null {
   const table = hasMark(word) ? letterTable(alphabet, AS_WRITTEN) : letterTable(alphabet);
@@ -103,6 +107,17 @@ export function demoSyllables(word: string): Column[] | null {
   }
 }
 
+/** A word from the same banks a letter and its vowel at a time, as Full Sight Reading has it: every mark shown, a doubled letter typed twice. Null if it can't be shown that way. */
+export function demoFullLetters(word: string): Column[] | null {
+  const item = demoWordItem(nfc(word), true, true);
+  if (!item) return null;
+  try {
+    return splitWord(item).parts.map(({ form, translit, dagesh }) => ({ form, translit: dagesh?.doubles ? dagesh.halves.map((half) => half.translit).join('') : translit, marked: false }));
+  } catch {
+    return null;
+  }
+}
+
 const letterColumns = (item: WordItem): Column[] => item.letters.map((l) => ({ form: l.letter, translit: l.translit, marked: !item.pointed && hasMark(l.letter) }));
 
 export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Partial<Pick<DemoProps, 'params'>>) {
@@ -110,7 +125,8 @@ export function SightReadingDemo({ alt, params }: Pick<DemoProps, 'alt'> & Parti
   const withVowels = params?.vowels === 'yes';
   const syllables = useMemo(() => (params?.syllables === 'yes' ? demoSyllables(word) : null), [word, params?.syllables]);
   // A word it can't read falls back to the default rather than breaking the page (a test checks the lessons' words).
-  const columns = useMemo(() => syllables ?? letterColumns(demoWordItem(word, withVowels) ?? demoWordItem(WORD)!), [syllables, word, withVowels]);
+  const full = useMemo(() => (params?.full === 'yes' ? demoFullLetters(word) : null), [word, params?.full]);
+  const columns = useMemo(() => syllables ?? full ?? letterColumns(demoWordItem(word, withVowels) ?? demoWordItem(WORD)!), [syllables, full, word, withVowels]);
   const step = syllables ? SYLLABLE_STEP : SOUND_STEP;
   const stage = useRef<HTMLDivElement>(null);
   // Waiting to play: the stage is hidden so the finished picture doesn't flash first.
