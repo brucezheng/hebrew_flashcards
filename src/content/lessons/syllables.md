@@ -18,11 +18,15 @@ Here's אָדָם `adam` "humankind" split into its syllables. The first is open
 
 ![אָדָם adam split into its two syllables: אָ a, open, and דָם dam, closed](demo:syllables?word=אָדָם)
 
+### Alef and Ayin can start a syllable
+
 Note that Alef (א) used to be a real consonant, a [glottal stop](https://en.wikipedia.org/wiki/Glottal_stop), and the grammar rules of Hebrew treat it like one. So does Ayin (ע). They aren't said anymore, which is why `adam` looks like it starts with a vowel, but as far as syllables go, אָ starts with a letter just like בָּ does.
 
 In the middle of a word, the transliteration shows that Alef with an apostrophe. הָאָרֶץ `ha'arets` "the earth" is three syllables, and the second one starts with Alef:
 
 ![הָאָרֶץ ha'arets split into its three syllables: הָ ha, open, אָ 'a, open, and רֶץ rets, closed](demo:syllables?word=הָאָרֶץ)
+
+### More complex vowel sounds
 
 Note that although only a single vowel sound is allowed, that vowel can be a vowel slide, or *diphthong*. We see this happen with an ending Yod, for example אֵלַי `elay` "to me". A letter with a furtive Patah, like the Ayin in רָקִיעַ `rakia` "expanse", also does this.
 
