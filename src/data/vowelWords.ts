@@ -104,3 +104,6 @@ const WORDS: [word: string, count: number, shevas: string][] = [
 
 /** The bank, each word with how its Shevas are said. */
 export const VOWEL_WORDS: (WordBankEntry & { shevas: string })[] = WORDS.map(([word, count, shevas]) => ({ word, count, shevas }));
+
+/** Words a lesson's demo shows (`demo:syllables?word=הָיָה`) that aren't in the text the banks are taken from. No practice asks them. */
+export const DEMO_WORDS: (WordBankEntry & { shevas: string })[] = [{ word: 'הָיָה', count: 0, shevas: '', gloss: 'he was' }];

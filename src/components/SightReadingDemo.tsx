@@ -23,7 +23,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { courseLetters as alphabet, vowels } from '../data/alphabet';
 import { EXCEPTION_WORDS } from '../data/exceptionWords';
-import { VOWEL_WORDS } from '../data/vowelWords';
+import { DEMO_WORDS, VOWEL_WORDS } from '../data/vowelWords';
 import { isMark, nfc } from '../engine/hebrew';
 import { pointedWordItem } from '../engine/pointedWords';
 import { splitWord, syllablesIn } from '../engine/syllables';
@@ -67,13 +67,13 @@ const box = (el: Element): Box => {
  * The word the demo reads, letter by letter, or null when it can't be read
  * that way (a vowel point with no card of its own, like a patah). With
  * `withVowels`, a letter and its vowel at a time, for a word in Sight Reading
- * Vowels' bank or the exceptions, or null for any other.
+ * Vowels' bank, the exceptions or DEMO_WORDS, or null for any other.
  */
 export function demoWordItem(word: string, withVowels = false, everyMark = false): WordItem | null {
   const table = hasMark(word) ? letterTable(alphabet, AS_WRITTEN) : letterTable(alphabet);
   try {
     if (withVowels) {
-      const entry = [...VOWEL_WORDS, ...EXCEPTION_WORDS].find((w) => nfc(w.word) === nfc(word));
+      const entry = [...VOWEL_WORDS, ...EXCEPTION_WORDS, ...DEMO_WORDS].find((w) => nfc(w.word) === nfc(word));
       return entry ? pointedWordItem(entry, letterTable(alphabet, AS_WRITTEN), vowels, { everyMark }) : null;
     }
     return wordItem({ word, count: 0 }, table);

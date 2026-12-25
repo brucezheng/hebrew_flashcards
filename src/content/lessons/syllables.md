@@ -24,7 +24,17 @@ In the middle of a word, the transliteration shows that Alef with an apostrophe.
 
 ![הָאָרֶץ ha'arets split into its three syllables: הָ ha, open, אָ 'a, open, and רֶץ rets, closed](demo:syllables?word=הָאָרֶץ)
 
-It's fine to hear more than one vowel sound in a syllable, as long as only one of them counts as its vowel. In אֵלַי `elay` "to me", the end of `lay` slides from *ah* to *ee*, but that *ee* is really the letter Yod, so the syllable is closed. The furtive Patah in רָקִיעַ `rakia` "expanse" doesn't count either. It just slips in before the Ayin, so there are only two syllables: רָ `ra` and קִיעַ `kia`. The second one ends in Ayin, so it's closed, even though we don't say the Ayin.
+Note that although only a single vowel sound is allowed, that vowel can be a vowel slide, or *diphthong*. We see this happen with an ending Yod, for example אֵלַי `elay` "to me". A letter with a furtive Patah, like the Ayin in רָקִיעַ `rakia` "expanse", also does this.
+
+![אֵלַי elay split into its two syllables: אֵ e, open, and לַי lay, closed](demo:syllables?word=אֵלַי)
+
+![רָקִיעַ rakia split into its two syllables: רָ ra, open, and קִיעַ kia, closed](demo:syllables?word=רָקִיעַ)
+
+In these cases, the Yod and Ayin count as closing the syllable, despite not really providing a consonant at the end. An ending He or Alef doesn't count though, so בָּרָא `bara` "he created" and הָיָה `haya` "he was" still end with open syllables.
+
+![בָּרָא bara split into its two syllables: בָּ ba, open, and רָא ra, also open, as its Alef is silent](demo:syllables?word=בָּרָא)
+
+![הָיָה haya split into its two syllables: הָ ha, open, and יָה ya, also open, as its He is silent](demo:syllables?word=הָיָה)
 
 ### Why only two rules?
 
