@@ -4,7 +4,7 @@ import { nfc, stripPoints } from '../engine/hebrew';
 import type { Copy, Direction, LessonDef, LessonKind, PageExercise, SectionDef, WordBankEntry, WordOrder } from '../engine/types';
 import { mergeWordBanks, ROUNDS_TO_COMPLETE } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
-import { EXCEPTION_WORDS } from './exceptionWords';
+import { EXCEPTION_WORDS, KAMATS_KATAN_AFTER_SYLLABLES } from './exceptionWords';
 import { GLOSSES, POINTED_GLOSSES } from './glosses';
 import { PSALM_2 } from './psalm2';
 import { VARIANT_WORDS } from './variantWords';
@@ -66,7 +66,8 @@ import { VOWEL_WORDS } from './vowelWords';
 //                                      letters, for a letters practice), to
 //                                      read, or with `split`, to split, or
 //                                      with `bySyllable`, to read a syllable
-//                                      at a time
+//                                      at a time, or with `full`, to read
+//                                      whole as written, every mark shown
 //                                  Any lesson: "## Complete", shown on the
 //                                    "Lesson complete" screen (optional)
 //
@@ -105,6 +106,8 @@ interface LessonOrder {
   split?: boolean;
   /** 'words' lessons read with their vowels: type each word a syllable at a time, with a hyphen between syllables (`be-re-shit`), and hear it after each answer. */
   bySyllable?: boolean;
+  /** 'words' lessons read with their vowels: show each word as written, every dagesh and Sheva in it, to type whole (no hyphens), and hear it after each answer. */
+  full?: boolean;
 }
 
 interface SectionOrder {
@@ -222,6 +225,15 @@ const OUTLINE: SectionOrder[] = [
           { id: 'sight-reading-syllables', kind: 'words', vowels: true, bySyllable: true, words: glossed(SYLLABLE_READING_WORDS), roundSize: 25, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
         ],
       },
+    ],
+  },
+  {
+    id: 'applying-reading',
+    lessons: [
+      // Everything the Writing system taught at once: every word of Genesis 1 and Psalms 1 and 2 as written, every dagesh and
+      // Sheva shown, typed whole, and heard after each answer. The exceptions too, and the two kamats katan words the exceptions
+      // lesson leaves for after the syllable lessons. 25 words a round, common ones more often, like Sight Reading Syllables.
+      { id: 'full-sight-reading', kind: 'words', vowels: true, full: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES]), roundSize: 25, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
     ],
   },
 ];
@@ -427,7 +439,7 @@ export function reviewChart(file: string, sections: Copy[], vowels: boolean): Pa
   return parseExercise('chart', first);
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, split, bySyllable, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan, earlyRounds }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, split, bySyllable, full, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan, earlyRounds }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -449,6 +461,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
   if (kind === 'words' && vowels && words.some((w) => w.shevas === undefined)) throw new Error(`Lesson ${id}: a words lesson read with its vowels needs every word's \`shevas\``);
   if (split && !(kind === 'words' && vowels)) throw new Error(`Lesson ${id}: only a words lesson read with its vowels (\`vowels: true\`) has \`split\``);
   if (bySyllable && !(kind === 'words' && vowels && !split)) throw new Error(`Lesson ${id}: only a words lesson read with its vowels (\`vowels: true\`), and not split, has \`bySyllable\``);
+  if (full && !(kind === 'words' && vowels && !split && !bySyllable)) throw new Error(`Lesson ${id}: only a words lesson read with its vowels (\`vowels: true\`), and not split or read by syllable, has \`full\``);
   if (split && (wordOrder !== undefined || frequencyRoot !== undefined || freshInPlan !== undefined || earlyRounds !== undefined))
     throw new Error(`Lesson ${id}: a syllable splitting practice deals its rounds by topic (splitRound), so \`wordOrder\`, \`frequencyRoot\`, \`freshInPlan\` and \`earlyRounds\` do nothing there`);
   if (vowels && reviewFrom) throw new Error(`Lesson ${id}: a vowels review asks every vowel mark the section taught, so \`reviewFrom\` does nothing there`);
@@ -491,6 +504,7 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
     vowels,
     split,
     bySyllable,
+    full,
     roundsToComplete,
     roundSize,
     wordOrder,

@@ -106,6 +106,8 @@ export const UI_KEYS = [
   'split.missing-sheva',
   'split.extra-sheva',
   'by-syllable.prompt',
+  'full.prompt',
+  'full.said-once',
   'by-syllable.unsplit',
   'by-syllable.split',
   'by-syllable.sheva-as-silent',

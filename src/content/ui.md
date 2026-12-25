@@ -266,6 +266,14 @@ The Sheva under {letter} is silent, so {letter} closes the syllable before it.
 
 Type this word a syllable at a time, with a hyphen between syllables.
 
+## full.prompt
+
+Type how this word reads.
+
+## full.said-once
+
+You read it once:
+
 ## by-syllable.unsplit
 
 Those are all the right sounds! Here the syllables count too, though: put a hyphen between them, like {example}, and try again.

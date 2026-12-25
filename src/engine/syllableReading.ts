@@ -415,3 +415,37 @@ export function markSyllables(item: WordItem, word: SplitWord, answer: string): 
     return ways.includes(typed[i]) ? null : typed[i];
   });
 }
+
+/** How an answer read a whole word (Full Sight Reading), when its sounds are right. */
+export interface WholeReading {
+  /** Its sounds are right, and every doubled letter is typed twice. */
+  right: boolean;
+  /** What was typed for each of the word's letters. */
+  ways: string[];
+  /** Each doubled letter typed only once (`hamayim` for הַמַּיִם). */
+  misses: Miss[];
+}
+
+/**
+ * How an answer reads a whole word, typed with no hyphens (any that are typed
+ * are left out), as Full Sight Reading asks it: null when its sounds aren't
+ * right. Every mark is on the page by now, so a doubled letter is typed twice
+ * (`hammayim`), as the syllable practices have it; typed once, it's a near miss
+ * with that letter's card. A two-letter spelling isn't written twice (שּׁ `sh`:
+ * docs/TRANSLITERATION.md), so either is right for it. `word` is null for the
+ * divine name, which isn't read by its letters.
+ */
+export function readWhole(item: WordItem, word: SplitWord | null, answer: string): WholeReading | null {
+  const typed = withoutHyphens(answer);
+  if (!word) return isRight(item, typed) ? { right: true, ways: [typed], misses: [] } : null;
+  const once = (ways: string[]) =>
+    word.parts.flatMap((part, at) => {
+      const letter = doubledLetter(part);
+      return letter?.length === 1 && !ways[at].startsWith(letter + letter) ? [at] : [];
+    });
+  // Letters that can be typed more than one way can line up more than one way too: the one with the fewest typed once.
+  const ways = waysToRead(item, typed).sort((a, b) => once(a).length - once(b).length)[0];
+  if (!ways) return null;
+  const misses = once(ways).map((at) => doubledMiss(word, at, ways, [typed]));
+  return { right: misses.length === 0, ways, misses };
+}

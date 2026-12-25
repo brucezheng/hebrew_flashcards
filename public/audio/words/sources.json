@@ -11,9 +11,21 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "adonay-f4ecb9.m4a": {
+    "text": "יְהוָה",
+    "sounds": "ʔa.do.ˈnaj",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "afse-2c0012.m4a": {
     "text": "אַפְסֵי",
     "sounds": "ʔaf.ˈse",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "al-0a2ad5.m4a": {
+    "text": "עַל",
+    "sounds": "ˈʔal",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -95,6 +107,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "az-7bd584.m4a": {
+    "text": "אָז",
+    "sounds": "ˈʔaz",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "ba-adat-2b5ad1.m4a": {
     "text": "בַּעֲדַת",
     "sounds": "ba.ʔa.ˈdat",
@@ -164,6 +182,12 @@
   "behema-08e3b4.m4a": {
     "text": "בְּהֵמָה",
     "sounds": "be.he.ˈma",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ben-6a1c23.m4a": {
+    "text": "בֵּין",
+    "sounds": "ˈben",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -252,6 +276,18 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "birkia-47286c.m4a": {
+    "text": "בִּרְקִיעַ",
+    "sounds": "biʁ.ˈki.a",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "bo-1c9e32.m4a": {
+    "text": "בּוֹ",
+    "sounds": "ˈbo",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "dalet-2ebd7f.m4a": {
     "text": "דָּלֶת",
     "sounds": "ˈda.let",
@@ -279,6 +315,12 @@
   "ehad-fccb19.m4a": {
     "text": "אֶחָד",
     "sounds": "ʔe.ˈxad",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "el-fb2514.m4a": {
+    "text": "אֶל",
+    "sounds": "ˈʔel",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -315,6 +357,24 @@
   "esev-106e6b.m4a": {
     "text": "עֵשֶׂב",
     "sounds": "ˈʔe.sev",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "et-391c92.m4a": {
+    "text": "אֵת",
+    "sounds": "ˈʔet",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "et-f0d643.m4a": {
+    "text": "אֶת",
+    "sounds": "ˈʔet",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ets-a45baf.m4a": {
+    "text": "עֵץ",
+    "sounds": "ˈʔet͡s",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -438,6 +498,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "halayla-ef398a.m4a": {
+    "text": "הַלָּיְלָה",
+    "sounds": "ha.ˈlaj.la",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "hallayla-616820.m4a": {
     "text": "הַלַּיְלָה",
     "sounds": "ha.ˈlaj.la",
@@ -474,9 +540,27 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "har-d5c917.m4a": {
+    "text": "הַר",
+    "sounds": "ˈhaʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "harakia-1a8840.m4a": {
+    "text": "הָרָקִיעַ",
+    "sounds": "ha.ʁa.ˈki.a",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "haremes-d82135.m4a": {
     "text": "הָרֶמֶשׂ",
     "sounds": "ha.ˈʁe.mes",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "haresha-im-302e37.m4a": {
+    "text": "הָרְשָׁעִים",
+    "sounds": "ha.ʁe.ʃa.ˈʔim",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -546,6 +630,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "hayeta-da8a54.m4a": {
+    "text": "הָיְתָה",
+    "sounds": "ha.je.ˈta",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "hayya-e634d1.m4a": {
     "text": "חַיָּה",
     "sounds": "xa.ˈja",
@@ -606,9 +696,21 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "hivaseru-091ff1.m4a": {
+    "text": "הִוָּסְרוּ",
+    "sounds": "hi.va.se.ˈʁu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "hodashim-fcdbc9.m4a": {
     "text": "חֳדָשִׁים",
     "sounds": "xo.da.ˈʃim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "hok-6df876.m4a": {
+    "text": "חֹק",
+    "sounds": "ˈxok",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -627,6 +729,12 @@
   "hose-0b11e2.m4a": {
     "text": "חוֹסֵי",
     "sounds": "xo.ˈse",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "im-f98fc8.m4a": {
+    "text": "אִם",
+    "sounds": "ˈʔim",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -684,6 +792,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "ken-bec6cf.m4a": {
+    "text": "כֵּן",
+    "sounds": "ˈken",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "khaf-74e548.m4a": {
     "text": "כַף",
     "sounds": "ˈxaf",
@@ -693,6 +807,24 @@
   "khaf-sofit-9b801d.m4a": {
     "text": "כַף סוֹפִית",
     "sounds": "ˈxaf so.ˈfit",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "khen-270977.m4a": {
+    "text": "כֵן",
+    "sounds": "ˈxen",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "khol-5683f2.m4a": {
+    "text": "כָל",
+    "sounds": "ˈxol",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ki-e568f5.m4a": {
+    "text": "כִּי",
+    "sounds": "ˈki",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -714,6 +846,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "kodshi-fb1b05.m4a": {
+    "text": "קָדְשִׁי",
+    "sounds": "kod.ˈʃi",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "kof-f168d8.m4a": {
     "text": "קוֹף",
     "sounds": "ˈkof",
@@ -723,6 +861,12 @@
   "kohen-0b84e7.m4a": {
     "text": "כֹּהֵן",
     "sounds": "ko.ˈhen",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "kol-562a0e.m4a": {
+    "text": "כָּל",
+    "sounds": "ˈkol",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -774,6 +918,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "larakia-e6a14c.m4a": {
+    "text": "לָרָקִיעַ",
+    "sounds": "la.ʁa.ˈki.a",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "layla-f65156.m4a": {
     "text": "לָיְלָה",
     "sounds": "ˈlaj.la",
@@ -783,6 +933,12 @@
   "layyabbasha-3a8cdb.m4a": {
     "text": "לַיַּבָּשָׁה",
     "sounds": "la.ja.ba.ˈʃa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "le-okhla-369e42.m4a": {
+    "text": "לְאָכְלָה",
+    "sounds": "le.ʔox.ˈla",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -852,6 +1008,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "lo-32f976.m4a": {
+    "text": "לֹא",
+    "sounds": "ˈlo",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "makom-98e500.m4a": {
     "text": "מָקוֹם",
     "sounds": "ma.ˈkom",
@@ -885,6 +1047,12 @@
   "mayim-e6f241.m4a": {
     "text": "מַיִם",
     "sounds": "ˈma.jim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "mazria-e634fb.m4a": {
+    "text": "מַזְרִיעַ",
+    "sounds": "maz.ˈʁi.a",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -966,6 +1134,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "moserotemo-1fc2d7.m4a": {
+    "text": "מוֹסְרוֹתֵימוֹ",
+    "sounds": "mo.se.ʁo.te.ˈmo",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "na-ase-89b621.m4a": {
     "text": "נַעֲשֶׂה",
     "sounds": "na.ʔa.ˈse",
@@ -1009,6 +1183,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "nosedu-ec8b31.m4a": {
+    "text": "נוֹסְדוּ",
+    "sounds": "no.se.ˈdu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "nun-c406fc.m4a": {
     "text": "נוּן",
     "sounds": "ˈnun",
@@ -1018,6 +1198,18 @@
   "nun-sofit-2d6247.m4a": {
     "text": "נוּן סוֹפִית",
     "sounds": "ˈnun so.ˈfit",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "of-2a41bc.m4a": {
+    "text": "עוֹף",
+    "sounds": "ˈʔof",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "or-dfef08.m4a": {
+    "text": "אוֹר",
+    "sounds": "ˈʔoʁ",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -1063,6 +1255,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "pen-723712.m4a": {
+    "text": "פֶּן",
+    "sounds": "ˈpen",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "pene-6389b2.m4a": {
     "text": "פְּנֵי",
     "sounds": "pe.ˈne",
@@ -1087,6 +1285,24 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "rageshu-f1490a.m4a": {
+    "text": "רָגְשׁוּ",
+    "sounds": "ʁa.ge.ˈʃu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "rakia-9edd0c.m4a": {
+    "text": "רָקִיעַ",
+    "sounds": "ʁa.ˈki.a",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "rekia-79ca12.m4a": {
+    "text": "רְקִיעַ",
+    "sounds": "ʁe.ˈki.a",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "remes-88158b.m4a": {
     "text": "רֶמֶשׂ",
     "sounds": "ˈʁe.mes",
@@ -1108,6 +1324,12 @@
   "revi-i-03f7bb.m4a": {
     "text": "רְבִיעִי",
     "sounds": "ʁe.vi.ˈʔi",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "rik-3007bc.m4a": {
+    "text": "רִיק",
+    "sounds": "ˈʁik",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -1144,6 +1366,12 @@
   "shana-a6d677.m4a": {
     "text": "שָׁנָה",
     "sounds": "ʃa.ˈna",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "sharetsu-31e847.m4a": {
+    "text": "שָׁרְצוּ",
+    "sounds": "ʃa.ʁe.ˈt͡su",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -1282,6 +1510,12 @@
   "totse-1ef8a0.m4a": {
     "text": "תּוֹצֵא",
     "sounds": "to.ˈt͡se",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "tov-68779a.m4a": {
+    "text": "טוֹב",
+    "sounds": "ˈtov",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -1441,9 +1675,27 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "va-ahuzatekha-c6f9ea.m4a": {
+    "text": "וַאֲחֻזָּתְךָ",
+    "sounds": "va.ʔa.xu.ˈza.te.xa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "va-ani-5cac55.m4a": {
     "text": "וַאֲנִי",
     "sounds": "va.ʔa.ˈni",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "valayla-36913a.m4a": {
+    "text": "וָלָיְלָה",
+    "sounds": "va.ˈlaj.la",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "var-60da67.m4a": {
+    "text": "בַר",
+    "sounds": "ˈvaʁ",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -1670,6 +1922,18 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "verozenim-637263.m4a": {
+    "text": "וְרוֹזְנִים",
+    "sounds": "ve.ʁo.ze.ˈnim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "veruah-ca998c.m4a": {
+    "text": "וְרוּחַ",
+    "sounds": "ve.ˈʁu.ax",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "veshanim-17fbed.m4a": {
     "text": "וְשָׁנִים",
     "sounds": "ve.ʃa.ˈnim",
@@ -1688,6 +1952,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "vetovedu-23258c.m4a": {
+    "text": "וְתֹאבְדוּ",
+    "sounds": "ve.to.ve.ˈdu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "veyirdu-5df531.m4a": {
     "text": "וְיִרְדּוּ",
     "sounds": "ve.jiʁ.ˈdu",
@@ -1703,6 +1973,12 @@
   "vihi-da220b.m4a": {
     "text": "וִיהִי",
     "sounds": "vi.ˈhi",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "vo-51aeee.m4a": {
+    "text": "בוֹ",
+    "sounds": "ˈvo",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -1745,6 +2021,12 @@
   "yashav-e4bfd7.m4a": {
     "text": "יָשָׁב",
     "sounds": "ja.ˈʃav",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "yatsliah-9b6d2d.m4a": {
+    "text": "יַצְלִיחַ",
+    "sounds": "jat͡s.ˈli.ax",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -1876,6 +2158,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "yodea-506c68.m4a": {
+    "text": "יוֹדֵעַ",
+    "sounds": "jo.ˈde.a",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "yom-1f9289.m4a": {
     "text": "יוֹם",
     "sounds": "ˈjom",
@@ -1927,6 +2215,12 @@
   "zera-de6f27.m4a": {
     "text": "זֶרַע",
     "sounds": "ˈze.ʁa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "zorea-c338f9.m4a": {
+    "text": "זֹרֵעַ",
+    "sounds": "zo.ˈʁe.a",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   }
