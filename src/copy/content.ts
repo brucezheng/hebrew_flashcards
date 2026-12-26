@@ -138,6 +138,7 @@ export const UI_KEYS = [
   'phrases.done-share',
   'phrases.next-up',
   'phrases.help-tip',
+  'phrases.typed',
   'open-closed.prompt',
   'open-closed.shown',
   'open-closed.vowel',

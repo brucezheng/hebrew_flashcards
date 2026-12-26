@@ -1,5 +1,6 @@
 import { Markdown } from '../copy/Markdown';
 import { lessonsIn, sectionFinished, sectionShown, type Lesson, type Section } from '../engine/lessons';
+import { passageDone } from '../engine/phraseReading';
 import type { LessonProgress, PracticeProgress } from '../engine/storage';
 import { Link } from '../router/router';
 import { LetterList } from './LessonScreen';
@@ -136,7 +137,9 @@ export function LessonTile({
           ? `Done · ${plural(rounds)}`
           : 'Done'
         : rounds > 0
-          ? `${rounds} of ${lesson.rounds?.toComplete} rounds`
+          ? lesson.rounds?.phrases
+            ? `${passageDone(lesson.rounds.phrases, rounds, lesson.rounds.passage?.ramp)}% done` // how much of the passage is read says how far along it is
+            : `${rounds} of ${lesson.rounds?.toComplete} rounds`
           : next
             ? 'Up next'
             : ''

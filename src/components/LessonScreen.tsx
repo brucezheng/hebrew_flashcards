@@ -86,7 +86,7 @@ import { StreakUp } from './Streak';
 import { PhraseReadingSession } from './PhraseReading';
 import { AutoPlayCard, SyllableReadingSession } from './SyllableReading';
 import { OpenClosedSession, ownKey, SyllableSplitSession } from './SyllableSplit';
-import { phraseRound, startPhrasePractice, versesRead } from '../engine/phraseReading';
+import { phraseRound, startPhrasePractice, versesRead, type ReadTogether } from '../engine/phraseReading';
 import { pickSlides, SPLIT_ROUND_SIZE, splitRound, splitWord } from '../engine/syllables';
 import { DoubledOrNotSession, VocalOrSilentSession } from './DoubledOrNot';
 import { lengthLabel, QualityLabel, TeachCard } from './TeachCard';
@@ -148,6 +148,8 @@ interface Props {
   onPage: (page: number) => void;
   /** The lesson review (dev tools only): open at this screen instead of `page`. */
   review?: ReviewAt;
+  /** A reading practice: what all the reading practices have read between them, this round included once it's counted. */
+  together?: ReadTogether;
 }
 
 /** What's known about a finished lesson or round, beyond what it was. */
@@ -156,7 +158,7 @@ export interface SessionDetails {
   words?: number;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage, review }: Props) {
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage, review, together }: Props) {
   const [phase, setPhase] = useState<Phase>(() => placeAt(lesson, page));
   // The page on screen and the address agree. Back or Forward to another page's
   // address shows that page, leaving a quiz, quick check or practice in
@@ -754,7 +756,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           problem={lesson.introHeading ? pageHeadingProblem : undefined}
         />
         {lesson.kind === 'reading' && pageCount > 1 && <p className="muted small">Page 1 of {pageCount}</p>}
-        {lesson.rounds && <PracticeProgress lesson={lesson} record={record} completed={completed} />}
+        {lesson.rounds && <PracticeProgress lesson={lesson} record={record} completed={completed} together={together} />}
         <Markdown copy={lesson.intro} className="prose" />
         {(lesson.rounds?.bySyllable || lesson.rounds?.full || lesson.rounds?.phrases) && <AutoPlayCard />}
         <div className="row">
@@ -973,6 +975,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         completed={completed}
         streakUp={streakUp}
         streak={streak}
+        together={together}
         onAgain={() => beginPractice()}
         onOpen={onOpen}
         onExit={onExit}
@@ -1616,6 +1619,7 @@ function RoundDone({
   completed,
   streakUp,
   streak,
+  together,
   onAgain,
   onOpen,
   onExit,
@@ -1633,6 +1637,8 @@ function RoundDone({
   /** How this round changed the streak, if it did. */
   streakUp: StreakChange | null;
   streak: StreakState;
+  /** A reading practice: what all the reading practices have read between them, this round included. */
+  together?: ReadTogether;
   onAgain: () => void;
   onOpen: (lessonId: string) => void;
   onExit: () => void;
@@ -1684,9 +1690,9 @@ function RoundDone({
           </div>
         )}
         {/* Rounds done and how much has been read, as the practice's intro shows them. */}
-        <PracticeStats lesson={lesson} record={record} completed={left <= 0} best={false} verses={verses?.times} />
+        <PracticeStats lesson={lesson} record={record} completed={left <= 0} best={false} verses={verses ? (together?.verses ?? verses.times) : undefined} together={together} />
       </div>
-      {verses && passage && <VersesRead passage={passage} verses={verses.round} read={verses.verses.length} next={verses.next} />}
+      {verses && passage && <VersesRead passage={passage} verses={verses.round} read={verses.verses.length} next={verses.next ? phraseRound(bank!, rounds, passage.ramp) : []} />}
       {/* How much of the passage is read says how far along a phrase practice is, so it has no count of rounds left. */}
       {verses && left > 0 ? null : left === 1 ? (
         <Markdown copy={ui('practice.round-one-done')} className="prose lesson-complete-text" />
@@ -1933,7 +1939,7 @@ function ProgressBar({ answered, left }: { answered: number; left: number }) {
  * Above a words lesson's intro: how far along it is. Before the first round it
  * says up front that the practice is done more than once.
  */
-function PracticeProgress({ lesson, record, completed }: { lesson: Lesson; record?: PracticeRecord; completed: boolean }) {
+function PracticeProgress({ lesson, record, completed, together }: { lesson: Lesson; record?: PracticeRecord; completed: boolean; together?: ReadTogether }) {
   const rounds = record?.rounds ?? 0;
   const key = completed ? 'practice.progress-complete' : rounds === 0 ? 'practice.progress-new' : 'practice.progress-started';
   return (
@@ -1945,7 +1951,7 @@ function PracticeProgress({ lesson, record, completed }: { lesson: Lesson; recor
       <div>
         <Markdown copy={ui(key)} />
         {/* Rounds done, best speed and how much has been read, as Practice's recommended card shows them. */}
-        <PracticeStats lesson={lesson} record={record} completed={completed} />
+        <PracticeStats lesson={lesson} record={record} completed={completed} together={together} />
       </div>
     </div>
   );

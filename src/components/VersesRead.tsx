@@ -2,7 +2,7 @@
 // verses are from, how much of it has been read, and the verses this round
 // read, a row each. A row opens to the whole verse, its English and a speaker
 // button that says it, each word lit as it's said along with its English (as
-// the verse's own page does in the practice). Last, the verse that comes next.
+// the verse's own page does in the practice). Last, the verses the next round reads.
 
 import { Fragment, useEffect, useState } from 'react';
 import { speaker } from '../audio/speaker';
@@ -44,8 +44,8 @@ export function VersesRead({
   verses: PhraseVerse[];
   /** How many of the passage's verses have been read at least once. */
   read: number;
-  /** The first verse not read yet, if there is one to show. */
-  next: PhraseVerse | null;
+  /** The verses the next round reads, while it reads ones not read yet; none after that. */
+  next: PhraseVerse[];
 }) {
   useSpeaker();
   const [open, setOpen] = useState<string | null>(null);
@@ -105,30 +105,33 @@ export function VersesRead({
                   </p>
                   <button
                     type="button"
-                    className="play"
+                    className="play-verse"
                     data-testid="verse-row-play"
-                    aria-label={text('phrases.verse-play')}
-                    title={text('phrases.verse-play')}
                     aria-pressed={saying !== null}
                     disabled={!verse.words.some((w) => speaker.canPlay(w.item.word))}
                     onClick={() => play(verse)}
                   >
                     <SpeakerIcon />
+                    {text('phrases.verse-play')}
                   </button>
                 </div>
               )}
             </li>
           );
         })}
-        {next && (
-          <li className="verse-next" data-testid="verse-next" data-ref={next.ref}>
+        {next.length > 0 && (
+          <li className="verse-next" data-testid="verse-next" data-ref={next[0].ref}>
             <p className="verse-next-label">{text('phrases.next-up')}</p>
-            <div className="verse-next-row">
-              <span className="verse-row-ref">{shortRef(next.ref)}</span>
-              <span className="he verse-row-he" lang="he" dir="rtl">
-                <VerseHebrew verse={next.verse} />
-              </span>
-            </div>
+            {next.map(({ ref, verse }) => (
+              <div key={ref} className="verse-next-row" data-testid="verse-next-row" data-ref={ref}>
+                <span className="verse-row-ref">{shortRef(ref)}</span>
+                <span className="he verse-row-he" lang="he" dir="rtl">
+                  <VerseHebrew verse={verse} />
+                </span>
+                {/* Where a row above has its chevron, so the verses line up. */}
+                <span className="verse-row-chevron" aria-hidden="true" />
+              </div>
+            ))}
           </li>
         )}
       </ul>

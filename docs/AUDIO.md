@@ -41,7 +41,7 @@ It lines each recording up with its sounds using a speech model that runs on you
 
 ## Whole verses
 
-Each verse Reading Practice: The Creation reads is recorded whole too, so its verse page says it the way a verse is read aloud rather than word after word (the `verses` group in the script). A verse's sounds are its words' sounds from `SOUNDS`, so nothing needs adding for one; a word before a maqaf (עַל־פְּנֵי) is given without its stress, so the two run together, and the voice pauses briefly at the verse's main pause, between its halves (`VERSE_PAUSE`). A verse added to `src/data/phrases.ts` is recorded on the next run. Then `uv run scripts/syllable-times.py` works out when each of its words starts (`src/data/verseTimes.json`), so each word and its English light up as it's said. A verse with no recording or no times plays its words one after another.
+Each verse the reading practices read (The Creation Narrative, Psalms 1 and 2) is recorded whole too, so its verse page says it the way a verse is read aloud rather than word after word (the `verses` group in the script). A verse's sounds are its words' sounds from `SOUNDS`, so nothing needs adding for one; a word before a maqaf (עַל־פְּנֵי) is given without its stress, so the two run together, and the voice pauses briefly at the verse's main pause, between its halves (`VERSE_PAUSE`). A verse added to `src/data/phrases.ts` or `src/data/psalmPhrases.ts` is recorded on the next run. Then `uv run scripts/syllable-times.py` works out when each of its words starts (`src/data/verseTimes.json`), so each word and its English light up as it's said. A verse with no recording or no times plays its words one after another.
 
 ## Changing the voice
 
