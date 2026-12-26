@@ -7,13 +7,11 @@
 import { Fragment, useEffect, useState } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
+import { sayVerse } from '../audio/verseTimes';
 import { ui } from '../copy/content';
 import { MAQAF, type Phrase, type PhraseVerse } from '../engine/phraseReading';
 import type { PhrasePassage } from '../engine/types';
 import { SpeakerIcon } from './Hebrew';
-
-/** The pause between two words of a verse being said. */
-const WORD_GAP_MS = 150;
 
 /** "Genesis 1:3" → 1:3, beside a verse under its passage's name. */
 const shortRef = (ref: string) => ref.replace(/^.*\s/, '');
@@ -62,16 +60,10 @@ export function VersesRead({
     setSaying(null);
     setOpen(open === ref ? null : ref);
   };
-  /** The open verse, start to end. A second press while it plays stops it. */
+  /** The open verse, start to end, each word lit as it's said (sayVerse). A second press while it plays stops it. */
   const play = (verse: Phrase) => {
     if (saying !== null) return void speaker.stop();
-    const playable = verse.words.map((w, i) => ({ i, text: w.item.word })).filter((w) => speaker.canPlay(w.text));
-    if (playable.length === 0) return;
-    speaker.speakEach(
-      playable.map((w) => w.text),
-      (step) => setSaying(step === null ? null : playable[step].i),
-      WORD_GAP_MS,
-    );
+    sayVerse(verse, setSaying);
   };
 
   return (

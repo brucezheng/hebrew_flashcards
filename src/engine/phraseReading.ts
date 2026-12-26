@@ -65,6 +65,18 @@ export interface PhraseVerse {
   verse: Phrase;
 }
 
+/**
+ * A verse as the text writes it, words a space apart or joined by a maqaf: what its recording is saved under
+ * (public/audio/manifest.json). From the verse's text, or from its words once they're built (they're the same).
+ */
+export function verseText(verse: VerseText | Phrase): string {
+  const written =
+    'words' in verse
+      ? verse.words.map((w, i) => w.item.word + (i === verse.words.length - 1 ? '' : w.joined ? MAQAF : ' ')).join('')
+      : verse.halves.flat().map((p) => p.he.trim().split(/\s+/).join(' ')).join(' ');
+  return nfc(written).replaceAll(KAMATS_KATAN, KAMATS);
+}
+
 /** The words of a phrase as written: a space apart, or joined by a maqaf, which stays with the word before it. */
 function wordsOf(he: string): { word: string; joined: boolean }[] {
   return nfc(he)

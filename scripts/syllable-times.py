@@ -3,7 +3,9 @@
 # dependencies = ["numpy", "onnxruntime"]
 # ///
 """Find when each syllable starts in the recordings of the words the `syllables` demo shows and
-Sight Reading Syllables asks, so each syllable can light up as it's said (src/data/syllableTimes.json).
+Sight Reading Syllables asks, so each syllable can light up as it's said (src/data/syllableTimes.json),
+and when each word starts in the recordings of whole verses, so each word of a verse can light up
+as it's said in Reading Practice: Genesis 1 (src/data/verseTimes.json).
 
   uv run scripts/syllable-times.py
 
@@ -28,6 +30,7 @@ import onnxruntime
 ROOT = Path(__file__).resolve().parent.parent
 WORDS = ROOT / "public/audio/words"
 OUT = ROOT / "src/data/syllableTimes.json"
+VERSE_OUT = ROOT / "src/data/verseTimes.json"
 MODEL = "https://huggingface.co/onnx-community/mms-300m-1130-forced-aligner-ONNX/resolve/2100fb247d8e43962eef24491597fbeb8b469531"
 CACHE = Path.home() / ".cache/hebrew-flashcards"
 RATE = 16000
@@ -92,35 +95,57 @@ def align(log_probs, tokens):
     return [path.index(2 * i + 1) for i in range(len(tokens))]
 
 
+def starts_of(model, vocab, file, groups):
+    """When each of `groups` starts in the recording `file`, in seconds: each group is a list of
+    syllables in IPA, and starts where its first syllable does."""
+    tokens, starts_group = [], []
+    for syllables in groups:
+        starts_group.append(len(tokens))
+        for syllable in syllables:
+            for ipa, letters in SPELLED.items():
+                syllable = syllable.replace(ipa, letters)
+            tokens += [vocab[c] for c in syllable]
+    audio = np.concatenate([SILENCE, samples(WORDS / file), SILENCE])
+    audio = (audio - audio.mean()) / np.sqrt(audio.var() + 1e-7)
+    logits = model.run(None, {model.get_inputs()[0].name: audio[None]})[0][0]
+    log_probs = logits - np.logaddexp.reduce(logits, axis=1, keepdims=True)
+    frame = len(audio) / RATE / len(logits)
+    starts = align(log_probs, tokens)
+    return [round(max(0, starts[i] * frame - len(SILENCE) / RATE), 2) for i in starts_group]
+
+
+def write(path, times):
+    lines = [f"  {json.dumps(w, ensure_ascii=False)}: {json.dumps(t)}" for w, t in sorted(times.items())]
+    path.write_text("{\n" + ",\n".join(lines) + "\n}\n", "utf8")
+
+
 def main():
     vocab = json.loads(download("vocab.json").read_text())
     model = onnxruntime.InferenceSession(str(download("onnx/model_int8.onnx")))
     wanted = timed_words()
-    times = {}
+    times, verse_times = {}, {}
     for file, source in json.loads((WORDS / "sources.json").read_text("utf8")).items():
+        if source.get("verse"):
+            # A verse: when each of its words starts. Its sounds are its words', a space apart, with a | at a pause.
+            words = [w.split(".") for w in source["sounds"].split(" ") if w != "|"]
+            verse_times[source["text"]] = starts_of(model, vocab, file, words)
+            print(source["verse"], verse_times[source["text"]])
+            continue
         if source["text"] not in wanted:
             continue
-        tokens, starts_syllable = [], []
+        groups = []
         for i, syllable in enumerate(re.split(r"[. ]", source["sounds"])):
-            for ipa, letters in SPELLED.items():
-                syllable = syllable.replace(ipa, letters)
             # A syllable with no letter of its own after the first is a furtive Patah's (ˈʁu.ax): the app shows it
             # with the syllable before it (`ruaẖ`), so it's timed with that one.
             if i == 0 or not re.match(r"ˈ?[aeiou]", syllable):
-                starts_syllable.append(len(tokens))
-            tokens += [vocab[c] for c in syllable]
-        audio = np.concatenate([SILENCE, samples(WORDS / file), SILENCE])
-        audio = (audio - audio.mean()) / np.sqrt(audio.var() + 1e-7)
-        logits = model.run(None, {model.get_inputs()[0].name: audio[None]})[0][0]
-        log_probs = logits - np.logaddexp.reduce(logits, axis=1, keepdims=True)
-        frame = len(audio) / RATE / len(logits)
-        starts = align(log_probs, tokens)
-        times[source["text"]] = [round(max(0, starts[i] * frame - len(SILENCE) / RATE), 2) for i in starts_syllable]
+                groups.append([])
+            groups[-1].append(syllable)
+        times[source["text"]] = starts_of(model, vocab, file, groups)
         print(source["text"], source["sounds"], times[source["text"]])
     for word in sorted(wanted - times.keys()):
         print(f"{word}: no recording yet (npm run audio)")
-    lines = [f"  {json.dumps(w, ensure_ascii=False)}: {json.dumps(t)}" for w, t in sorted(times.items())]
-    OUT.write_text("{\n" + ",\n".join(lines) + "\n}\n", "utf8")
+    write(OUT, times)
+    write(VERSE_OUT, verse_times)
 
 
 main()

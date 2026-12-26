@@ -420,6 +420,45 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "genesis-1-1-956458.m4a": {
+    "text": "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ",
+    "sounds": "be.ʁe.ˈʃit ba.ˈʁa ʔe.lo.ˈhim | ˈʔet ha.ʃa.ˈma.jim ve.ˈʔet ha.ˈʔa.ʁet͡s",
+    "verse": "Genesis 1:1",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-1-2-d1b5b1.m4a": {
+    "text": "וְהָאָרֶץ הָיְתָה תֹהוּ וָבֹהוּ וְחֹשֶׁךְ עַל־פְּנֵי תְהוֹם וְרוּחַ אֱלֹהִים מְרַחֶפֶת עַל־פְּנֵי הַמָּיִם",
+    "sounds": "ve.ha.ˈʔa.ʁet͡s ha.je.ˈta ˈto.hu va.ˈvo.hu ve.ˈxo.ʃex ˈʔal pe.ˈne te.ˈhom | ve.ˈʁu.ax ʔe.lo.ˈhim me.ʁa.ˈxe.fet ˈʔal pe.ˈne ha.ˈma.jim",
+    "given": "ve.ha.ˈʔa.ʁet͡s ha.je.ˈta ˈto.hu va.ˈvo.hu ve.ˈxo.ʃex ʔal pe.ˈne te.ˈhom | ve.ˈʁu.ax ʔe.lo.ˈhim me.ʁa.ˈxe.fet ʔal pe.ˈne ha.ˈma.jim",
+    "verse": "Genesis 1:2",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-1-3-ae4d8f.m4a": {
+    "text": "וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר וַיְהִי־אוֹר",
+    "sounds": "va.ˈjo.mer ʔe.lo.ˈhim je.ˈhi ˈʔoʁ | vaj.ˈhi ˈʔoʁ",
+    "given": "va.ˈjo.mer ʔe.lo.ˈhim je.ˈhi ˈʔoʁ | vaj.hi ˈʔoʁ",
+    "verse": "Genesis 1:3",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-1-4-cb0dcf.m4a": {
+    "text": "וַיַּרְא אֱלֹהִים אֶת־הָאוֹר כִּי־טוֹב וַיַּבְדֵּל אֱלֹהִים בֵּין הָאוֹר וּבֵין הַחֹשֶׁךְ",
+    "sounds": "va.ˈjaʁ ʔe.lo.ˈhim ˈʔet ha.ˈʔoʁ ˈki ˈtov | va.jav.ˈdel ʔe.lo.ˈhim ˈben ha.ˈʔoʁ u.ˈven ha.ˈxo.ʃex",
+    "given": "va.ˈjaʁ ʔe.lo.ˈhim ʔet ha.ˈʔoʁ ki ˈtov | va.jav.ˈdel ʔe.lo.ˈhim ˈben ha.ˈʔoʁ u.ˈven ha.ˈxo.ʃex",
+    "verse": "Genesis 1:4",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-1-5-2f9830.m4a": {
+    "text": "וַיִּקְרָא אֱלֹהִים לָאוֹר יוֹם וְלַחֹשֶׁךְ קָרָא לָיְלָה וַיְהִי־עֶרֶב וַיְהִי־בֹקֶר יוֹם אֶחָד",
+    "sounds": "va.jik.ˈʁa ʔe.lo.ˈhim la.ˈʔoʁ ˈjom ve.la.ˈxo.ʃex ka.ˈʁa ˈlaj.la | vaj.ˈhi ˈʔe.ʁev vaj.ˈhi ˈvo.keʁ ˈjom ʔe.ˈxad",
+    "given": "va.jik.ˈʁa ʔe.lo.ˈhim la.ˈʔoʁ ˈjom ve.la.ˈxo.ʃex ka.ˈʁa ˈlaj.la | vaj.hi ˈʔe.ʁev vaj.hi ˈvo.keʁ ˈjom ʔe.ˈxad",
+    "verse": "Genesis 1:5",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "gimel-252081.m4a": {
     "text": "גִּימֶל",
     "sounds": "ˈgi.mel",

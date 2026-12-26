@@ -19,6 +19,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
+import { sayVerse } from '../audio/verseTimes';
 import { isWordAutoPlayOn, setWordAutoPlay } from '../audio/wordAutoPlay';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
@@ -149,14 +150,11 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
       WORD_GAP_MS,
     );
   };
-  /** The finished verse, start to end. A second press while it plays stops it. */
+  /** The finished verse, start to end, each word lit as it's said (sayVerse). A second press while it plays stops it. */
   const playVerse = () => {
     if (!finished) return;
     if (saying !== null) return void speaker.stop();
-    sayOf(
-      finished.verse.verse.words,
-      finished.verse.verse.words.map((_, i) => i),
-    );
+    sayVerse(finished.verse.verse, setSaying);
   };
   const toggleSound = () => {
     if (sound) speaker.stop();

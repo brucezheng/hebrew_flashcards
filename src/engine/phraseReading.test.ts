@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import manifest from '../../public/audio/manifest.json';
+import verseTimes from '../data/verseTimes.json';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
 import { EXCEPTION_WORDS } from '../data/exceptionWords';
@@ -24,6 +26,7 @@ import {
   versesRead,
   startPhrasePractice,
   type Phrase,
+  verseText,
 } from './phraseReading';
 import { MAX_READING_MS } from './words';
 
@@ -33,6 +36,20 @@ const verse = (ref: string) => bank.find((v) => v.ref === `Genesis ${ref}`)!;
 const text = (phrase: Phrase) => phrase.english.map((e) => e.text).join(' ');
 
 describe('the verses Reading Practice: Genesis 1 reads', () => {
+  it('has a recording of each verse read whole, and when each of its words starts, so the verse page plays it with each word lit', () => {
+    const recorded = new Set(Object.keys(manifest).map(nfc));
+    const times = new Map(Object.entries(verseTimes as Record<string, number[]>).map(([v, t]) => [nfc(v), t]));
+    for (const v of bank) {
+      // The verse as its text has it and as its built words have it: the same, so the page finds the recording.
+      const written = verseText(PHRASE_VERSES.find((t) => t.ref === v.ref)!);
+      expect(verseText(v.verse), v.ref).toBe(written);
+      expect(recorded.has(written), v.ref).toBe(true);
+      const starts = times.get(written);
+      expect(starts, v.ref).toHaveLength(v.verse.words.length);
+      expect([...starts!].sort((a, b) => a - b), v.ref).toEqual(starts);
+    }
+  });
+
   it('has every word in the pointed word bank, spelled the same way', () => {
     const pointed = new Set([...VOWEL_WORDS, ...EXCEPTION_WORDS].map((w) => asInText(w.word)));
     for (const word of phraseBankWords(PHRASE_VERSES)) expect(pointed.has(asInText(word)), word).toBe(true);
