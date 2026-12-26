@@ -1,6 +1,7 @@
 import type { PhrasePassage, VerseText } from '../engine/types';
 
-// The verses Reading Practice: Genesis 1 reads: all of Genesis 1, a phrase at a time,
+// The verses Reading Practice: Genesis 1 reads: the whole creation narrative,
+// Genesis 1:1–2:3, which ends with the seventh day, a phrase at a time,
 // then a half verse, then the whole verse (src/engine/phraseReading.ts).
 //
 // The Hebrew is the text the pointed word bank was taken from (see
@@ -12,7 +13,7 @@ import type { PhrasePassage, VerseText } from '../engine/types';
 //
 // A verse is cut in two at its main pause (the atnah), and each half into
 // phrases of a few words that go together. The cuts are ours. A verse with no
-// atnah (1:13, 1:19, 1:23) is one half.
+// atnah (1:13, 1:19, 1:23, 2:1) is one half.
 //
 // `en` is the phrase in English, in pieces, in the order English says them.
 // Each piece has the number of the Hebrew word it translates, counted from 1
@@ -24,8 +25,8 @@ import type { PhrasePassage, VerseText } from '../engine/types';
 // object. The pieces of a verse, read in a row, are its translation: a plain,
 // word-for-word one of our own, so the two lines line up.
 
-/** The chapter the verses are from, and how many verses it has: the end of a round shows how much of it has been read. */
-export const PHRASE_PASSAGE: PhrasePassage = { name: 'Genesis 1', verses: 31 };
+/** The passage the verses are, the creation narrative, and how many verses it has: the end of a round shows how much of it has been read. */
+export const PHRASE_PASSAGE: PhrasePassage = { name: 'Genesis 1:1–2:3', verses: 34 };
 
 export const PHRASE_VERSES: VerseText[] = [
   {
@@ -430,6 +431,42 @@ export const PHRASE_VERSES: VerseText[] = [
       [
         { he: 'וַיְהִי־עֶרֶב וַיְהִי־בֹקֶר', en: [['And there was', 1], ['evening', 2], ['and there was', 3], ['morning,', 4]] },
         { he: 'יוֹם הַשִּׁשִּׁי', en: [['the sixth', 2], ['day.', 1]] },
+      ],
+    ],
+  },
+  {
+    ref: 'Genesis 2:1',
+    halves: [
+      [
+        { he: 'וַיְכֻלּוּ הַשָּׁמַיִם וְהָאָרֶץ', en: [['And', 1], ['the heavens', 2], ['and the earth', 3], ['were finished,', 1]] },
+        { he: 'וְכָל־צְבָאָם', en: [['and all', 1], ['their host.', 2]] },
+      ],
+    ],
+  },
+  {
+    ref: 'Genesis 2:2',
+    halves: [
+      [
+        { he: 'וַיְכַל אֱלֹהִים בַּיּוֹם הַשְּׁבִיעִי', en: [['And', 1], ['God', 2], ['finished', 1], ['on the seventh', 4], ['day', 3]] },
+        { he: 'מְלַאכְתּוֹ אֲשֶׁר עָשָׂה', en: [['his work', 1], ['that', 2], ['he had done,', 3]] },
+      ],
+      [
+        { he: 'וַיִּשְׁבֹּת בַּיּוֹם הַשְּׁבִיעִי', en: [['and he rested', 1], ['on the seventh', 3], ['day', 2]] },
+        { he: 'מִכָּל־מְלַאכְתּוֹ אֲשֶׁר עָשָׂה', en: [['from all', 1], ['his work', 2], ['that', 3], ['he had done.', 4]] },
+      ],
+    ],
+  },
+  {
+    ref: 'Genesis 2:3',
+    halves: [
+      [
+        { he: 'וַיְבָרֶךְ אֱלֹהִים אֶת־יוֹם הַשְּׁבִיעִי', en: [['And', 1], ['God', 2], ['blessed', 1], ['the seventh', 5], ['day', 4]] },
+        { he: 'וַיְקַדֵּשׁ אֹתוֹ', en: [['and made', 1], ['it', 2], ['holy,', 1]] },
+      ],
+      [
+        { he: 'כִּי בוֹ שָׁבַת', en: [['because', 1], ['on it', 2], ['he rested', 3]] },
+        { he: 'מִכָּל־מְלַאכְתּוֹ', en: [['from all', 1], ['his work', 2]] },
+        { he: 'אֲשֶׁר־בָּרָא אֱלֹהִים לַעֲשׂוֹת', en: [['that', 1], ['God', 3], ['had created', 2], ['and made.', 4]] },
       ],
     ],
   },

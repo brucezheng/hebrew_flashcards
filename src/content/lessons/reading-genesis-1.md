@@ -1,6 +1,6 @@
-# Reading Practice: Genesis 1
+# Reading Practice: The Creation
 
-Now we're ready to read an entire passage of scripture. Are you ready?
+Now we're ready to read an entire passage of scripture. Are you ready? We'll be reading the entire creation narrative, Genesis 1:1–2:3.
 
 This is just like the last practice, except we read multiple words in a row.
 
