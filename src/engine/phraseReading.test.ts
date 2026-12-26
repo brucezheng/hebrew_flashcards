@@ -3,7 +3,7 @@ import manifest from '../../public/audio/manifest.json';
 import verseTimes from '../data/verseTimes.json';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
-import { EXCEPTION_WORDS } from '../data/exceptionWords';
+import { EXCEPTION_WORDS, KAMATS_KATAN_AFTER_SYLLABLES } from '../data/exceptionWords';
 import { PHRASE_VERSES } from '../data/phrases';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
@@ -18,6 +18,7 @@ import {
   finishedVerse,
   isPhraseRoundOver,
   MAQAF,
+  PHRASE_RAMP,
   PHRASE_RETRY_GAP,
   PHRASE_ROUND_VERSES,
   phraseRounds,
@@ -39,11 +40,13 @@ describe('the verses Reading Practice: Genesis 1 reads', () => {
   it('has a recording of each verse read whole, and when each of its words starts, so the verse page plays it with each word lit', () => {
     const recorded = new Set(Object.keys(manifest).map(nfc));
     const times = new Map(Object.entries(verseTimes as Record<string, number[]>).map(([v, t]) => [nfc(v), t]));
+    // Genesis 1:1–5 are recorded so far; the rest play their words one after another.
+    for (const v of bank.slice(0, 5)) expect(recorded.has(verseText(v.verse)), v.ref).toBe(true);
     for (const v of bank) {
       // The verse as its text has it and as its built words have it: the same, so the page finds the recording.
       const written = verseText(PHRASE_VERSES.find((t) => t.ref === v.ref)!);
       expect(verseText(v.verse), v.ref).toBe(written);
-      expect(recorded.has(written), v.ref).toBe(true);
+      if (!recorded.has(written)) continue;
       const starts = times.get(written);
       expect(starts, v.ref).toHaveLength(v.verse.words.length);
       expect([...starts!].sort((a, b) => a - b), v.ref).toEqual(starts);
@@ -51,7 +54,7 @@ describe('the verses Reading Practice: Genesis 1 reads', () => {
   });
 
   it('has every word in the pointed word bank, spelled the same way', () => {
-    const pointed = new Set([...VOWEL_WORDS, ...EXCEPTION_WORDS].map((w) => asInText(w.word)));
+    const pointed = new Set([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES].map((w) => asInText(w.word)));
     for (const word of phraseBankWords(PHRASE_VERSES)) expect(pointed.has(asInText(word)), word).toBe(true);
   });
 
@@ -87,9 +90,10 @@ describe('the verses Reading Practice: Genesis 1 reads', () => {
 
 describe('buildPhrases', () => {
   it('reads a verse as its phrases, its halves and the whole of it', () => {
-    expect(bank).toHaveLength(5);
-    expect(bank.map((v) => v.phrases.length)).toEqual([2, 4, 2, 4, 4]);
-    expect(bank.every((v) => v.halves.length === 2)).toBe(true);
+    expect(bank).toHaveLength(31);
+    expect(bank.slice(0, 5).map((v) => v.phrases.length)).toEqual([2, 4, 2, 4, 4]);
+    // A verse with no atnah is one half.
+    expect(bank.filter((v) => v.halves.length !== 2).map((v) => v.ref)).toEqual(['Genesis 1:13', 'Genesis 1:19', 'Genesis 1:23']);
     const v = verse('1:1');
     expect(v.phrases.map((p) => p.id)).toEqual(['Genesis 1:1 a1', 'Genesis 1:1 b1']);
     expect(v.halves.map((p) => p.id)).toEqual(['Genesis 1:1 a', 'Genesis 1:1 b']);
@@ -126,31 +130,47 @@ describe('buildPhrases', () => {
 });
 
 describe('phraseRound', () => {
+  const sizes = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => phraseRound(bank, from + i).length);
   const refs = (round: number) => phraseRound(bank, round).map((v) => v.ref.replace('Genesis ', ''));
+  const fakeBank = (n: number) => bank.slice(0, 1).concat(Array.from({ length: n - 1 }, () => bank[1]));
 
-  it('is complete once the rounds have read every verse', () => {
-    expect(phraseRounds(bank)).toBe(2);
-    expect(lesson.rounds!.toComplete).toBe(2);
+  it('is complete once the rounds have read every verse, the first time through', () => {
+    expect(phraseRounds(bank)).toBe(9);
+    expect(lesson.rounds!.toComplete).toBe(9);
     expect(phraseRounds([])).toBe(1);
   });
 
-  it('reads the next three verses each round, then starts again from the first', () => {
-    expect(PHRASE_ROUND_VERSES).toBe(3);
-    expect(refs(0)).toEqual(['1:1', '1:2', '1:3']);
-    expect(refs(1)).toEqual(['1:4', '1:5']);
-    expect(refs(2)).toEqual(['1:1', '1:2', '1:3']);
-    expect(refs(3)).toEqual(['1:4', '1:5']);
+  it('starts with two verses a round and grows to five, the first time through', () => {
+    expect(PHRASE_RAMP).toEqual([2, 2, 2, 3, 3, 4]);
+    expect(PHRASE_ROUND_VERSES).toBe(5);
+    expect(sizes(0, 9)).toEqual([2, 2, 2, 3, 3, 4, 5, 5, 5]);
+    expect(refs(0)).toEqual(['1:1', '1:2']);
+    expect(refs(1)).toEqual(['1:3', '1:4']);
+    expect(refs(8)).toEqual(['1:27', '1:28', '1:29', '1:30', '1:31']);
+  });
+
+  it('reads five a round every time after, the last round taking in the verse left over, then starts again', () => {
+    expect(sizes(9, 15)).toEqual([5, 5, 5, 5, 5, 6]);
+    expect(refs(9)).toEqual(['1:1', '1:2', '1:3', '1:4', '1:5']);
+    expect(refs(14)).toEqual(['1:26', '1:27', '1:28', '1:29', '1:30', '1:31']);
+    expect(refs(15)).toEqual(refs(9));
+  });
+
+  it('never leaves a single verse for a round of its own', () => {
+    // 6 verses: 2, 2, then the last 2. 7: 2, 2, then the last 3, not 2 and 1.
+    expect(phraseRounds(fakeBank(6))).toBe(3);
+    expect(Array.from({ length: 3 }, (_, r) => phraseRound(fakeBank(7), r).length)).toEqual([2, 2, 3]);
+    expect(Array.from({ length: 2 }, (_, r) => phraseRound(fakeBank(3), r).length)).toEqual([3, 3]);
   });
 
   it('reads a phrase at a time in every round, in the order of the text', () => {
     const lines = (round: number) => startPhrasePractice(phraseRound(bank, round)).phrases;
-    for (let round = 0; round <= 4; round++) expect(lines(round).every((p) => p.level === 'phrase'), String(round)).toBe(true);
-    expect([0, 1, 2].map((round) => lines(round).length)).toEqual([8, 8, 8]);
-    expect(lines(0).map((p) => p.id)).toEqual(bank.slice(0, 3).flatMap((v) => v.phrases.map((p) => p.id)));
+    for (let round = 0; round <= 16; round++) expect(lines(round).every((p) => p.level === 'phrase'), String(round)).toBe(true);
+    expect(lines(0).map((p) => p.id)).toEqual(bank.slice(0, 2).flatMap((v) => v.phrases.map((p) => p.id)));
   });
 
   it('starts from the first verse when the round count isn’t one', () => {
-    for (const round of [1.5, -1, NaN]) expect(phraseRound(bank, round), String(round)).toEqual(bank.slice(0, 3));
+    for (const round of [1.5, -1, NaN]) expect(phraseRound(bank, round), String(round)).toEqual(bank.slice(0, 2));
   });
 });
 
@@ -166,18 +186,20 @@ describe('versesRead', () => {
   });
 
   it('says which verses have been read, and which is next', () => {
-    expect(read(1)).toEqual({ times: 3, verses: ['1:1', '1:2', '1:3'], next: '1:4' });
-    expect(read(2)).toEqual({ times: 5, verses: ['1:1', '1:2', '1:3', '1:4', '1:5'], next: null });
+    expect(read(1)).toEqual({ times: 2, verses: ['1:1', '1:2'], next: '1:3' });
+    expect(read(4)).toMatchObject({ times: 9, next: '1:10' });
+    expect(read(9)).toMatchObject({ times: 31, next: null });
+    expect(read(9).verses).toHaveLength(31);
   });
 
   it('counts a verse again each time it’s read', () => {
-    expect(read(3)).toEqual({ times: 8, verses: ['1:1', '1:2', '1:3', '1:4', '1:5'], next: null });
-    expect(read(4).times).toBe(10);
+    expect(read(10)).toMatchObject({ times: 36, next: null });
+    expect(read(15).times).toBe(62);
   });
 
   it('adds up to the verses the rounds read', () => {
     let times = 0;
-    for (let round = 0; round < 7; round++) {
+    for (let round = 0; round < 30; round++) {
       times += phraseRound(bank, round).length;
       expect(versesRead(bank, round + 1).times, String(round)).toBe(times);
     }
@@ -311,7 +333,7 @@ describe('finishedVerse', () => {
   it('is the round’s last verse once the round is over', () => {
     let practice = startPhrasePractice(phraseRound(bank, 1));
     while (!isPhraseRoundOver(practice)) practice = read(practice);
-    expect(finishedVerse(practice)).toBe(verse('1:5'));
+    expect(finishedVerse(practice)).toBe(verse('1:4'));
   });
 });
 

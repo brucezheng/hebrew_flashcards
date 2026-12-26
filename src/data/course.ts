@@ -140,7 +140,7 @@ const SYLLABLE_READING_WORDS = [...VOWEL_WORDS, ...EXCEPTION_WORDS, ...ENDING_YO
 
 /** The words of verses read a phrase at a time, from the pointed word bank, which says how each one's Shevas are said. */
 function phraseBank(verses: VerseText[]): WordBankEntry[] {
-  const pointed = new Map([...VOWEL_WORDS, ...EXCEPTION_WORDS].map((w) => [asInText(w.word), w]));
+  const pointed = new Map([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES].map((w) => [asInText(w.word), w]));
   return phraseBankWords(verses).map((word) => {
     const entry = pointed.get(asInText(word));
     if (!entry) throw new Error(`src/data/phrases.ts: ${word} isn't in the pointed word bank (src/data/vowelWords.ts, src/data/exceptionWords.ts)`);
@@ -253,9 +253,9 @@ const OUTLINE: SectionOrder[] = [
           // Sheva shown, typed whole, and heard after each answer. The exceptions too, and the two kamats katan words the exceptions
           // lesson leaves for after the syllable lessons. 25 words a round, common ones more often, like Sight Reading Syllables.
           { id: 'full-sight-reading', kind: 'words', vowels: true, full: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES]), roundSize: 25, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
-          // Then words in a row, as a verse has them: Genesis 1:1–5, every mark shown and no hyphens. A word after another in one box, checked
+          // Then words in a row, as a verse has them: all of Genesis 1, every mark shown and no hyphens. A word after another in one box, checked
           // once the last is typed, with the English filling in beside it. A verse is read a phrase at a time, then shown whole to hear
-          // (phraseRound says which verses a round reads), and the phrase a missed word is in comes back before its verse is done.
+          // (phraseRound says which verses a round reads: 2 at first, growing to 5), and the phrase a missed word is in comes back before its verse is done.
           { id: 'reading-genesis-1', kind: 'words', vowels: true, phrases: PHRASE_VERSES, passage: PHRASE_PASSAGE, words: glossed(phraseBank(PHRASE_VERSES)), requires: 'transliteration' },
         ],
       },

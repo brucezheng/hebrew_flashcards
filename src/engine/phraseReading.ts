@@ -146,22 +146,48 @@ export function buildPhrases(verses: VerseText[], itemOf: (word: string) => Word
   });
 }
 
-/** How many verses a round reads. */
-export const PHRASE_ROUND_VERSES = 3;
+/** How many verses the first rounds read, the first time through: a few at first, more as reading gets quicker. */
+export const PHRASE_RAMP = [2, 2, 2, 3, 3, 4];
+/** How many verses a round reads after the ramp, and every time through after the first. */
+export const PHRASE_ROUND_VERSES = 5;
+/** The fewest verses a round leaves for the last one: any fewer and this round reads them too, so a time through doesn't end on a round of one. */
+const PHRASE_LEFTOVER = 2;
 
-/** How many rounds read the bank from its first verse to its last, which completes the lesson. */
-export const phraseRounds = (bank: PhraseVerse[]): number => Math.max(1, Math.ceil(bank.length / PHRASE_ROUND_VERSES));
+/** How many verses each round of a time through `total` verses reads, in order, from the sizes in `ramp` and then PHRASE_ROUND_VERSES. */
+function roundSizes(total: number, ramp: number[]): number[] {
+  const sizes: number[] = [];
+  for (let left = total; left > 0; ) {
+    let size = Math.min(left, ramp[sizes.length] ?? PHRASE_ROUND_VERSES);
+    if (left - size < PHRASE_LEFTOVER) size = left;
+    sizes.push(size);
+    left -= size;
+  }
+  return sizes.length ? sizes : [0];
+}
+
+/** The rounds of the first time through the bank (PHRASE_RAMP), and of every time after it (all PHRASE_ROUND_VERSES). */
+const passes = (bank: PhraseVerse[]) => ({ first: roundSizes(bank.length, PHRASE_RAMP), again: roundSizes(bank.length, []) });
+
+const sum = (sizes: number[]) => sizes.reduce((total, size) => total + size, 0);
+
+/** How many rounds read the bank from its first verse to its last, the first time through, which completes the lesson. */
+export const phraseRounds = (bank: PhraseVerse[]): number => passes(bank).first.length;
 
 /**
- * The verses round `round` (from 0) reads, a phrase at a time: the next few
- * (PHRASE_ROUND_VERSES) in the order the text has them, on from where the
- * round before stopped. The round that reaches the last verse stops there,
- * and the one after it starts again from the first.
+ * The verses round `round` (from 0) reads, a phrase at a time: the next few in
+ * the order the text has them, on from where the round before stopped. The
+ * first time through, rounds start small and grow (PHRASE_RAMP); every time
+ * after, they're PHRASE_ROUND_VERSES. The round that reaches the last verse
+ * stops there (taking in a verse or two more rather than leave them for a round
+ * of their own), and the one after it starts again from the first.
  */
 export function phraseRound(bank: PhraseVerse[], round: number): PhraseVerse[] {
   // A round count that isn't one (bad saved data) starts from the first verse.
-  const nth = Number.isInteger(round) && round > 0 ? round % phraseRounds(bank) : 0;
-  return bank.slice(nth * PHRASE_ROUND_VERSES, (nth + 1) * PHRASE_ROUND_VERSES);
+  const nth = Number.isInteger(round) && round > 0 ? round : 0;
+  const { first, again } = passes(bank);
+  const [sizes, at] = nth < first.length ? [first, nth] : [again, (nth - first.length) % again.length];
+  const start = sum(sizes.slice(0, at));
+  return bank.slice(start, start + sizes[at]);
 }
 
 /**
@@ -173,12 +199,15 @@ export function phraseRound(bank: PhraseVerse[], round: number): PhraseVerse[] {
 export function versesRead(bank: PhraseVerse[], rounds: number): { times: number; verses: PhraseVerse[]; next: PhraseVerse | null } {
   // A round count that isn't one (bad saved data) has read nothing.
   const done = Number.isInteger(rounds) && rounds > 0 ? rounds : 0;
-  const through = phraseRounds(bank);
+  const { first, again } = passes(bank);
+  if (done < first.length) {
+    const verses = bank.slice(0, sum(first.slice(0, done)));
+    return { times: verses.length, verses, next: bank[verses.length] ?? null };
+  }
   // Every time through the bank reads each verse once; the rounds since then have read the first verses again.
-  const again = Math.min(bank.length, (done % through) * PHRASE_ROUND_VERSES);
-  const times = Math.floor(done / through) * bank.length + again;
-  const verses = done >= through ? bank : bank.slice(0, again);
-  return { times, verses, next: bank[verses.length] ?? null };
+  const after = done - first.length;
+  const times = bank.length * (1 + Math.floor(after / again.length)) + sum(again.slice(0, after % again.length));
+  return { times, verses: bank, next: null };
 }
 
 /** How many lines later a missed word's phrase comes back: sooner than a word does (RETRY_GAP), as a line takes longer to read. */

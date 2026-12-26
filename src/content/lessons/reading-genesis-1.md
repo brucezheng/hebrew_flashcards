@@ -8,7 +8,7 @@ As each word goes in, you'll hear it, and its English fills in underneath, in th
 
 Nothing is checked until the last word, so just keep reading. Then you can tap any word to light up its English. A word that didn't quite land gets a little magnifying glass: tap it for a closer look.
 
-Each line is a few words, and a few lines make a verse. When you finish a verse you'll see all of it in one piece, with a button to hear it read through. That's Genesis 1:1–5, read by you. Really.
+Each line is a few words, and a few lines make a verse. When you finish a verse you'll see all of it in one piece, with a button to hear it read through. The first rounds are two verses each, and they grow to five as you go. Read to the end and that's all of Genesis 1, read by you. Really.
 
 Turn Auto-play on or off below.
 
