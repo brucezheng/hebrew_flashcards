@@ -6,6 +6,7 @@ import { course } from '../data/course';
 import { CREATION_WORDS } from '../data/creationWords';
 import { EXCEPTION_WORDS, KAMATS_KATAN_AFTER_SYLLABLES } from '../data/exceptionWords';
 import { PHRASE_VERSES } from '../data/phrases';
+import { PSALM_WORDS, PSALMS_VERSES } from '../data/psalmPhrases';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
@@ -30,21 +31,32 @@ import {
   verseText,
   wordLine,
   passageDone,
+  readingTogether,
 } from './phraseReading';
 import { MAX_READING_MS } from './words';
 
 const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-genesis-1')!;
+const psalms = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-psalms-1-2')!;
 const bank = lesson.rounds!.phrases!;
 const verse = (ref: string) => bank.find((v) => v.ref === `Genesis ${ref}`)!;
 const text = (phrase: Phrase) => phrase.english.map((e) => e.text).join(' ');
 
-describe('the verses Reading Practice: Genesis 1 reads', () => {
+const courseLessons = lessonsIn(buildCourse(course, courseLetters, vowels));
+
+describe.each([
+  { name: 'The Creation Narrative', id: 'reading-genesis-1', verses: PHRASE_VERSES, ends: /[.”]$/ },
+  // A psalm's verse can end on a question, or a colon before what's said next.
+  { name: 'Psalms 1 and 2', id: 'reading-psalms-1-2', verses: PSALMS_VERSES, ends: /[.?:”]$/ },
+])('the verses Reading Practice: $name reads', ({ id, verses, ends }) => {
+  const lesson = courseLessons.find((l) => l.id === id)!;
+  const bank = lesson.rounds!.phrases!;
+
   it('has a recording of each verse read whole, and when each of its words starts, so the verse page plays it with each word lit', () => {
     const recorded = new Set(Object.keys(manifest).map(nfc));
     const times = new Map(Object.entries(verseTimes as Record<string, number[]>).map(([v, t]) => [nfc(v), t]));
     for (const v of bank) {
       // The verse as its text has it and as its built words have it: the same, so the page finds the recording.
-      const written = verseText(PHRASE_VERSES.find((t) => t.ref === v.ref)!);
+      const written = verseText(verses.find((t) => t.ref === v.ref)!);
       expect(verseText(v.verse), v.ref).toBe(written);
       expect(recorded.has(written), v.ref).toBe(true);
       const starts = times.get(written);
@@ -54,12 +66,12 @@ describe('the verses Reading Practice: Genesis 1 reads', () => {
   });
 
   it('has every word in the pointed word bank, spelled the same way', () => {
-    const pointed = new Set([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES, ...CREATION_WORDS].map((w) => asInText(w.word)));
-    for (const word of phraseBankWords(PHRASE_VERSES)) expect(pointed.has(asInText(word)), word).toBe(true);
+    const pointed = new Set([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES, ...CREATION_WORDS, ...PSALM_WORDS].map((w) => asInText(w.word)));
+    for (const word of phraseBankWords(verses)) expect(pointed.has(asInText(word)), word).toBe(true);
   });
 
   it('is the lesson’s word bank, each word once', () => {
-    const words = phraseBankWords(PHRASE_VERSES);
+    const words = phraseBankWords(verses);
     expect(new Set(words).size).toBe(words.length);
     expect(lesson.words).toHaveLength(words.length);
   });
@@ -67,11 +79,11 @@ describe('the verses Reading Practice: Genesis 1 reads', () => {
   it('shows each word as the text writes it, every mark there', () => {
     // A silent Sheva (לָיְלָה) and a doubling dagesh (הַשָּׁמַיִם) are hidden in Sight Reading Vowels, and shown here.
     const shown = new Set(lesson.words.map((w) => w.word));
-    for (const word of phraseBankWords(PHRASE_VERSES)) expect(shown.has(nfc(word)), word).toBe(true);
+    for (const word of phraseBankWords(verses)) expect(shown.has(nfc(word)), word).toBe(true);
   });
 
   it('ties every piece of English to a word of its phrase, and leaves no phrase without any', () => {
-    for (const v of PHRASE_VERSES) {
+    for (const v of verses) {
       for (const p of v.halves.flat()) {
         const words = p.he.split(/[\s\u05BE]+/).length;
         expect(p.en.some(([, word]) => word !== undefined), p.he).toBe(true);
@@ -83,8 +95,12 @@ describe('the verses Reading Practice: Genesis 1 reads', () => {
   it('writes English with no quotes of the wrong kind and no double spaces', () => {
     for (const v of bank) {
       expect(text(v.verse), v.ref).not.toMatch(/"| {2}/);
-      expect(text(v.verse), v.ref).toMatch(/[.”]$/);
+      expect(text(v.verse), v.ref).toMatch(ends);
     }
+  });
+
+  it('says how many verses its passage has', () => {
+    expect(lesson.rounds!.passage!.verses).toBe(bank.length);
   });
 });
 
@@ -174,6 +190,22 @@ describe('phraseRound', () => {
 
   it('starts from the first verse when the round count isn’t one', () => {
     for (const round of [1.5, -1, NaN]) expect(phraseRound(bank, round), String(round)).toEqual(bank.slice(0, 2));
+  });
+
+  it('reads five a round from the start for a passage with no ramp: Psalms 1 and 2', () => {
+    const ps = psalms.rounds!.phrases!;
+    const ramp = psalms.rounds!.passage!.ramp;
+    expect(ramp).toEqual([]);
+    expect(ps).toHaveLength(18);
+    expect(phraseRounds(ps, ramp)).toBe(4);
+    expect(psalms.rounds!.toComplete).toBe(4);
+    const round = (r: number) => phraseRound(ps, r, ramp).map((v) => v.ref.replace('Psalm ', ''));
+    expect(Array.from({ length: 4 }, (_, r) => round(r).length)).toEqual([5, 5, 5, 3]);
+    expect(round(0)).toEqual(['1:1', '1:2', '1:3', '1:4', '1:5']);
+    expect(round(3)).toEqual(['2:10', '2:11', '2:12']);
+    // And the same every time after.
+    expect(round(4)).toEqual(round(0));
+    expect(passageDone(ps, 1, ramp)).toBe(Math.round((100 * 5) / 18));
   });
 });
 
@@ -381,5 +413,25 @@ describe('passageDone', () => {
     expect(passageDone(bank, 1)).toBe(Math.round((100 * 2) / bank.length));
     expect(passageDone(bank, phraseRounds(bank))).toBe(100);
     expect(passageDone(bank, phraseRounds(bank) + 3)).toBe(100);
+  });
+});
+
+describe('readingTogether', () => {
+  const lessons = lessonsIn(buildCourse(course, courseLetters, vowels));
+  const record = (rounds: number, words: number, letters: number) => ({ rounds, missed: [], updatedAt: 0, reading: { words, letters, ms: 60_000, best: [] } });
+
+  it('adds up what every reading practice has read: verses, words and letters', () => {
+    const together = readingTogether(lessons, {
+      'reading-genesis-1': record(2, 30, 120),
+      'reading-psalms-1-2': record(1, 50, 200),
+      // Another practice's reading isn't a reading practice's.
+      'full-sight-reading': record(3, 75, 300),
+    });
+    // The Creation Narrative's first two rounds read 2 verses each; Psalms' first, 5.
+    expect(together).toEqual({ verses: 4 + 5, words: 80, letters: 320 });
+  });
+
+  it('is nothing before any reading practice has a round', () => {
+    expect(readingTogether(lessons, {})).toEqual({ verses: 0, words: 0, letters: 0 });
   });
 });

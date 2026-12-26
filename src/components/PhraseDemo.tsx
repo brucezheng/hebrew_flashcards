@@ -1,5 +1,6 @@
-// Reading Practice: Genesis 1's intro example, animated: the first line of
-// Genesis 1, בְּרֵאשִׁית בָּרָא אֱלֹהִים, read the way the practice reads a line.
+// A reading practice's intro example, animated: the first line of Genesis 1,
+// בְּרֵאשִׁית בָּרָא אֱלֹהִים, read the way the practice reads a line (or, with
+// `passage=psalms`, the first line of Psalm 1, אַשְׁרֵי־הָאִישׁ).
 // The tint marks a word, from the right; its reading is typed in under it, and
 // its English lands in its place in the sentence below, which isn't the order
 // the Hebrew has: "In the beginning", then "created" (the verb, last), then
@@ -12,7 +13,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PHRASE_VERSES } from '../data/phrases';
+import { PSALMS_VERSES } from '../data/psalmPhrases';
 import { nfc } from '../engine/hebrew';
+import { MAQAF } from '../engine/phraseReading';
 import type { DemoProps } from './demos';
 import { demoWordItem } from './SightReadingDemo';
 
@@ -32,19 +35,25 @@ const EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
 interface DemoWord {
   word: string;
   translit: string;
+  /** Whether a maqaf joins it to the next word: it's shown after this one. */
+  joined: boolean;
 }
 
-/** The first line of the practice, Genesis 1:1's first phrase: its words, and its English in English order, each piece with its word's index. */
-function firstLine(): { words: DemoWord[]; english: { text: string; word: number | null }[] } {
-  const phrase = PHRASE_VERSES[0].halves[0][0];
+/**
+ * The first line of the practice, its first verse's first phrase: its words, and its English in English order, each
+ * piece with its word's index. Genesis 1:1's, or with `passage` psalms, Psalm 1:1's.
+ */
+function firstLine(passage: string | undefined): { words: DemoWord[]; english: { text: string; word: number | null }[] } {
+  const phrase = (passage === 'psalms' ? PSALMS_VERSES : PHRASE_VERSES)[0].halves[0][0];
   const words = nfc(phrase.he)
     .split(/\s+/)
-    .map((word) => ({ word, translit: demoWordItem(word, true, true)?.translit ?? '' }));
+    .flatMap((token) => token.split(MAQAF).map((word, i, all) => ({ word, joined: i < all.length - 1 })))
+    .map(({ word, joined }) => ({ word, joined, translit: demoWordItem(word, true, true)?.translit ?? '' }));
   return { words, english: phrase.en.map(([text, word]) => ({ text, word: word === undefined ? null : word - 1 })) };
 }
 
-export function PhraseDemo({ alt }: Pick<DemoProps, 'alt'>) {
-  const { words, english } = useMemo(firstLine, []);
+export function PhraseDemo({ alt, params }: Pick<DemoProps, 'alt' | 'params'>) {
+  const { words, english } = useMemo(() => firstLine(params?.passage), [params?.passage]);
   const stage = useRef<HTMLDivElement>(null);
   // Waiting to play: the stage is hidden so the finished picture doesn't flash first.
   const [waiting, setWaiting] = useState(canAnimate);
@@ -149,7 +158,10 @@ export function PhraseDemo({ alt }: Pick<DemoProps, 'alt'>) {
           {words.map((w, i) => (
             <div key={i} className="ph-word">
               <span className="ph-tint" />
-              <span className="ph-he he">{w.word}</span>
+              <span className="ph-he he">
+                {w.word}
+                {w.joined && MAQAF}
+              </span>
               <span className="ph-reading">{w.translit}</span>
             </div>
           ))}

@@ -23,6 +23,7 @@ describe('unlockedPractices', () => {
       'sight-reading-syllables',
       'full-sight-reading',
       'reading-genesis-1',
+      'reading-psalms-1-2',
     ]);
   });
 
@@ -99,6 +100,13 @@ describe('unlockedPractices', () => {
     expect(before('reading-genesis-1')).toBe('full-sight-reading');
     expect(unlocked(full)).not.toContain('reading-genesis-1');
     expect(unlocked({ ...full, ...done('full-sight-reading') })).toContain('reading-genesis-1');
+  });
+
+  it('unlocks Reading Practice: Psalms 1 and 2 once The Creation Narrative is complete', () => {
+    const creation = done('alphabet-review', 'sight-reading-letters', 'transliteration', 'syllable-splitting', 'sight-reading-syllables', 'full-sight-reading');
+    expect(before('reading-psalms-1-2')).toBe('reading-genesis-1');
+    expect(unlocked(creation)).not.toContain('reading-psalms-1-2');
+    expect(unlocked({ ...creation, ...done('reading-genesis-1') })).toContain('reading-psalms-1-2');
   });
 
   it('keeps a practice locked while the lesson it requires is not complete, whatever else is', () => {

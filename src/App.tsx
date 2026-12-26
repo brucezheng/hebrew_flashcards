@@ -29,6 +29,7 @@ import { ONBOARDING } from './data/onboarding';
 import { buildDecks } from './engine/decks';
 import { buildCourse, chooseSection, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
 import { addReading, type Reading } from './engine/words';
+import { readingTogether } from './engine/phraseReading';
 import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSectionChoices, loadState, saveSectionChoices, saveState, type Settings } from './engine/storage';
 import { dayCounts, MAX_SESSION_MS, newSessionId, type Session, type SessionKind } from './engine/sessions';
@@ -67,6 +68,8 @@ export function App() {
   const today = dayKey(now);
   const days = useMemo(() => dayCounts(saved.sessions), [saved.sessions]);
   const streak = useMemo(() => deriveStreak(days, today), [days, today]);
+  // What the reading practices have read between them: their verses, words and letters read are shared.
+  const together = useMemo(() => readingTogether(allLessons, practice), [allLessons, practice]);
 
   const savedRef = useRef(saved);
   savedRef.current = saved;
@@ -399,6 +402,7 @@ export function App() {
               more={morePractice}
               done={lessons}
               rounds={practice}
+              together={together}
             />
           )}
 
@@ -474,6 +478,7 @@ export function App() {
               autoPlay={settings.autoPlay}
               onComplete={completeLesson}
               practice={practice[allLessons[lessonIndex].id]}
+              together={allLessons[lessonIndex].rounds?.phrases ? together : undefined}
               completed={!!lessons[allLessons[lessonIndex].id]}
               onRound={finishRound}
               onPractice={(kind, details) => recordSession(allLessons[lessonIndex].id, kind, details)}

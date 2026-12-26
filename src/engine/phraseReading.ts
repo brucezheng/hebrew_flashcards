@@ -13,7 +13,9 @@
 
 import { nfc } from './hebrew';
 import type { VerseText } from './types';
-import { isRight, MAX_READING_MS, type Reading, type WordItem } from './words';
+import { addReading, isRight, MAX_READING_MS, type Reading, type WordItem } from './words';
+import type { Lesson } from './lessons';
+import type { PracticeProgress } from './storage';
 
 /** The line that joins two words (עַל־פְּנֵי). The words on either side are read on their own. */
 export const MAQAF = '\u05BE';
@@ -168,26 +170,29 @@ function roundSizes(total: number, ramp: number[]): number[] {
   return sizes.length ? sizes : [0];
 }
 
-/** The rounds of the first time through the bank (PHRASE_RAMP), and of every time after it (all PHRASE_ROUND_VERSES). */
-const passes = (bank: PhraseVerse[]) => ({ first: roundSizes(bank.length, PHRASE_RAMP), again: roundSizes(bank.length, []) });
+/** The rounds of the first time through the bank (`ramp`, then PHRASE_ROUND_VERSES), and of every time after it (all PHRASE_ROUND_VERSES). */
+const passes = (bank: PhraseVerse[], ramp: number[]) => ({ first: roundSizes(bank.length, ramp), again: roundSizes(bank.length, []) });
 
 const sum = (sizes: number[]) => sizes.reduce((total, size) => total + size, 0);
 
-/** How many rounds read the bank from its first verse to its last, the first time through, which completes the lesson. */
-export const phraseRounds = (bank: PhraseVerse[]): number => passes(bank).first.length;
+/**
+ * How many rounds read the bank from its first verse to its last, the first time through, which completes the lesson.
+ * `ramp` is how many verses the first rounds read (PhrasePassage's `ramp`).
+ */
+export const phraseRounds = (bank: PhraseVerse[], ramp: number[] = PHRASE_RAMP): number => passes(bank, ramp).first.length;
 
 /**
  * The verses round `round` (from 0) reads, a phrase at a time: the next few in
  * the order the text has them, on from where the round before stopped. The
- * first time through, rounds start small and grow (PHRASE_RAMP); every time
- * after, they're PHRASE_ROUND_VERSES. The round that reaches the last verse
+ * first time through, rounds start small and grow (`ramp`, PHRASE_RAMP unless
+ * the passage has its own); every time after, they're PHRASE_ROUND_VERSES. The round that reaches the last verse
  * stops there (taking in a verse or two more rather than leave them for a round
  * of their own), and the one after it starts again from the first.
  */
-export function phraseRound(bank: PhraseVerse[], round: number): PhraseVerse[] {
+export function phraseRound(bank: PhraseVerse[], round: number, ramp: number[] = PHRASE_RAMP): PhraseVerse[] {
   // A round count that isn't one (bad saved data) starts from the first verse.
   const nth = Number.isInteger(round) && round > 0 ? round : 0;
-  const { first, again } = passes(bank);
+  const { first, again } = passes(bank, ramp);
   const [sizes, at] = nth < first.length ? [first, nth] : [again, (nth - first.length) % again.length];
   const start = sum(sizes.slice(0, at));
   return bank.slice(start, start + sizes[at]);
@@ -199,10 +204,10 @@ export function phraseRound(bank: PhraseVerse[], round: number): PhraseVerse[] {
  * the verses themselves, each once and in the order of the text, and the first
  * verse no round has read yet, if the bank has one.
  */
-export function versesRead(bank: PhraseVerse[], rounds: number): { times: number; verses: PhraseVerse[]; next: PhraseVerse | null } {
+export function versesRead(bank: PhraseVerse[], rounds: number, ramp: number[] = PHRASE_RAMP): { times: number; verses: PhraseVerse[]; next: PhraseVerse | null } {
   // A round count that isn't one (bad saved data) has read nothing.
   const done = Number.isInteger(rounds) && rounds > 0 ? rounds : 0;
-  const { first, again } = passes(bank);
+  const { first, again } = passes(bank, ramp);
   if (done < first.length) {
     const verses = bank.slice(0, sum(first.slice(0, done)));
     return { times: verses.length, verses, next: bank[verses.length] ?? null };
@@ -214,9 +219,37 @@ export function versesRead(bank: PhraseVerse[], rounds: number): { times: number
 }
 
 /** How much of the passage the rounds done have read, as a whole percent: its verses read at least once (versesRead) of all of them. */
-export function passageDone(bank: PhraseVerse[], rounds: number): number {
+export function passageDone(bank: PhraseVerse[], rounds: number, ramp: number[] = PHRASE_RAMP): number {
   if (bank.length === 0) return 0;
-  return Math.min(100, Math.round((100 * versesRead(bank, rounds).verses.length) / bank.length));
+  return Math.min(100, Math.round((100 * versesRead(bank, rounds, ramp).verses.length) / bank.length));
+}
+
+/** What the reading practices have read between them (readingTogether). */
+export interface ReadTogether {
+  /** Verses, counting a verse again each time it's read (versesRead). */
+  verses: number;
+  words: number;
+  letters: number;
+}
+
+/**
+ * What every reading practice (each lesson with `phrases`: The Creation Narrative, Psalms 1 and 2) has read between
+ * them, from their records. How far through its own passage each one is stays its own (passageDone); these totals are
+ * shared, since reading verses is reading verses, whichever passage they're from.
+ */
+export function readingTogether(lessons: Lesson[], records: PracticeProgress): ReadTogether {
+  const total: ReadTogether = { verses: 0, words: 0, letters: 0 };
+  for (const lesson of lessons) {
+    const bank = lesson.rounds?.phrases;
+    const record = records[lesson.id];
+    if (!bank || !record) continue;
+    total.verses += versesRead(bank, record.rounds, lesson.rounds?.passage?.ramp).times;
+    // Saved totals as addReading cleans them, adding nothing: a count an older version saved as null (NaN) is 0.
+    const reading = record.reading && addReading(record.reading, { words: 0, letters: 0, ms: 0 });
+    total.words += reading?.words ?? 0;
+    total.letters += reading?.letters ?? 0;
+  }
+  return total;
 }
 
 /**
