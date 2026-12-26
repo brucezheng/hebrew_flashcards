@@ -51,9 +51,14 @@ jobs:
           VITE_DEV_TOOLS: "true"
 
       # Browsers may keep a file for an hour by default, which hides a new push. Here they check for a newer one every time.
+      # Not the recordings: Safari asks for a recording a few bytes at a time, and with no-cache Firebase sends the
+      # whole file to each ask instead, which Safari won't play. Five minutes is short enough to hear a new one.
       - name: Turn off caching
         run: |
-          jq '.hosting.headers = [{ source: "**", headers: [{ key: "Cache-Control", value: "no-cache" }] }]' firebase.json > firebase.preview.json
+          jq '.hosting.headers = [
+            { source: "**", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+            { source: "/audio/**/*.@(m4a|mp3)", headers: [{ key: "Cache-Control", value: "public, max-age=300" }] }
+          ]' firebase.json > firebase.preview.json
           mv firebase.preview.json firebase.json
 
       # Hosting only: the preview uses the production Firestore database and rules.
