@@ -42,11 +42,13 @@ import {
 import type { Syllable } from '../engine/vowelMarks';
 import { answerQuiz, startQuiz, type Quiz } from '../engine/quiz';
 import {
+  areLookAlikes,
   findMixUp,
   findShapeReadings,
   hasVowels,
   isRight,
   isVowelLetter,
+  lookAlikeKey,
   perMinute,
   normalizeAnswer,
   roundPlan,
@@ -62,12 +64,13 @@ import {
   type WordPractice,
 } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
-import type { Copy, VowelLength, VowelQuality } from '../engine/types';
+import type { Copy, Direction, VowelLength, VowelQuality } from '../engine/types';
+import type { ReviewAt } from '../engine/review';
 import type { SessionKind } from '../engine/sessions';
 import type { StreakChange, StreakState } from '../engine/streak';
 import { hasHet } from '../engine/hetShortcut';
 import { useGoingBack } from '../router/router';
-import { ui, type UiKey } from '../copy/content';
+import { findCopy, ui, type UiKey } from '../copy/content';
 import { EditOnly } from '../copy/editor';
 import { CopyHeading, Markdown, RichText } from '../copy/Markdown';
 import { pageHeadingProblem } from '../data/course';
@@ -82,7 +85,7 @@ import { useUnlockAll } from './DevChips';
 import { StreakUp } from './Streak';
 import { PhraseReadingSession } from './PhraseReading';
 import { AutoPlayCard, SyllableReadingSession } from './SyllableReading';
-import { OpenClosedSession, SyllableSplitSession } from './SyllableSplit';
+import { OpenClosedSession, ownKey, SyllableSplitSession } from './SyllableSplit';
 import { phraseRound, startPhrasePractice, versesRead } from '../engine/phraseReading';
 import { SPLIT_ROUND_SIZE, splitRound } from '../engine/syllables';
 import { DoubledOrNotSession, VocalOrSilentSession } from './DoubledOrNot';
@@ -143,6 +146,8 @@ interface Props {
   page: number;
   /** The lesson moved to another page: give it that address. */
   onPage: (page: number) => void;
+  /** The lesson review (dev tools only): open at this screen instead of `page`. */
+  review?: ReviewAt;
 }
 
 /** What's known about a finished lesson or round, beyond what it was. */
@@ -151,7 +156,7 @@ export interface SessionDetails {
   words?: number;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage }: Props) {
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage, review }: Props) {
   const [phase, setPhase] = useState<Phase>(() => placeAt(lesson, page));
   // The page on screen and the address agree. Back or Forward to another page's
   // address shows that page, leaving a quiz, quick check or practice in
@@ -217,13 +222,14 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       ? { index: phase.index, step: phase.step, first: phase.first }
       : null;
 
-  const beginPractice = () => {
+  /** `from`: the lesson review, starting at the first question of that kind. */
+  const beginPractice = (from?: Direction) => {
     if (lesson.kind === 'words') {
       setPhase({ name: 'words', run: wordRuns });
       setWordRuns(wordRuns + 1);
       return;
     }
-    setPractice(startPractice(lesson, lookAlikes));
+    setPractice(startPractice(lesson, lookAlikes, Math.random, from));
     setChosen(null);
     setTyped(null);
     setPhase({ name: 'practice', at: pageOf(lesson, phase) });
@@ -279,8 +285,8 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
   /** Done reading page `page`: its main way on. */
   const leavePage = (page: number) => goOn(page, ways(page).main);
 
-  /** Reading lessons: page `page`'s `index`th exercise, or once they're all done, the next page. */
-  const beginExercise = (page: number, index: number) => {
+  /** Reading lessons: page `page`'s `index`th exercise, or once they're all done, the next page. `from`: as for beginPractice. */
+  const beginExercise = (page: number, index: number, from?: Direction) => {
     const asks = lesson.exercises[page][index];
     if (!asks) {
       // Everything this page asks is done, so it no longer counts as skipped.
@@ -292,7 +298,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       setQuiz(startQuiz(asks.questions.length));
       setTfChosen(null);
     } else if (asks.kind === 'letters') {
-      setPractice(startPractice(exerciseLesson(lesson, asks.items), lookAlikes));
+      setPractice(startPractice(exerciseLesson(lesson, asks.items), lookAlikes, Math.random, from));
       setChosen(null);
       setTyped(null);
     }
@@ -426,6 +432,29 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         : question && (chosen || typed !== null || question.direction === 'letter')
         ? audioOf(question)
         : null;
+
+  // The lesson review: straight to its screen, the way a learner would get there.
+  useEffect(() => {
+    if (!review) return;
+    switch (review.name) {
+      case 'intro':
+      case 'ready':
+      case 'page':
+      case 'teach':
+        return setPhase(review);
+      case 'exercise':
+        return beginExercise(review.page, review.index, review.direction);
+      case 'check':
+        // The other of two sounds, after typing the first.
+        return beginCheck(review.index, { step: review.step, first: review.step === 'other' ? lesson.items[review.index].translit : undefined });
+      case 'practice':
+        return beginPractice(review.direction);
+      case 'words':
+        return beginPractice();
+      case 'done':
+        return setPhase({ name: 'done', at: 1 });
+    }
+  }, []);
 
   useEffect(() => () => void speaker.stop(), []);
 
@@ -731,7 +760,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           {otherPageButton(0)}
           {/* Not past an intro quiz still to be asked: its way past, for testing, is beside it (pageWays). */}
           {lesson.items.length > 0 && ways(0).main !== 'ask' && (
-            <button type="button" className="secondary" onClick={beginPractice}>
+            <button type="button" className="secondary" onClick={() => beginPractice()}>
               Skip to practice
             </button>
           )}
@@ -802,6 +831,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
               );
             })}
           </div>
+          {answered && <ContinueButton onClick={proceedQuiz} />}
           {answered && (
             <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
               <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
@@ -811,13 +841,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
             </div>
           )}
         </div>
-        {answered && (
-          <div className="actions">
-            <button type="button" className="primary wide" onClick={proceedQuiz}>
-              Continue <kbd>Enter</kbd>
-            </button>
-          </div>
-        )}
         <p className="keys-hint">
           <kbd>1</kbd> true · <kbd>2</kbd> false · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
         </p>
@@ -836,14 +859,16 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         <p className="muted small">
           {capitalize(noun)} {phase.index + 1} of {lesson.items.length} · quick check
         </p>
-        <QuestionCard key={`${question.direction}:${choicesOf(question).join()}`} question={question} chosen={chosen} onChoose={choose} lesson={lesson} />
-        {chosen && (
-          <div className="actions">
-            <button type="button" className="primary wide" onClick={proceedCheck}>
-              {right ? (moreSteps ? 'Next' : last ? `See all the ${noun}s` : `Next ${noun}`) : 'Look at it again'} <kbd>Enter</kbd>
-            </button>
-          </div>
-        )}
+        <QuestionCard
+          key={`${question.direction}:${choicesOf(question).join()}`}
+          question={question}
+          chosen={chosen}
+          onChoose={choose}
+          lesson={lesson}
+          lookAlikes={lookAlikes}
+          onContinue={proceedCheck}
+          continueLabel={right ? (moreSteps ? 'Next' : last ? `See all the ${noun}s` : `Next ${noun}`) : 'Look at it again'}
+        />
         <p className="keys-hint">
           <kbd>1</kbd>–<kbd>{choicesOf(question).length}</kbd> answer · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
         </p>
@@ -925,7 +950,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           <button type="button" className="secondary" onClick={back}>
             Back
           </button>
-          <button type="button" className="primary" onClick={beginPractice}>
+          <button type="button" className="primary" onClick={() => beginPractice()}>
             Start practice <kbd>Enter</kbd>
           </button>
         </div>
@@ -944,7 +969,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         completed={completed}
         streakUp={streakUp}
         streak={streak}
-        onAgain={beginPractice}
+        onAgain={() => beginPractice()}
         onOpen={onOpen}
         onExit={onExit}
       />
@@ -962,7 +987,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         <DoneActions
           next={next}
           again={reading ? 'Repeat lesson' : 'Practice again'}
-          onAgain={reading ? () => setPhase({ name: 'intro' }) : beginPractice}
+          onAgain={reading ? () => setPhase({ name: 'intro' }) : () => beginPractice()}
           onOpen={onOpen}
           onExit={onExit}
         />
@@ -1005,14 +1030,15 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           onExit={onExit}
         />
       ) : (
-        <QuestionCard key={`${practice.correct + practice.missed}`} question={question} chosen={chosen} onChoose={choose} lesson={practiced} />
-      )}
-      {chosen && (
-        <div className="actions">
-          <button type="button" className="primary wide" onClick={proceed}>
-            Continue <kbd>Enter</kbd>
-          </button>
-        </div>
+        <QuestionCard
+          key={`${practice.correct + practice.missed}`}
+          question={question}
+          chosen={chosen}
+          onChoose={choose}
+          lesson={practiced}
+          lookAlikes={lookAlikes}
+          onContinue={proceed}
+        />
       )}
       <p className="keys-hint">
         {question.direction === 'translit' ? (
@@ -1093,9 +1119,32 @@ function audioOf(question: Question): string | null {
   return question.item.hebrewName;
 }
 
-function QuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
+/** Once a question is answered: on to the next, right under the answers and over the feedback, so it's in the same place however much there is to read. */
+function ContinueButton({ label = 'Continue', onClick }: { label?: string; onClick: () => void }) {
+  return (
+    <div className="actions">
+      <button type="button" className="primary wide" onClick={onClick}>
+        {label} <kbd>Enter</kbd>
+      </button>
+    </div>
+  );
+}
+
+interface QuestionCardProps {
+  question: Question;
+  /** The answer picked; null while asking. */
+  chosen: string | null;
+  onChoose: (id: string) => void;
+  lesson: Lesson;
+  onContinue: () => void;
+  /** What the button says once answered; "Continue" if not given. */
+  continueLabel?: string;
+}
+
+function QuestionCard({ lookAlikes, ...props }: QuestionCardProps & { lookAlikes: string[][] }) {
+  const { question, chosen, onChoose, onContinue, continueLabel } = props;
   const { item, direction, options } = question;
-  if (direction === 'length' || direction === 'quality') return <GroupQuestionCard question={question} chosen={chosen} onChoose={onChoose} lesson={lesson} />;
+  if (direction === 'length' || direction === 'quality') return <GroupQuestionCard {...props} />;
   const vowel = !!item.carrier;
   return (
     <div className="card quiz-card" data-answer={item.id} data-direction={direction}>
@@ -1134,7 +1183,8 @@ function QuestionCard({ question, chosen, onChoose, lesson }: { question: Questi
           );
         })}
       </div>
-      {chosen && <Feedback question={question} chosen={chosen} />}
+      {chosen && <ContinueButton label={continueLabel} onClick={onContinue} />}
+      {chosen && <Feedback question={question} chosen={chosen} lookAlikes={lookAlikes} />}
     </div>
   );
 }
@@ -1145,7 +1195,7 @@ function QuestionCard({ question, chosen, onChoose, lesson }: { question: Questi
  * `e`). A miss shows each of the lesson's vowel marks with its length or
  * quality, so the difference is right there.
  */
-function GroupQuestionCard({ question, chosen, onChoose, lesson }: { question: Question; chosen: string | null; onChoose: (id: string) => void; lesson: Lesson }) {
+function GroupQuestionCard({ question, chosen, onChoose, lesson, onContinue, continueLabel }: QuestionCardProps) {
   const { item } = question;
   const quality = question.direction === 'quality';
   const answer = answerOf(question);
@@ -1176,6 +1226,7 @@ function GroupQuestionCard({ question, chosen, onChoose, lesson }: { question: Q
           );
         })}
       </div>
+      {chosen && <ContinueButton label={continueLabel} onClick={onContinue} />}
       {chosen && (
         <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
           <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
@@ -1227,14 +1278,17 @@ function CompareSound({ sound, name, children }: { sound: string; name: string; 
   );
 }
 
-function Feedback({ question, chosen }: { question: Question; chosen: string }) {
+/** Which letter or vowel mark it is. A look-alike picked is a near miss, as it is when typed, with the pair's hint if it has one. */
+function Feedback({ question, chosen, lookAlikes }: { question: Question; chosen: string; lookAlikes: string[][] }) {
   const { item } = question;
   const right = chosen === item.id;
   const picked = question.options.find((o) => o.id === chosen)!;
+  const near = !right && areLookAlikes(item.id, picked.id, lookAlikes);
+  const hint = near ? findCopy('look-alikes.md', lookAlikeKey(item.id, picked.id)) : undefined;
   const caption = (o: LessonItem) => o.name;
   return (
     <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
+      <p className="feedback-head">{feedbackHead(right, near)}</p>
       {right ? (
         <p>
           <ItemGlyph item={item} className="inline-he" plain /> is {item.name}: {item.sound}.
@@ -1254,6 +1308,7 @@ function Feedback({ question, chosen }: { question: Question; chosen: string }) 
               </figcaption>
             </figure>
           </div>
+          {hint && <Markdown copy={hint} className="word-mixup-tip" />}
           <Markdown copy={item.tip} className="note" />
         </>
       )}
@@ -1768,7 +1823,7 @@ function SoundsSession({ title, items, header, onFinish }: { title: string; item
         e.preventDefault();
         toggle(question.options[n - 1]);
       } else if (e.key === 'Enter' || e.key === ' ') {
-        if (isTabbedButton(e.target)) return; // a sound or the button reached with Tab: its own click
+        if (ownKey(e, '.option')) return;
         e.preventDefault();
         if (checked) proceed();
         else check();
@@ -1817,6 +1872,15 @@ function SoundsSession({ title, items, header, onFinish }: { title: string; item
             );
           })}
         </div>
+        {checked ? (
+          <ContinueButton onClick={proceed} />
+        ) : (
+          <div className="actions">
+            <button type="button" className="primary wide" disabled={picked.length < wanted} onClick={check}>
+              Check <kbd>Enter</kbd>
+            </button>
+          </div>
+        )}
         {mark && (
           <div className={`feedback ${mark === 'right' ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
             <p className="feedback-head">{feedbackHead(mark === 'right', mark === 'close')}</p>
@@ -1834,17 +1898,6 @@ function SoundsSession({ title, items, header, onFinish }: { title: string; item
               );
             })}
           </div>
-        )}
-      </div>
-      <div className="actions">
-        {checked ? (
-          <button type="button" className="primary wide" onClick={proceed}>
-            Continue <kbd>Enter</kbd>
-          </button>
-        ) : (
-          <button type="button" className="primary wide" disabled={picked.length < wanted} onClick={check}>
-            Check <kbd>Enter</kbd>
-          </button>
         )}
       </div>
       <p className="keys-hint">

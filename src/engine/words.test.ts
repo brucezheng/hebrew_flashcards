@@ -10,6 +10,7 @@ import { PSALM_2 } from '../data/psalm2';
 import { isMark, nfc, stripPoints } from './hebrew';
 import { buildCourse, lessonsIn, RETRY_GAP as GAP } from './lessons';
 import {
+  areLookAlikes,
   MAX_READING_MS,
   MIN_RANKED_LETTERS,
   PLANNED_ROUNDS,
@@ -773,5 +774,17 @@ describe('round sizes', () => {
     const p = startWordPractice(words.words, seeded(4), wordsInRound(10));
     expect(p.words).toHaveLength(25);
     expect(new Set(p.words.map((w) => w.word)).size).toBe(25);
+  });
+});
+
+describe('areLookAlikes', () => {
+  it('is for two letters, or two vowel marks, in the same group', () => {
+    expect(areLookAlikes('ח', 'ה', LOOK_ALIKES)).toBe(true);
+    expect(areLookAlikes('ה', 'ח', LOOK_ALIKES)).toBe(true);
+    expect(areLookAlikes(nfc('שׂ'), nfc('שׁ'), LOOK_ALIKES)).toBe(true);
+    expect(areLookAlikes('ָ', 'ַ', LOOK_ALIKES)).toBe(true);
+    expect(areLookAlikes('ח', 'ל', LOOK_ALIKES)).toBe(false);
+    // Each looks like Dalet or Kaf, but not like the other's look-alikes.
+    expect(areLookAlikes('ר', 'כ', LOOK_ALIKES)).toBe(false);
   });
 });

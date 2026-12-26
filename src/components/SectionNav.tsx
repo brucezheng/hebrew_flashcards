@@ -22,9 +22,15 @@ const SECTIONS: { id: Section; route: Route; label: () => string; icon: ReactNod
   { id: 'practice', route: { name: 'practice' }, label: () => ui('nav.practice').text.trim(), icon: <TargetIcon /> },
 ];
 
-/** The section a screen belongs to: a lesson (a practice too) is in Lessons; Reference and the screens at /legacy are in neither. */
+/**
+ * The section whose own screen this is, which is the one link underlined.
+ * A lesson underlines neither: a practice is a lesson too, and you can get to
+ * it from Practice as well as from Lessons, so underlining Lessons there would
+ * say you're somewhere you might not have come from. Reference and the screens
+ * at /legacy are in neither section either.
+ */
 function sectionOf(route: Route): Section | null {
-  if (route.name === 'lessons' || route.name === 'lesson') return 'lessons';
+  if (route.name === 'lessons') return 'lessons';
   if (route.name === 'practice') return 'practice';
   return null;
 }
@@ -36,10 +42,8 @@ export function SectionNav({ route, practice }: { route: Route; practice: boolea
     <nav className="section-nav">
       {SECTIONS.filter((s) => s.id !== 'practice' || practice).map((s) => {
         const on = here === s.id;
-        // The section's own screen is the page; a lesson is only somewhere inside it.
-        const current = on ? (route.name === s.route.name ? 'page' : 'true') : undefined;
         return (
-          <Link key={s.id} to={s.route} up className={`section-link${on ? ' on' : ''}`} aria-current={current}>
+          <Link key={s.id} to={s.route} up className={`section-link${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>
             {s.icon}
             <span className="section-label">{s.label()}</span>
           </Link>

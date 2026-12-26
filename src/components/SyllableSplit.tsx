@@ -26,11 +26,11 @@
 // `demo:syllables?word=הָאָרֶץ` shows a word from Sight Reading Vowels' bank
 // split into its syllables, each with how it reads and whether it's open or closed.
 
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { GLOSSES, POINTED_GLOSSES } from '../data/glosses';
-import { nfc, SHEWA, stripPoints } from '../engine/hebrew';
+import { nfc, SHEWA, stripPoints, withoutVowel } from '../engine/hebrew';
 import { progressThrough, RETRY_GAP } from '../engine/lessons';
 import { MAX_READING_MS, type Reading } from '../engine/words';
 import {
@@ -149,8 +149,13 @@ export function SessionHead({ title, answered, left }: { title: string; answered
   );
 }
 
-/** Enter (or Space) on the page: check, then continue. A button reached with Tab keeps them for its own click. */
-export const ownKey = (e: KeyboardEvent) => e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible');
+/**
+ * Enter (or Space) on the page: check, then continue. A button reached with Tab keeps them for its own click.
+ * But Enter on one of the question's own answers (`answers`, a selector) checks, as everywhere else: one that was
+ * just clicked still has the focus, and Enter would take the pick back. Space or a click changes it.
+ */
+export const ownKey = (e: KeyboardEvent, answers?: string) =>
+  e.target instanceof HTMLButtonElement && !(e.key === 'Enter' && answers && e.target.matches(answers)) && e.target.matches(':focus-visible');
 
 /** The number keys a question takes, for the keys hint: 1–4, or just 1. */
 function NumberKeys({ last }: { last: number }) {
@@ -243,8 +248,19 @@ export function noteText(note: SplitNote): string {
   return ui(key).text.replaceAll('{letter}', form);
 }
 
-/** A letter with its dagesh and shin or sin dot, but no vowel mark: מַּ is מּ. */
-export const withoutVowel = (form: string) => nfc(form.normalize('NFD').replace(/[\u05B0-\u05BB\u05C7]/g, ''));
+/** About how wide a letter is, in ems, with the space round it (.split-part). */
+const letterEms = (form: string) => (/^[גוזינן]/.test(form) ? 0.48 : /^ש/.test(form) ? 0.84 : 0.72);
+
+/**
+ * The room a word needs in the box however it's split, for its letters' size
+ * (.split-part). It counts both halves of every letter that could come apart, so
+ * the letters stay the same size as splits come and go.
+ */
+export function roomFor(word: SplitWord, letters: boolean) {
+  const halved = letters ? word.parts.filter((p) => p.dagesh) : [];
+  const ems = [...word.parts, ...halved].reduce((sum, p) => sum + letterEms(p.form), 0);
+  return { '--ems': ems.toFixed(2), '--gaps': word.parts.length - 1, '--halved': halved.length } as CSSProperties;
+}
 
 /**
  * The word in a box, where Sight Reading has its text box: its letters with a gap
@@ -260,7 +276,7 @@ function SplitBox({ word, picked, phase, state, letters, onToggle }: { word: Spl
     return n <= 9 && <kbd className="split-gap-key">{n}</kbd>;
   };
   return (
-    <div className={`split-box split-word ${state}`} lang="he" dir="rtl" role="group" aria-label="The word, with a gap between each two letters">
+    <div className={`split-box split-word ${state}`} style={roomFor(word, letters)} lang="he" dir="rtl" role="group" aria-label="The word, with a gap between each two letters">
       {word.parts.map((part, i) => (
         <Fragment key={i}>
           {i > 0 &&
@@ -431,9 +447,7 @@ export function SyllableSplitSession({
         e.preventDefault();
         toggle(places[n - 1]);
       } else if (e.key === 'Enter' || e.key === ' ') {
-        // A button reached with Tab: its own click. But Enter on a gap checks, as everywhere else (Space or a click splits there).
-        const onGap = e.target instanceof Element && e.target.closest('.split-gap, .split-through') !== null && e.key === 'Enter';
-        if (!onGap && ownKey(e)) return;
+        if (ownKey(e, '.split-gap, .split-through')) return;
         e.preventDefault();
         if (asking) check();
         else proceed();
@@ -563,7 +577,7 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
         e.preventDefault();
         mark(next, key === 'c');
       } else if (e.key === 'Enter' || e.key === ' ') {
-        if (ownKey(e)) return;
+        if (ownKey(e, '.open-closed-syllable')) return;
         e.preventDefault();
         if (asking) check();
         else proceed();

@@ -197,7 +197,7 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
           readings[0] === '' && consonant.sound !== 'silent'
           ? `silent here, or ${consonant.sound}`
           : consonant.sound,
-      hebrewName: consonant.hebrewName,
+      // No hebrewName: by now the letters' names are known, so their notes have nothing to play.
     });
     const alone = { ...consonant, letter: nfc(c.letter + (keepDagesh ? DAGESH : '') + dot), translit: own[0], also: own.slice(1) };
     pointedParts.push({
@@ -258,10 +258,14 @@ export function isLettersOnly(item: WordItem, answer: string): boolean {
   return new RegExp(`^${partsOf(item).map((p) => anyOf(readingsOf(p.letter))).join('')}$`).test(typed);
 }
 
+/** A Vav that's a vowel: וֹ or וּ. */
+export const isVavVowel = (part: PointedPart) => /^[aeiou]$/.test(part.letter.translit);
+
 /** A wrong answer that's right but for one vowel: the letter it's on, and what was typed for the vowel. */
 export interface VowelSlip {
   /** Which of the word's letters. */
   index: number;
+  /** Its letter and vowel; no `vowel` when the letter is the vowel itself (וֹ or וּ). */
   part: PointedPart;
   /** The vowel typed instead: '' for none. */
   typed: string;
@@ -269,22 +273,24 @@ export interface VowelSlip {
 
 /**
  * The one vowel an answer got wrong, if that's all it got wrong: right for
- * every letter, and for every vowel but one (`bera` for בָּרָא). A near miss,
- * so the feedback names that letter's vowel mark. Null otherwise.
+ * every letter, and for every vowel but one (`bera` for בָּרָא). A vowel letter
+ * counts like a vowel mark (`tv` for טוֹב). A near miss, so the feedback names
+ * the vowel. Null otherwise.
  */
 export function findVowelSlip(item: WordItem, answer: string): VowelSlip | null {
   const typed = normalizeAnswer(answer);
   const parts = partsOf(item);
   if (isRightPointed(item, typed)) return null;
   for (let i = 0; i < parts.length; i++) {
-    const { vowel } = parts[i];
-    if (!vowel) continue;
+    const own = isVavVowel(parts[i]);
+    if (!parts[i].vowel && !own) continue;
     const before = item.letters.slice(0, i).map((l) => anyOf(readingsOf(l))).join('');
     const after = item.letters.slice(i + 1).map((l) => anyOf(readingsOf(l))).join('');
-    const letter = anyOf(readingsOf(parts[i].letter));
+    const letter = own ? '' : anyOf(readingsOf(parts[i].letter));
     const part = parts[i].furtive ? `([aeiou]?)${letter}` : `${letter}([aeiou]?)`;
     const match = new RegExp(`^${before}${part}${after}$`).exec(typed);
-    if (match && !parts[i].sounds.includes(match[1])) return { index: i, part: parts[i], typed: match[1] };
+    const sounds = own ? readingsOf(parts[i].letter) : parts[i].sounds;
+    if (match && !sounds.includes(match[1])) return { index: i, part: parts[i], typed: match[1] };
   }
   return null;
 }

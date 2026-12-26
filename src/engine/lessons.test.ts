@@ -973,6 +973,11 @@ describe('typed transliteration of a letter', () => {
     for (const typed of ['b', "'", 'kh', ' g ', 'zz']) expect(tooLongForLetter(typed, l.known), typed).toBe(false);
   });
 
+  it("lets every letter's name be checked, so it gets the note about names", () => {
+    for (const k of l.known) expect(tooLongForLetter(k.name, l.known), k.name).toBe(false);
+    for (const typed of ['bet', 'Gimel', 'he']) expect(tooLongForLetter(typed, l.known), typed).toBe(false);
+  });
+
 
   it('calls a look-alike a near miss, and Yod typed as an apostrophe', () => {
     expect(findMixUp(letterWord(item('ח')), 'h', known, LOOK_ALIKES)?.readAs.letter).toBe('ה');

@@ -107,3 +107,6 @@ export function rootKey(root: string): string {
     .map((r) => r.letter)
     .join('');
 }
+
+/** A letter without its vowel mark, keeping its dagesh and shin or sin dot: לֹ → ל, שָּׁ → שּׁ. */
+export const withoutVowel = (form: string) => nfc(form.normalize('NFD').replace(/[\u05B0-\u05BB\u05C7]/g, ''));
