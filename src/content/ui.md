@@ -238,6 +238,10 @@ A vocal Sheva is a vowel, so its letter starts a syllable. A letter with a silen
 
 {letter} is silent here, with no vowel of its own, so it stays in the syllable before it.
 
+## split.extra-furtive
+
+{letter} has a furtive Patah, meaning the `a` comes before the {letter}, so it's not a new syllable.
+
 ## split.missing-doubled
 
 {letter} is doubled, so it closes one syllable and starts the next.
@@ -265,6 +269,14 @@ The Sheva under {letter} is silent, so {letter} closes the syllable before it.
 ## by-syllable.prompt
 
 Type this word a syllable at a time, with a hyphen between syllables.
+
+## full.prompt
+
+Type how this word reads.
+
+## full.said-once
+
+You read it once:
 
 ## by-syllable.unsplit
 
@@ -405,6 +417,10 @@ Here's how each one ends
 ## open-closed.closing
 
 {syllable} ends in {letter}, a letter with no vowel, so it's closed.
+
+## open-closed.furtive
+
+{syllable} ends in {letter} due to having a furtive Patah. In this case {letter} is still treated like a letter, so the syllable is closed.
 
 ## doubled.prompt
 

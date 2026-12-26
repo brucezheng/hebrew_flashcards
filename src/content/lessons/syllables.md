@@ -18,11 +18,27 @@ Here's אָדָם `adam` "humankind" split into its syllables. The first is open
 
 ![אָדָם adam split into its two syllables: אָ a, open, and דָם dam, closed](demo:syllables?word=אָדָם)
 
+### Alef and Ayin can start a syllable
+
 Note that Alef (א) used to be a real consonant, a [glottal stop](https://en.wikipedia.org/wiki/Glottal_stop), and the grammar rules of Hebrew treat it like one. So does Ayin (ע). They aren't said anymore, which is why `adam` looks like it starts with a vowel, but as far as syllables go, אָ starts with a letter just like בָּ does.
 
 In the middle of a word, the transliteration shows that Alef with an apostrophe. הָאָרֶץ `ha'arets` "the earth" is three syllables, and the second one starts with Alef:
 
 ![הָאָרֶץ ha'arets split into its three syllables: הָ ha, open, אָ 'a, open, and רֶץ rets, closed](demo:syllables?word=הָאָרֶץ)
+
+### More complex vowel sounds
+
+Note that although only a single vowel sound is allowed, that vowel can be a vowel slide, or *diphthong*. We see this happen with an ending Yod, for example אֵלַי `elay` "to me". A letter with a furtive Patah, like the Ayin in רָקִיעַ `rakia` "expanse", also does this.
+
+![אֵלַי elay split into its two syllables: אֵ e, open, and לַי lay, closed](demo:syllables?word=אֵלַי)
+
+![רָקִיעַ rakia split into its two syllables: רָ ra, open, and קִיעַ kia, closed](demo:syllables?word=רָקִיעַ)
+
+In these cases, the Yod and Ayin count as closing the syllable, despite not really providing a consonant at the end. An ending He or Alef doesn't count though, so בָּרָא `bara` "he created" and הָיָה `haya` "he was" still end with open syllables.
+
+![בָּרָא bara split into its two syllables: בָּ ba, open, and רָא ra, also open, as its Alef is silent](demo:syllables?word=בָּרָא)
+
+![הָיָה haya split into its two syllables: הָ ha, open, and יָה ya, also open, as its He is silent](demo:syllables?word=הָיָה)
 
 ### Why only two rules?
 
@@ -42,6 +58,10 @@ English used to be more systematic. But it has a habit of dropping vowels, which
   That's an open syllable, like אָ `a`. A closed one ends in a letter, like דָם `dam`.
 - True: הָאָרֶץ `ha'arets` has three syllables.
   הָ, אָ and רֶץ: one for each vowel.
+- False: רָקִיעַ `rakia` has three syllables.
+  It has two, רָ and קִיעַ. The vowel in `kia` slides from *ee* to *ah*, but it still counts as one.
+- True: אֵלַי `elay` ends in a closed syllable, but בָּרָא `bara` ends in an open one.
+  The Yod closes לַי, even though it sounds like part of the vowel. A silent Alef or He at the end doesn't count.
 
 ## Syllabifying a Word
 
@@ -77,6 +97,8 @@ Your turn! We'll go through some practice problems to help you learn how to spli
 - טוֹב
 - שֵׁנִי
 - הָרֹמֶשֶׂת
+- רָקִיעַ
+- עָלַי
 
 ## Open or Closed
 
@@ -88,6 +110,8 @@ Your turn! We'll go through some practice problems to help you learn how to spli
 - עָשָׂה
 - גוֹיִם
 - אֹתוֹ
+- אֵלַי
+- זֹרֵעַ
 
 ## Complete
 

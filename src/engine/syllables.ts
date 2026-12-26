@@ -11,6 +11,9 @@
 // A syllable that ends in a vowel is open (בָּ); one that ends in a letter with
 // no vowel that's said is closed (רֶץ).
 //
+// A furtive Patah (רָקִיעַ `ra-kia`) isn't its letter's vowel: it slips in before it,
+// as a second vowel sound in the same syllable, and the letter closes that one.
+//
 // A Sheva is a vowel when it's said (vocal: בְּ starts בְּרֵאשִׁית `be-re-shit`) and
 // none when it isn't (silent: the ב of מַבְדִּיל closes `mav-dil`), as the word
 // bank says (src/data/vowelWords.ts).
@@ -43,10 +46,12 @@ export interface SplitPart {
   /** How it's typed (`ba`); '' for a silent letter. */
   translit: string;
   role: SplitRole;
-  /** A Sheva under it: said ('vocal', so its letter starts a syllable), not ('silent', so it closes one), or often not ('either'). And its letter's name, for the feedback. */
-  sheva?: { said: 'vocal' | 'silent' | 'either'; name: string };
+  /** A Sheva under it: said ('vocal', so its letter starts a syllable) or not ('silent', so it closes one). And its letter's name, for the feedback. */
+  sheva?: { said: 'vocal' | 'silent'; name: string };
   /** A letter with a dagesh, which can be split in two whether or not it should be: what the dagesh does, and the letter's two halves. */
   dagesh?: { doubles: boolean; name: string; halves: [SplitPart, SplitPart] };
+  /** It has a furtive Patah, said before it (the עַ of רָקִיעַ `ra-kia`): a vowel mark, but not the vowel of a syllable, so its letter closes the one before. */
+  furtive?: true;
 }
 
 export interface SplitWord {
@@ -95,7 +100,8 @@ export function splitWord(item: WordItem): SplitWord {
     else if ((bare === 'י' || bare === 'ה') && single === '') role = 'vowel-letter';
     else role = 'closing';
     const sheva = p.sheva ? { sheva: { said: p.sheva, name: p.letter.name } } : {};
-    if (!p.dagesh) return { form, translit: single, role, ...sheva };
+    const furtive = p.furtive ? { furtive: true as const } : {};
+    if (!p.dagesh) return { form, translit: single, role, ...sheva, ...furtive };
     // Written twice when it's doubled (`mma`), except a two-letter spelling (שּׁ `sh`): docs/TRANSLITERATION.md.
     const doubles = p.dagesh === 'doubles';
     const translit = doubles && p.letter.translit.length === 1 ? p.letter.translit + single : single;
@@ -280,7 +286,7 @@ export interface ShevaQuestion {
 /**
  * The question a word asks: whether the Sheva under `letter` is said. A word with
  * one Sheva needs no `letter`. It has to be one the rules settle, and that the
- * word bank says the same about: not after a long vowel, and not one often left unsaid.
+ * word bank says the same about: not after a long vowel.
  */
 export function shevaQuestion(word: SplitWord, letter?: string): ShevaQuestion {
   const marked = word.parts.flatMap((p, i) => (p.sheva && (!letter || stripPoints(p.form) === stripPoints(letter)) ? [i] : []));
@@ -290,7 +296,7 @@ export function shevaQuestion(word: SplitWord, letter?: string): ShevaQuestion {
   const [at] = marked;
   const reason = shevaReason(word, at);
   const sheva = word.parts[at].sheva!.said;
-  if (reason === 'long' || sheva === 'either') throw new Error(`Word ${word.word}: the Sheva under ${word.parts[at].form} comes after a long vowel or is often left unsaid, so the rules don't settle it`);
+  if (reason === 'long') throw new Error(`Word ${word.word}: the Sheva under ${word.parts[at].form} comes after a long vowel, so the rules don't settle it`);
   if ((sheva === 'vocal') !== VOCAL_REASONS.has(reason)) throw new Error(`Word ${word.word}: the word bank has the Sheva under ${word.parts[at].form} ${sheva}, but by where it sits (${reason}) it isn't`);
   return { word, at, reason };
 }
@@ -338,7 +344,7 @@ export function advanceSplit<T>(practice: SplitPractice<T>, right: boolean, gap:
  * Whether the rules the Syllables lessons teach settle where a word splits, so a
  * syllable splitting practice can ask it: every Sheva in it is one they settle
  * and the word bank says the same about. Not one after a long vowel, which turns
- * on stress (לָיְלָה, שֹׁפְטֵי), unless that's וּ "and", and not one often left unsaid.
+ * on stress (לָיְלָה, שֹׁפְטֵי), unless that's וּ "and".
  */
 export function isSettled(word: SplitWord): boolean {
   return word.parts.every((part, at) => {
@@ -347,7 +353,7 @@ export function isSettled(word: SplitWord): boolean {
     // After וּ "and", which is a syllable of its own and never has the stress, it starts the next one: וּבְכָל `u-ve-khol`.
     const afterAnd = at === 1 && word.parts[0].role === 'vowel' && word.parts[0].form === nfc('וּ');
     if (afterAnd) return part.sheva.said === 'vocal';
-    return reason !== 'long' && part.sheva.said !== 'either' && (part.sheva.said === 'vocal') === VOCAL_REASONS.has(reason);
+    return reason !== 'long' && (part.sheva.said === 'vocal') === VOCAL_REASONS.has(reason);
   });
 }
 
@@ -367,12 +373,31 @@ const SPLIT_TOPICS: SplitTopic[] = ['sheva', 'doubled', 'plain'];
 export const SPLIT_ROUND_SIZE = 25;
 
 /**
- * A round of a syllable splitting practice: `size` different words, dealt from
- * each topic in turn so every round has some of each, in a random order.
+ * How a word's vowel slides into its last letter, which still closes the
+ * syllable: a furtive Patah's (רָקִיעַ `ra-kia`) or an ending Yod (אֵלַי `e-lay`).
+ */
+export function slideOf({ parts }: SplitWord): 'furtive' | 'yod' | undefined {
+  const last = parts.at(-1)!;
+  if (last.furtive) return 'furtive';
+  return last.role === 'closing' && stripPoints(last.form) === 'י' ? 'yod' : undefined;
+}
+
+/** How many words with each kind of slide a syllable practice's round always has: they're rare in the text, so left to chance many rounds would have none. */
+export const SLIDES_A_ROUND = 2;
+
+/** SLIDES_A_ROUND words with each kind of slide, at random. `splitOf` is how a word splits. */
+export function pickSlides<T>(words: T[], splitOf: (word: T) => SplitWord, random: () => number = Math.random): T[] {
+  return (['furtive', 'yod'] as const).flatMap((kind) => shuffle(words.filter((w) => slideOf(splitOf(w)) === kind), random).slice(0, SLIDES_A_ROUND));
+}
+
+/**
+ * A round of a syllable splitting practice: `size` different words, some with
+ * each kind of slide (pickSlides) and the rest dealt from each topic in turn, so
+ * every round has some of each, in a random order.
  */
 export function splitRound(words: SplitWord[], size: number, random: () => number = Math.random): SplitWord[] {
-  const byTopic = SPLIT_TOPICS.map((topic) => shuffle(words.filter((w) => splitTopic(w) === topic), random));
-  const round: SplitWord[] = [];
+  const round = pickSlides(words, (w) => w, random).slice(0, size);
+  const byTopic = SPLIT_TOPICS.map((topic) => shuffle(words.filter((w) => splitTopic(w) === topic && !round.includes(w)), random));
   while (round.length < size && byTopic.some((pile) => pile.length > 0)) {
     for (const pile of byTopic) if (round.length < size && pile.length > 0) round.push(pile.pop()!);
   }

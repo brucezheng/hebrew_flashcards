@@ -87,7 +87,7 @@ import { PhraseReadingSession } from './PhraseReading';
 import { AutoPlayCard, SyllableReadingSession } from './SyllableReading';
 import { OpenClosedSession, ownKey, SyllableSplitSession } from './SyllableSplit';
 import { phraseRound, startPhrasePractice, versesRead } from '../engine/phraseReading';
-import { SPLIT_ROUND_SIZE, splitRound } from '../engine/syllables';
+import { pickSlides, SPLIT_ROUND_SIZE, splitRound, splitWord } from '../engine/syllables';
 import { DoubledOrNotSession, VocalOrSilentSession } from './DoubledOrNot';
 import { lengthLabel, QualityLabel, TeachCard } from './TeachCard';
 import { isTabbedButton, isTypingTarget } from './StudySession';
@@ -601,16 +601,20 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       onRound(lesson.id, round.reading);
       showDone({ reading: round.reading, rank });
     };
-    if (lesson.rounds?.bySyllable) {
-      const { size, order, frequencyRoot: root } = lesson.rounds;
+    // Read a syllable at a time, or whole with every mark (Full Sight Reading): each word is heard after it's answered.
+    if (lesson.rounds?.bySyllable || lesson.rounds?.full) {
+      const { size, order, frequencyRoot: root, full } = lesson.rounds;
+      // Sight Reading Syllables always asks some words with a furtive Patah or an ending Yod, like Syllable Splitting.
+      const plan = () => (full ? undefined : { required: pickSlides(lesson.words, splitWord), filler: [] });
       return (
         <SyllableReadingSession
           key={phase.run}
           title={lesson.title}
-          start={() => startWordPractice(lesson.words, Math.random, size, undefined, { order, root })}
+          start={() => startWordPractice(lesson.words, Math.random, size, plan(), { order, root })}
           words={lesson.words}
           known={lesson.known}
           lookAlikes={lookAlikes}
+          full={full}
           onFinish={onFinish}
           onExit={onExit}
         />
@@ -752,7 +756,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         {lesson.kind === 'reading' && pageCount > 1 && <p className="muted small">Page 1 of {pageCount}</p>}
         {lesson.rounds && <PracticeProgress lesson={lesson} record={record} completed={completed} />}
         <Markdown copy={lesson.intro} className="prose" />
-        {(lesson.rounds?.bySyllable || lesson.rounds?.phrases) && <AutoPlayCard />}
+        {(lesson.rounds?.bySyllable || lesson.rounds?.full || lesson.rounds?.phrases) && <AutoPlayCard />}
         <div className="row">
           <button type="button" className="primary" onClick={forward}>
             {startLabel} <kbd>Enter</kbd>

@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { demoSplitWord } from '../components/SyllableSplit';
+import { courseLetters, vowels } from '../data/alphabet';
+import { course } from '../data/course';
 import READING_WORDS from '../data/syllableReadingWords.json';
 import { nfc } from '../engine/hebrew';
-import { syllablesIn } from '../engine/syllables';
+import { buildCourse, lessonsIn } from '../engine/lessons';
+import { splitWord, syllablesIn } from '../engine/syllables';
 import { SYLLABLE_TIMES, syllableAt } from './syllableTimes';
 
-/** How many syllables a word has: Sight Reading Syllables' by its list, a lesson's by how it splits. */
+/** How many syllables a word has: Sight Reading Syllables' by its list, Full Sight Reading's and a lesson's by how it splits. */
 const listed = new Map(Object.entries(READING_WORDS).map(([word, split]) => [nfc(word), split.split('-').length]));
-const count = (word: string) => listed.get(word) ?? syllablesIn(demoSplitWord(word)!).length;
+const full = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'full-sight-reading')!.words;
+const read = new Map(full.filter((w) => !w.pointed?.divine).map((w) => [nfc(w.word), syllablesIn(splitWord(w)).length]));
+const count = (word: string) => listed.get(word) ?? read.get(word) ?? syllablesIn(demoSplitWord(word)!).length;
 
 describe('syllable times', () => {
   it.each([...SYLLABLE_TIMES])('%s has a time for each syllable, in order', (word, starts) => {

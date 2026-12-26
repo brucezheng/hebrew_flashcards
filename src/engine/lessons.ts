@@ -167,6 +167,8 @@ export interface Rounds {
   split?: SplitWord[];
   /** Each word is typed a syllable at a time, and heard after each answer (src/engine/syllableReading.ts). */
   bySyllable?: boolean;
+  /** Full Sight Reading: each word is shown as written, typed whole, and heard after each answer (readWhole in src/engine/syllableReading.ts). */
+  full?: boolean;
   /** A phrase practice: its verses, read a phrase at a time (see phraseRound). */
   phrases?: PhraseVerse[];
   /** A phrase practice: the passage its verses are from (see versesRead). */
@@ -248,8 +250,7 @@ function earlyRoundWords(id: string, bank: WordBankEntry[], items: WordItem[], {
  * written, every dagesh and Sheva in it (`everyMark`), and split. Only those of
  * more than one syllable, whose split the rules settle (isSettled). Not the
  * divine name, which isn't read by its letters, nor a Sheva after a long vowel,
- * which turns on stress, nor a furtive Patah (רָקִיעַ), a vowel mark that starts no
- * syllable, which the syllable lessons don't cover. Throws if that leaves none.
+ * which turns on stress. Throws if that leaves none.
  */
 export function splitPracticeWords(id: string, bank: WordBankEntry[], table: Map<string, WordLetter>, vowels: VowelEntry[]): { item: WordItem; split: SplitWord }[] {
   const asked = bank.flatMap((w) => {
@@ -259,7 +260,7 @@ export function splitPracticeWords(id: string, bank: WordBankEntry[], table: Map
     } catch (e) {
       throw new Error(`Lesson ${id}: ${(e as Error).message}`);
     }
-    if (item.pointed?.divine || item.pointed?.parts.some((p) => p.furtive)) return [];
+    if (item.pointed?.divine) return [];
     const split = splitWord(item);
     return split.breaks.length > 0 && isSettled(split) ? [{ item, split }] : [];
   });
@@ -363,9 +364,9 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
       const toWord = (w: WordBankEntry) => {
         try {
           // Read with its vowels: the shevas say which Shevas are said (src/engine/pointedWords.ts).
-          // Read a syllable at a time, it's shown with every mark: a doubled letter and a silent Sheva are part of how it splits.
+          // Read a syllable at a time, or in Full Sight Reading, it's shown with every mark: a doubled letter and a silent Sheva are part of how it splits and how it reads.
           // Read in a phrase, it's shown as the text has it.
-          if (w.shevas !== undefined) return pointedWordItem({ ...w, shevas: w.shevas }, lessonTable, vowels, { everyMark: lesson.bySyllable || !!lesson.phrases });
+          if (w.shevas !== undefined) return pointedWordItem({ ...w, shevas: w.shevas }, lessonTable, vowels, { everyMark: lesson.bySyllable || lesson.full || !!lesson.phrases });
           return wordItem(w, lessonTable);
         } catch (e) {
           throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
@@ -510,6 +511,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
                 early: lesson.earlyRounds && earlyRoundWords(lesson.id, lesson.words, words, lesson.earlyRounds, (round) => lesson.roundSize ?? wordsInRound(round)),
                 split: splitting?.map((s) => s.split),
                 bySyllable: lesson.bySyllable,
+                full: lesson.full,
                 phrases,
                 passage: phrases && lesson.passage,
               }

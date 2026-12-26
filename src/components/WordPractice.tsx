@@ -431,7 +431,8 @@ export function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip 
   const blanks: Record<string, string> = {
     letter: item.letters[slip.index].letter,
     typed: !part.vowel ? slip.typed : part.furtive ? slip.typed + part.letter.translit : part.letter.translit + slip.typed,
-    vowel: (part.vowel ?? part.letter).name,
+    // It starts a sentence.
+    vowel: part.furtive ? 'Furtive Patah' : (part.vowel ?? part.letter).name,
     translit: (part.vowel ?? part.letter).translit,
   };
   // A vowel left out (or a silent letter's, typed as nothing) can't be shown as what was typed.
@@ -451,7 +452,7 @@ export function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip 
  * "This one isn't sounded out…": God's name, missed. It's read as another word,
  * so there are no letters to look at again, just the custom.
  */
-function DivineNameNote({ item }: { item: WordItem }) {
+export function DivineNameNote({ item }: { item: WordItem }) {
   const name = item.letters[0];
   const text = ui('quiz.word-divine-name-miss').text.replaceAll('{word}', item.word).replaceAll('{answer}', name.translit).replaceAll('{meaning}', name.sound ?? '');
   return (
@@ -462,7 +463,7 @@ function DivineNameNote({ item }: { item: WordItem }) {
 }
 
 /** "That Patah at the end is a furtive one…": a furtive Patah read after its letter. */
-function FurtiveNote({ item, part }: { item: WordItem; part: PointedPart }) {
+export function FurtiveNote({ item, part }: { item: WordItem; part: PointedPart }) {
   const text = ui('quiz.word-furtive').text.replaceAll('{letter}', part.letter.letter).replaceAll('{answer}', item.translit);
   return (
     <div className="word-mixup" data-testid="word-furtive">

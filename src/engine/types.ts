@@ -219,6 +219,8 @@ export interface LessonDef {
   split?: boolean;
   /** 'words' lessons read with their vowels: each word is typed a syllable at a time, with hyphens (`be-re-shit`), and shown with every mark. */
   bySyllable?: boolean;
+  /** 'words' lessons read with their vowels: each word is shown as written (every mark), typed whole, and heard after each answer: Full Sight Reading. */
+  full?: boolean;
   /** 'words' lessons read with their vowels: these verses are read a phrase, a half verse, then a verse at a time, a word after another (src/engine/phraseReading.ts). Its `words` are theirs. */
   phrases?: VerseText[];
   /** With `phrases`: the passage they're from, for how much of it has been read. */

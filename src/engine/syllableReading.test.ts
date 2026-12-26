@@ -6,7 +6,7 @@ import READING_WORDS from '../data/syllableReadingWords.json';
 import { nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import { findMisses, findUndoubled, isUnsplit, isVowelless, markSyllables, readSplit, syllablesOff, typedSyllables, withFullDoubles } from './syllableReading';
-import { isSettled, shevaReason, splitTranslit, splitWord, syllablesIn, through } from './syllables';
+import { isSettled, pickSlides, shevaReason, SLIDES_A_ROUND, slideOf, splitTranslit, splitWord, syllablesIn, through } from './syllables';
 import { isRight, startWordPractice } from './words';
 
 const lessons = lessonsIn(buildCourse(course, courseLetters, vowels));
@@ -27,6 +27,15 @@ describe('Sight Reading Syllables', () => {
     expect(words).toEqual(splitting.words.map((w) => w.word).sort());
     expect(lesson.rounds).toMatchObject({ bySyllable: true, size: 25, order: 'shuffled', frequencyRoot: 3 });
     expect(new Set(startWordPractice(lesson.words, Math.random, lesson.rounds!.size).words).size).toBe(25);
+  });
+
+  it('has some words with a furtive Patah and some with an ending Yod in every round', () => {
+    for (let i = 0; i < 30; i++) {
+      const { words } = startWordPractice(lesson.words, Math.random, lesson.rounds!.size, { required: pickSlides(lesson.words, splitWord), filler: [] }, { order: 'shuffled', root: 3 });
+      expect(new Set(words).size).toBe(25);
+      const kinds = words.map((w) => slideOf(splitWord(w)));
+      for (const kind of ['furtive', 'yod']) expect(kinds.filter((k) => k === kind).length, kind).toBeGreaterThanOrEqual(SLIDES_A_ROUND);
+    }
   });
 
   it('asks only words the rules split, each with a meaning', () => {
@@ -277,5 +286,12 @@ describe('markSyllables', () => {
   });
   it('is null when the syllables do not line up', () => {
     expect(marks('מַבְדִּיל', 'ma-ve-dil')).toBeNull();
+  });
+
+  it('reads a furtive Patah in the syllable before it, and marks one split off on its own', () => {
+    expect(split('רָקִיעַ', 'ra-kia')).toMatchObject({ right: true });
+    expect(split('יַצְלִיחַ', 'yats-liaẖ')).toMatchObject({ right: true });
+    expect(split('רָקִיעַ', 'ra-ki-a')).toMatchObject({ right: false, whole: true, notes: [{ kind: 'extra', at: 3, part: { furtive: true } }] });
+    expect(split('יַצְלִיחַ', 'yats-li-aẖ')).toMatchObject({ right: false, whole: true, notes: [{ kind: 'extra', part: { furtive: true } }] });
   });
 });

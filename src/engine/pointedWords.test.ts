@@ -26,9 +26,9 @@ describe('the Sight Reading Vowels word bank', () => {
     for (const w of lesson.words) expect(w.pointed?.parts.length).toBe(w.letters.length);
   });
 
-  it('marks every Sheva as vocal, silent or either', () => {
+  it('marks every Sheva as vocal or silent', () => {
     for (const { word: w, shevas } of VOWEL_WORDS) {
-      expect(shevas, w).toMatch(/^[vsme]*$/);
+      expect(shevas, w).toMatch(/^[vse]*$/);
       expect(shevas.length, w).toBe([...w].filter((c) => c === SHEVA).length);
     }
   });
@@ -107,9 +107,9 @@ describe('reading a word with its vowels', () => {
     expect(isRight(item, typed.replace(/ẖ/g, 'h'))).toBe(false);
   });
 
-  it('takes a Sheva marked "either" typed or left out', () => {
+  it('takes a vocal Sheva after a long vowel only typed, though Modern Hebrew leaves it out', () => {
     expect(isRight(word('שֹׁפְטֵי'), 'shofete')).toBe(true);
-    expect(isRight(word('שֹׁפְטֵי'), 'shofte')).toBe(true);
+    expect(isRight(word('שֹׁפְטֵי'), 'shofte')).toBe(false);
   });
 
   it('hides a silent Sheva some readers say, and takes it typed or left out', () => {
@@ -118,9 +118,8 @@ describe('reading a word with its vowels', () => {
     expect(isRight(word('מַלְכֵי'), 'malkhe')).toBe(true);
     expect(isRight(word('מַלְכֵי'), 'malekhe')).toBe(true);
     expect(isRight(word('מַלְכִּי'), 'maleki')).toBe(false);
-    // Nothing on the page explains the e, so the ל is shown as l only; a said Sheva often left out shows both.
+    // Nothing on the page explains the e, so the ל is shown as l only.
     expect(shownReadings(word('מַלְכֵי').letters[1])).toEqual(['l']);
-    expect(shownReadings(word('שֹׁפְטֵי').letters[1])).toEqual(['fe', 'f']);
   });
 
   it('hides the silent Sheva after a stressed long vowel', () => {

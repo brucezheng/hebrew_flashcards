@@ -103,6 +103,8 @@ Now let's practice these rules!
 - הַמְּאֹרֹת
 - לְמֶמְשֶׁלֶת
 - וְהָאָרֶץ
+- מַזְרִיעַ
+- דְּבָרַי
 
 ## Complete
 

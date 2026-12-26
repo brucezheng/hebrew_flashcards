@@ -71,7 +71,7 @@ const alphabet = sections[1].sections[1]; // 1.2 Letters
 const lesson = (id: string) => allLessons.find((l) => l.id === id)!;
 
 describe('course', () => {
-  it('is numbered from its outline: Section 0, then Section 1 with 1.1–1.5', () => {
+  it('is numbered from its outline: Section 0, then Section 1 with 1.1–1.6', () => {
     const outline = (list: typeof sections): unknown[] =>
       list.map((s) => [s.number, s.title, s.lessons.length, outline(s.sections)]);
     expect(outline(sections)).toEqual([
@@ -85,7 +85,8 @@ describe('course', () => {
           ['1.2', 'Letters', 12, []],
           ['1.3', 'Letter Variants', 7, []],
           ['1.4', 'Vowel Marks', 9, []],
-          ['1.5', 'Syllables', 6, []],
+          ['1.5', 'Syllables', 5, []],
+          ['1.6', 'Wrapping Up the Hebrew Writing System', 2, []],
         ],
       ],
     ]);
@@ -363,7 +364,7 @@ describe('the Silent Sheva lesson', () => {
   it('then has words to split, with Shevas of both kinds', () => {
     const split = exercises.find((e) => e.kind === 'split');
     if (split?.kind !== 'split') throw new Error('Silent Sheva has no syllable split');
-    expect(split.words.map((w) => splitTranslit(w))).toEqual(['be-re-shit', 'vay-hi', 'mav-dil', 'de-rekh', 'yish-re-tsu', "ham-me-'o-rot", 'le-mem-she-let', "ve-ha-'a-rets"]);
+    expect(split.words.map((w) => splitTranslit(w))).toEqual(['be-re-shit', 'vay-hi', 'mav-dil', 'de-rekh', 'yish-re-tsu', "ham-me-'o-rot", 'le-mem-she-let', "ve-ha-'a-rets", 'maz-ria', 'de-va-ray']);
   });
 });
 
@@ -401,7 +402,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2', 'syllables', 'doubling-dagesh', 'silent-sheva', 'syllable-splitting', 'sight-reading-syllables', 'reading-genesis-1']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2', 'syllables', 'doubling-dagesh', 'silent-sheva', 'syllable-splitting', 'sight-reading-syllables', 'full-sight-reading', 'reading-genesis-1']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {

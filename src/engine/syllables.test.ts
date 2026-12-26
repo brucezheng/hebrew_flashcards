@@ -3,7 +3,7 @@ import { courseLetters, vowels } from '../data/alphabet';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { nfc } from './hebrew';
 import { pointedWordItem } from './pointedWords';
-import { advanceSplit, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isSettled, isUntouched, SPLIT_ROUND_SIZE, splitRound, splitTopic, isVocal, shevaQuestion, shevaIn, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
+import { advanceSplit, slideOf, SLIDES_A_ROUND, doubledQuestion, hasDoubled, hasSheva, isDoubled, isHardened, isSettled, isUntouched, SPLIT_ROUND_SIZE, splitRound, splitTopic, isVocal, shevaQuestion, shevaIn, shevaReason, markOpenClosed, markSplit, splitPlaces, syllableEnd, splitTranslit, splitWord, startSplitPractice, syllablesIn, through, type SplitWord } from './syllables';
 import { letterTable } from './words';
 import { course } from '../data/course';
 import { buildCourse, lessonsIn } from './lessons';
@@ -261,12 +261,20 @@ describe('a syllable splitting practice', () => {
     expect(isSettled(word('הָיְתָה'))).toBe(false);
   });
 
-  it('asks words of more than one syllable, not the divine name, a furtive Patah or a Sheva that turns on stress', () => {
+  it('asks words of more than one syllable, not the divine name or a Sheva that turns on stress', () => {
     const asked = new Set(bank.map((w) => w.word));
     expect(bank.length).toBeGreaterThan(200);
     expect(bank.every((w) => w.breaks.length > 0 && isSettled(w))).toBe(true);
-    for (const w of ['בְּרֵאשִׁית', 'וַיְהִי', 'הַמַּיִם', 'הָאָרֶץ', 'וּבְכָל']) expect(asked, w).toContain(nfc(w));
-    for (const w of ['טוֹב', 'לָיְלָה', 'שֹׁפְטֵי', 'יְהוָה', 'רָקִיעַ', 'זֹרֵעַ']) expect(asked, w).not.toContain(nfc(w));
+    for (const w of ['בְּרֵאשִׁית', 'וַיְהִי', 'הַמַּיִם', 'הָאָרֶץ', 'וּבְכָל', 'רָקִיעַ', 'יַצְלִיחַ']) expect(asked, w).toContain(nfc(w));
+    for (const w of ['טוֹב', 'לָיְלָה', 'שֹׁפְטֵי', 'יְהוָה', 'רוּחַ']) expect(asked, w).not.toContain(nfc(w));
+  });
+
+  it('keeps a furtive Patah in the syllable before it, which its letter closes', () => {
+    const rakia = bank.find((w) => w.word === nfc('רָקִיעַ'))!;
+    expect(reads(rakia)).toBe('ra-kia');
+    expect(syllablesIn(rakia).map((s) => s.closed)).toEqual([false, true]);
+    // רָ|קִי|עַ: one split too many, before the Ayin.
+    expect(markSplit(rakia, [1, 3])).toMatchObject({ mark: 'close', notes: [{ kind: 'extra', at: 3, part: { furtive: true } }] });
   });
 
   it('shows each word as written, every dagesh and Sheva in it', () => {
@@ -282,6 +290,20 @@ describe('a syllable splitting practice', () => {
       expect(round).toHaveLength(25);
       expect(new Set(round.map((w) => w.word)).size).toBe(25);
       expect(new Set(round.map(splitTopic))).toEqual(new Set(['sheva', 'doubled', 'plain']));
+    }
+  });
+
+  it('always deals some words with a furtive Patah and some with an ending Yod', () => {
+    const practice = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'syllable-splitting')!;
+    const words = practice.words.map(splitWord);
+    const count = (list: SplitWord[], kind: string) => list.filter((w) => slideOf(w) === kind).length;
+    expect(count(words, 'yod')).toBe(8);
+    expect(count(words, 'furtive')).toBe(10);
+    for (let seed = 1; seed <= 30; seed++) {
+      const round = splitRound(words, SPLIT_ROUND_SIZE, seeded(seed));
+      expect(new Set(round.map((w) => w.word)).size).toBe(25);
+      expect(count(round, 'furtive')).toBeGreaterThanOrEqual(SLIDES_A_ROUND);
+      expect(count(round, 'yod')).toBeGreaterThanOrEqual(SLIDES_A_ROUND);
     }
   });
 

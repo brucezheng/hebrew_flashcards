@@ -7497,6 +7497,15 @@ a.dev-link {
   margin: 0;
 }
 
+/* The note is surface-2 already, so its chips take the page's surface, at the size of its text. */
+.feedback .split-note .md-translit {
+  background: var(--surface);
+}
+
+.feedback .split-note .translit-symbol {
+  font-size: 1em;
+}
+
 /* A word's syllables side by side, right to left, each with how it reads and
    whether it's open or closed (open in the accent colour, closed in ink). */
 .syllable-row {
@@ -7607,6 +7616,19 @@ a.dev-link {
   border-radius: 12px;
   background: var(--surface-2);
   text-align: center;
+}
+
+/* Two or more words in a row (render.ts): side by side where they fit, stacked on a phone. */
+.md-demo-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem 1rem;
+  margin: 1.25rem 0;
+}
+
+.md-demo-row .syllables-demo {
+  height: 100%;
+  margin: 0;
 }
 
 .syllables-demo-word {

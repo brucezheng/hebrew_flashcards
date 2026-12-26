@@ -90,12 +90,15 @@ const marked = new Marked({
   },
 });
 
+/** Words split into syllables, one demo straight after another: in one row, side by side where there's room. */
+const SYLLABLE_DEMOS = /(?:<div class="md-demo" data-demo="syllables"[^>]*><\/div>\n){2,}/g;
+
 // A run of Hebrew words: letters and points, with spaces or maqaf between them.
 const HEBREW_RUN = /[֑-״יִ-ﭏ]+(?:[ ־][֑-״יִ-ﭏ]+)*/g;
 
 /** Markdown → HTML. Hebrew in the text is set in the Hebrew font, right to left. */
 export function renderMarkdown(text: string): string {
-  const html = marked.parse(text) as string;
+  const html = (marked.parse(text) as string).replace(SYLLABLE_DEMOS, (demos) => `<div class="md-demo-row">\n${demos}</div>\n`);
   // Odd parts are tags: wrap Hebrew only in the text between them.
   return html
     .split(/(<[^>]*>)/)

@@ -1,6 +1,6 @@
 # Reading Practice: Genesis 1
 
-Time to read words in a row, the way a verse has them. No hyphens this time, and every mark is there, just as the text writes it: בְּרֵאשִׁית בָּרָא אֱלֹהִים `bereshit bara elohim` "In the beginning God created".
+Time to read words in a row, the way a verse has them. Just like Full Sight Reading, there are no hyphens and every mark is there, as the text writes it: בְּרֵאשִׁית בָּרָא אֱלֹהִים `bereshit bara elohim` "In the beginning God created".
 
 One word of the line is marked. Type how it reads, press Space, and the mark moves on to the next word. Went past one too soon? Backspace steps back.
 

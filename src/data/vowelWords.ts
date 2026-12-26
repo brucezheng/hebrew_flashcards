@@ -15,16 +15,16 @@ import type { WordBankEntry } from '../engine/types';
 // listed once, with both counts (a test checks).
 //
 // The third item says, for each Sheva in the word in reading order, whether it
-// is said (v, vocal), not said (s, silent), said by the rules but often not in
-// practice (m: shown, and typed `e` or left out, both right), or not said, but
-// said by some readers (e: hidden like an s, and typed `e` or left out, both right). It was worked out by the usual rules
-// and then checked by hand: a Sheva under a word's first letter, the second of
-// two, or under a doubled letter is vocal; one at the end of a word, the first
-// of two, or after a short vowel is silent; one after a long vowel (Kamats,
-// Tsere, Holam, a vowel letter) is vocal, unless that vowel's syllable has the
-// stress: לָיְלָה is said láy-la, so its Sheva is silent. The ones after a long
-// vowel (שֹׁפְטֵי shofete) are the m's: most people say them as silent (shofte),
-// so that's right too. The e's come after a short vowel, but the ב ג ד כ פ ת
+// is said (v, vocal), not said (s, silent), or not said, but said by some
+// readers (e: hidden like an s, and typed `e` or left out, both right). It was
+// worked out by the usual rules and then checked by hand: a Sheva under a word's
+// first letter, the second of two, or under a doubled letter is vocal; one at
+// the end of a word, the first of two, or after a short vowel is silent; one
+// after a long vowel (Kamats, Tsere, Holam, a vowel letter) is vocal, unless
+// that vowel's syllable has the stress: לָיְלָה is said láy-la, so its Sheva is
+// silent. Modern Hebrew leaves out most of the ones after a long vowel (שֹׁפְטֵי
+// shofete is said shofte), but the course teaches the Biblical rules, so only
+// `shofete` is right. The e's come after a short vowel, but the ב ג ד כ פ ת
 // right after them has no dagesh, since a vowel used to come before it (מַלְכֵי
 // malkhe, וַיְבָרֶךְ vayvarekh). They're silent, as Silent Sheva teaches, but some
 // readers say them (malekhe, vayevarekh), so that's right too. A test checks
@@ -61,23 +61,23 @@ const WORDS: [word: string, count: number, shevas: string][] = [
   ['כְּעֵץ', 1, 'v'], ['מָיִם', 1, ''], ['יִתֵּן', 1, ''], ['וְכֹל', 1, 'v'], ['כַּמֹּץ', 1, ''],
   ['לָמָּה', 1, ''], ['רִיק', 1, ''], ['יָחַד', 1, ''], ['וְעַל', 1, 'v'],
   ['לָמוֹ', 1, ''], ['אָמַר', 1, ''], ['אֵלַי', 1, ''], ['בְּנִי', 1, 'v'], ['אַתָּה', 1, ''],
-  ['אֲנִי', 1, ''], ['שְׁאַל', 1, 'v'], ['אַפּוֹ', 1, ''], ['הָיְתָה', 1, 'm'],
+  ['אֲנִי', 1, ''], ['שְׁאַל', 1, 'v'], ['אַפּוֹ', 1, ''], ['הָיְתָה', 1, 'v'],
   ['וָבֹהוּ', 1, ''], ['וְחֹשֶׁךְ', 1, 'vs'], ['תְהוֹם', 1, 'v'], ['לָאוֹר', 1, ''], ['לָיְלָה', 1, 's'],
   ['בְּתוֹךְ', 1, 'vs'], ['וִיהִי', 1, ''], ['לָמָיִם', 1, ''], ['שָׁמָיִם', 1, ''], ['יִקָּווּ', 1, ''],
   ['מָקוֹם', 1, ''], ['יַמִּים', 1, ''], ['תַּדְשֵׁא', 1, 's'], ['מְאֹרֹת', 1, 'v'], ['לְאֹתֹת', 1, 'v'],
   ['הַגָּדֹל', 1, ''], ['הַקָּטֹן', 1, ''], ['וַיִּתֵּן', 1, ''], ['בַּיּוֹם', 1, ''], ['וְעוֹף', 1, 'v'],
-  ['הַחַיָּה', 1, ''], ['שָׁרְצוּ', 1, 'm'], ['לֵאמֹר', 1, ''], ['בָּאָרֶץ', 1, ''], ['תּוֹצֵא', 1, ''],
+  ['הַחַיָּה', 1, ''], ['שָׁרְצוּ', 1, 'v'], ['לֵאמֹר', 1, ''], ['בָּאָרֶץ', 1, ''], ['תּוֹצֵא', 1, ''],
   ['בְּהֵמָה', 1, 'v'], ['וָרֶמֶשׂ', 1, ''], ['נַעֲשֶׂה', 1, ''], ['בִדְגַת', 1, 'e'], ['הָרֶמֶשׂ', 1, ''],
   ['הָרֹמֵשׂ', 1, ''], ['הָאָדָם', 1, ''], ['בְּצֶלֶם', 1, 'v'], ['וּרְדוּ', 1, 'v'], ['בִּדְגַת', 1, 'e'],
   ['נָתַתִּי', 1, ''], ['יִהְיֶה', 1, 's'], ['וּלְכֹל', 1, 'v'], ['רוֹמֵשׂ', 1, ''], ['וְהִנֵּה', 1, 'v'],
   ['הַשִּׁשִּׁי', 1, ''], ['הָאִישׁ', 1, ''], ['בַּעֲצַת', 1, ''], ['לֵצִים', 1, ''], ['חֶפְצוֹ', 1, 's'],
   ['יֶהְגֶּה', 1, 's'], ['יוֹמָם', 1, ''], ['וְהָיָה', 1, 'v'], ['שָׁתוּל', 1, ''], ['פַּלְגֵי', 1, 'e'],
   ['פִּרְיוֹ', 1, 's'], ['בְּעִתּוֹ', 1, 'v'], ['יִבּוֹל', 1, ''], ['יַעֲשֶׂה', 1, ''], ['יָקֻמוּ', 1, ''],
-  ['בַּעֲדַת', 1, ''], ['וְדֶרֶךְ', 1, 'vs'], ['תֹּאבֵד', 1, ''], ['רָגְשׁוּ', 1, 'm'], ['יֶהְגּוּ', 1, 's'],
+  ['בַּעֲדַת', 1, ''], ['וְדֶרֶךְ', 1, 'vs'], ['תֹּאבֵד', 1, ''], ['רָגְשׁוּ', 1, 'v'], ['יֶהְגּוּ', 1, 's'],
   ['מַלְכֵי', 1, 'e'], ['מִמֶּנּוּ', 1, ''], ['יוֹשֵׁב', 1, ''], ['יִשְׂחָק', 1, 's'], ['אֲדֹנָי', 1, ''],
   ['יִלְעַג', 1, 's'], ['יְדַבֵּר', 1, 'v'], ['בְאַפּוֹ', 1, 'v'], ['וַאֲנִי', 1, ''], ['מַלְכִּי', 1, 's'],
   ['צִיּוֹן', 1, ''], ['מִמֶּנִּי', 1, ''], ['אַפְסֵי', 1, 's'], ['תְּרֹעֵם', 1, 'v'], ['בְּשֵׁבֶט', 1, 'v'],
-  ['בַּרְזֶל', 1, 's'], ['כִּכְלִי', 1, 's'], ['יוֹצֵר', 1, ''], ['וְעַתָּה', 1, 'v'], ['שֹׁפְטֵי', 1, 'm'],
+  ['בַּרְזֶל', 1, 's'], ['כִּכְלִי', 1, 's'], ['יוֹצֵר', 1, ''], ['וְעַתָּה', 1, 'v'], ['שֹׁפְטֵי', 1, 'v'],
   ['עִבְדוּ', 1, 'e'], ['נַשְּׁקוּ', 1, 'v'], ['יֶאֱנַף', 1, ''], ['יִבְעַר', 1, 's'], ['כִּמְעַט', 1, 's'],
   ['חוֹסֵי', 1, ''], ['וְהָאָרֶץ', 1, 'v'], ['מְרַחֶפֶת', 1, 'v'], ['וְלַחֹשֶׁךְ', 1, 'vs'],
   ['מַבְדִּיל', 1, 's'], ['וְתֵרָאֶה', 1, 'v'], ['הַיַּבָּשָׁה', 1, ''], ['לַיַּבָּשָׁה', 1, ''],
@@ -88,19 +88,36 @@ const WORDS: [word: string, count: number, shevas: string][] = [
   ['הָאֲדָמָה', 1, ''], ['וְיִרְדּוּ', 1, 'vs'], ['בְּצַלְמוֹ', 1, 'vs'], ['וּנְקֵבָה', 1, 'v'],
   ['וְכִבְשֻׁהָ', 1, 'vs'], ['וּבְדֶרֶךְ', 1, 'vs'], ['חַטָּאִים', 1, ''], ['בְּתוֹרַת', 1, 'v'],
   ['וָלָיְלָה', 1, 's'], ['וְעָלֵהוּ', 1, 'v'], ['תִּדְּפֶנּוּ', 1, 'v'], ['בַּמִּשְׁפָּט', 1, 's'],
-  ['נוֹסְדוּ', 1, 'm'], ['מְשִׁיחוֹ', 1, 'v'], ['נְנַתְּקָה', 1, 'vv'], ['בַּשָּׁמַיִם', 1, ''],
+  ['נוֹסְדוּ', 1, 'v'], ['מְשִׁיחוֹ', 1, 'v'], ['נְנַתְּקָה', 1, 'vv'], ['בַּשָּׁמַיִם', 1, ''],
   ['אֵלֵימוֹ', 1, ''], ['נָסַכְתִּי', 1, 's'], ['אֲסַפְּרָה', 1, 'v'], ['וְאֶתְּנָה', 1, 'vv'],
-  ['נַחֲלָתֶךָ', 1, ''], ['תְּנַפְּצֵם', 1, 'vv'], ['מְלָכִים', 1, 'v'], ['הִוָּסְרוּ', 1, 'm'],
+  ['נַחֲלָתֶךָ', 1, ''], ['תְּנַפְּצֵם', 1, 'vv'], ['מְלָכִים', 1, 'v'], ['הִוָּסְרוּ', 1, 'v'],
   ['בְּיִרְאָה', 1, 'vs'], ['וְגִילוּ', 1, 'v'], ['בִּרְעָדָה', 1, 's'], ['בְּרֵאשִׁית', 1, 'v'],
   ['וּלְמִקְוֵה', 1, 'vs'], ['לְהַבְדִּיל', 1, 'vs'], ['וּלְיָמִים', 1, 'v'], ['לִמְאוֹרֹת', 1, 's'],
   ['וּבַלַּיְלָה', 1, 's'], ['הַתַּנִּינִם', 1, ''], ['לְמִינֵהֶם', 1, 'v'], ['בְּצַלְמֵנוּ', 1, 'vs'],
   ['וּבַבְּהֵמָה', 1, 'v'], ['וּבְמוֹשַׁב', 1, 'v'], ['הָרְשָׁעִים', 1, 'v'], ['וְחַטָּאִים', 1, 'v'],
   ['וּלְאֻמִּים', 1, 'v'], ['יִתְיַצְּבוּ', 1, 'sv'], ['עֲבֹתֵימוֹ', 1, ''], ['יְבַהֲלֵמוֹ', 1, 'v'],
-  ['יְלִדְתִּיךָ', 1, 'vs'], ['וַאֲחֻזָּתְךָ', 1, 'm'], ['הַשְׂכִּילוּ', 1, 's'], ['וְתֹאבְדוּ', 1, 'vm'],
+  ['יְלִדְתִּיךָ', 1, 'vs'], ['וַאֲחֻזָּתְךָ', 1, 'v'], ['הַשְׂכִּילוּ', 1, 's'], ['וְתֹאבְדוּ', 1, 'vv'],
   ['הַכּוֹכָבִים', 1, ''], ['וּלֲהַבְדִּיל', 1, 's'], ['כִּדְמוּתֵנוּ', 1, 's'], ['וּבְתוֹרָתוֹ', 1, 'v'],
-  ['וְרוֹזְנִים', 1, 'vm'], ['וְנַשְׁלִיכָה', 1, 'vs'], ['וּבַחֲרוֹנוֹ', 1, ''], ['וּלְמוֹעֲדִים', 1, 'v'],
-  ['מוֹסְרוֹתֵימוֹ', 1, 'm'],
+  ['וְרוֹזְנִים', 1, 'vv'], ['וְנַשְׁלִיכָה', 1, 'vs'], ['וּבַחֲרוֹנוֹ', 1, ''], ['וּלְמוֹעֲדִים', 1, 'v'],
+  ['מוֹסְרוֹתֵימוֹ', 1, 'v'],
 ];
 
 /** The bank, each word with how its Shevas are said. */
 export const VOWEL_WORDS: (WordBankEntry & { shevas: string })[] = WORDS.map(([word, count, shevas]) => ({ word, count, shevas }));
+
+/** Words a lesson's demo shows (`demo:syllables?word=הָיָה`) that aren't in the text the banks are taken from. No practice asks them. */
+export const DEMO_WORDS: (WordBankEntry & { shevas: string })[] = [{ word: 'הָיָה', count: 0, shevas: '', gloss: 'he was' }];
+
+/**
+ * Words that end in a Yod that closes the last syllable (עָלַי `a-lay`), as the
+ * Syllables lesson teaches. The text above has only two, אֵלַי and אֲדֹנָי, so these
+ * common ones from the rest of the Bible join them in the syllable practices.
+ */
+export const ENDING_YOD_WORDS: (WordBankEntry & { shevas: string })[] = [
+  { word: 'עָלַי', count: 1, shevas: '', gloss: 'on me' },
+  { word: 'אוּלַי', count: 1, shevas: '', gloss: 'perhaps' },
+  { word: 'אֱלֹהַי', count: 1, shevas: '', gloss: 'my God' },
+  { word: 'עֵינַי', count: 1, shevas: '', gloss: 'my eyes' },
+  { word: 'דְּבָרַי', count: 1, shevas: 'v', gloss: 'my words' },
+  { word: 'סִינַי', count: 1, shevas: '', gloss: 'Sinai' },
+];
