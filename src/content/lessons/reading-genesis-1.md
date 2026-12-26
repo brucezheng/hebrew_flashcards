@@ -2,6 +2,8 @@
 
 Time to read words in a row, the way a verse has them. Just like Full Sight Reading, there are no hyphens and every mark is there, as the text writes it: בְּרֵאשִׁית בָּרָא אֱלֹהִים `bereshit bara elohim` "In the beginning God created".
 
+![בְּרֵאשִׁית בָּרָא אֱלֹהִים read a word at a time from the right, bereshit, bara, elohim, each one's English landing in its place: In the beginning God created](demo:phrase)
+
 One word of the line is marked. Type how it reads, press Space, and the mark moves on to the next word. Went past one too soon? Backspace steps back.
 
 As each word goes in, you'll hear it, and its English fills in underneath, in the order English says it. It isn't checking you. It's there so you can see which word is which, and it'll often land out of order: Hebrew likes its verb before its subject.
