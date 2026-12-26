@@ -8336,6 +8336,72 @@ a.dev-link {
   transform: rotate(45deg);
 }
 
+/* Until the help has been opened once: a small bubble under the ?, pointing up at it, in the accent colour. */
+.phrase-help-tip {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.3rem 0.3rem 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.14);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: phrase-help-tip-in 0.3s ease-out 0.4s backwards;
+}
+
+.phrase-help-tip::before {
+  content: '';
+  position: absolute;
+  top: -0.3rem;
+  right: calc(1rem - 0.3rem);
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.phrase-help-tip button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.phrase-help-tip .phrase-help-close {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 999px;
+  opacity: 0.85;
+}
+
+.phrase-help-tip .phrase-help-close:hover {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.18);
+}
+
+@keyframes phrase-help-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.3rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phrase-help-tip {
+    animation: none;
+  }
+}
+
 .phrase-help-top {
   display: flex;
   justify-content: space-between;

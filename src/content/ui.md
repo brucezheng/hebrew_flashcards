@@ -394,6 +394,10 @@ Hear the verse
 
 Next up
 
+## phrases.help-tip
+
+Tap here to learn more
+
 ## open-closed.prompt
 
 Is each syllable open or closed?

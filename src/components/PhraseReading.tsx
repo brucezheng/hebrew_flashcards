@@ -24,6 +24,7 @@ import { isWordAutoPlayOn, setWordAutoPlay } from '../audio/wordAutoPlay';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { HET, HET_SHORTCUT, hasHetShortcut, turnOffHetTip, typeHetShortcut } from '../engine/hetShortcut';
+import { isPhraseHelpTipOff, turnOffPhraseHelpTip } from '../engine/phraseHelpTip';
 import { progressThrough, type LessonItem } from '../engine/lessons';
 import {
   answerPhrase,
@@ -75,6 +76,8 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   /** Once every word is typed: the word that's lit, with its English. */
   const [lit, setLit] = useState<number | null>(null);
   const [help, setHelp] = useState(false);
+  /** The bubble on the ? saying there's help behind it: until the help is opened or the bubble closed, on this device. */
+  const [helpTip, setHelpTip] = useState(() => !isPhraseHelpTipOff());
   const [sound, setSound] = useState(isWordAutoPlayOn);
   /** The word being said: of the line as it's typed, or of the verse as it plays. */
   const [saying, setSaying] = useState<number | null>(null);
@@ -306,6 +309,15 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
 
   // Keep focus (and the cursor) in the box.
   const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
+  /** Open or close the help. Once it's been opened, the bubble pointing at it is gone for good. */
+  const openHelp = (open: boolean) => {
+    if (open && helpTip) closeHelpTip();
+    setHelp(open);
+  };
+  const closeHelpTip = () => {
+    turnOffPhraseHelpTip();
+    setHelpTip(false);
+  };
   const light = (word: number) => setLit(lit === word ? null : word);
   const missed = done ? phrase.words.filter((_, i) => !right[i]) : [];
   const looking = done && lit !== null && !right[lit] ? lit : null;
@@ -347,10 +359,23 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
             aria-label="How this works"
             title="How this works"
             onMouseDown={keepFocus}
-            onClick={() => setHelp(!help)}
+            onClick={() => openHelp(!help)}
           >
             ?
           </button>
+          {/* Until the help has been opened once: a bubble under the ? that points at it. Tapping it opens the help. */}
+          {helpTip && !help && !finished && (
+            <div className="phrase-help-tip" data-testid="phrase-help-tip" role="status">
+              <button type="button" className="phrase-help-tip-open" onMouseDown={keepFocus} onClick={() => openHelp(true)}>
+                {ui('phrases.help-tip').text.trim()}
+              </button>
+              <button type="button" className="phrase-help-close" data-testid="phrase-help-tip-close" aria-label="Close" onMouseDown={keepFocus} onClick={closeHelpTip}>
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          )}
           {/* How it works: a popup under the ?, over the card, so nothing moves. The cursor stays in the box. */}
           {help && (
             <div ref={helpBox} className="phrase-help" id="phrase-help" data-testid="phrase-help" role="dialog" aria-labelledby="phrase-help-title">
