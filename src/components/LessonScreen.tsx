@@ -1686,7 +1686,7 @@ function RoundDone({
         {/* Rounds done and how much has been read, as the practice's intro shows them. */}
         <PracticeStats lesson={lesson} record={record} completed={left <= 0} best={false} verses={verses?.times} />
       </div>
-      {verses && passage && <VersesRead passage={passage} verses={verses.round} read={verses.verses.length} next={verses.next} />}
+      {verses && passage && <VersesRead passage={passage} verses={verses.round} read={verses.verses.length} next={verses.next ? phraseRound(bank!, rounds) : []} />}
       {/* How much of the passage is read says how far along a phrase practice is, so it has no count of rounds left. */}
       {verses && left > 0 ? null : left === 1 ? (
         <Markdown copy={ui('practice.round-one-done')} className="prose lesson-complete-text" />

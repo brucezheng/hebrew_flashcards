@@ -4488,6 +4488,13 @@ button.link.give-up {
   padding: 2rem 0;
 }
 
+/* The end of a lesson or practice: its cards keep to a phone's width there, and take most of the column on a computer. */
+@media (min-width: 760px) {
+  .session-done {
+    --done-width: 40rem;
+  }
+}
+
 .session-done .row {
   justify-content: center;
 }
@@ -5562,7 +5569,7 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   display: flex;
   align-items: center;
   gap: 1rem;
-  max-width: 30rem;
+  max-width: var(--done-width, 30rem);
   margin: 0.75rem auto 0.5rem;
   padding: 1.05rem 1.15rem;
   border-radius: 14px;
@@ -5650,7 +5657,7 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
 }
 
 .round-done .lesson-complete-text {
-  max-width: 30rem;
+  max-width: var(--done-width, 30rem);
   text-align: center;
   text-wrap: pretty;
 }
@@ -5664,7 +5671,7 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: 1rem;
-  max-width: 30rem;
+  max-width: var(--done-width, 30rem);
   margin: 0.5rem auto 1rem;
   padding: 1.05rem 1.15rem;
   border: 1px solid transparent;
@@ -8549,14 +8556,15 @@ button.phrase-word-tap:hover {
   color: var(--ink);
 }
 
-/* Checked, once the last word is typed. */
-.phrase-word.right .phrase-reading {
+/* Checked, once the last word is typed: how each word reads, green if read right and red if not, both bold. */
+.phrase-word.right .phrase-reading,
+.phrase-word.missed .phrase-reading {
   color: var(--good);
+  font-weight: 700;
 }
 
 .phrase-word.missed .phrase-reading {
-  color: var(--ink);
-  font-weight: 700;
+  color: var(--again);
 }
 
 .phrase-glass {
@@ -8567,11 +8575,6 @@ button.phrase-word-tap:hover {
 /* Lit with its English. */
 .phrase-word.lit .phrase-word-tap {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
-}
-
-/* Being said: the word itself takes the accent colour, as the tint is the mark's, and the mark has moved on by now. */
-.phrase-word.saying .phrase-he {
-  color: var(--accent);
 }
 
 /* The English: one sentence, set like a word's meaning in Sight Reading (.card-meaning) but in the text's own colour,
@@ -8695,6 +8698,22 @@ button.phrase-piece.lit:hover {
   margin-top: 1.1rem;
 }
 
+/* A verse's play button: a pill that says so, as a verse is more than a word's round speaker button. */
+.play-verse {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+}
+
+.play-verse[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
 .phrase-verse .phrase-form {
   margin-top: 1.4rem;
 }
@@ -8730,6 +8749,16 @@ button.phrase-piece.lit:hover {
   justify-content: center;
   align-items: center;
   gap: 0.6rem;
+}
+
+.phrase-look-typed {
+  margin-top: 0.35rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.phrase-look-typed p {
+  margin: 0;
 }
 
 .phrase-look-word {
@@ -8783,7 +8812,7 @@ button.phrase-piece.lit:hover {
 
 /* The end of a phrase practice's round (VersesRead.tsx): the passage, how much of it is read, and a row for each verse just read. */
 .verses-read {
-  max-width: 30rem;
+  max-width: var(--done-width, 30rem);
   margin: 0 auto 1rem;
   padding: 0.9rem 1.15rem 0.35rem;
   border-radius: 14px;
@@ -8904,6 +8933,20 @@ button.phrase-piece.lit:hover {
 
 .verse-next .verse-row-he {
   color: var(--muted);
+}
+
+.verse-next-row {
+  padding: 0.15rem 0;
+}
+
+/* Empty, the width of a row's chevron above. */
+.verse-next-row .verse-row-chevron {
+  width: 16px;
+}
+
+/* Under the round's card, the passage's card sits as close as the round's card does under the streak's. */
+.round-card:has(+ .verses-read) {
+  margin-bottom: 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

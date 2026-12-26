@@ -7,7 +7,7 @@ import type { WordBankEntry } from '../engine/types';
 // package, wlc/Gen.xml), with the Shevas marked the same way: v vocal, s silent,
 // e silent but said by some readers. A Kamats said o (kamats katan) is written
 // with its own code point (U+05C7), as in exceptionWords.ts. No other practice
-// asks them, so they have no recordings: they're said with the device's voice.
+// asks them; they're recorded with the rest (scripts/record-audio.mjs).
 
 export const CREATION_WORDS: (WordBankEntry & { shevas: string })[] = [
   { word: 'וַיְכֻלּוּ', count: 1, shevas: 'e', gloss: 'and they were finished' },

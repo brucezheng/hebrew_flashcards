@@ -384,7 +384,7 @@ You read all of {ref}
 
 ## phrases.verse-play
 
-Hear the verse
+Play verse
 
 ## phrases.done-share
 
@@ -397,6 +397,10 @@ Next up
 ## phrases.help-tip
 
 Tap here to learn more
+
+## phrases.typed
+
+You typed `{typed}`
 
 ## open-closed.prompt
 

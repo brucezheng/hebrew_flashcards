@@ -20,7 +20,6 @@ import {
   isPhraseRoundOver,
   MAQAF,
   PHRASE_RAMP,
-  PHRASE_RETRY_GAP,
   PHRASE_ROUND_VERSES,
   phraseRounds,
   phraseBankWords,
@@ -29,6 +28,8 @@ import {
   startPhrasePractice,
   type Phrase,
   verseText,
+  wordLine,
+  passageDone,
 } from './phraseReading';
 import { MAX_READING_MS } from './words';
 
@@ -41,13 +42,11 @@ describe('the verses Reading Practice: Genesis 1 reads', () => {
   it('has a recording of each verse read whole, and when each of its words starts, so the verse page plays it with each word lit', () => {
     const recorded = new Set(Object.keys(manifest).map(nfc));
     const times = new Map(Object.entries(verseTimes as Record<string, number[]>).map(([v, t]) => [nfc(v), t]));
-    // Genesis 1:1–5 are recorded so far; the rest play their words one after another.
-    for (const v of bank.slice(0, 5)) expect(recorded.has(verseText(v.verse)), v.ref).toBe(true);
     for (const v of bank) {
       // The verse as its text has it and as its built words have it: the same, so the page finds the recording.
       const written = verseText(PHRASE_VERSES.find((t) => t.ref === v.ref)!);
       expect(verseText(v.verse), v.ref).toBe(written);
-      if (!recorded.has(written)) continue;
+      expect(recorded.has(written), v.ref).toBe(true);
       const starts = times.get(written);
       expect(starts, v.ref).toHaveLength(v.verse.words.length);
       expect([...starts!].sort((a, b) => a - b), v.ref).toEqual(starts);
@@ -246,74 +245,79 @@ describe('answerPhrase', () => {
   it('moves on, and counts the line’s words, letters and time', () => {
     const start = startPhrasePractice(phraseRound(bank, 0));
     const lines = start.phrases;
-    const after = answerPhrase(start, all(lines[0]), PHRASE_RETRY_GAP, 4000);
+    const after = answerPhrase(start, all(lines[0]), 4000);
     expect(after.answered).toBe(1);
     expect(after.phrases).toHaveLength(lines.length);
     expect(after.reading).toEqual({ words: 3, letters: lines[0].words.reduce((n, w) => n + w.item.letters.length, 0), ms: 4000 });
   });
 
-  it('brings a missed phrase back a few lines later, and counts the reading all the same', () => {
-    const start = startPhrasePractice([verse('1:2')]); // four phrases
+  it('brings a missed word back on its own at the end of its verse, and counts the reading all the same', () => {
+    const start = startPhrasePractice([verse('1:2'), verse('1:3')]);
     const lines = start.phrases;
-    const after = answerPhrase(start, missing(lines[0], 1), PHRASE_RETRY_GAP, 4000);
+    const after = answerPhrase(start, missing(lines[0], 1), 4000);
     expect(after.phrases).toHaveLength(lines.length + 1);
-    expect(after.phrases[1 + PHRASE_RETRY_GAP].id).toBe(lines[0].id);
-    expect(after.again[1 + PHRASE_RETRY_GAP]).toBe(true);
+    // 1:2 has four phrases: the word comes after them, before 1:3.
+    const back = after.phrases[4];
+    expect(back.level).toBe('word');
+    expect(back.ref).toBe('Genesis 1:2');
+    expect(back.words.map((w) => w.item.word)).toEqual([lines[0].words[1].item.word]);
+    expect(back.english).toEqual([{ text: englishOf(lines[0], 1), word: 0 }]);
+    expect(after.again[4]).toBe(true);
+    expect(after.phrases[5].ref).toBe('Genesis 1:3');
     expect(after.reading.words).toBe(lines[0].words.length);
   });
 
-  it('brings it back before its verse is over, however soon that is', () => {
-    const start = startPhrasePractice(phraseRound(bank, 0));
-    // Genesis 1:1 has two phrases: its first comes back after its second, not a line into 1:2.
-    const after = answerPhrase(start, missing(start.phrases[0], 1), PHRASE_RETRY_GAP, 1000);
-    expect(ids(after.phrases).slice(0, 4)).toEqual(['1:1 a1', '1:1 b1', '1:1 a1', '1:2 a1']);
-    expect(after.again.slice(0, 4)).toEqual([false, false, true, false]);
-  });
-
-  it('brings back only the phrase a word was missed in, however long the line', () => {
+  it('brings back each missed word, in the order of the text, and only those', () => {
     const second = verse('1:2'); // four phrases
     // A whole verse as one line: nothing asks for one now, but a line can still be made of more than one phrase.
     const start = { ...startPhrasePractice([second]), phrases: [second.verse], again: [false] };
     // A word of its second phrase, and one of its fourth.
     const right = second.verse.words.map((_, i) => i !== second.verse.parts[1].at && i !== second.verse.parts[3].at + 1);
-    const practice = answerPhrase(start, right, PHRASE_RETRY_GAP, 1000);
+    const practice = answerPhrase(start, right, 1000);
     const back = practice.phrases.filter((_, i) => practice.again[i]);
-    expect(ids(back)).toEqual(['1:2 a2', '1:2 b2']);
-    expect(back.every((p) => p.level === 'phrase')).toBe(true);
+    expect(ids(back)).toEqual(['1:2 a2 w1', '1:2 b2 w2']);
+    expect(back.map((p) => p.words[0].item.word)).toEqual([second.verse.words[second.verse.parts[1].at].item.word, second.verse.words[second.verse.parts[3].at + 1].item.word]);
   });
 
-  it('adds nothing to the reading for a phrase that came back, and brings it back again if it’s missed again', () => {
+  it('gives a word with no English of its own none', () => {
+    const first = verse('1:1');
+    const et = first.phrases[1].words.findIndex((w) => englishOf(first.phrases[1], first.phrases[1].words.indexOf(w)) === '');
+    expect(et).toBeGreaterThanOrEqual(0);
+    expect(wordLine(first.phrases[1], et).english).toEqual([]);
+  });
+
+  it('adds nothing to the reading for a word that came back, and brings it back again if it’s missed again', () => {
     const start = startPhrasePractice([verse('1:1')]);
-    let practice = answerPhrase(start, missing(start.phrases[0], 0), PHRASE_RETRY_GAP, 1000);
-    practice = answerPhrase(practice, all(start.phrases[1]), PHRASE_RETRY_GAP, 1000);
+    let practice = answerPhrase(start, missing(start.phrases[0], 0), 1000);
+    practice = answerPhrase(practice, all(start.phrases[1]), 1000);
     const read = practice.reading;
-    expect(ids(practice.phrases)).toEqual(['1:1 a1', '1:1 b1', '1:1 a1']);
-    practice = answerPhrase(practice, missing(practice.phrases[2], 0), PHRASE_RETRY_GAP, 1000);
+    expect(ids(practice.phrases)).toEqual(['1:1 a1', '1:1 b1', '1:1 a1 w1']);
+    practice = answerPhrase(practice, [false], 1000);
     expect(practice.reading).toEqual(read);
     expect(isPhraseRoundOver(practice)).toBe(false);
-    expect(ids(practice.phrases)).toEqual(['1:1 a1', '1:1 b1', '1:1 a1', '1:1 a1']);
-    practice = answerPhrase(practice, all(practice.phrases[3]), PHRASE_RETRY_GAP, 1000);
+    expect(ids(practice.phrases)).toEqual(['1:1 a1', '1:1 b1', '1:1 a1 w1', '1:1 a1 w1']);
+    practice = answerPhrase(practice, [true], 1000);
     expect(isPhraseRoundOver(practice)).toBe(true);
   });
 
-  it('doesn’t add a phrase that’s already waiting', () => {
+  it('doesn’t add a word that’s already waiting', () => {
     const start = startPhrasePractice([verse('1:2')]);
     const lines = start.phrases;
-    const waiting = { ...start, phrases: [...lines, lines[0]], again: [...start.again, true] };
-    const practice = answerPhrase(waiting, missing(lines[0], 0), PHRASE_RETRY_GAP, 1000);
+    const waiting = { ...start, phrases: [...lines, wordLine(lines[0], 0)], again: [...start.again, true] };
+    const practice = answerPhrase(waiting, missing(lines[0], 0), 1000);
     expect(practice.phrases.map((p) => p.id)).toEqual(waiting.phrases.map((p) => p.id));
   });
 
   it('counts a line’s reading for only so long', () => {
     const start = startPhrasePractice(phraseRound(bank, 0));
-    const after = answerPhrase(start, all(start.phrases[0]), PHRASE_RETRY_GAP, 10 * 60 * 60 * 1000);
+    const after = answerPhrase(start, all(start.phrases[0]), 10 * 60 * 60 * 1000);
     expect(after.reading.ms).toBe(MAX_READING_MS * 3);
   });
 });
 
 describe('finishedVerse', () => {
   const all = (phrase: Phrase) => phrase.words.map(() => true);
-  const read = (practice: ReturnType<typeof startPhrasePractice>, right = all(practice.phrases[practice.answered])) => answerPhrase(practice, right, PHRASE_RETRY_GAP, 1000);
+  const read = (practice: ReturnType<typeof startPhrasePractice>, right = all(practice.phrases[practice.answered])) => answerPhrase(practice, right, 1000);
 
   it('is the verse whose last line was just read', () => {
     let practice = startPhrasePractice(phraseRound(bank, 0));
@@ -368,5 +372,14 @@ describe('a line’s English', () => {
     const darkness = verse('1:2').phrases[1];
     expect(darkness.english.map((e) => e.text)).toEqual(['and darkness', 'was', 'over', 'the face of', 'the deep.']);
     expect(englishOwners(darkness)).toEqual([0, 0, 1, 2, 3]);
+  });
+});
+
+describe('passageDone', () => {
+  it('is the share of the passage’s verses read at least once, as a whole percent', () => {
+    expect(passageDone(bank, 0)).toBe(0);
+    expect(passageDone(bank, 1)).toBe(Math.round((100 * 2) / bank.length));
+    expect(passageDone(bank, phraseRounds(bank))).toBe(100);
+    expect(passageDone(bank, phraseRounds(bank) + 3)).toBe(100);
   });
 });

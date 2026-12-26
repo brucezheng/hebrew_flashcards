@@ -22,7 +22,7 @@ import { useSpeaker } from '../audio/useSpeaker';
 import { sayVerse } from '../audio/verseTimes';
 import { isWordAutoPlayOn, setWordAutoPlay } from '../audio/wordAutoPlay';
 import { findCopy, ui } from '../copy/content';
-import { Markdown } from '../copy/Markdown';
+import { Markdown, RichText } from '../copy/Markdown';
 import { HET, HET_SHORTCUT, hasHetShortcut, turnOffHetTip, typeHetShortcut } from '../engine/hetShortcut';
 import { isPhraseHelpTipOff, turnOffPhraseHelpTip } from '../engine/phraseHelpTip';
 import { progressThrough, type LessonItem } from '../engine/lessons';
@@ -34,7 +34,6 @@ import {
   finishedVerse,
   isPhraseRoundOver,
   MAQAF,
-  PHRASE_RETRY_GAP,
   type Phrase,
   type PhrasePractice,
   type PhraseVerse,
@@ -79,7 +78,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   /** The bubble on the ? saying there's help behind it: until the help is opened or a first line is read, on this device. */
   const [helpTip, setHelpTip] = useState(() => !isPhraseHelpTipOff());
   const [sound, setSound] = useState(isWordAutoPlayOn);
-  /** The word being said: of the line as it's typed, or of the verse as it plays. */
+  /** The word of the verse being said, as it plays. */
   const [saying, setSaying] = useState<number | null>(null);
   /** A verse whose last line was just read: it's shown whole, before `after` takes the round on. */
   const [finished, setFinished] = useState<{ verse: PhraseVerse; after: PhrasePractice } | null>(null);
@@ -148,6 +147,11 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   // Leaving stops whatever is being said.
   useEffect(() => () => void speaker.stop(), []);
 
+  // A missed word back on its own, missed again: how it reads letter by letter opens by itself, as Full Sight Reading shows a miss.
+  useEffect(() => {
+    if (done && phrase.level === 'word' && right[0] === false) setLit(0);
+  }, [done, phrase, right]);
+
   // A first line read through: they've got the hang of it, so the bubble on the ? is gone for good.
   useEffect(() => {
     if (!done || isPhraseHelpTipOff()) return;
@@ -155,15 +159,14 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
     setHelpTip(false);
   }, [done]);
 
-  /** Say some of `words` (those at `indices` that can be played), one after another, each lit as it's said. */
+  /**
+   * Say some of `words` (those at `indices` that can be played), one after another. Unlit: they're the words just
+   * typed, a word or two at a time, so which one is being said is plain (the verse's own page lights its words).
+   */
   const sayOf = (words: PhraseWord[], indices: number[]) => {
-    const playable = indices.map((i) => ({ i, text: words[i].item.word })).filter((w) => speaker.canPlay(w.text));
+    const playable = indices.map((i) => words[i].item.word).filter((text) => speaker.canPlay(text));
     if (playable.length === 0) return;
-    speaker.speakEach(
-      playable.map((w) => w.text),
-      (step) => setSaying(step === null ? null : playable[step].i),
-      WORD_GAP_MS,
-    );
+    speaker.speakEach(playable, () => {}, WORD_GAP_MS);
   };
   /** The finished verse, start to end, each word lit as it's said (sayVerse). A second press while it plays stops it. */
   const playVerse = () => {
@@ -287,7 +290,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   const proceed = () => {
     if (finished) return advance(finished.after);
     if (!done) return;
-    const after = answerPhrase(practice, right, PHRASE_RETRY_GAP, readMs);
+    const after = answerPhrase(practice, right, readMs);
     const verse = finishedVerse(after);
     if (!verse) return advance(after);
     // That was the verse's last line: the whole of it, to see and hear, before going on.
@@ -459,18 +462,17 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
             ))}
           </p>
           <div className="phrase-verse-sound">
-            {/* The same speaker button that says a word anywhere else (PlayButton), here for the whole verse. */}
+            {/* The whole verse, as a pill with its words: the round speaker button (PlayButton) is a word's. S plays it too. */}
             <button
               type="button"
-              className="play"
+              className="play-verse"
               data-testid="phrase-verse-play"
-              aria-label={hearVerse}
-              title={`${hearVerse} (S)`}
               aria-pressed={saying !== null}
               disabled={!finished.verse.verse.words.some((w) => speaker.canPlay(w.item.word))}
               onClick={playVerse}
             >
               <SpeakerIcon />
+              {hearVerse} <kbd>S</kbd>
             </button>
           </div>
           <form className="phrase-form" onSubmit={submit}>
@@ -499,7 +501,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
                 </>
               );
               return (
-                <li key={i} className={`phrase-word ${state} ${lit === i ? 'lit' : ''} ${saying === i ? 'saying' : ''}`} data-testid="phrase-word" data-state={state} aria-current={state === 'current' || undefined}>
+                <li key={i} className={`phrase-word ${state} ${lit === i ? 'lit' : ''}`} data-testid="phrase-word" data-state={state} aria-current={state === 'current' || undefined}>
                   {done ? (
                     <button
                       type="button"
@@ -620,7 +622,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
       <p className="keys-hint">
         {finished ? (
           <>
-            <kbd>Enter</kbd> continue · <kbd>S</kbd> hear the verse
+            <kbd>Enter</kbd> continue · <kbd>S</kbd> play the verse
           </>
         ) : done ? (
           <>
@@ -672,6 +674,8 @@ function LookCloser({ phrase, word, answer, known, lookAlikes }: { phrase: Phras
           </span>
         )}
       </div>
+      {/* Under the word, the line shows how it does read: what was typed is here. */}
+      <RichText text={ui('phrases.typed').text.trim().replaceAll('{typed}', answer)} className="phrase-look-typed" />
       <WordFeedback
         item={item}
         answer={answer}

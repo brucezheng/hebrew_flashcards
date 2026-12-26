@@ -38,10 +38,13 @@ export interface EnglishPart {
   word: number | null;
 }
 
-/** How much of a verse a line is. Only a phrase is typed; a whole verse is shown once its phrases are read. */
-export type PhraseLevel = 'phrase' | 'half' | 'verse';
+/**
+ * How much of a verse a line is. A phrase is typed, and a word on its own when it was missed (wordLine); a whole
+ * verse is shown once its phrases are read.
+ */
+export type PhraseLevel = 'word' | 'phrase' | 'half' | 'verse';
 
-/** A line: a phrase, a half verse or a verse. */
+/** A line: a word, a phrase, a half verse or a verse. */
 export interface Phrase {
   /** Its own in the bank: "Genesis 1:2 a2" (the second phrase of the first half), "Genesis 1:2 a", "Genesis 1:2". */
   id: string;
@@ -52,7 +55,7 @@ export interface Phrase {
   english: EnglishPart[];
   /**
    * The phrases it's made of, each with where its first word is in this line.
-   * A phrase is made of itself. A missed word's phrase is what comes back.
+   * A phrase is made of itself, and so is a word on its own.
    */
   parts: { phrase: Phrase; at: number }[];
 }
@@ -210,8 +213,30 @@ export function versesRead(bank: PhraseVerse[], rounds: number): { times: number
   return { times, verses: bank, next: null };
 }
 
-/** How many lines later a missed word's phrase comes back: sooner than a word does (RETRY_GAP), as a line takes longer to read. */
-export const PHRASE_RETRY_GAP = 2;
+/** How much of the passage the rounds done have read, as a whole percent: its verses read at least once (versesRead) of all of them. */
+export function passageDone(bank: PhraseVerse[], rounds: number): number {
+  if (bank.length === 0) return 0;
+  return Math.min(100, Math.round((100 * versesRead(bank, rounds).verses.length) / bank.length));
+}
+
+/**
+ * A word of a phrase as a line of its own, as a missed word comes back: the word, and its English on its own
+ * (englishOf), if it has any. A word already on its own is itself.
+ */
+export function wordLine(phrase: Phrase, word: number): Phrase {
+  if (phrase.level === 'word') return phrase;
+  const english = englishOf(phrase, word);
+  const line: Phrase = {
+    id: `${phrase.id} w${word + 1}`,
+    ref: phrase.ref,
+    level: 'word',
+    words: [{ ...phrase.words[word], joined: false }],
+    english: english ? [{ text: english, word: 0 }] : [],
+    parts: [],
+  };
+  line.parts = [{ phrase: line, at: 0 }];
+  return line;
+}
 
 /** One round: its verses, their phrases as lines, and the phrases that come back after a miss. */
 export interface PhrasePractice {
@@ -240,30 +265,29 @@ export function checkPhrase(phrase: Phrase, typed: string[]): boolean[] {
 
 /**
  * Move past the current line. `right` says which of its words were read right.
- * The phrase each missed word is in comes back `gap` questions later, or at the
- * end of its verse if that's sooner (so a verse is done before the next one
- * starts), in the order the text has them, and again each time it's missed.
+ * Each missed word comes back on its own (wordLine), as Full Sight Reading asks
+ * a word, once the rest of its verse is read, so the verse's page still follows
+ * after it, in the order the text has them, and again each time it's missed.
  * One already waiting isn't added twice.
  *
  * `readMs`, the time from the line appearing to its last word, adds to the
  * round's reading with the line's words and letters, right or not: it's the
- * reading that counts. A phrase that came back adds nothing, since it was read
+ * reading that counts. A word that came back adds nothing, since it was read
  * already.
  */
-export function answerPhrase(practice: PhrasePractice, right: boolean[], gap: number, readMs: number): PhrasePractice {
+export function answerPhrase(practice: PhrasePractice, right: boolean[], readMs: number): PhrasePractice {
   const current = practice.phrases[practice.answered];
   if (!current) return practice;
   const next = practice.answered + 1;
   const waiting = new Set(practice.phrases.slice(next).map((p) => p.id));
   const missed = current.parts
-    .filter(({ phrase, at }) => phrase.words.some((_, i) => !right[at + i]))
-    .map((p) => p.phrase)
-    .filter((p) => !waiting.has(p.id));
+    .flatMap(({ phrase, at }) => phrase.words.flatMap((_, i) => (right[at + i] ? [] : [wordLine(phrase, i)])))
+    .filter((w) => !waiting.has(w.id));
   const phrases = [...practice.phrases];
   const again = [...practice.again];
-  // Where the next verse starts: nothing of this one goes past it.
+  // At the end of the verse: where the next one starts.
   const nextVerse = phrases.findIndex((p, i) => i >= next && p.ref !== current.ref);
-  const at = Math.min(next + gap, nextVerse === -1 ? phrases.length : nextVerse);
+  const at = nextVerse === -1 ? phrases.length : nextVerse;
   phrases.splice(at, 0, ...missed);
   again.splice(at, 0, ...missed.map(() => true));
   const reading = practice.again[practice.answered]

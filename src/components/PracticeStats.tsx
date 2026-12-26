@@ -4,6 +4,7 @@
 // and syllables were split). Reps and speed only, never how many were right.
 
 import type { Lesson } from '../engine/lessons';
+import { passageDone } from '../engine/phraseReading';
 import { addReading } from '../engine/words';
 import type { PracticeRecord } from '../engine/storage';
 
@@ -33,7 +34,10 @@ export function PracticeStats({
   const stats: { value: string; label: string; id: string }[] = [
     verses !== undefined
       ? { id: 'verses', value: count(verses), label: `verse${verses === 1 ? '' : 's'} read` }
-      : { id: 'rounds', value: completed ? count(rounds) : `${rounds} of ${toComplete}`, label: `round${rounds === 1 && completed ? '' : 's'} done` },
+      : lesson.rounds?.phrases
+        ? // How much of the passage is read says how far along a phrase practice is, as on the end of its rounds (VersesRead).
+          { id: 'passage', value: `${passageDone(lesson.rounds.phrases, rounds)}%`, label: 'done' }
+        : { id: 'rounds', value: completed ? count(rounds) : `${rounds} of ${toComplete}`, label: `round${rounds === 1 && completed ? '' : 's'} done` },
   ];
   if (showBest && best !== undefined) stats.push({ id: 'best', value: count(Math.round(best)), label: lesson.rounds?.split ? 'best syllables/min' : 'best letters/min' });
   // A syllable splitting practice splits words and reads no letters.
