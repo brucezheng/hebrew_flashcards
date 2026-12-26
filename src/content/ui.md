@@ -240,7 +240,7 @@ A vocal Sheva is a vowel, so its letter starts a syllable. A letter with a silen
 
 ## split.extra-furtive
 
-{letter} has a furtive Patah, meaning the `a` comes before the {letter}.
+{letter} has a furtive Patah, meaning the `a` comes before the {letter}, so it's not a new syllable.
 
 ## split.missing-doubled
 
