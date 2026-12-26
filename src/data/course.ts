@@ -1,11 +1,13 @@
 import { copy, copyDoc, copySections } from '../copy/content';
 import { parseTrueFalse } from '../engine/quiz';
 import { nfc, stripPoints } from '../engine/hebrew';
-import type { Copy, Direction, LessonDef, LessonKind, PageExercise, SectionDef, WordBankEntry, WordOrder } from '../engine/types';
+import { asInText, phraseBankWords } from '../engine/phraseReading';
+import type { Copy, Direction, LessonDef, LessonKind, PageExercise, PhrasePassage, SectionDef, VerseText, WordBankEntry, WordOrder } from '../engine/types';
 import { mergeWordBanks, ROUNDS_TO_COMPLETE } from '../engine/words';
 import { GENESIS_1 } from './genesis1';
 import { EXCEPTION_WORDS } from './exceptionWords';
 import { GLOSSES, POINTED_GLOSSES } from './glosses';
+import { PHRASE_PASSAGE, PHRASE_VERSES } from './phrases';
 import { PSALM_2 } from './psalm2';
 import { VARIANT_WORDS } from './variantWords';
 import READING_WORDS from './syllableReadingWords.json';
@@ -66,7 +68,8 @@ import { VOWEL_WORDS } from './vowelWords';
 //                                      letters, for a letters practice), to
 //                                      read, or with `split`, to split, or
 //                                      with `bySyllable`, to read a syllable
-//                                      at a time
+//                                      at a time, or with `phrases`, verses
+//                                      to read a few words in a row
 //                                  Any lesson: "## Complete", shown on the
 //                                    "Lesson complete" screen (optional)
 //
@@ -105,6 +108,13 @@ interface LessonOrder {
   split?: boolean;
   /** 'words' lessons read with their vowels: type each word a syllable at a time, with a hyphen between syllables (`be-re-shit`), and hear it after each answer. */
   bySyllable?: boolean;
+  /**
+   * 'words' lessons read with their vowels: these verses, read a phrase, then a half verse, then a whole verse at a time,
+   * a word after another (src/engine/phraseReading.ts). Its `words` are the verses' words (phraseBank).
+   */
+  phrases?: VerseText[];
+  /** With `phrases`: the passage they're from (its name and how many verses it has), for how much of it has been read. */
+  passage?: PhrasePassage;
 }
 
 interface SectionOrder {
@@ -123,6 +133,16 @@ const SIGHT_READING = mergeWordBanks(GENESIS_1, PSALM_2);
  */
 const RECORDED = new Set(Object.keys(READING_WORDS).map(nfc));
 const SYLLABLE_READING_WORDS = [...VOWEL_WORDS, ...EXCEPTION_WORDS].filter((w) => RECORDED.has(nfc(w.word.replace('\u05C7', '\u05B8'))));
+
+/** The words of verses read a phrase at a time, from the pointed word bank, which says how each one's Shevas are said. */
+function phraseBank(verses: VerseText[]): WordBankEntry[] {
+  const pointed = new Map([...VOWEL_WORDS, ...EXCEPTION_WORDS].map((w) => [asInText(w.word), w]));
+  return phraseBankWords(verses).map((word) => {
+    const entry = pointed.get(asInText(word));
+    if (!entry) throw new Error(`src/data/phrases.ts: ${word} isn't in the pointed word bank (src/data/vowelWords.ts, src/data/exceptionWords.ts)`);
+    return entry;
+  });
+}
 
 const OUTLINE: SectionOrder[] = [
   {
@@ -220,6 +240,10 @@ const OUTLINE: SectionOrder[] = [
           // Reading whole words again, now a syllable at a time, and hearing each after it's answered. It asks the same words as Syllable Splitting,
           // 25 a round, common ones more often, like Sight Reading Vowels. Each word needs a recording and its syllables' times before it joins (SYLLABLE_READING_WORDS).
           { id: 'sight-reading-syllables', kind: 'words', vowels: true, bySyllable: true, words: glossed(SYLLABLE_READING_WORDS), roundSize: 25, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
+          // Reading words in a row, as a verse has them: Genesis 1:1–5, every mark shown and no hyphens. A word after another in one box, checked
+          // once the last is typed, with the English filling in beside it. A verse is read a phrase at a time, then shown whole to hear
+          // (phraseRound says which verses a round reads), and the phrase a missed word is in comes back before its verse is done.
+          { id: 'reading-genesis-1', kind: 'words', vowels: true, phrases: PHRASE_VERSES, passage: PHRASE_PASSAGE, words: glossed(phraseBank(PHRASE_VERSES)), requires: 'transliteration' },
         ],
       },
     ],
@@ -427,7 +451,7 @@ export function reviewChart(file: string, sections: Copy[], vowels: boolean): Pa
   return parseExercise('chart', first);
 }
 
-function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, split, bySyllable, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan, earlyRounds }: LessonOrder): LessonDef {
+function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowels, split, bySyllable, phrases, passage, roundsToComplete, roundSize, wordOrder, frequencyRoot, freshInPlan, earlyRounds }: LessonOrder): LessonDef {
   const file = `lessons/${id}.md`;
   const all = copySections(file);
   // The copy editor saves a section by its heading, so two with the same heading can't both be edited.
@@ -449,6 +473,9 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
   if (kind === 'words' && vowels && words.some((w) => w.shevas === undefined)) throw new Error(`Lesson ${id}: a words lesson read with its vowels needs every word's \`shevas\``);
   if (split && !(kind === 'words' && vowels)) throw new Error(`Lesson ${id}: only a words lesson read with its vowels (\`vowels: true\`) has \`split\``);
   if (bySyllable && !(kind === 'words' && vowels && !split)) throw new Error(`Lesson ${id}: only a words lesson read with its vowels (\`vowels: true\`), and not split, has \`bySyllable\``);
+  if (phrases && !(kind === 'words' && vowels && !split && !bySyllable)) throw new Error(`Lesson ${id}: only a words lesson read with its vowels (\`vowels: true\`), and not split or by syllable, has \`phrases\``);
+  if (phrases && (roundsToComplete !== undefined || roundSize !== undefined || wordOrder !== undefined || frequencyRoot !== undefined || freshInPlan !== undefined || earlyRounds !== undefined))
+    throw new Error(`Lesson ${id}: a phrase practice reads its verses in order, a few a round (phraseRound), so \`roundsToComplete\`, \`roundSize\`, \`wordOrder\`, \`frequencyRoot\`, \`freshInPlan\` and \`earlyRounds\` do nothing there`);
   if (split && (wordOrder !== undefined || frequencyRoot !== undefined || freshInPlan !== undefined || earlyRounds !== undefined))
     throw new Error(`Lesson ${id}: a syllable splitting practice deals its rounds by topic (splitRound), so \`wordOrder\`, \`frequencyRoot\`, \`freshInPlan\` and \`earlyRounds\` do nothing there`);
   if (vowels && reviewFrom) throw new Error(`Lesson ${id}: a vowels review asks every vowel mark the section taught, so \`reviewFrom\` does nothing there`);
@@ -491,6 +518,8 @@ function lessonFromFile({ id, kind, words = [], requires, reviewFrom, asks, vowe
     vowels,
     split,
     bySyllable,
+    phrases,
+    passage,
     roundsToComplete,
     roundSize,
     wordOrder,

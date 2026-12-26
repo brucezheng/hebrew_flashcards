@@ -75,12 +75,15 @@ import { He, ItemGlyph, PlayButton, SpeakerIcon } from './Hebrew';
 import { useSpeaker } from '../audio/useSpeaker';
 import { LetterChart } from './LetterChart';
 import { PracticeStats } from './PracticeStats';
+import { VersesRead } from './VersesRead';
 import { PracticeTarget } from './PracticeTarget';
 import { Confetti } from './Confetti';
 import { useUnlockAll } from './DevChips';
 import { StreakUp } from './Streak';
+import { PhraseReadingSession } from './PhraseReading';
 import { AutoPlayCard, SyllableReadingSession } from './SyllableReading';
 import { OpenClosedSession, SyllableSplitSession } from './SyllableSplit';
+import { phraseRound, startPhrasePractice, versesRead } from '../engine/phraseReading';
 import { SPLIT_ROUND_SIZE, splitRound } from '../engine/syllables';
 import { DoubledOrNotSession, VocalOrSilentSession } from './DoubledOrNot';
 import { lengthLabel, QualityLabel, TeachCard } from './TeachCard';
@@ -540,6 +543,27 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     );
   }
 
+  if (phase.name === 'words' && lesson.rounds?.phrases) {
+    const bank = lesson.rounds.phrases;
+    return (
+      <PhraseReadingSession
+        key={phase.run}
+        // The rounds done say which verses this one reads.
+        start={() => startPhrasePractice(phraseRound(bank, record?.rounds ?? 0))}
+        words={lesson.words}
+        known={lesson.known}
+        lookAlikes={lookAlikes}
+        onFinish={(reading) => {
+          // Ranked against the rounds before it: `record` doesn't have this one yet.
+          const rank = readingRank(record?.reading, reading);
+          onRound(lesson.id, reading);
+          showDone({ reading, rank });
+        }}
+        onExit={onExit}
+      />
+    );
+  }
+
   if (phase.name === 'words') {
     const round = record?.rounds ?? 0;
     const onFinish = (round: WordPractice) => {
@@ -699,7 +723,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         {lesson.kind === 'reading' && pageCount > 1 && <p className="muted small">Page 1 of {pageCount}</p>}
         {lesson.rounds && <PracticeProgress lesson={lesson} record={record} completed={completed} />}
         <Markdown copy={lesson.intro} className="prose" />
-        {lesson.rounds?.bySyllable && <AutoPlayCard />}
+        {(lesson.rounds?.bySyllable || lesson.rounds?.phrases) && <AutoPlayCard />}
         <div className="row">
           <button type="button" className="primary" onClick={forward}>
             {startLabel} <kbd>Enter</kbd>
@@ -1566,6 +1590,10 @@ function RoundDone({
   const best = record?.reading?.best[0];
   const faster = best !== undefined && rate !== null && rank !== 1 && Math.round(best) > rate ? Math.round(best) : null;
   const text = (key: UiKey) => ui(key).text.trim();
+  // A phrase practice: what its rounds have read of the passage, and the verses this round read (the round before the one that's next).
+  const bank = lesson.rounds?.phrases;
+  const passage = lesson.rounds?.passage;
+  const verses = bank && passage ? { ...versesRead(bank, rounds), round: rounds > 0 ? phraseRound(bank, rounds - 1) : [] } : null;
   return (
     <div className="session-done round-done" data-testid="lesson-done" data-rounds={rounds}>
       {left <= 0 && <Confetti variant="fall" />}
@@ -1597,9 +1625,11 @@ function RoundDone({
           </div>
         )}
         {/* Rounds done and how much has been read, as the practice's intro shows them. */}
-        <PracticeStats lesson={lesson} record={record} completed={left <= 0} best={false} />
+        <PracticeStats lesson={lesson} record={record} completed={left <= 0} best={false} verses={verses?.times} />
       </div>
-      {left === 1 ? (
+      {verses && passage && <VersesRead passage={passage} verses={verses.round} read={verses.verses.length} next={verses.next} />}
+      {/* How much of the passage is read says how far along a phrase practice is, so it has no count of rounds left. */}
+      {verses && left > 0 ? null : left === 1 ? (
         <Markdown copy={ui('practice.round-one-done')} className="prose lesson-complete-text" />
       ) : left > 1 ? (
         <p className="lesson-complete-text">{left} more rounds to complete the lesson.</p>

@@ -6,8 +6,9 @@
 import { isMark, nfc, SHEWA, stripPoints } from './hebrew';
 import type { TrueFalse } from './quiz';
 import { shuffle } from './srs';
-import type { Copy, Direction, LessonKind, LetterEntry, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
+import type { Copy, Direction, LessonKind, LetterEntry, PhrasePassage, SectionDef, VowelEntry, VowelLength, VowelQuality, WordBankEntry } from './types';
 import { pointedWordItem } from './pointedWords';
+import { asInText, buildPhrases, phraseRounds, type PhraseVerse } from './phraseReading';
 import { doubledQuestion, isSettled, shevaQuestion, splitWord, type DoubledQuestion, type ShevaQuestion, type SplitWord } from './syllables';
 import { GUTTURALS, lettersFor, syllable, vowelMarks, type Syllable } from './vowelMarks';
 import { BARE_SHIN, findMixUp, FREQUENCY_ROOT, letterTable, normalizeAnswer, readingsOf, ROUNDS_TO_COMPLETE, wordItem, wordsInRound, type MixUp, type WordItem, type WordLetter, type WordOrder, type FreshWords } from './words';
@@ -166,6 +167,10 @@ export interface Rounds {
   split?: SplitWord[];
   /** Each word is typed a syllable at a time, and heard after each answer (src/engine/syllableReading.ts). */
   bySyllable?: boolean;
+  /** A phrase practice: its verses, read a phrase at a time (see phraseRound). */
+  phrases?: PhraseVerse[];
+  /** A phrase practice: the passage its verses are from (see versesRead). */
+  passage?: PhrasePassage;
 }
 
 /** A letter as the lessons teach it: everything on its lesson page but the tip. */
@@ -359,7 +364,8 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         try {
           // Read with its vowels: the shevas say which Shevas are said (src/engine/pointedWords.ts).
           // Read a syllable at a time, it's shown with every mark: a doubled letter and a silent Sheva are part of how it splits.
-          if (w.shevas !== undefined) return pointedWordItem({ ...w, shevas: w.shevas }, lessonTable, vowels, { everyMark: lesson.bySyllable });
+          // Read in a phrase, it's shown as the text has it.
+          if (w.shevas !== undefined) return pointedWordItem({ ...w, shevas: w.shevas }, lessonTable, vowels, { everyMark: lesson.bySyllable || !!lesson.phrases });
           return wordItem(w, lessonTable);
         } catch (e) {
           throw new Error(`Lesson ${lesson.id}: ${(e as Error).message}`);
@@ -377,6 +383,9 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
       // A syllable splitting practice: the words it can ask, each as read and as split (see splitPracticeWords).
       const splitting = lesson.kind === 'words' && lesson.split ? splitPracticeWords(lesson.id, lesson.words, lessonTable, vowels) : undefined;
       const words = splitting ? splitting.map((s) => s.item) : lesson.words.map(toWord);
+      // A phrase practice: its verses, each word as the lesson's bank reads it.
+      const inText = lesson.phrases && new Map(lesson.words.map((w, i) => [asInText(w.word), words[i]]));
+      const phrases = lesson.phrases && inText && buildPhrases(lesson.phrases, (word) => inText.get(asInText(word)));
       // In order, so a practice's letters count for the sight reading after it.
       const exercises = lesson.exercises.map((page) => page.map((exercise): Exercise => {
         if (exercise.kind === 'letters') {
@@ -488,7 +497,8 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         rounds:
           lesson.kind === 'words'
             ? {
-                toComplete: lesson.roundsToComplete ?? ROUNDS_TO_COMPLETE,
+                // A phrase practice is complete once it has read whole verses: a round for each of its stages.
+                toComplete: phrases ? phraseRounds(phrases) : (lesson.roundsToComplete ?? ROUNDS_TO_COMPLETE),
                 lettersOnly: words.every((w) => w.letters.length === 1),
                 size: lesson.roundSize,
                 order: lesson.wordOrder ?? 'easiest-first',
@@ -500,6 +510,8 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
                 early: lesson.earlyRounds && earlyRoundWords(lesson.id, lesson.words, words, lesson.earlyRounds, (round) => lesson.roundSize ?? wordsInRound(round)),
                 split: splitting?.map((s) => s.split),
                 bySyllable: lesson.bySyllable,
+                phrases,
+                passage: phrases && lesson.passage,
               }
             : undefined,
         requires: lesson.requires,

@@ -342,6 +342,46 @@ Auto-play on
 
 Auto-play off
 
+## phrases.box
+
+Type the marked word
+
+## phrases.help-type
+
+Type how the marked word reads.
+
+## phrases.help-space
+
+Go to the next word.
+
+## phrases.help-back
+
+Go back a word.
+
+## phrases.help-tap
+
+Tap any word to light up its English, and more information if available.
+
+## phrases.next
+
+Next word
+
+## phrases.verse-read
+
+You read all of {ref}
+
+## phrases.verse-play
+
+Hear the verse
+
+## phrases.done-share
+
+{percent}% done
+
+## phrases.next-up
+
+Next up
+
 ## open-closed.prompt
 
 Is each syllable open or closed?

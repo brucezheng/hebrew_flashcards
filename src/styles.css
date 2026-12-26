@@ -8136,3 +8136,606 @@ tbody th {
     transition: none;
   }
 }
+
+/* Reading Practice: Genesis 1 (PhraseReading.tsx): a line of words read one after another. */
+
+/* The count, the sound and the "how this works" buttons, at the end of the bar. */
+.phrase-tools {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.phrase-tool {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* On a verse's own page there's no line to explain: the ? steps aside (display above would keep it showing). */
+.phrase-tool[hidden] {
+  display: none;
+}
+
+.phrase-tool svg {
+  width: 16px;
+  height: 16px;
+}
+
+.phrase-tool:hover {
+  color: var(--ink);
+  border-color: var(--muted);
+}
+
+.phrase-tool.on {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* How it works, opened from the ? in the bar: a popup under it, over the card, with an arrow up at the ?. */
+.phrase-help {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 0.75rem 0.9rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08), 0 12px 32px rgb(0 0 0 / 0.16);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: start;
+}
+
+/* The arrow: a square turned on its corner, under the middle of the ? (the last button, 2rem wide). */
+.phrase-help::before {
+  content: '';
+  position: absolute;
+  top: -0.4rem;
+  right: calc(1rem - 0.35rem - 1px);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+.phrase-help-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.phrase-help-close {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.15rem -0.3rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.phrase-help-close:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* A line a row: what it's about in a column of its own, so the lines start together. */
+.phrase-help-rows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phrase-help-rows li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  column-gap: 0.8rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.phrase-help-rows li:first-child {
+  border-top: 0;
+}
+
+.phrase-help-rows .markdown,
+.phrase-help-rows p {
+  margin: 0;
+}
+
+.phrase-help-sign {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--muted);
+}
+
+.phrase-help-sign kbd {
+  margin: 0;
+  padding: 0.15em 0.5em;
+  border-color: var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.75rem;
+  opacity: 1;
+}
+
+/* The mark on the word to type, small: a letter in its tint. */
+.phrase-help-mark {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 1.9rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.phrase-help-sign .phrase-glass {
+  width: 18px;
+  height: 18px;
+}
+
+.phrase-card {
+  min-height: 0;
+}
+
+/* The line, right to left, wrapping like a verse on a page. */
+.phrase-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phrase-word {
+  display: flex;
+}
+
+/* A word, and how it reads under it. A button once the line is typed. */
+.phrase-word-tap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.2rem;
+  padding: 0.15rem 0.45rem 0.3rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  transition: background 0.15s;
+}
+
+button.phrase-word-tap {
+  cursor: pointer;
+}
+
+button.phrase-word-tap:hover {
+  background: var(--surface-2);
+}
+
+.phrase-he {
+  font-size: clamp(1.9rem, 7.5vw, 2.6rem);
+  line-height: 1.5;
+}
+
+.phrase-reading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  min-height: 1.5rem;
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* The word to type: tinted, and that's all. */
+.phrase-word.current .phrase-word-tap {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.phrase-word.typed .phrase-reading {
+  color: var(--ink);
+}
+
+/* Checked, once the last word is typed. */
+.phrase-word.right .phrase-reading {
+  color: var(--good);
+}
+
+.phrase-word.missed .phrase-reading {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.phrase-glass {
+  flex: none;
+  color: var(--accent);
+}
+
+/* Lit with its English. */
+.phrase-word.lit .phrase-word-tap {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* Being said: the word itself takes the accent colour, as the tint is the mark's, and the mark has moved on by now. */
+.phrase-word.saying .phrase-he {
+  color: var(--accent);
+}
+
+/* The English: one sentence, set like a word's meaning in Sight Reading (.card-meaning) but in the text's own colour,
+   since it says nothing about what was typed. Every piece has its place from the start, and shows once its word is typed. */
+.phrase-english {
+  margin: 1.1rem 0 0;
+  font-size: clamp(1.25rem, 5vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* A piece is part of the sentence: no box of its own, a button once the line is typed. */
+.phrase-piece {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: inherit;
+  visibility: hidden;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.phrase-piece.shown {
+  visibility: visible;
+}
+
+/* A word English needs and Hebrew doesn't write. */
+.phrase-piece.supplied {
+  color: var(--muted);
+}
+
+button.phrase-piece {
+  cursor: pointer;
+}
+
+/* A tint takes no room in the line, where an underline would: the shadow is the same colour, spread a little past the letters. */
+button.phrase-piece:hover {
+  border-radius: 3px;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px var(--surface-2);
+}
+
+/* Lit with its Hebrew word: tinted, as the word is. */
+.phrase-piece.lit,
+button.phrase-piece.lit:hover {
+  --lit: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-radius: 3px;
+  background: var(--lit);
+  box-shadow: 0 0 0 3px var(--lit);
+}
+
+/* The box, and its button under it. */
+.phrase-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+/* Nothing typed yet: the button waits. It isn't disabled, as that would take the cursor out of the box on a tap. */
+.phrase-form button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* A verse, finished: all of it, its English, and a speaker button that says it. */
+.phrase-verse {
+  text-align: center;
+}
+
+.phrase-verse-ref {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.phrase-verse-he {
+  margin: 0.6rem 0 0;
+  font-size: clamp(1.7rem, 6.6vw, 2.3rem);
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
+.phrase-verse-he span,
+.phrase-verse-en span {
+  border-radius: 3px;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+/* Being said: the word and its English are lit together, the way a tapped word and its English are on a line. */
+.phrase-verse-he .saying,
+.phrase-verse-en .saying {
+  --lit: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: var(--lit);
+  box-shadow: 0 0 0 3px var(--lit);
+}
+
+.phrase-verse-en {
+  margin: 0.8rem 0 0;
+  font-size: clamp(1.05rem, 4.2vw, 1.25rem);
+  line-height: 1.45;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.phrase-verse-sound {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.1rem;
+}
+
+.phrase-verse .phrase-form {
+  margin-top: 1.4rem;
+}
+
+/* The box, with the keys for ' and ẖ beside it. It stays put while the mark moves along the line. */
+.phrase-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.phrase-entry .word-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.phrase-entry .word-input::placeholder {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+/* A missed word, up close. */
+.phrase-look {
+  margin-top: 1.1rem;
+  padding: 0.9rem 0.9rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.phrase-look-top {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.phrase-look-word {
+  font-size: 2rem;
+  line-height: 1.4;
+}
+
+.phrase-look-en {
+  color: var(--muted);
+}
+
+.phrase-look .feedback {
+  margin-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phrase-word-tap,
+  .phrase-piece,
+  .phrase-verse-he span,
+  .phrase-verse-en span {
+    transition: none;
+  }
+}
+
+/* With room to spare, the line is closer to the size of a word in Sight Reading. A phone keeps the size above. */
+@media (min-width: 700px) {
+  .phrase-card .phrase-he {
+    font-size: 3.75rem;
+  }
+
+  .phrase-verse-he {
+    font-size: 2.75rem;
+  }
+
+  .phrase-line {
+    gap: 0.6rem 0.9rem;
+  }
+
+  .phrase-word-tap {
+    padding-inline: 0.6rem;
+  }
+
+  .phrase-reading {
+    font-size: 1.15rem;
+  }
+
+  .phrase-english {
+    margin-top: 1.3rem;
+  }
+}
+
+/* The end of a phrase practice's round (VersesRead.tsx): the passage, how much of it is read, and a row for each verse just read. */
+.verses-read {
+  max-width: 30rem;
+  margin: 0 auto 1rem;
+  padding: 0.9rem 1.15rem 0.35rem;
+  border-radius: 14px;
+  background: var(--surface-2);
+  text-align: start;
+}
+
+.verses-read-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.verses-read-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.verses-read-head span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.verses-read .progress {
+  margin: 0 0 0.35rem;
+}
+
+.verses-read-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verses-read-rows li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* A row: the verse's number, the start of the verse (cut off where the row ends), and a chevron. */
+.verse-row-toggle,
+.verse-next-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.verse-row-toggle {
+  padding: 0.55rem 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.verse-row-ref {
+  flex: none;
+  min-width: 1.9rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.verse-row-he {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.35rem;
+  line-height: 1.7;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.verse-row-chevron {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+
+.verses-read-rows .open .verse-row-chevron {
+  transform: rotate(180deg);
+}
+
+.verse-row-body {
+  padding-bottom: 0.9rem;
+}
+
+.verse-row-body .phrase-verse-he {
+  margin-top: 0;
+  font-size: 1.6rem;
+  text-wrap: wrap;
+}
+
+.verse-row-body .phrase-verse-en {
+  margin: 0.4rem 0 0.7rem;
+  font-size: 1rem;
+  text-wrap: wrap;
+}
+
+.verse-next {
+  padding: 0.6rem 0 0.4rem;
+}
+
+.verse-next-label {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.verse-next .verse-row-he {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verse-row-chevron {
+    transition: none;
+  }
+}

@@ -151,6 +151,33 @@ export interface WordBankEntry {
   shevas?: string;
 }
 
+/**
+ * A piece of a phrase's English: its text, and which of the phrase's Hebrew
+ * words it translates, counted from 1. Without a number, it's a word English
+ * needs and Hebrew doesn't write.
+ */
+export type EnglishPiece = [text: string, word?: number];
+
+/** A few words of a verse that go together, and their English (see src/data/phrases.ts). */
+export interface PhraseText {
+  /** The words as the text writes them, a space apart or joined by a maqaf. */
+  he: string;
+  en: EnglishPiece[];
+}
+
+/** A verse for Reading Practice: Genesis 1: its two halves, each cut into phrases. */
+export interface VerseText {
+  /** Where it's from, as the practice shows it: "Genesis 1:1". */
+  ref: string;
+  halves: PhraseText[][];
+}
+
+/** The passage a phrase practice reads from: its name as shown ("Genesis 1"), and how many verses it has. */
+export interface PhrasePassage {
+  name: string;
+  verses: number;
+}
+
 export interface LessonDef {
   /** Stable ID; completion is saved under it. */
   id: string;
@@ -192,6 +219,10 @@ export interface LessonDef {
   split?: boolean;
   /** 'words' lessons read with their vowels: each word is typed a syllable at a time, with hyphens (`be-re-shit`), and shown with every mark. */
   bySyllable?: boolean;
+  /** 'words' lessons read with their vowels: these verses are read a phrase, a half verse, then a verse at a time, a word after another (src/engine/phraseReading.ts). Its `words` are theirs. */
+  phrases?: VerseText[];
+  /** With `phrases`: the passage they're from, for how much of it has been read. */
+  passage?: PhrasePassage;
   /** 'words' lessons: rounds it takes to complete the lesson (default ROUNDS_TO_COMPLETE). */
   roundsToComplete?: number;
   /** 'words' lessons: words in every round, when they don't grow as the rounds go on (ROUND_SIZES). */

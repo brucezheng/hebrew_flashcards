@@ -14,12 +14,15 @@ export function PracticeStats({
   record,
   completed,
   best: showBest = true,
+  verses,
 }: {
   lesson: Lesson;
   record?: PracticeRecord;
   completed: boolean;
   /** Whether to show the fastest round. The end of a round leaves it out: it says how fast that round was, and the best if it wasn't it. */
   best?: boolean;
+  /** A phrase practice's end of round: how many verses its rounds have read, shown in place of the rounds done (how much of the passage is read says how far along it is). */
+  verses?: number;
 }) {
   const rounds = record?.rounds ?? 0;
   if (rounds === 0) return null;
@@ -28,7 +31,9 @@ export function PracticeStats({
   const totals = record?.reading && addReading(record.reading, { words: 0, letters: 0, ms: 0 });
   const best = totals?.best[0];
   const stats: { value: string; label: string; id: string }[] = [
-    { id: 'rounds', value: completed ? count(rounds) : `${rounds} of ${toComplete}`, label: `round${rounds === 1 && completed ? '' : 's'} done` },
+    verses !== undefined
+      ? { id: 'verses', value: count(verses), label: `verse${verses === 1 ? '' : 's'} read` }
+      : { id: 'rounds', value: completed ? count(rounds) : `${rounds} of ${toComplete}`, label: `round${rounds === 1 && completed ? '' : 's'} done` },
   ];
   if (showBest && best !== undefined) stats.push({ id: 'best', value: count(Math.round(best)), label: lesson.rounds?.split ? 'best syllables/min' : 'best letters/min' });
   // A syllable splitting practice splits words and reads no letters.

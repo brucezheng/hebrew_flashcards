@@ -21,6 +21,7 @@ describe('unlockedPractices', () => {
       'sight-reading-vowels-2',
       'syllable-splitting',
       'sight-reading-syllables',
+      'reading-genesis-1',
     ]);
   });
 
@@ -83,6 +84,13 @@ describe('unlockedPractices', () => {
     expect(before('sight-reading-syllables')).toBe('syllable-splitting');
     expect(unlocked(splitting)).not.toContain('sight-reading-syllables');
     expect(unlocked({ ...splitting, ...done('syllable-splitting') })).toContain('sight-reading-syllables');
+  });
+
+  it('unlocks Reading Practice: Genesis 1 once Sight Reading Syllables is complete', () => {
+    const syllables = done('alphabet-review', 'sight-reading-letters', 'transliteration', 'syllable-splitting');
+    expect(before('reading-genesis-1')).toBe('sight-reading-syllables');
+    expect(unlocked(syllables)).not.toContain('reading-genesis-1');
+    expect(unlocked({ ...syllables, ...done('sight-reading-syllables') })).toContain('reading-genesis-1');
   });
 
   it('keeps a practice locked while the lesson it requires is not complete, whatever else is', () => {

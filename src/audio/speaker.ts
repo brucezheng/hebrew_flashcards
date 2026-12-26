@@ -148,9 +148,10 @@ export class Speaker {
   /**
    * Say each text in turn, with a short pause between. `onStep` gets the index of
    * the one being said, then null once the last has ended, or as soon as anything
-   * else is spoken or stop() is called.
+   * else is spoken or stop() is called. `gapMs` is the pause: shorter for words
+   * read in a row, as a phrase.
    */
-  speakEach(texts: string[], onStep: (index: number | null) => void): void {
+  speakEach(texts: string[], onStep: (index: number | null) => void, gapMs = SEQUENCE_GAP_MS): void {
     this.endSequence();
     let ended = false;
     const end = () => {
@@ -166,7 +167,7 @@ export class Speaker {
       onStep(i);
       const failuresBefore = this.failures;
       // If this text stalled or failed (see speakTts), the rest would only do the same.
-      this.say(texts[i], () => this.later(SEQUENCE_GAP_MS, () => (this.failures !== failuresBefore ? end() : step(i + 1))));
+      this.say(texts[i], () => this.later(gapMs, () => (this.failures !== failuresBefore ? end() : step(i + 1))));
     };
     step(0);
   }
