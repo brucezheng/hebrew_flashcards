@@ -373,12 +373,31 @@ const SPLIT_TOPICS: SplitTopic[] = ['sheva', 'doubled', 'plain'];
 export const SPLIT_ROUND_SIZE = 25;
 
 /**
- * A round of a syllable splitting practice: `size` different words, dealt from
- * each topic in turn so every round has some of each, in a random order.
+ * How a word's vowel slides into its last letter, which still closes the
+ * syllable: a furtive Patah's (רָקִיעַ `ra-kia`) or an ending Yod (אֵלַי `e-lay`).
+ */
+export function slideOf({ parts }: SplitWord): 'furtive' | 'yod' | undefined {
+  const last = parts.at(-1)!;
+  if (last.furtive) return 'furtive';
+  return last.role === 'closing' && stripPoints(last.form) === 'י' ? 'yod' : undefined;
+}
+
+/** How many words with each kind of slide a syllable practice's round always has: they're rare in the text, so left to chance many rounds would have none. */
+export const SLIDES_A_ROUND = 2;
+
+/** SLIDES_A_ROUND words with each kind of slide, at random. `splitOf` is how a word splits. */
+export function pickSlides<T>(words: T[], splitOf: (word: T) => SplitWord, random: () => number = Math.random): T[] {
+  return (['furtive', 'yod'] as const).flatMap((kind) => shuffle(words.filter((w) => slideOf(splitOf(w)) === kind), random).slice(0, SLIDES_A_ROUND));
+}
+
+/**
+ * A round of a syllable splitting practice: `size` different words, some with
+ * each kind of slide (pickSlides) and the rest dealt from each topic in turn, so
+ * every round has some of each, in a random order.
  */
 export function splitRound(words: SplitWord[], size: number, random: () => number = Math.random): SplitWord[] {
-  const byTopic = SPLIT_TOPICS.map((topic) => shuffle(words.filter((w) => splitTopic(w) === topic), random));
-  const round: SplitWord[] = [];
+  const round = pickSlides(words, (w) => w, random).slice(0, size);
+  const byTopic = SPLIT_TOPICS.map((topic) => shuffle(words.filter((w) => splitTopic(w) === topic && !round.includes(w)), random));
   while (round.length < size && byTopic.some((pile) => pile.length > 0)) {
     for (const pile of byTopic) if (round.length < size && pile.length > 0) round.push(pile.pop()!);
   }

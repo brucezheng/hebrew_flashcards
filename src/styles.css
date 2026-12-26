@@ -7618,6 +7618,19 @@ a.dev-link {
   text-align: center;
 }
 
+/* Two or more words in a row (render.ts): side by side where they fit, stacked on a phone. */
+.md-demo-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem 1rem;
+  margin: 1.25rem 0;
+}
+
+.md-demo-row .syllables-demo {
+  height: 100%;
+  margin: 0;
+}
+
 .syllables-demo-word {
   margin: 0;
 }

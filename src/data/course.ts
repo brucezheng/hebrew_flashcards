@@ -9,7 +9,7 @@ import { GLOSSES, POINTED_GLOSSES } from './glosses';
 import { PSALM_2 } from './psalm2';
 import { VARIANT_WORDS } from './variantWords';
 import READING_WORDS from './syllableReadingWords.json';
-import { VOWEL_WORDS } from './vowelWords';
+import { ENDING_YOD_WORDS, VOWEL_WORDS } from './vowelWords';
 
 // The course outline: which sections and lessons there are, and their order.
 // Section numbers (0, 1, 1.1…) come from this order. The text is in Markdown:
@@ -121,11 +121,11 @@ interface SectionOrder {
 const SIGHT_READING = mergeWordBanks(GENESIS_1, PSALM_2);
 
 /**
- * The words Sight Reading Syllables reads: those of Sight Reading Vowels 2's that are in syllableReadingWords.json, the ones
+ * The words Sight Reading Syllables reads: those of Syllable Splitting's that are in syllableReadingWords.json, the ones
  * recorded for it. That file writes a word as the text does, so a kamats katan (\u05C7 in the bank) is a Kamats.
  */
 const RECORDED = new Set(Object.keys(READING_WORDS).map(nfc));
-const SYLLABLE_READING_WORDS = [...VOWEL_WORDS, ...EXCEPTION_WORDS].filter((w) => RECORDED.has(nfc(w.word.replace('\u05C7', '\u05B8'))));
+const SYLLABLE_READING_WORDS = [...VOWEL_WORDS, ...EXCEPTION_WORDS, ...ENDING_YOD_WORDS].filter((w) => RECORDED.has(nfc(w.word.replace('\u05C7', '\u05B8'))));
 
 const OUTLINE: SectionOrder[] = [
   {
@@ -215,13 +215,13 @@ const OUTLINE: SectionOrder[] = [
           { id: 'doubling-dagesh', kind: 'reading', requires: 'transliteration' },
           // Then Sheva's two jobs: vocal where its letter starts a syllable, silent where it closes one. Its words show every Sheva.
           { id: 'silent-sheva', kind: 'reading', requires: 'transliteration' },
-          // Splitting words into syllables, on repeat: Sight Reading Vowels 2's words, but only those of more than one syllable
-          // whose split the rules settle (splitPracticeWords: no Sheva after a long vowel, which turns on stress, no furtive
-          // Patah, and not the divine name, which isn't read by its letters). 25 words a round (SPLIT_ROUND_SIZE), with a mix of Shevas, doubled letters and neither (splitRound).
+          // Splitting words into syllables, on repeat: Sight Reading Vowels 2's words and more that end in a Yod (ENDING_YOD_WORDS), but only those of more than one syllable
+          // whose split the rules settle (splitPracticeWords: no Sheva after a long vowel, which turns on stress,
+          // and not the divine name, which isn't read by its letters). 25 words a round (SPLIT_ROUND_SIZE), with a mix of Shevas, doubled letters and neither, and always some with a furtive Patah or an ending Yod (splitRound).
           // It has less to give round after round than sight reading, so it takes three rounds to complete.
-          { id: 'syllable-splitting', kind: 'words', vowels: true, split: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS]), roundsToComplete: 3, requires: 'transliteration' },
+          { id: 'syllable-splitting', kind: 'words', vowels: true, split: true, words: glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...ENDING_YOD_WORDS]), roundsToComplete: 3, requires: 'transliteration' },
           // Reading whole words again, now a syllable at a time, and hearing each after it's answered. It asks the same words as Syllable Splitting,
-          // 25 a round, common ones more often, like Sight Reading Vowels. Each word needs a recording and its syllables' times before it joins (SYLLABLE_READING_WORDS).
+          // 25 a round, common ones more often, like Sight Reading Vowels, and always some with a furtive Patah or an ending Yod (pickSlides). Each word needs a recording and its syllables' times before it joins (SYLLABLE_READING_WORDS).
           { id: 'sight-reading-syllables', kind: 'words', vowels: true, bySyllable: true, words: glossed(SYLLABLE_READING_WORDS), roundSize: 25, wordOrder: 'shuffled', frequencyRoot: 3, requires: 'transliteration' },
         ],
       },
@@ -247,11 +247,11 @@ function letterBank(letters: string): WordBankEntry[] {
 const POINTED_EXERCISE_WORDS = new Map(glossed(EXCEPTION_WORDS).map((w) => [nfc(w.word), w]));
 
 /** Words a syllable split can ask, with how their Shevas are said and their meaning, by the word as the lesson file writes it. */
-const SPLIT_WORDS = new Map(glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS]).map((w) => [nfc(w.word), w]));
+const SPLIT_WORDS = new Map(glossed([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...ENDING_YOD_WORDS]).map((w) => [nfc(w.word), w]));
 
 /** A word bank with each word's meaning from src/data/glosses.ts: a pointed word's own first, if it has one. */
 function glossed(bank: WordBankEntry[]): WordBankEntry[] {
-  return bank.map((entry) => ({ ...entry, gloss: POINTED_GLOSSES[nfc(entry.word)] ?? GLOSSES[stripPoints(entry.word)] }));
+  return bank.map((entry) => ({ ...entry, gloss: POINTED_GLOSSES[nfc(entry.word)] ?? GLOSSES[stripPoints(entry.word)] ?? entry.gloss }));
 }
 
 /**

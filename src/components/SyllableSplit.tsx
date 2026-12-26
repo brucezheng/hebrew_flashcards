@@ -24,7 +24,7 @@
 // syllable marked wrong ends.
 //
 // `demo:syllables?word=הָאָרֶץ` shows a word from Sight Reading Vowels' bank
-// split into its syllables, each with how it reads and whether it's open or closed.
+// (or DEMO_WORDS, src/data/vowelWords.ts) split into its syllables, each with how it reads and whether it's open or closed.
 
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ui, type UiKey } from '../copy/content';
@@ -645,12 +645,12 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
   );
 }
 
-/** A word from Sight Reading Vowels' bank split into its syllables, or null if it can't be. */
+/** A word from Sight Reading Vowels' bank, the exceptions or DEMO_WORDS split into its syllables, or null if it can't be. */
 export function demoSplitWord(word: string): SplitWord | null {
   const item = demoWordItem(nfc(word), true, true);
   if (!item) return null;
   try {
-    return { ...splitWord(item), gloss: POINTED_GLOSSES[nfc(word)] ?? GLOSSES[stripPoints(word)] };
+    return { ...splitWord(item), gloss: POINTED_GLOSSES[nfc(word)] ?? GLOSSES[stripPoints(word)] ?? item.gloss };
   } catch {
     return null;
   }
