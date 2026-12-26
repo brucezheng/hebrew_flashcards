@@ -87,6 +87,11 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   const helpBox = useRef<HTMLDivElement>(null);
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
+  /**
+   * Words typed after one that was sent back (pasted or typed together): kept aside while it's fixed, so a key
+   * press in the box doesn't take them, and taken after it once it's done.
+   */
+  const held = useRef<{ words: string[]; rest: string }>({ words: [], rest: '' });
   /** When the line appeared, and how long it took to type its last word: the time spent reading it. */
   const shownAt = useRef(performance.now());
   const [readMs, setReadMs] = useState(0);
@@ -196,10 +201,11 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
       if (next.length >= phrase.words.length) break;
       const why = sendBack(phrase.words[next.length].item, word);
       if (why) {
-        // Back in the box, with whatever came after it.
+        // Back in the box on its own; whatever came after it waits until it's fixed.
         setTyped(next);
         setReached(Math.max(reached, next.length));
-        setBox([word, ...words.slice(i + 1), rest].filter(Boolean).join(' '));
+        held.current = { words: words.slice(i + 1), rest };
+        setBox(word);
         setNote(why);
         if (sound) sayOf(phrase.words, taken);
         return;
@@ -230,12 +236,16 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
     if (!/\s/.test(text)) return setBox(text);
     const parts = text.split(/\s+/);
     cursor.current = null;
-    take(parts.slice(0, -1).filter(Boolean), parts[parts.length - 1]);
+    // A sent-back word is done: the words held back after it go in after it.
+    const { words: after, rest } = held.current;
+    held.current = { words: [], rest: '' };
+    take([...parts.slice(0, -1).filter(Boolean), ...after], rest || parts[parts.length - 1]);
   };
 
   /** Backspace in an empty box: the word before is back in the box, to type again. */
   const stepBack = () => {
     if (done || typed.length === 0) return;
+    held.current = { words: [], rest: '' };
     setNote(null);
     setBox(typed[typed.length - 1]);
     setTyped(typed.slice(0, -1));
@@ -255,6 +265,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   /** On to the next line, or the end of the round. */
   const advance = (after: PhrasePractice) => {
     speaker.stop();
+    held.current = { words: [], rest: '' };
     if (isPhraseRoundOver(after)) return onFinish(after.reading);
     setFinished(null);
     setPractice(after);

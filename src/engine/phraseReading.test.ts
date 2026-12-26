@@ -219,6 +219,11 @@ describe('checkPhrase', () => {
     expect(checkPhrase(phrase, ['bereshit', 'bada', 'elohim'])).toEqual([true, false, true]);
   });
 
+  it('takes a word typed with hyphens between its syllables, as Sight Reading Syllables has them', () => {
+    expect(checkPhrase(phrase, ['be-re-shit', 'ba-ra', 'e-lo-him'])).toEqual([true, true, true]);
+    expect(checkPhrase(phrase, ['bere-shit', 'b-ada', 'elohim'])).toEqual([true, false, true]);
+  });
+
   it('takes every way of typing a word that’s right', () => {
     expect(checkPhrase(phrase, ["bere'shit", "bara'", 'elohiym'])).toEqual([true, true, true]);
     expect(checkPhrase(verse('1:1').phrases[1], ['et', 'hashshamayim', "ve'et", 'haarets'])).toEqual([true, true, true, true]);

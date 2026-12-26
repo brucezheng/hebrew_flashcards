@@ -519,13 +519,13 @@ const WORDS = {
     const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'full-sight-reading');
     return lesson.words.map((w) => ({ text: w.word, name: w.translit }));
   },
-  /** Reading Practice: Genesis 1's words, each said as it's typed. */
+  /** Reading Practice: The Creation's words, each said as it's typed. Those with no line in SOUNDS (Genesis 2:1–3's) are left to the device's voice for now. */
   async phraseReading() {
     const [{ course }, { courseLetters, vowels }, { buildCourse, lessonsIn }] = await Promise.all([load('/src/data/course.ts'), load('/src/data/alphabet.ts'), load('/src/engine/lessons.ts')]);
     const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-genesis-1');
-    return lesson.words.map((w) => ({ text: w.word, name: w.translit }));
+    return lesson.words.map((w) => ({ text: w.word, name: w.translit, optional: true }));
   },
-  /** Its verses, whole, which play on a verse's page once its last line is read. Each verse's sounds come from its words' (verseSounds). */
+  /** Its verses, whole, which play on a verse's page once its last line is read. Each verse's sounds come from its words' (verseSounds): one with a word that has none isn't recorded yet. */
   async verses() {
     const [{ PHRASE_VERSES }, { verseText }] = await Promise.all([load('/src/data/phrases.ts'), load('/src/engine/phraseReading.ts')]);
     return PHRASE_VERSES.map((v) => ({ text: verseText(v), verse: v, name: v.ref }));
@@ -740,12 +740,16 @@ async function main() {
   // Every word, once each, with its file.
   const words = new Map();
   for (const group of Object.values(WORDS)) {
-    for (const { text, name, verse } of await group()) {
+    for (const { text, name, verse, optional } of await group()) {
       const key = nfc(text);
       if (words.has(key)) continue;
       const file = await fileName(key, name);
-      if (verse) words.set(key, { text: key, ...verseSounds(verse, soundsOf, givenFor), verse: verse.ref, file });
-      else words.set(key, { text: key, sounds: soundsOf.get(key), given: givenFor.get(key), whispered: whisperedIn.get(key), file });
+      if (verse) {
+        const said = verseSounds(verse, soundsOf, givenFor);
+        if (said.sounds) words.set(key, { text: key, ...said, verse: verse.ref, file });
+      } else if (soundsOf.has(key) || !optional) {
+        words.set(key, { text: key, sounds: soundsOf.get(key), given: givenFor.get(key), whispered: whisperedIn.get(key), file });
+      }
     }
   }
   // A word on the command line is pointed Hebrew, a file name, or the name before its hash (dalet: both Dalets).
