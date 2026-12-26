@@ -578,7 +578,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <PhraseReadingSession
         key={phase.run}
         // The rounds done say which verses this one reads.
-        start={() => startPhrasePractice(phraseRound(bank, record?.rounds ?? 0))}
+        start={() => startPhrasePractice(phraseRound(bank, record?.rounds ?? 0, lesson.rounds?.passage?.ramp))}
         words={lesson.words}
         known={lesson.known}
         lookAlikes={lookAlikes}
@@ -1652,7 +1652,7 @@ function RoundDone({
   // A phrase practice: what its rounds have read of the passage, and the verses this round read (the round before the one that's next).
   const bank = lesson.rounds?.phrases;
   const passage = lesson.rounds?.passage;
-  const verses = bank && passage ? { ...versesRead(bank, rounds), round: rounds > 0 ? phraseRound(bank, rounds - 1) : [] } : null;
+  const verses = bank && passage ? { ...versesRead(bank, rounds, passage.ramp), round: rounds > 0 ? phraseRound(bank, rounds - 1, passage.ramp) : [] } : null;
   return (
     <div className="session-done round-done" data-testid="lesson-done" data-rounds={rounds}>
       {left <= 0 && <Confetti variant="fall" />}

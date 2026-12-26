@@ -9,6 +9,7 @@ import { CREATION_WORDS } from './creationWords';
 import { EXCEPTION_WORDS, KAMATS_KATAN_AFTER_SYLLABLES } from './exceptionWords';
 import { GLOSSES, POINTED_GLOSSES } from './glosses';
 import { PHRASE_PASSAGE, PHRASE_VERSES } from './phrases';
+import { PSALM_WORDS, PSALMS_PASSAGE, PSALMS_VERSES } from './psalmPhrases';
 import { PSALM_2 } from './psalm2';
 import { VARIANT_WORDS } from './variantWords';
 import READING_WORDS from './syllableReadingWords.json';
@@ -141,10 +142,10 @@ const SYLLABLE_READING_WORDS = [...VOWEL_WORDS, ...EXCEPTION_WORDS, ...ENDING_YO
 
 /** The words of verses read a phrase at a time, from the pointed word bank, which says how each one's Shevas are said. */
 function phraseBank(verses: VerseText[]): WordBankEntry[] {
-  const pointed = new Map([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES, ...CREATION_WORDS].map((w) => [asInText(w.word), w]));
+  const pointed = new Map([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES, ...CREATION_WORDS, ...PSALM_WORDS].map((w) => [asInText(w.word), w]));
   return phraseBankWords(verses).map((word) => {
     const entry = pointed.get(asInText(word));
-    if (!entry) throw new Error(`src/data/phrases.ts: ${word} isn't in the pointed word bank (src/data/vowelWords.ts, src/data/exceptionWords.ts, src/data/creationWords.ts)`);
+    if (!entry) throw new Error(`src/data/phrases.ts: ${word} isn't in the pointed word bank (src/data/vowelWords.ts, src/data/exceptionWords.ts, src/data/creationWords.ts, PSALM_WORDS in src/data/psalmPhrases.ts)`);
     return entry;
   });
 }
@@ -258,6 +259,8 @@ const OUTLINE: SectionOrder[] = [
           // once the last is typed, with the English filling in beside it. A verse is read a phrase at a time, then shown whole to hear
           // (phraseRound says which verses a round reads: 2 at first, growing to 5), and the phrase a missed word is in comes back before its verse is done.
           { id: 'reading-genesis-1', kind: 'words', vowels: true, phrases: PHRASE_VERSES, passage: PHRASE_PASSAGE, words: glossed(phraseBank(PHRASE_VERSES)), requires: 'transliteration' },
+          // Then the same with Psalms 1 and 2, five verses a round from the start (PSALMS_PASSAGE's ramp), as the creation narrative has built up to that.
+          { id: 'reading-psalms-1-2', kind: 'words', vowels: true, phrases: PSALMS_VERSES, passage: PSALMS_PASSAGE, words: glossed(phraseBank(PSALMS_VERSES)), requires: 'transliteration' },
         ],
       },
     ],
