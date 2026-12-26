@@ -21,6 +21,7 @@ import { LetterCardTour } from './LetterCardTour';
 import { AlphabetChart } from './LetterChart';
 import { LetterTrees } from './LetterTree';
 import { PhoenicianChart } from './PhoenicianChart';
+import { PhraseDemo } from './PhraseDemo';
 import { RaName } from './RaName';
 import { ScrollTour } from './ScrollTour';
 import { ShinSinDemo } from './ShinSinDemo';
@@ -64,4 +65,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'swallowed-letter': SwallowedLetterDemo,
   'dagesh-notes': DageshNotes,
   'italian-words': ItalianWords,
+  phrase: PhraseDemo,
 };

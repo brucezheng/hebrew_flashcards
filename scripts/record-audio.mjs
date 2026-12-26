@@ -25,6 +25,12 @@
 // every vowel mark's name and example word, the example words in lessons that
 // have a play button, and Sight Reading Syllables' words. Add a group there to record more.
 //
+// Whole verses too: each verse Reading Practice: Genesis 1 reads, as one recording,
+// so it sounds like a verse read aloud and not words played one after another. Its
+// sounds are its words' sounds from SOUNDS, a space apart, with a | for a short
+// pause at the verse's main pause (the atnah). When each of its words starts is
+// worked out afterwards, like a word's syllables (scripts/syllable-times.py).
+//
 // How each word sounds: SOUNDS below, in IPA. The voice is given the exact sounds
 // rather than left to read the vowel points, which it gets wrong for some biblical
 // words (it leaves out vocal Shevas and moves the stress). A new word needs a line
@@ -281,6 +287,18 @@ const SOUNDS = {
   'רוֹמֵשׂ': 'ʁo.ˈmes',
   'וְהִנֵּה': 've.hi.ˈne',
   'הַשִּׁשִּׁי': 'ha.ʃi.ˈʃi',
+  // Genesis 2:1–3 (src/data/creationWords.ts)
+  'וַיְכֻלּוּ': 'vaj.xu.ˈlu',
+  'וְכָל': 've.ˈxol',
+  'צְבָאָם': 't͡se.va.ˈʔam',
+  'וַיְכַל': 'vaj.ˈxal',
+  'הַשְּׁבִיעִי': 'ha.ʃe.vi.ˈʔi',
+  'מְלַאכְתּוֹ': 'me.lax.ˈto',
+  'וַיִּשְׁבֹּת': 'va.jiʃ.ˈbot',
+  'מִכָּל': 'mi.ˈkol',
+  'וַיְקַדֵּשׁ': 'vaj.ka.ˈdeʃ',
+  'שָׁבַת': 'ʃa.ˈvat',
+  'לַעֲשׂוֹת': 'la.ʔa.ˈsot',
   'הָאִישׁ': 'ha.ˈʔiʃ',
   'בַּעֲצַת': 'ba.ʔa.ˈt͡sat',
   'לֵצִים': 'le.ˈt͡sim',
@@ -472,6 +490,9 @@ const WHISPERED = {
 /** How long a whispered ה is, in seconds. */
 const WHISPER = 0.06;
 
+/** The pause at a verse's main pause (the atnah, between its halves), in a verse's recording. */
+const VERSE_PAUSE = '250ms';
+
 /** The words to record, by group. Each is { text: pointed Hebrew, name: a transliteration for the file name (optional) }. */
 const WORDS = {
   /** Every letter's name, as the letter pages, quick checks and charts say it. */
@@ -510,7 +531,40 @@ const WORDS = {
     const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'full-sight-reading');
     return lesson.words.map((w) => ({ text: w.word, name: w.translit }));
   },
+  /** Reading Practice: The Creation's words, each said as it's typed. Those with no line in SOUNDS (Genesis 2:1–3's) are left to the device's voice for now. */
+  async phraseReading() {
+    const [{ course }, { courseLetters, vowels }, { buildCourse, lessonsIn }] = await Promise.all([load('/src/data/course.ts'), load('/src/data/alphabet.ts'), load('/src/engine/lessons.ts')]);
+    const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-genesis-1');
+    return lesson.words.map((w) => ({ text: w.word, name: w.translit, optional: true }));
+  },
+  /** Its verses, whole, which play on a verse's page once its last line is read. Each verse's sounds come from its words' (verseSounds): one with a word that has none isn't recorded yet. */
+  async verses() {
+    const [{ PHRASE_VERSES }, { verseText }] = await Promise.all([load('/src/data/phrases.ts'), load('/src/engine/phraseReading.ts')]);
+    return PHRASE_VERSES.map((v) => ({ text: verseText(v), verse: v, name: v.ref }));
+  },
 };
+
+/**
+ * A verse's sounds: each word's from SOUNDS, a space apart, with a | between its halves. Empty if a word has none yet.
+ * `given` is what the voice is given, when that's different: a word in GIVEN is given that (its spaces as +, so it
+ * stays one word), and a word before a maqaf loses its stress.
+ */
+function verseSounds(verse, soundsOf, givenFor) {
+  // A word joined to the next by a maqaf (עַל־פְּנֵי) is said with it, without a stress of its own.
+  const halves = verse.halves.map((half) => half.flatMap((p) => nfc(p.he).trim().split(/\s+/).flatMap((token) => token.split('\u05BE').map((w, i, all) => ({ w, joined: i < all.length - 1 })))));
+  const words = halves.flat().map(({ w, joined }) => ({ w: w.replaceAll('\u05C7', '\u05B8'), joined }));
+  if (words.some(({ w }) => !soundsOf.has(w))) return {};
+  const join = (each) => halves.map((half) => half.map(each).join(' ')).join(' | ');
+  let i = 0;
+  const sounds = join(() => soundsOf.get(words[i++].w));
+  i = 0;
+  const said = join(() => {
+    const { w, joined } = words[i++];
+    const given = givenFor.get(w)?.replaceAll(' ', '+') ?? soundsOf.get(w);
+    return joined ? given.replaceAll('ˈ', '') : given;
+  });
+  return { sounds, given: said === sounds ? undefined : said };
+}
 
 async function load(path) {
   const { module } = await runnerImport(path, { root: ROOT, configFile: false, logLevel: 'error' });
@@ -560,12 +614,15 @@ function run(cmd, args, input) {
   return r.stdout;
 }
 
-/** The request for one word: each Hebrew word in it with its own sounds. */
-function ssml({ text, sounds, given }) {
-  const words = text.split(' ');
-  const said = given ? [given] : sounds.split(' ');
+/** The request for one word, or a verse: each Hebrew word in it with its own sounds, and a pause for each | in a verse's. */
+function ssml({ text, sounds, given, verse }) {
+  const words = text.split(/[ \u05BE]/);
+  const said = verse ? (given ?? sounds).split(' ').filter((s) => s !== '|') : given ? [given] : sounds.split(' ');
   if (words.length !== said.length) throw new Error(`SOUNDS for ${text} needs one group of sounds for each of its ${words.length} words`);
-  const body = words.map((w, i) => `<phoneme alphabet="ipa" ph="${said[i]}">${w}</phoneme>`).join(' ');
+  const pauses = verse ? (given ?? sounds).split(' ').flatMap((s, i, all) => (s === '|' ? [all.slice(0, i).filter((x) => x !== '|').length - 1] : [])) : [];
+  const body = words
+    .map((w, i) => `<phoneme alphabet="ipa" ph="${said[i].replaceAll('+', ' ')}">${w}</phoneme>${pauses.includes(i) ? `<break time="${VERSE_PAUSE}"/>` : ''}`)
+    .join(' ');
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="he-IL"><voice name="${VOICE}"><prosody rate="${SPEED}">${body}</prosody></voice></speak>`;
 }
 
@@ -695,9 +752,16 @@ async function main() {
   // Every word, once each, with its file.
   const words = new Map();
   for (const group of Object.values(WORDS)) {
-    for (const { text, name } of await group()) {
+    for (const { text, name, verse, optional } of await group()) {
       const key = nfc(text);
-      if (!words.has(key)) words.set(key, { text: key, sounds: soundsOf.get(key), given: givenFor.get(key), whispered: whisperedIn.get(key), file: await fileName(key, name) });
+      if (words.has(key)) continue;
+      const file = await fileName(key, name);
+      if (verse) {
+        const said = verseSounds(verse, soundsOf, givenFor);
+        if (said.sounds) words.set(key, { text: key, ...said, verse: verse.ref, file });
+      } else if (soundsOf.has(key) || !optional) {
+        words.set(key, { text: key, sounds: soundsOf.get(key), given: givenFor.get(key), whispered: whisperedIn.get(key), file });
+      }
     }
   }
   // A word on the command line is pointed Hebrew, a file name, or the name before its hash (dalet: both Dalets).
@@ -743,7 +807,7 @@ async function main() {
       if (redo) {
         console.log(`recording ${w.file.padEnd(24)} ${w.text}  ${w.given ?? w.sounds}`);
         await record(w);
-        sources[w.file] = { text: w.text, sounds: w.sounds, given: w.given, whispered: w.whispered, voice: VOICE, speed: SPEED };
+        sources[w.file] = { text: w.text, sounds: w.sounds, given: w.given, whispered: w.whispered, verse: w.verse, voice: VOICE, speed: SPEED };
         recorded++;
       }
       if (existsSync(join(OUT, w.file))) manifest[w.text] = `${DIR}/${w.file}`;

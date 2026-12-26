@@ -216,7 +216,7 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
   );
 }
 
-function WordFeedback({
+export function WordFeedback({
   item,
   answer,
   readable,

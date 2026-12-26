@@ -86,7 +86,7 @@ describe('course', () => {
           ['1.3', 'Letter Variants', 7, []],
           ['1.4', 'Vowel Marks', 9, []],
           ['1.5', 'Syllables', 5, []],
-          ['1.6', 'Wrapping Up the Hebrew Writing System', 1, []],
+          ['1.6', 'Wrapping Up the Hebrew Writing System', 2, []],
         ],
       ],
     ]);
@@ -402,7 +402,7 @@ describe('locked lessons', () => {
   });
 
   it('leaves lessons without a requirement open', () => {
-    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2', 'syllables', 'doubling-dagesh', 'silent-sheva', 'syllable-splitting', 'sight-reading-syllables', 'full-sight-reading']);
+    expect(allLessons.filter((l) => lockedBy(l, {}, allLessons)).map((l) => l.id)).toEqual(['transliteration', 'sound-changes', 'fixing-spelling', 'shin-sin', 'dagesh', 'vav-vowels', 'letter-variants-review', 'sight-reading-variants', 'vowel-marks', 'a-vowels', 'i-e-vowels', 'o-u-vowels', 'sheva', 'vowel-review', 'sight-reading-vowels', 'exceptions', 'sight-reading-vowels-2', 'syllables', 'doubling-dagesh', 'silent-sheva', 'syllable-splitting', 'sight-reading-syllables', 'full-sight-reading', 'reading-genesis-1']);
   });
 
   it('refuses a requirement that is missing or comes later', () => {

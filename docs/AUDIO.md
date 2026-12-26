@@ -39,6 +39,10 @@ uv run scripts/syllable-times.py
 
 It lines each recording up with its sounds using a speech model that runs on your machine (a 320 MB download the first time, licensed for non-commercial use), since Azure doesn't send times with a recording. A word with no times still plays, without the steps.
 
+## Whole verses
+
+Each verse Reading Practice: The Creation Narrative reads is recorded whole too, so its verse page says it the way a verse is read aloud rather than word after word (the `verses` group in the script). A verse's sounds are its words' sounds from `SOUNDS`, so nothing needs adding for one; a word before a maqaf (עַל־פְּנֵי) is given without its stress, so the two run together, and the voice pauses briefly at the verse's main pause, between its halves (`VERSE_PAUSE`). A verse added to `src/data/phrases.ts` is recorded on the next run. Then `uv run scripts/syllable-times.py` works out when each of its words starts (`src/data/verseTimes.json`), so each word and its English light up as it's said. A verse with no recording or no times plays its words one after another.
+
 ## Changing the voice
 
 Set `VOICE` and `SPEED` in the script and run it again: every word counts as changed. The app plays whatever `public/audio/manifest.json` names, so nothing else has to change. A word with no recording falls back to the browser's speech synthesis. `src/audio/manifest.test.ts` checks that every file the manifest names is there.
