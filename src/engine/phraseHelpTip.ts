@@ -1,7 +1,7 @@
 // The bubble on Reading Practice: Genesis 1's ? that says there's help behind it,
-// shown until the help is opened or the bubble is closed.
+// shown until the help is opened or a first line has been read.
 
-/** Kept on this device only, not synced: 'off' once the help has been opened or the bubble closed. */
+/** Kept on this device only, not synced: 'off' once the help has been opened or a line read. */
 const KEY = 'hebrew-flashcards:phrase-help-tip';
 
 export function isPhraseHelpTipOff(): boolean {

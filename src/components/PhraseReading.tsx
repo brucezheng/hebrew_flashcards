@@ -76,7 +76,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   /** Once every word is typed: the word that's lit, with its English. */
   const [lit, setLit] = useState<number | null>(null);
   const [help, setHelp] = useState(false);
-  /** The bubble on the ? saying there's help behind it: until the help is opened or the bubble closed, on this device. */
+  /** The bubble on the ? saying there's help behind it: until the help is opened or a first line is read, on this device. */
   const [helpTip, setHelpTip] = useState(() => !isPhraseHelpTipOff());
   const [sound, setSound] = useState(isWordAutoPlayOn);
   /** The word being said: of the line as it's typed, or of the verse as it plays. */
@@ -147,6 +147,13 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
 
   // Leaving stops whatever is being said.
   useEffect(() => () => void speaker.stop(), []);
+
+  // A first line read through: they've got the hang of it, so the bubble on the ? is gone for good.
+  useEffect(() => {
+    if (!done || isPhraseHelpTipOff()) return;
+    turnOffPhraseHelpTip();
+    setHelpTip(false);
+  }, [done]);
 
   /** Say some of `words` (those at `indices` that can be played), one after another, each lit as it's said. */
   const sayOf = (words: PhraseWord[], indices: number[]) => {
@@ -374,16 +381,11 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
           >
             ?
           </button>
-          {/* Until the help has been opened once: a bubble under the ? that points at it. Tapping it opens the help. */}
+          {/* Until the help has been opened once, or a first line read: a bubble under the ? that points at it. Tapping it opens the help. */}
           {helpTip && !help && !finished && (
             <div className="phrase-help-tip" data-testid="phrase-help-tip" role="status">
               <button type="button" className="phrase-help-tip-open" onMouseDown={keepFocus} onClick={() => openHelp(true)}>
                 {ui('phrases.help-tip').text.trim()}
-              </button>
-              <button type="button" className="phrase-help-close" data-testid="phrase-help-tip-close" aria-label="Close" onMouseDown={keepFocus} onClick={closeHelpTip}>
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                </svg>
               </button>
             </div>
           )}

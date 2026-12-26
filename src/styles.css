@@ -8344,8 +8344,7 @@ a.dev-link {
   z-index: 19;
   display: flex;
   align-items: center;
-  gap: 0.15rem;
-  padding: 0.3rem 0.3rem 0.3rem 0.75rem;
+  padding: 0.35rem 0.8rem;
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent, #fff);
@@ -8375,18 +8374,6 @@ a.dev-link {
   color: inherit;
   font: inherit;
   cursor: pointer;
-}
-
-.phrase-help-tip .phrase-help-close {
-  display: inline-flex;
-  padding: 0.2rem;
-  border-radius: 999px;
-  opacity: 0.85;
-}
-
-.phrase-help-tip .phrase-help-close:hover {
-  opacity: 1;
-  background: rgb(255 255 255 / 0.18);
 }
 
 @keyframes phrase-help-tip-in {
