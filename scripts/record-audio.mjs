@@ -386,6 +386,56 @@ const SOUNDS = {
   'וּלְמוֹעֲדִים': 'u.le.mo.ʔa.ˈdim',
   'וּבְכָל': 'u.ve.ˈxol',
   'וּלְכָל': 'u.le.ˈxol',
+  // Full Sight Reading's other words: one syllable, a Sheva after a long vowel (said, as the app writes it), and the exceptions.
+  'עַל': 'ˈʔal',
+  'אֶת': 'ˈʔet',
+  'כִּי': 'ˈki',
+  'כֵן': 'ˈxen',
+  'טוֹב': 'ˈtov',
+  'לֹא': 'ˈlo',
+  'בֵּין': 'ˈben',
+  'בוֹ': 'ˈvo',
+  'אֶל': 'ˈʔel',
+  'עֵץ': 'ˈʔet͡s',
+  'בּוֹ': 'ˈbo',
+  'אִם': 'ˈʔim',
+  'אוֹר': 'ˈʔoʁ',
+  'עוֹף': 'ˈʔof',
+  'אֵת': 'ˈʔet',
+  'כֵּן': 'ˈken',
+  'אָז': 'ˈʔaz',
+  'הַר': 'ˈhaʁ',
+  'חֹק': 'ˈxok',
+  'בַר': 'ˈvaʁ',
+  'פֶּן': 'ˈpen',
+  'רִיק': 'ˈʁik',
+  'הָיְתָה': 'ha.je.ˈta',
+  'שָׁרְצוּ': 'ʃa.ʁe.ˈt͡su',
+  'רָגְשׁוּ': 'ʁa.ge.ˈʃu',
+  'הַלָּיְלָה': 'ha.ˈlaj.la',
+  'וָלָיְלָה': 'va.ˈlaj.la',
+  'נוֹסְדוּ': 'no.se.ˈdu',
+  'הִוָּסְרוּ': 'hi.va.se.ˈʁu',
+  'הָרְשָׁעִים': 'ha.ʁe.ʃa.ˈʔim',
+  'וַאֲחֻזָּתְךָ': 'va.ʔa.xu.za.te.ˈxa',
+  'וְתֹאבְדוּ': 've.to.ve.ˈdu',
+  'וְרוֹזְנִים': 've.ʁo.ze.ˈnim',
+  'מוֹסְרוֹתֵימוֹ': 'mo.se.ʁo.ˈte.mo',
+  'וְרוּחַ': 've.ˈʁu.ax',
+  'רָקִיעַ': 'ʁa.ˈki.a',
+  'רְקִיעַ': 'ʁe.ˈki.a',
+  'הָרָקִיעַ': 'ha.ʁa.ˈki.a',
+  'לָרָקִיעַ': 'la.ʁa.ˈki.a',
+  'בִּרְקִיעַ': 'biʁ.ˈki.a',
+  'מַזְרִיעַ': 'maz.ˈʁi.a',
+  'זֹרֵעַ': 'zo.ˈʁe.a',
+  'יוֹדֵעַ': 'jo.ˈde.a',
+  'יַצְלִיחַ': 'jat͡s.ˈli.ax',
+  'כָּל': 'ˈkol',
+  'כָל': 'ˈxol',
+  'יְהוָה': 'ʔa.do.ˈnaj',
+  'לְאָכְלָה': 'le.ʔox.ˈla',
+  'קָדְשִׁי': 'kod.ˈʃi',
 };
 
 /**
@@ -398,6 +448,8 @@ const GIVEN = {
   'נַעֲשֶׂה': 'na.ʔ.ʔa.ˈseː',
   // It stressed the o. A longer a takes the stress back.
   'בְּתוֹרַת': 'be.to.ˈʁa.at',
+  // It swallowed the first a. A second one makes it long enough to hear.
+  'שָׁרְצוּ': 'ʃa.a.ʁe.ˈt͡su',
 };
 
 /**
@@ -408,6 +460,7 @@ const GIVEN = {
 const WHISPERED = {
   'יֶהְגֶּה': { from: 0.455, to: 0.575 },
   'יֶהְגּוּ': { from: 0.465, to: 0.595 },
+  'יִהְיֶה': { from: 0.405, to: 0.5 },
 };
 /** How long a whispered ה is, in seconds. */
 const WHISPER = 0.06;
@@ -443,6 +496,12 @@ const WORDS = {
   async syllableReading() {
     const words = JSON.parse(readFileSync(join(ROOT, 'src/data/syllableReadingWords.json'), 'utf8'));
     return Object.entries(words).map(([text, split]) => ({ text, name: split.replaceAll('-', '') }));
+  },
+  /** Full Sight Reading's words, which play after every answer too: every word of Genesis 1 and Psalms 1 and 2, as the practice shows it. */
+  async fullReading() {
+    const [{ course }, { courseLetters, vowels }, { buildCourse, lessonsIn }] = await Promise.all([load('/src/data/course.ts'), load('/src/data/alphabet.ts'), load('/src/engine/lessons.ts')]);
+    const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'full-sight-reading');
+    return lesson.words.map((w) => ({ text: w.word, name: w.translit }));
   },
 };
 

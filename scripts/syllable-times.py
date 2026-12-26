@@ -48,11 +48,16 @@ def download(name):
 
 
 def timed_words():
-    """The words lessons show with the demo (`demo:syllables?word=הָאָרֶץ`), and Sight Reading Syllables' words."""
+    """The words lessons show with the demo (`demo:syllables?word=הָאָרֶץ`), Sight Reading Syllables' words, and Full
+    Sight Reading's: every word in the pointed banks, a kamats katan (U+05C7) shown as the Kamats it's written as."""
     found = set(json.loads((ROOT / "src/data/syllableReadingWords.json").read_text("utf8")))
     for file in (ROOT / "src/content").rglob("*.md"):
         found |= set(re.findall(r"demo:syllables\?word=([^)&\s]+)", file.read_text("utf8")))
-    return {unicodedata.normalize("NFC", w) for w in found}
+    for bank in ("vowelWords.ts", "exceptionWords.ts"):
+        code = (ROOT / "src/data" / bank).read_text("utf8")
+        found |= {w.replace("\u05C7", "\u05B8") for pair in re.findall(r"word: '([\u0590-\u05FF]+)'|\['([\u0590-\u05FF]+)'", code) for w in pair if w}
+    # God's name isn't read by its letters, so the app shows no syllables for it to light up.
+    return {unicodedata.normalize("NFC", w) for w in found} - {unicodedata.normalize("NFC", "יְהוָה")}
 
 
 def samples(file):
@@ -96,10 +101,13 @@ def main():
         if source["text"] not in wanted:
             continue
         tokens, starts_syllable = [], []
-        for syllable in re.split(r"[. ]", source["sounds"]):
+        for i, syllable in enumerate(re.split(r"[. ]", source["sounds"])):
             for ipa, letters in SPELLED.items():
                 syllable = syllable.replace(ipa, letters)
-            starts_syllable.append(len(tokens))
+            # A syllable with no letter of its own after the first is a furtive Patah's (ˈʁu.ax): the app shows it
+            # with the syllable before it (`ruaẖ`), so it's timed with that one.
+            if i == 0 or not re.match(r"ˈ?[aeiou]", syllable):
+                starts_syllable.append(len(tokens))
             tokens += [vocab[c] for c in syllable]
         audio = np.concatenate([SILENCE, samples(WORDS / file), SILENCE])
         audio = (audio - audio.mean()) / np.sqrt(audio.var() + 1e-7)

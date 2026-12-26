@@ -577,8 +577,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       onRound(lesson.id, round.reading);
       showDone({ reading: round.reading, rank });
     };
-    if (lesson.rounds?.bySyllable) {
-      const { size, order, frequencyRoot: root } = lesson.rounds;
+    // Read a syllable at a time, or whole with every mark (Full Sight Reading): each word is heard after it's answered.
+    if (lesson.rounds?.bySyllable || lesson.rounds?.full) {
+      const { size, order, frequencyRoot: root, full } = lesson.rounds;
       return (
         <SyllableReadingSession
           key={phase.run}
@@ -587,6 +588,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           words={lesson.words}
           known={lesson.known}
           lookAlikes={lookAlikes}
+          full={full}
           onFinish={onFinish}
           onExit={onExit}
         />
@@ -728,7 +730,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         {lesson.kind === 'reading' && pageCount > 1 && <p className="muted small">Page 1 of {pageCount}</p>}
         {lesson.rounds && <PracticeProgress lesson={lesson} record={record} completed={completed} />}
         <Markdown copy={lesson.intro} className="prose" />
-        {lesson.rounds?.bySyllable && <AutoPlayCard />}
+        {(lesson.rounds?.bySyllable || lesson.rounds?.full) && <AutoPlayCard />}
         <div className="row">
           <button type="button" className="primary" onClick={forward}>
             {startLabel} <kbd>Enter</kbd>
