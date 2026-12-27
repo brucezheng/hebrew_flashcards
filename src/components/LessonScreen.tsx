@@ -1212,8 +1212,39 @@ export function TrueFalseQuestion({ question, chosen, onChoose, onContinue }: { 
 }
 
 /** Every letter taught so far, as Sight Reading reads them: for spotting look-alike mix-ups. */
-const knownLetters = (lesson: Lesson) =>
+const knownLetters = (lesson: Pick<Lesson, 'known'>) =>
   lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
+
+/** A note for an answer that misread the task, shown under the box with another try. */
+const noteFor = (key: UiKey | null) => key && <Markdown copy={ui(key)} />;
+
+/** Which note a typed letter's answer gets instead of being checked: both transliterations at once, a name, or vowels; or null to check it. */
+export function letterSlip(item: LessonItem, text: string, lesson: Pick<Lesson, 'known'>): UiKey | null {
+  const word = letterWord(item);
+  if (isRight(word, text)) return null;
+  if (typedBoth(text, item)) return 'quiz.letter-both';
+  if (typedName(text, lesson.known)) return 'quiz.letter-name';
+  // A vowel letter (וֹ) is written with a vowel, so there's no "no vowels" note for it.
+  if (!isVowelLetter(word.letters[0]) && hasVowels(text, knownLetters(lesson))) return 'quiz.letter-vowels';
+  return null;
+}
+
+/** The same for a typed syllable (syllableSlip). */
+export function syllableNote(s: Syllable, text: string, lesson: Pick<Lesson, 'known'>): UiKey | null {
+  const slip = syllableSlip(s, text, lesson.known);
+  return slip && ({ 'no-vowel': 'quiz.syllable-no-vowel', 'silent-sheva': 'quiz.syllable-silent-sheva', 'no-letter': 'quiz.syllable-no-letter', name: 'quiz.syllable-name' } as const)[slip];
+}
+
+/** The same for a quick check's typed step, which at 'other' also has the one they already typed. */
+export function soundSlip(item: LessonItem, step: 'one' | 'other', first: string | undefined, text: string, lesson: Pick<Lesson, 'known'>): UiKey | null {
+  if (step === 'other' && isSameAsFirst(text, first)) return 'quiz.sound-same';
+  if (readingsLeft(item, step, first).includes(normalizeAnswer(text))) return null;
+  // Both at once has the right one in it, but they still type it on its own.
+  if (typedBoth(text, item)) return step === 'other' ? 'quiz.letter-both-other' : 'quiz.letter-both';
+  if (typedName(text, lesson.known)) return 'quiz.letter-name';
+  if (hasVowels(text, knownLetters(lesson))) return 'quiz.letter-vowels';
+  return null;
+}
 
 /**
  * A transliteration question: the letter is shown, and you type how it's
@@ -1253,14 +1284,7 @@ export function TypedQuestionCard({
   const mixUp = answered && !right && !gaveUp ? findMixUp(word, answer, known, lookAlikes) : null;
   const shapes = answered && !right && !mixUp && !gaveUp ? findShapeReadings(word, answer) : null;
 
-  const sendBack = (text: string) => {
-    if (isRight(word, text)) return null;
-    if (typedBoth(text, item)) return <Markdown copy={ui('quiz.letter-both')} />;
-    if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
-    // A vowel letter (וֹ) is written with a vowel, so there's no "no vowels" note for it.
-    if (!isVowelLetter(word.letters[0]) && hasVowels(text, known)) return <Markdown copy={ui('quiz.letter-vowels')} />;
-    return null;
-  };
+  const sendBack = (text: string) => noteFor(letterSlip(item, text, lesson));
 
   return (
     <QuestionBody prompt={<Markdown copy={ui('quiz.translit-prompt')} className="question-prompt" />} data-answer={item.id} data-direction="translit" data-translit={item.translit}>
@@ -1348,11 +1372,7 @@ export function SyllableQuestionCard({
   const vowelOff = miss && miss.letterRight && !miss.vowelRight;
   const vowelTranslit = s.translit.slice(s.consonant.length);
 
-  const sendBack = (text: string) => {
-    const slip = syllableSlip(s, text, lesson.known);
-    if (!slip) return null;
-    return <Markdown copy={ui(({ 'no-vowel': 'quiz.syllable-no-vowel', 'silent-sheva': 'quiz.syllable-silent-sheva', 'no-letter': 'quiz.syllable-no-letter', name: 'quiz.syllable-name' } as const)[slip])} />;
-  };
+  const sendBack = (text: string) => noteFor(syllableNote(s, text, lesson));
 
   return (
     <QuestionBody prompt={<Markdown copy={ui('quiz.syllable-prompt')} className="question-prompt" />} data-answer={s.form} data-direction="translit" data-translit={s.translit}>
@@ -1444,15 +1464,7 @@ export function SoundCheckCard({
   const right = answered && left.includes(normalizeAnswer(answer));
   const mixUp = answered && !right && !gaveUp ? findMixUp(word, answer, known, lookAlikes) : null;
 
-  const sendBack = (text: string) => {
-    if (step === 'other' && isSameAsFirst(text, first)) return <Markdown copy={ui('quiz.sound-same')} />;
-    if (left.includes(normalizeAnswer(text))) return null;
-    // Both at once has the right one in it, but they still type it on its own.
-    if (typedBoth(text, item)) return <Markdown copy={ui(step === 'other' ? 'quiz.letter-both-other' : 'quiz.letter-both')} />;
-    if (typedName(text, lesson.known)) return <Markdown copy={ui('quiz.letter-name')} />;
-    if (hasVowels(text, known)) return <Markdown copy={ui('quiz.letter-vowels')} />;
-    return null;
-  };
+  const sendBack = (text: string) => noteFor(soundSlip(item, step, first, text, lesson));
 
   const continueLabel = !right ? 'Look at it again' : step === 'one' ? 'Next' : last ? 'See all the letters' : 'Next letter';
   return (
