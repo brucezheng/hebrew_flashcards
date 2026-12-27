@@ -547,7 +547,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
           )}
           <form className="phrase-form" onSubmit={submit}>
             {!done && (
-              <div className="phrase-entry">
+              <div className="word-entry">
                 <input
                   ref={input}
                   className="word-input"

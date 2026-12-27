@@ -138,7 +138,7 @@ export function LessonTile({
           : 'Done'
         : rounds > 0
           ? lesson.rounds?.phrases
-            ? `${passageDone(lesson.rounds.phrases, rounds)}% done` // how much of the passage is read says how far along it is
+            ? `${passageDone(lesson.rounds.phrases, rounds, lesson.rounds.passage?.ramp)}% done` // how much of the passage is read says how far along it is
             : `${rounds} of ${lesson.rounds?.toComplete} rounds`
           : next
             ? 'Up next'

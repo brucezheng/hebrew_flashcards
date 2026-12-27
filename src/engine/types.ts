@@ -176,6 +176,12 @@ export interface VerseText {
 export interface PhrasePassage {
   name: string;
   verses: number;
+  /**
+   * How many verses each of the first rounds reads, the first time through, before rounds read PHRASE_ROUND_VERSES
+   * (src/engine/phraseReading.ts). Left out, PHRASE_RAMP: a few at first, more as reading gets quicker. Empty, every
+   * round reads PHRASE_ROUND_VERSES from the start.
+   */
+  ramp?: number[];
 }
 
 export interface LessonDef {

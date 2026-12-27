@@ -127,64 +127,67 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
   return (
     <>
       <form className="word-form" onSubmit={submit}>
-        <input
-          ref={input}
-          // Nothing typed ("I don't know"): nothing to colour.
-          className={`word-input ${answered ? (right ? 'right' : answer ? 'wrong' : '') : long ? 'too-long' : ''}`}
-          aria-invalid={long || undefined}
-          aria-describedby={long ? 'word-input-too-long' : undefined}
-          data-testid="word-input"
-          type="text"
-          dir="ltr"
-          lang="en"
-          value={typed}
-          readOnly={answered}
-          onChange={(e) => {
-            const value = e.target.value;
-            if (hasHetShortcut(value)) {
-              // x types ẖ. The same length, so the cursor stays where it was.
-              cursor.current = e.target.selectionStart ?? value.length;
-              turnOffHetTip(); // they know the shortcut
-              setTyped(typeHetShortcut(value));
-            } else {
-              setTyped(value);
-            }
-            setNote(null); // it was about what was typed before
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') onExit();
-          }}
-          aria-label="Transliteration"
-          placeholder={answered ? '' : 'Transliteration'}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          enterKeyHint={answered ? 'next' : 'done'}
-        />
+        {/* The box, with the keys for ' and ẖ beside it, as in the reading practice. */}
+        <div className="word-entry">
+          <input
+            ref={input}
+            // Nothing typed ("I don't know"): nothing to colour.
+            className={`word-input ${answered ? (right ? 'right' : answer ? 'wrong' : '') : long ? 'too-long' : ''}`}
+            aria-invalid={long || undefined}
+            aria-describedby={long ? 'word-input-too-long' : undefined}
+            data-testid="word-input"
+            type="text"
+            dir="ltr"
+            lang="en"
+            value={typed}
+            readOnly={answered}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (hasHetShortcut(value)) {
+                // x types ẖ. The same length, so the cursor stays where it was.
+                cursor.current = e.target.selectionStart ?? value.length;
+                turnOffHetTip(); // they know the shortcut
+                setTyped(typeHetShortcut(value));
+              } else {
+                setTyped(value);
+              }
+              setNote(null); // it was about what was typed before
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') onExit();
+            }}
+            aria-label="Transliteration"
+            placeholder={answered ? '' : 'Transliteration'}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            enterKeyHint={answered ? 'next' : 'done'}
+          />
+          {specials.length > 0 && (
+            <div className="special-keys" role="group" aria-label="Special characters">
+              {specials.map(({ char }) => (
+                <button
+                  key={char}
+                  type="button"
+                  className="special-key"
+                  disabled={answered}
+                  aria-label={`Type ${char}`}
+                  title={char === HET ? `Type ${char} (or press ${HET_SHORTCUT})` : undefined}
+                  // Keep focus (and the cursor) in the box.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => insert(char)}
+                >
+                  <span className="special-char">{char}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         {/* A validation line under the box, as a sign-up form has; the note below the form is for after Check. */}
         {long && (
           <div id="word-input-too-long" className="word-input-hint" data-testid="answer-too-long" role="status">
             <Markdown copy={ui(longNote)} />
-          </div>
-        )}
-        {specials.length > 0 && (
-          <div className="special-keys" role="group" aria-label="Special characters">
-            {specials.map(({ char }) => (
-              <button
-                key={char}
-                type="button"
-                className="special-key"
-                disabled={answered}
-                aria-label={`Type ${char}`}
-                title={char === HET ? `Type ${char} (or press ${HET_SHORTCUT})` : undefined}
-                // Keep focus (and the cursor) in the box.
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => insert(char)}
-              >
-                <span className="special-char">{char}</span>
-              </button>
-            ))}
           </div>
         )}
         <button type="submit" className="primary wide" disabled={!answered && (!typed.trim() || long)}>
