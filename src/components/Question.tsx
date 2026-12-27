@@ -1,0 +1,270 @@
+// The pieces every question screen is made of, so they all look and act the same:
+//
+// - QuestionRun: a run of questions, with one bar and its count on top.
+// - Question: what's asked, and what to answer it with, right on the page.
+// - AnswerOption: one answer to pick, and how it looks once answered.
+// - FeedbackSheet: everything said after an answer, in one sheet at the foot of
+//   the screen: a head, the whole explanation, then the way on.
+// - CompareTiles, Tiles and Tile: the Hebrew inside an explanation.
+//
+// Letters to look at again (LetterRows, LookAlikeNote) are in LetterRows.tsx,
+// and a lesson's own progress and Back and Next in LessonProgress.tsx.
+//
+// None of them handles keys: each screen does, so Enter goes on from the sheet.
+
+import { useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref } from 'react';
+import { ui } from '../copy/content';
+import { He } from './Hebrew';
+import { usePinned } from './usePinned';
+
+/** How an answer went. 'shown': "I don't know", so the answer was just shown. */
+export type Result = 'right' | 'missed' | 'shown';
+
+/** How far through a run of questions someone is (see progressThrough in engine/lessons.ts): never how many were right. */
+export interface Progress {
+  current: number;
+  total: number;
+  /** How much of the bar is filled, from 0 to 1. */
+  fraction: number;
+}
+
+/** The bar over a run of questions, with its count beside it. */
+export function RunProgress({ current, total, fraction }: Progress) {
+  return (
+    <div className="run-progress">
+      <div className="run-bar" aria-hidden="true">
+        <div style={{ width: `${100 * fraction}%` }} />
+      </div>
+      <span className="count" data-testid="progress">
+        {current} / {total}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * A run of questions. `label` is the practice's name, for screen readers: it
+ * isn't shown. `wide` lets the questions use the whole column, for one that
+ * needs the room (a verse).
+ */
+export function QuestionRun({ label, progress, wide = false, className = '', children, ...rest }: { label: string; progress: Progress; wide?: boolean } & HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={`session lesson question-run ${wide ? 'wide-run' : ''} ${className}`} role="group" aria-label={label} {...rest}>
+      <RunProgress {...progress} />
+      {children}
+    </div>
+  );
+}
+
+/** What's asked and what to answer it with, on the page itself. `prompt` is the question's text, a Markdown of class `question-prompt`. */
+export function Question({ prompt, className = '', children, ...rest }: { prompt: ReactNode } & HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={`question ${className}`} {...rest}>
+      {prompt}
+      {children}
+    </div>
+  );
+}
+
+/** The check on the right answer, so color isn't all that tells it apart. */
+export const CheckIcon = ({ label = ui('quiz.the-answer').text.trim() }: { label?: string }) => (
+  <svg className="check-icon" viewBox="0 0 24 24" width="20" height="20" role="img" aria-label={label}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+/** "Your answer", on what the learner answered when it was something else. */
+export const YoursLabel = ({ id }: { id?: string }) => (
+  <span className="yours-label" id={id}>
+    {ui('quiz.your-answer').text.trim()}
+  </span>
+);
+
+/** '' while asking; 'picked' for one picked but not checked yet; then the right one, the learner's missed pick, and the rest. */
+export type OptionState = '' | 'picked' | 'right' | 'yours' | 'dim';
+
+/** Where an option stands once `chosen` is picked (null while asking). */
+export const optionState = <T,>(option: T, answer: T, chosen: T | null): OptionState => (chosen === null ? '' : option === answer ? 'right' : option === chosen ? 'yours' : 'dim');
+
+/**
+ * One answer to pick, inside `<div className="options">`: a column of them, or
+ * with `options-letters` a grid of Hebrew letters. `n` is its number key,
+ * hinted at until it's answered.
+ */
+export function AnswerOption({ state, n, className = '', children, ...rest }: { state: OptionState; n?: number } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const asking = state === '' || state === 'picked';
+  return (
+    <button type="button" className={`option ${state} ${className}`} disabled={!asking} {...rest}>
+      <span className="option-label">{children}</span>
+      {asking && n !== undefined && <kbd>{n}</kbd>}
+      {state === 'right' && <CheckIcon />}
+      {state === 'yours' && <YoursLabel />}
+    </button>
+  );
+}
+
+/** What a sheet says: TranslitAnswer takes these to show the sheet for a typed answer. */
+export interface Feedback {
+  result: Result;
+  /** "Correct", "Close!"… (feedbackHead in TranslitAnswer.tsx). */
+  head?: ReactNode;
+  /** The whole explanation. */
+  children?: ReactNode;
+}
+
+/**
+ * Everything there is to say after an answer, pinned to the foot of the screen,
+ * ending with the way on. It's as tall as what it says, up to about two thirds
+ * of the screen: past that it scrolls, with the way on still at its foot. Put it
+ * right after the answers: the page moves up, if it can, so they stay in sight
+ * over it, and moves back once it's gone.
+ */
+export function FeedbackSheet({
+  result,
+  head,
+  children,
+  aside,
+  onContinue,
+  continueLabel = 'Continue',
+  continueRef,
+  testId = 'lesson-feedback',
+}: Feedback & {
+  /** Something that isn't about the answer (a tip), after the explanation. */
+  aside?: ReactNode;
+  onContinue: () => void;
+  continueLabel?: ReactNode;
+  continueRef?: Ref<HTMLButtonElement>;
+  testId?: string;
+}) {
+  const sheet = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  /** Marks where the answers end. */
+  const after = useRef<HTMLSpanElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  usePinned(sheet, () => {
+    if (body.current) setScrolls(body.current.scrollHeight > body.current.clientHeight + 1);
+  });
+
+  useLayoutEffect(() => {
+    const end = after.current;
+    const el = sheet.current;
+    if (!end || !el) return;
+    const before = window.scrollY;
+    const by = scrollToClear(end, el);
+    if (by <= 0) return;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
+    return () => window.scrollTo({ top: before, behavior: 'instant' });
+  }, []);
+
+  return (
+    <>
+      <span ref={after} className="sheet-after" />
+      <div ref={sheet} className={`sheet pinned ${result}`} data-result={result}>
+        <div ref={body} className={`sheet-body ${scrolls ? 'scrolls' : ''}`} tabIndex={scrolls ? 0 : undefined}>
+          <div className="sheet-said" data-testid={testId} role="status">
+            {head && <p className="sheet-head">{head}</p>}
+            {children}
+          </div>
+          {aside}
+        </div>
+        <button ref={continueRef} type="button" className="primary wide" onClick={onContinue} data-testid="continue">
+          {continueLabel} <kbd>Enter</kbd>
+        </button>
+      </div>
+    </>
+  );
+}
+
+/** The gap left between the answers and the sheet, and over them. */
+const CLEAR = 12;
+
+/**
+ * How far to scroll so that what comes before `end` is clear of the sheet. When
+ * there isn't room for all of it, the answers that matter are (the right one and
+ * the learner's own), or as many as fit from the top.
+ */
+function scrollToClear(end: HTMLElement, sheet: HTMLElement): number {
+  // Where it comes to rest, not where its way in has it now.
+  const top = window.innerHeight - parseFloat(getComputedStyle(sheet).bottom || '0') - sheet.offsetHeight;
+  const under = end.getBoundingClientRect().top + CLEAR - top;
+  const marked = [...(end.parentElement?.querySelectorAll('.option.right, .option.yours, .word-entry, .answer-box') ?? [])].map((el) => el.getBoundingClientRect());
+  if (marked.length === 0) return under;
+  /** As far as it can go with the first of them still on screen. */
+  const first = Math.min(...marked.map((r) => r.top)) - CLEAR;
+  if (under <= first) return under;
+  const last = Math.max(...marked.map((r) => r.bottom)) + CLEAR - top;
+  return Math.min(last, first);
+}
+
+/**
+ * The answer and what the learner answered instead, side by side, the same
+ * size, so the difference shows. Each is a TileFigure, or anything else that
+ * goes in a figure.
+ */
+export function CompareTiles({ right, yours }: { right: ReactNode; yours: ReactNode }) {
+  return (
+    <div className="compare-tiles">
+      <figure className="right">{right}</figure>
+      <figure className="yours">
+        {yours}
+        <YoursLabel />
+      </figure>
+    </div>
+  );
+}
+
+/** A letter (or anything drawn big) over its name, and how it reads. */
+export function TileFigure({ glyph, name, reads }: { glyph: ReactNode; name: ReactNode; reads?: ReactNode }) {
+  return (
+    <>
+      <span className="compare-glyph">{glyph}</span>
+      <figcaption>
+        <strong>{name}</strong> {reads}
+      </figcaption>
+    </>
+  );
+}
+
+/** A word's letters or syllables, each on a tile, right to left. */
+export function Tiles({ label, children, testId }: { label: string; children: ReactNode; testId?: string }) {
+  return (
+    <ol className="tiles" dir="rtl" aria-label={label} data-testid={testId}>
+      {children}
+    </ol>
+  );
+}
+
+/**
+ * One tile: a letter or syllable over how it reads. Read right, it has a check;
+ * missed, "you: h" says what was answered for it. '' marks neither. `label` says
+ * all of it to a screen reader.
+ */
+export function Tile({ hebrew, reads, detail, state, yours, label, title }: { hebrew: ReactNode; reads: ReactNode; detail?: ReactNode; state: '' | 'right' | 'yours'; yours?: ReactNode; label: string; title?: string }) {
+  const [before, afterTyped] = ui('quiz.tile-yours').text.trim().split('{typed}');
+  return (
+    <li className={`tile ${state}`} data-state={state === 'yours' ? 'missed' : state || 'shown'} aria-label={label} title={title}>
+      <He>{hebrew}</He>
+      <span className="tile-reads" dir="ltr">
+        {reads}
+      </span>
+      {detail && (
+        <span className="tile-detail" dir="ltr">
+          {detail}
+        </span>
+      )}
+      {state === 'right' && (
+        <span className="tile-mark" aria-hidden="true">
+          <CheckIcon />
+        </span>
+      )}
+      {state === 'yours' && (
+        <span className="tile-yours" dir="ltr" aria-hidden="true">
+          {before}
+          {yours}
+          {afterTyped}
+        </span>
+      )}
+    </li>
+  );
+}

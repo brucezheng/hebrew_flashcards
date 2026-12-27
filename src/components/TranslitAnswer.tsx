@@ -5,6 +5,7 @@ import { HET, HET_SHORTCUT, hasHet, hasHetShortcut, isDesktop, isHetTipOff, shou
 import { isMark, stripPoints } from '../engine/hebrew';
 import { lookAlikeKey, normalizeAnswer, readingsOf, shownReadings, type MixUp, type WordLetter } from '../engine/words';
 import { He } from './Hebrew';
+import { CheckIcon, FeedbackSheet, YoursLabel, type Feedback } from './Question';
 import { isTabbedButton, isTypingTarget } from './StudySession';
 
 interface Props {
@@ -40,13 +41,20 @@ interface Props {
   /** What the button says once answered; "Continue" if not given. */
   continueLabel?: string;
   onExit: () => void;
+  /**
+   * What to say about the answer, once there is one. Then it's all in the sheet
+   * at the foot of the screen, which has the way on, and a missed answer is
+   * marked as the learner's own. Without it, Continue takes Check's place here,
+   * and what's said is up to the caller.
+   */
+  feedback?: Feedback;
 }
 
 /**
  * A box to type a transliteration in. Enter checks, then Enter again
  * continues. Give it a new `key` for each question, so it starts empty.
  */
-export function TranslitAnswer({ answer, right, specials, het = false, sendBack, tooLong, longNote = 'quiz.letter-long', onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit }: Props) {
+export function TranslitAnswer({ answer, right, specials, het = false, sendBack, tooLong, longNote = 'quiz.letter-long', onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit, feedback }: Props) {
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<ReactNode | null>(null);
   /** Showing the tip that x types ẖ. */
@@ -56,6 +64,9 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
   const cursor = useRef<number | null>(null);
   const answered = answer !== null;
   const long = !answered && !!tooLong?.(typed);
+  /** The answer goes with a sheet: a miss in the box is marked as theirs. */
+  const sheet = answered ? feedback : undefined;
+  const yours = !!sheet && !right && !!answer;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -124,6 +135,22 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  const tip = hetTip && (
+    <div className="het-tip" data-testid="het-tip" role="status">
+      <Markdown copy={ui('quiz.het-tip')} />
+      <button
+        type="button"
+        className="het-tip-dismiss"
+        data-testid="het-tip-dismiss"
+        // Keep focus in the box, so Enter still continues.
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={dismissHetTip}
+      >
+        Got it
+      </button>
+    </div>
+  );
+
   return (
     <>
       <form className="word-form" onSubmit={submit}>
@@ -132,9 +159,9 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
           <input
             ref={input}
             // Nothing typed ("I don't know"): nothing to colour.
-            className={`word-input ${answered ? (right ? 'right' : answer ? 'wrong' : '') : long ? 'too-long' : ''}`}
+            className={`word-input ${answered ? (right ? 'right' : !answer ? '' : sheet ? 'yours' : 'wrong') : long ? 'too-long' : ''}`}
             aria-invalid={long || undefined}
-            aria-describedby={long ? 'word-input-too-long' : undefined}
+            aria-describedby={long ? 'word-input-too-long' : yours ? 'word-input-yours' : undefined}
             data-testid="word-input"
             type="text"
             dir="ltr"
@@ -164,7 +191,9 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
             spellCheck={false}
             enterKeyHint={answered ? 'next' : 'done'}
           />
-          {specials.length > 0 && (
+          {yours && <YoursLabel id="word-input-yours" />}
+          {sheet && right && <CheckIcon />}
+          {specials.length > 0 && !sheet && (
             <div className="special-keys" role="group" aria-label="Special characters">
               {specials.map(({ char }) => (
                 <button
@@ -190,7 +219,8 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
             <Markdown copy={ui(longNote)} />
           </div>
         )}
-        <button type="submit" className="primary wide" disabled={!answered && (!typed.trim() || long)}>
+        {/* Answered with a sheet, the way on is there; this one is only so Enter in the box still goes on. */}
+        <button type="submit" className="primary wide" hidden={!!sheet} disabled={!answered && (!typed.trim() || long)}>
           {answered ? continueLabel : 'Check'} <kbd>Enter</kbd>
         </button>
         {onGiveUp && !answered && (
@@ -204,21 +234,8 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
           {note}
         </div>
       )}
-      {hetTip && (
-        <div className="het-tip" data-testid="het-tip" role="status">
-          <Markdown copy={ui('quiz.het-tip')} />
-          <button
-            type="button"
-            className="het-tip-dismiss"
-            data-testid="het-tip-dismiss"
-            // Keep focus in the box, so Enter still continues.
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={dismissHetTip}
-          >
-            Got it
-          </button>
-        </div>
-      )}
+      {sheet && <FeedbackSheet {...sheet} aside={tip} onContinue={onContinue} continueLabel={continueLabel} />}
+      {!sheet && tip}
     </>
   );
 }

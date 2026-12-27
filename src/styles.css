@@ -3512,86 +3512,6 @@ button.sound:focus-visible {
   line-height: 1.6;
 }
 
-.options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
-  margin-top: 0.5rem;
-}
-
-.option {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 3.4rem;
-  font-size: 1.05rem;
-}
-
-.option kbd {
-  position: absolute;
-  left: 0.6rem;
-  top: 0.45rem;
-  margin: 0;
-}
-
-.options-letters .option .he {
-  font-size: 2.3rem;
-  line-height: 1.3;
-}
-
-/* A vowel mark's length question: the three lengths in a row. */
-.options.options-lengths {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-@media (max-width: 520px) {
-  .options.options-lengths {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* A vowel mark's quality question: the lesson's qualities (i, e) side by side, even on a phone. */
-.options.options-qualities {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.options-qualities .vowel-quality {
-  font-size: 1.6rem;
-  line-height: 1;
-}
-
-/* A vowel mark on Alef (ItemGlyph): the mark is what tells them apart, and it's small, so bigger. */
-.options-letters .option .vowel-glyph {
-  font-size: 3.2rem;
-  line-height: 1.25;
-}
-
-.option:disabled {
-  opacity: 1;
-  cursor: default;
-}
-
-.option.right {
-  border-color: var(--good);
-  background: color-mix(in srgb, var(--good) 14%, var(--surface));
-}
-
-.option.wrong {
-  border-color: var(--again);
-  background: color-mix(in srgb, var(--again) 14%, var(--surface));
-}
-
-.option.dim {
-  opacity: 0.45;
-}
-
-/* A sound picked in a sounds practice, before Check. */
-.option.picked {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-}
-
 .feedback {
   margin-top: 1rem;
   padding-top: 0.75rem;
@@ -4546,6 +4466,563 @@ button.link.give-up {
 
 .session-done .row {
   justify-content: center;
+}
+
+/* ---------- Questions (Question.tsx) ---------- */
+
+/* A run of questions, or a quick check: its own narrower column, in the middle. */
+.question-run {
+  --question-width: 30rem;
+  max-width: var(--question-width);
+  margin-inline: auto;
+}
+
+/* One that needs the page's whole column. */
+.question-run.wide-run {
+  --question-width: 100%;
+}
+
+.run-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 1.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.run-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.run-bar div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .run-bar div {
+    transition: width 0.2s;
+  }
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.question-prompt {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.question-prompt p {
+  margin: 0;
+}
+
+.question .card-front {
+  padding: 0;
+}
+
+.question .quiz-glyph {
+  line-height: 1.35;
+}
+
+/* The answers to pick from: one to a line, or Hebrew letters in a grid. */
+.options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.options.options-letters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  text-align: start;
+}
+
+.option kbd {
+  flex: none;
+  margin: 0;
+}
+
+.options-letters .option {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  min-height: 4.5rem;
+  text-align: center;
+}
+
+.options-letters .option kbd {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.45rem;
+}
+
+.options-letters .option .check-icon {
+  position: absolute;
+  right: 0.6rem;
+  top: 0.5rem;
+}
+
+.options-letters .option .he {
+  font-size: 2.3rem;
+  line-height: 1.3;
+}
+
+/* A vowel mark on Alef (ItemGlyph): the mark is what tells them apart, and it's small, so bigger. */
+.options-letters .option .vowel-glyph {
+  font-size: 3.2rem;
+  line-height: 1.25;
+}
+
+.option .vowel-quality {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.option:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* Picked, before Check. */
+.option.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+/* The right answer, wherever it shows: green, a light green tint, and a check. */
+.option.right,
+.answer-box.right,
+.tile.right,
+.word-entry:has(.check-icon) .word-input.right {
+  border: 1.5px solid var(--good);
+  background: color-mix(in srgb, var(--good) 12%, var(--surface));
+}
+
+.option.right {
+  font-weight: 600;
+}
+
+.check-icon {
+  flex: none;
+  color: var(--good);
+}
+
+/* What the learner answered instead: quiet, not red. It's part of practice. */
+.option.yours,
+.answer-box.yours,
+.tile.yours,
+.word-input.yours {
+  border: 1.5px dashed var(--muted);
+  background: var(--surface-2);
+}
+
+.yours-label {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.option.dim {
+  opacity: 0.5;
+}
+
+/* A typed answer's mark is inside its box, which keeps its text in the middle. */
+.word-entry {
+  position: relative;
+}
+
+.word-entry > .yours-label,
+.word-entry > .check-icon {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.word-input.yours {
+  padding-inline: 5.75rem;
+}
+
+/* ---------- The sheet: everything there is to say after an answer ---------- */
+
+/* At the foot of the screen (usePinned.ts): over a phone's keyboard (--covered), with
+   --view as much of the screen as is showing. */
+.pinned {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--covered, 0px);
+  z-index: 45;
+}
+
+/* The page ends with room for what's pinned over it (--pinned is its height). */
+:root[data-pinned] .app {
+  padding-bottom: calc(var(--pinned, 0px) + 1rem);
+}
+
+:root[data-pinned] .app > main {
+  padding-bottom: 0.5rem;
+}
+
+:root[data-pinned] .dev-chips {
+  position: static;
+  padding: 0 16px 0.5rem;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: calc(var(--view, 100dvh) * 0.67);
+  padding: 1.1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  border-radius: 22px 22px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
+}
+
+/* Past a phone's width it's a card as wide as the questions, just off the foot of the window. */
+@media (min-width: 521px) {
+  .sheet {
+    bottom: calc(var(--covered, 0px) + 0.75rem);
+    width: min(var(--question-width, 30rem), 760px - 32px, 100% - 32px);
+    margin-inline: auto;
+    padding-bottom: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 4px 24px rgb(0 0 0 / 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    animation: sheet-in 0.2s ease-out;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+.sheet-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  /* Room for a focus ring round what's in it, which scrolling would cut off. */
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* More below: a line where it's cut off. */
+.sheet-body.scrolls {
+  border-bottom: 1px solid var(--line);
+}
+
+.sheet > .primary {
+  flex: none;
+  min-height: 3.1rem;
+}
+
+.sheet-said {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sheet-said p,
+.sheet-said .markdown {
+  max-width: none;
+  margin: 0;
+}
+
+.sheet-said .markdown p + p {
+  margin-top: 0.6rem;
+}
+
+.sheet-said .note {
+  font-size: 1rem;
+  color: inherit;
+}
+
+/* In a sentence, a chip a little bigger than its text, so the lines stay even. */
+.sheet-said .translit-symbol {
+  min-width: 1.5em;
+  font-size: 1.15em;
+  line-height: 1.35;
+}
+
+.sheet-head {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sheet.right .sheet-head {
+  color: var(--good);
+}
+
+/* The tip that x types ẖ, as a note at the end of the sheet. */
+.sheet .het-tip {
+  position: static;
+  justify-content: space-between;
+  width: auto;
+  max-width: none;
+  margin-top: 0.75rem;
+  border: 0;
+  background: var(--surface-2);
+  box-shadow: none;
+  transform: none;
+  animation: none;
+}
+
+/* The answer and the learner's own, side by side. */
+.compare-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.compare-tiles figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0.4rem 0.5rem 0.7rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--good) 12%, var(--surface));
+  text-align: center;
+}
+
+.compare-tiles figure.yours {
+  background: var(--surface-2);
+}
+
+.compare-glyph .he {
+  font-size: 2.6rem;
+  line-height: 1.5;
+}
+
+.compare-glyph .vowel-glyph {
+  font-size: 3.2rem;
+  line-height: 1.35;
+}
+
+.compare-tiles figcaption {
+  font-size: 0.95rem;
+}
+
+.compare-tiles .translit-symbol {
+  background: var(--surface);
+}
+
+.look-alike-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* A word's letters or syllables, a tile each. They shrink to fit a long word. */
+.tiles {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+}
+
+.tile {
+  flex: 0 1 3.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.1rem 0.15rem 0.35rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.tile .he {
+  font-size: clamp(1.7rem, 8vw, 2.2rem);
+  line-height: 1.4;
+}
+
+.tile-reads {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tile-detail {
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.tile-mark {
+  line-height: 0;
+}
+
+.tile-mark .check-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.tile-yours {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+/* Letters to look at again: a row each (LetterRows.tsx). */
+.letter-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.letter-row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.letter-row-glyph {
+  text-align: center;
+}
+
+.letter-row-glyph .he {
+  font-size: 2.4rem;
+  line-height: 1.2;
+}
+
+.letter-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.letter-row-sound {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.letter-row-sound .translit-symbol {
+  margin-inline-end: 0.15rem;
+  padding: 0 0.3rem;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.letter-row-why {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+/* ---------- A lesson's own progress, and its ways on (LessonProgress.tsx) ---------- */
+
+.lesson-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.lesson-segments {
+  display: flex;
+  gap: 5px;
+}
+
+.lesson-segments span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.lesson-segments .on {
+  background: var(--accent);
+}
+
+.lesson-place {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.lesson-place strong {
+  color: var(--ink);
+}
+
+.lesson-foot {
+  padding: 0.75rem 16px calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.lesson-foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  max-width: calc(760px - 32px);
+  margin-inline: auto;
+}
+
+.lesson-foot-row button {
+  min-height: 3rem;
+}
+
+/* The way on takes the rest of the row, or one of its own when there isn't much left. */
+.lesson-foot-row .primary {
+  flex: 1 1 10rem;
 }
 
 /* ---------- Daily streak ---------- */
