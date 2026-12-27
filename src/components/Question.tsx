@@ -153,6 +153,8 @@ export function FeedbackSheet({
   const before = useRef<number | null>(null);
   useLayoutEffect(() => {
     if (!after.current || !sheet.current) return;
+    // Another one: what's said about it starts at its top.
+    if (body.current) body.current.scrollTop = 0;
     const by = keep ? scrollToShow(keep, sheet.current) : Math.max(0, scrollToClear(after.current, sheet.current));
     if (by === 0) return;
     before.current ??= window.scrollY;

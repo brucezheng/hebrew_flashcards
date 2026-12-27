@@ -7,9 +7,9 @@
 // as it's said. Auto-play, beside Replay, turns that off (src/audio/wordAutoPlay.ts);
 // Replay still plays it.
 //
-// What an answer got wrong is a card each, all laid out like a look-alike's: the
-// letter and how it reads, then the right reading and the one typed side by side,
-// and why. Its sounds come first (findMisses), and where it's split once they're right.
+// What an answer got wrong is a row each in the sheet at the foot of the screen
+// (Question.tsx), all laid out like a look-alike's: the letter and how it reads,
+// then the right reading and the one typed side by side, and why. Its sounds come first (findMisses), and where it's split once they're right.
 //
 // Full Sight Reading (`full`) goes the same way, but each word is typed whole, with
 // no hyphens (readWhole): there's no split to get right, only each doubled letter
@@ -43,20 +43,23 @@ import {
   withFullDoubles,
   withoutHyphens,
   type Miss,
+  type Misses,
   type Span,
   type SplitReading,
   type WholeReading,
 } from '../engine/syllableReading';
 import { isHardened, shevaReason, splitTranslit, splitWord, syllablesIn, type SplitNote, type SplitPart, type SplitWord } from '../engine/syllables';
-import { answerWord, isRoundOver, readingsOf, specialCharacters, type WordItem, type WordLetter, type WordPractice } from '../engine/words';
+import { answerWord, isRoundOver, readingsOf, specialCharacters, type PointedPart, type WordItem, type WordLetter, type WordPractice } from '../engine/words';
 import { shevaWhy } from './DoubledOrNot';
 import { He, SpeakerIcon } from './Hebrew';
+import { LetterRows, WordLetterRow } from './LetterRows';
+import { CompareTiles, Question, QuestionRun, type Feedback } from './Question';
 import { isTypingTarget } from './StudySession';
 import { noteText, splitRules, SyllableRow } from './SyllableSplit';
 import { feedbackHead, TranslitAnswer } from './TranslitAnswer';
-import { Compare, FormsFigure, VowelCompare } from './VowelCompare';
+import { FormsFigure, VowelCompare } from './VowelCompare';
 import { Switch } from './VowelMarks';
-import { DivineNameNote, FurtiveNote, LetterNote, VowelSlipNote } from './WordPractice';
+import { DivineNameNote, FurtiveNote, LookAlikeWhy, SlipNote, VowelSlipNote } from './WordPractice';
 
 /** How to split a word, in the note for one typed in one piece: never the word being asked. */
 const EXAMPLES = [
@@ -83,18 +86,8 @@ interface Props {
 export function SyllableReadingSession({ title, start, words, known: knownItems, lookAlikes, full = false, onFinish, onExit }: Props) {
   const [practice, setPractice] = useState(start);
   const known = useMemo(() => knownItems.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also })), [knownItems]);
-  const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
   return (
-    <div className="session lesson">
-      <div className="session-bar">
-        <span className="mode-badge">{title}</span>
-        <span className="count" data-testid="progress">
-          {progress.current} / {progress.total}
-        </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${100 * progress.fraction}%` }} />
-      </div>
+    <QuestionRun label={title} progress={progressThrough(practice.answered, practice.words.length - practice.answered)}>
       <WordQuestion
         key={practice.answered}
         item={practice.words[practice.answered]}
@@ -109,12 +102,12 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
         }}
         onExit={onExit}
       />
-    </div>
+    </QuestionRun>
   );
 }
 
 /**
- * One word to read: its card, the answer box, the feedback and the keys under
+ * One word to read: the word, the answer box, the feedback and the keys under
  * it. Reading Practice asks a missed word again with this too (`full`), so it
  * looks and works just as it does in Full Sight Reading. Give each question
  * its own `key`.
@@ -157,13 +150,8 @@ export function WordQuestion({
   // The divine name isn't read by its letters, so it has no syllables (only in Full Sight Reading).
   const word = useMemo(() => (item.pointed?.divine ? null : splitWord(item)), [item]);
   const answered = answer !== null;
-  /** The answer as it's read: one that's right some other way is read as the word's own spelling. */
-  const read = answered && word ? (alsoRight?.(item, answer) ? word.translit : withFullDoubles(word, answer)) : (answer ?? '');
-  /** Read as a whole word, not a syllable at a time: in Full Sight Reading, unless it was typed with hyphens. */
-  const asWhole = full && !isSplitUp(word, read);
-  const split = answered && !gaveUp && !asWhole && word ? readSplit(item, word, read) : null;
-  const whole = answered && !gaveUp && asWhole ? readWhole(item, word, read) : null;
-  const right = asWhole ? !!whole?.right : !!split?.right;
+  const reading = answered ? readAnswer({ item, word, answer, gaveUp, full, alsoRight }) : null;
+  const right = !!reading?.right;
 
   const play = () => speaker.speakTimed(item.word, (seconds) => setSaying(seconds === null ? null : syllableAt(item.word, seconds)));
   const toggleAutoPlay = () => {
@@ -181,32 +169,6 @@ export function WordQuestion({
     if (!answered) return;
     speaker.stop();
     onDone(right, gaveUp ? undefined : readMs);
-  };
-
-  /** The Hebrew read right but the task misread: say so, and they try again. */
-  const sendBack = (typed: string) => {
-    // God's name read by its letters (`yehvah`): it's read as another word, which is knowing the custom.
-    if (isDivineNameSpelledOut(item, withoutHyphens(typed))) {
-      return (
-        <div data-testid="word-divine-name">
-          <Markdown copy={ui('quiz.word-divine-name')} />
-        </div>
-      );
-    }
-    if (!word) return null;
-    if (!full && isUnsplit(item, word, withFullDoubles(word, typed))) {
-      const example = EXAMPLES.find((e) => e.word !== item.word)!.text;
-      return (
-        <div data-testid="word-unsplit">
-          <RichText text={ui('by-syllable.unsplit').text.replaceAll('{example}', example)} />
-        </div>
-      );
-    }
-    return isVowelless(item, word, typed) ? (
-      <div data-testid="word-letters-only">
-        <Markdown copy={ui('quiz.word-letters-only')} />
-      </div>
-    ) : null;
   };
 
   // Once answered, S plays the word again and M turns auto-play on or off. The answer box still has focus, but takes no more typing.
@@ -228,8 +190,12 @@ export function WordQuestion({
   const wordNote = findCopy('word-notes.md', item.word);
   return (
     <>
-      <div className="card quiz-card word-card syllable-reading" data-answer={word ? (full ? word.translit : splitTranslit(word)) : item.translit} data-question="word">
-        <Markdown copy={ui(full ? 'full.prompt' : 'by-syllable.prompt')} className="quiz-prompt" />
+      <Question
+        prompt={<Markdown copy={ui(full ? 'full.prompt' : 'by-syllable.prompt')} className="question-prompt" />}
+        className="syllable-reading"
+        data-answer={word ? (full ? word.translit : splitTranslit(word)) : item.translit}
+        data-question="word"
+      >
         <div className="card-front">
           <He className="quiz-word">{item.word}</He>
           {right && item.gloss && (
@@ -244,7 +210,7 @@ export function WordQuestion({
           right={right}
           specials={specials}
           het={hasHet(item.translit)}
-          sendBack={sendBack}
+          sendBack={(typed) => syllableSlip({ item, word, typed, full })}
           onAnswer={(typed) => {
             setReadMs(performance.now() - shownAt.current);
             show(typed);
@@ -255,13 +221,13 @@ export function WordQuestion({
           }}
           onContinue={proceed}
           onExit={onExit}
+          feedback={
+            reading
+              ? syllableFeedback({ item, word, reading, gaveUp, known, lookAlikes, saying, children: <SoundButtons text={item.word} autoPlay={autoPlay} onReplay={play} onToggle={toggleAutoPlay} /> })
+              : undefined
+          }
         />
-        {answered && (
-          <SyllableFeedback item={item} word={word} answer={read} gaveUp={gaveUp} split={split} whole={asWhole ? whole : undefined} known={known} lookAlikes={lookAlikes} saying={saying}>
-            <SoundButtons text={item.word} autoPlay={autoPlay} onReplay={play} onToggle={toggleAutoPlay} />
-          </SyllableFeedback>
-        )}
-      </div>
+      </Question>
       <p className="keys-hint">
         <kbd>Enter</kbd> check, then continue
         {answered && (
@@ -323,64 +289,118 @@ export const SpeakerOffIcon = () => (
   </svg>
 );
 
-/** How many letters off get their whole card, with what each was read as beside it: more than this is too much to read. */
+/** How many letters off get their whole explanation, with what each was read as beside it: more than this is too much to read. */
 const EXPLAINED = 2;
 
-/** How the word reads, its syllables (lighting up as they're said), the sound buttons (`children`), then a card on each thing that was off and why. */
-function SyllableFeedback({
+/** The Hebrew read right but the task misread: why, so they try again; null to check it. */
+export function syllableSlip({ item, word, typed, full = false }: { item: WordItem; word: SplitWord | null; typed: string; full?: boolean }): ReactNode | null {
+  // God's name read by its letters (`yehvah`): it's read as another word, which is knowing the custom.
+  if (isDivineNameSpelledOut(item, withoutHyphens(typed))) return <SlipNote copy="quiz.word-divine-name" testId="word-divine-name" />;
+  if (!word) return null;
+  if (!full && isUnsplit(item, word, withFullDoubles(word, typed))) {
+    const example = EXAMPLES.find((e) => e.word !== item.word)!.text;
+    return (
+      <div data-testid="word-unsplit">
+        <RichText text={ui('by-syllable.unsplit').text.replaceAll('{example}', example)} />
+      </div>
+    );
+  }
+  return isVowelless(item, word, typed) ? <SlipNote copy="quiz.word-letters-only" testId="word-letters-only" /> : null;
+}
+
+/** An answer, as it's read: a syllable at a time, or as a whole word. */
+interface AnswerReading {
+  /** The answer: one that's right some other way is read as the word's own spelling. */
+  read: string;
+  right: boolean;
+  /** How it splits the word, when its sounds are right. */
+  split: SplitReading | null;
+  /** Read as a whole word (Full Sight Reading, with no hyphens): how it reads, when its sounds are right (null when they aren't). */
+  whole?: WholeReading | null;
+}
+
+/** Reads an answer. `word` is null for the divine name, which has no syllables. */
+export function readAnswer({
   item,
   word,
   answer,
-  gaveUp,
-  split,
-  whole,
-  known,
-  lookAlikes,
-  saying,
-  children,
+  gaveUp = false,
+  full = false,
+  alsoRight,
 }: {
+  item: WordItem;
+  word: SplitWord | null;
+  answer: string;
+  gaveUp?: boolean;
+  full?: boolean;
+  /** Takes an answer Full Sight Reading wouldn't. */
+  alsoRight?: (item: WordItem, answer: string) => boolean;
+}): AnswerReading {
+  const read = word ? (alsoRight?.(item, answer) ? word.translit : withFullDoubles(word, answer)) : answer;
+  // Read as a whole word, not a syllable at a time: in Full Sight Reading, unless it was typed with hyphens.
+  if (full && !isSplitUp(word, read)) {
+    const whole = gaveUp ? null : readWhole(item, word, read);
+    return { read, right: !!whole?.right, split: null, whole };
+  }
+  const split = gaveUp || !word ? null : readSplit(item, word, read);
+  return { read, right: !!split?.right, split };
+}
+
+interface SyllableAnswered {
   item: WordItem;
   /** Null for the divine name, which has no syllables. */
   word: SplitWord | null;
-  answer: string;
-  gaveUp: boolean;
-  /** How the answer splits the word, when its sounds are right. */
-  split: SplitReading | null;
-  /** An answer read as a whole word (Full Sight Reading, with no hyphens): how it reads, when its sounds are right (null when they aren't). */
-  whole?: WholeReading | null;
+  reading: AnswerReading;
+  gaveUp?: boolean;
   known: WordLetter[];
   lookAlikes: string[][];
-  saying: number | null;
-  children: ReactNode;
-}) {
+  /** The syllable being said, while the word plays. */
+  saying?: number | null;
+  /** The sound buttons, under the syllables. */
+  children?: ReactNode;
+}
+
+/** Everything said about an answer: what its sheet (FeedbackSheet) shows. */
+export function syllableFeedback(answered: SyllableAnswered): Feedback {
+  const { item, word, reading, gaveUp = false, known, lookAlikes } = answered;
+  const { read, right, split, whole } = reading;
   const full = whole !== undefined;
-  const right = full ? !!whole?.right : !!split?.right;
   /** Every sound right: what's left is the split, or a doubled letter typed once. */
   const soundsRight = full ? !!whole : !!split;
-  /** Read whole, the answer has no syllables to line it up by. */
-  const asTyped = full ? withoutHyphens(answer) : answer;
   // A furtive Patah read after its letter (`ruẖa` for רוּחַ): a near miss, with its own note.
-  const furtive = !gaveUp && !soundsRight && word ? findFurtiveSwap(item, withoutHyphens(answer)) : null;
-  const found = !gaveUp && !soundsRight && !furtive && word ? findMisses(item, word, asTyped, known, lookAlikes) : null;
+  const furtive = !gaveUp && !soundsRight && word ? findFurtiveSwap(item, withoutHyphens(read)) : null;
+  // Read whole, the answer has no syllables to line it up by.
+  const found = !gaveUp && !soundsRight && !furtive && word ? findMisses(item, word, full ? withoutHyphens(read) : read, known, lookAlikes) : null;
+  return {
+    result: right ? 'right' : gaveUp ? 'shown' : 'missed',
+    head: gaveUp ? "Here's how it reads" : feedbackHead(right, soundsRight || !!found?.near || !!furtive),
+    children: <SyllablesExplained {...answered} furtive={furtive} found={found} />,
+  };
+}
+
+/** How the word reads, its syllables (lighting up as they're said), the sound buttons (`children`), then a row for each thing that was off and why. */
+function SyllablesExplained({ item, word, reading, gaveUp = false, saying = null, children, furtive, found }: SyllableAnswered & { furtive: PointedPart | null; found: Misses | null }) {
+  const { read: answer, right, split, whole } = reading;
+  const full = whole !== undefined;
+  const asTyped = full ? withoutHyphens(answer) : answer;
   const misses = found?.misses ?? (whole ? whole.misses : split && !right && word ? findUndoubled(word, split, answer) : []);
-  /** The splits that are off for any reason but a doubled letter, which has its own card. */
+  /** The splits that are off for any reason but a doubled letter, which has its own row. */
   const elsewhere = split && !right ? split.notes.filter((n) => n.kind !== 'beside-doubled' && n.kind !== 'missing-doubled') : [];
   // As it was typed when it's right: the Yod of `e-lo-hiym` can be there or not.
   const typed = typedSyllables(answer);
   const syllables = word ? syllablesIn(word).map((s, i) => (right && !full ? { ...s, translit: typed[i] } : s)) : [];
   const furtiveAt = furtive ? item.pointed!.parts.indexOf(furtive) : -1;
-  /** The letters that are off, for marking their syllables: a furtive Patah's too, though it has a note of its own rather than a card. */
+  /** The letters that are off, for marking their syllables: a furtive Patah's too, though it isn't one of the misses. */
   const off: Miss[] = furtive ? [{ at: furtiveAt, kind: 'other' }] : misses;
   const marks = !word || right || gaveUp ? null : (markSyllables(item, word, asTyped) ?? syllablesOff(word, off).map((off) => (off ? '' : undefined)));
   const reads = !word ? item.translit : full ? (right ? asTyped : word.translit) : syllables.map((s) => s.translit).join('-');
 
   const rules = gaveUp && word ? splitRules(word) : [];
   // Each letter once, however many times it's in the word.
-  const cards = misses.filter((m, i) => misses.findIndex((o) => o.kind === m.kind && item.letters[o.at].letter === item.letters[m.at].letter) === i);
-  const brief = cards.length > EXPLAINED;
+  const rows = misses.filter((m, i) => misses.findIndex((o) => o.kind === m.kind && item.letters[o.at].letter === item.letters[m.at].letter) === i);
+  const brief = rows.length > EXPLAINED;
   return (
-    <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{gaveUp ? "Here's how it reads" : feedbackHead(right, soundsRight || !!found?.near || !!furtive)}</p>
+    <>
       <p className="word-answer">
         <He className="inline-he">{item.word}</He> is <strong className="word-translit">{reads}</strong>
       </p>
@@ -394,93 +414,82 @@ function SyllableFeedback({
       {word && <SyllableRow plain syllables={syllables} saying={saying} marks={marks} />}
       {children}
       {!word && !right && <DivineNameNote item={item} />}
-      {furtive && (
-        <ul className="letter-notes explained" dir="rtl" aria-label="Letters to look at again" data-testid="letter-notes">
-          <li>
-            <LetterNote letter={item.letters[furtiveAt]} mixUp={null} yod={false}>
-              <FurtiveNote item={item} part={furtive} />
-            </LetterNote>
-          </li>
-        </ul>
-      )}
       {rules.map((text) => (
         <RichText key={text} text={text} className="split-note" />
       ))}
-      {cards.length > 0 && (
-        <ul className={`letter-notes ${brief ? '' : 'explained'}`} dir="rtl" aria-label="Letters to look at again" data-testid="letter-notes">
-          {cards.map((miss) => (
-            <li key={`${miss.kind} ${miss.at}`}>
-              <MissCard item={item} word={word!} miss={miss} brief={brief} full={full} />
-            </li>
+      {furtive && (
+        <LetterRows>
+          <WordLetterRow letter={item.letters[furtiveAt]}>
+            <FurtiveNote item={item} part={furtive} />
+          </WordLetterRow>
+        </LetterRows>
+      )}
+      {rows.length > 0 && (
+        <LetterRows>
+          {rows.map((miss) => (
+            <WordLetterRow key={`${miss.kind} ${miss.at}`} letter={asSaidHere(item.letters[miss.at], word!.parts[miss.at])}>
+              {whyMissed({ item, word: word!, miss, brief, full })}
+            </WordLetterRow>
           ))}
-        </ul>
+        </LetterRows>
       )}
       {split && word && !right && (elsewhere.length > 0 || misses.length === 0) && <SplitCompare word={word} split={split} notes={elsewhere} typed={typed} />}
-    </div>
+    </>
   );
 }
 
 /**
- * A letter to look at again: how it reads here, then what it was read as, the
- * two side by side, and why it's the one and not the other. `brief` leaves that
- * out, but for a Sheva or a doubled letter, which are what this practice is about.
+ * Why a letter is one to look at again: what it was read as, the two side by
+ * side, and why it's the one and not the other. `brief` leaves that out, but for
+ * a Sheva or a doubled letter, which are what this practice is about.
  */
-function MissCard({ item, word, miss, brief, full }: { item: WordItem; word: SplitWord; miss: Miss; brief: boolean; full: boolean }) {
-  const part = word.parts[miss.at];
-  const letter = asSaidHere(item.letters[miss.at], part);
-  const bareName = item.pointed!.parts[miss.at].letter.name;
+function whyMissed({ item, word, miss, brief, full }: { item: WordItem; word: SplitWord; miss: Miss; brief: boolean; full: boolean }): ReactNode {
   if (miss.kind === 'sheva') {
     return (
-      <LetterNote letter={letter} mixUp={null} yod={false}>
+      <>
         <Markdown copy={ui(miss.vocal ? 'by-syllable.sheva-as-silent' : 'by-syllable.sheva-as-vocal')} />
-        <Compare right={<SpanFigure span={miss.right} sheva={miss.vocal ? 'vocal' : 'silent'} />} yours={<SpanFigure span={miss.typed} sheva={miss.vocal ? 'silent' : 'vocal'} />} />
+        <CompareTiles right={<SpanFigure span={miss.right} sheva={miss.vocal ? 'vocal' : 'silent'} />} yours={<SpanFigure span={miss.typed} sheva={miss.vocal ? 'silent' : 'vocal'} />} />
         <RichText text={whyShevaAt(word, miss.at)} />
-      </LetterNote>
+      </>
     );
   }
   if (miss.kind === 'doubled') {
     return (
-      <LetterNote letter={letter} mixUp={null} yod={false}>
+      <>
         {/* Typed whole, a doubled letter typed once isn't in one syllable: it's just once. */}
         <Markdown copy={ui(miss.doubles ? (full ? 'full.said-once' : 'by-syllable.kept-together') : 'by-syllable.typed-twice')} />
-        <Compare right={<SpanFigure span={miss.right} />} yours={<SpanFigure span={miss.typed} />} />
-        <RichText text={whyDoubledAt(word, miss.at, bareName)} />
-      </LetterNote>
+        <CompareTiles right={<SpanFigure span={miss.right} />} yours={<SpanFigure span={miss.typed} />} />
+        <RichText text={whyDoubledAt(word, miss.at, item.pointed!.parts[miss.at].letter.name)} />
+      </>
     );
   }
-  if (brief || miss.kind === 'other') return <LetterNote letter={letter} mixUp={null} yod={false} />;
-  if (miss.kind === 'look-alike') return <LetterNote letter={letter} mixUp={miss.mixUp} yod={false} />;
+  if (brief || miss.kind === 'other') return null;
+  if (miss.kind === 'look-alike') return <LookAlikeWhy mixUp={miss.mixUp} />;
   if (miss.kind === 'letter') {
     return (
-      <LetterNote letter={letter} mixUp={null} yod={false}>
+      <>
         <RichText text={ui('by-syllable.letter-as').text.replaceAll('{typed}', miss.typed)} />
-        <Compare
+        <CompareTiles
           right={<FormsFigure forms={[miss.letter.letter]} name={miss.letter.name} translit={miss.letter.translit || '–'} />}
           yours={<FormsFigure forms={miss.readAs.map((l) => l.letter)} name={miss.readAs.map((l) => l.name).join(', ')} translit={miss.typed} />}
         />
-      </LetterNote>
+      </>
     );
   }
   const { vowel } = miss.part;
   // A kamats katan is an exception, not a vowel mark to tell apart from another: its note says so. Nor is a furtive Patah, said before its letter. A vowel letter (וֹ) has no mark to take off.
-  if (!vowel || vowel.name === KAMATS_KATAN || miss.part.furtive) {
-    return (
-      <LetterNote letter={letter} mixUp={null} yod={false}>
-        <VowelSlipNote item={item} slip={{ index: miss.at, part: miss.part, typed: miss.typed }} />
-      </LetterNote>
-    );
-  }
+  if (!vowel || vowel.name === KAMATS_KATAN || miss.part.furtive) return <VowelSlipNote item={item} slip={{ index: miss.at, part: miss.part, typed: miss.typed }} />;
   return (
-    <LetterNote letter={letter} mixUp={null} yod={false}>
+    <>
       <RichText text={ui(miss.typed ? 'by-syllable.vowel-as' : 'by-syllable.vowel-left-out').text.replaceAll('{vowel}', vowel.name).replaceAll('{typed}', miss.typed)} />
-      <VowelCompare form={letter.letter} part={miss.part} typed={miss.typed} />
-    </LetterNote>
+      <VowelCompare form={item.letters[miss.at].letter} part={miss.part} typed={miss.typed} />
+    </>
   );
 }
 
 const KAMATS_KATAN = 'Kamats katan';
 
-/** Every sound right, but split in another place: the word split both ways, and why each letter goes where it does. Not a card, as it's about the word and not one letter. */
+/** Every sound right, but split in another place: the word split both ways, and why each letter goes where it does. Not a letter's row, as it's about the word and not one letter. */
 function SplitCompare({ word, split, notes, typed }: { word: SplitWord; split: SplitReading; notes: SplitNote[]; typed: string[] }) {
   // A hyphen between a letter and its vowel, with the rest right, has no letter's note to explain it: the rule does.
   const why = notes.length > 0 ? notes.map((n) => (n.part.sheva ? whyShevaAt(word, n.at) : noteText(n))) : [ui('split.rule').text];
@@ -488,7 +497,7 @@ function SplitCompare({ word, split, notes, typed }: { word: SplitWord; split: S
   return (
     <div className="split-compare" data-testid="split-compare">
       <Markdown copy={ui('by-syllable.split')} />
-      <Compare right={<SpanFigure span={right} />} yours={<SpanFigure span={typedSpan(word, split.ways, typed)} />} />
+      <CompareTiles right={<SpanFigure span={right} />} yours={<SpanFigure span={typedSpan(word, split.ways, typed)} />} />
       {why.map((text) => (
         <RichText key={text} text={text} />
       ))}
@@ -517,7 +526,7 @@ function whyDoubledAt(word: SplitWord, at: number, name: string): string {
 const SpanFigure = ({ span, sheva }: { span: Span; sheva?: 'vocal' | 'silent' }) =>
   span.forms ? (
     <>
-      <span className="span-he" dir="rtl">
+      <span className="compare-glyph span-he" dir="rtl">
         {span.forms.map((form, i) => (
           <Fragment key={i}>
             {i > 0 && <i />}

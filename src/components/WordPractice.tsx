@@ -1,8 +1,7 @@
-import { Children, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { findCopy, ui } from '../copy/content';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { findCopy, ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { progressThrough, RETRY_GAP, tooLongForLetter, typedBoth, typedName, type LessonItem } from '../engine/lessons';
-import type { Copy } from '../engine/types';
 import { hasHet } from '../engine/hetShortcut';
 import {
   answerWord,
@@ -15,9 +14,7 @@ import {
   isRightWithVowels,
   isVowelLetter,
   isRoundOver,
-  lookAlikeKey,
   mixUpReading,
-  readingsOf,
   shownReadings,
   readLetters,
   specialCharacters,
@@ -30,16 +27,17 @@ import {
   wordVowelsNote,
 } from '../engine/words';
 import { findFurtiveSwap, findPointedMixUp, findVowelSlip, isDivineNameSpelledOut, isLettersOnly, type VowelSlip } from '../engine/pointedWords';
-import { He, PlayButton } from './Hebrew';
-import { Translits } from './Translit';
+import { He } from './Hebrew';
+import { LetterRows, LookAlikeNote, WordLetterRow } from './LetterRows';
+import { CheckIcon, Question, QuestionRun, Tile, Tiles, YoursLabel, type Feedback } from './Question';
 import { VowelCompare } from './VowelCompare';
-import { feedbackHead, isVariantMixUp, MixUpNote, TranslitAnswer, VariantNote, YodNote } from './TranslitAnswer';
+import { feedbackHead, TranslitAnswer, YodNote } from './TranslitAnswer';
 
 /** The letter typed as an apostrophe (SHAPE_ALIKES); its note goes with it. */
 const YOD = 'י';
 
 interface Props {
-  /** Over the bar: the lesson, or the page the words come after. */
+  /** What the round is called, for screen readers: the lesson, or the page the words come after. */
   title: string;
   /** The round's questions, as it starts (startWordPractice, startLetterPractice or startPageWords). Read once. */
   start: () => WordPractice;
@@ -59,8 +57,9 @@ interface Props {
  * One round of a words lesson: type each word's transliteration. Enter checks,
  * then Enter again continues; "I don't know" shows the answer straight away.
  * There's no score: the bar shows how far through the round you are, and a
- * missed word quietly comes back a few words later. After each answer, the word letter by
- * letter shows which letters were read right, with a small card for each of the others.
+ * missed word quietly comes back a few words later. After each answer, a sheet at the foot
+ * of the screen (Question.tsx) has the word letter by letter, with which were read right,
+ * and a row for each of the others.
  */
 export function WordPracticeSession({ title, start, words, known: knownItems, lookAlikes, header, onFinish, onExit }: Props) {
   const [practice, setPractice] = useState(start);
@@ -88,17 +87,8 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
   const right = answered && isRight(item, answer);
   // A word read with its vowels: its letters each carry their vowel (src/engine/pointedWords.ts).
   const pointed = !!item.pointed;
-  const mixUp = answered && !right && !gaveUp ? (pointed ? findPointedMixUp : findMixUp)(item, answer, known, lookAlikes) : null;
-  // One vowel read wrong, and everything else right: a near miss.
-  const slip = answered && !right && !gaveUp && pointed && !mixUp ? findVowelSlip(item, answer, known) : null;
-  // A furtive Patah read after its letter (`ruẖa` for רוּחַ): a near miss too.
-  const furtive = answered && !right && !gaveUp && pointed && !mixUp && !slip ? findFurtiveSwap(item, answer) : null;
-  // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
-  const shapes = answered && !right && !mixUp && !gaveUp ? findShapeReadings(item, answer) : null;
   // More about what the word means, for the few that need it, shown under the meaning.
   const wordNote = findCopy('word-notes.md', item.word);
-  // Which question this is, out of all asked plus those left: a letter coming back adds one to the total.
-  const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
 
   const proceed = () => {
     if (!answered) return;
@@ -112,56 +102,10 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
     setGaveUp(false);
   };
 
-  /**
-   * Right but for vowels or the order (left to right), or (for a letter on
-   * its own) the letter's name or both of its transliterations at once typed:
-   * say why, and they try again.
-   */
-  const sendBack = (typed: string) => {
-    if (letterOnly && isRight(item, typed)) return null;
-    // The letters without their vowels, as every practice before this one: the vowels count here.
-    // God's name read by its letters (`yehvah`): it's read as another word, which is knowing the custom.
-    if (isDivineNameSpelledOut(item, typed)) return (
-        <div data-testid="word-divine-name">
-          <Markdown copy={ui('quiz.word-divine-name')} />
-        </div>
-      );
-    if (pointed) return isLettersOnly(item, typed) ? (
-        <div data-testid="word-letters-only">
-          <Markdown copy={ui('quiz.word-letters-only')} />
-        </div>
-      ) : null;
-    if (letterOnly && typedBoth(typed, item.letters[0])) return <Markdown copy={ui('quiz.letter-both')} />;
-    const name = letterOnly ? typedName(typed, knownItems) : null;
-    if (name) return <Markdown copy={ui('quiz.letter-name')} />;
-    // A vowel letter on its own (וֹ) is written with a vowel, so there's no "no vowels" note for it.
-    if (!(letterOnly && isVowelLetter(item.letters[0])) && isRightWithVowels(item, typed)) return (
-        <div data-testid="word-vowels">
-          <Markdown copy={ui(letterOnly ? 'quiz.letter-vowels' : vowelsNote)} />
-        </div>
-      );
-    if (isReadLeftToRight(item, typed)) return (
-        <div data-testid="word-reversed">
-          <Markdown copy={ui('quiz.word-reversed')} />
-        </div>
-      );
-    return null;
-  };
-
   return (
-    <div className="session lesson">
-      <div className="session-bar">
-        <span className="mode-badge">{title}</span>
-        <span className="count" data-testid="progress">
-          {progress.current} / {progress.total}
-        </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${100 * progress.fraction}%` }} />
-      </div>
+    <QuestionRun label={title} progress={progressThrough(practice.answered, practice.words.length - practice.answered)}>
       {header}
-      <div className="card quiz-card word-card" data-answer={item.translit} data-question={letterOnly ? 'letter' : 'word'}>
-        <Markdown copy={ui(letterOnly ? 'quiz.translit-prompt' : 'quiz.word-prompt')} className="quiz-prompt" />
+      <Question prompt={<Markdown copy={ui(letterOnly ? 'quiz.translit-prompt' : 'quiz.word-prompt')} className="question-prompt" />} data-answer={item.translit} data-question={letterOnly ? 'letter' : 'word'}>
         <div className="card-front">
           <He className="quiz-word">{item.word}</He>
           {/* What it means comes with a right answer: a little exposure each time, no drilling. */}
@@ -180,7 +124,7 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
           right={right}
           specials={specials}
           het={hasHet(item.translit)}
-          sendBack={sendBack}
+          sendBack={(typed) => wordSlip({ item, typed, letterOnly, known: knownItems, vowelsNote })}
           tooLong={letterOnly ? (typed) => tooLongForLetter(typed, knownItems) : undefined}
           onAnswer={(typed) => {
             setReadMs(performance.now() - shownAt.current);
@@ -192,146 +136,175 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
           }}
           onContinue={proceed}
           onExit={onExit}
+          feedback={answered ? wordFeedback({ item, answer, gaveUp, letterOnly, known, lookAlikes }) : undefined}
         />
-        {answered && (
-          <WordFeedback
-            item={item}
-            answer={answer}
-            readable={known}
-            right={right}
-            gaveUp={gaveUp}
-            letterOnly={letterOnly}
-            mixUp={mixUp}
-            slip={slip}
-            furtive={furtive}
-            shapes={!!shapes}
-            note={wordNote}
-          />
-        )}
-      </div>
+      </Question>
       <p className="keys-hint">
         <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>
-    </div>
+    </QuestionRun>
   );
 }
 
-export function WordFeedback({
-  item,
-  answer,
-  readable,
-  right,
-  gaveUp,
-  letterOnly,
-  mixUp,
-  slip,
-  furtive,
-  shapes,
-  note,
-  compare = false,
-}: {
+/** A note under the box, on an answer that isn't checked yet. */
+export const SlipNote = ({ copy, testId }: { copy: UiKey; testId?: string }) => (
+  <div data-testid={testId}>
+    <Markdown copy={ui(copy)} />
+  </div>
+);
+
+/**
+ * The task misread, not the Hebrew: right but for vowels or the order (left to
+ * right), or (for a letter on its own) the letter's name or both of its
+ * transliterations at once typed. Why, so they try again; null to check it.
+ */
+export function wordSlip({ item, typed, letterOnly = false, known, vowelsNote }: { item: WordItem; typed: string; letterOnly?: boolean; known: LessonItem[]; vowelsNote: UiKey }): ReactNode | null {
+  if (letterOnly && isRight(item, typed)) return null;
+  // God's name read by its letters (`yehvah`): it's read as another word, which is knowing the custom.
+  if (isDivineNameSpelledOut(item, typed)) return <SlipNote copy="quiz.word-divine-name" testId="word-divine-name" />;
+  // The letters without their vowels, as every practice before this one: the vowels count here.
+  if (item.pointed) return isLettersOnly(item, typed) ? <SlipNote copy="quiz.word-letters-only" testId="word-letters-only" /> : null;
+  if (letterOnly && typedBoth(typed, item.letters[0])) return <SlipNote copy="quiz.letter-both" />;
+  if (letterOnly && typedName(typed, known)) return <SlipNote copy="quiz.letter-name" />;
+  // A vowel letter on its own (וֹ) is written with a vowel, so there's no "no vowels" note for it.
+  if (!(letterOnly && isVowelLetter(item.letters[0])) && isRightWithVowels(item, typed)) return <SlipNote copy={letterOnly ? 'quiz.letter-vowels' : vowelsNote} testId="word-vowels" />;
+  if (isReadLeftToRight(item, typed)) return <SlipNote copy="quiz.word-reversed" testId="word-reversed" />;
+  return null;
+}
+
+interface Answered {
   item: WordItem;
+  /** As typed: '' for "I don't know". */
   answer: string;
-  /** Every letter the answer could have read a letter as (see readLetters). */
-  readable: WordLetter[];
-  right: boolean;
-  /** Answered with "I don't know": nothing typed, so no marked letters, just a note for every letter. */
-  gaveUp: boolean;
-  /** A letter asked on its own: no letter-by-letter row, its note (if missed) says it all. */
-  letterOnly: boolean;
-  mixUp: MixUp | null;
-  /** One vowel read wrong, in a word read with its vowels. */
-  slip: VowelSlip | null;
-  /** A furtive Patah read after its letter. */
-  furtive: PointedPart | null;
-  /** Yod typed as an apostrophe. */
-  shapes: boolean;
-  /** More about what the word means (src/content/word-notes.md), if it has any. */
-  note?: Copy;
-  /** Where nothing else on the screen shows what was typed: a miss shows it, struck out, right above how the word reads (TypedCompare). */
+  /** Answered with "I don't know": nothing typed, so no marked letters, just a row for every letter. */
+  gaveUp?: boolean;
+  /** A letter asked on its own: no letter-by-letter tiles, its row (if missed) says it all. */
+  letterOnly?: boolean;
+  /** Where nothing else on the screen shows what was typed: a miss shows it, right above how the word reads (TypedCompare). */
   compare?: boolean;
-}) {
-  const readings = readLetters(item, answer, readable);
+  /** Every letter the answer could have read a letter as (see readLetters). */
+  known: WordLetter[];
+  /** Groups of letters that are easy to misread for each other. */
+  lookAlikes: string[][];
+}
+
+/** What there is to say about an answer that was off by one thing: a near miss, which each has a note for. */
+function nearMiss({ item, answer, gaveUp, known, lookAlikes }: Answered) {
+  const none = { mixUp: null, slip: null, furtive: null, shapes: false };
+  if (gaveUp || isRight(item, answer)) return none;
+  const mixUp = (item.pointed ? findPointedMixUp : findMixUp)(item, answer, known, lookAlikes);
+  if (mixUp) return { ...none, mixUp };
+  // One vowel read wrong, and everything else right.
+  const slip = item.pointed ? findVowelSlip(item, answer, known) : null;
+  // A furtive Patah read after its letter (`ruẖa` for רוּחַ).
+  const furtive = item.pointed && !slip ? findFurtiveSwap(item, answer) : null;
+  // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.) It can come with either of those.
+  return { ...none, slip, furtive, shapes: !!findShapeReadings(item, answer) };
+}
+
+/** Everything said about an answer: what its sheet (FeedbackSheet) shows. */
+export function wordFeedback(answered: Answered): Feedback {
+  const { item, answer, gaveUp } = answered;
+  const right = isRight(item, answer);
+  const near = nearMiss(answered);
+  return {
+    result: right ? 'right' : gaveUp ? 'shown' : 'missed',
+    head: gaveUp ? "Here's how it reads" : feedbackHead(right, !!near.mixUp || !!near.slip || !!near.furtive || near.shapes),
+    children: <WordExplained {...answered} {...near} right={right} />,
+  };
+}
+
+/** How the word reads, its letters with a mark on each, a note on a near miss, then a row for each letter to look at again. */
+function WordExplained({ item, answer, known, right, gaveUp = false, letterOnly = false, compare = false, mixUp, slip, furtive, shapes }: Answered & ReturnType<typeof nearMiss> & { right: boolean }) {
+  const readings = readLetters(item, answer, known);
   // As the answer read it (v for ב, if that's what was typed); a letter on its own shows every reading.
   const shown = letterOnly ? shownReadings(item.letters[0]).join(' or ') : asRead(readings);
-  // A note for each letter to look at again, once each, in reading order.
+  // A row for each letter to look at again, once each, in reading order.
   const seen = new Set<string>();
   const toLearn = readings
     .filter((r) => gaveUp || !r.right)
     .map((r) => r.letter)
     .filter((l) => !seen.has(l.letter) && seen.add(l.letter));
-  // A near miss is explained in its letter's note (or on its own, should that letter have lined up as read right).
+  // A near miss is explained in its letter's row (or on its own, should that letter have lined up as read right).
   const mixUpAt = mixUp && mixUpReading(item, readings, mixUp)?.letter.letter;
   const yodNoted = shapes && seen.has(YOD);
-  // A vowel read wrong, or a furtive Patah read after its letter, is explained in that letter's note too (or on its own, if it has none).
+  // A vowel read wrong, or a furtive Patah read after its letter, is explained in that letter's row too (or on its own, if it has none).
   const slipAt = slip && item.letters[slip.index].letter;
   const furtiveAt = furtive && item.letters[item.pointed!.parts.indexOf(furtive)]?.letter;
+  // The one letter that's off, read as its look-alike: its note has all its row would. (A letter with its vowel isn't the bare one the note is about, so it keeps its row.)
+  const lone = mixUp && toLearn.length === 1 && mixUpAt === toLearn[0].letter && mixUp.letter.letter === mixUpAt;
+  const wordNote = findCopy('word-notes.md', item.word);
   return (
-    <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{gaveUp ? "Here's how it reads" : feedbackHead(right, !!mixUp || !!slip || !!furtive || shapes)}</p>
-      {compare && !right && !gaveUp ? (
-        <TypedCompare item={item} answer={answer} readings={readings} />
-      ) : (
-        <p className="word-answer">
-          <He className="inline-he">{item.word}</He> is <strong className="word-translit">{shown}</strong>
-        </p>
-      )}
+    <>
+      <div className="word-reads">
+        {compare && !right && !gaveUp ? (
+          <TypedCompare item={item} answer={answer} readings={readings} />
+        ) : (
+          <p className="word-answer">
+            <He className="inline-he">{item.word}</He> is <strong className="word-translit">{shown}</strong>
+          </p>
+        )}
+        {/* Letter by letter, right to left like the word, each marked. After "I don't know" the rows below have it all.
+            The divine name is read as another word, so there are no letters to break it into. */}
+        {!gaveUp && !letterOnly && !item.pointed?.divine && (
+          <Tiles label="Letter by letter" testId="word-letters">
+            {readings.map((r, i) => (
+              <LetterTile key={i} reading={r} />
+            ))}
+          </Tiles>
+        )}
+      </div>
       {/* The meaning shows under the word, outside this status region: said here too, so screen readers announce it. */}
       {right && item.gloss && (
         <div className="visually-hidden" lang="en">
           <Markdown copy={ui('quiz.word-meaning-lead')} />
           <p>{item.gloss}</p>
-          {note && <Markdown copy={note} />}
+          {wordNote && <Markdown copy={wordNote} />}
         </div>
       )}
-      {/* Letter by letter, right to left like the word, each marked. After "I don't know" the notes below have it all.
-          The divine name is read as another word, so there are no letters to break it into. */}
-      {!gaveUp && !letterOnly && !item.pointed?.divine && (
-        <ol className="breakdown" dir="rtl" aria-label="Letter by letter">
-          {readings.map((r, i) => (
-            <BreakdownLetter key={i} reading={r} />
-          ))}
-        </ol>
-      )}
-      {mixUp && !mixUpAt && <MixUpNote mixUp={mixUp} />}
+      {mixUp && (lone || !mixUpAt) && <LookAlikeNote mixUp={mixUp} teach />}
       {slip && !(slipAt && seen.has(slipAt)) && <VowelSlipNote item={item} slip={slip} />}
       {furtive && !(furtiveAt && seen.has(furtiveAt)) && <FurtiveNote item={item} part={furtive} />}
       {shapes && !yodNoted && <YodNote />}
       {item.pointed?.divine && toLearn.length > 0 && <DivineNameNote item={item} />}
-      {!item.pointed?.divine && toLearn.length > 0 && (
-        <ul className="letter-notes" dir="rtl" aria-label="Letters to look at again" data-testid="letter-notes">
+      {!item.pointed?.divine && toLearn.length > 0 && !lone && (
+        <LetterRows>
           {toLearn.map((l) => (
-            <li key={l.letter}>
-              <LetterNote
-                letter={l}
-                mixUp={mixUpAt === l.letter ? mixUp : null}
-                yod={shapes && l.letter === YOD}
-              >
-                {slip && slipAt === l.letter && (
-                  <>
-                    <VowelSlipNote item={item} slip={slip} />
-                    {/* Its vowel mark beside the ones that say what was typed, as Sight Reading Syllables shows it. Not a
-                        kamats katan, which is an exception rather than a mark to tell apart, or a furtive Patah, said first. */}
-                    {slip.part.vowel && slip.part.vowel.name !== KAMATS_KATAN && !slip.part.furtive && (
-                      <VowelCompare form={l.letter} part={slip.part} typed={slip.typed} />
-                    )}
-                  </>
-                )}
-                {furtive && furtiveAt === l.letter && <FurtiveNote item={item} part={furtive} />}
-              </LetterNote>
-            </li>
+            <WordLetterRow key={l.letter} letter={l}>
+              {whyMissed([
+                mixUp && mixUpAt === l.letter && <LookAlikeWhy key="mix-up" mixUp={mixUp} />,
+                shapes && l.letter === YOD && <YodNote key="yod" />,
+                slip && slipAt === l.letter && <VowelSlipNote key="slip" item={item} slip={slip} />,
+                // Its vowel mark beside the ones that say what was typed, as Sight Reading Syllables shows it. Not a
+                // kamats katan, which is an exception rather than a mark to tell apart, or a furtive Patah, said first.
+                slip?.part.vowel && slipAt === l.letter && slip.part.vowel.name !== KAMATS_KATAN && !slip.part.furtive && (
+                  <VowelCompare key="vowel" form={l.letter} part={slip.part} typed={slip.typed} />
+                ),
+                furtive && furtiveAt === l.letter && <FurtiveNote key="furtive" item={item} part={furtive} />,
+              ])}
+            </WordLetterRow>
           ))}
-        </ul>
+        </LetterRows>
       )}
-    </div>
+    </>
   );
 }
 
+/** The reasons that are there, or null: a letter with none has no room left for them. */
+const whyMissed = (reasons: ReactNode[]) => {
+  const there = reasons.filter(Boolean);
+  return there.length > 0 ? there : null;
+};
+
+/** In a letter's own row, why it was missed: the look-alike it was read as, beside it, and how to tell them apart. */
+export const LookAlikeWhy = ({ mixUp }: { mixUp: MixUp }) => <LookAlikeNote mixUp={mixUp} said={<p>You read it as {mixUp.readAs.name}:</p>} />;
+
 /**
- * What was typed, struck out, and how the word reads right under it. The two
- * line up letter by letter (as readLetters lines the answer up), so what's off
- * stands out in both, and a letter left out is a gap over the one that was
- * missing. The divine name isn't read by its letters, so it's one piece.
+ * What was typed, marked as the learner's own, and how the word reads right
+ * under it. The two line up letter by letter (as readLetters lines the answer
+ * up), so what's off stands out in both, and a letter left out is a gap over
+ * the one that was missing. The divine name isn't read by its letters, so it's
+ * one piece.
  */
 function TypedCompare({ item, answer, readings }: { item: WordItem; answer: string; readings: LetterReading[] }) {
   // A letter that's silent here and typed as nothing takes up no room.
@@ -344,126 +317,55 @@ function TypedCompare({ item, answer, readings }: { item: WordItem; answer: stri
           <He>{item.word}</He> is {asRead(readings)}
         </p>
       </div>
-      <div className="typed-compare-rows" dir="ltr" lang="en" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${pieces.length}, auto)` }}>
-        {pieces.map((p, i) => (
-          <s key={`typed ${i}`} className={p.right ? undefined : 'off'}>
-            {p.typed}
-          </s>
-        ))}
-        {pieces.map((p, i) => (
-          <strong key={`reads ${i}`} className={p.right ? undefined : 'off'}>
-            {p.reads}
-          </strong>
-        ))}
+      <div className="typed-compare-rows" dir="ltr" lang="en" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${pieces.length}, auto) 1fr` }}>
+        <div className="answer-box yours">
+          {pieces.map((p, i) => (
+            <span key={i} className={p.right ? undefined : 'off'}>
+              {p.typed}
+            </span>
+          ))}
+          <YoursLabel />
+        </div>
+        <div className="answer-box right">
+          {pieces.map((p, i) => (
+            <strong key={i} className={p.right ? undefined : 'off'}>
+              {p.reads}
+            </strong>
+          ))}
+          <CheckIcon />
+        </div>
       </div>
     </div>
   );
 }
 
 /**
- * One letter of the breakdown: read right (a check), or not, with what was
- * typed for it underneath. Over that, every way it's written (b/v for ב),
- * the one typed first when it's right (s/sh for ש typed s). One that's right but
- * not shown (shownReadings) is there only if it was typed.
+ * One letter of the word: read right (a check), or not, with what was typed for
+ * it underneath. Over that, every way it's written (b/v for ב), the one typed
+ * first when it's right (s/sh for ש typed s). One that's right but not shown
+ * (shownReadings) is there only if it was typed.
  */
-function BreakdownLetter({ reading }: { reading: LetterReading }) {
+function LetterTile({ reading }: { reading: LetterReading }) {
   const { letter, typed, right } = reading;
-  const state = right ? 'right' : 'missed';
   const readings = shownReadings(letter);
   // A letter that can go untyped in a word read with its vowels (the yod in אֱלֹהִים) shows that as a dash.
   const ways = (right ? [typed, ...readings.filter((r) => r !== typed)] : readings).map((r) => r || '–');
   const written = ways.join('/');
-  const label = right ? `${letter.name}, ${written}: read right` : `${letter.name}, ${written}: you typed ${typed || 'nothing'}`;
   return (
-    <li className={state} data-state={state} title={letter.name} aria-label={label}>
-      <He>{letter.letter}</He>
-      {/* A long one (sha/shsha) can break after a slash, to fit its tile on a phone. A
-          zero-width space, not <wbr>, which Chrome breaks at even where the line mustn't. */}
-      <span className="breakdown-translit" dir="ltr">
-        {ways.join('/\u200B')}
-      </span>
-      {state === 'right' && (
-        <span className="breakdown-mark" aria-hidden="true">
-          ✓
-        </span>
-      )}
-      {state === 'missed' && (
-        <span className="breakdown-typed" dir="ltr" aria-hidden="true">
-          {typed || '–'}
-        </span>
-      )}
-    </li>
-  );
-}
-
-/**
- * A letter to look at again: its name (to hear), its transliteration and how
- * to say it, then why it was a near miss, if it was: read as its look-alike
- * (and the hint telling them apart), or Yod typed as an apostrophe.
- */
-export function LetterNote({
-  letter,
-  mixUp,
-  yod,
-  children,
-}: {
-  letter: WordLetter;
-  mixUp: MixUp | null;
-  yod: boolean;
-  /** Any other reason it was missed, where the look-alike would go. */
-  children?: ReactNode;
-}) {
-  const hint = mixUp && findCopy('look-alikes.md', lookAlikeKey(mixUp.letter.letter, mixUp.readAs.letter));
-  return (
-    <div className="letter-note" dir="ltr" data-letter={letter.letter}>
-      <He className="letter-note-glyph">{letter.letter}</He>
-      <div className="letter-note-body">
-        <p className="letter-note-name">
-          {letter.name}
-          {letter.hebrewName && <PlayButton text={letter.hebrewName} label={`Say ${letter.name}`} />}
-        </p>
-        <p className="letter-note-sound">
-          <Translits boxed readings={shownReadings(letter)} /> {letter.sound}
-        </p>
-        {mixUp && (
-          <div className="letter-note-why" data-testid="word-mixup">
-            <p>You read it as {mixUp.readAs.name}:</p>
-            {/* The two side by side, the same size, so the difference shows. */}
-            <div className="compare">
-              <figure>
-                <He>{mixUp.letter.letter}</He>
-                <figcaption>
-                  {mixUp.letter.name} <span className="word-translit">{shownReadings(mixUp.letter).join('/')}</span>
-                </figcaption>
-              </figure>
-              <figure className="yours">
-                <He>{mixUp.readAs.letter}</He>
-                <figcaption>
-                  {mixUp.readAs.name} <span className="word-translit">{readingsOf(mixUp.readAs).join('/')}</span>
-                </figcaption>
-              </figure>
-            </div>
-            {isVariantMixUp(mixUp) && <VariantNote mixUp={mixUp} />}
-            {hint && <Markdown copy={hint} />}
-          </div>
-        )}
-        {yod && (
-          <div className="letter-note-why">
-            <YodNote />
-          </div>
-        )}
-        {hasContent(children) && <div className="letter-note-why">{children}</div>}
-      </div>
-    </div>
+    <Tile
+      hebrew={letter.letter}
+      // A long one (sha/shsha) can break after a slash, to fit its tile on a phone. A
+      // zero-width space, not <wbr>, which Chrome breaks at even where the line mustn't.
+      reads={ways.join('/\u200B')}
+      state={right ? 'right' : 'yours'}
+      yours={typed || '–'}
+      title={letter.name}
+      label={right ? `${letter.name}, ${written}: read right` : `${letter.name}, ${written}: you typed ${typed || 'nothing'}`}
+    />
   );
 }
 
 const KAMATS_KATAN = 'Kamats katan';
-
-/** Whether any of a note's children shows something (a `false` from `{x && …}` doesn't). */
-function hasContent(children: ReactNode): boolean {
-  return Children.toArray(children).length > 0;
-}
 
 /** "You read בָּ as `be`. Kamats is `a`.": the one vowel read wrong, and what it is. A vowel letter (וֹ) is its own vowel. */
 export function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip }) {
