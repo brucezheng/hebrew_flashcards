@@ -100,7 +100,7 @@ const savedState = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('hebr
 async function readToEnd(p, onStep = async () => {}) {
   for (let i = 0; i < 60 && !(await p.isVisible('[data-testid=lesson-done]')); i++) {
     await onStep();
-    if (await p.isVisible('.tf-card')) await p.keyboard.press((await p.getAttribute('.tf-card', 'data-answer')) === 'true' ? '1' : '2');
+    if (await p.isVisible('.question')) await p.keyboard.press((await p.getAttribute('.question', 'data-answer')) === 'true' ? '1' : '2');
     await p.keyboard.press('Enter');
   }
   return p.isVisible('[data-testid=lesson-done]');
@@ -403,8 +403,8 @@ while ((await page.isVisible('[data-testid=lesson-page]')) && pagesRead < 10) {
   if (pagesRead === 2) await page.screenshot({ path: SHOTS + '11b-reading-page.png' });
   await page.keyboard.press('Enter');
 }
-check(await page.isVisible('.tf-card'), `reading lesson: ${pagesRead} pages, then its true/false quiz`);
-const tfAnswer = () => page.getAttribute('.tf-card', 'data-answer');
+check(await page.isVisible('.question'), `reading lesson: ${pagesRead} pages, then its true/false quiz`);
+const tfAnswer = () => page.getAttribute('.question', 'data-answer');
 const firstStatement = await page.textContent('.tf-statement');
 await page.keyboard.press((await tfAnswer()) === 'true' ? '2' : '1'); // miss it on purpose
 check(/Not quite/.test(await page.textContent('[data-testid=lesson-feedback]')), 'quiz: a wrong answer says so');
@@ -412,7 +412,7 @@ await page.screenshot({ path: SHOTS + '11d-true-false.png' });
 await page.keyboard.press('Enter');
 let tfAsked = 0;
 let tfCameBack = false;
-while ((await page.isVisible('.tf-card')) && tfAsked < 30) {
+while ((await page.isVisible('.question')) && tfAsked < 30) {
   tfAsked++;
   if (tfAsked === 4 || (await page.textContent('.tf-statement')) === firstStatement) tfCameBack ||= (await page.textContent('.tf-statement')) === firstStatement;
   await page.keyboard.press((await tfAnswer()) === 'true' ? '1' : '2');
@@ -468,13 +468,13 @@ await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
   // goes back past all its pages to home, so neither adds history entries.
   const path = () => new URL(page.url()).pathname;
   const entries = () => page.evaluate(() => history.length);
-  const lessonBack = () => page.locator('.lesson-nav button', { hasText: /^Back$/ }).click();
+  const lessonBack = () => page.locator('.lesson-foot button', { hasText: /^Back$/ }).click();
   await page.keyboard.press('Enter');
   check(path() === '/lessons/alphabet-1/2', `Lesson 1: Alef's page is page 2 (${path()})`);
   await page.keyboard.press('Enter');
   await page.getByTestId('lesson-check').waitFor();
   const options = await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item));
-  await page.keyboard.press(String(options.indexOf(await page.getAttribute('.quiz-card', 'data-answer')) + 1));
+  await page.keyboard.press(String(options.indexOf(await page.getAttribute('.question', 'data-answer')) + 1));
   await page.keyboard.press('Enter');
   await page.waitForURL('**/lessons/alphabet-1/3');
   const atBet = await entries();
@@ -536,7 +536,7 @@ for (let i = 0; i < 10 && (await page.isVisible('[data-testid=lesson-teach]')); 
   await page.keyboard.press('Enter');
   await page.getByTestId('lesson-check').waitFor();
   checksAsked++;
-  const answer = await page.getAttribute('.quiz-card', 'data-answer');
+  const answer = await page.getAttribute('.question', 'data-answer');
   const options = await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item));
   if (i === 1) {
     check(answer === glyph && options.length === 4, `quick check after ${glyph}: pick it by name from 4 letters`);
@@ -548,16 +548,16 @@ for (let i = 0; i < 10 && (await page.isVisible('[data-testid=lesson-teach]')); 
     await page.getByTestId('lesson-check').waitFor();
   }
   const again = await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item));
-  await page.keyboard.press(String(again.indexOf(await page.getAttribute('.quiz-card', 'data-answer')) + 1));
+  await page.keyboard.press(String(again.indexOf(await page.getAttribute('.question', 'data-answer')) + 1));
   await page.keyboard.press('Enter');
-  if (await page.isVisible('.quiz-card[data-direction=sounds]')) {
+  if (await page.isVisible('.question[data-direction=sounds]')) {
     soundChecks.push(glyph);
     // Either one first: v.
     await page.fill('[data-testid=word-input]', 'v');
     await page.keyboard.press('Enter');
-    check(await page.isVisible('.feedback.right'), `${glyph}: v is one of its transliterations`);
+    check(await page.isVisible('.sheet.right'), `${glyph}: v is one of its transliterations`);
     await page.keyboard.press('Enter');
-    await page.locator('.quiz-card[data-step=other]').waitFor();
+    await page.locator('.question[data-step=other]').waitFor();
     // The same one again is sent back with a note, not counted; then the other one.
     await page.fill('[data-testid=word-input]', 'v');
     await page.keyboard.press('Enter');
@@ -565,7 +565,7 @@ for (let i = 0; i < 10 && (await page.isVisible('[data-testid=lesson-teach]')); 
     await page.screenshot({ path: SHOTS + '13a-lesson-sound-other.png' });
     await page.fill('[data-testid=word-input]', 'b');
     await page.keyboard.press('Enter');
-    check(await page.isVisible('.feedback.right'), `${glyph}: b is the other one`);
+    check(await page.isVisible('.sheet.right'), `${glyph}: b is the other one`);
     await page.keyboard.press('Enter');
   }
 }
@@ -578,8 +578,8 @@ await page.screenshot({ path: SHOTS + '13b-lesson-ready.png' });
 await page.keyboard.press('Enter');
 
 const quiz = async () => ({
-  answer: await page.getAttribute('.quiz-card', 'data-answer'),
-  direction: await page.getAttribute('.quiz-card', 'data-direction'),
+  answer: await page.getAttribute('.question', 'data-answer'),
+  direction: await page.getAttribute('.question', 'data-direction'),
   options: await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item)),
 });
 let q = await quiz();
@@ -589,7 +589,7 @@ check(q.direction === 'name' && !(await page.isVisible('button.play')), 'naming 
 const missedQ = q;
 await page.keyboard.press(String(q.options.findIndex((o) => o !== q.answer) + 1));
 const wrongFb = (await page.textContent('[data-testid=lesson-feedback]')).replace(/\s+/g, ' ');
-check(/Not quite/.test(wrongFb) && /your answer/.test(wrongFb), `wrong answer shows both letters: ${wrongFb.slice(0, 70)}`);
+check(/Not quite/.test(wrongFb) && /Your answer/.test(wrongFb), `wrong answer shows both letters: ${wrongFb.slice(0, 70)}`);
 await page.screenshot({ path: SHOTS + '14-lesson-wrong.png' });
 await page.keyboard.press('Enter');
 let asked = 0;
@@ -605,12 +605,12 @@ while (!(await page.isVisible('[data-testid=lesson-done]')) && asked < 40) {
   }
   if (q.direction === 'translit') {
     // Typed, like Sight Reading: Enter checks, Enter again continues.
-    await page.fill('[data-testid=word-input]', await page.getAttribute('.quiz-card', 'data-translit'));
+    await page.fill('[data-testid=word-input]', await page.getAttribute('.question', 'data-translit'));
     await page.keyboard.press('Enter');
   } else {
     await page.keyboard.press(String(q.options.indexOf(q.answer) + 1));
   }
-  if (q.direction !== 'name' && !(await page.isVisible('.feedback.right'))) check(false, `right answer to ${q.answer} (${q.direction}) marked correct`);
+  if (q.direction !== 'name' && !(await page.isVisible('.sheet.right'))) check(false, `right answer to ${q.answer} (${q.direction}) marked correct`);
   await page.keyboard.press('Enter');
 }
 check(cameBack, `missed question (${missedQ.answer}, ${missedQ.direction}) came back 3 questions later`);
@@ -632,7 +632,7 @@ check(
 await page.screenshot({ path: SHOTS + '16-home-lessons.png' });
 await page.click('[data-lesson=alphabet-2]');
 await page.getByRole('button', { name: 'Skip to practice' }).click();
-check(await page.isVisible('.quiz-card'), 'lesson intro: "Skip to practice" goes straight to the questions');
+check(await page.isVisible('.question'), 'lesson intro: "Skip to practice" goes straight to the questions');
 await page.keyboard.press('Escape');
 
 // ---------- Copy editor: edit a lesson intro in the app, saved to its Markdown file ----------
