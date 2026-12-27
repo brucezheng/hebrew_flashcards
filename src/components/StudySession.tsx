@@ -5,6 +5,7 @@ import { Markdown } from '../copy/Markdown';
 import { cardAudio, type Card, type Deck } from '../engine/decks';
 import { answer, startSession, type Grade } from '../engine/srs';
 import { CardView } from './CardView';
+import { QuestionRun } from './Question';
 
 export type StudyMode = 'study' | 'practice';
 
@@ -124,17 +125,7 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
 
   const done = session.completed;
   return (
-    <div className="session">
-      <div className="session-bar">
-        <span className="mode-badge">{mode === 'practice' ? 'Practice (schedule unchanged)' : 'Study'}</span>
-        <span className="count" data-testid="progress">
-          {done} / {session.total}
-        </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${(100 * done) / session.total}%` }} />
-      </div>
-
+    <QuestionRun label={mode === 'practice' ? 'Practice (schedule unchanged)' : 'Study'} progress={{ current: done, total: session.total, fraction: done / session.total }} wide>
       <CardView key={`${card.id}#${showing}`} card={card} revealed={revealed} />
 
       <div className="actions">
@@ -155,6 +146,6 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
       <p className="keys-hint">
         <kbd>Space</kbd> reveal · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> grade · <kbd>S</kbd> audio · <kbd>Esc</kbd> back
       </p>
-    </div>
+    </QuestionRun>
   );
 }

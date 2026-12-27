@@ -5,8 +5,9 @@
 // The practice shows a word as its letters, each with its vowel, with a gap
 // between each two. Tapping a gap (or its number key) splits the word there.
 // It's laid out like Sight Reading: the word is in a box where the text box
-// goes, which stays as it was split after Check and turns green or red, with
-// Continue under it and the feedback under that. The feedback shows the letters
+// goes, which stays as it was split after Check, green with a check when it's
+// right and marked "Your answer" when it isn't. The feedback is in the sheet at
+// the foot of the screen (Question.tsx). It shows the letters
 // with a mark at each split, right, extra or missing, and says why each one
 // that's off is off (src/engine/syllables.ts). "I don't know" shows the splits.
 // A missed word comes back a few words later. Nothing is counted but how far
@@ -20,8 +21,8 @@
 // "## Open or Closed" (PageExercise 'open-closed') is the other way round: the
 // word comes split, each syllable with how it reads, and each is to be marked
 // open or closed: a tap marks it open, and the next switches it. Its feedback
-// has a card for each syllable with a check or a cross, and says how each
-// syllable marked wrong ends.
+// has a tile for each syllable, with a check or what it was marked instead, and
+// says how each of those ends.
 //
 // `demo:syllables?word=הָאָרֶץ` shows a word from Sight Reading Vowels' bank
 // (or DEMO_WORDS, src/data/vowelWords.ts) split into its syllables, each with how it reads and whether it's open or closed.
@@ -58,6 +59,7 @@ import { speaker } from '../audio/speaker';
 import { syllableAt } from '../audio/syllableTimes';
 import type { DemoProps } from './demos';
 import { He, PlayButton, RedVowel } from './Hebrew';
+import { CheckIcon, FeedbackSheet, Question, QuestionRun, Tile, Tiles, YoursLabel } from './Question';
 import { demoWordItem } from './SightReadingDemo';
 import { isTypingTarget } from './StudySession';
 import { feedbackHead } from './TranslitAnswer';
@@ -131,24 +133,6 @@ const SaidSheva = ({ translit }: { translit: string }) => (
   </>
 );
 
-/** Over a practice: its title, how far through it is (see progressThrough), and the bar. */
-export function SessionHead({ title, answered, left }: { title: string; answered: number; left: number }) {
-  const { current, total, fraction } = progressThrough(answered, left);
-  return (
-    <>
-      <div className="session-bar">
-        <span className="mode-badge">{title}</span>
-        <span className="count" data-testid="progress">
-          {current} / {total}
-        </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${100 * fraction}%` }} />
-      </div>
-    </>
-  );
-}
-
 /**
  * Enter (or Space) on the page: check, then continue. A button reached with Tab keeps them for its own click.
  * But Enter on one of the question's own answers (`answers`, a selector) checks, as everywhere else: one that was
@@ -174,21 +158,23 @@ function NumberKeys({ last }: { last: number }) {
 /** Where a question is: being answered, checked, or shown after "I don't know". */
 type Phase = 'asking' | 'checked' | 'shown';
 
-/** How an answer went, for colouring what the learner answered; '' while asking, or after "I don't know". */
-const boxState = (phase: Phase, mark: SplitMark) => (phase !== 'checked' ? '' : mark === 'right' ? 'right' : 'wrong');
+/** How an answer went, for marking the box it's in: right, or the learner's own; '' while asking, or after "I don't know". */
+const boxState = (phase: Phase, mark: SplitMark) => (phase !== 'checked' ? '' : mark === 'right' ? 'right' : 'yours');
 
-/** Under the box, as in Sight Reading (TranslitAnswer): Check, then Continue in the same place, and "I don't know". */
-function AnswerButtons({ asking, canCheck = true, onCheck, onGiveUp, onContinue }: { asking: boolean; canCheck?: boolean; onCheck: () => void; onGiveUp: () => void; onContinue: () => void }) {
+/** The mark in the corner of the box: a check, or "Your answer". */
+const BoxMark = ({ state }: { state: ReturnType<typeof boxState> }) =>
+  state && <span className="answer-box-mark" dir="ltr" lang="en">{state === 'right' ? <CheckIcon /> : <YoursLabel />}</span>;
+
+/** Under the box while it's being answered, as in Sight Reading (TranslitAnswer): Check, and "I don't know". */
+function AnswerButtons({ canCheck = true, onCheck, onGiveUp }: { canCheck?: boolean; onCheck: () => void; onGiveUp: () => void }) {
   return (
     <div className="split-buttons">
-      <button type="button" className="primary wide" disabled={asking && !canCheck} onClick={asking ? onCheck : onContinue}>
-        {asking ? 'Check' : 'Continue'} <kbd>Enter</kbd>
+      <button type="button" className="primary wide" disabled={!canCheck} onClick={onCheck}>
+        Check <kbd>Enter</kbd>
       </button>
-      {asking && (
-        <button type="button" className="link give-up" data-testid="give-up" onClick={onGiveUp}>
-          I don't know
-        </button>
-      )}
+      <button type="button" className="link give-up" data-testid="give-up" onClick={onGiveUp}>
+        I don't know
+      </button>
     </div>
   );
 }
@@ -198,20 +184,34 @@ function AnswerButtons({ asking, canCheck = true, onCheck, onGiveUp, onContinue 
  * with a dash between its syllables, its letters or syllables with the marks on
  * them, then a line on each thing that was off. Its meaning comes with a right answer.
  */
-function SplitFeedback({ word, phase, mark, shownHead, notes, children }: { word: SplitWord; phase: Phase; mark: SplitMark; shownHead: UiKey; notes: string[]; children: ReactNode }) {
+function SplitFeedback({ word, phase, mark, shownHead, notes, children, onContinue }: { word: SplitWord; phase: Phase; mark: SplitMark; shownHead: UiKey; notes: string[]; children: ReactNode; onContinue: () => void }) {
   const right = phase === 'checked' && mark === 'right';
   return (
-    <div className={`feedback ${phase === 'shown' ? 'shown' : right ? 'right' : 'wrong'}`} data-testid="lesson-feedback" role="status">
-      <p className="feedback-head">{phase === 'shown' ? ui(shownHead).text : feedbackHead(right, mark === 'close')}</p>
-      <p className="word-answer">
-        <He className="inline-he">{word.word}</He> is <strong className="word-translit">{splitTranslit(word)}</strong>
-        {right && word.gloss && <span className="muted split-gloss"> "{word.gloss}"</span>}
-      </p>
+    <FeedbackSheet result={phase === 'shown' ? 'shown' : right ? 'right' : 'missed'} head={phase === 'shown' ? ui(shownHead).text : feedbackHead(right, mark === 'close')} onContinue={onContinue}>
+      <SplitReads word={word} gloss={right} />
       {children}
       {notes.map((text) => (
         <RichText key={text} text={text} className="split-note" />
       ))}
-    </div>
+    </FeedbackSheet>
+  );
+}
+
+/** "הָאָרֶץ is ha-a-rets", and with `gloss`, what it means. */
+export const SplitReads = ({ word, gloss }: { word: SplitWord; gloss: boolean }) => (
+  <p className="word-answer split-reads">
+    <He className="inline-he">{word.word}</He> is <strong className="word-translit">{splitTranslit(word)}</strong>
+    {gloss && word.gloss && <span className="muted split-gloss"> "{word.gloss}"</span>}
+  </p>
+);
+
+/** What a checked split says: which of its splits are off, and why. */
+export function SplitResult({ word, picked, phase, onContinue }: { word: SplitWord; picked: number[]; phase: Exclude<Phase, 'asking'>; onContinue: () => void }) {
+  const result = markSplit(word, picked);
+  return (
+    <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="split.shown" notes={phase === 'shown' ? splitRules(word) : result.notes.map(noteText)} onContinue={onContinue}>
+      <MarkedSplits word={word} picked={picked} phase={phase} />
+    </SplitFeedback>
   );
 }
 
@@ -280,7 +280,7 @@ export function roomFor(word: SplitWord, letters: boolean) {
  * so is each letter with a dagesh, which comes apart in two. Once answered, it's
  * the word the way it was split.
  */
-function SplitBox({ word, picked, phase, state, letters, onToggle }: { word: SplitWord; picked: number[]; phase: Phase; state: string; letters: boolean; onToggle: (at: number) => void }) {
+function SplitBox({ word, picked, phase, state, letters, onToggle }: { word: SplitWord; picked: number[]; phase: Phase; state: ReturnType<typeof boxState>; letters: boolean; onToggle: (at: number) => void }) {
   // Numbered from the right, the way the word reads, for the number keys.
   const places = splitPlaces(word, letters);
   const keyFor = (at: number) => {
@@ -288,7 +288,7 @@ function SplitBox({ word, picked, phase, state, letters, onToggle }: { word: Spl
     return n <= 9 && <kbd className="split-gap-key">{n}</kbd>;
   };
   return (
-    <div className={`split-box split-word ${state}`} style={roomFor(word, letters)} lang="he" dir="rtl" role="group" aria-label="The word, with a gap between each two letters">
+    <div className={`split-box answer-box split-word ${state}`} style={roomFor(word, letters)} lang="he" dir="rtl" role="group" aria-label="The word, with a gap between each two letters">
       {word.parts.map((part, i) => (
         <Fragment key={i}>
           {i > 0 &&
@@ -309,6 +309,7 @@ function SplitBox({ word, picked, phase, state, letters, onToggle }: { word: Spl
           <SplitLetter part={part} at={through(i)} inTwo={picked.includes(through(i))} tappable={letters && phase === 'asking'} hint={keyFor(through(i))} onToggle={onToggle} />
         </Fragment>
       ))}
+      <BoxMark state={state} />
     </div>
   );
 }
@@ -470,30 +471,24 @@ export function SyllableSplitSession({
   });
 
   return (
-    <div className="session lesson">
-      <SessionHead title={title} answered={practice.correct + practice.missed} left={practice.queue.length} />
+    <QuestionRun label={title} progress={progressThrough(practice.correct + practice.missed, practice.queue.length)}>
       {header}
-      <div className="card quiz-card split-card" data-answer={word.breaks.join(' ')}>
-        <Markdown copy={ui('split.prompt')} className="quiz-prompt" />
+      <Question prompt={<Markdown copy={ui('split.prompt')} className="question-prompt" />} data-answer={word.breaks.join(' ')}>
         <SplitBox word={word} picked={picked} phase={phase} state={boxState(phase, result.mark)} letters={doubling} onToggle={toggle} />
         {/* On the first word only, and not over the note that says the same. */}
         {doubling && asking && !nudge && practice.correct + practice.missed === 0 && <Markdown copy={ui('split.doubled-hint')} className="split-hint" />}
-        <AnswerButtons asking={asking} onCheck={check} onGiveUp={giveUp} onContinue={proceed} />
+        {asking && <AnswerButtons onCheck={check} onGiveUp={giveUp} />}
         {nudge && (
           <div className="feedback hint" role="status" data-testid="split-nudge">
             <Markdown copy={ui(doubling ? 'split.untouched-doubled' : 'split.untouched')} />
           </div>
         )}
-        {!asking && (
-          <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="split.shown" notes={phase === 'shown' ? splitRules(word) : result.notes.map(noteText)}>
-            <MarkedSplits word={word} picked={picked} phase={phase} />
-          </SplitFeedback>
-        )}
-      </div>
+        {phase !== 'asking' && <SplitResult word={word} picked={picked} phase={phase} onContinue={proceed} />}
+      </Question>
       <p className="keys-hint">
         <NumberKeys last={places.length} /> split · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>
-    </div>
+    </QuestionRun>
   );
 }
 
@@ -508,40 +503,41 @@ function endText(s: Syllable): string {
 const kindOf = (closed: boolean) => (closed ? 'closed' : 'open');
 
 /**
- * The word's syllables, each on a card like a Sight Reading letter's: how it
- * reads, whether it's open or closed, and a check, or a cross with what it was
- * marked. No mark after "I don't know".
+ * The word's syllables, each on a tile like a Sight Reading letter's: how it
+ * reads, whether it's open or closed, and a check, or what it was marked
+ * instead. No mark after "I don't know".
  */
 function SyllableCards({ syllables, wrong, phase }: { syllables: Syllable[]; wrong: number[]; phase: Phase }) {
   return (
-    <ol className="breakdown syllable-cards" dir="rtl" aria-label="Syllable by syllable" data-testid="syllable-cards">
+    <Tiles label="Syllable by syllable" testId="syllable-cards">
       {syllables.map((s, i) => {
-        const state = phase === 'shown' ? 'shown' : wrong.includes(i) ? 'missed' : 'right';
+        const missed = phase !== 'shown' && wrong.includes(i);
         const kind = kindOf(s.closed);
-        const said = state === 'missed' ? `, you marked it ${kindOf(!s.closed)}` : state === 'right' ? ', marked right' : '';
+        const said = phase === 'shown' ? '' : missed ? `, you marked it ${kindOf(!s.closed)}` : ', marked right';
         return (
-          <li key={i} className={state} data-state={state} aria-label={`${s.form}, ${s.translit}: ${kind}${said}`}>
-            <He>{s.form}</He>
-            <span className="breakdown-translit" dir="ltr">
-              {s.translit || '–'}
-            </span>
-            <span className="syllable-card-kind" dir="ltr">
-              {kind}
-            </span>
-            {state === 'right' && (
-              <span className="breakdown-mark" aria-hidden="true">
-                ✓
-              </span>
-            )}
-            {state === 'missed' && (
-              <span className="syllable-card-miss" dir="ltr" aria-hidden="true">
-                ✕ <span className="breakdown-typed">{kindOf(!s.closed)}</span>
-              </span>
-            )}
-          </li>
+          <Tile
+            key={i}
+            hebrew={s.form}
+            reads={s.translit || '–'}
+            detail={kind}
+            state={phase === 'shown' ? '' : missed ? 'yours' : 'right'}
+            yours={kindOf(!s.closed)}
+            label={`${s.form}, ${s.translit}: ${kind}${said}`}
+          />
         );
       })}
-    </ol>
+    </Tiles>
+  );
+}
+
+/** What checked syllables say: which were marked the other way, and how each of those ends. */
+export function OpenClosedResult({ word, marked, phase, onContinue }: { word: SplitWord; marked: boolean[]; phase: Exclude<Phase, 'asking'>; onContinue: () => void }) {
+  const syllables = syllablesIn(word);
+  const result = markOpenClosed(word, marked);
+  return (
+    <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="open-closed.shown" notes={(phase === 'shown' ? syllables : result.wrong.map((i) => syllables[i])).map(endText)} onContinue={onContinue}>
+      <SyllableCards syllables={syllables} wrong={result.wrong} phase={phase} />
+    </SplitFeedback>
   );
 }
 
@@ -555,6 +551,7 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
   const allMarked = syllables.every((_, i) => marked[i] !== undefined);
   const asking = phase === 'asking';
   const result = markOpenClosed(word, marked as boolean[]);
+  const box = boxState(phase, result.mark);
 
   const mark = (i: number, closed: boolean) => {
     if (asking) setMarked((now) => Object.assign([...now], { [i]: closed }));
@@ -601,47 +598,44 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
   });
 
   return (
-    <div className="session lesson">
-      <SessionHead title={title} answered={practice.correct + practice.missed} left={practice.queue.length} />
+    <QuestionRun label={title} progress={progressThrough(practice.correct + practice.missed, practice.queue.length)}>
       {header}
-      <div className="card quiz-card split-card" data-answer={syllables.map((s) => (s.closed ? 'c' : 'o')).join(' ')}>
-        <Markdown copy={ui('open-closed.prompt')} className="quiz-prompt" />
-        {/* The syllables in a box, where Sight Reading has its text box. Once checked, they stay as they were marked, each green or red. */}
-        <ol className={`split-box open-closed-row ${boxState(phase, result.mark)}`} dir="rtl">
-          {syllables.map((s, i) => {
-            const on = marked[i];
-            const kind = on === undefined ? '' : kindOf(on);
-            const answered = phase !== 'checked' ? '' : result.wrong.includes(i) ? 'wrong' : 'right';
-            return (
-              <li key={i}>
-                <button
-                  type="button"
-                  className={`syllable open-closed-syllable ${kind} ${answered}`}
-                  data-syllable={i}
-                  aria-label={`${s.form}, ${s.translit}: ${kind || 'not marked'}${asking ? '. Tap to switch.' : ''}`}
-                  disabled={!asking}
-                  onClick={() => toggle(i)}
-                >
-                  <He className="syllable-he">{s.form}</He>
-                  <span className="syllable-translit">{s.translit || '–'}</span>
-                  <span className={`syllable-kind ${kind ? '' : 'open-closed-unset'}`}>{kind || (asking ? 'Tap' : '–')}</span>
-                  {asking && i < 9 && <kbd className="open-closed-key">{i + 1}</kbd>}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <AnswerButtons asking={asking} canCheck={allMarked} onCheck={check} onGiveUp={giveUp} onContinue={proceed} />
-        {!asking && (
-          <SplitFeedback word={word} phase={phase} mark={result.mark} shownHead="open-closed.shown" notes={(phase === 'shown' ? syllables : result.wrong.map((i) => syllables[i])).map(endText)}>
-            <SyllableCards syllables={syllables} wrong={result.wrong} phase={phase} />
-          </SplitFeedback>
-        )}
-      </div>
+      <Question prompt={<Markdown copy={ui('open-closed.prompt')} className="question-prompt" />} data-answer={syllables.map((s) => (s.closed ? 'c' : 'o')).join(' ')}>
+        {/* The syllables in a box, where Sight Reading has its text box. Once checked, they stay as they were marked, the right ones green. */}
+        <div className={`split-box answer-box ${box}`}>
+          <ol className="open-closed-row" dir="rtl">
+            {syllables.map((s, i) => {
+              const on = marked[i];
+              const kind = on === undefined ? '' : kindOf(on);
+              const answered = phase !== 'checked' ? '' : result.wrong.includes(i) ? 'yours' : 'right';
+              return (
+                <li key={i}>
+                  <button
+                    type="button"
+                    className={`syllable open-closed-syllable ${kind} ${answered}`}
+                    data-syllable={i}
+                    aria-label={`${s.form}, ${s.translit}: ${kind || 'not marked'}${asking ? '. Tap to switch.' : ''}`}
+                    disabled={!asking}
+                    onClick={() => toggle(i)}
+                  >
+                    <He className="syllable-he">{s.form}</He>
+                    <span className="syllable-translit">{s.translit || '–'}</span>
+                    <span className={`syllable-kind ${kind ? '' : 'open-closed-unset'}`}>{kind || (asking ? 'Tap' : '–')}</span>
+                    {asking && i < 9 && <kbd className="open-closed-key">{i + 1}</kbd>}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <BoxMark state={box} />
+        </div>
+        {asking && <AnswerButtons canCheck={allMarked} onCheck={check} onGiveUp={giveUp} />}
+        {phase !== 'asking' && <OpenClosedResult word={word} marked={marked as boolean[]} phase={phase} onContinue={proceed} />}
+      </Question>
       <p className="keys-hint">
         <NumberKeys last={syllables.length} /> switch · <kbd>o</kbd> open · <kbd>c</kbd> closed · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>
-    </div>
+    </QuestionRun>
   );
 }
 
