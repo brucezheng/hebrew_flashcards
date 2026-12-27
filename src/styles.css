@@ -3905,6 +3905,24 @@ button.link.give-up {
   background: var(--surface);
 }
 
+/* The box, with the keys for ' and ẖ beside it (TranslitAnswer, and the
+   reading practice, where it stays put while the mark moves along the line). */
+.word-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.word-entry .word-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.word-entry .word-input::placeholder {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
 .word-input.right {
   border-color: var(--good);
   background: color-mix(in srgb, var(--good) 14%, var(--surface));
@@ -8748,23 +8766,6 @@ button.phrase-piece.lit:hover {
 
 .phrase-verse .phrase-form {
   margin-top: 1.4rem;
-}
-
-/* The box, with the keys for ' and ẖ beside it. It stays put while the mark moves along the line. */
-.phrase-entry {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.phrase-entry .word-input {
-  flex: 1;
-  min-width: 0;
-}
-
-.phrase-entry .word-input::placeholder {
-  font-size: 1rem;
-  letter-spacing: 0;
 }
 
 /* A missed word, up close. */
