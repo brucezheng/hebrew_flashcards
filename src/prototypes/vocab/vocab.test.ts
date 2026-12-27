@@ -13,7 +13,7 @@ import { clock, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVELS, level
 import { readingItem } from './ReadWord';
 import { verseWordAt } from '../../audio/verseTimes';
 import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
-import { dayVerse, DAY_ONE, stopAt } from './verseOfTheDay';
+import { dayVerse, DAY_ONE, stopAt } from './dayVerse';
 import verseTimes from '../../data/verseTimes.json';
 
 const NOW = new Date(2026, 11, 27, 11).getTime();

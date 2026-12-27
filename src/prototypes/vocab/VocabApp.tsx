@@ -29,7 +29,7 @@ import { protoCopy } from './copy';
 import { Questions } from './Practice';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
-import { DAY_ONE, dayVerse } from './verseOfTheDay';
+import { DAY_ONE, dayVerse } from './dayVerse';
 import { dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
 import { TranslitShown, useTranslitShown } from './translit';
 import { VocabCard, VocabCardList, VocabCardRow } from './VocabCard';
@@ -86,6 +86,9 @@ export default function VocabApp() {
 
   const home = () => go(BASE);
   const screen = path.slice(BASE.length + 1);
+  // The verse of the day is full screen, and its last page keeps the header back until What's next comes up.
+  const [verseBar, setVerseBar] = useState(false);
+  useEffect(() => setVerseBar(false), [screen]);
   // Esc leaves, as everywhere in the app.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -103,7 +106,7 @@ export default function VocabApp() {
   const lesson = `${BASE}/${ELOHIM.id}`;
   const reading = readingFor(state.stage, lessons);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onClose={home} />;
+  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onClose={home} onWords={home} onWhatsNext={() => setVerseBar(true)} />;
   else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
   else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
@@ -143,7 +146,7 @@ export default function VocabApp() {
 
   return (
     <div className="app vocab">
-      <header className="top">
+      <header className="top" data-held={(screen === 'verse' && !verseBar) || undefined}>
         <VocabLink to={BASE} go={go} className="brand">
           <He>עִבְרִית</He> <span className="brand-text">Vocab</span>
           <span className="vocab-tag">Prototype</span>

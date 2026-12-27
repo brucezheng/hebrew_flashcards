@@ -1,94 +1,141 @@
-// Day one's verse of the day (verseOfTheDay.ts), the first thing a learner does
-// in the app, so it doubles as its intro. Full screen, and one thing at a time:
+// Day one's verse of the day (dayVerse.ts), the first thing a learner does
+// in the app, so it doubles as its intro. Full screen, and a daybreak:
 //
-//   1. Nothing, then "Press → to start".
-//   2. The verse's letters fade in, then its vowels over them.
-//   3. A play button fades in. Playing says the verse, and each word's
-//      transliteration and English fade in as it's said.
-//   4. A beat after it ends, Next.
-//   5. Next picks out the day's word, a little larger, and the button becomes
-//      "Learn this word": its word lesson.
+//   1. Night, and nothing but Start, with a word about turning the sound on.
+//   2. The verse's letters come in a word at a time, with no vowels yet. Then a small sun to press: Listen.
+//   3. The verse is said. Each word gets its vowels, its transliteration and its
+//      English as it's heard, and the sun rises a step with each new word.
+//   4. At the last word the light breaks over the whole page: day.
+//   5. A beat after the verse ends: where the verse is from, Play again and Next.
+//   6. Next slides the day's word up from the bottom, with "Learn this word".
+//   7. For now, Learn this word just puts the word away again. Then the screen fades
+//      into the page under it, with the prototype's header: "Verse of the day
+//      complete", the streak starting (the first anyone sees of it), then What's
+//      next: the course's first lesson, and the learner's words.
 //
-// → (or Enter) does whatever the button on screen does; S plays the verse.
+// → (or Enter) does whatever the main button on screen does; S plays the verse.
 
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
 import { speaker } from '../../audio/speaker';
 import { useSpeaker } from '../../audio/useSpeaker';
 import { He, SpeakerIcon } from '../../components/Hebrew';
+import { StreakUp } from '../../components/Streak';
+import { dayKey, deriveStreak } from '../../engine/streak';
 import { nfc, stripPoints } from '../../engine/hebrew';
 import { englishOwners, MAQAF } from '../../engine/phraseReading';
 import { protoCopy } from './copy';
 import { useTranslitShown } from './translit';
-import { dayVerse, sayLine, type DayVerse } from './verseOfTheDay';
+import { dayVerse, firstLesson, sayLine, type DayVerse } from './dayVerse';
 import { wordById } from './words';
 
 const copy = (key: string) => protoCopy('verse', key).text.trim();
 
-/** Where the screen is, in order. */
-const STEPS = ['blank', 'start', 'letters', 'vowels', 'play', 'next', 'word'] as const;
-type Step = (typeof STEPS)[number];
+/** How it opens, in order: nothing, then the verse's letters, then the sun to play it with. */
+type Opening = 'blank' | 'letters' | 'ready';
 
-/** How long each step that moves on by itself lasts, in ms: long enough to see each fade finish, short enough not to drag. */
-const HOLD: Partial<Record<Step, number>> = { blank: 700, letters: 1400, vowels: 1300 };
-/** The beat between the verse ending and Next. */
+/** The verse comes in a word at a time: how long after one word the next starts (--votd-word-gap in vocab.css), and how long each takes. */
+const WORD_GAP_MS = 380;
+const WORD_IN_MS = 900;
+/** How long the letters are alone on screen, once they're all in, before the sun comes. */
+const LETTERS_REST_MS = 500;
+/** The beat between the verse ending and what comes after it: where it's from, Play again and Next. */
 const BEAT_MS = 900;
+
+/** After Learn this word: how long the word takes to go away, the screen to fade, and the streak to have the page to itself before What's next. */
+const PUT_AWAY_MS = 500;
+const FADE_MS = 700;
+const STREAK_ALONE_MS = 2000;
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-export function VerseOfTheDay({ day, onLearn, onClose }: { day: DayVerse; onLearn: () => void; onClose: () => void }) {
+interface Props {
+  day: DayVerse;
+  onClose: () => void;
+  /** To the learner's words. */
+  onWords: () => void;
+  /** What's next has come up: time for the header that the full screen hid. */
+  onWhatsNext: () => void;
+}
+
+export function VerseOfTheDay({ day, onClose, onWords, onWhatsNext }: Props) {
   useSpeaker();
   const { line, whole } = useMemo(() => dayVerse(day), [day]);
   const owners = useMemo(() => englishOwners(line), [line]);
   const word = wordById(day.word);
   const chosen = word ? line.words.findIndex((w) => nfc(w.item.word) === nfc(word.hebrew)) : -1;
+  /** What the day's word means in this verse ("God"), which is shorter than all it can mean. */
+  const meaning =
+    line.english
+      .filter((_, i) => owners[i] === chosen)
+      .map((piece) => piece.text)
+      .join(' ')
+      // Without the verse's own punctuation around it.
+      .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '') || word?.meaning;
   const translit = useTranslitShown();
 
-  const [step, setStep] = useState<Step>('blank');
-  const at = (s: Step) => STEPS.indexOf(step) >= STEPS.indexOf(s);
-  /** The words whose transliteration and English have faded in. */
+  const [opening, setOpening] = useState<Opening>('blank');
+  const ready = opening === 'ready';
+  /** The words heard so far: each has its vowels, transliteration and English, and raised the sun a step. */
   const [heard, setHeard] = useState<ReadonlySet<number>>(() => new Set());
   /** The word being said, if any. */
   const [saying, setSaying] = useState<number | null>(null);
+  /** Whether the verse has been heard through, and a beat has passed: where it's from shows, with Play again and Next. */
+  const [done, setDone] = useState(false);
+  /** Whether Next has brought the day's word up. */
+  const [sheet, setSheet] = useState(false);
+  /** After Learn this word: the word put away, then the screen fading out over the page that says it's complete, then gone. */
+  const [ending, setEnding] = useState<'no' | 'put-away' | 'fading' | 'gone'>('no');
   const playing = saying !== null;
-  const played = heard.size === line.words.length;
+  /** Every word heard: the light has broken over the page. */
+  const isDay = heard.size === line.words.length;
 
-  // The steps that move on by themselves.
+  // Once the letters have faded in, the sun.
   useEffect(() => {
-    const hold = HOLD[step];
-    if (hold === undefined) return;
-    const next = STEPS[STEPS.indexOf(step) + 1];
-    const timer = window.setTimeout(() => setStep(next), reducedMotion() ? Math.min(hold, 300) : hold);
+    if (opening !== 'letters') return;
+    const lettersMs = (line.words.length - 1) * WORD_GAP_MS + WORD_IN_MS + LETTERS_REST_MS;
+    const timer = window.setTimeout(() => setOpening('ready'), reducedMotion() ? 300 : lettersMs);
     return () => window.clearTimeout(timer);
-  }, [step]);
+  }, [opening, line]);
 
-  // A beat after the verse is first heard through, Next.
+  // A beat after the verse is first heard through: where it's from, Play again and Next.
   useEffect(() => {
-    if (step !== 'play' || playing || !played) return;
-    const timer = window.setTimeout(() => setStep('next'), BEAT_MS);
+    if (done || playing || !isDay) return;
+    const timer = window.setTimeout(() => setDone(true), reducedMotion() ? 300 : BEAT_MS);
     return () => window.clearTimeout(timer);
-  }, [step, playing, played]);
+  }, [done, playing, isDay]);
+
+  // Learn this word puts the word away; then the screen fades into the page under it.
+  useEffect(() => {
+    if (ending !== 'put-away' && ending !== 'fading') return;
+    const wait = reducedMotion() ? 50 : ending === 'put-away' ? PUT_AWAY_MS : FADE_MS;
+    const timer = window.setTimeout(() => setEnding(ending === 'put-away' ? 'fading' : 'gone'), wait);
+    return () => window.clearTimeout(timer);
+  }, [ending]);
+  const learn = () => {
+    speaker.stop();
+    setSheet(false);
+    setEnding('put-away');
+  };
 
   const onWord = (i: number | null) => {
     setSaying(i);
     if (i !== null) setHeard((h) => (h.has(i) ? h : new Set(h).add(i)));
   };
   const play = () => {
-    if (!at('play')) return;
+    if (!ready || ending !== 'no') return;
     if (playing) return void speaker.stop();
     sayLine(line, whole, onWord);
   };
-  /** A word on its own, once the verse can be played: said, and filled in. */
-  const tap = (i: number) => {
-    if (!at('play')) return;
-    speaker.speakEach([line.words[i].item.word], (s) => onWord(s === null ? null : i));
-  };
+  /** A word on its own: said, and filled in. */
+  const tap = (i: number) => ready && speaker.speakEach([line.words[i].item.word], (s) => onWord(s === null ? null : i));
   /** What → does: whatever the main button on screen does. */
   const forward = () => {
-    if (step === 'start') setStep('letters');
-    else if (step === 'play') {
-      if (!playing) play();
-    } else if (step === 'next') setStep('word');
-    else if (step === 'word') onLearn();
+    if (ending !== 'no') return;
+    if (opening === 'blank') setOpening('letters');
+    else if (!ready) setOpening('ready');
+    else if (sheet) learn();
+    else if (done) setSheet(true);
+    else if (!playing) play();
   };
 
   useEffect(() => {
@@ -109,84 +156,183 @@ export function VerseOfTheDay({ day, onLearn, onClose }: { day: DayVerse; onLear
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const picked = at('word');
-  const [before, after] = copy('start').split('→');
-  return (
-    <div className="votd" data-testid="votd" data-step={step}>
-      <button type="button" className="votd-close" aria-label="Close" title="Close (Esc)" onClick={onClose}>
+  const full = (
+    <div
+      className="votd"
+      data-testid="votd"
+      data-leaving={ending === 'fading' || undefined}
+      data-opening={opening}
+      data-time={isDay ? 'day' : 'night'}
+      // How far the sun has risen, from 0 to 1.
+      style={{ '--votd-rise': heard.size / line.words.length } as CSSProperties}
+    >
+      <div className="votd-light" aria-hidden="true" />
+      <button type="button" className="votd-close votd-ink" aria-label="Close" title="Close (Esc)" onClick={onClose}>
         ×
       </button>
-      {step === 'start' && (
-        <button type="button" className="votd-start votd-fade" data-testid="votd-start" onClick={forward}>
-          <span className="votd-start-keys">
-            {before}
-            <kbd>→</kbd>
-            {after}
-          </span>
-          <span className="votd-start-touch">{copy('start-touch')}</span>
-        </button>
-      )}
-
-      {at('letters') && (
-        <div className="votd-stage">
-          <p className="votd-ref votd-fade">{line.ref}</p>
-          <ol className="votd-line" dir="rtl" data-testid="votd-line">
-            {line.words.map((w, i) => {
-              const written = w.item.word + (w.joined ? MAQAF : '');
-              const state = picked ? (i === chosen ? 'chosen' : 'aside') : saying === i ? 'saying' : undefined;
-              return (
-                <li key={i} className="votd-word" data-state={state}>
-                  <button type="button" className="votd-tap" onClick={() => tap(i)} tabIndex={at('play') ? 0 : -1} aria-label={at('vowels') ? written : stripPoints(written)}>
-                    {/* The letters, then the same word with its vowels over them, so the vowels seem to fade in on their own. */}
-                    <He className="votd-he">
-                      <span className="votd-letters votd-fade">{stripPoints(written)}</span>
-                      <span className="votd-pointed" data-shown={at('vowels') || undefined} aria-hidden="true">
-                        {written}
-                      </span>
-                    </He>
-                  </button>
-                  {translit && (
-                    <span className="votd-translit votd-reveal" dir="ltr" lang="en" data-testid="votd-translit" data-shown={heard.has(i) || undefined}>
-                      {w.item.translit}
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          {/* The English, in its own order, each piece fading in with the word it translates. */}
-          <p className="votd-en" lang="en" data-testid="votd-en">
-            {line.english.map((piece, i) => {
-              const state = picked ? (owners[i] === chosen ? 'chosen' : 'aside') : saying !== null && owners[i] === saying ? 'saying' : undefined;
-              return (
-                <Fragment key={i}>
-                  {i > 0 && ' '}
-                  <span className="votd-reveal" data-state={state} data-shown={heard.has(owners[i]) || undefined}>
-                    {piece.text}
-                  </span>
-                </Fragment>
-              );
-            })}
-          </p>
-
-          <div className="votd-actions">
-            {at('play') && (
-              <button type="button" className="play-verse votd-fade" data-testid="votd-play" aria-pressed={playing} onClick={play}>
-                <SpeakerIcon />
-                {copy(playing ? 'stop' : played ? 'again' : 'play')} {!played && !playing && <kbd>→</kbd>}
-              </button>
-            )}
-            {at('next') && (
-              <button type="button" className="primary votd-go votd-fade" data-testid={picked ? 'votd-learn' : 'votd-next'} onClick={forward}>
-                {copy(picked ? 'learn' : 'next')} <kbd>→</kbd>
-              </button>
-            )}
-          </div>
-          <p className="votd-caption" data-shown={(picked && !!word) || undefined} data-testid="votd-word">
-            {copy('word')}
-          </p>
+      {opening === 'blank' && (
+        <div className="votd-start">
+          <p className="votd-sound">{copy('sound')}</p>
+          <button type="button" className="votd-start-button" data-testid="votd-start" onClick={forward}>
+            {copy('start')} <kbd>→</kbd>
+          </button>
         </div>
       )}
+
+      {opening !== 'blank' && (
+        <>
+          <p className="votd-day votd-ink">{copy('day')}</p>
+          <div className="votd-stage">
+            <p className="votd-ref votd-ink" data-testid="votd-ref" data-shown={done || undefined}>
+              {line.ref}
+            </p>
+            <ol className="votd-line votd-ink" dir="rtl" data-testid="votd-line">
+              {line.words.map((w, i) => {
+                const written = w.item.word + (w.joined ? MAQAF : '');
+                const state = saying === i ? 'saying' : sheet && i === chosen ? 'chosen' : undefined;
+                const isHeard = heard.has(i);
+                return (
+                  <li key={i} className="votd-word" data-state={state} data-heard={isHeard || undefined} style={{ '--votd-i': i } as CSSProperties}>
+                    <button type="button" className="votd-tap" onClick={() => tap(i)} tabIndex={ready ? 0 : -1} aria-label={isHeard ? written : stripPoints(written)}>
+                      {/* The letters, then the same word with its vowels over them, so the vowels seem to fade in on their own. */}
+                      <He className="votd-he">
+                        <span className="votd-letters">{stripPoints(written)}</span>
+                        <span className="votd-pointed" data-shown={isHeard || undefined} aria-hidden="true">
+                          {written}
+                        </span>
+                      </He>
+                    </button>
+                    {translit && (
+                      <span className="votd-translit votd-reveal" dir="ltr" lang="en" data-testid="votd-translit" data-shown={isHeard || undefined}>
+                        {w.item.translit}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+            {/* The English, in its own order, each piece fading in with the word it translates. */}
+            <p className="votd-en votd-ink" lang="en" data-testid="votd-en">
+              {line.english.map((piece, i) => {
+                const state = saying !== null && owners[i] === saying ? 'saying' : sheet && owners[i] === chosen ? 'chosen' : undefined;
+                return (
+                  <Fragment key={i}>
+                    {i > 0 && ' '}
+                    <span className="votd-reveal" data-state={state} data-shown={heard.has(owners[i]) || undefined}>
+                      {piece.text}
+                    </span>
+                  </Fragment>
+                );
+              })}
+            </p>
+            {/* Not until the verse has been heard through, or it would come in saying Stop. */}
+            <button type="button" className="votd-again" data-testid="votd-again" disabled={!done} aria-pressed={playing} onClick={play}>
+              <SpeakerIcon />
+              {copy(playing ? 'stop' : 'again')} {!playing && <kbd>S</kbd>}
+            </button>
+            {/* Gone once it has brought the day's word up: Learn this word is the next thing then. */}
+            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || sheet || ending !== 'no'} onClick={() => setSheet(true)}>
+              {copy('next')} <kbd>→</kbd>
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* The sun: the play button, until the light it turns into has filled the page. */}
+      <button type="button" className="votd-sun" data-testid="votd-play" disabled={!ready || isDay} aria-label={copy(playing ? 'stop' : 'play')} aria-pressed={playing} onClick={play}>
+        <span className="votd-sun-disc">
+          <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+            {playing ? <rect x="5.5" y="5.5" width="13" height="13" rx="2" fill="currentColor" /> : <path d="M8 5.5v13l11-6.5z" fill="currentColor" />}
+          </svg>
+        </span>
+        <span className="votd-sun-label" data-shown={(heard.size === 0 && !playing) || undefined}>
+          {copy('play')} <kbd>→</kbd>
+        </span>
+      </button>
+
+      {word && (
+        <aside className="votd-sheet" data-testid="votd-word" data-shown={sheet || undefined} aria-hidden={!sheet}>
+          <p className="votd-sheet-label">{copy('todays-word')}</p>
+          <div className="votd-sheet-word">
+            <div className="votd-sheet-text">
+              <span className="votd-sheet-meaning">{meaning}</span>
+              {translit && <span className="votd-sheet-translit">{word.translit}</span>}
+            </div>
+            <He className="votd-sheet-he">{word.hebrew}</He>
+          </div>
+          <p className="votd-sheet-note">{copy('word')}</p>
+          <button type="button" className="primary votd-learn" data-testid="votd-learn" disabled={!sheet} onClick={learn}>
+            {copy('learn')} <kbd>→</kbd>
+          </button>
+        </aside>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      {ending !== 'gone' && full}
+      {/* Once the screen has faded, so the streak's count ticks up in plain sight. */}
+      {ending === 'gone' && <VerseComplete reference={line.ref} onWords={onWords} onWhatsNext={onWhatsNext} />}
+    </>
+  );
+}
+
+/**
+ * The page the verse ends on, in the prototype's own page rather than full
+ * screen: that it's complete, the streak it started, then What's next.
+ */
+function VerseComplete({ reference, onWords, onWhatsNext }: { reference: string; onWords: () => void; onWhatsNext: () => void }) {
+  // The streak as one finished session today would start it. Nothing is saved: this shows what day one would.
+  const [streak] = useState(() => {
+    const today = dayKey(Date.now());
+    return { before: deriveStreak({}, today), after: deriveStreak({ [today]: { lessons: 1, rounds: 0 } }, today) };
+  });
+  const { lesson, section } = useMemo(firstLesson, []);
+  /** The streak has the page to itself first. */
+  const [next, setNext] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => {
+        setNext(true);
+        onWhatsNext();
+      },
+      reducedMotion() ? 300 : STREAK_ALONE_MS,
+    );
+    return () => window.clearTimeout(timer);
+    // Once, when the page comes up.
+  }, []);
+  const toWords = (e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onWords();
+  };
+  return (
+    <div className="session-done votd-complete" data-testid="votd-complete">
+      <p className="round-lesson">{reference}</p>
+      <h2>{copy('complete')}</h2>
+      <StreakUp state={streak.after} change={{ event: 'first', before: streak.before }} />
+      <div className="votd-whats-next" data-testid="votd-whats-next" data-shown={next || undefined} aria-hidden={!next}>
+        <h3>{copy('whats-next')}</h3>
+        <div className="home-cards">
+          <a className="home-card" href={`/lessons/${lesson.id}`} tabIndex={next ? 0 : -1} data-testid="votd-first-lesson">
+            <span className="home-card-label">{copy('lesson-label')}</span>
+            {section && (
+              <span className="home-card-where">
+                {section.title} · Lesson {lesson.number}
+              </span>
+            )}
+            <span className="home-card-title">{lesson.title}</span>
+            <span className="home-card-go">{copy('lesson-go')} →</span>
+          </a>
+          <a className="home-card" href="/prototype/vocab" onClick={toWords} tabIndex={next ? 0 : -1} data-testid="votd-words">
+            <span className="home-card-label">{copy('words-label')}</span>
+            <span className="home-card-title">{copy('words-title')}</span>
+            <span className="home-card-status">{copy('words-status')}</span>
+            <span className="home-card-go">{copy('words-go')} →</span>
+          </a>
+        </div>
+      </div>
     </div>
   );
 }

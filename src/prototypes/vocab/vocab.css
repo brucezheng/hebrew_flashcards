@@ -455,40 +455,57 @@ button.vocab-row {
 
 /* ---------- Verse of the day (VerseOfTheDay.tsx) ---------- */
 
-/* Full screen, over the prototype's header: one thing at a time, in the middle. */
+/* Full screen, over the prototype's header, and a daybreak: night until the
+   verse has been heard, then day. Its colors are its own, the same in the dark,
+   since the light coming is the point. */
 .votd {
+  --votd-night: #15171a;
+  --votd-paper: #f8f6f1;
+  /* The sun: how wide, and how far up from the bottom its middle is. */
+  --votd-sun-size: 5.5rem;
+  --votd-sun-at: 8.75rem;
+  /* How far the light reaches before it breaks over the page. */
+  --votd-reach: max(14.5rem, 28vh);
+  /* What isn't text over the light (the day's word, Play again) is always on paper. */
+  --ink: #1f1d1a;
+  --muted: #6b665d;
+  --line: #ddd8cd;
+  --surface: #ffffff;
+  --accent: #2f5d8a;
+  --accent-ink: #ffffff;
   position: fixed;
   inset: 0;
   z-index: 40;
   /* Its one child centered by margin: auto, so a tall one scrolls rather than being cut off at the top. */
   display: flex;
-  padding: 3rem 1.25rem 5rem;
-  background: var(--bg);
+  /* Room at the bottom for the sun, and later the day's word. */
+  padding: 4.5rem 1.25rem 19rem;
+  background: var(--votd-night);
   overflow-y: auto;
   text-align: center;
 }
 
-.votd-close {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--muted);
-  font-size: 1.6rem;
-  line-height: 1;
-  cursor: pointer;
+/* The light: a circle of paper around the sun, a step wider with each word heard, then the whole page. */
+.votd-light {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--votd-paper);
+  clip-path: circle(
+    calc(var(--votd-sun-size) / 2 + (var(--votd-reach) - var(--votd-sun-size) / 2) * var(--votd-rise)) at 50% calc(100% - var(--votd-sun-at))
+  );
+  transition:
+    clip-path 1.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 1.2s ease-out;
 }
 
-.votd-close:hover {
-  background: var(--surface-2);
+/* No sun until the letters have had the screen to themselves. */
+.votd:not([data-opening='ready']) .votd-light {
+  opacity: 0;
 }
 
-.votd-fade {
-  animation: votd-fade 0.9s ease-out both;
+.votd[data-time='day'] .votd-light {
+  clip-path: circle(150vmax at 50% calc(100% - var(--votd-sun-at)));
 }
 
 @keyframes votd-fade {
@@ -497,33 +514,51 @@ button.vocab-row {
   }
 }
 
-.votd-start {
-  margin: auto;
+/* Text that's over the night and the light at once. White in "difference" comes
+   out pale on the night and near black on the paper, so a word stays readable
+   while the edge of the light crosses it. The colors below are picked for what
+   they come out as: --votd-soft is the muted gray, --votd-dim a letter not heard
+   yet, --votd-lit gold at night and deep blue by day, --votd-pick the accent by day. */
+.votd-ink {
+  --votd-soft: #b6b2aa;
+  --votd-dim: #a2a09a;
+  --votd-lit: #ffed85;
+  --votd-pick: #c99967;
+  mix-blend-mode: difference;
+  color: #fff;
+}
+
+.votd-close {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
   border: 0;
+  border-radius: 999px;
   background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 1.25rem;
-  cursor: pointer;
+  color: var(--votd-soft);
+  font-size: 1.6rem;
+  line-height: 1;
 }
 
-.votd-start kbd {
-  margin: 0 0.35em;
-  font-size: 1rem;
+.votd-close:hover {
+  color: #fff;
 }
 
-.votd-start-touch {
-  display: none;
-}
-
-@media (hover: none) {
-  .votd-start-keys {
-    display: none;
-  }
-
-  .votd-start-touch {
-    display: inline;
-  }
+.votd-day {
+  position: fixed;
+  top: 0.75rem;
+  right: 1.25rem;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 2.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--votd-soft);
+  animation: votd-fade 1.2s ease-out backwards;
 }
 
 .votd-stage {
@@ -537,10 +572,18 @@ button.vocab-row {
 
 .votd-ref {
   margin: 0 0 1rem;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--votd-soft);
+  /* Where the verse is from waits until it's been heard: there, so nothing moves, but not seen. */
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+
+.votd-ref[data-shown] {
+  opacity: 1;
 }
 
 /* The verse a word at a time, right to left, each word's transliteration under it. */
@@ -548,52 +591,57 @@ button.vocab-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem clamp(0.7rem, 3vw, 1.6rem);
+  gap: 0.25rem clamp(1.1rem, 3vw, 1.8rem);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+/* Each word comes in after the one before it, settling down into place (the times match VerseOfTheDay.tsx). */
 .votd-word {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition:
-    opacity 0.6s,
-    transform 0.6s;
+  color: var(--votd-dim);
+  transition: color 0.6s;
+  animation: votd-word-in 0.9s calc(var(--votd-i) * 0.38s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes votd-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.9rem);
+  }
+}
+
+.votd-word[data-heard] {
+  color: #fff;
+}
+
+.votd-word[data-state='saying'] {
+  color: var(--votd-lit);
+  transition-duration: 0.2s;
+}
+
+.votd-word[data-state='chosen'] {
+  color: var(--votd-pick);
 }
 
 .votd-tap {
-  padding: 0 0.2rem;
+  padding: 0 0.1rem;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.votd-word[data-state='saying'] .votd-tap,
-.votd-word[data-state='chosen'] .votd-tap {
-  color: var(--accent);
-}
-
-/* Picked out: the day's word a little larger, the rest stepping back. */
-.votd-word[data-state='chosen'] {
-  transform: scale(1.18);
-}
-
-.votd-word[data-state='aside'] {
-  opacity: 0.35;
 }
 
 /* The letters, with the same word pointed laid exactly over them, to fade in. */
 .votd-he {
   display: inline-grid;
   justify-items: start;
-  /* Small enough on a phone for a short verse to stay on one line. */
-  font-size: clamp(1.9rem, 8.4vw, 4.5rem);
-  line-height: 1.6;
+  /* As large as lets a short verse sit two words to a line on a phone, and on one line on a computer. */
+  font-size: clamp(2.6rem, min(15.4vw, 9.5vh), 5rem);
+  line-height: 1.5;
 }
 
 .votd-letters,
@@ -603,7 +651,7 @@ button.vocab-row {
 
 .votd-pointed {
   opacity: 0;
-  transition: opacity 1.1s ease-in-out;
+  transition: opacity 0.8s ease-in-out;
 }
 
 .votd-pointed[data-shown] {
@@ -612,8 +660,17 @@ button.vocab-row {
 
 .votd-translit {
   min-height: 1.5em;
-  font-size: 1.15rem;
-  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--votd-soft);
+}
+
+.votd-word[data-state] .votd-translit {
+  color: inherit;
+}
+
+.votd-word[data-state='chosen'] .votd-translit {
+  font-weight: 600;
 }
 
 /* Not heard yet: there, so nothing moves when it is, but not seen. */
@@ -632,63 +689,312 @@ button.vocab-row {
   transform: none;
 }
 
+/* Under the verse, its English. */
 .votd-en {
-  margin: 1.4rem 0 0;
-  font-size: clamp(1.2rem, 4.6vw, 1.6rem);
+  font-family: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  margin: 1.25rem 0 0;
+  font-size: clamp(1.25rem, 5.6vw, 1.5rem);
   line-height: 1.45;
-  color: var(--muted);
   text-wrap: balance;
 }
 
-.votd-en [data-state='saying'],
-.votd-en [data-state='chosen'] {
-  color: var(--accent);
+.votd-en [data-state='saying'] {
+  color: var(--votd-lit);
 }
 
 .votd-en [data-state='chosen'] {
+  color: var(--votd-pick);
   font-weight: 600;
 }
 
-.votd-en [data-state='aside'][data-shown] {
-  opacity: 0.35;
+/* Once the verse has been heard: the verse again, and Next, which brings up the day's word. */
+.votd-again,
+.votd-next {
+  transition: opacity 0.6s;
 }
 
-.votd-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 3rem;
-  margin-top: 2.2rem;
-}
-
-.votd-go kbd {
-  margin-inline-start: 0.4rem;
-}
-
-.votd-caption {
-  min-height: 1.5em;
-  margin: 1rem 0 0;
-  color: var(--muted);
+.votd-again:disabled,
+.votd-next:disabled {
   opacity: 0;
-  transition: opacity 0.7s 0.3s;
+  visibility: hidden;
+  transition: none;
 }
 
-.votd-caption[data-shown] {
+.votd-next {
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  padding: 0 1.8rem;
+  border-radius: 999px;
+}
+
+.votd-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-top: 0.9rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+/* All there is at first, in the middle of the screen: a word about sound, and Start. */
+.votd-start {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  /* The close button is under it. */
+  pointer-events: none;
+  animation: votd-fade 0.9s 0.4s ease-out backwards;
+}
+
+.votd-sound {
+  margin: 0;
+  color: #a19b90;
+}
+
+.votd-start-button {
+  min-height: 3rem;
+  padding: 0 1.8rem;
+  border-color: rgb(235 232 226 / 0.4);
+  border-radius: 999px;
+  background: none;
+  color: #ebe8e2;
+  font-weight: 600;
+  pointer-events: auto;
+}
+
+.votd-start-button:hover {
+  border-color: #ebe8e2;
+}
+
+/* The sun is the play button. The light's first circle is its face. */
+.votd-sun {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--votd-sun-at) - var(--votd-sun-size) / 2);
+  margin-left: calc(var(--votd-sun-size) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #1f1d1a;
+  transition: opacity 1.2s ease-out;
+}
+
+.votd-sun:disabled {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+
+.votd-sun-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--votd-sun-size);
+  height: var(--votd-sun-size);
+}
+
+.votd-sun-label {
+  position: absolute;
+  top: calc(100% + 0.9rem);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ebe8e2;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.votd-sun-label[data-shown] {
   opacity: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .votd-fade {
-    animation-duration: 0.01s;
+/* The day's word, up from the bottom. */
+.votd-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  box-sizing: border-box;
+  width: min(100%, 28rem);
+  padding: 1.5rem 1.5rem 1.75rem;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 -4px 24px rgb(0 0 0 / 0.08);
+  text-align: start;
+  transform: translate(-50%, calc(100% + 3rem));
+  visibility: hidden;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s 0.6s;
+}
+
+.votd-sheet[data-shown] {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.votd-sheet-label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.votd-sheet-word {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.votd-sheet-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.votd-sheet-meaning {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.votd-sheet-translit {
+  color: var(--muted);
+}
+
+.votd-sheet-he {
+  font-size: 3rem;
+  line-height: 1.5;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.votd-sheet-note {
+  margin: 0.6rem 0 0;
+}
+
+.votd-learn {
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 1rem;
+  border-radius: 12px;
+  font-size: 1.05rem;
+}
+
+/* After Learn this word, the whole screen fades into the page under it. */
+.votd {
+  transition: opacity 0.7s ease-in-out;
+}
+
+.votd[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* That page: the verse is complete, the streak it started, then What's next. */
+.votd-complete {
+  animation: votd-fade 0.8s ease-out backwards;
+}
+
+.votd-whats-next {
+  max-width: var(--done-width, 30rem);
+  margin: 2rem auto 0;
+  text-align: start;
+  opacity: 0;
+  transform: translateY(0.6rem);
+  visibility: hidden;
+  transition:
+    opacity 0.8s ease-out,
+    transform 0.8s ease-out;
+}
+
+.votd-whats-next[data-shown] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+.votd-whats-next h3 {
+  margin: 0 0 0.75rem;
+}
+
+/* The prototype's header, which the full screen hid, comes back with What's next. */
+.vocab .top {
+  transition: opacity 0.8s ease-out;
+}
+
+.vocab .top[data-held] {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+/* On a computer the day's word is a card near the bottom, not a sheet across it. */
+@media (min-width: 40rem) {
+  .votd-sheet {
+    bottom: 1.5rem;
+    border-radius: 24px;
+    box-shadow: 0 4px 24px rgb(0 0 0 / 0.1);
+  }
+}
+
+/* A short screen: a smaller verse and a shorter sheet, so the one doesn't cover the other. */
+@media (max-height: 760px) {
+  .votd {
+    padding: 4rem 1.25rem 11.5rem;
   }
 
+  .votd-he {
+    font-size: clamp(2.4rem, 13vw, 3rem);
+  }
+
+  .votd-sheet-note {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .votd-start,
+  .votd-day,
+  .votd-word,
+  .votd-complete {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+
+  .votd-light,
   .votd-word,
   .votd-pointed,
   .votd-reveal,
-  .votd-caption {
+  .votd-ref,
+  .votd-again,
+  .votd-next,
+  .votd-sun,
+  .votd-sun-label,
+  .votd-sheet,
+  .votd,
+  .votd-whats-next,
+  .vocab .top {
     transition-duration: 0.01s;
+    transition-delay: 0s;
   }
 }
 
