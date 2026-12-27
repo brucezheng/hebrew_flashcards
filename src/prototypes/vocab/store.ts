@@ -7,12 +7,23 @@ import { schedule, type CardState, type Grade, type Progress } from '../../engin
 
 export const STORE_KEY = 'hebrew-flashcards:prototype-vocab';
 
+/** The last step of the writing system: whoever has done it reads Hebrew without transliteration. */
+export const READS_AFTER = 'full-sight-reading';
+
+/** How far through the course the prototype treats the learner as being, chosen in its controls. `own` is as far as they really are. */
+export const STAGES = ['own', 'learning', 'reads'] as const;
+export type Stage = (typeof STAGES)[number];
+
 export interface VocabState {
   words: Progress;
   daysAhead: number;
+  stage: Stage;
 }
 
-export const EMPTY: VocabState = { words: {}, daysAhead: 0 };
+export const EMPTY: VocabState = { words: {}, daysAhead: 0, stage: 'own' };
+
+/** Whether Hebrew shows with its transliteration: until Full Sight Reading is done. `lessons`: the lessons they've really completed. */
+export const needsTranslit = (stage: Stage, lessons: Record<string, unknown>): boolean => (stage === 'own' ? !lessons[READS_AFTER] : stage === 'learning');
 
 const isCard = (c: unknown): c is CardState => {
   const card = c as Partial<CardState> | null;
@@ -26,6 +37,7 @@ export function parseVocab(raw: string | null): VocabState {
     return {
       words: Object.fromEntries(Object.entries(saved?.words ?? {}).filter(([, c]) => isCard(c))),
       daysAhead: Number.isInteger(saved?.daysAhead) ? Math.max(0, saved!.daysAhead!) : 0,
+      stage: STAGES.find((s) => s === saved?.stage) ?? 'own',
     };
   } catch {
     return EMPTY;
@@ -59,10 +71,22 @@ export function dueWords(state: VocabState, now: number): string[] {
     .sort((a, b) => state.words[a].due - state.words[b].due);
 }
 
-/** Which way a word is asked: from the Hebrew at first, then, once it has come back a few times, from the English. */
-export type Ask = 'meaning' | 'word';
-export const RECALL_BOX = 3;
-export const askOf = (card: CardState | undefined): Ask => ((card?.box ?? 0) >= RECALL_BOX ? 'word' : 'meaning');
+/** A word in the middle of a review: how many of its questions are still to get right, and whether one has been missed. */
+export interface Reviewing {
+  left: number;
+  missed: boolean;
+}
+
+/**
+ * An answer about a word in a review, and the grade it earns, if any. Its first
+ * miss counts at once, so it's kept however the review ends; it's done once
+ * every question about it is right. So a word missed on the way is back
+ * tomorrow, and one that wasn't moves a step along.
+ */
+export function answerWord({ left, missed }: Reviewing, right: boolean): { word: Reviewing; grade: Grade | null } {
+  if (!right) return { word: { left, missed: true }, grade: missed ? null : 'again' };
+  return { word: { left: left - 1, missed }, grade: left === 1 ? 'good' : null };
+}
 
 /** When a word comes back: "today", "tomorrow", "in 3 days". */
 export function whenDue(state: VocabState, id: string, now: number): string {

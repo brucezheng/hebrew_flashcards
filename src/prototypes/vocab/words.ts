@@ -1,6 +1,28 @@
 // The vocab prototype's words. One has a word lesson (elohim); the rest are
-// samples, so a review has more than one word in it. Every word has a recording
-// (public/audio/manifest.json), checked in vocab.test.ts.
+// samples, so a review has more than one word in it. Each has a verse to be
+// found in, and everything here has a recording (public/audio/manifest.json).
+// Checked in vocab.test.ts.
+
+import { MAQAF } from '../../engine/phraseReading';
+import { shuffle } from '../../engine/srs';
+
+export interface VerseWord {
+  hebrew: string;
+  translit: string;
+  /** Empty for a word with no English of its own (אֵת). */
+  meaning: string;
+  /** Whether a maqaf joins it to the next word. */
+  joined?: boolean;
+}
+
+export interface Verse {
+  reference: string;
+  words: VerseWord[];
+  english: string;
+}
+
+/** A verse as it's written, which is how its recording is listed. */
+export const verseText = (verse: Verse): string => verse.words.map((w, i) => w.hebrew + (i === verse.words.length - 1 ? '' : w.joined ? MAQAF : ' ')).join('');
 
 export interface VocabWord {
   id: string;
@@ -12,38 +34,15 @@ export interface VocabWord {
   also?: string;
 }
 
-export const ELOHIM: VocabWord = {
-  id: 'elohim',
-  hebrew: 'אֱלֹהִים',
-  translit: 'elohim',
-  meaning: 'God',
-  also: 'gods, spiritual beings',
-};
-
-export const SAMPLE_WORDS: VocabWord[] = [
-  { id: 'melekh', hebrew: 'מֶלֶךְ', translit: 'melekh', meaning: 'king' },
-  { id: 'erets', hebrew: 'אֶרֶץ', translit: 'erets', meaning: 'earth', also: 'land' },
-  { id: 'or', hebrew: 'אוֹר', translit: 'or', meaning: 'light' },
-  { id: 'tov', hebrew: 'טוֹב', translit: 'tov', meaning: 'good' },
-  { id: 'yom', hebrew: 'יוֹם', translit: 'yom', meaning: 'day' },
-  { id: 'nefesh', hebrew: 'נֶפֶשׁ', translit: 'nefesh', meaning: 'soul', also: 'life, living being' },
-];
-
-export const WORDS: VocabWord[] = [ELOHIM, ...SAMPLE_WORDS];
-export const wordById = (id: string): VocabWord | undefined => WORDS.find((w) => w.id === id);
-
-/** BibleProject's video on elohim: the Mux playback ID their own page plays (bibleproject.com/videos/elohim/). */
-export const ELOHIM_VIDEO = { playbackId: 'N3AnsNCz1OIXI700w5rGO00JX01LmfzoRntluIj9NTH2HI', title: 'Elohim' };
-
-export interface VerseWord {
-  hebrew: string;
-  translit: string;
-  meaning: string;
+/** A word that's learned and reviewed. */
+export interface LearnedWord extends VocabWord {
+  /** Where the review asks for it to be found. It's in there spelled just like `hebrew`, maybe more than once. */
+  verse: Verse;
 }
 
-/** Genesis 1:1, a word at a time. */
-export const VERSE: { reference: string; words: VerseWord[] } = {
+const GENESIS_1_1: Verse = {
   reference: 'Genesis 1:1',
+  english: 'In the beginning God created the heavens and the earth.',
   words: [
     { hebrew: 'בְּרֵאשִׁית', translit: 'bereshit', meaning: 'in the beginning' },
     { hebrew: 'בָּרָא', translit: 'bara', meaning: 'he created' },
@@ -54,24 +53,139 @@ export const VERSE: { reference: string; words: VerseWord[] } = {
     { hebrew: 'הָאָרֶץ', translit: "ha'arets", meaning: 'the earth' },
   ],
 };
-/** The whole verse, as its recording is listed. */
-export const VERSE_TEXT = VERSE.words.map((w) => w.hebrew).join(' ');
+
+const GENESIS_1_3: Verse = {
+  reference: 'Genesis 1:3',
+  english: "And God said, 'Let there be light,' and there was light.",
+  words: [
+    { hebrew: 'וַיֹּאמֶר', translit: 'vayomer', meaning: 'and he said' },
+    { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
+    { hebrew: 'יְהִי', translit: 'yehi', meaning: 'let there be' },
+    { hebrew: 'אוֹר', translit: 'or', meaning: 'light' },
+    { hebrew: 'וַיְהִי', translit: 'vayhi', meaning: 'and there was', joined: true },
+    { hebrew: 'אוֹר', translit: 'or', meaning: 'light' },
+  ],
+};
+
+const GENESIS_1_4: Verse = {
+  reference: 'Genesis 1:4',
+  english: 'And God saw the light, that it was good. And God separated between the light and the darkness.',
+  words: [
+    { hebrew: 'וַיַּרְא', translit: 'vayar', meaning: 'and he saw' },
+    { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
+    { hebrew: 'אֶת', translit: 'et', meaning: '', joined: true },
+    { hebrew: 'הָאוֹר', translit: "ha'or", meaning: 'the light' },
+    { hebrew: 'כִּי', translit: 'ki', meaning: 'that', joined: true },
+    { hebrew: 'טוֹב', translit: 'tov', meaning: 'good' },
+    { hebrew: 'וַיַּבְדֵּל', translit: 'vayavdel', meaning: 'and he separated' },
+    { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
+    { hebrew: 'בֵּין', translit: 'ben', meaning: 'between' },
+    { hebrew: 'הָאוֹר', translit: "ha'or", meaning: 'the light' },
+    { hebrew: 'וּבֵין', translit: 'uven', meaning: 'and between' },
+    { hebrew: 'הַחֹשֶׁךְ', translit: 'haẖoshekh', meaning: 'the darkness' },
+  ],
+};
+
+const GENESIS_1_10: Verse = {
+  reference: 'Genesis 1:10',
+  english: 'And God called the dry land Earth, and the gathering of the waters he called Seas. And God saw that it was good.',
+  words: [
+    { hebrew: 'וַיִּקְרָא', translit: 'vayikra', meaning: 'and he called' },
+    { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
+    { hebrew: 'לַיַּבָּשָׁה', translit: 'layabasha', meaning: 'the dry land' },
+    { hebrew: 'אֶרֶץ', translit: 'erets', meaning: 'earth' },
+    { hebrew: 'וּלְמִקְוֵה', translit: 'ulemikve', meaning: 'and the gathering of' },
+    { hebrew: 'הַמַּיִם', translit: 'hamayim', meaning: 'the waters' },
+    { hebrew: 'קָרָא', translit: 'kara', meaning: 'he called' },
+    { hebrew: 'יַמִּים', translit: 'yamim', meaning: 'seas' },
+    { hebrew: 'וַיַּרְא', translit: 'vayar', meaning: 'and he saw' },
+    { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
+    { hebrew: 'כִּי', translit: 'ki', meaning: 'that', joined: true },
+    { hebrew: 'טוֹב', translit: 'tov', meaning: 'good' },
+  ],
+};
+
+/** "And there was evening and there was morning, …", as each day of creation ends. */
+const dayEnds = (reference: string, english: string, last: VerseWord): Verse => ({
+  reference,
+  english: `And there was evening and there was morning, ${english}.`,
+  words: [
+    { hebrew: 'וַיְהִי', translit: 'vayhi', meaning: 'and there was', joined: true },
+    { hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening' },
+    { hebrew: 'וַיְהִי', translit: 'vayhi', meaning: 'and there was', joined: true },
+    { hebrew: 'בֹקֶר', translit: 'voker', meaning: 'morning' },
+    { hebrew: 'יוֹם', translit: 'yom', meaning: 'day' },
+    last,
+  ],
+});
+
+export const ELOHIM: LearnedWord = {
+  id: 'elohim',
+  hebrew: 'אֱלֹהִים',
+  translit: 'elohim',
+  meaning: 'God',
+  also: 'gods, spiritual beings',
+  verse: GENESIS_1_1,
+};
+
+export const SAMPLE_WORDS: LearnedWord[] = [
+  { id: 'erets', hebrew: 'אֶרֶץ', translit: 'erets', meaning: 'earth', also: 'land', verse: GENESIS_1_10 },
+  { id: 'or', hebrew: 'אוֹר', translit: 'or', meaning: 'light', verse: GENESIS_1_3 },
+  { id: 'tov', hebrew: 'טוֹב', translit: 'tov', meaning: 'good', verse: GENESIS_1_4 },
+  { id: 'yom', hebrew: 'יוֹם', translit: 'yom', meaning: 'day', verse: dayEnds('Genesis 1:13', 'a third day', { hebrew: 'שְׁלִישִׁי', translit: 'shelishi', meaning: 'third' }) },
+  { id: 'erev', hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening', verse: dayEnds('Genesis 1:19', 'a fourth day', { hebrew: 'רְבִיעִי', translit: "revi'i", meaning: 'fourth' }) },
+  { id: 'bara', hebrew: 'בָּרָא', translit: 'bara', meaning: 'he created', verse: GENESIS_1_1 },
+];
+
+/** The words that can be learned and reviewed. */
+export const WORDS: LearnedWord[] = [ELOHIM, ...SAMPLE_WORDS];
+export const wordById = (id: string): LearnedWord | undefined => WORDS.find((w) => w.id === id);
+
+/** Words that are only ever another choice. */
+export const OTHER_WORDS: VocabWord[] = [
+  { id: 'melekh', hebrew: 'מֶלֶךְ', translit: 'melekh', meaning: 'king' },
+  { id: 'nefesh', hebrew: 'נֶפֶשׁ', translit: 'nefesh', meaning: 'soul' },
+];
+export const choiceById = (id: string): VocabWord | undefined => wordById(id) ?? OTHER_WORDS.find((w) => w.id === id);
+
+/** BibleProject's video on elohim: the Mux playback ID their own page plays (bibleproject.com/videos/elohim/). */
+export const ELOHIM_VIDEO = { playbackId: 'N3AnsNCz1OIXI700w5rGO00JX01LmfzoRntluIj9NTH2HI', title: 'Elohim' };
+
+/** A question about a word (its ID). `options` are the IDs of the words to pick from. */
+export type VocabQuestion = { word: string } & (
+  | { kind: 'meaning'; options: string[] }
+  | { kind: 'listen'; options: string[] }
+  /** `index`: which of the "## Quiz" questions in the word's copy file. */
+  | { kind: 'true-false'; index: number }
+  | { kind: 'verse' }
+);
 
 /**
  * The lesson's practice, in order. Someone on their first day can't read Hebrew
  * yet, so nothing asks them to: they can go by ear, or by a word's shape.
  */
-export type VocabQuestion =
-  | { kind: 'meaning'; word: string; options: string[] }
-  | { kind: 'listen'; word: string; options: string[] }
-  /** `index`: which of the "## Quiz" questions in the word's copy file. */
-  | { kind: 'true-false'; index: number }
-  | { kind: 'verse'; word: string };
-
 export const ELOHIM_QUESTIONS: VocabQuestion[] = [
   { kind: 'meaning', word: 'elohim', options: ['elohim', 'melekh', 'erets', 'or'] },
-  { kind: 'true-false', index: 0 },
+  { kind: 'true-false', word: 'elohim', index: 0 },
   { kind: 'listen', word: 'elohim', options: ['elohim', 'melekh', 'erets', 'nefesh'] },
-  { kind: 'true-false', index: 1 },
+  { kind: 'true-false', word: 'elohim', index: 1 },
   { kind: 'verse', word: 'elohim' },
 ];
+
+/** How many meanings a review's question has to pick from. */
+export const REVIEW_CHOICES = 4;
+
+/**
+ * A review's questions: what each word means, then each word again, to be found
+ * in its verse. The other meanings to pick from are words the learner has
+ * (`mine`), then any others.
+ */
+export function reviewQuestions(ids: string[], mine: string[], random: () => number = Math.random): VocabQuestion[] {
+  const all = [...WORDS, ...OTHER_WORDS].map((w) => w.id);
+  const options = (id: string) => {
+    const others = all.filter((o) => o !== id);
+    const known = (o: string) => mine.includes(o);
+    return [id, ...shuffle(others.filter(known), random), ...shuffle(others.filter((o) => !known(o)), random)].slice(0, REVIEW_CHOICES);
+  };
+  return [...ids.map((word): VocabQuestion => ({ kind: 'meaning', word, options: options(word) })), ...ids.map((word): VocabQuestion => ({ kind: 'verse', word }))];
+}

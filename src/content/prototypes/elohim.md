@@ -18,10 +18,6 @@ The word card and questions in this lesson were created using artificial intelli
 
 Words that end in ים `im` are usually plural, and `elohim` can mean "gods". But when it means the God of Israel, the verb with it is singular, like בָּרָא `bara` "he created" here.
 
-## Verse
-
-"In the beginning God created the heavens and the earth."
-
 ## Memory hook
 
 A title, not a name. It's the third word of the Bible.
@@ -29,7 +25,7 @@ A title, not a name. It's the third word of the Bible.
 ## Quiz
 
 - False: `elohim` is God's personal name.
-  It's a title, a bit like *king*. God's personal name is יהוה, which most English Bibles write as "the LORD".
+  It's a title, a bit like *king*. God's personal name is YHWH, or יהוה in Hebrew. Most English Bibles write it as "the LORD".
 - True: `elohim` can also mean other gods and spiritual beings.
   The words around it tell you which. When the Ten Commandments say "other gods", the Hebrew is אֱלֹהִים אֲחֵרִים `elohim aẖerim`.
 
