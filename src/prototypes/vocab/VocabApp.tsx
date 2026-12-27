@@ -366,7 +366,7 @@ function WordCard({ autoPlay, onBack, onNext }: { autoPlay: boolean; onBack: () 
         </div>
         <TranslitLine text={ELOHIM.translit} />
         <p className="vocab-card-meaning">{ELOHIM.meaning}</p>
-        <p className="muted vocab-card-also">also {ELOHIM.also}</p>
+        {ELOHIM.also && <p className="muted vocab-card-also">also {ELOHIM.also}</p>}
         <p className="vocab-facts">
           <span className="tag">noun</span>
           <span className="tag">about 2,600 times in the Hebrew Bible</span>
