@@ -1,16 +1,15 @@
 // Remembering words later: each word up for review is asked twice, first what
-// it means, then to be found in a verse (reviewQuestions in words.ts). How it
-// goes decides when the word comes back (answerWord in store.ts).
+// it means, then to be found in a verse (reviewQuestions in words.ts). How many
+// of the two were missed decides when the word comes back (reviewed in store.ts).
 
 import { useRef, useState } from 'react';
 import { He } from '../../components/Hebrew';
 import { Markdown } from '../../copy/Markdown';
-import type { Grade } from '../../engine/srs';
 import { protoCopy } from './copy';
 import { Questions } from './Practice';
-import { answerWord, whenDue, type Reviewing, type VocabState } from './store';
+import { whenDue, type VocabState } from './store';
 import { useTranslitShown } from './translit';
-import { reviewQuestions, wordById } from './words';
+import { reviewQuestions, wordById, type VocabQuestion } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key);
 
@@ -21,14 +20,17 @@ interface Props {
   /** Words that aren't due yet, just to practice. */
   practice?: boolean;
   autoPlay: boolean;
-  onGrade: (id: string, grade: Grade) => void;
+  /** A word is done: every question about it is right, after missing this many of them at first. */
+  onReviewed: (id: string, missed: number) => void;
   onHome: () => void;
 }
 
-export function Review({ state, queue, practice = false, autoPlay, onGrade, onHome }: Props) {
+export function Review({ state, queue, practice = false, autoPlay, onReviewed, onHome }: Props) {
   const [words] = useState(() => queue.filter(wordById));
   const [questions] = useState(() => reviewQuestions(words, Object.keys(state.words)));
-  const reviewing = useRef(new Map<string, Reviewing>(words.map((id) => [id, { left: questions.filter((q) => q.word === id).length, missed: false }])));
+  /** The questions still to get right, and the ones missed on the way. */
+  const left = useRef(new Set(questions));
+  const missed = useRef(new Set<VocabQuestion>());
   const translit = useTranslitShown();
   const [done, setDone] = useState(words.length === 0);
 
@@ -39,10 +41,11 @@ export function Review({ state, queue, practice = false, autoPlay, onGrade, onHo
         questions={questions}
         note={practice && <Markdown copy={vocab('practice-anyway')} className="small muted vocab-practice-note" />}
         autoPlay={autoPlay}
-        onAnswer={({ word: id }, right) => {
-          const { word, grade } = answerWord(reviewing.current.get(id)!, right);
-          reviewing.current.set(id, word);
-          if (grade) onGrade(id, grade);
+        onAnswer={(question, right) => {
+          if (!right) return void missed.current.add(question);
+          left.current.delete(question);
+          const same = (qs: Set<VocabQuestion>) => [...qs].filter((q) => q.word === question.word).length;
+          if (same(left.current) === 0) onReviewed(question.word, same(missed.current));
         }}
         onDone={() => setDone(true)}
       />
