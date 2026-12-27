@@ -3905,6 +3905,24 @@ button.link.give-up {
   background: var(--surface);
 }
 
+/* The box, with the keys for ' and ẖ beside it (TranslitAnswer, and the
+   reading practice, where it stays put while the mark moves along the line).
+   The keys are as tall as the box, so the row reads as one piece. */
+.word-entry {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.word-entry .word-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.word-entry .special-key {
+  height: auto;
+}
+
 .word-input.right {
   border-color: var(--good);
   background: color-mix(in srgb, var(--good) 14%, var(--surface));
@@ -8675,6 +8693,12 @@ button.phrase-piece.lit:hover {
   margin-top: 1.1rem;
 }
 
+/* "Type the marked word" is longer than "Transliteration": smaller, so it fits beside the keys on a phone. */
+.phrase-form .word-input::placeholder {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
 /* Nothing typed yet: the button waits. It isn't disabled, as that would take the cursor out of the box on a tap. */
 .phrase-form button[aria-disabled='true'] {
   opacity: 0.45;
@@ -8748,23 +8772,6 @@ button.phrase-piece.lit:hover {
 
 .phrase-verse .phrase-form {
   margin-top: 1.4rem;
-}
-
-/* The box, with the keys for ' and ẖ beside it. It stays put while the mark moves along the line. */
-.phrase-entry {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.phrase-entry .word-input {
-  flex: 1;
-  min-width: 0;
-}
-
-.phrase-entry .word-input::placeholder {
-  font-size: 1rem;
-  letter-spacing: 0;
 }
 
 /* A missed word, up close. */
