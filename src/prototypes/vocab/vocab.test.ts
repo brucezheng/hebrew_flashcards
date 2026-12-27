@@ -8,7 +8,7 @@ import { protoCopy } from './copy';
 import { lessonsIn, buildCourse } from '../../engine/lessons';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
-import { clock, dueWords, EMPTY, learn, needsTranslit, parseVocab, READS_AFTER, reviewed, WAIT_DAYS, whenDue } from './store';
+import { clock, companyFor, dueWords, EMPTY, learn, needsTranslit, parseVocab, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
 import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, WORDS } from './words';
 
 const NOW = new Date(2026, 11, 27, 11).getTime();
@@ -74,10 +74,24 @@ describe('vocab prototype: review', () => {
     expect(whenDue(reviewed(s, 'elohim', 0, NOW), 'elohim', NOW)).toBe('in 120 days');
   });
 
-  it('repeats the wait after one miss, and shortens it a step after two, never starting over', () => {
-    const fortnight = [0, 0, 0].reduce((s) => reviewed(s, 'elohim', 0, NOW), learn(EMPTY, ['elohim'], NOW));
-    expect([0, 1, 2].map((missed) => whenDue(reviewed(fortnight, 'elohim', missed, NOW), 'elohim', NOW))).toEqual(['in 30 days', 'in 14 days', 'in 7 days']);
-    expect(whenDue(reviewed(learn(EMPTY, ['elohim'], NOW), 'elohim', 2, NOW), 'elohim', NOW)).toBe('tomorrow');
+  it('goes back a step for one miss and two for both, but never past the 1-day wait', () => {
+    const onStep = (step: number) => Array.from({ length: step - 1 }).reduce<typeof EMPTY>((s) => reviewed(s, 'elohim', 0, NOW), learn(EMPTY, ['elohim'], NOW));
+    const after = (step: number) => [0, 1, 2].map((missed) => whenDue(reviewed(onStep(step), 'elohim', missed, NOW), 'elohim', NOW));
+    expect(after(4)).toEqual(['in 30 days', 'in 7 days', 'in 3 days']);
+    expect(after(2)).toEqual(['in 7 days', 'tomorrow', 'tomorrow']);
+    expect(after(1)).toEqual(['in 3 days', 'tomorrow', 'later today']);
+  });
+
+  it('asks a sticky word again the same day, among others, before its 1-day wait counts', () => {
+    const start = learn(EMPTY, ['elohim', 'or', 'tov', 'yom'], NOW);
+    expect(companyFor(start, ['elohim'])).toEqual([]);
+    const s = reviewed(reviewed(start, 'or', 0, NOW), 'elohim', 2, NOW);
+    expect(s.words.elohim.box).toBe(STICKY);
+    expect(dueWords(s, NOW)).toEqual([]);
+    expect(dueWords({ ...s, hoursAhead: 1 }, NOW)).toEqual(['elohim']);
+    // The one they know best comes first.
+    expect(companyFor(s, ['elohim'])).toEqual(['or', 'tov']);
+    expect([0, 1, 2].map((missed) => whenDue(reviewed(s, 'elohim', missed, NOW), 'elohim', NOW))).toEqual(['tomorrow', 'tomorrow', 'later today']);
   });
 
   it('asks what each word means, then to find each in its verse', () => {

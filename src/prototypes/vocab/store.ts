@@ -20,13 +20,19 @@ export type Stage = (typeof STAGES)[number];
  */
 export const WAIT_DAYS = [1, 3, 7, 14, 30, 60, 120];
 
+/** The step of a sticky word: one to review again the same day, this long after, before it goes on to its 1-day wait. */
+export const STICKY = 0;
+const STICKY_WAIT_MS = 60 * 60 * 1000;
+
 export interface VocabState {
   words: Progress;
   daysAhead: number;
+  /** The same for "Skip ahead an hour". */
+  hoursAhead: number;
   stage: Stage;
 }
 
-export const EMPTY: VocabState = { words: {}, daysAhead: 0, stage: 'own' };
+export const EMPTY: VocabState = { words: {}, daysAhead: 0, hoursAhead: 0, stage: 'own' };
 
 /** Whether Hebrew shows with its transliteration: until Full Sight Reading is done. `lessons`: the lessons they've really completed. */
 export const needsTranslit = (stage: Stage, lessons: Record<string, unknown>): boolean => (stage === 'own' ? !lessons[READS_AFTER] : stage === 'learning');
@@ -36,13 +42,16 @@ const isCard = (c: unknown): c is CardState => {
   return typeof card === 'object' && card !== null && [card.box, card.due, card.reps, card.lapses].every(Number.isFinite);
 };
 
+const ahead = (n: unknown): number => (Number.isInteger(n) ? Math.max(0, n as number) : 0);
+
 /** What was saved, leaving out anything that isn't a word's record. */
 export function parseVocab(raw: string | null): VocabState {
   try {
     const saved = JSON.parse(raw ?? 'null') as Partial<VocabState> | null;
     return {
       words: Object.fromEntries(Object.entries(saved?.words ?? {}).filter(([, c]) => isCard(c))),
-      daysAhead: Number.isInteger(saved?.daysAhead) ? Math.max(0, saved!.daysAhead!) : 0,
+      daysAhead: ahead(saved?.daysAhead),
+      hoursAhead: ahead(saved?.hoursAhead),
       stage: STAGES.find((s) => s === saved?.stage) ?? 'own',
     };
   } catch {
@@ -54,11 +63,12 @@ export function parseVocab(raw: string | null): VocabState {
 export function clock(state: VocabState, now: number): number {
   const d = new Date(now);
   d.setDate(d.getDate() + state.daysAhead);
-  return d.getTime();
+  return d.getTime() + state.hoursAhead * 3_600_000;
 }
 
-/** On a step (from 1): due at the start of the day, that many days on. By the calendar, like the clock. */
+/** On a step: due at the start of the day, that many days on. By the calendar, like the clock. A sticky word is due the same day. */
 function onStep(step: number, now: number): Pick<CardState, 'box' | 'due' | 'updatedAt'> {
+  if (step === STICKY) return { box: STICKY, due: now + STICKY_WAIT_MS, updatedAt: now };
   const box = Math.min(WAIT_DAYS.length, Math.max(1, step));
   const due = new Date(now);
   due.setHours(0, 0, 0, 0);
@@ -76,13 +86,33 @@ export function learn(state: VocabState, ids: string[], now: number): VocabState
 
 /**
  * A word's review is over, with this many of its two questions missed on the
- * first try. None: a step longer. One: the same wait again, since they still
- * half know it. Both: a step shorter. A slip never sends a word back to the start.
+ * first try: a step on with none missed, a step back with one, two with both.
+ * It never goes back past the 1-day wait. But with both missed after that wait
+ * (or when it's already sticky), getting it right by the end of the review says
+ * little, since by then it may be the only word left. So it's sticky: it doesn't
+ * start its 1-day wait until a fresh review goes better.
  */
 export function reviewed(state: VocabState, id: string, missed: number, now: number): VocabState {
   const card = state.words[id];
-  const after = { ...onStep(card.box + 1 - missed, clock(state, now)), reps: card.reps + 1, lapses: card.lapses + (missed > 1 ? 1 : 0) };
+  const step = missed > 1 && card.box <= 1 ? STICKY : Math.max(1, missed === 0 ? card.box + 1 : card.box - missed);
+  const after = { ...onStep(step, clock(state, now)), reps: card.reps + 1, lapses: card.lapses + (missed > 1 ? 1 : 0) };
   return { ...state, words: { ...state.words, [id]: after } };
+}
+
+/** The fewest words in a review that has a sticky one, if the learner has that many. */
+export const STICKY_COMPANY = 3;
+
+/**
+ * Words to ask along with a review's sticky ones, so they aren't asked on their
+ * own, when the answer would be obvious: ones the learner knows best. How those
+ * go doesn't count.
+ */
+export function companyFor(state: VocabState, queue: string[]): string[] {
+  if (!queue.some((id) => state.words[id].box === STICKY)) return [];
+  return Object.keys(state.words)
+    .filter((id) => !queue.includes(id))
+    .sort((a, b) => state.words[b].box - state.words[a].box)
+    .slice(0, Math.max(0, STICKY_COMPANY - queue.length));
 }
 
 /** The words due now, longest waiting first. */
@@ -93,9 +123,12 @@ export function dueWords(state: VocabState, now: number): string[] {
     .sort((a, b) => state.words[a].due - state.words[b].due);
 }
 
-/** When a word comes back: "today", "tomorrow", "in 3 days". */
+/** When a word comes back: "now", "later today", "tomorrow", "in 3 days". */
 export function whenDue(state: VocabState, id: string, now: number): string {
+  const { due } = state.words[id];
+  const at = clock(state, now);
+  if (due <= at) return 'now';
   const midnight = (t: number) => new Date(t).setHours(0, 0, 0, 0);
-  const days = Math.round((midnight(state.words[id].due) - midnight(clock(state, now))) / 86_400_000);
-  return days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+  const days = Math.round((midnight(due) - midnight(at)) / 86_400_000);
+  return days === 0 ? 'later today' : days === 1 ? 'tomorrow' : `in ${days} days`;
 }

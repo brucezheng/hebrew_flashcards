@@ -1,13 +1,15 @@
 // Remembering words later: each word up for review is asked twice, first what
 // it means, then to be found in a verse (reviewQuestions in words.ts). How many
 // of the two were missed decides when the word comes back (reviewed in store.ts).
+// A sticky word is asked among a few others (companyFor).
 
 import { useRef, useState } from 'react';
 import { He } from '../../components/Hebrew';
 import { Markdown } from '../../copy/Markdown';
+import { shuffle } from '../../engine/srs';
 import { protoCopy } from './copy';
 import { Questions } from './Practice';
-import { whenDue, type VocabState } from './store';
+import { companyFor, whenDue, type VocabState } from './store';
 import { useTranslitShown } from './translit';
 import { reviewQuestions, wordById, type VocabQuestion } from './words';
 
@@ -27,7 +29,10 @@ interface Props {
 
 export function Review({ state, queue, practice = false, autoPlay, onReviewed, onHome }: Props) {
   const [words] = useState(() => queue.filter(wordById));
-  const [questions] = useState(() => reviewQuestions(words, Object.keys(state.words)));
+  const [questions] = useState(() => {
+    const company = practice ? [] : companyFor(state, words).filter(wordById);
+    return reviewQuestions(company.length > 0 ? shuffle([...words, ...company]) : words, Object.keys(state.words));
+  });
   /** The questions still to get right, and the ones missed on the way. */
   const left = useRef(new Set(questions));
   const missed = useRef(new Set<VocabQuestion>());
@@ -45,7 +50,7 @@ export function Review({ state, queue, practice = false, autoPlay, onReviewed, o
           if (!right) return void missed.current.add(question);
           left.current.delete(question);
           const same = (qs: Set<VocabQuestion>) => [...qs].filter((q) => q.word === question.word).length;
-          if (same(left.current) === 0) onReviewed(question.word, same(missed.current));
+          if (same(left.current) === 0 && words.includes(question.word)) onReviewed(question.word, same(missed.current));
         }}
         onDone={() => setDone(true)}
       />
