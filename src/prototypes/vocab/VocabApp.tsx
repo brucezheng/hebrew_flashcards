@@ -293,8 +293,9 @@ function LessonNav({ onBack, onNext, next }: { onBack: () => void; onNext: () =>
 /**
  * Step 1: BibleProject's video, in Mux's hosted player with the playback ID
  * their own page uses. Their terms (bibleproject.com/terms) allow embedding it
- * free of charge, with a clear credit and link right beside it, and ask for the
- * AI note on questions made with AI from their materials.
+ * free of charge, with a clear credit and link right beside it. They also ask
+ * for a prominent note on anything made with AI from their materials, which this
+ * page doesn't have: settle that before a lesson like this goes on the live site.
  */
 function Watch({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   return (
@@ -314,7 +315,6 @@ function Watch({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
       <Markdown copy={elohim('Video credit')} className="vocab-credit" />
       <h3>About this video</h3>
       <Markdown copy={elohim('Video description')} className="prose" />
-      <Markdown copy={elohim('AI note')} className="vocab-ai-note" />
       <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" />
     </div>
   );
