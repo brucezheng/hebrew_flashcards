@@ -253,7 +253,7 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
                   <strong>{w.meaning}</strong>
                   {translit && <span className="translit">{w.translit}</span>}
                 </span>
-                <span className="vocab-words-due">{when === 'today' ? 'Ready to review' : `Review ${when}`}</span>
+                <span className="vocab-words-due">{when === 'now' ? 'Ready to review' : `Review ${when}`}</span>
                 <PlayButton text={w.hebrew} label={`Say ${w.translit}`} />
               </li>
             );
@@ -268,6 +268,9 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
           <button type="button" onClick={() => setState((s) => ({ ...s, daysAhead: s.daysAhead + 1 }))}>
             Skip ahead a day
           </button>
+          <button type="button" onClick={() => setState((s) => ({ ...s, hoursAhead: s.hoursAhead + 1 }))}>
+            Skip ahead an hour
+          </button>
           <button type="button" onClick={() => setState((s) => learn(s, SAMPLE_WORDS.map((w) => w.id), Date.now()))}>
             Add {SAMPLE_WORDS.length} sample words
           </button>
@@ -275,9 +278,9 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
             Start over
           </button>
         </div>
-        {state.daysAhead > 0 && (
+        {state.daysAhead + state.hoursAhead > 0 && (
           <p className="small muted" data-testid="days-ahead">
-            It's {plural(state.daysAhead, 'day')} from now in here.
+            It's {[state.daysAhead > 0 && plural(state.daysAhead, 'day'), state.hoursAhead > 0 && plural(state.hoursAhead, 'hour')].filter(Boolean).join(' and ')} from now in here.
           </p>
         )}
       </section>
