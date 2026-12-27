@@ -335,11 +335,20 @@ button.vocab-row {
   padding: 0.35rem 0;
 }
 
+/* The card's own word is in color, so the light on each word as it's said stands apart from it. */
 .vocab-verse mark {
-  padding: 0 0.15em;
+  background: none;
+  color: var(--accent);
+}
+
+.vocab-verse .vocab-glossed {
   border-radius: 6px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: inherit;
+}
+
+.vocab-verse .saying {
+  --lit: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: var(--lit);
+  box-shadow: 0 0 0 3px var(--lit);
 }
 
 .vocab-verse-english {
