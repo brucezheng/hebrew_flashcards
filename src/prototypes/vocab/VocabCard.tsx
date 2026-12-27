@@ -12,7 +12,7 @@ import { Markdown, RichText } from '../../copy/Markdown';
 import { protoCopy } from './copy';
 import type { Level } from './store';
 import { GlossedVerse, TranslitLine, useTranslitShown } from './translit';
-import { ELOHIM, verseText, type LearnedWord } from './words';
+import { ELOHIM, type LearnedWord } from './words';
 
 /** How well a word is known: the level's name, on its own color. */
 export function LevelChip({ level }: { level: Level }) {
@@ -35,9 +35,6 @@ function Details({ word, note = true }: { word: LearnedWord; note?: boolean }) {
         ))}
       </p>
       <div className="card-back">
-        <p className="vocab-verse-ref">
-          {word.verse.reference} <PlayButton text={verseText(word.verse)} label={`Play ${word.verse.reference}`} />
-        </p>
         <GlossedVerse verse={word.verse} mark={word.hebrew} />
         <RichText text={`"${word.verse.english}"`} className="vocab-verse-english" />
         {note && word === ELOHIM && <Markdown copy={protoCopy('elohim', 'Card note')} className="note" />}

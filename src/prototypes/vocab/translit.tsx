@@ -2,10 +2,12 @@
 // without it: once they've done Full Sight Reading, it only shows in answers
 // (the word, or a miss next to it).
 
-import { createContext, useContext } from 'react';
-import { He } from '../../components/Hebrew';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { speaker } from '../../audio/speaker';
+import { verseWordAt } from '../../audio/verseTimes';
+import { He, PlayButton } from '../../components/Hebrew';
 import { MAQAF } from '../../engine/phraseReading';
-import type { Verse } from './words';
+import { verseText, type Verse } from './words';
 
 /** Whether the learner still needs transliteration (needsTranslit in store.ts). */
 export const TranslitShown = createContext(true);
@@ -17,10 +19,10 @@ export function TranslitLine({ text }: { text: string }) {
 }
 
 /** A Hebrew word with its transliteration right under it, while the learner needs it. */
-export function Glossed({ hebrew, translit, mark = false }: { hebrew: string; translit: string; mark?: boolean }) {
+export function Glossed({ hebrew, translit, mark = false, saying = false }: { hebrew: string; translit: string; mark?: boolean; saying?: boolean }) {
   const shown = useTranslitShown();
   return (
-    <span className="vocab-glossed">
+    <span className={`vocab-glossed ${saying ? 'saying' : ''}`}>
       <He>{mark ? <mark>{hebrew}</mark> : hebrew}</He>
       {shown && (
         <span className="vocab-glossed-translit" dir="ltr">
@@ -31,13 +33,27 @@ export function Glossed({ hebrew, translit, mark = false }: { hebrew: string; tr
   );
 }
 
-/** A whole verse to read, with one word marked. */
+/** A whole verse to read and hear, with one word in color. Each word is lit as it's said, as in Reading Practice (src/audio/verseTimes.ts). */
 export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
+  /** The word being said, while the verse plays. */
+  const [saying, setSaying] = useState<number | null>(null);
+  const playing = saying !== null;
+  // Closing the card stops it.
+  useEffect(() => {
+    if (playing) return () => void speaker.stop();
+  }, [playing]);
+  const text = verseText(verse);
+  const play = () => speaker.speakTimed(text, (seconds) => setSaying(seconds === null ? null : verseWordAt(text, seconds)));
   return (
-    <p className="vocab-verse" dir="rtl">
-      {verse.words.map((w, i) => (
-        <Glossed key={i} hebrew={w.joined ? w.hebrew + MAQAF : w.hebrew} translit={w.translit} mark={w.hebrew === mark} />
-      ))}
-    </p>
+    <>
+      <p className="vocab-verse-ref">
+        {verse.reference} <PlayButton text={text} label={`Play ${verse.reference}`} onPlay={play} />
+      </p>
+      <p className="vocab-verse" dir="rtl">
+        {verse.words.map((w, i) => (
+          <Glossed key={i} hebrew={w.joined ? w.hebrew + MAQAF : w.hebrew} translit={w.translit} mark={w.hebrew === mark} saying={saying === i} />
+        ))}
+      </p>
+    </>
   );
 }

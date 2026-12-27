@@ -11,6 +11,7 @@ import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
 import { clock, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
 import { readingItem } from './ReadWord';
+import { verseWordAt } from '../../audio/verseTimes';
 import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, WORDS } from './words';
 
 const NOW = new Date(2026, 11, 27, 11).getTime();
@@ -20,6 +21,10 @@ describe('vocab prototype: words', () => {
   it('has a recording for everything it plays', () => {
     const recorded = new Set(Object.keys(manifest).map(nfc));
     for (const text of [...WORDS, ...OTHER_WORDS].map((w) => w.hebrew).concat(WORDS.map((w) => verseText(w.verse)))) expect(recorded.has(nfc(text)), text).toBe(true);
+  });
+
+  it('can light every verse as it plays, to its last word', () => {
+    for (const { verse } of WORDS) expect(verseWordAt(verseText(verse), Infinity), verse.reference).toBe(verse.words.length - 1);
   });
 
   it('asks only questions with an answer', () => {
