@@ -26,18 +26,20 @@ export const WAIT_DAYS = [1, 3, 7, 14, 30, 60, 120];
 export const STICKY = 0;
 const STICKY_WAIT_MS = 60 * 60 * 1000;
 
-/** How well a word is known, as its card shows it (VocabCard.tsx). 'new' is a word that isn't learned yet. */
-export const LEVELS = ['new', 'learning', 'familiar', 'known', 'heart'] as const;
+/** How well a word is known, as its card shows it (VocabCard.tsx). There are fewer of these than steps in WAIT_DAYS, which the learner never sees. */
+export const LEVELS = ['new', 'learning', 'familiar', 'known'] as const;
 export type Level = (typeof LEVELS)[number];
 
-/**
- * A word's level, from the wait it's on: Learning up to 3 days, Familiar up to
- * 2 weeks, Known up to 2 months, By heart after that. Two steps each, so one
- * miss often leaves it where it was.
- */
+/** The shortest wait, in days, of a familiar word and of a known one. */
+const FAMILIAR_DAYS = 7;
+const KNOWN_DAYS = 30;
+
+/** A word's level, from the wait it's on. One that isn't learned yet is new. */
 export function levelOf(state: VocabState, id: string): Level {
   const card = state.words[id];
-  return card ? LEVELS[Math.max(1, Math.ceil(card.box / 2))] : 'new';
+  if (!card) return 'new';
+  const days = card.box === STICKY ? 0 : WAIT_DAYS[card.box - 1];
+  return days >= KNOWN_DAYS ? 'known' : days >= FAMILIAR_DAYS ? 'familiar' : 'learning';
 }
 
 export interface VocabState {
