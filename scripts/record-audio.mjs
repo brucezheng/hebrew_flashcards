@@ -776,7 +776,7 @@ function whisperHe(pcm, { from, to }) {
 }
 
 /** How far a directed verse's pitches are moved, all together, until the voice follows them: in semitones, too little to hear. */
-const NUDGES = [0, 0.1, -0.1, 0.2, -0.2, 0.4, -0.4];
+const NUDGES = [0, -0.1, 0.1, -0.2, 0.2, -0.4, 0.4];
 
 /** Whether two recordings are the same, but for the faint noise that changes from one request to the next. */
 function isSame(a, b) {
