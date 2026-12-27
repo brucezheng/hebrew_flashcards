@@ -584,7 +584,7 @@ function directionOf(ref, text) {
   const wordsIn = (s) => nfc(s).split(/[ \u05BE]/).join(' ');
   if (wordsIn(phrases.map((p) => p.say).join(' ')) !== wordsIn(text)) throw new Error(`The phrases of ${ref} in scripts/verse-direction.mjs aren't the words of the verse`);
   // How it's put in words is for people, so rewording it doesn't record the verse again.
-  return phrases.map(({ say, speed, pitch, volume, pause }) => ({ say: nfc(say), speed, pitch, volume, pause }));
+  return phrases.map(({ say, speed, pitch, volume, pause, asks }) => ({ say: nfc(say), speed, pitch, volume, pause, ...(asks && { asks }) }));
 }
 
 async function load(path) {
@@ -645,13 +645,13 @@ function ssml({ text, sounds, given, verse, direction }) {
   if (direction) {
     let at = 0;
     const signed = (n) => (n < 0 ? `${n}` : `+${n}`);
-    const phrases = direction.map(({ say, speed, pitch, volume }, p) => {
+    const phrases = direction.map(({ say, speed, pitch, volume, asks }, p) => {
       const from = at;
       at += say.split(/[ \u05BE]/).length;
       const contour = pitch.map((st, i) => `(${Math.round((100 * i) / (pitch.length - 1))}%,${signed(st)}st)`).join(' ');
       const body = words.slice(from, at).map((w, i) => phoneme(w, from + i)).join(' ');
       // The comma makes the voice stop, for longer than asked: setPauses makes each pause as long as it should be.
-      return `<prosody rate="${signed(speed)}%" volume="${signed(volume)}%" contour="${contour}">${body}${p < direction.length - 1 ? ',' : '.'}</prosody>`;
+      return `<prosody rate="${signed(speed)}%" volume="${signed(volume)}%" contour="${contour}">${body}${p < direction.length - 1 ? ',' : asks ? '?' : '.'}</prosody>`;
     });
     return speak(phrases.join(' '));
   }

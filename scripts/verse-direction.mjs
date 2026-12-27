@@ -10,7 +10,7 @@
 //
 // The pitch stays close to the voice's own, and every phrase ends lower than it started:
 // a high voice, or one that ends on a rise, sounds unsure, as if it were asking. What
-// matters most is said slower and louder instead.
+// matters most is said slower and louder instead. Only a real question (Psalm 2:1) rises.
 //
 // Each phrase has:
 //   say     its words, just as the verse writes them. A verse's phrases, in order, are the verse.
@@ -20,6 +20,7 @@
 //           Azure moves it two to four times as far as it's asked to, so these are small.
 //   volume  louder or softer, in percent
 //   pause   the silence after it, in milliseconds
+//   asks    true for a verse's last phrase when the verse is a question, so the voice rises at its end
 //
 // A verse that isn't here is read with one pause, at its main one (the atnah).
 
@@ -296,8 +297,8 @@ export const VERSE_DIRECTION = {
     { say: 'תֹּאבֵד', how: 'Slow, and falls away to nothing', speed: -32, pitch: [-0.6, -0.9, -2], volume: -7, pause: 0 },
   ],
   'Psalm 2:1': [
-    { say: 'לָמָּה רָגְשׁוּ גוֹיִם', how: 'Strong and amazed. It’s a question, but it comes down', speed: -25, pitch: [0.4, 0.4, -1.1], volume: 11, pause: 480 },
-    { say: 'וּלְאֻמִּים יֶהְגּוּ־רִיק', how: 'Slower: it all comes to nothing', speed: -27, pitch: [0, -0.2, -1.6], volume: 2, pause: 0 },
+    { say: 'לָמָּה רָגְשׁוּ גוֹיִם', how: 'Strong and amazed: why?', speed: -25, pitch: [0.8, 0.3, 0.5], volume: 11, pause: 480 },
+    { say: 'וּלְאֻמִּים יֶהְגּוּ־רִיק', how: 'Slower, and up at the end: it’s a real question', speed: -27, pitch: [0, 0.1, 0.8], volume: 2, pause: 0, asks: true },
   ],
   'Psalm 2:2': [
     { say: 'יִתְיַצְּבוּ מַלְכֵי־אֶרֶץ', how: 'Hard and proud, for the kings', speed: -24, pitch: [0.2, 0.3, -0.9], volume: 8, pause: 260 },
