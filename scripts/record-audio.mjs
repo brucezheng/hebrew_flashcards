@@ -27,9 +27,11 @@
 //
 // Whole verses too: each verse Reading Practice: Genesis 1 reads, as one recording,
 // so it sounds like a verse read aloud and not words played one after another. Its
-// sounds are its words' sounds from SOUNDS, a space apart, with a | for a short
-// pause at the verse's main pause (the atnah). When each of its words starts is
-// worked out afterwards, like a word's syllables (scripts/syllable-times.py).
+// sounds are its words' sounds from SOUNDS, a space apart, with a | at the verse's
+// main pause (the atnah). How it's read, phrase by phrase (its pace, pitch, loudness
+// and pauses), is in scripts/verse-direction.mjs; a verse that isn't there is read
+// with a short pause at the |. When each of its words starts is worked out
+// afterwards, like a word's syllables (scripts/syllable-times.py).
 //
 // How each word sounds: SOUNDS below, in IPA. The voice is given the exact sounds
 // rather than left to read the vowel points, which it gets wrong for some biblical
@@ -44,6 +46,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { runnerImport } from 'vite';
+import { VERSE_DIRECTION } from './verse-direction.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const AUDIO = join(ROOT, 'public/audio');
@@ -490,8 +493,12 @@ const WHISPERED = {
 /** How long a whispered ה is, in seconds. */
 const WHISPER = 0.06;
 
-/** The pause at a verse's main pause (the atnah, between its halves), in a verse's recording. */
+/** The pause at a verse's main pause (the atnah, between its halves), in a verse with no direction of its own. */
 const VERSE_PAUSE = '250ms';
+
+/** How quiet a pause between phrases is, against the loudest moment (-36 dB), and how long it is at least, in seconds. */
+const PAUSE_LEVEL = 10 ** (-36 / 20);
+const PAUSE_MIN = 0.2;
 
 /** The words to record, by group. Each is { text: pointed Hebrew, name: a transliteration for the file name (optional) }. */
 const WORDS = {
@@ -566,6 +573,16 @@ function verseSounds(verse, soundsOf, givenFor) {
   return { sounds, given: said === sounds ? undefined : said };
 }
 
+/** How a verse is directed, a phrase at a time (scripts/verse-direction.mjs), or undefined. Its phrases have to be the verse. */
+function directionOf(ref, text) {
+  const phrases = VERSE_DIRECTION[ref];
+  if (!phrases) return undefined;
+  const wordsIn = (s) => nfc(s).split(/[ \u05BE]/).join(' ');
+  if (wordsIn(phrases.map((p) => p.say).join(' ')) !== wordsIn(text)) throw new Error(`The phrases of ${ref} in scripts/verse-direction.mjs aren't the words of the verse`);
+  // How it's put in words is for people, so rewording it doesn't record the verse again.
+  return phrases.map(({ say, speed, pitch, volume, pause }) => ({ say: nfc(say), speed, pitch, volume, pause }));
+}
+
 async function load(path) {
   const { module } = await runnerImport(path, { root: ROOT, configFile: false, logLevel: 'error' });
   return module;
@@ -614,16 +631,31 @@ function run(cmd, args, input) {
   return r.stdout;
 }
 
-/** The request for one word, or a verse: each Hebrew word in it with its own sounds, and a pause for each | in a verse's. */
-function ssml({ text, sounds, given, verse }) {
+/** The request for one word, or a verse: each Hebrew word in it with its own sounds, and a pause for each | in a verse's, or its phrases as they're directed. */
+function ssml({ text, sounds, given, verse, direction }) {
   const words = text.split(/[ \u05BE]/);
   const said = verse ? (given ?? sounds).split(' ').filter((s) => s !== '|') : given ? [given] : sounds.split(' ');
   if (words.length !== said.length) throw new Error(`SOUNDS for ${text} needs one group of sounds for each of its ${words.length} words`);
+  const phoneme = (w, i) => `<phoneme alphabet="ipa" ph="${said[i].replaceAll('+', ' ')}">${w}</phoneme>`;
+  const speak = (body) => `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="he-IL"><voice name="${VOICE}">${body}</voice></speak>`;
+  if (direction) {
+    let at = 0;
+    const signed = (n) => (n < 0 ? `${n}` : `+${n}`);
+    const phrases = direction.map(({ say, speed, pitch, volume }, p) => {
+      const from = at;
+      at += say.split(/[ \u05BE]/).length;
+      const contour = pitch.map((st, i) => `(${Math.round((100 * i) / (pitch.length - 1))}%,${signed(st)}st)`).join(' ');
+      const body = words.slice(from, at).map((w, i) => phoneme(w, from + i)).join(' ');
+      // The comma makes the voice stop, for longer than asked: setPauses makes each pause as long as it should be.
+      return `<prosody rate="${signed(speed)}%" volume="${signed(volume)}%" contour="${contour}">${body}${p < direction.length - 1 ? ',' : '.'}</prosody>`;
+    });
+    return speak(phrases.join(' '));
+  }
   const pauses = verse ? (given ?? sounds).split(' ').flatMap((s, i, all) => (s === '|' ? [all.slice(0, i).filter((x) => x !== '|').length - 1] : [])) : [];
   const body = words
-    .map((w, i) => `<phoneme alphabet="ipa" ph="${said[i].replaceAll('+', ' ')}">${w}</phoneme>${pauses.includes(i) ? `<break time="${VERSE_PAUSE}"/>` : ''}`)
+    .map((w, i) => `${phoneme(w, i)}${pauses.includes(i) ? `<break time="${VERSE_PAUSE}"/>` : ''}`)
     .join(' ');
-  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="he-IL"><voice name="${VOICE}"><prosody rate="${SPEED}">${body}</prosody></voice></speak>`;
+  return speak(`<prosody rate="${SPEED}">${body}</prosody>`);
 }
 
 /** The voice saying one word, as raw samples. Waits and tries again when Azure says it's too many at once. */
@@ -660,6 +692,32 @@ function trim(pcm, text) {
   start = Math.max(0, start - LEAD * SAMPLE_RATE);
   end = Math.min(samples, end + TAIL * SAMPLE_RATE);
   return pcm.subarray(start * 2, end * 2);
+}
+
+/**
+ * A directed verse with the pause after each phrase as long as its direction
+ * says: silence is cut from the middle of a longer one, or added to a shorter.
+ */
+function setPauses(pcm, direction, text) {
+  const step = SAMPLE_RATE / 100;
+  const levels = Array.from({ length: Math.floor(pcm.length / 2 / step) }, (_, f) => {
+    let sum = 0;
+    for (let i = f * step; i < (f + 1) * step; i++) sum += pcm.readInt16LE(i * 2) ** 2;
+    return Math.sqrt(sum / step);
+  });
+  const quiet = levels.reduce((a, b) => Math.max(a, b)) * PAUSE_LEVEL;
+  const loud = levels.flatMap((level, f) => (level > quiet ? [f] : []));
+  const gaps = loud.flatMap((f, i) => (i > 0 && (f - loud[i - 1] - 1) * step >= PAUSE_MIN * SAMPLE_RATE ? [{ from: (loud[i - 1] + 1) * step, to: f * step }] : []));
+  const wanted = direction.slice(0, -1).map((p) => Math.round((p.pause / 1000) * SAMPLE_RATE));
+  if (gaps.length !== wanted.length) throw new Error(`${text} has ${gaps.length} pauses, not the ${wanted.length} it's directed to have: join or split a phrase in scripts/verse-direction.mjs`);
+  const pieces = [];
+  let at = 0;
+  gaps.forEach(({ from, to }, i) => {
+    const kept = Math.floor(Math.min(wanted[i], to - from) / 2);
+    pieces.push(pcm.subarray(at * 2, (from + kept) * 2), Buffer.alloc(Math.max(0, wanted[i] - 2 * kept) * 2));
+    at = to - kept;
+  });
+  return Buffer.concat([...pieces, pcm.subarray(at * 2)]);
 }
 
 /** The same sound as breath: how loud it is at each pitch, in short windows, with none of the voice's hum. */
@@ -717,10 +775,36 @@ function whisperHe(pcm, { from, to }) {
   return out;
 }
 
+/** How far a directed verse's pitches are moved, all together, until the voice follows them: in semitones, too little to hear. */
+const NUDGES = [0, 0.1, -0.1, 0.2, -0.2, 0.4, -0.4];
+
+/** Whether two recordings are the same, but for the faint noise that changes from one request to the next. */
+function isSame(a, b) {
+  if (Math.abs(a.length - b.length) > 0.1 * SAMPLE_RATE * 2) return false;
+  for (let i = 0; i < Math.min(a.length, b.length) - 1; i += 2) if (Math.abs(a.readInt16LE(i) - b.readInt16LE(i)) > 4000) return false;
+  return true;
+}
+
+/**
+ * A directed verse, read with its pitches. For some verses the voice ignores
+ * every pitch it's given, and reads them as if there were none, until they're
+ * all a little higher or lower: so it's compared with a reading that has none.
+ */
+async function synthesizeDirected(word) {
+  const moved = (move) => ({ ...word, direction: word.direction.map((p) => ({ ...p, pitch: p.pitch.map(move) })) });
+  const flat = await synthesize(moved(() => 0));
+  for (const nudge of NUDGES) {
+    const sent = await synthesize(moved((st) => Number((st + nudge).toFixed(2))));
+    if (!isSame(sent, flat)) return sent;
+  }
+  throw new Error(`The voice ignores the pitches of ${word.verse}: change them a little in scripts/verse-direction.mjs`);
+}
+
 /** Record one word to public/audio/words/<file>. */
 async function record(word) {
-  const sent = await synthesize(word);
-  const pcm = trim(word.whispered ? whisperHe(sent, word.whispered) : sent, word.text);
+  const sent = await (word.direction ? synthesizeDirected(word) : synthesize(word));
+  const edited = word.whispered ? whisperHe(sent, word.whispered) : word.direction ? setPauses(sent, word.direction, word.text) : sent;
+  const pcm = trim(edited, word.text);
   const input = ['-f', 's16le', '-ar', String(SAMPLE_RATE), '-ac', '1', '-i', 'pipe:0'];
   run('ffmpeg', ['-v', 'error', '-y', ...input, '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', join(OUT, word.file)], pcm);
 }
@@ -758,7 +842,7 @@ async function main() {
       const file = await fileName(key, name);
       if (verse) {
         const said = verseSounds(verse, soundsOf, givenFor);
-        if (said.sounds) words.set(key, { text: key, ...said, verse: verse.ref, file });
+        if (said.sounds) words.set(key, { text: key, ...said, verse: verse.ref, direction: directionOf(verse.ref, key), file });
       } else if (soundsOf.has(key) || !optional) {
         words.set(key, { text: key, sounds: soundsOf.get(key), given: givenFor.get(key), whispered: whisperedIn.get(key), file });
       }
@@ -774,7 +858,7 @@ async function main() {
   const sources = readJson(SOURCES);
   const isCurrent = (w) => {
     const s = sources[w.file];
-    return s && s.text === w.text && s.sounds === w.sounds && s.given === w.given && isDeepStrictEqual(s.whispered, w.whispered) && s.voice === VOICE && s.speed === SPEED && existsSync(join(OUT, w.file));
+    return s && s.text === w.text && s.sounds === w.sounds && s.given === w.given && isDeepStrictEqual(s.whispered, w.whispered) && isDeepStrictEqual(s.direction, w.direction) && s.voice === VOICE && s.speed === SPEED && existsSync(join(OUT, w.file));
   };
 
   if (opts.list) {
@@ -807,7 +891,7 @@ async function main() {
       if (redo) {
         console.log(`recording ${w.file.padEnd(24)} ${w.text}  ${w.given ?? w.sounds}`);
         await record(w);
-        sources[w.file] = { text: w.text, sounds: w.sounds, given: w.given, whispered: w.whispered, verse: w.verse, voice: VOICE, speed: SPEED };
+        sources[w.file] = { text: w.text, sounds: w.sounds, given: w.given, whispered: w.whispered, verse: w.verse, direction: w.direction, voice: VOICE, speed: SPEED };
         recorded++;
       }
       if (existsSync(join(OUT, w.file))) manifest[w.text] = `${DIR}/${w.file}`;

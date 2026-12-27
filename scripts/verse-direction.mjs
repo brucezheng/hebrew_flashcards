@@ -1,0 +1,252 @@
+// How each verse of Reading Practice: The Creation Narrative is read aloud, a phrase
+// at a time, for scripts/record-audio.mjs: a voice left to itself reads every verse
+// the same way, whatever it says.
+//
+// Where a phrase ends follows the cantillation marks (the te'amim) of the Westminster
+// Leningrad Codex: the ones that divide a verse. Some of the slightest are left out, so
+// a phrase isn't cut into single words, and "And there was evening" has a pause of its own.
+//
+// Each phrase has:
+//   say     its words, just as the verse writes them. A verse's phrases, in order, are the verse.
+//   how     the direction, in words, for whoever listens through them
+//   speed   against the voice's own speed, in percent
+//   pitch   at its start, middle and end, in semitones above or below the voice's own.
+//           Azure moves it two to four times as far as it's asked to, so these are small.
+//   volume  louder or softer, in percent
+//   pause   the silence after it, in milliseconds
+//
+// A verse that isn't here is read with one pause, at its main one (the atnah).
+
+export const VERSE_DIRECTION = {
+  'Genesis 1:1': [
+    { say: 'בְּרֵאשִׁית', how: 'A soft start', speed: -28, pitch: [-0.6, 0.6, 0.6], volume: 0, pause: 380 },
+    { say: 'בָּרָא אֱלֹהִים', how: 'Fuller: God creates', speed: -22, pitch: [0.6, 1.8, 0.6], volume: 8, pause: 600 },
+    { say: 'אֵת הַשָּׁמַיִם', how: 'High, for the heavens', speed: -22, pitch: [0.6, 2.4, 1.2], volume: 5, pause: 300 },
+    { say: 'וְאֵת הָאָרֶץ', how: 'Low, for the earth', speed: -28, pitch: [0, -0.6, -2.4], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:2': [
+    { say: 'וְהָאָרֶץ', how: 'Plain', speed: -22, pitch: [0, 0, 0], volume: 0, pause: 130 },
+    { say: 'הָיְתָה תֹהוּ', how: 'Slow and empty', speed: -26, pitch: [-0.6, -0.6, -1.2], volume: -5, pause: 130 },
+    { say: 'וָבֹהוּ', how: 'Slower still, hollow', speed: -30, pitch: [-1.2, -1.8, -1.8], volume: -8, pause: 400 },
+    { say: 'וְחֹשֶׁךְ עַל־פְּנֵי תְהוֹם', how: 'Dark: low and hushed, then a long wait', speed: -30, pitch: [-1.2, -1.8, -3], volume: -12, pause: 750 },
+    { say: 'וְרוּחַ אֱלֹהִים', how: 'Lifts, for the Spirit of God', speed: -22, pitch: [0, 1.2, 1.2], volume: 0, pause: 320 },
+    { say: 'מְרַחֶפֶת עַל־פְּנֵי הַמָּיִם', how: 'Slow and floating, then settles', speed: -28, pitch: [1.2, 0.6, -1.2], volume: -3, pause: 0 },
+  ],
+  'Genesis 1:3': [
+    { say: 'וַיֹּאמֶר אֱלֹהִים', how: 'Plain telling, then a wait for what God says', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 400 },
+    { say: 'יְהִי אוֹר', how: 'High and firm: a command, then a long wait', speed: -26, pitch: [1.2, 1.2, 0.6], volume: 15, pause: 800 },
+    { say: 'וַיְהִי־אוֹר', how: 'Quiet: it simply happens', speed: -28, pitch: [-0.6, -0.6, -1.2], volume: -6, pause: 0 },
+  ],
+  'Genesis 1:4': [
+    { say: 'וַיַּרְא אֱלֹהִים אֶת־הָאוֹר', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 320 },
+    { say: 'כִּי־טוֹב', how: 'Warm and satisfied', speed: -27, pitch: [0.6, 1.8, -0.6], volume: 4, pause: 600 },
+    { say: 'וַיַּבְדֵּל אֱלֹהִים', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 250 },
+    { say: 'בֵּין הָאוֹר וּבֵין הַחֹשֶׁךְ', how: 'The light high, the darkness low', speed: -24, pitch: [1.8, 0.6, -2.4], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:5': [
+    { say: 'וַיִּקְרָא אֱלֹהִים לָאוֹר יוֹם', how: 'High, for the light', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 330 },
+    { say: 'וְלַחֹשֶׁךְ קָרָא לָיְלָה', how: 'Low, for the darkness', speed: -26, pitch: [-1.2, -1.8, -2.4], volume: -9, pause: 600 },
+    { say: 'וַיְהִי־עֶרֶב', how: 'Evening sinks', speed: -24, pitch: [-0.6, -1.2, -3], volume: -5, pause: 220 },
+    { say: 'וַיְהִי־בֹקֶר', how: 'Morning rises', speed: -20, pitch: [1.2, 1.8, 1.8], volume: 3, pause: 320 },
+    { say: 'יוֹם אֶחָד', how: 'The day comes to a close', speed: -25, pitch: [0.6, 0, -2.4], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:6': [
+    { say: 'וַיֹּאמֶר אֱלֹהִים', how: 'Plain telling, then a wait for what God says', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 400 },
+    { say: 'יְהִי רָקִיעַ בְּתוֹךְ הַמָּיִם', how: 'High and firm: a command', speed: -25, pitch: [1.8, 1.8, 0.6], volume: 12, pause: 500 },
+    { say: 'וִיהִי מַבְדִּיל', how: 'Rises, with more to come', speed: -20, pitch: [0.6, 1.2, 1.2], volume: 0, pause: 220 },
+    { say: 'בֵּין מַיִם לָמָיִם', how: 'Firm, coming down to finish', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:7': [
+    { say: 'וַיַּעַשׂ אֱלֹהִים אֶת־הָרָקִיעַ', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 320 },
+    { say: 'וַיַּבְדֵּל בֵּין הַמַּיִם', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 150 },
+    { say: 'אֲשֶׁר מִתַּחַת לָרָקִיעַ', how: 'Low, for the waters below', speed: -26, pitch: [-1.2, -1.8, -2.4], volume: -9, pause: 380 },
+    { say: 'וּבֵין הַמַּיִם', how: 'Rises', speed: -20, pitch: [0.6, 1.2, 1.2], volume: 0, pause: 160 },
+    { say: 'אֲשֶׁר מֵעַל לָרָקִיעַ', how: 'High, for the waters above', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 620 },
+    { say: 'וַיְהִי־כֵן', how: 'Quiet: it simply happens', speed: -28, pitch: [-0.6, -0.6, -1.2], volume: -6, pause: 0 },
+  ],
+  'Genesis 1:8': [
+    { say: 'וַיִּקְרָא אֱלֹהִים לָרָקִיעַ', how: 'Builds up to the name', speed: -20, pitch: [0.6, 1.2, 1.2], volume: 0, pause: 260 },
+    { say: 'שָׁמָיִם', how: 'The name, with weight', speed: -26, pitch: [1.2, 1.8, -0.6], volume: 5, pause: 600 },
+    { say: 'וַיְהִי־עֶרֶב', how: 'Evening sinks', speed: -24, pitch: [-0.6, -1.2, -3], volume: -5, pause: 220 },
+    { say: 'וַיְהִי־בֹקֶר', how: 'Morning rises', speed: -20, pitch: [1.2, 1.8, 1.8], volume: 3, pause: 320 },
+    { say: 'יוֹם שֵׁנִי', how: 'The day comes to a close', speed: -25, pitch: [0.6, 0, -2.4], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:9': [
+    { say: 'וַיֹּאמֶר אֱלֹהִים', how: 'Plain telling, then a wait for what God says', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 400 },
+    { say: 'יִקָּווּ הַמַּיִם מִתַּחַת הַשָּׁמַיִם', how: 'High and firm: a command', speed: -25, pitch: [1.8, 1.8, 0.6], volume: 12, pause: 180 },
+    { say: 'אֶל־מָקוֹם אֶחָד', how: 'Gathers in and comes down', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 360 },
+    { say: 'וְתֵרָאֶה הַיַּבָּשָׁה', how: 'Up again, as the land appears', speed: -25, pitch: [1.8, 1.8, 0.6], volume: 12, pause: 650 },
+    { say: 'וַיְהִי־כֵן', how: 'Quiet: it simply happens', speed: -28, pitch: [-0.6, -0.6, -1.2], volume: -6, pause: 0 },
+  ],
+  'Genesis 1:10': [
+    { say: 'וַיִּקְרָא אֱלֹהִים לַיַּבָּשָׁה', how: 'Builds up to the name', speed: -20, pitch: [0.6, 1.2, 1.2], volume: 0, pause: 200 },
+    { say: 'אֶרֶץ', how: 'The name, with weight', speed: -26, pitch: [1.2, 1.8, -0.6], volume: 5, pause: 380 },
+    { say: 'וּלְמִקְוֵה הַמַּיִם קָרָא יַמִּים', how: 'The second name, the same way', speed: -26, pitch: [1.2, 1.8, -0.6], volume: 5, pause: 600 },
+    { say: 'וַיַּרְא אֱלֹהִים', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 280 },
+    { say: 'כִּי־טוֹב', how: 'Warm and satisfied', speed: -27, pitch: [0.6, 1.8, -0.6], volume: 4, pause: 0 },
+  ],
+  'Genesis 1:11': [
+    { say: 'וַיֹּאמֶר אֱלֹהִים', how: 'Plain telling, then a wait for what God says', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 400 },
+    { say: 'תַּדְשֵׁא הָאָרֶץ דֶּשֶׁא', how: 'High and firm: a command', speed: -25, pitch: [1.8, 1.8, 0.6], volume: 12, pause: 320 },
+    { say: 'עֵשֶׂב מַזְרִיעַ זֶרַע', how: 'A list: light and even', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 300 },
+    { say: 'עֵץ פְּרִי עֹשֶׂה פְּרִי לְמִינוֹ', how: 'The list goes on', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 300 },
+    { say: 'אֲשֶׁר זַרְעוֹ־בוֹ עַל־הָאָרֶץ', how: 'Comes down to finish', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 650 },
+    { say: 'וַיְהִי־כֵן', how: 'Quiet: it simply happens', speed: -28, pitch: [-0.6, -0.6, -1.2], volume: -6, pause: 0 },
+  ],
+  'Genesis 1:12': [
+    { say: 'וַתּוֹצֵא הָאָרֶץ דֶּשֶׁא', how: 'Bright: the earth answers', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 260 },
+    { say: 'עֵשֶׂב מַזְרִיעַ זֶרַע לְמִינֵהוּ', how: 'A list: light and even', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 320 },
+    { say: 'וְעֵץ עֹשֶׂה־פְּרִי', how: 'The list goes on', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 160 },
+    { say: 'אֲשֶׁר זַרְעוֹ־בוֹ לְמִינֵהוּ', how: 'Comes down to finish', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 600 },
+    { say: 'וַיַּרְא אֱלֹהִים', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 280 },
+    { say: 'כִּי־טוֹב', how: 'Warm and satisfied', speed: -27, pitch: [0.6, 1.8, -0.6], volume: 4, pause: 0 },
+  ],
+  'Genesis 1:13': [
+    { say: 'וַיְהִי־עֶרֶב', how: 'Evening sinks', speed: -24, pitch: [-0.6, -1.2, -3], volume: -5, pause: 220 },
+    { say: 'וַיְהִי־בֹקֶר', how: 'Morning rises', speed: -20, pitch: [1.2, 1.8, 1.8], volume: 3, pause: 320 },
+    { say: 'יוֹם שְׁלִישִׁי', how: 'The day comes to a close', speed: -24, pitch: [0.6, 0, -2.4], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:14': [
+    { say: 'וַיֹּאמֶר אֱלֹהִים', how: 'Plain telling, then a wait for what God says', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 400 },
+    { say: 'יְהִי מְאֹרֹת בִּרְקִיעַ הַשָּׁמַיִם', how: 'High and firm: a command', speed: -25, pitch: [1.8, 1.8, 0.6], volume: 12, pause: 330 },
+    { say: 'לְהַבְדִּיל בֵּין הַיּוֹם וּבֵין הַלָּיְלָה', how: 'The day high, the night low', speed: -24, pitch: [1.8, 0.6, -2.4], volume: 0, pause: 600 },
+    { say: 'וְהָיוּ לְאֹתֹת וּלְמוֹעֲדִים', how: 'A list: light and even', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 300 },
+    { say: 'וּלְיָמִים וְשָׁנִים', how: 'Comes down, but not to a full stop: God is still speaking', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:15': [
+    { say: 'וְהָיוּ לִמְאוֹרֹת בִּרְקִיעַ הַשָּׁמַיִם', how: 'Rises, with more to come', speed: -20, pitch: [0.6, 1.2, 1.2], volume: 0, pause: 330 },
+    { say: 'לְהָאִיר עַל־הָאָרֶץ', how: 'Bright, for the light on the earth', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 650 },
+    { say: 'וַיְהִי־כֵן', how: 'Quiet: it simply happens', speed: -28, pitch: [-0.6, -0.6, -1.2], volume: -6, pause: 0 },
+  ],
+  'Genesis 1:16': [
+    { say: 'וַיַּעַשׂ אֱלֹהִים', how: 'Plain telling', speed: -20, pitch: [0, 0.6, 0], volume: 0, pause: 250 },
+    { say: 'אֶת־שְׁנֵי הַמְּאֹרֹת הַגְּדֹלִים', how: 'Fuller, for the two great lights', speed: -22, pitch: [0.6, 1.8, 0.6], volume: 5, pause: 600 },
+    { say: 'אֶת־הַמָּאוֹר הַגָּדֹל', how: 'High, for the greater light', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 10, pause: 160 },
+    { say: 'לְמֶמְשֶׁלֶת הַיּוֹם', how: 'Bright, for the day', speed: -20, pitch: [1.2, 0.6, 0], volume: 4, pause: 420 },
+    { say: 'וְאֶת־הַמָּאוֹר הַקָּטֹן', how: 'Low, for the lesser light', speed: -24, pitch: [-0.6, -0.6, -1.2], volume: -8, pause: 160 },
+    { say: 'לְמֶמְשֶׁלֶת הַלַּיְלָה', how: 'Lower still, for the night', speed: -24, pitch: [-1.2, -1.2, -1.8], volume: -10, pause: 450 },
+    { say: 'וְאֵת הַכּוֹכָבִים', how: 'Slow and wondering, for the stars', speed: -30, pitch: [1.2, 1.2, -1.2], volume: -4, pause: 0 },
+  ],
+  'Genesis 1:17': [
+    { say: 'וַיִּתֵּן אֹתָם אֱלֹהִים', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 220 },
+    { say: 'בִּרְקִיעַ הַשָּׁמָיִם', how: 'High, for the heavens', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 420 },
+    { say: 'לְהָאִיר עַל־הָאָרֶץ', how: 'Comes down to the earth', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:18': [
+    { say: 'וְלִמְשֹׁל בַּיּוֹם וּבַלַּיְלָה', how: 'The day high, the night low', speed: -24, pitch: [1.8, 0.6, -2.4], volume: 0, pause: 330 },
+    { say: 'וּלֲהַבְדִּיל בֵּין הָאוֹר וּבֵין הַחֹשֶׁךְ', how: 'The light high, the darkness low', speed: -24, pitch: [1.8, 0.6, -2.4], volume: 0, pause: 600 },
+    { say: 'וַיַּרְא אֱלֹהִים', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 280 },
+    { say: 'כִּי־טוֹב', how: 'Warm and satisfied', speed: -27, pitch: [0.6, 1.8, -0.6], volume: 4, pause: 0 },
+  ],
+  'Genesis 1:19': [
+    { say: 'וַיְהִי־עֶרֶב', how: 'Evening sinks', speed: -24, pitch: [-0.6, -1.2, -3], volume: -5, pause: 220 },
+    { say: 'וַיְהִי־בֹקֶר', how: 'Morning rises', speed: -20, pitch: [1.2, 1.8, 1.8], volume: 3, pause: 320 },
+    { say: 'יוֹם רְבִיעִי', how: 'The day comes to a close', speed: -25, pitch: [0.6, 0, -2.4], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:20': [
+    { say: 'וַיֹּאמֶר אֱלֹהִים', how: 'Plain telling, then a wait for what God says', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 400 },
+    { say: 'יִשְׁרְצוּ הַמַּיִם שֶׁרֶץ נֶפֶשׁ חַיָּה', how: 'Lively: a command', speed: -25, pitch: [1.8, 1.8, 0.6], volume: 12, pause: 550 },
+    { say: 'וְעוֹף יְעוֹפֵף עַל־הָאָרֶץ', how: 'Rises, as the birds fly up', speed: -20, pitch: [1.2, 1.8, 1.8], volume: 3, pause: 220 },
+    { say: 'עַל־פְּנֵי רְקִיעַ הַשָּׁמָיִם', how: 'High, across the heavens', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 0 },
+  ],
+  'Genesis 1:21': [
+    { say: 'וַיִּבְרָא אֱלֹהִים', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 200 },
+    { say: 'אֶת־הַתַּנִּינִם הַגְּדֹלִים', how: 'Slow and heavy, for the great sea creatures', speed: -28, pitch: [0, 0.6, -1.2], volume: 8, pause: 560 },
+    { say: 'וְאֵת כָּל־נֶפֶשׁ הַחַיָּה הָרֹמֶשֶׂת', how: 'A list: light and even', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 180 },
+    { say: 'אֲשֶׁר שָׁרְצוּ הַמַּיִם לְמִינֵהֶם', how: 'The list goes on', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 260 },
+    { say: 'וְאֵת כָּל־עוֹף כָּנָף לְמִינֵהוּ', how: 'High, for the birds', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 480 },
+    { say: 'וַיַּרְא אֱלֹהִים כִּי־טוֹב', how: 'Warm and satisfied', speed: -27, pitch: [0.6, 1.8, -0.6], volume: 4, pause: 0 },
+  ],
+  'Genesis 1:22': [
+    { say: 'וַיְבָרֶךְ אֹתָם אֱלֹהִים לֵאמֹר', how: 'Gentle: a blessing', speed: -26, pitch: [0.6, 1.2, 0], volume: -2, pause: 480 },
+    { say: 'פְּרוּ וּרְבוּ', how: 'Bright and glad', speed: -24, pitch: [1.2, 1.8, 0.6], volume: 10, pause: 200 },
+    { say: 'וּמִלְאוּ אֶת־הַמַּיִם בַּיַּמִּים', how: 'Rises, with more to come', speed: -20, pitch: [0.6, 1.2, 1.2], volume: 0, pause: 320 },
+    { say: 'וְהָעוֹף יִרֶב בָּאָרֶץ', how: 'High, for the birds', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 0 },
+  ],
+  'Genesis 1:23': [
+    { say: 'וַיְהִי־עֶרֶב', how: 'Evening sinks', speed: -24, pitch: [-0.6, -1.2, -3], volume: -5, pause: 220 },
+    { say: 'וַיְהִי־בֹקֶר', how: 'Morning rises', speed: -20, pitch: [1.2, 1.8, 1.8], volume: 3, pause: 320 },
+    { say: 'יוֹם חֲמִישִׁי', how: 'The day comes to a close', speed: -25, pitch: [0.6, 0, -2.4], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:24': [
+    { say: 'וַיֹּאמֶר אֱלֹהִים', how: 'Plain telling, then a wait for what God says', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 400 },
+    { say: 'תּוֹצֵא הָאָרֶץ נֶפֶשׁ חַיָּה לְמִינָהּ', how: 'High and firm: a command', speed: -25, pitch: [1.8, 1.8, 0.6], volume: 12, pause: 350 },
+    { say: 'בְּהֵמָה וָרֶמֶשׂ', how: 'A list: light and even', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 160 },
+    { say: 'וְחַיְתוֹ־אֶרֶץ לְמִינָהּ', how: 'Comes down to finish', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 650 },
+    { say: 'וַיְהִי־כֵן', how: 'Quiet: it simply happens', speed: -28, pitch: [-0.6, -0.6, -1.2], volume: -6, pause: 0 },
+  ],
+  'Genesis 1:25': [
+    { say: 'וַיַּעַשׂ אֱלֹהִים אֶת־חַיַּת הָאָרֶץ לְמִינָהּ', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 220 },
+    { say: 'וְאֶת־הַבְּהֵמָה לְמִינָהּ', how: 'A list: light and even', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 320 },
+    { say: 'וְאֵת כָּל־רֶמֶשׂ הָאֲדָמָה לְמִינֵהוּ', how: 'Comes down to finish', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 600 },
+    { say: 'וַיַּרְא אֱלֹהִים', how: 'Plain telling', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 280 },
+    { say: 'כִּי־טוֹב', how: 'Warm and satisfied', speed: -27, pitch: [0.6, 1.8, -0.6], volume: 4, pause: 0 },
+  ],
+  'Genesis 1:26': [
+    { say: 'וַיֹּאמֶר אֱלֹהִים', how: 'Plain telling, then a longer wait: something new', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 480 },
+    { say: 'נַעֲשֶׂה אָדָם', how: 'Slow and weighty', speed: -29, pitch: [0.6, 1.2, 0.6], volume: 6, pause: 230 },
+    { say: 'בְּצַלְמֵנוּ כִּדְמוּתֵנוּ', how: 'Warm, and a little higher', speed: -27, pitch: [1.2, 1.8, 0], volume: 4, pause: 620 },
+    { say: 'וְיִרְדּוּ בִדְגַת הַיָּם', how: 'A list: light and even', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 160 },
+    { say: 'וּבְעוֹף הַשָּׁמַיִם', how: 'High, for the birds', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 160 },
+    { say: 'וּבַבְּהֵמָה וּבְכָל־הָאָרֶץ', how: 'The list goes on', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 330 },
+    { say: 'וּבְכָל־הָרֶמֶשׂ הָרֹמֵשׂ עַל־הָאָרֶץ', how: 'Comes down to finish', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:27': [
+    { say: 'וַיִּבְרָא אֱלֹהִים אֶת־הָאָדָם בְּצַלְמוֹ', how: 'Slow and full: the high point of the day', speed: -26, pitch: [0.6, 1.8, 0.6], volume: 5, pause: 440 },
+    { say: 'בְּצֶלֶם אֱלֹהִים בָּרָא אֹתוֹ', how: 'Higher, with awe', speed: -27, pitch: [1.2, 2.4, 0.6], volume: 8, pause: 620 },
+    { say: 'זָכָר וּנְקֵבָה', how: 'Gentle', speed: -26, pitch: [0.6, 1.2, 0], volume: -2, pause: 300 },
+    { say: 'בָּרָא אֹתָם', how: 'Falls to a close', speed: -25, pitch: [0.6, 0, -2.4], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:28': [
+    { say: 'וַיְבָרֶךְ אֹתָם אֱלֹהִים', how: 'Gentle: a blessing', speed: -26, pitch: [0.6, 1.2, 0], volume: -2, pause: 280 },
+    { say: 'וַיֹּאמֶר לָהֶם אֱלֹהִים', how: 'Plain telling, then a wait', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 400 },
+    { say: 'פְּרוּ וּרְבוּ', how: 'Bright and glad', speed: -24, pitch: [1.2, 1.8, 0.6], volume: 10, pause: 200 },
+    { say: 'וּמִלְאוּ אֶת־הָאָרֶץ וְכִבְשֻׁהָ', how: 'Strong: a command', speed: -25, pitch: [1.8, 1.8, 0.6], volume: 12, pause: 560 },
+    { say: 'וּרְדוּ בִּדְגַת הַיָּם', how: 'A list: light and even', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 160 },
+    { say: 'וּבְעוֹף הַשָּׁמַיִם', how: 'High, for the birds', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 300 },
+    { say: 'וּבְכָל־חַיָּה הָרֹמֶשֶׂת עַל־הָאָרֶץ', how: 'Comes down to finish', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 0 },
+  ],
+  'Genesis 1:29': [
+    { say: 'וַיֹּאמֶר אֱלֹהִים', how: 'Plain telling, then a wait for what God says', speed: -20, pitch: [0.6, 0.6, -0.6], volume: 0, pause: 400 },
+    { say: 'הִנֵּה נָתַתִּי לָכֶם', how: 'Warm: a gift', speed: -27, pitch: [0.6, 1.8, -0.6], volume: 4, pause: 200 },
+    { say: 'אֶת־כָּל־עֵשֶׂב זֹרֵעַ זֶרַע', how: 'A list: light and even', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 180 },
+    { say: 'אֲשֶׁר עַל־פְּנֵי כָל־הָאָרֶץ', how: 'The list goes on', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 350 },
+    { say: 'וְאֶת־כָּל־הָעֵץ', how: 'The list goes on', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 160 },
+    { say: 'אֲשֶׁר־בּוֹ פְרִי־עֵץ זֹרֵעַ זָרַע', how: 'Comes down', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 520 },
+    { say: 'לָכֶם יִהְיֶה לְאָכְלָה', how: 'Warm: it is all for you', speed: -27, pitch: [0.6, 1.8, -0.6], volume: 4, pause: 0 },
+  ],
+  'Genesis 1:30': [
+    { say: 'וּלְכָל־חַיַּת הָאָרֶץ', how: 'A list: light and even', speed: -20, pitch: [0.6, 1.2, 0.6], volume: 0, pause: 160 },
+    { say: 'וּלְכָל־עוֹף הַשָּׁמַיִם', how: 'High, for the birds', speed: -22, pitch: [1.2, 2.4, 1.2], volume: 6, pause: 160 },
+    { say: 'וּלְכֹל רוֹמֵשׂ עַל־הָאָרֶץ', how: 'Low, for what creeps on the ground', speed: -26, pitch: [-1.2, -1.8, -2.4], volume: -9, pause: 160 },
+    { say: 'אֲשֶׁר־בּוֹ נֶפֶשׁ חַיָּה', how: 'Gentle, for the living soul', speed: -26, pitch: [0.6, 1.2, 0], volume: -2, pause: 350 },
+    { say: 'אֶת־כָּל־יֶרֶק עֵשֶׂב לְאָכְלָה', how: 'Comes down to finish', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 650 },
+    { say: 'וַיְהִי־כֵן', how: 'Quiet: it simply happens', speed: -28, pitch: [-0.6, -0.6, -1.2], volume: -6, pause: 0 },
+  ],
+  'Genesis 1:31': [
+    { say: 'וַיַּרְא אֱלֹהִים', how: 'Plain telling', speed: -20, pitch: [0, 0.6, 0], volume: 0, pause: 150 },
+    { say: 'אֶת־כָּל־אֲשֶׁר עָשָׂה', how: 'Builds', speed: -20, pitch: [0.6, 1.2, 1.2], volume: 0, pause: 380 },
+    { say: 'וְהִנֵּה־טוֹב מְאֹד', how: 'Glad: the high point of the chapter, then a long wait', speed: -26, pitch: [1.2, 3, 0], volume: 12, pause: 750 },
+    { say: 'וַיְהִי־עֶרֶב', how: 'Evening sinks', speed: -24, pitch: [0, 0, -1.8], volume: -5, pause: 220 },
+    { say: 'וַיְהִי־בֹקֶר', how: 'Morning rises', speed: -20, pitch: [0, 1.2, 1.2], volume: 3, pause: 320 },
+    { say: 'יוֹם הַשִּׁשִּׁי', how: 'The day comes to a close', speed: -26, pitch: [0.6, 0, -2.4], volume: 0, pause: 0 },
+  ],
+  'Genesis 2:1': [
+    { say: 'וַיְכֻלּוּ הַשָּׁמַיִם וְהָאָרֶץ', how: 'Calm and stately', speed: -26, pitch: [0.6, 1.2, 0], volume: 0, pause: 400 },
+    { say: 'וְכָל־צְבָאָם', how: 'Falls to a close', speed: -25, pitch: [0.6, 0, -2.4], volume: 0, pause: 0 },
+  ],
+  'Genesis 2:2': [
+    { say: 'וַיְכַל אֱלֹהִים בַּיּוֹם הַשְּׁבִיעִי', how: 'Calm', speed: -25, pitch: [0.6, 0.6, 0], volume: 0, pause: 300 },
+    { say: 'מְלַאכְתּוֹ אֲשֶׁר עָשָׂה', how: 'Comes down: the work is done', speed: -24, pitch: [0.6, 0, -1.8], volume: 0, pause: 620 },
+    { say: 'וַיִּשְׁבֹּת', how: 'Soft and slow: rest', speed: -30, pitch: [-0.6, -0.6, -1.2], volume: -6, pause: 260 },
+    { say: 'בַּיּוֹם הַשְּׁבִיעִי', how: 'Gentle', speed: -26, pitch: [0.6, 1.2, 0], volume: -2, pause: 300 },
+    { say: 'מִכָּל־מְלַאכְתּוֹ אֲשֶׁר עָשָׂה', how: 'Slows and falls away', speed: -28, pitch: [0, -0.6, -2.4], volume: -5, pause: 0 },
+  ],
+  'Genesis 2:3': [
+    { say: 'וַיְבָרֶךְ אֱלֹהִים אֶת־יוֹם הַשְּׁבִיעִי', how: 'Gentle: a blessing', speed: -26, pitch: [0.6, 1.2, 0], volume: -2, pause: 400 },
+    { say: 'וַיְקַדֵּשׁ אֹתוֹ', how: 'Hushed: it is holy', speed: -30, pitch: [-0.6, 0, -1.2], volume: -6, pause: 640 },
+    { say: 'כִּי בוֹ שָׁבַת', how: 'Soft: rest', speed: -28, pitch: [0.6, 0, -0.6], volume: -4, pause: 200 },
+    { say: 'מִכָּל־מְלַאכְתּוֹ', how: 'Soft', speed: -26, pitch: [0, 0, -0.6], volume: -2, pause: 300 },
+    { say: 'אֲשֶׁר־בָּרָא אֱלֹהִים לַעֲשׂוֹת', how: 'Slows to the end of the story', speed: -29, pitch: [0.6, 0, -3], volume: 0, pause: 0 },
+  ],
+};

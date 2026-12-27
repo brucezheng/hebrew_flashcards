@@ -41,7 +41,14 @@ It lines each recording up with its sounds using a speech model that runs on you
 
 ## Whole verses
 
-Each verse Reading Practice: The Creation Narrative reads is recorded whole too, so its verse page says it the way a verse is read aloud rather than word after word (the `verses` group in the script). A verse's sounds are its words' sounds from `SOUNDS`, so nothing needs adding for one; a word before a maqaf (עַל־פְּנֵי) is given without its stress, so the two run together, and the voice pauses briefly at the verse's main pause, between its halves (`VERSE_PAUSE`). A verse added to `src/data/phrases.ts` is recorded on the next run. Then `uv run scripts/syllable-times.py` works out when each of its words starts (`src/data/verseTimes.json`), so each word and its English light up as it's said. A verse with no recording or no times plays its words one after another.
+Each verse Reading Practice: The Creation Narrative reads is recorded whole too, so its verse page says it the way a verse is read aloud rather than word after word (the `verses` group in the script). A verse's sounds are its words' sounds from `SOUNDS`, so nothing needs adding for one; a word before a maqaf (עַל־פְּנֵי) is given without its stress, so the two run together. A verse added to `src/data/phrases.ts` is recorded on the next run. Then `uv run scripts/syllable-times.py` works out when each of its words starts (`src/data/verseTimes.json`), so each word and its English light up as it's said. A verse with no recording or no times plays its words one after another.
+
+How each verse is read is in `scripts/verse-direction.mjs`, a phrase at a time: its speed, its pitch from start to end, how loud it is, and the pause after it, with a few words on what it's going for ("High and firm: a command, then a long wait"). Phrases end where the cantillation marks (te'amim) divide the verse, and the rest follows what the verse says. A verse with no direction is read evenly, with a short pause at its main one, between its halves (`VERSE_PAUSE`).
+
+Changing a phrase's numbers records its verse again on the next run; changing only the words that describe it doesn't. Azure takes these as hints rather than orders, so the script checks two things:
+
+- **Pauses.** Avri stops for about 450 ms at a comma whatever it's asked, so the script sets each pause itself, by cutting or adding silence (`setPauses`). It stops with an error if the recording doesn't have as many pauses as the verse has phrases to part.
+- **Pitch.** In some verses Avri ignores every pitch it's given. The script compares each verse with a flat reading, and if they're the same it moves all the pitches by a tenth of a semitone or so until it follows them (`synthesizeDirected`).
 
 ## Changing the voice
 

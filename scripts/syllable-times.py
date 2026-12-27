@@ -114,6 +114,23 @@ def starts_of(model, vocab, file, groups):
     return [round(max(0, starts[i] * frame - len(SILENCE) / RATE), 2) for i in starts_group]
 
 
+def after_pauses(file, starts, direction):
+    """A directed verse's word times, with none of its phrases starting before the pause ahead of it is
+    over: the model sometimes puts a word that starts with a soft sound (עֵץ) in the silence, or before it."""
+    audio = samples(WORDS / file)
+    step = RATE // 100
+    levels = np.sqrt(np.mean(audio[: len(audio) // step * step].reshape(-1, step) ** 2, axis=1))
+    # The same level as setPauses in scripts/record-audio.mjs.
+    loud = np.flatnonzero(levels > levels.max() * 10 ** (-36 / 20))
+    pauses = sorted(zip(loud, loud[1:]), key=lambda p: p[0] - p[1])[: len(direction) - 1]
+    starts = list(starts)
+    word = 0
+    for phrase, (_, end) in zip(direction, sorted(pauses)):
+        word += len(re.split("[ \u05BE]", phrase["say"]))
+        starts[word] = max(starts[word], round(float(end) * step / RATE, 2))
+    return starts
+
+
 def write(path, times):
     lines = [f"  {json.dumps(w, ensure_ascii=False)}: {json.dumps(t)}" for w, t in sorted(times.items())]
     path.write_text("{\n" + ",\n".join(lines) + "\n}\n", "utf8")
@@ -128,7 +145,8 @@ def main():
         if source.get("verse"):
             # A verse: when each of its words starts. Its sounds are its words', a space apart, with a | at a pause.
             words = [w.split(".") for w in source["sounds"].split(" ") if w != "|"]
-            verse_times[source["text"]] = starts_of(model, vocab, file, words)
+            starts = starts_of(model, vocab, file, words)
+            verse_times[source["text"]] = after_pauses(file, starts, source["direction"]) if source.get("direction") else starts
             print(source["verse"], verse_times[source["text"]])
             continue
         if source["text"] not in wanted:
