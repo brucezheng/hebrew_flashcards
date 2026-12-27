@@ -59,7 +59,7 @@ import { speaker } from '../audio/speaker';
 import { syllableAt } from '../audio/syllableTimes';
 import type { DemoProps } from './demos';
 import { He, PlayButton, RedVowel } from './Hebrew';
-import { CheckIcon, FeedbackSheet, Question, QuestionRun, Tile, Tiles, YoursLabel } from './Question';
+import { CheckIcon, FeedbackSheet, Question, QuestionRun, Tile, TileMark, Tiles, YoursLabel } from './Question';
 import { demoWordItem } from './SightReadingDemo';
 import { isTypingTarget } from './StudySession';
 import { feedbackHead } from './TranslitAnswer';
@@ -89,16 +89,7 @@ export function SyllableRow({ syllables, saying = null, plain = false, marks }: 
             <li key={i} className={`syllable ${state}${saying !== null && saying !== i ? ' unsaid' : ''}`} data-state={state} aria-label={`${s.form}, ${s.translit}${state === 'plain' ? '' : state === 'right' ? ': read right' : mark ? `: you typed ${mark}` : ': look at this one again'}`}>
               <He className="syllable-he">{s.form}</He>
               <span className="syllable-translit">{s.translit}</span>
-              {state === 'right' && (
-                <span className="breakdown-mark" aria-hidden="true">
-                  ✓
-                </span>
-              )}
-              {mark && (
-                <span className="breakdown-typed" dir="ltr" aria-hidden="true">
-                  {mark}
-                </span>
-              )}
+              <TileMark state={state === 'right' ? 'right' : mark ? 'yours' : ''} yours={mark} />
             </li>
           );
         })}

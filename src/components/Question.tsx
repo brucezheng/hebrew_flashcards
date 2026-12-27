@@ -28,8 +28,8 @@ export interface Progress {
   fraction: number;
 }
 
-/** The bar over a run of questions, with its count beside it. */
-export function RunProgress({ current, total, fraction }: Progress) {
+/** The bar over a run of questions, with its count beside it, then `end`: a small button or two, if the run has any (sound, help). */
+export function RunProgress({ current, total, fraction, end }: Progress & { end?: ReactNode }) {
   return (
     <div className="run-progress">
       <div className="run-bar" aria-hidden="true">
@@ -38,6 +38,7 @@ export function RunProgress({ current, total, fraction }: Progress) {
       <span className="count" data-testid="progress">
         {current} / {total}
       </span>
+      {end}
     </div>
   );
 }
@@ -45,12 +46,12 @@ export function RunProgress({ current, total, fraction }: Progress) {
 /**
  * A run of questions. `label` is the practice's name, for screen readers: it
  * isn't shown. `wide` lets the questions use the whole column, for one that
- * needs the room (a verse).
+ * needs the room (a verse). `end` goes after the count (RunProgress).
  */
-export function QuestionRun({ label, progress, wide = false, className = '', children, ...rest }: { label: string; progress: Progress; wide?: boolean } & HTMLAttributes<HTMLDivElement>) {
+export function QuestionRun({ label, progress, end, wide = false, className = '', children, ...rest }: { label: string; progress: Progress; end?: ReactNode; wide?: boolean } & HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={`session lesson question-run ${wide ? 'wide-run' : ''} ${className}`} role="group" aria-label={label} {...rest}>
-      <RunProgress {...progress} />
+      <RunProgress {...progress} end={end} />
       {children}
     </div>
   );
@@ -117,7 +118,8 @@ export interface Feedback {
  * ending with the way on. It's as tall as what it says, up to about two thirds
  * of the screen: past that it scrolls, with the way on still at its foot. Put it
  * right after the answers: the page moves up, if it can, so they stay in sight
- * over it, and moves back once it's gone.
+ * over it, and moves back once it's gone. With `keep`, that's what stays in
+ * sight instead (the word it's about), and again each time it's another one.
  */
 export function FeedbackSheet({
   result,
@@ -127,6 +129,7 @@ export function FeedbackSheet({
   onContinue,
   continueLabel = 'Continue',
   continueRef,
+  keep,
   testId = 'lesson-feedback',
 }: Feedback & {
   /** Something that isn't about the answer (a tip), after the explanation. */
@@ -134,6 +137,7 @@ export function FeedbackSheet({
   onContinue: () => void;
   continueLabel?: ReactNode;
   continueRef?: Ref<HTMLButtonElement>;
+  keep?: HTMLElement | null;
   testId?: string;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
@@ -145,17 +149,23 @@ export function FeedbackSheet({
     if (body.current) setScrolls(body.current.scrollHeight > body.current.clientHeight + 1);
   });
 
+  /** Where the page was before it moved for the sheet. */
+  const before = useRef<number | null>(null);
   useLayoutEffect(() => {
-    const end = after.current;
-    const el = sheet.current;
-    if (!end || !el) return;
-    const before = window.scrollY;
-    const by = scrollToClear(end, el);
-    if (by <= 0) return;
+    if (!after.current || !sheet.current) return;
+    const by = keep ? scrollToShow(keep, sheet.current) : Math.max(0, scrollToClear(after.current, sheet.current));
+    if (by === 0) return;
+    before.current ??= window.scrollY;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     window.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
-    return () => window.scrollTo({ top: before, behavior: 'instant' });
-  }, []);
+  }, [keep]);
+  useLayoutEffect(
+    () => () => {
+      if (before.current !== null) window.scrollTo({ top: before.current, behavior: 'instant' });
+      before.current = null;
+    },
+    [],
+  );
 
   return (
     <>
@@ -179,14 +189,23 @@ export function FeedbackSheet({
 /** The gap left between the answers and the sheet, and over them. */
 const CLEAR = 12;
 
+/** Where the sheet's top comes to rest, not where its way in has it now. */
+const restingTop = (sheet: HTMLElement) => window.innerHeight - parseFloat(getComputedStyle(sheet).bottom || '0') - sheet.offsetHeight;
+
+/** How far to scroll, up or down, so that `el` is between the top of the screen and the sheet: its top, if it doesn't all fit. */
+function scrollToShow(el: HTMLElement, sheet: HTMLElement): number {
+  const { top, bottom } = el.getBoundingClientRect();
+  const over = top - CLEAR;
+  return over < 0 ? over : Math.min(over, Math.max(0, bottom + CLEAR - restingTop(sheet)));
+}
+
 /**
  * How far to scroll so that what comes before `end` is clear of the sheet. When
  * there isn't room for all of it, the answers that matter are (the right one and
  * the learner's own), or as many as fit from the top.
  */
 function scrollToClear(end: HTMLElement, sheet: HTMLElement): number {
-  // Where it comes to rest, not where its way in has it now.
-  const top = window.innerHeight - parseFloat(getComputedStyle(sheet).bottom || '0') - sheet.offsetHeight;
+  const top = restingTop(sheet);
   const under = end.getBoundingClientRect().top + CLEAR - top;
   const marked = [...(end.parentElement?.querySelectorAll('.option.right, .option.yours, .word-entry, .answer-box') ?? [])].map((el) => el.getBoundingClientRect());
   if (marked.length === 0) return under;
@@ -241,7 +260,6 @@ export function Tiles({ label, children, testId }: { label: string; children: Re
  * all of it to a screen reader.
  */
 export function Tile({ hebrew, reads, detail, state, yours, label, title }: { hebrew: ReactNode; reads: ReactNode; detail?: ReactNode; state: '' | 'right' | 'yours'; yours?: ReactNode; label: string; title?: string }) {
-  const [before, afterTyped] = ui('quiz.tile-yours').text.trim().split('{typed}');
   return (
     <li className={`tile ${state}`} data-state={state === 'yours' ? 'missed' : state || 'shown'} aria-label={label} title={title}>
       <He>{hebrew}</He>
@@ -253,18 +271,27 @@ export function Tile({ hebrew, reads, detail, state, yours, label, title }: { he
           {detail}
         </span>
       )}
-      {state === 'right' && (
-        <span className="tile-mark" aria-hidden="true">
-          <CheckIcon />
-        </span>
-      )}
-      {state === 'yours' && (
-        <span className="tile-yours" dir="ltr" aria-hidden="true">
-          {before}
-          {yours}
-          {afterTyped}
-        </span>
-      )}
+      <TileMark state={state} yours={yours} />
     </li>
+  );
+}
+
+/** Under a tile: a check, or "you: h". What it stands for is in the tile's own label. */
+export function TileMark({ state, yours }: { state: '' | 'right' | 'yours'; yours?: ReactNode }) {
+  if (state === '') return null;
+  if (state === 'right') {
+    return (
+      <span className="tile-mark" aria-hidden="true">
+        <CheckIcon />
+      </span>
+    );
+  }
+  const [before, after] = ui('quiz.tile-yours').text.trim().split('{typed}');
+  return (
+    <span className="tile-yours" dir="ltr" aria-hidden="true">
+      {before}
+      {yours}
+      {after}
+    </span>
   );
 }

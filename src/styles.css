@@ -8065,8 +8065,9 @@ a.dev-link {
 }
 
 .syllable.missed {
-  border-color: var(--again);
-  background: color-mix(in srgb, var(--again) 10%, var(--surface));
+  border-color: var(--muted);
+  border-style: dashed;
+  background: var(--surface-2);
 }
 
 .syllable-he {
