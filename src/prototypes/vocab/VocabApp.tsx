@@ -20,14 +20,15 @@ import { speaker } from '../../audio/speaker';
 import { Confetti } from '../../components/Confetti';
 import { He, PlayButton } from '../../components/Hebrew';
 import { CopyEditToggle } from '../../copy/editor';
-import { Markdown } from '../../copy/Markdown';
+import { Markdown, RichText } from '../../copy/Markdown';
 import { shuffle } from '../../engine/srs';
 import { loadState } from '../../engine/storage';
 import { protoCopy } from './copy';
-import { ElohimPractice } from './Practice';
+import { Questions } from './Practice';
 import { Review } from './Review';
-import { dueWords, EMPTY, grade, learn, parseVocab, STORE_KEY, whenDue, type VocabState } from './store';
-import { ELOHIM, ELOHIM_VIDEO, SAMPLE_WORDS, VERSE, VERSE_TEXT, wordById } from './words';
+import { dueWords, EMPTY, grade, learn, needsTranslit, parseVocab, STAGES, STORE_KEY, whenDue, type Stage, type VocabState } from './store';
+import { GlossedVerse, TranslitLine, TranslitShown, useTranslitShown } from './translit';
+import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, verseText, wordById } from './words';
 import './vocab.css';
 
 const BASE = '/prototype/vocab';
@@ -60,8 +61,8 @@ function load(): VocabState {
 export default function VocabApp() {
   const [path, go] = usePath();
   const [state, setState] = useState(load);
-  // The learner's own settings, read only.
-  const [settings] = useState(() => loadState().settings);
+  // The learner's own settings and lessons done, read only.
+  const [{ settings, lessons }] = useState(loadState);
   useEffect(() => {
     speaker.rate = settings.speechRate;
   }, [settings]);
@@ -97,7 +98,9 @@ export default function VocabApp() {
   else if (screen === 'elohim/card') shown = <WordCard autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
     shown = (
-      <ElohimPractice
+      <Questions
+        label="Elohim · practice"
+        questions={ELOHIM_QUESTIONS}
         autoPlay={settings.autoPlay}
         onDone={() => {
           setState((s) => learn(s, [ELOHIM.id], Date.now()));
@@ -120,6 +123,9 @@ export default function VocabApp() {
   else if (screen === 'practice')
     shown = <Review key="practice" practice state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onGrade={() => {}} onHome={home} />;
   else shown = <Home state={state} setState={setState} go={go} />;
+  // Home has it among its controls; every other screen has it at the bottom right, to compare the two in place.
+  const onHome = !SCREENS.has(screen);
+  const setStage = (stage: Stage) => setState((s) => ({ ...s, stage }));
 
   return (
     <div className="app vocab">
@@ -132,13 +138,33 @@ export default function VocabApp() {
           Back to the app
         </a>
       </header>
-      <main>{shown}</main>
-      {import.meta.env.DEV && (
-        <div className="dev-chips">
-          <CopyEditToggle />
-        </div>
-      )}
+      <main>
+        <TranslitShown value={needsTranslit(state.stage, lessons)}>{shown}</TranslitShown>
+      </main>
+      <div className="dev-chips">
+        {!onHome && <StagePicker stage={state.stage} onChange={setStage} className="dev-chip" />}
+        {import.meta.env.DEV && <CopyEditToggle />}
+      </div>
     </div>
+  );
+}
+
+/** The prototype's screens other than its Home, by their address after BASE. */
+const SCREENS = new Set(['elohim', 'elohim/card', 'elohim/practice', 'elohim/done', 'review', 'practice']);
+
+/** How far through the course the learner is, for trying the prototype as someone at another point in it. */
+function StagePicker({ stage, onChange, className = '' }: { stage: Stage; onChange: (stage: Stage) => void; className?: string }) {
+  return (
+    <label className={`vocab-stage ${className}`}>
+      {vocab('stage').text}
+      <select value={stage} onChange={(e) => onChange(e.target.value as Stage)} data-testid="stage">
+        {STAGES.map((s) => (
+          <option key={s} value={s}>
+            {vocab(`stage-${s}`).text}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -165,6 +191,7 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
     .filter(wordById)
     .sort((a, b) => state.words[a].due - state.words[b].due);
   const learned = !!state.words[ELOHIM.id];
+  const translit = useTranslitShown();
   return (
     <div className="home" data-testid="vocab-home">
       <h2 className="home-title">{vocab('title').text}</h2>
@@ -173,7 +200,7 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
         <VocabLink to={`${BASE}/${ELOHIM.id}`} go={go} className="home-card">
           <span className="home-card-label">Word lesson</span>
           <span className="home-card-title">
-            <He>{ELOHIM.hebrew}</He> <span className="vocab-tile-translit">{ELOHIM.translit}</span>
+            <He>{ELOHIM.hebrew}</He> {translit && <span className="vocab-tile-translit">{ELOHIM.translit}</span>}
           </span>
           <span className="home-card-status">Video, word card, a few questions</span>
           <span className="home-card-go">{learned ? 'Do it again' : 'Start'}</span>
@@ -213,7 +240,7 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
                 <He className="vocab-words-he">{w.hebrew}</He>
                 <span className="vocab-words-text">
                   <strong>{w.meaning}</strong>
-                  <span className="translit">{w.translit}</span>
+                  {translit && <span className="translit">{w.translit}</span>}
                 </span>
                 <span className="vocab-words-due">{when === 'today' ? 'Ready to review' : `Review ${when}`}</span>
                 <PlayButton text={w.hebrew} label={`Say ${w.translit}`} />
@@ -225,6 +252,7 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
 
       <section className="vocab-controls" aria-label="Prototype controls">
         <Markdown copy={vocab('controls')} className="small muted" />
+        <StagePicker stage={state.stage} onChange={(stage) => setState((s) => ({ ...s, stage }))} />
         <div className="row">
           <button type="button" onClick={() => setState((s) => ({ ...s, daysAhead: s.daysAhead + 1 }))}>
             Skip ahead a day
@@ -232,7 +260,7 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
           <button type="button" onClick={() => setState((s) => learn(s, SAMPLE_WORDS.map((w) => w.id), Date.now()))}>
             Add {SAMPLE_WORDS.length} sample words
           </button>
-          <button type="button" onClick={() => setState(() => EMPTY)}>
+          <button type="button" onClick={() => setState((s) => ({ ...EMPTY, stage: s.stage }))}>
             Start over
           </button>
         </div>
@@ -304,7 +332,7 @@ function WordCard({ autoPlay, onBack, onNext }: { autoPlay: boolean; onBack: () 
           <He className="vocab-card-he">{ELOHIM.hebrew}</He>
           <PlayButton text={ELOHIM.hebrew} />
         </div>
-        <p className="vocab-card-translit">{ELOHIM.translit}</p>
+        <TranslitLine text={ELOHIM.translit} />
         <p className="vocab-card-meaning">{ELOHIM.meaning}</p>
         <p className="muted vocab-card-also">also {ELOHIM.also}</p>
         <p className="vocab-facts">
@@ -313,19 +341,10 @@ function WordCard({ autoPlay, onBack, onNext }: { autoPlay: boolean; onBack: () 
         </p>
         <div className="card-back">
           <p className="vocab-verse-ref">
-            {VERSE.reference} <PlayButton text={VERSE_TEXT} label={`Play ${VERSE.reference}`} />
+            {ELOHIM.verse.reference} <PlayButton text={verseText(ELOHIM.verse)} label={`Play ${ELOHIM.verse.reference}`} />
           </p>
-          <p className="vocab-verse">
-            <He>
-              {VERSE.words.map((w, i) => (
-                <span key={i}>
-                  {i > 0 && ' '}
-                  {w.hebrew === ELOHIM.hebrew ? <mark>{w.hebrew}</mark> : w.hebrew}
-                </span>
-              ))}
-            </He>
-          </p>
-          <Markdown copy={elohim('Verse')} className="vocab-verse-english" />
+          <GlossedVerse verse={ELOHIM.verse} mark={ELOHIM.hebrew} />
+          <RichText text={`"${ELOHIM.verse.english}"`} className="vocab-verse-english" />
           <Markdown copy={elohim('Card note')} className="note" />
         </div>
       </div>
@@ -343,6 +362,7 @@ function Done({ state, onAgain, onHome }: { state: VocabState; onAgain: () => vo
         <He>{ELOHIM.hebrew}</He>
         <PlayButton text={ELOHIM.hebrew} />
       </div>
+      <TranslitLine text={ELOHIM.translit} />
       <Markdown copy={elohim('Complete')} className="prose lesson-complete-text" />
       {state.words[ELOHIM.id] && <p className="muted">Next review: {whenDue(state, ELOHIM.id, Date.now())}</p>}
       <div className="row">

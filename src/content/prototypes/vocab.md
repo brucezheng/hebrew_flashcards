@@ -46,15 +46,7 @@ True or false?
 
 ## ask-verse
 
-Here's the first verse of the Bible, read from right to left. Tap the word that means "God".
-
-## recall-meaning
-
-Do you remember what this means?
-
-## recall-word
-
-How do you say this in Hebrew?
+This is {verse}, read from right to left. Tap the word that means "{meaning}".
 
 ## review-done
 
@@ -63,3 +55,19 @@ That's all your words for now. Nice work coming back to them.
 ## controls
 
 Prototype controls. Only this prototype's words change, and only in this browser.
+
+## stage
+
+Learner's progress
+
+## stage-own
+
+My real progress
+
+## stage-learning
+
+Before Full Sight Reading
+
+## stage-reads
+
+Full Sight Reading done
