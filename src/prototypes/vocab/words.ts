@@ -5,6 +5,7 @@
 
 import { MAQAF } from '../../engine/phraseReading';
 import { shuffle } from '../../engine/srs';
+import type { Reading } from './store';
 
 export interface VerseWord {
   hebrew: string;
@@ -36,6 +37,8 @@ export interface VocabWord {
 
 /** A word that's learned and reviewed. */
 export interface LearnedWord extends VocabWord {
+  /** What kind of word it is, and anything else as short, for its card. */
+  facts: string[];
   /** Where the review asks for it to be found. It's in there spelled just like `hebrew`, maybe more than once. */
   verse: Verse;
 }
@@ -124,16 +127,17 @@ export const ELOHIM: LearnedWord = {
   hebrew: 'אֱלֹהִים',
   translit: 'elohim',
   meaning: 'God / spiritual being(s)',
+  facts: ['noun', 'about 2,600 times in the Hebrew Bible'],
   verse: GENESIS_1_1,
 };
 
 export const SAMPLE_WORDS: LearnedWord[] = [
-  { id: 'erets', hebrew: 'אֶרֶץ', translit: 'erets', meaning: 'earth', also: 'land', verse: GENESIS_1_10 },
-  { id: 'or', hebrew: 'אוֹר', translit: 'or', meaning: 'light', verse: GENESIS_1_3 },
-  { id: 'tov', hebrew: 'טוֹב', translit: 'tov', meaning: 'good', verse: GENESIS_1_4 },
-  { id: 'yom', hebrew: 'יוֹם', translit: 'yom', meaning: 'day', verse: dayEnds('Genesis 1:13', 'a third day', { hebrew: 'שְׁלִישִׁי', translit: 'shelishi', meaning: 'third' }) },
-  { id: 'erev', hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening', verse: dayEnds('Genesis 1:19', 'a fourth day', { hebrew: 'רְבִיעִי', translit: "revi'i", meaning: 'fourth' }) },
-  { id: 'bara', hebrew: 'בָּרָא', translit: 'bara', meaning: 'he created', verse: GENESIS_1_1 },
+  { id: 'erets', hebrew: 'אֶרֶץ', translit: 'erets', meaning: 'earth', also: 'land', facts: ['noun'], verse: GENESIS_1_10 },
+  { id: 'or', hebrew: 'אוֹר', translit: 'or', meaning: 'light', facts: ['noun'], verse: GENESIS_1_3 },
+  { id: 'tov', hebrew: 'טוֹב', translit: 'tov', meaning: 'good', facts: ['adjective'], verse: GENESIS_1_4 },
+  { id: 'yom', hebrew: 'יוֹם', translit: 'yom', meaning: 'day', facts: ['noun'], verse: dayEnds('Genesis 1:13', 'a third day', { hebrew: 'שְׁלִישִׁי', translit: 'shelishi', meaning: 'third' }) },
+  { id: 'erev', hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening', facts: ['noun'], verse: dayEnds('Genesis 1:19', 'a fourth day', { hebrew: 'רְבִיעִי', translit: "revi'i", meaning: 'fourth' }) },
+  { id: 'bara', hebrew: 'בָּרָא', translit: 'bara', meaning: 'he created', facts: ['verb'], verse: GENESIS_1_1 },
 ];
 
 /** The words that can be learned and reviewed. */
@@ -157,6 +161,8 @@ export type VocabQuestion = { word: string } & (
   /** `index`: which of the "## Quiz" questions in the word's copy file. */
   | { kind: 'true-false'; index: number }
   | { kind: 'verse' }
+  /** To type out (ReadWord.tsx). */
+  | { kind: 'read'; how: Reading }
 );
 
 /**
@@ -175,16 +181,18 @@ export const ELOHIM_QUESTIONS: VocabQuestion[] = [
 export const REVIEW_CHOICES = 4;
 
 /**
- * A review's questions: what each word means, then each word again, to be found
- * in its verse. The other meanings to pick from are words the learner has
- * (`mine`), then any others.
+ * A review's questions: each word to read, if the learner is ready for that
+ * (`reading`), then what each means, then each again, to be found in its verse.
+ * Reading comes first, since the answers after it say how the word sounds. The
+ * other meanings to pick from are words the learner has (`mine`), then any others.
  */
-export function reviewQuestions(ids: string[], mine: string[], random: () => number = Math.random): VocabQuestion[] {
+export function reviewQuestions(ids: string[], mine: string[], reading: Reading | null = null, random: () => number = Math.random): VocabQuestion[] {
   const all = [...WORDS, ...OTHER_WORDS].map((w) => w.id);
   const options = (id: string) => {
     const others = all.filter((o) => o !== id);
     const known = (o: string) => mine.includes(o);
     return [id, ...shuffle(others.filter(known), random), ...shuffle(others.filter((o) => !known(o)), random)].slice(0, REVIEW_CHOICES);
   };
-  return [...ids.map((word): VocabQuestion => ({ kind: 'meaning', word, options: options(word) })), ...ids.map((word): VocabQuestion => ({ kind: 'verse', word }))];
+  const read = reading ? ids.map((word): VocabQuestion => ({ kind: 'read', word, how: reading })) : [];
+  return [...read, ...ids.map((word): VocabQuestion => ({ kind: 'meaning', word, options: options(word) })), ...ids.map((word): VocabQuestion => ({ kind: 'verse', word }))];
 }

@@ -27,4 +27,4 @@ A title, not a name. It's the third word of the Bible.
 
 ## Complete
 
-You know אֱלֹהִים `elohim` "God / spiritual being(s)"! It's in your words now, and it'll come back for a quick review, a little further apart each time, so it sticks.
+It's in your words now, and it'll come back for a quick review, a little further apart each time, so it sticks.

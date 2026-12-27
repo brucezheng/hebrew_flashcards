@@ -1,5 +1,6 @@
 // A run of questions about words (VocabQuestion in words.ts): what a word
-// means, which word you hear, true or false, and finding it in a verse. The
+// means, which word you hear, true or false, finding it in a verse, and typing
+// it out (ReadWord.tsx). The
 // word lesson's practice and the review (Review.tsx) both ask them. As in the
 // app's lessons, a missed one quietly comes back later, every miss shows the
 // answer and what was picked instead, and nothing is scored.
@@ -14,6 +15,7 @@ import { MAQAF } from '../../engine/phraseReading';
 import { answerQuiz, parseTrueFalse, startQuiz, type TrueFalse } from '../../engine/quiz';
 import { shuffle } from '../../engine/srs';
 import { protoCopy } from './copy';
+import { ReadWord } from './ReadWord';
 import { Glossed, TranslitLine } from './translit';
 import { choiceById, ELOHIM, verseText, wordById, type LearnedWord, type VocabQuestion } from './words';
 
@@ -47,7 +49,8 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
   // A question's options are in a new order each time it's asked.
   const options = useMemo(() => optionsOf(question, word, trueFalse), [question, word, trueFalse, answered]);
   const right = chosen !== null && options[chosen].right;
-  const audio = question.kind === 'true-false' ? null : question.kind === 'verse' ? verseText(word.verse) : word.hebrew;
+  // Reading a word plays it itself, once it's read.
+  const audio = question.kind === 'true-false' || question.kind === 'read' ? null : question.kind === 'verse' ? verseText(word.verse) : word.hebrew;
 
   // Hear the word with its question, and the verse once it's found (hearing it first would be no help).
   const verseDone = question.kind === 'verse' && chosen !== null;
@@ -61,9 +64,9 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
     onAnswer?.(question, options[i].right);
   };
 
-  const next = () => {
+  const next = (wasRight = right) => {
     speaker.stop();
-    const after = answerQuiz(quiz, right);
+    const after = answerQuiz(quiz, wasRight);
     if (after.queue.length === 0) return onDone();
     setQuiz(after);
     setChosen(null);
@@ -104,64 +107,79 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
         <div style={{ width: `${100 * fraction}%` }} />
       </div>
       {note}
-      <div className="card quiz-card vocab-question">
-        {question.kind === 'verse' ? (
-          <RichText text={vocab('ask-verse').text.replace('{verse}', word.verse.reference).replace('{meaning}', word.meaning)} className="quiz-prompt" />
-        ) : (
-          <Markdown copy={vocab(`ask-${question.kind}`)} className="quiz-prompt" />
-        )}
-        {question.kind === 'meaning' && (
-          <>
-            <div className="card-front vocab-question-word">
-              <He className="quiz-word">{word.hebrew}</He>
-              <PlayButton text={word.hebrew} />
-            </div>
-            <TranslitLine text={word.translit} />
-          </>
-        )}
-        {question.kind === 'listen' && (
-          <div className="vocab-listen">
-            <PlayButton text={word.hebrew} label="Play the word" />
+      {question.kind === 'read' ? (
+        <ReadWord
+          key={answered}
+          word={word}
+          how={question.how}
+          autoPlay={autoPlay}
+          onDone={(wasRight) => {
+            onAnswer?.(question, wasRight);
+            next(wasRight);
+          }}
+        />
+      ) : (
+        <>
+          <div className="card quiz-card vocab-question">
+            {question.kind === 'verse' ? (
+              <RichText text={vocab('ask-verse').text.replace('{verse}', word.verse.reference).replace('{meaning}', word.meaning)} className="quiz-prompt" />
+            ) : (
+              <Markdown copy={vocab(`ask-${question.kind}`)} className="quiz-prompt" />
+            )}
+            {question.kind === 'meaning' && (
+              <>
+                <div className="card-front vocab-question-word">
+                  <He className="quiz-word">{word.hebrew}</He>
+                  <PlayButton text={word.hebrew} />
+                </div>
+                <TranslitLine text={word.translit} />
+              </>
+            )}
+            {question.kind === 'listen' && (
+              <div className="vocab-listen">
+                <PlayButton text={word.hebrew} label="Play the word" />
+              </div>
+            )}
+            {trueFalse && <RichText key={trueFalse.statement} text={trueFalse.statement} className="tf-statement" />}
+            {question.kind === 'verse' ? (
+              <div className="vocab-verse-options" dir="rtl">
+                {buttons}
+              </div>
+            ) : (
+              <div className={`options ${question.kind === 'listen' ? 'options-letters' : ''}`}>{buttons}</div>
+            )}
+            {chosen !== null && (
+              <>
+                <div className="actions">
+                  <button type="button" className="primary wide" onClick={() => next()}>
+                    Continue <kbd>Enter</kbd>
+                  </button>
+                </div>
+                <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="feedback" role="status">
+                  <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
+                  {trueFalse ? (
+                    <>
+                      {!right && <p>It's {trueFalse.answer ? 'true' : 'false'}.</p>}
+                      <RichText text={trueFalse.explanation} className="note" />
+                    </>
+                  ) : (
+                    <Explain word={word} picked={right ? undefined : options[chosen].word} verse={question.kind === 'verse'} />
+                  )}
+                </div>
+              </>
+            )}
           </div>
-        )}
-        {trueFalse && <RichText key={trueFalse.statement} text={trueFalse.statement} className="tf-statement" />}
-        {question.kind === 'verse' ? (
-          <div className="vocab-verse-options" dir="rtl">
-            {buttons}
-          </div>
-        ) : (
-          <div className={`options ${question.kind === 'listen' ? 'options-letters' : ''}`}>{buttons}</div>
-        )}
-        {chosen !== null && (
-          <>
-            <div className="actions">
-              <button type="button" className="primary wide" onClick={next}>
-                Continue <kbd>Enter</kbd>
-              </button>
-            </div>
-            <div className={`feedback ${right ? 'right' : 'wrong'}`} data-testid="feedback" role="status">
-              <p className="feedback-head">{right ? 'Correct' : 'Not quite'}</p>
-              {trueFalse ? (
-                <>
-                  {!right && <p>It's {trueFalse.answer ? 'true' : 'false'}.</p>}
-                  <RichText text={trueFalse.explanation} className="note" />
-                </>
-              ) : (
-                <Explain word={word} picked={right ? undefined : options[chosen].word} verse={question.kind === 'verse'} />
-              )}
-            </div>
-          </>
-        )}
-      </div>
-      <p className="keys-hint">
-        <kbd>1</kbd>–<kbd>{Math.min(options.length, MAX_KEYS)}</kbd> answer · <kbd>Enter</kbd> continue ·{' '}
-        {audio && (
-          <>
-            <kbd>S</kbd> audio ·{' '}
-          </>
-        )}
-        <kbd>Esc</kbd> leave
-      </p>
+          <p className="keys-hint">
+            <kbd>1</kbd>–<kbd>{Math.min(options.length, MAX_KEYS)}</kbd> answer · <kbd>Enter</kbd> continue ·{' '}
+            {audio && (
+              <>
+                <kbd>S</kbd> audio ·{' '}
+              </>
+            )}
+            <kbd>Esc</kbd> leave
+          </p>
+        </>
+      )}
     </div>
   );
 }
@@ -176,6 +194,7 @@ interface Option {
 }
 
 function optionsOf(question: VocabQuestion, word: LearnedWord, trueFalse: TrueFalse | null): Option[] {
+  if (question.kind === 'read') return [];
   if (question.kind === 'true-false') return [true, false].map((v) => ({ label: v ? 'True' : 'False', right: v === trueFalse!.answer }));
   // The verse stays in its own order. A word that's in it twice is right either time.
   if (question.kind === 'verse')
