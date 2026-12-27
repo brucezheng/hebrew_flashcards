@@ -28,7 +28,7 @@ export interface VocabWord {
   id: string;
   hebrew: string;
   translit: string;
-  /** The main meaning, as the questions use it. */
+  /** What it means as a word, as the card and questions use it. A verse's own words have what they mean there. */
   meaning: string;
   /** Its other meanings, shown on the card. */
   also?: string;
@@ -123,8 +123,7 @@ export const ELOHIM: LearnedWord = {
   id: 'elohim',
   hebrew: 'אֱלֹהִים',
   translit: 'elohim',
-  meaning: 'God',
-  also: 'gods, spiritual beings',
+  meaning: 'God / spiritual being(s)',
   verse: GENESIS_1_1,
 };
 

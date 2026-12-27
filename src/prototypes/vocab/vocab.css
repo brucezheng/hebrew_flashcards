@@ -307,6 +307,11 @@
 }
 
 @media (max-width: 520px) {
+  /* No room beside a longer meaning, and a phone has no number keys. */
+  .vocab-question .options .option kbd {
+    display: none;
+  }
+
   .vocab-words li {
     gap: 0.6rem;
     padding: 0.4rem 0.75rem;
