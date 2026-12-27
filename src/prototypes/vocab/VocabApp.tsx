@@ -26,7 +26,7 @@ import { loadState } from '../../engine/storage';
 import { protoCopy } from './copy';
 import { Questions } from './Practice';
 import { Review } from './Review';
-import { dueWords, EMPTY, grade, learn, needsTranslit, parseVocab, STAGES, STORE_KEY, whenDue, type Stage, type VocabState } from './store';
+import { dueWords, EMPTY, learn, needsTranslit, parseVocab, reviewed, STAGES, STORE_KEY, whenDue, type Stage, type VocabState } from './store';
 import { GlossedVerse, TranslitLine, TranslitShown, useTranslitShown } from './translit';
 import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, verseText, wordById } from './words';
 import './vocab.css';
@@ -116,12 +116,12 @@ export default function VocabApp() {
         state={state}
         queue={dueWords(state, Date.now())}
         autoPlay={settings.autoPlay}
-        onGrade={(id, g) => setState((s) => grade(s, id, g, Date.now()))}
+        onReviewed={(id, missed) => setState((s) => reviewed(s, id, missed, Date.now()))}
         onHome={home}
       />
     );
   else if (screen === 'practice')
-    shown = <Review key="practice" practice state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onGrade={() => {}} onHome={home} />;
+    shown = <Review key="practice" practice state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} onHome={home} />;
   else shown = <Home state={state} setState={setState} go={go} />;
   // Home has it among its controls; every other screen has it at the bottom right, to compare the two in place.
   const onHome = !SCREENS.has(screen);
