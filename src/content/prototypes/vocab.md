@@ -86,7 +86,7 @@ Full Sight Reading done
 
 ## level-new
 
-New word
+New
 
 ## level-learning
 
@@ -98,11 +98,7 @@ Familiar
 
 ## level-known
 
-Known well
-
-## level-heart
-
-By heart
+Known
 
 ## cards
 
