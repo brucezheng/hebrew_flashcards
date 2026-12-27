@@ -44,7 +44,7 @@ export const PHRASE_VERSES: VerseText[] = [
     ref: 'Genesis 1:2',
     halves: [
       [
-        { he: 'וְהָאָרֶץ הָיְתָה תֹהוּ וָבֹהוּ', en: [['And the earth', 1], ['was', 2], ['formless', 3], ['and void,', 4]] },
+        { he: 'וְהָאָרֶץ הָיְתָה תֹהוּ וָבֹהוּ', en: [['And the earth', 1], ['was', 2], ['uninhabitable', 3], ['and uninhabited,', 4]] },
         { he: 'וְחֹשֶׁךְ עַל־פְּנֵי תְהוֹם', en: [['and darkness', 1], ['was'], ['over', 2], ['the face of', 3], ['the deep.', 4]] },
       ],
       [
@@ -94,7 +94,7 @@ export const PHRASE_VERSES: VerseText[] = [
     ref: 'Genesis 1:6',
     halves: [
       [
-        { he: 'וַיֹּאמֶר אֱלֹהִים יְהִי רָקִיעַ', en: [['And', 1], ['God', 2], ['said,', 1], ['“Let there be', 3], ['an expanse', 4]] },
+        { he: 'וַיֹּאמֶר אֱלֹהִים יְהִי רָקִיעַ', en: [['And', 1], ['God', 2], ['said,', 1], ['“Let there be', 3], ['a vault', 4]] },
         { he: 'בְּתוֹךְ הַמָּיִם', en: [['in the midst of', 1], ['the waters,', 2]] },
       ],
       [
@@ -107,11 +107,11 @@ export const PHRASE_VERSES: VerseText[] = [
     ref: 'Genesis 1:7',
     halves: [
       [
-        { he: 'וַיַּעַשׂ אֱלֹהִים אֶת־הָרָקִיעַ', en: [['And', 1], ['God', 2], ['made', 1], ['the expanse,', 4]] },
+        { he: 'וַיַּעַשׂ אֱלֹהִים אֶת־הָרָקִיעַ', en: [['And', 1], ['God', 2], ['made', 1], ['the vault,', 4]] },
         { he: 'וַיַּבְדֵּל בֵּין הַמַּיִם', en: [['and separated', 1], ['between', 2], ['the waters', 3]] },
-        { he: 'אֲשֶׁר מִתַּחַת לָרָקִיעַ', en: [['which', 1], ['were'], ['under', 2], ['the expanse', 3]] },
+        { he: 'אֲשֶׁר מִתַּחַת לָרָקִיעַ', en: [['which', 1], ['were'], ['under', 2], ['the vault', 3]] },
         { he: 'וּבֵין הַמַּיִם', en: [['and between', 1], ['the waters', 2]] },
-        { he: 'אֲשֶׁר מֵעַל לָרָקִיעַ', en: [['which', 1], ['were'], ['above', 2], ['the expanse.', 3]] },
+        { he: 'אֲשֶׁר מֵעַל לָרָקִיעַ', en: [['which', 1], ['were'], ['above', 2], ['the vault.', 3]] },
       ],
       [
         { he: 'וַיְהִי־כֵן', en: [['And it was', 1], ['so.', 2]] },
@@ -122,7 +122,7 @@ export const PHRASE_VERSES: VerseText[] = [
     ref: 'Genesis 1:8',
     halves: [
       [
-        { he: 'וַיִּקְרָא אֱלֹהִים לָרָקִיעַ שָׁמָיִם', en: [['And', 1], ['God', 2], ['called', 1], ['the expanse', 3], ['Heavens.', 4]] },
+        { he: 'וַיִּקְרָא אֱלֹהִים לָרָקִיעַ שָׁמָיִם', en: [['And', 1], ['God', 2], ['called', 1], ['the vault', 3], ['Heavens.', 4]] },
       ],
       [
         { he: 'וַיְהִי־עֶרֶב וַיְהִי־בֹקֶר', en: [['And there was', 1], ['evening', 2], ['and there was', 3], ['morning,', 4]] },
@@ -198,7 +198,7 @@ export const PHRASE_VERSES: VerseText[] = [
     halves: [
       [
         { he: 'וַיֹּאמֶר אֱלֹהִים יְהִי מְאֹרֹת', en: [['And', 1], ['God', 2], ['said,', 1], ['“Let there be', 3], ['lights', 4]] },
-        { he: 'בִּרְקִיעַ הַשָּׁמַיִם', en: [['in the expanse of', 1], ['the heavens', 2]] },
+        { he: 'בִּרְקִיעַ הַשָּׁמַיִם', en: [['in the vault of', 1], ['the heavens', 2]] },
         { he: 'לְהַבְדִּיל בֵּין הַיּוֹם וּבֵין הַלָּיְלָה', en: [['to separate', 1], ['between', 2], ['the day', 3], ['and between', 4], ['the night,', 5]] },
       ],
       [
@@ -212,7 +212,7 @@ export const PHRASE_VERSES: VerseText[] = [
     halves: [
       [
         { he: 'וְהָיוּ לִמְאוֹרֹת', en: [['And let them be', 1], ['for lights', 2]] },
-        { he: 'בִּרְקִיעַ הַשָּׁמַיִם', en: [['in the expanse of', 1], ['the heavens', 2]] },
+        { he: 'בִּרְקִיעַ הַשָּׁמַיִם', en: [['in the vault of', 1], ['the heavens', 2]] },
         { he: 'לְהָאִיר עַל־הָאָרֶץ', en: [['to give light', 1], ['on', 2], ['the earth.”', 3]] },
       ],
       [
@@ -241,7 +241,7 @@ export const PHRASE_VERSES: VerseText[] = [
     halves: [
       [
         { he: 'וַיִּתֵּן אֹתָם אֱלֹהִים', en: [['And', 1], ['God', 3], ['set', 1], ['them', 2]] },
-        { he: 'בִּרְקִיעַ הַשָּׁמָיִם', en: [['in the expanse of', 1], ['the heavens', 2]] },
+        { he: 'בִּרְקִיעַ הַשָּׁמָיִם', en: [['in the vault of', 1], ['the heavens', 2]] },
       ],
       [
         { he: 'לְהָאִיר עַל־הָאָרֶץ', en: [['to give light', 1], ['on', 2], ['the earth,', 3]] },
@@ -278,7 +278,7 @@ export const PHRASE_VERSES: VerseText[] = [
       ],
       [
         { he: 'וְעוֹף יְעוֹפֵף עַל־הָאָרֶץ', en: [['and let', 2], ['birds', 1], ['fly', 2], ['above', 3], ['the earth,', 4]] },
-        { he: 'עַל־פְּנֵי רְקִיעַ הַשָּׁמָיִם', en: [['across', 1], ['the face of', 2], ['the expanse of', 3], ['the heavens.”', 4]] },
+        { he: 'עַל־פְּנֵי רְקִיעַ הַשָּׁמָיִם', en: [['across', 1], ['the face of', 2], ['the vault of', 3], ['the heavens.”', 4]] },
       ],
     ],
   },
