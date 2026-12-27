@@ -45,7 +45,8 @@ describe('vocab prototype: verses', () => {
     const found = word.verse.words.filter((w) => w.hebrew === word.hebrew);
     expect(found.length).toBeGreaterThan(0);
     // Asked for by its meaning, so nothing else in the verse can mean the same.
-    expect(word.verse.words.filter((w) => w.meaning === word.meaning)).toEqual(found);
+    const senses = [word.meaning, ...found.map((w) => w.meaning)];
+    expect(word.verse.words.filter((w) => senses.includes(w.meaning))).toEqual(found);
   });
 });
 

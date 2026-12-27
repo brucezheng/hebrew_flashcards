@@ -16,7 +16,7 @@
 // Its words are saved apart from the learner's real progress (store.ts), which
 // it never writes to.
 
-import { useCallback, useEffect, useLayoutEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { speaker } from '../../audio/speaker';
 import { Confetti } from '../../components/Confetti';
 import { He, PlayButton } from '../../components/Hebrew';
@@ -96,10 +96,12 @@ export default function VocabApp() {
     document.title = 'Vocab prototype';
   }, []);
 
+  // Doing the lesson again, or coming back to the video, doesn't mean watching it all again.
+  const [watched, setWatched] = useState(false);
   const lesson = `${BASE}/${ELOHIM.id}`;
   let shown: ReactNode;
   if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} learned={!!state.words[DAY_ONE.word]} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onHome={home} />;
-  else if (screen === 'elohim') shown = <Watch onBack={home} onNext={() => go(`${lesson}/card`)} />;
+  else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
   else if (screen === 'elohim/card') shown = <WordCard autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
     shown = (
@@ -288,17 +290,43 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
 
 const Kicker = ({ step }: { step: number }) => <p className="lesson-kicker">Word lesson · Step {step} of 3</p>;
 
-function LessonNav({ onBack, onNext, next }: { onBack: () => void; onNext: () => void; next: string }) {
+function LessonNav({ onBack, onNext, next, wait = false }: { onBack: () => void; onNext: () => void; next: string; wait?: boolean }) {
   return (
     <div className="row lesson-nav">
       <button type="button" className="secondary" onClick={onBack}>
         Back
       </button>
-      <button type="button" className="primary" onClick={onNext}>
+      <button type="button" className="primary" onClick={onNext} disabled={wait}>
         {next}
       </button>
     </div>
   );
+}
+
+const MUX_PLAYER = 'https://player.mux.com';
+
+/**
+ * Calls back when the video in Mux's hosted player ends. The player follows the
+ * Player.js spec (github.com/embedly/player.js): it posts "ready", is asked for
+ * the events to send, then posts those.
+ */
+function useVideoEnd(onEnd: () => void) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const ended = useRef(onEnd);
+  useEffect(() => {
+    ended.current = onEnd;
+  });
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      const player = frame.current?.contentWindow;
+      if (!player || e.source !== player || e.origin !== MUX_PLAYER || typeof e.data !== 'string') return;
+      if (e.data.includes('"event":"ready"')) player.postMessage(JSON.stringify({ context: 'player.js', version: '0.0.11', method: 'addEventListener', value: 'ended' }), MUX_PLAYER);
+      if (e.data.includes('"event":"ended"')) ended.current();
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+  return frame;
 }
 
 /**
@@ -308,7 +336,8 @@ function LessonNav({ onBack, onNext, next }: { onBack: () => void; onNext: () =>
  * for a prominent note on anything made with AI from their materials, which this
  * page doesn't have: settle that before a lesson like this goes on the live site.
  */
-function Watch({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
+function Watch({ watched, onWatched, onBack, onNext }: { watched: boolean; onWatched: () => void; onBack: () => void; onNext: () => void }) {
+  const frame = useVideoEnd(onWatched);
   return (
     <div className="lesson" data-testid="vocab-watch">
       <Kicker step={1} />
@@ -317,8 +346,9 @@ function Watch({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
       </h2>
       <Markdown copy={elohim(null)} className="prose" />
       <iframe
+        ref={frame}
         className="vocab-video"
-        src={`https://player.mux.com/${ELOHIM_VIDEO.playbackId}?${new URLSearchParams({ 'metadata-video-title': ELOHIM_VIDEO.title, 'video-title': ELOHIM_VIDEO.title })}`}
+        src={`${MUX_PLAYER}/${ELOHIM_VIDEO.playbackId}?${new URLSearchParams({ 'metadata-video-title': ELOHIM_VIDEO.title, 'video-title': ELOHIM_VIDEO.title })}`}
         title={`${ELOHIM_VIDEO.title}, a video by BibleProject`}
         allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
@@ -326,7 +356,8 @@ function Watch({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
       <Markdown copy={elohim('Video credit')} className="vocab-credit" />
       <h3>About this video</h3>
       <Markdown copy={elohim('Video description')} className="prose" />
-      <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" />
+      {!watched && <Markdown copy={vocab('watch-first')} className="small muted vocab-watch-first" />}
+      <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" wait={!watched} />
     </div>
   );
 }
@@ -346,7 +377,7 @@ function WordCard({ autoPlay, onBack, onNext }: { autoPlay: boolean; onBack: () 
         </div>
         <TranslitLine text={ELOHIM.translit} />
         <p className="vocab-card-meaning">{ELOHIM.meaning}</p>
-        <p className="muted vocab-card-also">also {ELOHIM.also}</p>
+        {ELOHIM.also && <p className="muted vocab-card-also">also {ELOHIM.also}</p>}
         <p className="vocab-facts">
           <span className="tag">noun</span>
           <span className="tag">about 2,600 times in the Hebrew Bible</span>
