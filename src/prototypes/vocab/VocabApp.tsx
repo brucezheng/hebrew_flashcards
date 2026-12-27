@@ -234,7 +234,6 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
         <ul className="vocab-words" data-testid="your-words">
           {mine.map((id) => {
             const w = wordById(id)!;
-            const when = whenDue(state, id, now);
             return (
               <li key={id}>
                 <He className="vocab-words-he">{w.hebrew}</He>
@@ -242,7 +241,6 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
                   <strong>{w.meaning}</strong>
                   {translit && <span className="translit">{w.translit}</span>}
                 </span>
-                <span className="vocab-words-due">{when === 'now' ? 'Ready to review' : `Review ${when}`}</span>
                 <PlayButton text={w.hebrew} label={`Say ${w.translit}`} />
               </li>
             );
