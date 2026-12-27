@@ -8944,6 +8944,11 @@ button.phrase-piece.lit:hover {
   padding: 0.6rem 0 0.4rem;
 }
 
+/* Over the verses the round read, like "Next up" over the ones it reads next. */
+.verse-next-label.verses-read-label {
+  margin-top: 0.75rem;
+}
+
 .verse-next-label {
   margin: 0;
   color: var(--accent);

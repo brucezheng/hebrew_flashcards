@@ -75,6 +75,7 @@ export function VersesRead({
       <div className="progress" aria-hidden="true">
         <div style={{ width: `${percent}%` }} />
       </div>
+      {verses.length > 0 && <p className="verse-next-label verses-read-label">{text('phrases.you-read')}</p>}
       <ul className="verses-read-rows">
         {verses.map(({ ref, verse }) => {
           const isOpen = open === ref;

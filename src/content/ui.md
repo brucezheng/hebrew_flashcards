@@ -386,6 +386,10 @@ Play verse
 
 {percent}% done
 
+## phrases.you-read
+
+You read
+
 ## phrases.next-up
 
 Next up
