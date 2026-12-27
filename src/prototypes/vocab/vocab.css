@@ -446,18 +446,102 @@ button.vocab-row {
 
 /* ---------- Verse of the day (VerseOfTheDay.tsx) ---------- */
 
-.votd-card {
+/* Full screen, over the prototype's header: one thing at a time, in the middle. */
+.votd {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  /* Its one child centered by margin: auto, so a tall one scrolls rather than being cut off at the top. */
+  display: flex;
+  padding: 3rem 1.25rem 5rem;
+  background: var(--bg);
+  overflow-y: auto;
   text-align: center;
 }
 
-/* The verse a word at a time, right to left, each with its transliteration under it once it's been heard. */
+.votd-close {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.votd-close:hover {
+  background: var(--surface-2);
+}
+
+.votd-fade {
+  animation: votd-fade 0.9s ease-out both;
+}
+
+@keyframes votd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.votd-start {
+  margin: auto;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.votd-start kbd {
+  margin: 0 0.35em;
+  font-size: 1rem;
+}
+
+.votd-start-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .votd-start-keys {
+    display: none;
+  }
+
+  .votd-start-touch {
+    display: inline;
+  }
+}
+
+.votd-stage {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 52rem;
+}
+
+.votd-ref {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* The verse a word at a time, right to left, each word's transliteration under it. */
 .votd-line {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.4rem 0.9rem;
+  gap: 0.5rem clamp(0.7rem, 3vw, 1.6rem);
   list-style: none;
-  margin: 0.6rem 0 0;
+  margin: 0;
   padding: 0;
 }
 
@@ -465,90 +549,137 @@ button.vocab-row {
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition:
+    opacity 0.6s,
+    transform 0.6s;
 }
 
 .votd-tap {
-  padding: 0 0.3rem;
+  padding: 0 0.2rem;
   border: 0;
-  border-radius: 6px;
   background: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
-  transition:
-    background 0.15s,
-    box-shadow 0.15s;
+  transition: color 0.2s;
 }
 
+.votd-word[data-state='saying'] .votd-tap,
+.votd-word[data-state='chosen'] .votd-tap {
+  color: var(--accent);
+}
+
+/* Picked out: the day's word a little larger, the rest stepping back. */
+.votd-word[data-state='chosen'] {
+  transform: scale(1.18);
+}
+
+.votd-word[data-state='aside'] {
+  opacity: 0.35;
+}
+
+/* The letters, with the same word pointed laid exactly over them, to fade in. */
 .votd-he {
-  font-size: clamp(1.9rem, 7vw, 2.75rem);
+  display: inline-grid;
+  justify-items: start;
+  /* Small enough on a phone for a short verse to stay on one line. */
+  font-size: clamp(1.9rem, 8.4vw, 4.5rem);
   line-height: 1.6;
 }
 
-.votd-word.saying .votd-tap,
-.votd-en .saying {
-  --lit: color-mix(in srgb, var(--accent) 16%, transparent);
-  background: var(--lit);
-  box-shadow: 0 0 0 3px var(--lit);
+.votd-letters,
+.votd-pointed {
+  grid-area: 1 / 1;
+}
+
+.votd-pointed {
+  opacity: 0;
+  transition: opacity 1.1s ease-in-out;
+}
+
+.votd-pointed[data-shown] {
+  opacity: 1;
 }
 
 .votd-translit {
-  font-size: 1rem;
+  min-height: 1.5em;
+  font-size: 1.15rem;
   color: var(--muted);
 }
 
-/*
- * Not heard yet: its space is kept, as a dotted line where the words will be,
- * so it's plain that something fills in, and nothing moves when it does.
- */
-.votd-blank {
-  border-radius: 3px;
+/* Not heard yet: there, so nothing moves when it is, but not seen. */
+.votd-reveal {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(6px);
   transition:
-    color 0.4s,
-    background 0.15s,
-    box-shadow 0.15s;
+    opacity 0.7s ease-out,
+    transform 0.7s ease-out,
+    color 0.6s;
 }
 
-.votd-blank:not([data-heard]) {
-  color: transparent;
-  background: radial-gradient(circle, var(--line) 1.2px, transparent 1.6px) bottom / 7px 4px repeat-x;
-  user-select: none;
+.votd-reveal[data-shown] {
+  opacity: 1;
+  transform: none;
 }
 
-.votd-note {
-  margin-top: 1rem;
+.votd-en {
+  margin: 1.4rem 0 0;
+  font-size: clamp(1.2rem, 4.6vw, 1.6rem);
+  line-height: 1.45;
   color: var(--muted);
+  text-wrap: balance;
 }
 
-.votd-word-card {
-  margin-top: 1rem;
-  text-align: center;
-  animation: votd-in 0.35s ease-out;
+.votd-en [data-state='saying'],
+.votd-en [data-state='chosen'] {
+  color: var(--accent);
 }
 
-.votd-word-card .home-card-label {
-  margin: 0 0 0.6rem;
+.votd-en [data-state='chosen'] {
+  font-weight: 600;
 }
 
-.votd-word-card .vocab-words {
-  margin-bottom: 0.4rem;
+.votd-en [data-state='aside'][data-shown] {
+  opacity: 0.35;
 }
 
-@keyframes votd-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
+.votd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  margin-top: 2.2rem;
+}
+
+.votd-go kbd {
+  margin-inline-start: 0.4rem;
+}
+
+.votd-caption {
+  min-height: 1.5em;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.7s 0.3s;
+}
+
+.votd-caption[data-shown] {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .votd-blank,
-  .votd-tap {
-    transition: none;
+  .votd-fade {
+    animation-duration: 0.01s;
   }
 
-  .votd-word-card {
-    animation: none;
+  .votd-word,
+  .votd-pointed,
+  .votd-reveal,
+  .votd-caption {
+    transition-duration: 0.01s;
   }
 }
 

@@ -5,7 +5,7 @@
 // but a dev chip on Home.
 //
 //   /prototype/vocab                   The learner's words, and what's up for review
-//   /prototype/vocab/verse             The verse of the day, day one: listen, then a word from it
+//   /prototype/vocab/verse             The verse of the day, day one, full screen: listen, then a word from it
 //   /prototype/vocab/elohim            The lesson: the video
 //   /prototype/vocab/elohim/card       The word's card
 //   /prototype/vocab/elohim/practice   The questions
@@ -103,7 +103,7 @@ export default function VocabApp() {
   const lesson = `${BASE}/${ELOHIM.id}`;
   const reading = readingFor(state.stage, lessons);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} level={levelOf(state, DAY_ONE.word)} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onHome={home} />;
+  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onClose={home} />;
   else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
   else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
