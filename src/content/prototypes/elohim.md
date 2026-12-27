@@ -8,11 +8,7 @@ Did you know that the biblical word for God, elohim, is actually a title and not
 
 ## Video credit
 
-*Elohim* is by [BibleProject](https://bibleproject.com), who made it and own it. It's from their *Spiritual Beings* series, and you can [watch it on their site](https://bibleproject.com/videos/elohim/) too.
-
-## AI note
-
-The word card and questions in this lesson were created using artificial intelligence and draw on BibleProject materials. BibleProject was not involved in creating them and has not reviewed or endorsed them.
+*Elohim* is by [BibleProject](https://bibleproject.com), who made it and own it. It's from their *Spiritual Beings* series, and you can [watch it on their site](https://bibleproject.com/videos/elohim/) too. BibleProject wasn't involved in making this lesson.
 
 ## Card note
 
