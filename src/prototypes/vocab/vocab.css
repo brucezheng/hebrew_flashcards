@@ -26,41 +26,39 @@
 
 /* ---------- The word card (VocabCard.tsx) ---------- */
 
-/* How well a word is known: a chip, from gray through amber and blue to green,
-   solid once it's by heart. */
+/* How well a word is known: a chip with a color for each level. */
 .vocab-level {
-  --level: var(--muted);
   padding: 0.1rem 0.6rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--level) 11%, var(--surface));
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--level);
   white-space: nowrap;
 }
 
+.vocab-level[data-level='new'] {
+  background: color-mix(in srgb, var(--muted) 11%, var(--surface));
+  color: var(--muted);
+}
+
 .vocab-level[data-level='learning'] {
-  --level: #865200;
   background: color-mix(in srgb, var(--streak-core) 32%, var(--surface));
+  color: #865200;
 }
 
 .vocab-level[data-level='familiar'] {
-  --level: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  color: var(--accent);
 }
 
 .vocab-level[data-level='known'] {
-  --level: var(--good);
-}
-
-.vocab-level[data-level='heart'] {
   background: var(--good);
   color: var(--accent-ink);
 }
 
 @media (prefers-color-scheme: dark) {
   .vocab-level[data-level='learning'] {
-    --level: var(--streak-weak-ink);
     background: var(--streak-weak-bg);
+    color: var(--streak-weak-ink);
   }
 }
 

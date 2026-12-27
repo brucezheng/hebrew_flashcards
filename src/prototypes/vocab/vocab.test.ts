@@ -82,12 +82,12 @@ describe('vocab prototype: reading', () => {
 });
 
 describe('vocab prototype: levels', () => {
-  it('go from new to by heart as the waits get longer', () => {
+  it('go from new to learning, familiar at a 7-day wait and known at a 30-day one', () => {
     expect(levelOf(EMPTY, 'elohim')).toBe('new');
     let s = learn(EMPTY, ['elohim'], NOW);
     const seen = [levelOf(s, 'elohim')];
     for (let i = 1; i < WAIT_DAYS.length; i++) seen.push(levelOf((s = reviewed(s, 'elohim', 0, NOW)), 'elohim'));
-    expect(seen).toEqual(['learning', 'learning', 'familiar', 'familiar', 'known', 'known', 'heart']);
+    expect(seen).toEqual(['learning', 'learning', 'familiar', 'familiar', 'known', 'known', 'known']);
     // A sticky word is still being learned.
     expect(levelOf(reviewed(learn(EMPTY, ['elohim'], NOW), 'elohim', 2, NOW), 'elohim')).toBe('learning');
     for (const l of LEVELS) expect(protoCopy('vocab', `level-${l}`).text).toBeTruthy();
