@@ -8561,8 +8561,9 @@ button.phrase-word-tap:hover {
   background: var(--surface-2);
 }
 
+/* --line-scale shrinks a line that nearly fits, to keep it on one row (useOneRow). */
 .phrase-he {
-  font-size: clamp(1.9rem, 7.5vw, 2.6rem);
+  font-size: calc(var(--line-scale, 1) * clamp(1.9rem, 7.5vw, 2.6rem));
   line-height: 1.5;
 }
 
@@ -8807,7 +8808,7 @@ button.phrase-piece.lit:hover {
 /* With room to spare, the line is closer to the size of a word in Sight Reading. A phone keeps the size above. */
 @media (min-width: 700px) {
   .phrase-card .phrase-he {
-    font-size: 3.75rem;
+    font-size: calc(var(--line-scale, 1) * 3.75rem);
   }
 
   .phrase-verse-he {

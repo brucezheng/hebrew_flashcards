@@ -20,7 +20,7 @@
 // After a verse's last phrase comes the verse itself: all of it, its English,
 // and a speaker button that says it, each word lit as it's said.
 
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
 import { sayVerse } from '../audio/verseTimes';
@@ -28,6 +28,7 @@ import { isWordAutoPlayOn, setWordAutoPlay } from '../audio/wordAutoPlay';
 import { findCopy, ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { HET, HET_SHORTCUT, hasHetShortcut, turnOffHetTip, typeHetShortcut } from '../engine/hetShortcut';
+import { lineScale } from '../engine/fitLine';
 import { isPhraseHelpTipOff, turnOffPhraseHelpTip } from '../engine/phraseHelpTip';
 import { progressThrough, type LessonItem } from '../engine/lessons';
 import {
@@ -85,6 +86,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   /** A verse whose last line was just read: it's shown whole, before `after` takes the round on. */
   const [finished, setFinished] = useState<{ verse: PhraseVerse; after: PhrasePractice } | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const line = useRef<HTMLOListElement>(null);
   const helpBox = useRef<HTMLDivElement>(null);
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
@@ -115,6 +117,8 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
     shownAt.current = performance.now();
     input.current?.focus();
   }, [practice.answered]);
+
+  useOneRow(line, finished ? null : phrase, typed);
 
   // Straight after rendering, before the next key press: back into the box, just after the character.
   useLayoutEffect(() => {
@@ -473,7 +477,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
         <WordQuestion key={practice.answered} item={redo} words={bank} known={known} lookAlikes={lookAlikes} full onDone={(right) => answered([right])} onExit={onExit} />
       ) : (
         <div className="card quiz-card phrase-card" data-answer={phrase.words.map((w) => w.item.translit).join(' ')} data-done={done || undefined}>
-          <ol className="phrase-line" dir="rtl" data-testid="phrase-line">
+          <ol ref={line} className="phrase-line" dir="rtl" data-testid="phrase-line">
             {phrase.words.map((w, i) => {
               const english = englishOf(phrase, i);
               const state = done ? (right[i] ? 'right' : 'missed') : i === typed.length ? 'current' : i < typed.length ? 'typed' : 'ahead';
@@ -626,6 +630,57 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
       </p>
     </div>
   );
+}
+
+/** The magnifying glass beside a missed word's reading, and the space before it. */
+const GLASS_PX = 18;
+
+/**
+ * Shrinks a line's Hebrew a little when that keeps the whole line on one row
+ * (lineScale). It's worked out from how every word reads, not only the ones
+ * typed so far, so the line keeps its size as it's typed.
+ */
+function useOneRow(line: RefObject<HTMLOListElement | null>, phrase: Phrase | null, typed: string[]) {
+  useLayoutEffect(() => {
+    const el = line.current;
+    if (!el || !phrase) return;
+    const fit = () => {
+      el.style.removeProperty('--line-scale'); // measured at full size
+      const hebrew = [...el.querySelectorAll<HTMLElement>('.phrase-he')];
+      const reading = el.querySelector('.phrase-reading');
+      const context = document.createElement('canvas').getContext('2d');
+      if (hebrew.length === 0 || !reading || !context) return;
+      const under = getComputedStyle(reading);
+      context.font = `700 ${under.fontSize} ${under.fontFamily}`;
+      const widths = hebrew.map((he, i) => {
+        const box = getComputedStyle(he.parentElement!);
+        const around = parseFloat(box.paddingLeft) + parseFloat(box.paddingRight);
+        const reads = Math.max(context.measureText(phrase.words[i].item.translit).width + GLASS_PX, context.measureText(typed[i] ?? '').width);
+        return { hebrew: he.getBoundingClientRect().width, least: Math.max(reads, parseFloat(box.minWidth) - around), around };
+      });
+      // A pixel to spare, so rounding doesn't wrap it.
+      const scale = lineScale(widths, el.clientWidth - 1, parseFloat(getComputedStyle(el).columnGap) || 0, parseFloat(getComputedStyle(hebrew[0]).fontSize));
+      if (scale < 1) el.style.setProperty('--line-scale', scale.toFixed(4));
+    };
+    fit();
+    let live = true;
+    // The Hebrew font may still be loading, and the window can change size.
+    void document.fonts?.ready.then(() => live && fit());
+    let width = el.clientWidth;
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(() => {
+            if (el.clientWidth === width) return;
+            width = el.clientWidth;
+            fit();
+          });
+    observer?.observe(el);
+    return () => {
+      live = false;
+      observer?.disconnect();
+    };
+  }, [line, phrase, typed]);
 }
 
 /** On a missed word, after how it reads: there's more to see, tap it. */
