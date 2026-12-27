@@ -26,39 +26,42 @@
 
 /* ---------- The word card (VocabCard.tsx) ---------- */
 
-/* How well a word is known: a bar for each level, and its name. */
+/* How well a word is known: a chip, from gray through amber and blue to green,
+   solid once it's by heart. */
 .vocab-level {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  --level: var(--muted);
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--level) 11%, var(--surface));
   font-size: 0.8rem;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--level);
   white-space: nowrap;
 }
 
-.vocab-level-bars {
-  display: inline-flex;
-  gap: 3px;
+.vocab-level[data-level='learning'] {
+  --level: #865200;
+  background: color-mix(in srgb, var(--streak-core) 32%, var(--surface));
 }
 
-.vocab-level-bars > span {
-  width: 0.85rem;
-  height: 0.35rem;
-  border-radius: 999px;
-  background: var(--line);
+.vocab-level[data-level='familiar'] {
+  --level: var(--accent);
 }
 
-.vocab-level-bars > .filled {
-  background: var(--accent);
+.vocab-level[data-level='known'] {
+  --level: var(--good);
 }
 
-/* Full: the one level with a color of its own. */
 .vocab-level[data-level='heart'] {
-  color: var(--good);
+  background: var(--good);
+  color: var(--accent-ink);
 }
 
-.vocab-level[data-level='heart'] .filled {
-  background: var(--good);
+@media (prefers-color-scheme: dark) {
+  .vocab-level[data-level='learning'] {
+    --level: var(--streak-weak-ink);
+    background: var(--streak-weak-bg);
+  }
 }
 
 /* The short cards share their columns: word, meaning, level, chevron, play. The
@@ -223,8 +226,9 @@ button.vocab-row {
 }
 
 .vocab-card > .vocab-level {
-  display: flex;
-  justify-content: flex-end;
+  display: block;
+  width: fit-content;
+  margin-inline-start: auto;
 }
 
 .vocab-card > .card-front {
@@ -244,17 +248,17 @@ button.vocab-row {
   color: var(--accent);
 }
 
-/* The bar just earned fills in. */
+/* The level just earned pops in. */
 @media (prefers-reduced-motion: no-preference) {
-  .session-done .vocab-card .vocab-level-bars > .filled {
-    transform-origin: left;
-    animation: vocab-level-fill 0.6s 0.5s ease-out backwards;
+  .session-done .vocab-card > .vocab-level {
+    animation: vocab-level-in 0.35s 0.5s ease-out backwards;
   }
 }
 
-@keyframes vocab-level-fill {
+@keyframes vocab-level-in {
   from {
-    transform: scaleX(0);
+    opacity: 0;
+    transform: scale(0.6);
   }
 }
 
@@ -432,11 +436,9 @@ button.vocab-row {
     padding-inline-start: 0.75rem;
   }
 
-  /* The meter over its name, to leave the meaning more room. */
   .vocab-row .vocab-level {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.2rem;
+    padding-inline: 0.45rem;
+    font-size: 0.75rem;
   }
 
   .vocab-words-he {
