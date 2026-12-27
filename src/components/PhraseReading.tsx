@@ -38,6 +38,7 @@ import {
   englishOwners,
   finishedVerse,
   isPhraseRoundOver,
+  isRightOnLine,
   MAQAF,
   type Phrase,
   type PhrasePractice,
@@ -285,6 +286,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
     const verse = finishedVerse(after);
     if (!verse) return advance(after);
     // That was the verse's last line: the whole of it, to see and hear, before going on.
+    setSound(isWordAutoPlayOn()); // a missed word's card can turn it on or off too
     speaker.stop();
     setSaying(null);
     setHelp(false);
@@ -474,7 +476,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
           </form>
         </div>
       ) : redo ? (
-        <WordQuestion key={practice.answered} item={redo} words={bank} known={known} lookAlikes={lookAlikes} full onDone={(right) => answered([right])} onExit={onExit} />
+        <WordQuestion key={practice.answered} item={redo} words={bank} known={known} lookAlikes={lookAlikes} full alsoRight={isRightOnLine} onDone={(right) => answered([right])} onExit={onExit} />
       ) : (
         <div className="card quiz-card phrase-card" data-answer={phrase.words.map((w) => w.item.translit).join(' ')} data-done={done || undefined}>
           <ol ref={line} className="phrase-line" dir="rtl" data-testid="phrase-line">

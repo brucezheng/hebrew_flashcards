@@ -19,6 +19,7 @@ import {
   englishOwners,
   finishedVerse,
   isPhraseRoundOver,
+  isRightOnLine,
   MAQAF,
   PHRASE_RAMP,
   PHRASE_ROUND_VERSES,
@@ -95,7 +96,8 @@ describe.each([
   it('writes English with no quotes of the wrong kind and no double spaces', () => {
     for (const v of bank) {
       expect(text(v.verse), v.ref).not.toMatch(/"| {2}/);
-      expect(text(v.verse), v.ref).toMatch(ends);
+      // Genesis 1:17 runs on into 1:18, one sentence over the two verses.
+      expect(text(v.verse), v.ref).toMatch(v.ref === 'Genesis 1:17' ? /,$/ : ends);
     }
   });
 
@@ -262,6 +264,12 @@ describe('checkPhrase', () => {
 
   it('takes every line as the practice shows its reading', () => {
     for (const v of bank) expect(checkPhrase(v.verse, v.verse.words.map((w) => w.item.translit)), v.ref).toEqual(v.verse.words.map(() => true));
+  });
+
+  it('takes a doubled letter typed once, on a line and when the word comes back', () => {
+    const { item } = verse('1:2').verse.words.find((w) => w.item.translit === 'hamayim')!;
+    for (const typed of ['hamayim', 'hammayim', 'ha-mayim']) expect(isRightOnLine(item, typed), typed).toBe(true);
+    expect(isRightOnLine(item, 'hamayam')).toBe(false);
   });
 
   it('counts a word that wasn’t typed as not read', () => {
