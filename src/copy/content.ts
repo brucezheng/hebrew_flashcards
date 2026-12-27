@@ -135,6 +135,7 @@ export const UI_KEYS = [
   'phrases.verse-read',
   'phrases.verse-play',
   'phrases.done-share',
+  'phrases.you-read',
   'phrases.next-up',
   'phrases.help-tip',
   'phrases.typed',

@@ -312,6 +312,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "derekh-adc6ab.m4a": {
+    "text": "דֶרֶךְ",
+    "sounds": "ˈde.ʁex",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "deshe-5044c0.m4a": {
     "text": "דֶּשֶׁא",
     "sounds": "ˈde.ʃe",
@@ -1605,6 +1611,146 @@
   "piryo-ba7b39.m4a": {
     "text": "פִּרְיוֹ",
     "sounds": "piʁ.ˈjo",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-1-1-0f3bd0.m4a": {
+    "text": "אַשְׁרֵי־הָאִישׁ אֲשֶׁר לֹא הָלַךְ בַּעֲצַת רְשָׁעִים וּבְדֶרֶךְ חַטָּאִים לֹא עָמָד וּבְמוֹשַׁב לֵצִים לֹא יָשָׁב",
+    "sounds": "ʔaʃ.ˈʁe ha.ˈʔiʃ ʔa.ˈʃeʁ ˈlo ha.ˈlax ba.ʔa.ˈt͡sat ʁe.ʃa.ˈʔim | u.ve.ˈde.ʁex xa.ta.ˈʔim ˈlo ʔa.ˈmad u.ve.mo.ˈʃav le.ˈt͡sim ˈlo ja.ˈʃav",
+    "given": "ʔaʃ.ʁe ha.ˈʔiʃ ʔa.ˈʃeʁ ˈlo ha.ˈlax ba.ʔa.ˈt͡sat ʁe.ʃa.ˈʔim | u.ve.ˈde.ʁex xa.ta.ˈʔim ˈlo ʔa.ˈmad u.ve.mo.ˈʃav le.ˈt͡sim ˈlo ja.ˈʃav",
+    "verse": "Psalm 1:1",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-1-2-d6b865.m4a": {
+    "text": "כִּי אִם בְּתוֹרַת יְהוָה חֶפְצוֹ וּבְתוֹרָתוֹ יֶהְגֶּה יוֹמָם וָלָיְלָה",
+    "sounds": "ˈki ˈʔim be.to.ˈʁat ʔa.do.ˈnaj xef.ˈt͡so | u.ve.to.ʁa.ˈto jeh.ˈge jo.ˈmam va.ˈlaj.la",
+    "given": "ˈki ˈʔim be.to.ˈʁa.at ʔa.do.ˈnaj xef.ˈt͡so | u.ve.to.ʁa.ˈto jeh.ˈge jo.ˈmam va.ˈlaj.la",
+    "verse": "Psalm 1:2",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-1-3-da3f6d.m4a": {
+    "text": "וְהָיָה כְּעֵץ שָׁתוּל עַל־פַּלְגֵי מָיִם אֲשֶׁר פִּרְיוֹ יִתֵּן בְּעִתּוֹ וְעָלֵהוּ לֹא־יִבּוֹל וְכֹל אֲשֶׁר־יַעֲשֶׂה יַצְלִיחַ",
+    "sounds": "ve.ha.ˈja ke.ˈʔet͡s ʃa.ˈtul ˈʔal pal.ˈge ˈma.jim | ʔa.ˈʃeʁ piʁ.ˈjo ji.ˈten be.ʔi.ˈto ve.ʔa.ˈle.hu ˈlo ji.ˈbol ve.ˈxol ʔa.ˈʃeʁ ja.ʔa.ˈse jat͡s.ˈli.ax",
+    "given": "ve.ha.ˈja ke.ˈʔet͡s ʃa.ˈtul ʔal pal.ˈge ˈma.jim | ʔa.ˈʃeʁ piʁ.ˈjo ji.ˈten be.ʔi.ˈto ve.ʔa.ˈle.hu lo ji.ˈbol ve.ˈxol ʔa.ʃeʁ ja.ʔa.ˈse jat͡s.ˈli.ax",
+    "verse": "Psalm 1:3",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-1-4-88ecff.m4a": {
+    "text": "לֹא־כֵן הָרְשָׁעִים כִּי אִם־כַּמֹּץ אֲשֶׁר־תִּדְּפֶנּוּ רוּחַ",
+    "sounds": "ˈlo ˈxen ha.ʁe.ʃa.ˈʔim | ˈki ˈʔim ka.ˈmot͡s ʔa.ˈʃeʁ ti.de.ˈfe.nu ˈʁu.ax",
+    "given": "lo ˈxen ha.ʁe.ʃa.ˈʔim | ˈki ʔim ka.ˈmot͡s ʔa.ʃeʁ ti.de.ˈfe.nu ˈʁu.ax",
+    "verse": "Psalm 1:4",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-1-5-95dcaa.m4a": {
+    "text": "עַל־כֵּן לֹא־יָקֻמוּ רְשָׁעִים בַּמִּשְׁפָּט וְחַטָּאִים בַּעֲדַת צַדִּיקִים",
+    "sounds": "ˈʔal ˈken ˈlo ja.ˈku.mu ʁe.ʃa.ˈʔim ba.miʃ.ˈpat | ve.xa.ta.ˈʔim ba.ʔa.ˈdat t͡sa.di.ˈkim",
+    "given": "ʔal ˈken lo ja.ˈku.mu ʁe.ʃa.ˈʔim ba.miʃ.ˈpat | ve.xa.ta.ˈʔim ba.ʔa.ˈdat t͡sa.di.ˈkim",
+    "verse": "Psalm 1:5",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-1-6-817265.m4a": {
+    "text": "כִּי־יוֹדֵעַ יְהוָה דֶּרֶךְ צַדִּיקִים וְדֶרֶךְ רְשָׁעִים תֹּאבֵד",
+    "sounds": "ˈki jo.ˈde.a ʔa.do.ˈnaj ˈde.ʁex t͡sa.di.ˈkim | ve.ˈde.ʁex ʁe.ʃa.ˈʔim to.ˈved",
+    "given": "ki jo.ˈde.a ʔa.do.ˈnaj ˈde.ʁex t͡sa.di.ˈkim | ve.ˈde.ʁex ʁe.ʃa.ˈʔim to.ˈved",
+    "verse": "Psalm 1:6",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-1-5297b2.m4a": {
+    "text": "לָמָּה רָגְשׁוּ גוֹיִם וּלְאֻמִּים יֶהְגּוּ־רִיק",
+    "sounds": "ˈla.ma ʁa.ge.ˈʃu go.ˈjim | u.le.ʔu.ˈmim jeh.ˈgu ˈʁik",
+    "given": "ˈla.ma ʁa.ge.ˈʃu go.ˈjim | u.le.ʔu.ˈmim jeh.gu ˈʁik",
+    "verse": "Psalm 2:1",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-10-bae6a4.m4a": {
+    "text": "וְעַתָּה מְלָכִים הַשְׂכִּילוּ הִוָּסְרוּ שֹׁפְטֵי אָרֶץ",
+    "sounds": "ve.ʔa.ˈta me.la.ˈxim has.ˈki.lu | hi.va.se.ˈʁu ʃo.fe.ˈte ˈʔa.ʁet͡s",
+    "verse": "Psalm 2:10",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-11-dfdc49.m4a": {
+    "text": "עִבְדוּ אֶת־יְהוָה בְּיִרְאָה וְגִילוּ בִּרְעָדָה",
+    "sounds": "ʔiv.ˈdu ˈʔet ʔa.do.ˈnaj be.jiʁ.ˈʔa | ve.ˈgi.lu biʁ.ʔa.ˈda",
+    "given": "ʔiv.ˈdu ʔet ʔa.do.ˈnaj be.jiʁ.ˈʔa | ve.ˈgi.lu biʁ.ʔa.ˈda",
+    "verse": "Psalm 2:11",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-12-6915a4.m4a": {
+    "text": "נַשְּׁקוּ־בַר פֶּן־יֶאֱנַף וְתֹאבְדוּ דֶרֶךְ כִּי־יִבְעַר כִּמְעַט אַפּוֹ אַשְׁרֵי כָּל־חוֹסֵי בוֹ",
+    "sounds": "na.ʃe.ˈku ˈvaʁ ˈpen je.ʔe.ˈnaf ve.to.ve.ˈdu ˈde.ʁex ˈki jiv.ˈʔaʁ kim.ˈʔat ʔa.ˈpo | ʔaʃ.ˈʁe ˈkol xo.ˈse ˈvo",
+    "given": "na.ʃe.ku ˈvaʁ pen je.ʔe.ˈnaf ve.to.ve.ˈdu ˈde.ʁex ki jiv.ˈʔaʁ kim.ˈʔat ʔa.ˈpo | ʔaʃ.ˈʁe kol xo.ˈse ˈvo",
+    "verse": "Psalm 2:12",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-2-7815c1.m4a": {
+    "text": "יִתְיַצְּבוּ מַלְכֵי־אֶרֶץ וְרוֹזְנִים נוֹסְדוּ־יָחַד עַל־יְהוָה וְעַל־מְשִׁיחוֹ",
+    "sounds": "jit.ja.t͡se.ˈvu mal.ˈxe ˈʔe.ʁet͡s ve.ʁo.ze.ˈnim no.se.ˈdu ˈja.xad | ˈʔal ʔa.do.ˈnaj ve.ˈʔal me.ʃi.ˈxo",
+    "given": "jit.ja.t͡se.ˈvu mal.xe ˈʔe.ʁet͡s ve.ʁo.ze.ˈnim no.se.du ˈja.xad | ʔal ʔa.do.ˈnaj ve.ʔal me.ʃi.ˈxo",
+    "verse": "Psalm 2:2",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-3-dc0463.m4a": {
+    "text": "נְנַתְּקָה אֶת־מוֹסְרוֹתֵימוֹ וְנַשְׁלִיכָה מִמֶּנּוּ עֲבֹתֵימוֹ",
+    "sounds": "ne.na.te.ˈka ˈʔet mo.se.ʁo.ˈte.mo | ve.naʃ.ˈli.xa mi.ˈme.nu ʔa.vo.ˈte.mo",
+    "given": "ne.na.te.ˈka ʔet mo.se.ʁo.ˈte.mo | ve.naʃ.ˈli.xa mi.ˈme.nu ʔa.vo.ˈte.mo",
+    "verse": "Psalm 2:3",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-4-dd756e.m4a": {
+    "text": "יוֹשֵׁב בַּשָּׁמַיִם יִשְׂחָק אֲדֹנָי יִלְעַג־לָמוֹ",
+    "sounds": "jo.ˈʃev ba.ʃa.ˈma.jim jis.ˈxak | ʔa.do.ˈnaj jil.ˈʔag ˈla.mo",
+    "given": "jo.ˈʃev ba.ʃa.ˈma.jim jis.ˈxak | ʔa.do.ˈnaj jil.ʔag ˈla.mo",
+    "verse": "Psalm 2:4",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-5-8f90ec.m4a": {
+    "text": "אָז יְדַבֵּר אֵלֵימוֹ בְאַפּוֹ וּבַחֲרוֹנוֹ יְבַהֲלֵמוֹ",
+    "sounds": "ˈʔaz je.da.ˈbeʁ ʔe.ˈle.mo ve.ʔa.ˈpo | u.va.xa.ʁo.ˈno je.va.ha.ˈle.mo",
+    "verse": "Psalm 2:5",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-6-9341ce.m4a": {
+    "text": "וַאֲנִי נָסַכְתִּי מַלְכִּי עַל־צִיּוֹן הַר־קָדְשִׁי",
+    "sounds": "va.ʔa.ˈni na.ˈsax.ti mal.ˈki | ˈʔal t͡si.ˈjon ˈhaʁ kod.ˈʃi",
+    "given": "va.ʔa.ˈni na.ˈsax.ti mal.ˈki | ʔal t͡si.ˈjon haʁ kod.ˈʃi",
+    "verse": "Psalm 2:6",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-7-0d8b76.m4a": {
+    "text": "אֲסַפְּרָה אֶל חֹק יְהוָה אָמַר אֵלַי בְּנִי אַתָּה אֲנִי הַיּוֹם יְלִדְתִּיךָ",
+    "sounds": "ʔa.sa.pe.ˈʁa ˈʔel ˈxok | ʔa.do.ˈnaj ʔa.ˈmaʁ ʔe.ˈlaj be.ˈni ʔa.ˈta ʔa.ˈni ha.ˈjom je.lid.ˈti.xa",
+    "verse": "Psalm 2:7",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-8-58c47f.m4a": {
+    "text": "שְׁאַל מִמֶּנִּי וְאֶתְּנָה גוֹיִם נַחֲלָתֶךָ וַאֲחֻזָּתְךָ אַפְסֵי־אָרֶץ",
+    "sounds": "ʃe.ˈʔal mi.ˈme.ni ve.ʔe.te.ˈna go.ˈjim na.xa.la.ˈte.xa | va.ʔa.xu.za.te.ˈxa ʔaf.ˈse ˈʔa.ʁet͡s",
+    "given": "ʃe.ˈʔal mi.ˈme.ni ve.ʔe.te.ˈna go.ˈjim na.xa.la.ˈte.xa | va.ʔa.xu.za.te.ˈxa ʔaf.se ˈʔa.ʁet͡s",
+    "verse": "Psalm 2:8",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-2-9-58f1a0.m4a": {
+    "text": "תְּרֹעֵם בְּשֵׁבֶט בַּרְזֶל כִּכְלִי יוֹצֵר תְּנַפְּצֵם",
+    "sounds": "te.ʁo.ˈʔem be.ˈʃe.vet baʁ.ˈzel | kix.ˈli jo.ˈt͡seʁ te.na.pe.ˈt͡sem",
+    "verse": "Psalm 2:9",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },

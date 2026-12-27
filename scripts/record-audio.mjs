@@ -147,6 +147,7 @@ const SOUNDS = {
   'הַמְּאֹרֹת': 'ha.me.ʔo.ˈʁot',
   'וַיְהִי': 'vaj.ˈhi',
   'דֶּרֶךְ': 'ˈde.ʁex',
+  'דֶרֶךְ': 'ˈde.ʁex', // Psalm 2:12, after a vowel: no dagesh, said the same
   'יִשְׁרְצוּ': 'jiʃ.ʁe.ˈt͡su',
   'לָיְלָה': 'ˈlaj.la',
   'שֹׁפְטֵי': 'ʃo.fe.ˈte',
@@ -531,16 +532,16 @@ const WORDS = {
     const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'full-sight-reading');
     return lesson.words.map((w) => ({ text: w.word, name: w.translit }));
   },
-  /** Reading Practice: The Creation's words, each said as it's typed. Those with no line in SOUNDS (Genesis 2:1–3's) are left to the device's voice for now. */
+  /** The reading practices' words (The Creation, Psalms 1 and 2), each said as it's typed. Those with no line in SOUNDS (Genesis 2:1–3's) are left to the device's voice for now. */
   async phraseReading() {
     const [{ course }, { courseLetters, vowels }, { buildCourse, lessonsIn }] = await Promise.all([load('/src/data/course.ts'), load('/src/data/alphabet.ts'), load('/src/engine/lessons.ts')]);
-    const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-genesis-1');
-    return lesson.words.map((w) => ({ text: w.word, name: w.translit, optional: true }));
+    const lessons = lessonsIn(buildCourse(course, courseLetters, vowels)).filter((l) => l.rounds?.phrases);
+    return lessons.flatMap((lesson) => lesson.words.map((w) => ({ text: w.word, name: w.translit, optional: true })));
   },
   /** Its verses, whole, which play on a verse's page once its last line is read. Each verse's sounds come from its words' (verseSounds): one with a word that has none isn't recorded yet. */
   async verses() {
-    const [{ PHRASE_VERSES }, { verseText }] = await Promise.all([load('/src/data/phrases.ts'), load('/src/engine/phraseReading.ts')]);
-    return PHRASE_VERSES.map((v) => ({ text: verseText(v), verse: v, name: v.ref }));
+    const [{ PHRASE_VERSES }, { PSALMS_VERSES }, { verseText }] = await Promise.all([load('/src/data/phrases.ts'), load('/src/data/psalmPhrases.ts'), load('/src/engine/phraseReading.ts')]);
+    return [...PHRASE_VERSES, ...PSALMS_VERSES].map((v) => ({ text: verseText(v), verse: v, name: v.ref }));
   },
 };
 

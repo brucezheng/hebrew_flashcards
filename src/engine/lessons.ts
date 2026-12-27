@@ -499,7 +499,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
           lesson.kind === 'words'
             ? {
                 // A phrase practice is complete once it has read whole verses: a round for each of its stages.
-                toComplete: phrases ? phraseRounds(phrases) : (lesson.roundsToComplete ?? ROUNDS_TO_COMPLETE),
+                toComplete: phrases ? phraseRounds(phrases, lesson.passage?.ramp) : (lesson.roundsToComplete ?? ROUNDS_TO_COMPLETE),
                 lettersOnly: words.every((w) => w.letters.length === 1),
                 size: lesson.roundSize,
                 order: lesson.wordOrder ?? 'easiest-first',

@@ -11,6 +11,7 @@ import type { LessonProgress, PracticeProgress } from '../engine/storage';
 import { LessonTile } from './CourseOutline';
 import { HomeCard } from './Home';
 import { PracticeStats } from './PracticeStats';
+import type { ReadTogether } from '../engine/phraseReading';
 import { PracticeTarget } from './PracticeTarget';
 
 interface Props {
@@ -25,9 +26,11 @@ interface Props {
   done: LessonProgress;
   /** Rounds done in lessons meant to be repeated. */
   rounds: PracticeProgress;
+  /** What the reading practices have read between them, for one that's recommended (readingTogether). */
+  together?: ReadTogether;
 }
 
-export function PracticeScreen({ sections, practices, recommended, more, done, rounds }: Props) {
+export function PracticeScreen({ sections, practices, recommended, more, done, rounds, together }: Props) {
   const roundsOf = (lesson: Lesson) => rounds[lesson.id]?.rounds ?? 0;
   const others = practices.filter((p) => p !== recommended);
   // Every practice here is one, so its title needn't say so.
@@ -56,7 +59,7 @@ export function PracticeScreen({ sections, practices, recommended, more, done, r
             />
           }
         >
-          <PracticeStats lesson={recommended} record={rounds[recommended.id]} completed={!!done[recommended.id]} />
+          <PracticeStats lesson={recommended} record={rounds[recommended.id]} completed={!!done[recommended.id]} together={recommended.rounds?.phrases ? together : undefined} />
         </HomeCard>
       )}
       {others.length > 0 && (
