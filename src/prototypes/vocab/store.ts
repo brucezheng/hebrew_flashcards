@@ -1,9 +1,8 @@
-// Which words the learner has, and when each comes back: the app's own
-// spaced repetition (src/engine/srs.ts), saved apart from their real progress,
-// so nothing here touches it. `daysAhead` is the prototype's clock: how many
+// Which words the learner has, and when each comes back, saved apart from
+// their real progress, so nothing here touches it. `daysAhead` is the prototype's clock: how many
 // days "Skip ahead a day" has moved it on, to try a review without waiting.
 
-import { schedule, type CardState, type Grade, type Progress } from '../../engine/srs';
+import type { CardState, Progress } from '../../engine/srs';
 
 export const STORE_KEY = 'hebrew-flashcards:prototype-vocab';
 
@@ -13,6 +12,13 @@ export const READS_AFTER = 'full-sight-reading';
 /** How far through the course the prototype treats the learner as being, chosen in its controls. `own` is as far as they really are. */
 export const STAGES = ['own', 'learning', 'reads'] as const;
 export type Stage = (typeof STAGES)[number];
+
+/**
+ * Days a word waits before each review, a step longer each time it goes well.
+ * `box` in its record is the step it's on, from 1. The last ones are long, so
+ * words the learner knows well take up hardly any of a review.
+ */
+export const WAIT_DAYS = [1, 3, 7, 14, 30, 60, 120];
 
 export interface VocabState {
   words: Progress;
@@ -51,16 +57,32 @@ export function clock(state: VocabState, now: number): number {
   return d.getTime();
 }
 
+/** On a step (from 1): due at the start of the day, that many days on. By the calendar, like the clock. */
+function onStep(step: number, now: number): Pick<CardState, 'box' | 'due' | 'updatedAt'> {
+  const box = Math.min(WAIT_DAYS.length, Math.max(1, step));
+  const due = new Date(now);
+  due.setHours(0, 0, 0, 0);
+  due.setDate(due.getDate() + WAIT_DAYS[box - 1]);
+  return { box, due: due.getTime(), updatedAt: now };
+}
+
 /** Learned: due tomorrow. A word they already have keeps its schedule. */
 export function learn(state: VocabState, ids: string[], now: number): VocabState {
   const fresh = ids.filter((id) => !state.words[id]);
   if (fresh.length === 0) return state;
   const at = clock(state, now);
-  return { ...state, words: { ...state.words, ...Object.fromEntries(fresh.map((id) => [id, schedule(undefined, 'good', at)])) } };
+  return { ...state, words: { ...state.words, ...Object.fromEntries(fresh.map((id) => [id, { ...onStep(1, at), reps: 1, lapses: 0 }])) } };
 }
 
-export function grade(state: VocabState, id: string, g: Grade, now: number): VocabState {
-  return { ...state, words: { ...state.words, [id]: schedule(state.words[id], g, clock(state, now)) } };
+/**
+ * A word's review is over, with this many of its two questions missed on the
+ * first try. None: a step longer. One: the same wait again, since they still
+ * half know it. Both: a step shorter. A slip never sends a word back to the start.
+ */
+export function reviewed(state: VocabState, id: string, missed: number, now: number): VocabState {
+  const card = state.words[id];
+  const after = { ...onStep(card.box + 1 - missed, clock(state, now)), reps: card.reps + 1, lapses: card.lapses + (missed > 1 ? 1 : 0) };
+  return { ...state, words: { ...state.words, [id]: after } };
 }
 
 /** The words due now, longest waiting first. */
@@ -69,23 +91,6 @@ export function dueWords(state: VocabState, now: number): string[] {
   return Object.keys(state.words)
     .filter((id) => state.words[id].due <= at)
     .sort((a, b) => state.words[a].due - state.words[b].due);
-}
-
-/** A word in the middle of a review: how many of its questions are still to get right, and whether one has been missed. */
-export interface Reviewing {
-  left: number;
-  missed: boolean;
-}
-
-/**
- * An answer about a word in a review, and the grade it earns, if any. Its first
- * miss counts at once, so it's kept however the review ends; it's done once
- * every question about it is right. So a word missed on the way is back
- * tomorrow, and one that wasn't moves a step along.
- */
-export function answerWord({ left, missed }: Reviewing, right: boolean): { word: Reviewing; grade: Grade | null } {
-  if (!right) return { word: { left, missed: true }, grade: missed ? null : 'again' };
-  return { word: { left: left - 1, missed }, grade: left === 1 ? 'good' : null };
 }
 
 /** When a word comes back: "today", "tomorrow", "in 3 days". */

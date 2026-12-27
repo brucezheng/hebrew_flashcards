@@ -8,7 +8,7 @@ import { protoCopy } from './copy';
 import { lessonsIn, buildCourse } from '../../engine/lessons';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
-import { answerWord, clock, dueWords, EMPTY, grade, learn, needsTranslit, parseVocab, READS_AFTER, whenDue } from './store';
+import { clock, dueWords, EMPTY, learn, needsTranslit, parseVocab, READS_AFTER, reviewed, WAIT_DAYS, whenDue } from './store';
 import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { dayVerse, DAY_ONE, stopAt } from './verseOfTheDay';
 import verseTimes from '../../data/verseTimes.json';
@@ -66,18 +66,20 @@ describe('vocab prototype: review', () => {
     expect(whenDue(s, 'elohim', NOW)).toBe('tomorrow');
     s = later(s, 1);
     expect(dueWords(s, NOW)).toEqual(['elohim']);
-    s = grade(s, 'elohim', 'good', NOW);
-    expect(whenDue(s, 'elohim', NOW)).toBe('in 3 days');
-    s = grade(later(s, 3), 'elohim', 'good', NOW);
-    expect(whenDue(s, 'elohim', NOW)).toBe('in 7 days');
+    for (const days of WAIT_DAYS.slice(1)) {
+      s = reviewed(s, 'elohim', 0, NOW);
+      expect(whenDue(s, 'elohim', NOW)).toBe(`in ${days} days`);
+      s = later(s, days);
+      expect(dueWords(s, NOW)).toEqual(['elohim']);
+    }
+    // The longest wait is the last.
+    expect(whenDue(reviewed(s, 'elohim', 0, NOW), 'elohim', NOW)).toBe('in 120 days');
   });
 
-  it('brings a word still being learned back the next day once it is remembered', () => {
-    let s = later(learn(EMPTY, ['elohim'], NOW), 1);
-    s = grade(s, 'elohim', 'again', NOW);
-    expect(dueWords(s, NOW)).toEqual(['elohim']);
-    s = grade(s, 'elohim', 'good', NOW);
-    expect(whenDue(s, 'elohim', NOW)).toBe('tomorrow');
+  it('repeats the wait after one miss, and shortens it a step after two, never starting over', () => {
+    const fortnight = [0, 0, 0].reduce((s) => reviewed(s, 'elohim', 0, NOW), learn(EMPTY, ['elohim'], NOW));
+    expect([0, 1, 2].map((missed) => whenDue(reviewed(fortnight, 'elohim', missed, NOW), 'elohim', NOW))).toEqual(['in 30 days', 'in 14 days', 'in 7 days']);
+    expect(whenDue(reviewed(learn(EMPTY, ['elohim'], NOW), 'elohim', 2, NOW), 'elohim', NOW)).toBe('tomorrow');
   });
 
   it('asks what each word means, then to find each in its verse', () => {
@@ -95,22 +97,8 @@ describe('vocab prototype: review', () => {
     expect(only.kind === 'meaning' && [only.options.length, only.options.includes('or')]).toEqual([REVIEW_CHOICES, true]);
   });
 
-  it('moves a word along once both its questions are right, and grades its first miss at once', () => {
-    const run = (answers: boolean[]) => {
-      let word = { left: 2, missed: false };
-      return answers.map((right) => {
-        const after = answerWord(word, right);
-        word = after.word;
-        return after.grade;
-      });
-    };
-    expect(run([true, true])).toEqual([null, 'good']);
-    expect(run([true, false, false, true])).toEqual([null, 'again', null, 'good']);
-    expect(run([false, true, true])).toEqual(['again', null, 'good']);
-  });
-
   it("keeps a word's schedule when its lesson is done again", () => {
-    const s = grade(later(learn(EMPTY, ['elohim'], NOW), 1), 'elohim', 'good', NOW);
+    const s = reviewed(later(learn(EMPTY, ['elohim'], NOW), 1), 'elohim', 0, NOW);
     expect(learn(s, ['elohim'], NOW)).toBe(s);
   });
 
