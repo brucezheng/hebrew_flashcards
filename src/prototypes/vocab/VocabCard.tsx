@@ -1,6 +1,6 @@
 // A vocab word's card, the one way the prototype shows a word outside a question.
 // It comes in two lengths, and both say how well the word is known (levelOf in
-// store.ts), with a word and a meter that fills:
+// store.ts), on a chip with a color for each level:
 //   VocabCard      the long one: the word large, and everything about it
 //   VocabCardRow   the short one, a row in a list (VocabCardList). Tapping it
 //                  opens the rest of the long one under it.
@@ -10,20 +10,14 @@ import { useId, useState, type ReactNode } from 'react';
 import { He, PlayButton } from '../../components/Hebrew';
 import { Markdown, RichText } from '../../copy/Markdown';
 import { protoCopy } from './copy';
-import { LEVELS, type Level } from './store';
+import type { Level } from './store';
 import { GlossedVerse, TranslitLine, useTranslitShown } from './translit';
 import { ELOHIM, verseText, type LearnedWord } from './words';
 
-/** How well a word is known: its name, and a bar filled for each level past "new". */
-export function LevelMeter({ level }: { level: Level }) {
-  const filled = LEVELS.indexOf(level);
+/** How well a word is known: the level's name, on its own color. */
+export function LevelChip({ level }: { level: Level }) {
   return (
     <span className="vocab-level" data-level={level}>
-      <span className="vocab-level-bars" aria-hidden="true">
-        {LEVELS.slice(1).map((l, i) => (
-          <span key={l} className={i < filled ? 'filled' : undefined} />
-        ))}
-      </span>
       {protoCopy('vocab', `level-${level}`).text.trim()}
     </span>
   );
@@ -58,7 +52,7 @@ const Also = ({ word }: { word: LearnedWord }) => (word.also ? <span className="
 export function VocabCard({ word, level, note }: { word: LearnedWord; level: Level; note?: boolean }) {
   return (
     <div className="card vocab-card" data-testid="vocab-long-card">
-      <LevelMeter level={level} />
+      <LevelChip level={level} />
       <div className="card-front">
         <He className="vocab-card-he">{word.hebrew}</He>
         <PlayButton text={word.hebrew} label={`Say ${word.translit}`} />
@@ -91,7 +85,7 @@ export function VocabCardRow({ word, level, aside }: { word: LearnedWord; level:
           {translit && <span className="translit">{word.translit}</span>}
         </span>
         <span className="vocab-row-level">
-          <LevelMeter level={level} />
+          <LevelChip level={level} />
           {aside && <span className="vocab-words-due">{aside}</span>}
         </span>
         <svg className="vocab-row-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
