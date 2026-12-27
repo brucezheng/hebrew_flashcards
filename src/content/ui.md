@@ -366,10 +366,6 @@ Type how the marked word reads.
 
 Go to the next word.
 
-## phrases.help-back
-
-Go back a word.
-
 ## phrases.help-tap
 
 Tap any word to light up its English, and more information if available.

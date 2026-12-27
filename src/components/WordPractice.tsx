@@ -90,7 +90,7 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
   const pointed = !!item.pointed;
   const mixUp = answered && !right && !gaveUp ? (pointed ? findPointedMixUp : findMixUp)(item, answer, known, lookAlikes) : null;
   // One vowel read wrong, and everything else right: a near miss.
-  const slip = answered && !right && !gaveUp && pointed && !mixUp ? findVowelSlip(item, answer) : null;
+  const slip = answered && !right && !gaveUp && pointed && !mixUp ? findVowelSlip(item, answer, known) : null;
   // A furtive Patah read after its letter (`ruẖa` for רוּחַ): a near miss too.
   const furtive = answered && !right && !gaveUp && pointed && !mixUp && !slip ? findFurtiveSwap(item, answer) : null;
   // י typed as an apostrophe, which it looks like. (SHAPE_ALIKES has only י for now; its note is Yod's.)
@@ -228,6 +228,7 @@ export function WordFeedback({
   furtive,
   shapes,
   note,
+  compare = false,
 }: {
   item: WordItem;
   answer: string;
@@ -247,6 +248,8 @@ export function WordFeedback({
   shapes: boolean;
   /** More about what the word means (src/content/word-notes.md), if it has any. */
   note?: Copy;
+  /** Where nothing else on the screen shows what was typed: a miss shows it, struck out, right above how the word reads (TypedCompare). */
+  compare?: boolean;
 }) {
   const readings = readLetters(item, answer, readable);
   // As the answer read it (v for ב, if that's what was typed); a letter on its own shows every reading.
@@ -266,9 +269,13 @@ export function WordFeedback({
   return (
     <div className={`feedback ${right ? 'right' : gaveUp ? 'shown' : 'wrong'}`} data-testid="lesson-feedback" role="status">
       <p className="feedback-head">{gaveUp ? "Here's how it reads" : feedbackHead(right, !!mixUp || !!slip || !!furtive || shapes)}</p>
-      <p className="word-answer">
-        <He className="inline-he">{item.word}</He> is <strong className="word-translit">{shown}</strong>
-      </p>
+      {compare && !right && !gaveUp ? (
+        <TypedCompare item={item} answer={answer} readings={readings} />
+      ) : (
+        <p className="word-answer">
+          <He className="inline-he">{item.word}</He> is <strong className="word-translit">{shown}</strong>
+        </p>
+      )}
       {/* The meaning shows under the word, outside this status region: said here too, so screen readers announce it. */}
       {right && item.gloss && (
         <div className="visually-hidden" lang="en">
@@ -316,6 +323,39 @@ export function WordFeedback({
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/**
+ * What was typed, struck out, and how the word reads right under it. The two
+ * line up letter by letter (as readLetters lines the answer up), so what's off
+ * stands out in both, and a letter left out is a gap over the one that was
+ * missing. The divine name isn't read by its letters, so it's one piece.
+ */
+function TypedCompare({ item, answer, readings }: { item: WordItem; answer: string; readings: LetterReading[] }) {
+  // A letter that's silent here and typed as nothing takes up no room.
+  const pieces = readings.map((r) => ({ typed: r.typed, reads: asRead([r]), right: r.right })).filter((p) => p.typed || p.reads);
+  return (
+    <div className="typed-compare" data-testid="typed-compare">
+      <div className="visually-hidden">
+        <RichText text={ui('phrases.typed').text.trim().replaceAll('{typed}', answer)} />
+        <p>
+          <He>{item.word}</He> is {asRead(readings)}
+        </p>
+      </div>
+      <div className="typed-compare-rows" dir="ltr" lang="en" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${pieces.length}, auto)` }}>
+        {pieces.map((p, i) => (
+          <s key={`typed ${i}`} className={p.right ? undefined : 'off'}>
+            {p.typed}
+          </s>
+        ))}
+        {pieces.map((p, i) => (
+          <strong key={`reads ${i}`} className={p.right ? undefined : 'off'}>
+            {p.reads}
+          </strong>
+        ))}
+      </div>
     </div>
   );
 }

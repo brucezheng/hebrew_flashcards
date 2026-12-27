@@ -52,11 +52,11 @@ def download(name):
 
 def timed_words():
     """The words lessons show with the demo (`demo:syllables?word=הָאָרֶץ`), Sight Reading Syllables' words, and Full
-    Sight Reading's: every word in the pointed banks, a kamats katan (U+05C7) shown as the Kamats it's written as."""
+    Sight Reading's, and the ones Reading Practice asks again the same way: every word in the pointed banks, a kamats katan (U+05C7) shown as the Kamats it's written as."""
     found = set(json.loads((ROOT / "src/data/syllableReadingWords.json").read_text("utf8")))
     for file in (ROOT / "src/content").rglob("*.md"):
         found |= set(re.findall(r"demo:syllables\?word=([^)&\s]+)", file.read_text("utf8")))
-    for bank in ("vowelWords.ts", "exceptionWords.ts"):
+    for bank in ("vowelWords.ts", "exceptionWords.ts", "creationWords.ts"):
         code = (ROOT / "src/data" / bank).read_text("utf8")
         found |= {w.replace("\u05C7", "\u05B8") for pair in re.findall(r"word: '([\u0590-\u05FF]+)'|\['([\u0590-\u05FF]+)'", code) for w in pair if w}
     # God's name isn't read by its letters, so the app shows no syllables for it to light up.

@@ -385,7 +385,7 @@ function findMisread(item: WordItem, word: SplitWord, answer: string, letters: W
   const mixUp = findPointedMixUp(item, typed, letters, lookAlikes);
   const mixedUp = mixUp && mixUpReading(item, readings, mixUp);
   if (mixUp && mixedUp) return { misses: [{ at: readings.indexOf(mixedUp), kind: 'look-alike', mixUp }], near: true };
-  const slip = findVowelSlip(item, typed);
+  const slip = findVowelSlip(item, typed, letters);
   if (slip) return { misses: [{ at: slip.index, kind: 'vowel', part: slip.part, typed: slip.typed }], near: true };
   return { misses: each(readings.map((r) => r.typed)), near: !!mixUp };
 }

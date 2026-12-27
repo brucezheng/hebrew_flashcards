@@ -171,6 +171,15 @@ describe('findVowelSlip', () => {
     expect(findVowelSlip(word('טוֹב'), 'dv')).toBeNull();
   });
 
+  it('names the letter the breakdown marks, when leaving out either of two vowels would read the same', () => {
+    const letters = lesson.known.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also }));
+    const item = word('וַיַּעַשׂ');
+    const slip = findVowelSlip(item, 'vayyas', letters)!;
+    const off = readLetters(item, 'vayyas', letters).flatMap((r, i) => (r.right ? [] : [i]));
+    expect(off).toEqual([slip.index]);
+    expect(slip.typed).toBe('');
+  });
+
   it("isn't a slip when it's right, or more than one vowel is off", () => {
     expect(findVowelSlip(word('בָּרָא'), 'bara')).toBeNull();
     expect(findVowelSlip(word('בָּרָא'), 'beri')).toBeNull();

@@ -4076,6 +4076,37 @@ button.link.give-up {
   font-size: 1.05em;
 }
 
+/* What was typed, struck out, over how the word reads: a column for each letter, so the two line up. */
+.typed-compare-rows {
+  display: inline-grid;
+  margin: 0.3rem 0 0.2rem;
+  font-size: 1.7rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* One line through all of it, over the gap where a letter was left out too. */
+.typed-compare-rows s {
+  color: var(--muted);
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+}
+
+.typed-compare-rows s.off {
+  color: var(--again);
+  font-weight: 700;
+  background-image: linear-gradient(var(--muted), var(--muted));
+}
+
+.typed-compare-rows strong {
+  color: var(--good);
+}
+
+.typed-compare-rows strong.off {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--good) 20%, transparent);
+}
+
 /* After an answer: letters read right get a check, the others what was typed for them. */
 .breakdown li.right {
   border-color: var(--good);
@@ -8749,16 +8780,6 @@ button.phrase-piece.lit:hover {
   justify-content: center;
   align-items: center;
   gap: 0.6rem;
-}
-
-.phrase-look-typed {
-  margin-top: 0.35rem;
-  text-align: center;
-  color: var(--muted);
-}
-
-.phrase-look-typed p {
-  margin: 0;
 }
 
 .phrase-look-word {
