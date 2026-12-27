@@ -552,10 +552,13 @@ const WORDS = {
   },
 };
 
+/** A word whose stress falls on an א or ע straight after another consonant (זַרְעוֹ, zar'o). Without its stress the voice skips the stop between them (zaro). */
+const STOPPED = /[^aeiouː.]\.ˈʔ/;
+
 /**
  * A verse's sounds: each word's from SOUNDS, a space apart, with a | between its halves. Empty if a word has none yet.
  * `given` is what the voice is given, when that's different: a word in GIVEN is given that (its spaces as +, so it
- * stays one word), and a word before a maqaf loses its stress.
+ * stays one word), and a word before a maqaf loses its stress, unless it's STOPPED.
  */
 function verseSounds(verse, soundsOf, givenFor) {
   // A word joined to the next by a maqaf (עַל־פְּנֵי) is said with it, without a stress of its own.
@@ -569,7 +572,7 @@ function verseSounds(verse, soundsOf, givenFor) {
   const said = join(() => {
     const { w, joined } = words[i++];
     const given = givenFor.get(w)?.replaceAll(' ', '+') ?? soundsOf.get(w);
-    return joined ? given.replaceAll('ˈ', '') : given;
+    return joined && !STOPPED.test(given) ? given.replaceAll('ˈ', '') : given;
   });
   return { sounds, given: said === sounds ? undefined : said };
 }
