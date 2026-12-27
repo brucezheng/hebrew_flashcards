@@ -31,13 +31,17 @@ Behind a proxy, add `NODE_USE_ENV_PROXY=1` so Node uses it.
 
 ## When each syllable starts
 
-Playing a word in the `syllables` demo, Sight Reading Syllables or Full Sight Reading lights up each syllable as it's said, from the times in `src/data/syllableTimes.json`. After recording one of those words again, or adding one to a lesson, to `src/data/syllableReadingWords.json` or to a pointed word bank (`src/data/vowelWords.ts`, `src/data/exceptionWords.ts`), run:
+Playing a word in the `syllables` demo, Sight Reading Syllables or Full Sight Reading (or a missed word in Reading Practice) lights up each syllable as it's said, from the times in `src/data/syllableTimes.json`. After recording one of those words again, or adding one to a lesson, to `src/data/syllableReadingWords.json` or to a pointed word bank (`src/data/vowelWords.ts`, `src/data/exceptionWords.ts`, `src/data/creationWords.ts`), run:
 
 ```sh
 uv run scripts/syllable-times.py
 ```
 
 It lines each recording up with its sounds using a speech model that runs on your machine (a 320 MB download the first time, licensed for non-commercial use), since Azure doesn't send times with a recording. A word with no times still plays, without the steps.
+
+## Whole verses
+
+Each verse Reading Practice: The Creation Narrative reads is recorded whole too, so its verse page says it the way a verse is read aloud rather than word after word (the `verses` group in the script). A verse's sounds are its words' sounds from `SOUNDS`, so nothing needs adding for one; a word before a maqaf (עַל־פְּנֵי) is given without its stress, so the two run together, and the voice pauses briefly at the verse's main pause, between its halves (`VERSE_PAUSE`). A verse added to `src/data/phrases.ts` is recorded on the next run. Then `uv run scripts/syllable-times.py` works out when each of its words starts (`src/data/verseTimes.json`), so each word and its English light up as it's said. A verse with no recording or no times plays its words one after another.
 
 ## Changing the voice
 

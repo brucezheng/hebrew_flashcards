@@ -28,7 +28,7 @@ In the middle of a word, the transliteration shows that Alef with an apostrophe.
 
 ### More complex vowel sounds
 
-Note that although only a single vowel sound is allowed, that vowel can be a vowel slide, or *diphthong*. We see this happen with an ending Yod, for example אֵלַי `elay` "to me". A letter with a furtive Patah, like the Ayin in רָקִיעַ `rakia` "expanse", also does this.
+Note that although only a single vowel sound is allowed, that vowel can be a vowel slide, or *diphthong*. We see this happen with an ending Yod, for example אֵלַי `elay` "to me". A letter with a furtive Patah, like the Ayin in רָקִיעַ `rakia` "vault", also does this.
 
 ![אֵלַי elay split into its two syllables: אֵ e, open, and לַי lay, closed](demo:syllables?word=אֵלַי)
 

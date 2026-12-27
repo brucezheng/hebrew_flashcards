@@ -52,6 +52,17 @@ describe('Full Sight Reading', () => {
     }
   });
 
+  it("takes the answer it shows for each of Reading Practice's words too, whose missed words are asked the same way", () => {
+    const words = lessons.filter((l) => l.rounds?.phrases).flatMap((l) => l.words);
+    expect(words.length).toBeGreaterThan(0);
+    for (const w of words) {
+      const word = w.pointed?.divine ? null : splitWord(w);
+      expect(readWhole(w, word, word ? word.translit : w.translit), w.word).toMatchObject({ right: true, misses: [] });
+      expect(w.gloss, w.word).toBeTruthy();
+      if (word) expect(SYLLABLE_TIMES.get(nfc(w.word)), w.word).toHaveLength(syllablesIn(word).length);
+    }
+  });
+
   it('takes hyphens too, but only all of them, in the right places', () => {
     const split = (word: string, answer: string) => {
       expect(isSplitUp(wordOf(word), answer), answer).toBe(true);
