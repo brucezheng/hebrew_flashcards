@@ -32,6 +32,10 @@ Learn your first word, and it'll come back here tomorrow.
 
 This one's just for fun. It won't change when your words come back.
 
+## watch-first
+
+Watch the video to the end, then you can go on.
+
 ## ask-meaning
 
 What does this word mean?

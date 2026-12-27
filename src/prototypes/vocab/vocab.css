@@ -132,6 +132,10 @@
   font-size: 0.95rem;
 }
 
+.vocab-watch-first {
+  text-align: end;
+}
+
 .vocab-card {
   margin-top: 0.75rem;
   text-align: center;
