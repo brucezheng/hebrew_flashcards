@@ -5,6 +5,7 @@
 // but a dev chip on Home.
 //
 //   /prototype/vocab                   The learner's words, and what's up for review
+//   /prototype/vocab/verse             The verse of the day, day one: listen, then a word from it
 //   /prototype/vocab/elohim            The lesson: the video
 //   /prototype/vocab/elohim/card       The word's card
 //   /prototype/vocab/elohim/practice   The questions
@@ -26,6 +27,8 @@ import { loadState } from '../../engine/storage';
 import { protoCopy } from './copy';
 import { Questions } from './Practice';
 import { Review } from './Review';
+import { VerseOfTheDay } from './VerseOfTheDay';
+import { DAY_ONE, dayVerse } from './verseOfTheDay';
 import { dueWords, EMPTY, grade, learn, needsTranslit, parseVocab, STAGES, STORE_KEY, whenDue, type Stage, type VocabState } from './store';
 import { GlossedVerse, TranslitLine, TranslitShown, useTranslitShown } from './translit';
 import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, verseText, wordById } from './words';
@@ -34,6 +37,7 @@ import './vocab.css';
 const BASE = '/prototype/vocab';
 const vocab = (key: string) => protoCopy('vocab', key);
 const elohim = (key: string | null) => protoCopy('elohim', key);
+const verse = (key: string) => protoCopy('verse', key);
 
 /** Links and Back between the prototype's own screens. */
 function usePath(): [string, (to: string) => void] {
@@ -94,7 +98,8 @@ export default function VocabApp() {
 
   const lesson = `${BASE}/${ELOHIM.id}`;
   let shown: ReactNode;
-  if (screen === 'elohim') shown = <Watch onBack={home} onNext={() => go(`${lesson}/card`)} />;
+  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} learned={!!state.words[DAY_ONE.word]} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onHome={home} />;
+  else if (screen === 'elohim') shown = <Watch onBack={home} onNext={() => go(`${lesson}/card`)} />;
   else if (screen === 'elohim/card') shown = <WordCard autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
     shown = (
@@ -150,7 +155,7 @@ export default function VocabApp() {
 }
 
 /** The prototype's screens other than its Home, by their address after BASE. */
-const SCREENS = new Set(['elohim', 'elohim/card', 'elohim/practice', 'elohim/done', 'review', 'practice']);
+const SCREENS = new Set(['verse', 'elohim', 'elohim/card', 'elohim/practice', 'elohim/done', 'review', 'practice']);
 
 /** How far through the course the learner is, for trying the prototype as someone at another point in it. */
 function StagePicker({ stage, onChange, className = '' }: { stage: Stage; onChange: (stage: Stage) => void; className?: string }) {
@@ -196,6 +201,12 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
     <div className="home" data-testid="vocab-home">
       <h2 className="home-title">{vocab('title').text}</h2>
       <Markdown copy={vocab('lede')} className="prose" />
+      <VocabLink to={`${BASE}/verse`} go={go} className="home-card votd-home-card">
+        <span className="home-card-label">Verse of the day · Day 1</span>
+        <span className="home-card-title">{dayVerse(DAY_ONE).line.ref}</span>
+        <Markdown copy={verse('home')} className="home-card-status" />
+        <span className="home-card-go">Listen</span>
+      </VocabLink>
       <div className="home-cards">
         <VocabLink to={`${BASE}/${ELOHIM.id}`} go={go} className="home-card">
           <span className="home-card-label">Word lesson</span>

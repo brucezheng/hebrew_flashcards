@@ -1,0 +1,90 @@
+// The verse of the day, as a learner meets it on day one, before they can read:
+// they listen, and each word's transliteration and English fill in as it's said
+// (docs/product/verse-of-the-day.md). Then it hands over to a word from it.
+//
+// Its words, their transliteration and their English are Reading Practice:
+// Genesis 1's (src/data/phrases.ts), so they read the same as they do there.
+// The first few days are fixed rather than rotating; this prototype has day one.
+
+import times from '../../data/verseTimes.json';
+import { courseLetters, vowels } from '../../data/alphabet';
+import { course } from '../../data/course';
+import { speaker } from '../../audio/speaker';
+import { verseWordAt } from '../../audio/verseTimes';
+import { nfc } from '../../engine/hebrew';
+import { buildCourse, lessonsIn } from '../../engine/lessons';
+import { verseText, type Phrase, type PhraseVerse } from '../../engine/phraseReading';
+
+/** A day's verse: where it is, how much of it, and the word it teaches (a word lesson's ID in words.ts). */
+export interface DayVerse {
+  ref: string;
+  /** Its first half (up to the main pause), or all of it. */
+  part: 'first-half' | 'whole';
+  word: string;
+}
+
+/** Day one: וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר `vayomer elohim yehi or` "And God said, 'Let there be light'". */
+export const DAY_ONE: DayVerse = { ref: 'Genesis 1:3', part: 'first-half', word: 'elohim' };
+
+/** The lesson whose verses these are. */
+const READING_LESSON = 'reading-genesis-1';
+
+let verses: PhraseVerse[] | undefined;
+function readingVerses(): PhraseVerse[] {
+  verses ??= lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === READING_LESSON)?.rounds?.phrases ?? [];
+  return verses;
+}
+
+/** A day's verse: the part of it that's heard, and the whole verse, whose recording it's played from. */
+export function dayVerse(day: DayVerse): { line: Phrase; whole: Phrase } {
+  const verse = readingVerses().find((v) => v.ref === day.ref);
+  if (!verse) throw new Error(`No verse ${day.ref} in ${READING_LESSON}`);
+  return { line: day.part === 'first-half' ? verse.halves[0] : verse.verse, whole: verse.verse };
+}
+
+/** By verse as written (NFC): the second each word starts. */
+const STARTS = new Map(Object.entries(times as Record<string, number[]>).map(([text, starts]) => [nfc(text), starts]));
+
+/**
+ * How far into the whole verse's recording to stop, to hear only its first `count`
+ * words: a little before the next word starts, which is inside the pause between
+ * the verse's halves. Null to play it to the end, or when its times aren't known.
+ */
+export function stopAt(whole: Phrase, count: number): number | null {
+  const starts = STARTS.get(nfc(verseText(whole)));
+  if (!starts || count >= starts.length) return null;
+  return Math.max(0, starts[count] - STOP_EARLY);
+}
+
+/** Seconds before the next word to stop: well inside the pause after a half verse (about 0.8 s in Genesis 1:3). */
+const STOP_EARLY = 0.3;
+
+/** The pause between two words said one after another, when the verse has no recording to play. */
+const WORD_GAP_MS = 150;
+
+/**
+ * Say the line, `onWord` getting the index of the word being said, then null once
+ * it's over: from the whole verse's recording, stopped where the line ends, if it
+ * has one with its word times, or else its words one after another.
+ */
+export function sayLine(line: Phrase, whole: Phrase, onWord: (index: number | null) => void): void {
+  const text = verseText(whole);
+  const count = line.words.length;
+  const stop = stopAt(whole, count);
+  const timed = STARTS.has(nfc(text)) && (count === whole.words.length || stop !== null);
+  if (speaker.hasFile(text) && timed) {
+    return speaker.speakTimed(text, (seconds) => {
+      if (seconds === null) return onWord(null);
+      if (stop !== null && seconds >= stop) return void speaker.stop();
+      const at = verseWordAt(text, seconds);
+      onWord(at === null ? null : Math.min(at, count - 1));
+    });
+  }
+  const playable = line.words.map((w, i) => ({ i, text: w.item.word })).filter((w) => speaker.canPlay(w.text));
+  if (playable.length === 0) return onWord(null);
+  speaker.speakEach(
+    playable.map((w) => w.text),
+    (step) => onWord(step === null ? null : playable[step].i),
+    WORD_GAP_MS,
+  );
+}

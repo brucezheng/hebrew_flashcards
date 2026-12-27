@@ -9,7 +9,9 @@ import { lessonsIn, buildCourse } from '../../engine/lessons';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
 import { answerWord, clock, dueWords, EMPTY, grade, learn, needsTranslit, parseVocab, READS_AFTER, whenDue } from './store';
-import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, WORDS } from './words';
+import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
+import { dayVerse, DAY_ONE, stopAt } from './verseOfTheDay';
+import verseTimes from '../../data/verseTimes.json';
 
 const NOW = new Date(2026, 11, 27, 11).getTime();
 const later = (state: typeof EMPTY, days: number) => ({ ...state, daysAhead: state.daysAhead + days });
@@ -117,5 +119,30 @@ describe('vocab prototype: review', () => {
     const s = later(learn(EMPTY, ['elohim'], NOW), 2);
     expect(parseVocab(JSON.stringify(s))).toEqual(s);
     expect(new Date(clock(s, NOW)).getDate()).toBe(29);
+  });
+});
+
+describe('vocab prototype: verse of the day', () => {
+  const { line, whole } = dayVerse(DAY_ONE);
+
+  it("is day one's verse, as Reading Practice: Genesis 1 reads it", () => {
+    expect(line.ref).toBe('Genesis 1:3');
+    expect(line.words.map((w) => w.item.word)).toEqual(['וַיֹּאמֶר', 'אֱלֹהִים', 'יְהִי', 'אוֹר'].map(nfc));
+    expect(line.words.every((w) => w.item.translit)).toBe(true);
+    expect(line.english.map((e) => e.text).join(' ')).toBe('And God said, “Let there be light,”');
+  });
+
+  it('plays from the whole verse, stopping in the pause after its first half', () => {
+    expect(Object.keys(manifest).map(nfc)).toContain(nfc(textOf(whole)));
+    const starts = (verseTimes as Record<string, number[]>)[Object.keys(verseTimes).find((k) => nfc(k) === nfc(textOf(whole)))!];
+    const stop = stopAt(whole, line.words.length)!;
+    expect(stop).toBeGreaterThan(starts[line.words.length - 1]);
+    expect(stop).toBeLessThan(starts[line.words.length]);
+    expect(stopAt(whole, whole.words.length)).toBeNull();
+  });
+
+  it("teaches a word that's in it and has a word lesson", () => {
+    const word = wordById(DAY_ONE.word)!;
+    expect(line.words.map((w) => w.item.word)).toContain(nfc(word.hebrew));
   });
 });

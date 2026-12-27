@@ -319,3 +319,128 @@
     font-size: 1.4rem;
   }
 }
+
+/* ---------- Verse of the day (VerseOfTheDay.tsx) ---------- */
+
+.votd-card {
+  text-align: center;
+}
+
+/* The verse a word at a time, right to left, each with its transliteration under it once it's been heard. */
+.votd-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.9rem;
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+
+.votd-word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.votd-tap {
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.votd-he {
+  font-size: clamp(1.9rem, 7vw, 2.75rem);
+  line-height: 1.6;
+}
+
+.votd-word.saying .votd-tap,
+.votd-en .saying {
+  --lit: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: var(--lit);
+  box-shadow: 0 0 0 3px var(--lit);
+}
+
+.votd-translit {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+/*
+ * Not heard yet: its space is kept, as a dotted line where the words will be,
+ * so it's plain that something fills in, and nothing moves when it does.
+ */
+.votd-blank {
+  border-radius: 3px;
+  transition:
+    color 0.4s,
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.votd-blank:not([data-heard]) {
+  color: transparent;
+  background: radial-gradient(circle, var(--line) 1.2px, transparent 1.6px) bottom / 7px 4px repeat-x;
+  user-select: none;
+}
+
+.votd-note {
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.votd-word-card {
+  margin-top: 1rem;
+  text-align: center;
+  animation: votd-in 0.35s ease-out;
+}
+
+.votd-word-card .home-card-label {
+  margin: 0;
+}
+
+.votd-today {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.votd-today-he {
+  font-size: 2.6rem;
+  line-height: 1.5;
+}
+
+@keyframes votd-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .votd-blank,
+  .votd-tap {
+    transition: none;
+  }
+
+  .votd-word-card {
+    animation: none;
+  }
+}
+
+/* On the prototype's Home, the verse comes first, as it would open the app each day. */
+.votd-home-card {
+  margin-bottom: 1rem;
+}
+
+.votd-home-card .home-card-status p {
+  margin: 0;
+}
