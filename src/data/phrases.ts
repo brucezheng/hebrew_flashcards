@@ -44,7 +44,7 @@ export const PHRASE_VERSES: VerseText[] = [
     ref: 'Genesis 1:2',
     halves: [
       [
-        { he: 'וְהָאָרֶץ הָיְתָה תֹהוּ וָבֹהוּ', en: [['And the earth', 1], ['was', 2], ['formless', 3], ['and void,', 4]] },
+        { he: 'וְהָאָרֶץ הָיְתָה תֹהוּ וָבֹהוּ', en: [['And the earth', 1], ['was', 2], ['uninhabitable', 3], ['and uninhabited,', 4]] },
         { he: 'וְחֹשֶׁךְ עַל־פְּנֵי תְהוֹם', en: [['and darkness', 1], ['was'], ['over', 2], ['the face of', 3], ['the deep.', 4]] },
       ],
       [
