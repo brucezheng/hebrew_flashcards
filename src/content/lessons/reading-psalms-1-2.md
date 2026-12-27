@@ -1,10 +1,8 @@
 # Reading Practice: Psalms 1 and 2
 
-Now let's read some poetry: Psalms 1 and 2, the two psalms that open the book.
+Now, let's read Psalm 1 and 2. Combined with the creation narrative, I think these two Psalms serve as a great introduction to the Hebrew Bible.
 
-This works just like The Creation Narrative, except every round is five verses from the start.
-
-![אַשְׁרֵי־הָאִישׁ read a word at a time from the right, ashre, ha'ish, each one's English landing in its place: Blessed is the man](demo:phrase?passage=psalms)
+![אַשְׁרֵי־הָאִישׁ אֲשֶׁר read a word at a time from the right, ashre, ha'ish, asher, each one's English landing in its place: Blessed is the man who](demo:phrase?passage=psalms&words=3)
 
 Turn Auto-play on or off below.
 
