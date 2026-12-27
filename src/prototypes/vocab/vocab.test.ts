@@ -4,11 +4,13 @@ import { PHRASE_VERSES } from '../../data/phrases';
 import { nfc } from '../../engine/hebrew';
 import { asInText, verseText as textOf } from '../../engine/phraseReading';
 import { parseTrueFalse } from '../../engine/quiz';
+import { isRight } from '../../engine/words';
 import { protoCopy } from './copy';
 import { lessonsIn, buildCourse } from '../../engine/lessons';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
-import { clock, companyFor, dueWords, EMPTY, learn, needsTranslit, parseVocab, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
+import { clock, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
+import { readingItem } from './ReadWord';
 import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { dayVerse, DAY_ONE, stopAt } from './verseOfTheDay';
 import verseTimes from '../../data/verseTimes.json';
@@ -26,7 +28,7 @@ describe('vocab prototype: words', () => {
     const quiz = parseTrueFalse(protoCopy('elohim', 'Quiz').text);
     for (const q of ELOHIM_QUESTIONS) {
       if (q.kind === 'true-false') expect(quiz[q.index]).toBeDefined();
-      else if (q.kind !== 'verse') {
+      else if (q.kind === 'meaning' || q.kind === 'listen') {
         expect(q.options).toContain(q.word);
         expect(q.options.every(choiceById)).toBe(true);
       }
@@ -57,6 +59,38 @@ describe('vocab prototype: transliteration', () => {
     expect([needsTranslit('own', {}), needsTranslit('own', done)]).toEqual([true, false]);
     expect([needsTranslit('learning', done), needsTranslit('reads', {})]).toEqual([true, false]);
     expect(parseVocab('{"stage":"reads"}').stage).toBe('reads');
+  });
+});
+
+describe('vocab prototype: reading', () => {
+  it('asks for letters once Sight Reading Letters is done, and the whole word after Full Sight Reading', () => {
+    expect(lessonsIn(buildCourse(course, courseLetters, vowels)).map((l) => l.id)).toContain(LETTERS_AFTER);
+    const letters = { [LETTERS_AFTER]: { completedAt: NOW } };
+    const full = { ...letters, [READS_AFTER]: { completedAt: NOW } };
+    expect([{}, letters, full].map((done) => readingFor('own', done))).toEqual([null, 'letters', 'full']);
+    expect((['learning', 'letters', 'reads'] as const).map((stage) => readingFor(stage, {}))).toEqual([null, 'letters', 'full']);
+  });
+
+  it.each(WORDS.map((w) => [w.id, w] as const))('can ask to read %s both ways', (_, word) => {
+    expect(readingItem(word, 'letters').gloss).toBeUndefined();
+    expect(isRight(readingItem(word, 'full'), word.translit)).toBe(true);
+  });
+
+  it('asks for reading before the answers that say how a word sounds', () => {
+    expect(reviewQuestions(['or', 'tov'], [], 'full').map((q) => q.kind)).toEqual(['read', 'read', 'meaning', 'meaning', 'verse', 'verse']);
+  });
+});
+
+describe('vocab prototype: levels', () => {
+  it('go from new to by heart as the waits get longer', () => {
+    expect(levelOf(EMPTY, 'elohim')).toBe('new');
+    let s = learn(EMPTY, ['elohim'], NOW);
+    const seen = [levelOf(s, 'elohim')];
+    for (let i = 1; i < WAIT_DAYS.length; i++) seen.push(levelOf((s = reviewed(s, 'elohim', 0, NOW)), 'elohim'));
+    expect(seen).toEqual(['learning', 'learning', 'familiar', 'familiar', 'known', 'known', 'heart']);
+    // A sticky word is still being learned.
+    expect(levelOf(reviewed(learn(EMPTY, ['elohim'], NOW), 'elohim', 2, NOW), 'elohim')).toBe('learning');
+    for (const l of LEVELS) expect(protoCopy('vocab', `level-${l}`).text).toBeTruthy();
   });
 });
 

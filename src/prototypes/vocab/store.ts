@@ -8,9 +8,11 @@ export const STORE_KEY = 'hebrew-flashcards:prototype-vocab';
 
 /** The last step of the writing system: whoever has done it reads Hebrew without transliteration. */
 export const READS_AFTER = 'full-sight-reading';
+/** Whoever has done this knows every letter, so they can type a word by its letters. */
+export const LETTERS_AFTER = 'sight-reading-letters';
 
 /** How far through the course the prototype treats the learner as being, chosen in its controls. `own` is as far as they really are. */
-export const STAGES = ['own', 'learning', 'reads'] as const;
+export const STAGES = ['own', 'learning', 'letters', 'reads'] as const;
 export type Stage = (typeof STAGES)[number];
 
 /**
@@ -24,6 +26,20 @@ export const WAIT_DAYS = [1, 3, 7, 14, 30, 60, 120];
 export const STICKY = 0;
 const STICKY_WAIT_MS = 60 * 60 * 1000;
 
+/** How well a word is known, as its card shows it (VocabCard.tsx). 'new' is a word that isn't learned yet. */
+export const LEVELS = ['new', 'learning', 'familiar', 'known', 'heart'] as const;
+export type Level = (typeof LEVELS)[number];
+
+/**
+ * A word's level, from the wait it's on: Learning up to 3 days, Familiar up to
+ * 2 weeks, Known up to 2 months, By heart after that. Two steps each, so one
+ * miss often leaves it where it was.
+ */
+export function levelOf(state: VocabState, id: string): Level {
+  const card = state.words[id];
+  return card ? LEVELS[Math.max(1, Math.ceil(card.box / 2))] : 'new';
+}
+
 export interface VocabState {
   words: Progress;
   daysAhead: number;
@@ -35,7 +51,16 @@ export interface VocabState {
 export const EMPTY: VocabState = { words: {}, daysAhead: 0, hoursAhead: 0, stage: 'own' };
 
 /** Whether Hebrew shows with its transliteration: until Full Sight Reading is done. `lessons`: the lessons they've really completed. */
-export const needsTranslit = (stage: Stage, lessons: Record<string, unknown>): boolean => (stage === 'own' ? !lessons[READS_AFTER] : stage === 'learning');
+export const needsTranslit = (stage: Stage, lessons: Record<string, unknown>): boolean => (stage === 'own' ? !lessons[READS_AFTER] : stage !== 'reads');
+
+/** How a word is asked to be read: by its letters, or in full, with its vowels (ReadWord.tsx). */
+export type Reading = 'letters' | 'full';
+
+/** The reading question the learner is ready for, if any. Reading in full takes the place of reading by letters. */
+export function readingFor(stage: Stage, lessons: Record<string, unknown>): Reading | null {
+  if (!needsTranslit(stage, lessons)) return 'full';
+  return (stage === 'own' ? lessons[LETTERS_AFTER] : stage === 'letters') ? 'letters' : null;
+}
 
 const isCard = (c: unknown): c is CardState => {
   const card = c as Partial<CardState> | null;
@@ -85,8 +110,8 @@ export function learn(state: VocabState, ids: string[], now: number): VocabState
 }
 
 /**
- * A word's review is over, with this many of its two questions missed on the
- * first try: a step on with none missed, a step back with one, two with both.
+ * A word's review is over, with this many of its two questions about knowing it
+ * (what it means, and finding it in a verse) missed on the first try: a step on with none missed, a step back with one, two with both.
  * It never goes back past the 1-day wait. But with both missed after that wait
  * (or when it's already sticky), getting it right by the end of the review says
  * little, since by then it may be the only word left. So it's sticky: it doesn't

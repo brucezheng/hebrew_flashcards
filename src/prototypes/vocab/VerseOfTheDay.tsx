@@ -1,22 +1,26 @@
 // The verse of the day on day one (verseOfTheDay.ts): a verse to listen to, a
 // lot like a finished verse in Reading Practice: Genesis 1, but its
 // transliteration and English aren't there yet. Each word's fill in as it's
-// said, and stay. Once all of them have, the day's word is offered: its word lesson.
+// said, and stay. Once all of them have, the day's word is offered, on its
+// short word card (VocabCard.tsx), with its word lesson.
 
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { speaker } from '../../audio/speaker';
 import { useSpeaker } from '../../audio/useSpeaker';
-import { He, PlayButton, SpeakerIcon } from '../../components/Hebrew';
+import { He, SpeakerIcon } from '../../components/Hebrew';
 import { Markdown } from '../../copy/Markdown';
 import { englishOwners, MAQAF } from '../../engine/phraseReading';
 import { protoCopy } from './copy';
+import type { Level } from './store';
 import { useTranslitShown } from './translit';
+import { VocabCardList, VocabCardRow } from './VocabCard';
 import { dayVerse, sayLine, type DayVerse } from './verseOfTheDay';
 import { wordById } from './words';
 
 const copy = (key: string) => protoCopy('verse', key);
 
-export function VerseOfTheDay({ day, learned, onLearn, onHome }: { day: DayVerse; learned: boolean; onLearn: () => void; onHome: () => void }) {
+export function VerseOfTheDay({ day, level, onLearn, onHome }: { day: DayVerse; level: Level; onLearn: () => void; onHome: () => void }) {
+  const learned = level !== 'new';
   useSpeaker();
   const { line, whole } = useMemo(() => dayVerse(day), [day]);
   const owners = useMemo(() => englishOwners(line), [line]);
@@ -99,12 +103,9 @@ export function VerseOfTheDay({ day, learned, onLearn, onHome }: { day: DayVerse
       {allHeard && word && (
         <div className="card votd-word-card" data-testid="votd-today">
           <p className="home-card-label">Today's word</p>
-          <div className="votd-today">
-            <He className="votd-today-he">{word.hebrew}</He>
-            <PlayButton text={word.hebrew} label={`Say ${word.translit}`} />
-          </div>
-          {translit && <p className="vocab-card-translit">{word.translit}</p>}
-          <p className="vocab-card-meaning">{word.meaning}</p>
+          <VocabCardList>
+            <VocabCardRow word={word} level={level} />
+          </VocabCardList>
           <Markdown copy={copy(learned ? 'word-learned' : 'word')} className="prose" />
           <div className="row lesson-nav">
             <button type="button" className="secondary" onClick={onHome}>
