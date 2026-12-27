@@ -1,0 +1,264 @@
+/* The vocab prototype (VocabApp.tsx). Dev tools only. */
+
+.vocab-tag {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+  margin-inline-start: 0.3rem;
+}
+
+.vocab-exit {
+  align-self: center;
+  margin-inline-start: auto;
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+
+/* ---------- Home ---------- */
+
+.vocab-tile-translit {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.vocab-words {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: start;
+}
+
+.vocab-words li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 1rem;
+  min-height: 3.6rem;
+}
+
+.vocab-words li + li {
+  border-top: 1px solid var(--line);
+}
+
+.vocab-words-he {
+  font-size: 1.6rem;
+  line-height: 1.5;
+  min-width: 5.5rem;
+  text-align: start;
+}
+
+.vocab-words-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.vocab-words-text .translit {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.vocab-words-due {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: end;
+}
+
+.vocab-controls {
+  margin-top: 2.5rem;
+  padding: 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+
+.vocab-controls .row {
+  margin-bottom: 0;
+}
+
+/* ---------- The lesson ---------- */
+
+.vocab-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+  background: #000;
+}
+
+.vocab-credit {
+  margin: 0.6rem 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+.vocab-ai-note {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.vocab-card {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+.vocab-card-he {
+  font-size: clamp(3.5rem, 17vw, 5.5rem);
+  line-height: 1.4;
+}
+
+.vocab-card-translit {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+
+.vocab-card-meaning {
+  margin: 0.2rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.vocab-card-also {
+  margin: 0;
+}
+
+.vocab-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.vocab-verse-ref {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.vocab-verse {
+  margin: 0.25rem 0;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  text-align: center;
+}
+
+.vocab-verse mark {
+  padding: 0 0.15em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: inherit;
+}
+
+.vocab-verse-english {
+  margin: 0 0 1rem;
+}
+
+.vocab-card .note {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+/* ---------- Questions and review ---------- */
+
+.card.vocab-question {
+  min-height: 0;
+}
+
+.vocab-listen {
+  display: flex;
+  justify-content: center;
+  padding: 1.25rem 0;
+}
+
+.vocab-listen .play {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.vocab-listen .play svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.vocab-verse-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.vocab-verse-options .option {
+  padding: 0.2rem 0.7rem;
+  font-size: clamp(1.5rem, 6vw, 1.75rem);
+  line-height: 1.6;
+}
+
+/* Beside the word the keys' numbers would crowd it: the keys still work. */
+.vocab-verse-options .option kbd {
+  display: none;
+}
+
+.vocab-figure-translit {
+  font-style: italic;
+}
+
+.vocab-question .card-back {
+  margin-bottom: 1rem;
+}
+
+.vocab-question .note {
+  margin: 0.5rem auto 0;
+}
+
+.vocab-answer-word {
+  padding: 0;
+}
+
+.vocab-practice-note {
+  text-align: center;
+}
+
+.vocab-done-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.vocab-done-word .he {
+  font-size: 3.5rem;
+  line-height: 1.4;
+}
+
+.session-done .vocab-words {
+  max-width: 26rem;
+  margin: 1.5rem auto;
+}
+
+@media (max-width: 520px) {
+  .vocab-words li {
+    gap: 0.6rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .vocab-words-he {
+    min-width: 4.8rem;
+    font-size: 1.4rem;
+  }
+}

@@ -120,10 +120,21 @@ function ReviewLink() {
   );
 }
 
+/** On Home: the vocab prototype (src/prototypes/vocab/), which nothing else links to. */
+function PrototypeLink() {
+  if (window.location.pathname !== '/') return null;
+  return (
+    <a className="dev-chip dev-link" href="/prototype/vocab" title="Dev only: a prototype of word lessons and vocab review. Your progress isn't changed.">
+      Vocab prototype
+    </a>
+  );
+}
+
 export function DevChips() {
   if (!DEV_TOOLS) return null;
   return (
     <div className="dev-chips">
+      <PrototypeLink />
       <ReviewLink />
       <UnlockToggle />
       {import.meta.env.DEV && <CopyEditToggle />}
