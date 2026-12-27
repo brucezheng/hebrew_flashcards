@@ -29,7 +29,7 @@
 
 import { DAGESH, nfc, SHEWA, SHIN_DOT, SIN_DOT } from './hebrew';
 import type { VowelEntry, WordBankEntry } from './types';
-import { misreadingsAs, normalizeAnswer, readingsOf, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
+import { misreadingsAs, normalizeAnswer, readingsOf, readLetters, type MixUp, type PointedPart, type WordItem, type WordLetter } from './words';
 
 /** A word in the pointed bank: as the text has it, and how each of its Shevas is said (v vocal, s silent, e silent but right said too). */
 export interface PointedEntry extends WordBankEntry {
@@ -275,12 +275,15 @@ export interface VowelSlip {
  * The one vowel an answer got wrong, if that's all it got wrong: right for
  * every letter, and for every vowel but one (`bera` for בָּרָא). A vowel letter
  * counts like a vowel mark (`tv` for טוֹב). A near miss, so the feedback names
- * the vowel. Null otherwise.
+ * the vowel. Null otherwise. When it could be either of two (`vayyas` for
+ * וַיַּעַשׂ leaves out one `a`, the Yod's or the Ayin's), it's the one the
+ * breakdown marks (readLetters, with the same `letters`), so the two agree.
  */
-export function findVowelSlip(item: WordItem, answer: string): VowelSlip | null {
+export function findVowelSlip(item: WordItem, answer: string, letters: WordLetter[] = []): VowelSlip | null {
   const typed = normalizeAnswer(answer);
   const parts = partsOf(item);
   if (isRightPointed(item, typed)) return null;
+  const slips: VowelSlip[] = [];
   for (let i = 0; i < parts.length; i++) {
     const own = isVavVowel(parts[i]);
     if (!parts[i].vowel && !own) continue;
@@ -290,9 +293,11 @@ export function findVowelSlip(item: WordItem, answer: string): VowelSlip | null 
     const part = parts[i].furtive ? `([aeiou]?)${letter}` : `${letter}([aeiou]?)`;
     const match = new RegExp(`^${before}${part}${after}$`).exec(typed);
     const sounds = own ? readingsOf(parts[i].letter) : parts[i].sounds;
-    if (match && !sounds.includes(match[1])) return { index: i, part: parts[i], typed: match[1] };
+    if (match && !sounds.includes(match[1])) slips.push({ index: i, part: parts[i], typed: match[1] });
   }
-  return null;
+  if (slips.length < 2) return slips[0] ?? null;
+  const readings = readLetters(item, answer, letters);
+  return slips.find((slip) => !readings[slip.index].right) ?? slips[0];
 }
 
 /**

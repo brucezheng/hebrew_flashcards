@@ -31,7 +31,7 @@ Behind a proxy, add `NODE_USE_ENV_PROXY=1` so Node uses it.
 
 ## When each syllable starts
 
-Playing a word in the `syllables` demo, Sight Reading Syllables or Full Sight Reading lights up each syllable as it's said, from the times in `src/data/syllableTimes.json`. After recording one of those words again, or adding one to a lesson, to `src/data/syllableReadingWords.json` or to a pointed word bank (`src/data/vowelWords.ts`, `src/data/exceptionWords.ts`), run:
+Playing a word in the `syllables` demo, Sight Reading Syllables or Full Sight Reading (or a missed word in Reading Practice) lights up each syllable as it's said, from the times in `src/data/syllableTimes.json`. After recording one of those words again, or adding one to a lesson, to `src/data/syllableReadingWords.json` or to a pointed word bank (`src/data/vowelWords.ts`, `src/data/exceptionWords.ts`, `src/data/creationWords.ts`), run:
 
 ```sh
 uv run scripts/syllable-times.py

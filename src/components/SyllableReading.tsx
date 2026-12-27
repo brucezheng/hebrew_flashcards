@@ -82,6 +82,62 @@ interface Props {
 
 export function SyllableReadingSession({ title, start, words, known: knownItems, lookAlikes, full = false, onFinish, onExit }: Props) {
   const [practice, setPractice] = useState(start);
+  const known = useMemo(() => knownItems.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also })), [knownItems]);
+  const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
+  return (
+    <div className="session lesson">
+      <div className="session-bar">
+        <span className="mode-badge">{title}</span>
+        <span className="count" data-testid="progress">
+          {progress.current} / {progress.total}
+        </span>
+      </div>
+      <div className="progress" aria-hidden="true">
+        <div style={{ width: `${100 * progress.fraction}%` }} />
+      </div>
+      <WordQuestion
+        key={practice.answered}
+        item={practice.words[practice.answered]}
+        words={words}
+        known={known}
+        lookAlikes={lookAlikes}
+        full={full}
+        onDone={(right, readMs) => {
+          const after = answerWord(practice, right, RETRY_GAP, readMs);
+          if (isRoundOver(after)) return onFinish(after);
+          setPractice(after);
+        }}
+        onExit={onExit}
+      />
+    </div>
+  );
+}
+
+/**
+ * One word to read: its card, the answer box, the feedback and the keys under
+ * it. Reading Practice asks a missed word again with this too (`full`), so it
+ * looks and works just as it does in Full Sight Reading. Give each question
+ * its own `key`.
+ */
+export function WordQuestion({
+  item,
+  words,
+  known,
+  lookAlikes,
+  full,
+  onDone,
+  onExit,
+}: {
+  item: WordItem;
+  /** Every word the practice can ask, for the buttons under the box. */
+  words: WordItem[];
+  known: WordLetter[];
+  lookAlikes: string[][];
+  full: boolean;
+  /** Continue, after an answer: whether it was right, and how long the word took to read (not after "I don't know"). */
+  onDone: (right: boolean, readMs: number | undefined) => void;
+  onExit: () => void;
+}) {
   /** The answer as submitted; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
   /** Answered with "I don't know". */
@@ -93,10 +149,8 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
   const [readMs, setReadMs] = useState(0);
   useEffect(() => {
     shownAt.current = performance.now();
-  }, [practice.answered]);
+  }, []);
   const specials = useMemo(() => [...specialCharacters(words), ...(full ? [] : [{ char: '-' }])], [words, full]);
-  const known = useMemo(() => knownItems.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also })), [knownItems]);
-  const item = practice.words[practice.answered];
   // The divine name isn't read by its letters, so it has no syllables (only in Full Sight Reading).
   const word = useMemo(() => (item.pointed?.divine ? null : splitWord(item)), [item]);
   const answered = answer !== null;
@@ -107,7 +161,6 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
   const split = answered && !gaveUp && !asWhole && word ? readSplit(item, word, read) : null;
   const whole = answered && !gaveUp && asWhole ? readWhole(item, word, read) : null;
   const right = asWhole ? !!whole?.right : !!split?.right;
-  const progress = progressThrough(practice.answered, practice.words.length - practice.answered);
 
   const play = () => speaker.speakTimed(item.word, (seconds) => setSaying(seconds === null ? null : syllableAt(item.word, seconds)));
   const toggleAutoPlay = () => {
@@ -124,11 +177,7 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
   const proceed = () => {
     if (!answered) return;
     speaker.stop();
-    const after = answerWord(practice, right, RETRY_GAP, gaveUp ? undefined : readMs);
-    if (isRoundOver(after)) return onFinish(after);
-    setPractice(after);
-    setAnswer(null);
-    setGaveUp(false);
+    onDone(right, gaveUp ? undefined : readMs);
   };
 
   /** The Hebrew read right but the task misread: say so, and they try again. */
@@ -175,16 +224,7 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
 
   const wordNote = findCopy('word-notes.md', item.word);
   return (
-    <div className="session lesson">
-      <div className="session-bar">
-        <span className="mode-badge">{title}</span>
-        <span className="count" data-testid="progress">
-          {progress.current} / {progress.total}
-        </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${100 * progress.fraction}%` }} />
-      </div>
+    <>
       <div className="card quiz-card word-card syllable-reading" data-answer={word ? (full ? word.translit : splitTranslit(word)) : item.translit} data-question="word">
         <Markdown copy={ui(full ? 'full.prompt' : 'by-syllable.prompt')} className="quiz-prompt" />
         <div className="card-front">
@@ -197,7 +237,6 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
           )}
         </div>
         <TranslitAnswer
-          key={practice.answered}
           answer={answer}
           right={right}
           specials={specials}
@@ -230,7 +269,7 @@ export function SyllableReadingSession({ title, start, words, known: knownItems,
         )}{' '}
         · <kbd>Esc</kbd> leave
       </p>
-    </div>
+    </>
   );
 }
 
