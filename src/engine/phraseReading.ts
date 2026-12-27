@@ -257,10 +257,16 @@ export function startPhrasePractice(verses: PhraseVerse[]): PhrasePractice {
   return { verses, phrases, again: phrases.map(() => false), answered: 0, reading: { words: 0, letters: 0, ms: 0 } };
 }
 
+/**
+ * Whether a word of a line was read right. A doubled letter can be typed once
+ * (`hamayim`), and hyphens between syllables, as Sight Reading Syllables wants
+ * them, aren't needed here, and don't make a reading wrong.
+ */
+export const isRightOnLine = (item: WordItem, typed: string): boolean => isRight(item, typed.replaceAll('-', ''));
+
 /** Whether each word of a line was read right, from what was typed for each. */
 export function checkPhrase(phrase: Phrase, typed: string[]): boolean[] {
-  // Hyphens between syllables, as Sight Reading Syllables wants them, aren't needed here, and don't make a reading wrong.
-  return phrase.words.map((w, i) => isRight(w.item, (typed[i] ?? '').replaceAll('-', '')));
+  return phrase.words.map((w, i) => isRightOnLine(w.item, typed[i] ?? ''));
 }
 
 /**

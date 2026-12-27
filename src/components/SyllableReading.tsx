@@ -125,6 +125,7 @@ export function WordQuestion({
   known,
   lookAlikes,
   full,
+  alsoRight,
   onDone,
   onExit,
 }: {
@@ -134,6 +135,8 @@ export function WordQuestion({
   known: WordLetter[];
   lookAlikes: string[][];
   full: boolean;
+  /** Takes an answer Full Sight Reading wouldn't: Reading Practice takes a word here however its line would have. */
+  alsoRight?: (item: WordItem, answer: string) => boolean;
   /** Continue, after an answer: whether it was right, and how long the word took to read (not after "I don't know"). */
   onDone: (right: boolean, readMs: number | undefined) => void;
   onExit: () => void;
@@ -154,8 +157,8 @@ export function WordQuestion({
   // The divine name isn't read by its letters, so it has no syllables (only in Full Sight Reading).
   const word = useMemo(() => (item.pointed?.divine ? null : splitWord(item)), [item]);
   const answered = answer !== null;
-  /** The answer as it's read. */
-  const read = answered && word ? withFullDoubles(word, answer) : (answer ?? '');
+  /** The answer as it's read: one that's right some other way is read as the word's own spelling. */
+  const read = answered && word ? (alsoRight?.(item, answer) ? word.translit : withFullDoubles(word, answer)) : (answer ?? '');
   /** Read as a whole word, not a syllable at a time: in Full Sight Reading, unless it was typed with hyphens. */
   const asWhole = full && !isSplitUp(word, read);
   const split = answered && !gaveUp && !asWhole && word ? readSplit(item, word, read) : null;

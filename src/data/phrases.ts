@@ -244,7 +244,7 @@ export const PHRASE_VERSES: VerseText[] = [
         { he: 'בִּרְקִיעַ הַשָּׁמָיִם', en: [['in the expanse of', 1], ['the heavens', 2]] },
       ],
       [
-        { he: 'לְהָאִיר עַל־הָאָרֶץ', en: [['to give light', 1], ['on', 2], ['the earth.', 3]] },
+        { he: 'לְהָאִיר עַל־הָאָרֶץ', en: [['to give light', 1], ['on', 2], ['the earth,', 3]] },
       ],
     ],
   },
@@ -252,7 +252,7 @@ export const PHRASE_VERSES: VerseText[] = [
     ref: 'Genesis 1:18',
     halves: [
       [
-        { he: 'וְלִמְשֹׁל בַּיּוֹם וּבַלַּיְלָה', en: [['And to rule', 1], ['over the day', 2], ['and over the night,', 3]] },
+        { he: 'וְלִמְשֹׁל בַּיּוֹם וּבַלַּיְלָה', en: [['and to rule', 1], ['over the day', 2], ['and over the night,', 3]] },
         { he: 'וּלֲהַבְדִּיל בֵּין הָאוֹר וּבֵין הַחֹשֶׁךְ', en: [['and to separate', 1], ['between', 2], ['the light', 3], ['and between', 4], ['the darkness.', 5]] },
       ],
       [
