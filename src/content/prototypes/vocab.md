@@ -52,6 +52,10 @@ True or false?
 
 This is {verse}, read from right to left. Tap the word that means "{meaning}".
 
+## ask-letters
+
+Type this word's letters.
+
 ## review-done
 
 That's all your words for now. Nice work coming back to them.
@@ -70,8 +74,44 @@ My real progress
 
 ## stage-learning
 
-Before Full Sight Reading
+Before Sight Reading Letters
+
+## stage-letters
+
+Sight Reading Letters done
 
 ## stage-reads
 
 Full Sight Reading done
+
+## level-new
+
+New word
+
+## level-learning
+
+Learning
+
+## level-familiar
+
+Familiar
+
+## level-known
+
+Known well
+
+## level-heart
+
+By heart
+
+## cards
+
+The word card
+
+## cards-short
+
+Short, in a list. Tap one to open it.
+
+## cards-long
+
+Long, on its own

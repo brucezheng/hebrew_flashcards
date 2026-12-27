@@ -10,6 +10,7 @@
 //   /prototype/vocab/elohim/practice   The questions
 //   /prototype/vocab/elohim/done       The end
 //   /prototype/vocab/review            The review
+//   /prototype/vocab/cards             The word card, both lengths, in every state
 //   /prototype/vocab/practice          The same, for words that aren't due: changes nothing
 //
 // Its words are saved apart from the learner's real progress (store.ts), which
@@ -18,17 +19,18 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { speaker } from '../../audio/speaker';
 import { Confetti } from '../../components/Confetti';
-import { He, PlayButton } from '../../components/Hebrew';
+import { He } from '../../components/Hebrew';
 import { CopyEditToggle } from '../../copy/editor';
-import { Markdown, RichText } from '../../copy/Markdown';
+import { Markdown } from '../../copy/Markdown';
 import { shuffle } from '../../engine/srs';
 import { loadState } from '../../engine/storage';
 import { protoCopy } from './copy';
 import { Questions } from './Practice';
 import { Review } from './Review';
-import { dueWords, EMPTY, learn, needsTranslit, parseVocab, reviewed, STAGES, STORE_KEY, whenDue, type Stage, type VocabState } from './store';
-import { GlossedVerse, TranslitLine, TranslitShown, useTranslitShown } from './translit';
-import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, verseText, wordById } from './words';
+import { dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
+import { TranslitShown, useTranslitShown } from './translit';
+import { VocabCard, VocabCardList, VocabCardRow } from './VocabCard';
+import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, wordById, WORDS } from './words';
 import './vocab.css';
 
 const BASE = '/prototype/vocab';
@@ -95,14 +97,17 @@ export default function VocabApp() {
   // Doing the lesson again, or coming back to the video, doesn't mean watching it all again.
   const [watched, setWatched] = useState(false);
   const lesson = `${BASE}/${ELOHIM.id}`;
+  const reading = readingFor(state.stage, lessons);
   let shown: ReactNode;
   if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
-  else if (screen === 'elohim/card') shown = <WordCard autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
+  else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
     shown = (
       <Questions
+        // Another stage in the controls starts it over, with that stage's questions.
+        key={`practice ${reading}`}
         label="Elohim · practice"
-        questions={ELOHIM_QUESTIONS}
+        questions={reading ? [...ELOHIM_QUESTIONS, { kind: 'read', word: ELOHIM.id, how: reading }] : ELOHIM_QUESTIONS}
         autoPlay={settings.autoPlay}
         onDone={() => {
           setState((s) => learn(s, [ELOHIM.id], Date.now()));
@@ -114,7 +119,8 @@ export default function VocabApp() {
   else if (screen === 'review')
     shown = (
       <Review
-        key="review"
+        key={`review ${reading}`}
+        reading={reading}
         state={state}
         queue={dueWords(state, Date.now())}
         autoPlay={settings.autoPlay}
@@ -123,7 +129,8 @@ export default function VocabApp() {
       />
     );
   else if (screen === 'practice')
-    shown = <Review key="practice" practice state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} onHome={home} />;
+    shown = <Review key={`practice ${reading}`} practice reading={reading} state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} onHome={home} />;
+  else if (screen === 'cards') shown = <Cards onHome={home} />;
   else shown = <Home state={state} setState={setState} go={go} />;
   // Home has it among its controls; every other screen has it at the bottom right, to compare the two in place.
   const onHome = !SCREENS.has(screen);
@@ -152,7 +159,7 @@ export default function VocabApp() {
 }
 
 /** The prototype's screens other than its Home, by their address after BASE. */
-const SCREENS = new Set(['elohim', 'elohim/card', 'elohim/practice', 'elohim/done', 'review', 'practice']);
+const SCREENS = new Set(['elohim', 'elohim/card', 'elohim/practice', 'elohim/done', 'review', 'practice', 'cards']);
 
 /** How far through the course the learner is, for trying the prototype as someone at another point in it. */
 function StagePicker({ stage, onChange, className = '' }: { stage: Stage; onChange: (stage: Stage) => void; className?: string }) {
@@ -233,21 +240,11 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
       {mine.length === 0 ? (
         <Markdown copy={vocab('no-words')} className="muted" />
       ) : (
-        <ul className="vocab-words" data-testid="your-words">
-          {mine.map((id) => {
-            const w = wordById(id)!;
-            return (
-              <li key={id}>
-                <He className="vocab-words-he">{w.hebrew}</He>
-                <span className="vocab-words-text">
-                  <strong>{w.meaning}</strong>
-                  {translit && <span className="translit">{w.translit}</span>}
-                </span>
-                <PlayButton text={w.hebrew} label={`Say ${w.translit}`} />
-              </li>
-            );
-          })}
-        </ul>
+        <VocabCardList testId="your-words">
+          {mine.map((id) => (
+            <VocabCardRow key={id} word={wordById(id)!} level={levelOf(state, id)} />
+          ))}
+        </VocabCardList>
       )}
 
       <section className="vocab-controls" aria-label="Prototype controls">
@@ -262,6 +259,9 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
           </button>
           <button type="button" onClick={() => setState((s) => learn(s, SAMPLE_WORDS.map((w) => w.id), Date.now()))}>
             Add {SAMPLE_WORDS.length} sample words
+          </button>
+          <button type="button" onClick={() => go(`${BASE}/cards`)}>
+            Every word card
           </button>
           <button type="button" onClick={() => setState((s) => ({ ...EMPTY, stage: s.stage }))}>
             Start over
@@ -352,34 +352,14 @@ function Watch({ watched, onWatched, onBack, onNext }: { watched: boolean; onWat
 }
 
 /** Step 2: the word itself, and where it turns up. */
-function WordCard({ autoPlay, onBack, onNext }: { autoPlay: boolean; onBack: () => void; onNext: () => void }) {
+function WordCard({ level, autoPlay, onBack, onNext }: { level: Level; autoPlay: boolean; onBack: () => void; onNext: () => void }) {
   useEffect(() => {
     if (autoPlay) speaker.speak(ELOHIM.hebrew);
   }, [autoPlay]);
   return (
     <div className="lesson" data-testid="vocab-card">
       <Kicker step={2} />
-      <div className="card vocab-card">
-        <div className="card-front">
-          <He className="vocab-card-he">{ELOHIM.hebrew}</He>
-          <PlayButton text={ELOHIM.hebrew} />
-        </div>
-        <TranslitLine text={ELOHIM.translit} />
-        <p className="vocab-card-meaning">{ELOHIM.meaning}</p>
-        {ELOHIM.also && <p className="muted vocab-card-also">also {ELOHIM.also}</p>}
-        <p className="vocab-facts">
-          <span className="tag">noun</span>
-          <span className="tag">about 2,600 times in the Hebrew Bible</span>
-        </p>
-        <div className="card-back">
-          <p className="vocab-verse-ref">
-            {ELOHIM.verse.reference} <PlayButton text={verseText(ELOHIM.verse)} label={`Play ${ELOHIM.verse.reference}`} />
-          </p>
-          <GlossedVerse verse={ELOHIM.verse} mark={ELOHIM.hebrew} />
-          <RichText text={`"${ELOHIM.verse.english}"`} className="vocab-verse-english" />
-          <Markdown copy={elohim('Card note')} className="note" />
-        </div>
-      </div>
+      <VocabCard word={ELOHIM} level={level} />
       <LessonNav onBack={onBack} onNext={onNext} next="Next: practice" />
     </div>
   );
@@ -390,12 +370,8 @@ function Done({ state, onAgain, onHome }: { state: VocabState; onAgain: () => vo
     <div className="session-done" data-testid="vocab-done">
       <Confetti variant="fall" />
       <h2>Word learned</h2>
-      <div className="vocab-done-word">
-        <He>{ELOHIM.hebrew}</He>
-        <PlayButton text={ELOHIM.hebrew} />
-      </div>
-      <TranslitLine text={ELOHIM.translit} />
-      <Markdown copy={elohim('Complete')} className="prose lesson-complete-text" />
+      <Markdown copy={elohim('Complete')} className="prose vocab-done-text" />
+      <VocabCard word={ELOHIM} level={levelOf(state, ELOHIM.id)} note={false} />
       {state.words[ELOHIM.id] && <p className="muted">Next review: {whenDue(state, ELOHIM.id, Date.now())}</p>}
       <div className="row">
         <button type="button" className="primary" onClick={onHome}>
@@ -403,6 +379,36 @@ function Done({ state, onAgain, onHome }: { state: VocabState; onAgain: () => vo
         </button>
         <button type="button" className="secondary" onClick={onAgain}>
           Repeat lesson
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** The word card in every state, short and long, to compare them. */
+function Cards({ onHome }: { onHome: () => void }) {
+  const [level, setLevel] = useState<Level>('learning');
+  return (
+    <div className="lesson" data-testid="vocab-cards">
+      <h2>{vocab('cards').text}</h2>
+      <h3>{vocab('cards-short').text}</h3>
+      <VocabCardList>
+        {LEVELS.map((l, i) => (
+          <VocabCardRow key={l} word={WORDS[i]} level={l} />
+        ))}
+      </VocabCardList>
+      <h3>{vocab('cards-long').text}</h3>
+      <div className="row vocab-level-picker">
+        {LEVELS.map((l) => (
+          <button key={l} type="button" aria-pressed={l === level} onClick={() => setLevel(l)}>
+            {vocab(`level-${l}`).text}
+          </button>
+        ))}
+      </div>
+      <VocabCard word={ELOHIM} level={level} />
+      <div className="row">
+        <button type="button" className="secondary" onClick={onHome}>
+          Your words
         </button>
       </div>
     </div>
