@@ -84,7 +84,8 @@ describe('the verses Reading Practice: Genesis 1 reads', () => {
   it('writes English with no quotes of the wrong kind and no double spaces', () => {
     for (const v of bank) {
       expect(text(v.verse), v.ref).not.toMatch(/"| {2}/);
-      expect(text(v.verse), v.ref).toMatch(/[.”]$/);
+      // 1:17 runs on into 1:18, one sentence over the two verses.
+      expect(text(v.verse), v.ref).toMatch(v.ref === 'Genesis 1:17' ? /,$/ : /[.”]$/);
     }
   });
 });
