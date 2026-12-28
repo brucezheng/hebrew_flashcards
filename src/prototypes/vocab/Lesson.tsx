@@ -8,13 +8,17 @@ import { speaker } from '../../audio/speaker';
 import { Confetti } from '../../components/Confetti';
 import { He } from '../../components/Hebrew';
 import { LessonFooter, LessonProgress } from '../../components/LessonProgress';
+import { StreakUp } from '../../components/Streak';
+import type { RenderWhatsNext } from '../../components/WhatsNext';
+import { ui } from '../../copy/content';
 import { Markdown } from '../../copy/Markdown';
-import { protoCopy, protoCopyIf } from './copy';
+import type { StreakChange, StreakState } from '../../engine/streak';
+import { protoCopy } from './copy';
 import { Questions } from './Practice';
 import { learn, levelOf, whenDue, type Reading, type VocabState } from './store';
 import { SayPill } from './translit';
 import { Video } from './Video';
-import { CheckIcon, VocabCard } from './VocabCard';
+import { VocabCard, WordRow } from './VocabCard';
 import type { WordLesson } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key);
@@ -37,9 +41,15 @@ interface Props {
   /** Goes to another of the lesson's screens. */
   onStep: (step: LessonStep) => void;
   onHome: () => void;
+  /** Its questions are done, so the word is learned. */
+  onFinish: () => void;
+  streak: StreakState;
+  /** How finishing changed the streak, if it did. */
+  streakUp: StreakChange | null;
+  whatsNext: RenderWhatsNext;
 }
 
-export function WordLessonScreen({ lesson, step, state, setState, reading, autoPlay, onStep, onHome }: Props) {
+export function WordLessonScreen({ lesson, step, state, setState, reading, autoPlay, onStep, onHome, onFinish, streak, streakUp, whatsNext }: Props) {
   const { word } = lesson;
   // Doing the lesson again, or coming back to the video, doesn't mean watching it all again.
   const [watched, setWatched] = useState(false);
@@ -79,11 +89,24 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
         autoPlay={autoPlay}
         onDone={() => {
           setState((s) => learn(s, [word.id], Date.now()));
+          onFinish();
           onStep('done');
         }}
       />
     );
-  return <Done lesson={lesson} state={state} onAgain={() => onStep('')} onHome={onHome} />;
+  return (
+    <div className="session-done end-screen" data-testid="vocab-done" data-word={word.id}>
+      <Confetti variant="fall" />
+      <p className="end-name">{vocab('lesson-name').text}</p>
+      <h2>{vocab('lesson-done').text}</h2>
+      <StreakUp state={streak} change={streakUp} />
+      <section className="done-part">
+        <h3>{vocab('in-your-words').text}</h3>
+        <WordRow word={word} note={due && vocab('next-review').text.trim().replace('{when}', due)} />
+      </section>
+      {whatsNext({ again: { label: ui('done.repeat-lesson').text.trim(), onAgain: () => onStep('') } })}
+    </div>
+  );
 }
 
 /** The top of a lesson's page: a segment for each of its parts, and which one this is (as a lesson's pages have in the app). */
@@ -117,46 +140,6 @@ function MeetWord({ lesson, level, due, autoPlay, onBack, onNext }: { lesson: Wo
       {!lesson.video && <Markdown copy={protoCopy(word.id, null)} className="prose" />}
       <VocabCard word={word} level={level} due={due} />
       <LessonNav onBack={onBack} onNext={onNext} next="Next: practice" />
-    </div>
-  );
-}
-
-/** The gaps between a word's reviews, each wider than the last: how far apart, not how many days. */
-const PATH = [1, 2, 3, 5];
-
-function Done({ lesson, state, onAgain, onHome }: { lesson: WordLesson; state: VocabState; onAgain: () => void; onHome: () => void }) {
-  const { word } = lesson;
-  const when = state.words[word.id] ? whenDue(state, word.id, Date.now()) : undefined;
-  return (
-    <div className="session-done vocab-done" data-testid="vocab-done" data-word={word.id}>
-      <Confetti variant="fall" />
-      <span className="vocab-done-check" aria-hidden="true">
-        <CheckIcon />
-      </span>
-      <h2>Word learned</h2>
-      <VocabCard word={word} level={levelOf(state, word.id)} due={when} size="brief" />
-      <Markdown copy={protoCopyIf(word.id, 'Complete') ?? vocab('lesson-complete')} className="prose vocab-done-text" />
-      {when && (
-        <div className="vocab-path">
-          <div className="vocab-path-line" aria-hidden="true">
-            <i className="now" />
-            {PATH.map((gap) => (
-              <span key={gap} style={{ flexGrow: gap }}>
-                <i />
-              </span>
-            ))}
-          </div>
-          <p>{vocab('next-review').text.replace('{when}', when)}</p>
-        </div>
-      )}
-      <div className="vocab-done-actions">
-        <button type="button" className="primary" onClick={onHome}>
-          Your words
-        </button>
-        <button type="button" className="secondary" onClick={onAgain}>
-          Repeat lesson
-        </button>
-      </div>
     </div>
   );
 }

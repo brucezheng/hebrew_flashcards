@@ -630,8 +630,10 @@ await page.screenshot({ path: SHOTS + '15b-lesson-done-confetti.png' });
 const savedLessons = await page.evaluate(() => JSON.parse(localStorage.getItem('hebrew-flashcards:v1')).lessons);
 check(!!savedLessons['alphabet-1'], 'finishing the lesson is saved');
 await page.screenshot({ path: SHOTS + '15-lesson-done.png' });
-// The Home button, not Esc: it goes up the same way.
-await page.getByTestId('lesson-done').getByRole('button', { name: /^Home/ }).click();
+// The first time, What's next waits behind Next.
+await page.getByTestId('show-whats-next').click();
+check((await page.getAttribute('[data-testid=next-lesson]', 'data-lesson')) === 'alphabet-2', "lesson complete: What's next is Lesson 2");
+await page.keyboard.press('Escape');
 await page.locator('.course').waitFor({ timeout: 3000 }).catch(() => {});
 check(
   (await page.isVisible('.lesson-tile.done[data-lesson=alphabet-1]')) &&

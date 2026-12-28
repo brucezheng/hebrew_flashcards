@@ -8,11 +8,11 @@
 //
 // Enter takes the first card, R goes again, and Esc goes home (App handles Esc).
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ui, type UiKey } from '../copy/content';
 import { targetStage, type Section } from '../engine/lessons';
 import type { LessonProgress, PracticeProgress } from '../engine/storage';
-import { nextVerses, refRange, type NextUp, type VocabCard } from '../engine/whatsNext';
+import { nextVerses, refRange, type NextUp, type VocabCard, type VocabNext } from '../engine/whatsNext';
 import { MAQAF, type PhraseWord } from '../engine/phraseReading';
 import { Link } from '../router/router';
 import { He } from './Hebrew';
@@ -53,6 +53,20 @@ export interface WhatsNextProps {
   /** Show it straight away, even the first time: what's around it already brings it in on its own. */
   now?: boolean;
 }
+
+/**
+ * How an end screen gets its What's next: App works out what there is to do and
+ * draws it, and the screen says what was just done, for what it knows better
+ * than App does.
+ */
+export type RenderWhatsNext = (
+  end: Pick<WhatsNextProps, 'onRound' | 'again' | 'now'> & {
+    /** The lesson or practice just finished; nothing for something in Vocab. */
+    just?: string;
+    /** From Vocab's own screens: what there is to do there now, which may not be saved yet. */
+    vocab?: VocabNext;
+  },
+) => ReactNode;
 
 export function WhatsNext({ items, sections, done, rounds, onRound, again, now = false }: WhatsNextProps) {
   const [shown, setShown] = useState(() => now || wasSeen());

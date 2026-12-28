@@ -13,10 +13,12 @@
 
 import { useEffect, useMemo } from 'react';
 import { LessonScreen } from '../components/LessonScreen';
+import { WhatsNext } from '../components/WhatsNext';
 import { courseLetters, vowels } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
 import { buildCourse, lessonsIn, type Lesson, type Section } from '../engine/lessons';
 import { reviewStops } from '../engine/review';
+import { whatsNext } from '../engine/whatsNext';
 import { dayCounts } from '../engine/sessions';
 import { dayKey, deriveStreak } from '../engine/streak';
 import './review.css';
@@ -145,6 +147,8 @@ function LessonReview({ lesson }: { lesson: Lesson }) {
 /** /review/:lessonId/:stopId: one screen, in the app's layout. */
 function Frame({ lesson, next, at }: { lesson: Lesson; next?: Lesson; at: Parameters<typeof LessonScreen>[0]['review'] }) {
   const streak = useMemo(() => deriveStreak(dayCounts({}), dayKey(Date.now())), []);
+  /** Every lesson up to this one, and this one unless it's a practice, which takes rounds. */
+  const before = Object.fromEntries(lessons.slice(0, lessons.indexOf(lesson) + (lesson.kind === 'words' ? 0 : 1)).map((l) => [l.id, { completedAt: 0 }]));
   return (
     <div className="app review-frame">
       <header className="top">
@@ -170,6 +174,10 @@ function Frame({ lesson, next, at }: { lesson: Lesson; next?: Lesson; at: Parame
           page={1}
           onPage={noop}
           review={at}
+          // As for someone who has just got here in order, with nothing to do in Vocab.
+          whatsNext={({ just, ...end }) => (
+            <WhatsNext {...end} now items={whatsNext({ all: lessons, completed: before, rounds: () => 0, lockOf: () => undefined, just })} sections={sections} done={before} rounds={{}} />
+          )}
         />
       </main>
     </div>

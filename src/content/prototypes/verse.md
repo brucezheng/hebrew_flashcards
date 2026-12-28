@@ -64,30 +64,6 @@ Verse of the day complete
 
 You collected a new word
 
-## whats-next
-
-What's next
-
-## lesson-label
-
-First lesson
-
-## lesson-go
-
-Start lesson
-
-## word-label
-
-Today's word
-
-## word-status
-
-Watch a short video about it, then practice it.
-
-## word-go
-
-Learn this word
-
 ## home
 
 Listen to today's verse, then learn a word from it.

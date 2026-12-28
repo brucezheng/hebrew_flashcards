@@ -674,6 +674,18 @@ Practice
 
 Next round
 
+## done.lesson
+
+Lesson complete
+
+## done.practice-again
+
+Practice again
+
+## done.repeat-lesson
+
+Repeat lesson
+
 ## done.learned-letters
 
 You learned {n} letters
