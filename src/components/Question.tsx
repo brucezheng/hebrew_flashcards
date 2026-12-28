@@ -91,7 +91,7 @@ export const optionState = <T,>(option: T, answer: T, chosen: T | null): OptionS
 
 /**
  * One answer to pick, inside `<div className="options">`: a column of them
- * (past a phone's width, two go side by side and four two by two), or with `options-letters` a grid of
+ * (past a phone's width, two or three go in a row and four two by two), or with `options-letters` a grid of
  * Hebrew letters. `n` is its number key, hinted at until it's answered.
  */
 export function AnswerOption({ state, n, className = '', children, ...rest }: { state: OptionState; n?: number } & ButtonHTMLAttributes<HTMLButtonElement>) {
