@@ -22,7 +22,7 @@
 //
 // Which words: WORDS below, from the app's own data and lesson copy, so a renamed
 // letter or a new example word is picked up on the next run: every letter's name,
-// every vowel mark's name and example word, the example words in lessons that
+// every vowel mark's name, the example words in lessons that
 // have a play button, and Sight Reading Syllables' words. Add a group there to record more.
 //
 // Whole verses too: each verse Reading Practice: Genesis 1 reads, as one recording,
@@ -1063,13 +1063,10 @@ const WORDS = {
       ...(l.taught?.hebrewName ? [{ text: l.taught.hebrewName, name: l.taught.nameTranslit ?? l.nameTranslit }] : []),
     ]);
   },
-  /** Every vowel mark's name, as the vowel lessons say it, and each vowel's example word (the Reference tables). */
+  /** Every vowel mark's name, as the vowel lessons say it. */
   async vowels() {
     const { vowels } = await load('/src/data/alphabet.ts');
-    return vowels.flatMap((v) => [
-      ...(v.hebrewName ? [{ text: v.hebrewName, name: v.nameTranslit }] : []),
-      ...(v.example ? [{ text: v.example.word, name: v.example.translit }] : []),
-    ]);
+    return vowels.flatMap((v) => (v.hebrewName ? [{ text: v.hebrewName, name: v.nameTranslit }] : []));
   },
   /** The example words in lesson copy that have a play button: `demo:syllables?word=הָאָרֶץ`. */
   async examples() {

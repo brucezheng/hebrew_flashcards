@@ -16,7 +16,6 @@
   --accent-ink: #ffffff;
   --again: #b3412f;
   --good: #2f7a4b;
-  --easy: #2f5d8a;
   --focus: #e0a526;
   /* Red that marks a letter, as in the lesson images (scripts/render-text-images.mjs) and the alphabet chart. */
   --mark: #d22f2f;
@@ -57,7 +56,6 @@
     --again: #ec8a78;
     --mark: #ff6b61;
     --good: #7cc796;
-    --easy: #7fb0e0;
     --streak: #f59a52;
     --streak-bg: #3a2a1f;
     --streak-weak: #ffd66b;
@@ -126,16 +124,16 @@ button.secondary {
   background: transparent;
 }
 
-/* Links to screens that look like the buttons above: tabs, lesson and deck
-   tiles, the brand. :where() keeps this weaker than each one's own rule. */
-:where(a.tab, a.lesson-tile, a.deck-tile) {
+/* Links to screens that look like the buttons above: lesson tiles, the
+   brand. :where() keeps this weaker than each one's own rule. */
+:where(a.lesson-tile) {
   cursor: pointer;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--surface);
 }
 
-:where(a.tab, a.lesson-tile, a.deck-tile, a.brand) {
+:where(a.lesson-tile, a.brand) {
   color: inherit;
   text-decoration: none;
 }
@@ -407,39 +405,9 @@ h3 {
 
 /* ---------- Home ---------- */
 
-.deck-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 0.75rem;
-}
-
-.deck-tile {
-  width: 100%;
-  height: 100%;
-  text-align: start;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 1rem;
-  box-shadow: var(--shadow);
-}
-
 .deck-title {
   font-weight: 600;
   font-size: 1.05rem;
-}
-
-.deck-counts {
-  font-size: 0.85rem;
-  margin-top: 0.35rem;
-}
-
-.deck-counts .due {
-  color: var(--accent);
-  font-weight: 600;
 }
 
 /* ---------- Settings: the header's gear and its dialog ---------- */
@@ -3900,67 +3868,7 @@ button.link.give-up {
   background: color-mix(in srgb, var(--good) 28%, transparent);
 }
 
-/* ---------- Deck screen ---------- */
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 1rem 0;
-}
-
-.chip {
-  border-radius: 999px;
-  padding: 0.2rem 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.chip .he {
-  font-size: 1.15rem;
-  line-height: 1.6;
-}
-
-.chip-sub {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.chip.on {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-
-.chip.on .chip-sub {
-  color: inherit;
-  opacity: 0.8;
-}
-
-.stats {
-  display: flex;
-  gap: 1.5rem;
-  margin: 1rem 0;
-}
-
-.stats div {
-  display: flex;
-  flex-direction: column;
-}
-
-.stats dt {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.stats dd {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 600;
-}
-
-/* ---------- Session ---------- */
+/* ---------- Cards ---------- */
 
 .progress {
   height: 4px;
@@ -4004,13 +3912,6 @@ button.link.give-up {
   justify-self: start;
 }
 
-.card-hebrew {
-  font-size: clamp(2.6rem, 11vw, 4rem);
-  line-height: 1.6;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
 .play {
   flex: none;
   width: 2.6rem;
@@ -4040,41 +3941,6 @@ button.link.give-up {
   margin: 0 0 0.5rem;
 }
 
-.parsings {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.75rem;
-}
-
-.parsings li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.85rem;
-}
-
-.tag {
-  background: var(--surface-2);
-  border-radius: 4px;
-  padding: 0 0.45rem;
-  font-size: 0.8rem;
-}
-
-.lexical .he {
-  font-size: 1.2rem;
-}
-
 .details {
   display: flex;
   flex-wrap: wrap;
@@ -4100,14 +3966,8 @@ button.link.give-up {
   margin: 0;
 }
 
-.detail-gloss {
-  color: var(--muted);
-  font-style: italic;
-}
-
 .note,
-.hint,
-.alts {
+.hint {
   font-size: 0.9rem;
   color: var(--muted);
   margin: 0.75rem auto 0;
@@ -4131,27 +3991,6 @@ button.link.give-up {
     width: min(100%, var(--main-button));
     margin-inline: auto;
   }
-}
-
-.grades {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-}
-
-.grade {
-  padding: 0.8rem 0.5rem;
-  font-weight: 600;
-}
-
-.grade-good {
-  color: var(--good);
-  border-color: var(--good);
-}
-
-.grade-easy {
-  color: var(--easy);
-  border-color: var(--easy);
 }
 
 .keys-hint {
@@ -4188,14 +4027,6 @@ button.link.give-up {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-/* Which kind of run it is, when that changes what an answer does (flashcards' Study or Practice). */
-.run-mode {
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--muted);
 }
 
 .run-bar {
@@ -6153,36 +5984,7 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   }
 }
 
-/* ---------- Reference ---------- */
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--line);
-  margin: 1rem 0;
-}
-
-.tab {
-  border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: none;
-  padding: 0.5rem 0.75rem;
-  color: var(--muted);
-}
-
-.tab.on {
-  color: var(--ink);
-  border-bottom-color: var(--accent);
-  font-weight: 600;
-}
-
-.table-wrap {
-  overflow-x: auto;
-  max-width: 100%;
-  -webkit-overflow-scrolling: touch;
-}
+/* ---------- Tables (the streak's weeks) ---------- */
 
 table {
   border-collapse: collapse;
@@ -6209,51 +6011,6 @@ tbody th {
   font-weight: 600;
   font-size: 0.82rem;
   white-space: nowrap;
-}
-
-.spoken {
-  border: none;
-  background: none;
-  padding: 0 0.15rem;
-  border-radius: 4px;
-  font-size: 1.3rem;
-  line-height: 1.7;
-  white-space: nowrap;
-}
-
-.spoken:not(:disabled):hover {
-  background: var(--surface-2);
-  color: var(--accent);
-}
-
-.spoken:disabled {
-  opacity: 1;
-  cursor: default;
-}
-
-.alt {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.alt .spoken {
-  font-size: 1.05rem;
-}
-
-.paradigm h3 .spoken {
-  font-size: 1.5rem;
-}
-
-/* A single letter or vowel sign in the Alphabet tables: large enough to see the points. */
-.glyph,
-.spoken.glyph {
-  font-size: 2rem;
-  line-height: 1.5;
-}
-
-.translit-cell {
-  font-style: italic;
 }
 
 /* A transliteration in copy, written in `backticks` (docs/FORMATTING.md): a light

@@ -16,7 +16,7 @@ import type { Copy } from '../engine/types';
 import { pointed, vowelMarks } from '../engine/vowelMarks';
 import { RedVowel } from './Hebrew';
 import { FeedbackSheet, QuestionRun } from './Question';
-import { isTypingTarget } from './StudySession';
+import { isTypingTarget } from './keys';
 import { lengthLabel } from './TeachCard';
 import { feedbackHead } from './TranslitAnswer';
 

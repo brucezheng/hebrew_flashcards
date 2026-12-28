@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { copySections } from '../copy/content';
-import { content } from '../data';
-import { courseLetters, vowels } from '../data/alphabet';
+import { courseLetters, letters, vowels } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
 import { EXCEPTION_WORDS } from '../data/exceptionWords';
 import { GENESIS_1 } from '../data/genesis1';
@@ -65,7 +64,7 @@ function seeded(seed: number) {
   };
 }
 
-const table = letterTable(content.letters);
+const table = letterTable(letters);
 const item = (word: string, count = 1) => wordItem({ word, count }, table);
 const words = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'transliteration')!;
 

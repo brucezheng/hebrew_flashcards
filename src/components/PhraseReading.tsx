@@ -51,7 +51,7 @@ import { normalizeAnswer, specialCharacters, type Reading, type WordItem, type W
 import { He, PlayButton, SpeakerIcon } from './Hebrew';
 import { LessonFooter } from './LessonProgress';
 import { FeedbackSheet, Question, QuestionRun } from './Question';
-import { isTabbedButton, isTypingTarget } from './StudySession';
+import { isTabbedButton, isTypingTarget } from './keys';
 import { SpeakerOffIcon, WordQuestion } from './SyllableReading';
 import { feedbackHead } from './TranslitAnswer';
 import { SlipNote, wordFeedback } from './WordPractice';
