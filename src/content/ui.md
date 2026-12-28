@@ -58,6 +58,14 @@ Reference
 
 Lessons
 
+## nav.vocab
+
+Vocab
+
+## title.vocab
+
+Vocab
+
 ## nav.practice
 
 Practice

@@ -55,6 +55,8 @@ export const UI_KEYS = [
   'settings.speech-log-copied',
   'title.reference',
   'nav.lessons',
+  'nav.vocab',
+  'title.vocab',
   'nav.practice',
   'title.practice',
   'title.legacy',

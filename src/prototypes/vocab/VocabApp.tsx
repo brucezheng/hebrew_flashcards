@@ -1,31 +1,37 @@
-// A prototype of vocab: a word lesson (a video, the word's card, a few
-// questions), then a review that brings the word back later. Dev tools only
-// (`npm run dev` and the PR previews): main.tsx only loads this in those
-// builds, so the live site doesn't have it, and nothing in the app links to it
-// but a dev chip on Home.
+// Vocab, the app's Vocab tab: a word lesson (a video, the word's card, a few
+// questions), then a review that brings the word back later. Still a
+// prototype, so dev tools only (`npm run dev` and the PR previews): App.tsx
+// only loads this in those builds, and only shows the tab there, so the live
+// site doesn't have it. It's drawn inside the app, under its top bar, which
+// does its routing (the `vocab` route) and Esc.
 //
-//   /prototype/vocab                   The learner's words, and what's up for review
-//   /prototype/vocab/verse             The verse of the day, day one, full screen: listen, then a word from it
-//   /prototype/vocab/elohim            The lesson: the video
-//   /prototype/vocab/elohim/card       The word's card
-//   /prototype/vocab/elohim/practice   The questions
-//   /prototype/vocab/elohim/done       The end
-//   /prototype/vocab/review            The review
-//   /prototype/vocab/cards             The word card, every size, in every state
-//   /prototype/vocab/practice          The same, for words that aren't due: changes nothing
+//   /vocab                   The learner's words, and what's up for review
+//   /vocab/verse             The verse of the day, day one, full screen: listen, then a word from it
+//   /vocab/elohim            The lesson: the video
+//   /vocab/elohim/card       The word's card
+//   /vocab/elohim/practice   The questions
+//   /vocab/elohim/done       The end
+//   /vocab/review            The review
+//   /vocab/cards             The word card, every size, in every state
+//   /vocab/practice          The same, for words that aren't due: changes nothing
+//
+// The old /prototype/vocab addresses lead here (main.tsx).
+//
+// In dev tools, "Show every word" lists every word and every word lesson on
+// the tab, whatever the learner has done, to look over all of them.
 //
 // Its words are saved apart from the learner's real progress (store.ts), which
 // it never writes to.
 
-import { useCallback, useEffect, useLayoutEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { speaker } from '../../audio/speaker';
 import { Confetti } from '../../components/Confetti';
+import { DevChips } from '../../components/DevChips';
 import { He } from '../../components/Hebrew';
 import { LessonFooter, LessonProgress } from '../../components/LessonProgress';
-import { CopyEditToggle } from '../../copy/editor';
 import { Markdown } from '../../copy/Markdown';
 import { shuffle } from '../../engine/srs';
-import { loadState } from '../../engine/storage';
+import type { Settings } from '../../engine/storage';
 import { protoCopy } from './copy';
 import { Questions } from './Practice';
 import { Review } from './Review';
@@ -34,29 +40,14 @@ import { DAY_ONE, dayVerse } from './dayVerse';
 import { collect, dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
 import { SayPill, TranslitShown, useTranslitShown } from './translit';
 import { Video } from './Video';
-import { ArrowIcon, CheckIcon, VocabCard, WordGrid, WordTile } from './VocabCard';
+import { ArrowIcon, CheckIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
 import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, wordById, WORDS } from './words';
 import './vocab.css';
 
-const BASE = '/prototype/vocab';
+const BASE = '/vocab';
 const vocab = (key: string) => protoCopy('vocab', key);
 const elohim = (key: string | null) => protoCopy('elohim', key);
 const verse = (key: string) => protoCopy('verse', key);
-
-/** Links and Back between the prototype's own screens. */
-function usePath(): [string, (to: string) => void] {
-  const [path, setPath] = useState(() => window.location.pathname);
-  useEffect(() => {
-    const onPop = () => setPath(window.location.pathname);
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
-  const go = useCallback((to: string) => {
-    window.history.pushState(null, '', to);
-    setPath(to);
-  }, []);
-  return [path.replace(/\/+$/, ''), go];
-}
 
 function load(): VocabState {
   try {
@@ -66,14 +57,45 @@ function load(): VocabState {
   }
 }
 
-export default function VocabApp() {
-  const [path, go] = usePath();
+/** "Show every word", a dev chip on the tab: every word and word lesson listed there. Kept in this browser. */
+const EVERY_KEY = 'hebrew-flashcards:vocab-show-every';
+const everyListeners = new Set<() => void>();
+function getEvery(): boolean {
+  try {
+    return localStorage.getItem(EVERY_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function setEvery(on: boolean): void {
+  try {
+    localStorage.setItem(EVERY_KEY, on ? '1' : '0');
+  } catch {
+    // not remembered across reloads
+  }
+  for (const l of everyListeners) l();
+}
+function useEvery(): boolean {
+  return useSyncExternalStore((l) => {
+    everyListeners.add(l);
+    return () => void everyListeners.delete(l);
+  }, getEvery);
+}
+
+interface VocabAppProps {
+  /** The path after /vocab/, '' for the tab (the `vocab` route's `screen`). */
+  screen: string;
+  /** Goes to another of its screens, by its whole path (/vocab/review). */
+  go: (to: string) => void;
+  /** The learner's own settings and lessons done, read only. */
+  settings: Settings;
+  lessons: Record<string, unknown>;
+  /** Whether the app's top bar is held back, while the verse of the day has the whole screen. */
+  onHeld: (held: boolean) => void;
+}
+
+export default function VocabApp({ screen, go, settings, lessons, onHeld }: VocabAppProps) {
   const [state, setState] = useState(load);
-  // The learner's own settings and lessons done, read only.
-  const [{ settings, lessons }] = useState(loadState);
-  useEffect(() => {
-    speaker.rate = settings.speechRate;
-  }, [settings]);
   useEffect(() => {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
@@ -81,28 +103,19 @@ export default function VocabApp() {
       // not remembered across reloads
     }
   }, [state]);
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    return () => void speaker.stop();
-  }, [path]);
+  useLayoutEffect(() => () => void speaker.stop(), [screen]);
 
   const home = () => go(BASE);
-  const screen = path.slice(BASE.length + 1);
-  // The verse of the day is full screen, and its last page keeps the header back until its last step, What's next.
+  // The verse of the day is full screen, and its last page keeps the top bar back until its last step, What's next.
   const [verseBar, setVerseBar] = useState(false);
   useEffect(() => setVerseBar(false), [screen]);
-  // Esc leaves, as everywhere in the app.
+  const held = screen === 'verse' && !verseBar;
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !(e.target instanceof HTMLTextAreaElement)) go(BASE);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [go]);
-  useEffect(() => {
-    document.title = 'Vocab prototype';
-  }, []);
+    onHeld(held);
+    return () => onHeld(false);
+  }, [held, onHeld]);
 
+  const every = useEvery();
   // Doing the lesson again, or coming back to the video, doesn't mean watching it all again.
   const [watched, setWatched] = useState(false);
   const lesson = `${BASE}/${ELOHIM.id}`;
@@ -147,30 +160,30 @@ export default function VocabApp() {
   else if (screen === 'practice')
     shown = <Review key={`practice ${reading}`} practice reading={reading} state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} lessonOf={lessonOf} onHome={home} />;
   else if (screen === 'cards') shown = <Cards onHome={home} />;
-  else shown = <Home state={state} setState={setState} lessonOf={lessonOf} go={go} />;
+  else shown = <Home state={state} setState={setState} lessonOf={lessonOf} go={go} every={every} />;
   // Home has it among its controls; every other screen has it at the bottom right, to compare the two in place.
   const onHome = !SCREENS.has(screen);
   const setStage = (stage: Stage) => setState((s) => ({ ...s, stage }));
 
   return (
-    <div className="app vocab">
-      <header className="top" data-held={(screen === 'verse' && !verseBar) || undefined}>
-        <VocabLink to={BASE} go={go} className="brand">
-          <He>עִבְרִית</He> <span className="brand-text">Vocab</span>
-          <span className="vocab-tag">Prototype</span>
-        </VocabLink>
-        <a className="vocab-exit" href="/">
-          Back to the app
-        </a>
-      </header>
-      <main>
-        <TranslitShown value={needsTranslit(state.stage, lessons)}>{shown}</TranslitShown>
-      </main>
-      <div className="dev-chips">
-        {!onHome && <StagePicker stage={state.stage} onChange={setStage} className="dev-chip" />}
-        {import.meta.env.DEV && <CopyEditToggle />}
-      </div>
-    </div>
+    <>
+      <TranslitShown value={needsTranslit(state.stage, lessons)}>{shown}</TranslitShown>
+      <DevChips>
+        {onHome ? (
+          <button
+            type="button"
+            className={`dev-chip ${every ? 'on' : ''}`}
+            aria-pressed={every}
+            title="Dev only: list every word and every word lesson here, whatever you've learned."
+            onClick={() => setEvery(!every)}
+          >
+            {every ? 'Showing every word' : 'Show every word'}
+          </button>
+        ) : (
+          <StagePicker stage={state.stage} onChange={setStage} className="dev-chip" />
+        )}
+      </DevChips>
+    </>
   );
 }
 
@@ -208,8 +221,11 @@ function VocabLink({ to, go, className, children }: { to: string; go: (to: strin
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-/** The learner's words, the word lesson and the review. */
-function Home({ state, setState, lessonOf, go }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; lessonOf: (id: string) => (() => void) | undefined; go: (to: string) => void }) {
+/** The words with a word lesson, in the order they're taught. */
+const LESSON_WORDS = [ELOHIM];
+
+/** The learner's words, the word lesson and the review. `every`: also every word and word lesson there is (dev tools' "Show every word"). */
+function Home({ state, setState, lessonOf, go, every }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; lessonOf: (id: string) => (() => void) | undefined; go: (to: string) => void; every: boolean }) {
   const now = Date.now();
   const due = dueWords(state, now).filter(wordById);
   const mine = Object.keys(state.words)
@@ -288,6 +304,8 @@ function Home({ state, setState, lessonOf, go }: { state: VocabState; setState: 
         </>
       )}
 
+      {every && <Every state={state} lessonOf={lessonOf} go={go} />}
+
       <section className="vocab-controls" aria-label="Prototype controls">
         <Markdown copy={vocab('controls')} className="small muted" />
         <StagePicker stage={state.stage} onChange={(stage) => setState((s) => ({ ...s, stage }))} />
@@ -315,6 +333,42 @@ function Home({ state, setState, lessonOf, go }: { state: VocabState; setState: 
         )}
       </section>
     </div>
+  );
+}
+
+/** Dev tools' "Show every word": every word lesson, then every word, each as far as the learner has it. */
+function Every({ state, lessonOf, go }: { state: VocabState; lessonOf: (id: string) => (() => void) | undefined; go: (to: string) => void }) {
+  const now = Date.now();
+  const translit = useTranslitShown();
+  return (
+    <section className="vocab-every" aria-label={vocab('every').text.trim()} data-testid="vocab-every">
+      <Markdown copy={vocab('every')} className="vocab-every-note small muted" />
+      <h3 className="vocab-count">{plural(LESSON_WORDS.length, 'word lesson')}</h3>
+      <ol className="vocab-every-lessons" data-testid="every-lesson">
+        {LESSON_WORDS.map((word, i) => (
+          <li key={word.id}>
+            <VocabLink to={`${BASE}/${word.id}`} go={go} className="vocab-every-lesson">
+              <span className="vocab-every-lesson-n">{i + 1}</span>
+              <He className="vocab-every-lesson-he">{word.hebrew}</He>
+              <span className="vocab-every-lesson-text">
+                {translit && <span className="vocab-every-lesson-translit">{word.translit}</span>}
+                <span className="vocab-every-lesson-meaning">{word.meaning}</span>
+              </span>
+              <LevelMeter level={levelOf(state, word.id)} />
+              <span className="vocab-every-lesson-go" aria-hidden="true">
+                <ArrowIcon />
+              </span>
+            </VocabLink>
+          </li>
+        ))}
+      </ol>
+      <h3 className="vocab-count">{plural(WORDS.length, 'word')}</h3>
+      <WordGrid testId="every-word">
+        {WORDS.map((word) => (
+          <WordTile key={word.id} word={word} level={levelOf(state, word.id)} due={state.words[word.id] && whenDue(state, word.id, now)} meaning onLesson={lessonOf(word.id)} />
+        ))}
+      </WordGrid>
+    </section>
   );
 }
 

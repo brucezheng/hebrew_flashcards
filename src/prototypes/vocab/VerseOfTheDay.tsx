@@ -490,7 +490,7 @@ function VerseComplete({ reference, word, onLearn, onWhatsNext }: { reference: s
               <span className="home-card-go">{copy('lesson-go')} →</span>
             </a>
             {word && (
-              <a className="home-card" href={`/prototype/vocab/${word.id}`} onClick={toLesson} data-testid="votd-learn">
+              <a className="home-card" href={`/vocab/${word.id}`} onClick={toLesson} data-testid="votd-learn">
                 <span className="home-card-label">{copy('word-label')}</span>
                 <span className="home-card-title">
                   <He>{word.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{word.translit}</span>}
