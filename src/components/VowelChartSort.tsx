@@ -15,6 +15,7 @@ import { shuffle } from '../engine/srs';
 import type { Copy } from '../engine/types';
 import { pointed, vowelMarks } from '../engine/vowelMarks';
 import { RedVowel } from './Hebrew';
+import { FeedbackSheet, QuestionRun } from './Question';
 import { isTypingTarget } from './StudySession';
 import { lengthLabel } from './TeachCard';
 import { feedbackHead } from './TranslitAnswer';
@@ -153,17 +154,10 @@ export function VowelChartSort({
   // The quality labels' column on the left is matched by an empty one on the right, so the chart's spots are centered.
   const columns = `var(--sort-label) repeat(${layout.cols.length}, minmax(0, var(--sort-cell))) var(--sort-label)`;
   return (
-    <div className="session lesson vowel-sort" data-testid="vowel-sort">
-      <div className="session-bar">
-        <span className="mode-badge">{title}</span>
-        <span className="count" data-testid="progress">
-          {placed.size} / {marks.length}
-        </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${(100 * placed.size) / marks.length}%` }} />
-      </div>
+    <QuestionRun label={title} progress={{ current: placed.size, total: marks.length, fraction: placed.size / marks.length }} data-testid="vowel-sort">
       {header}
+      {/* Its own box, to size the squares by. Nothing pinned goes in it: it would be pinned to the box. */}
+      <div className="vowel-sort">
       <Markdown copy={source} className="prose vowel-sort-hint" />
       <div className="vowel-sort-grid" style={{ gridTemplateColumns: columns }} data-holding={held ? 'true' : undefined}>
         {layout.cols.map((c) => (
@@ -202,21 +196,10 @@ export function VowelChartSort({
           }),
         )}
       </div>
-      {done ? (
-        <>
-          <div className="actions">
-            <button ref={continueRef} type="button" className="primary wide" onClick={onFinish}>
-              Continue <kbd>Enter</kbd>
-            </button>
-          </div>
-          <div className="feedback right" role="status">
-            <Markdown copy={ui('chart.done')} />
-          </div>
-        </>
-      ) : (
+      {!done && (
         // The marks, and what the last one put down is, kept in view at the bottom of the screen.
         <div className="vowel-sort-dock">
-          <div className={`vowel-sort-note ${note ? (note.fit === 'right' ? 'right' : 'wrong') : ''}`} data-testid={note ? 'lesson-feedback' : undefined} role="status">
+          <div className={`vowel-sort-note ${note ? (note.fit === 'right' ? 'right' : 'missed') : ''}`} data-testid={note ? 'lesson-feedback' : undefined} role="status">
             {note && (
               <>
                 <strong>{feedbackHead(note.fit === 'right', note.fit === 'close')}</strong>
@@ -253,6 +236,12 @@ export function VowelChartSort({
           <Mark name={drag.name} />
         </div>
       )}
-    </div>
+      </div>
+      {done && (
+        <FeedbackSheet result="right" onContinue={onFinish} continueRef={continueRef}>
+          <Markdown copy={ui('chart.done')} />
+        </FeedbackSheet>
+      )}
+    </QuestionRun>
   );
 }
