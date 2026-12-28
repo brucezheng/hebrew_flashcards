@@ -683,7 +683,8 @@ const GlassIcon = () => (
  * The words themselves show how each reads, on the page; here a screen reader
  * gets the missed ones. With a missed word lit, it's all about that word: to
  * hear on its own, what it means, and what was typed over how it reads, then
- * letter by letter, as Sight Reading shows a miss (wordFeedback).
+ * letter by letter, as Sight Reading shows a miss (wordFeedback). With one lit
+ * that was read right, there's nothing to say, so it's just the way on.
  */
 export function LineFeedback({
   phrase,
@@ -711,8 +712,10 @@ export function LineFeedback({
   const item = looking === null ? null : phrase.words[looking].item;
   const look = item && wordFeedback({ item, answer: typed[looking!].replaceAll('-', ''), compare: true, known, lookAlikes });
   const english = looking === null ? '' : englishOf(phrase, looking);
+  /** A word that was read right is lit: "Not quite", about the line, would read as if it were about that word. */
+  const quiet = lit !== null && looking === null;
   return (
-    <FeedbackSheet result={missed.length === 0 ? 'right' : 'missed'} head={look?.head ?? feedbackHead(missed.length === 0, false)} keep={keep} onContinue={onContinue}>
+    <FeedbackSheet result={missed.length === 0 ? 'right' : 'missed'} head={quiet ? undefined : (look?.head ?? feedbackHead(missed.length === 0, false))} keep={keep} onContinue={onContinue}>
       {item && look ? (
         <div key={looking} className="phrase-look" data-testid="phrase-look">
           <div className="phrase-look-top">
@@ -727,7 +730,7 @@ export function LineFeedback({
           {look.children}
         </div>
       ) : (
-        missed.length > 0 && (
+        !quiet && missed.length > 0 && (
           <p className="visually-hidden" data-testid="phrase-status">
             {missed.map((w) => `${w.item.word} is ${w.item.translit}.`).join(' ')}
           </p>

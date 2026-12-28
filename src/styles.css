@@ -4415,6 +4415,11 @@ button.link.give-up {
   overscroll-behavior: contain;
 }
 
+/* Nothing to say (a word read right, tapped on a verse line): just the way on. */
+.sheet-body:has(> .sheet-said:only-child:empty) {
+  display: none;
+}
+
 /* More below: a line where it's cut off. */
 .sheet-body.scrolls {
   border-bottom: 1px solid var(--line);

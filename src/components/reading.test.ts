@@ -504,9 +504,11 @@ describe('a line of a verse', () => {
     expect(look.pairs).toBe(1);
   });
 
-  it('a word read right, tapped, changes nothing in the sheet', () => {
-    const typed = ['bereshit', 'bra', 'elohim'];
-    expect(line(first, typed, 0).text).toBe(line(first, typed).text);
+  it('a word read right, tapped: nothing to say, just the way on', () => {
+    for (const typed of [['bereshit', 'bra', 'elohim'], reads]) {
+      const shown = read(createElement(LineFeedback, { phrase: first, typed, right: checkPhrase(first, typed), lit: 0, known: knownIn(id), lookAlikes: LOOK_ALIKES, onContinue: noop }));
+      expect(shown.text).toBe('Continue Enter');
+    }
   });
 
   it("God's name, tapped: in one piece, and the custom", () => {
