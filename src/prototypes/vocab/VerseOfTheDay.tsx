@@ -22,7 +22,7 @@
 //      word they collected, then What's next, with the prototype's header: the
 //      course's first lesson, and the day's word's own lesson.
 //
-// → (or Enter) does whatever the main button on screen does; S plays the verse.
+// → (or Enter) does whatever the main button on screen does; S plays the verse, until Look closer.
 
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { speaker } from '../../audio/speaker';
@@ -114,6 +114,8 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
   const [misses, setMisses] = useState<ReadonlySet<number>>(() => new Set());
   const [right, setRight] = useState(false);
   const lastMiss = [...misses].at(-1);
+  /** From Look closer on, it's about the word: Play again and the button itself are gone for good. */
+  const closer = sheet || right;
   /** Whether the right pick has brought up the word's card. */
   const [card, setCard] = useState(false);
   /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
@@ -214,7 +216,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
       } else if (sheet && !right && /^[1-9]$/.test(e.key) && options[Number(e.key) - 1]) {
         e.preventDefault();
         pick(options[Number(e.key) - 1].i);
-      } else if (e.key.toLowerCase() === 's') {
+      } else if (e.key.toLowerCase() === 's' && !closer) {
         e.preventDefault();
         play();
       }
@@ -293,12 +295,12 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
               })}
             </p>
             {/* Not until the verse has been heard through, or it would come in saying Stop. */}
-            <button type="button" className="votd-again" data-testid="votd-again" disabled={!done} aria-pressed={playing} onClick={play}>
+            <button type="button" className="votd-again" data-testid="votd-again" disabled={!done || closer} aria-pressed={playing} onClick={play}>
               <SpeakerIcon />
               {copy(playing ? 'stop' : 'again')} {!playing && <kbd>S</kbd>}
             </button>
             {/* Gone once it has brought the day's word up: the question about it is the next thing then. */}
-            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || sheet || ending !== 'no'} onClick={lit ? openSheet : light}>
+            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || closer} onClick={lit ? openSheet : light}>
               {/* Its own key, so the new words fade in. */}
               <span className="votd-next-label" key={lit ? 'look' : 'next'}>
                 {copy(lit ? 'look-closer' : 'next')} <kbd>→</kbd>

@@ -820,7 +820,9 @@ button.vocab-mini {
 .votd-next:disabled {
   opacity: 0;
   visibility: hidden;
-  transition: none;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
 }
 
 .votd-next {
