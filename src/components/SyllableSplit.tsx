@@ -61,7 +61,7 @@ import type { DemoProps } from './demos';
 import { He, PlayButton, RedVowel } from './Hebrew';
 import { CheckIcon, FeedbackSheet, Question, QuestionRun, Tile, TileMark, Tiles, YoursLabel } from './Question';
 import { demoWordItem } from './SightReadingDemo';
-import { isTypingTarget } from './StudySession';
+import { isTypingTarget } from './keys';
 import { feedbackHead } from './TranslitAnswer';
 
 /** A word or syllable with every Sheva in it in red. */

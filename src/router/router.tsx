@@ -24,10 +24,8 @@ import { resolveRoute, routePath, upTargets, type Known, type Route } from './ro
 export interface EntryState {
   /** This entry, to remember how far it was scrolled when it was left. */
   key?: string;
-  /** Bumped to open the same screen afresh: a lesson opened again, a session restarted. */
+  /** Bumped to open the same screen afresh: a lesson opened again. */
   run?: number;
-  /** A study session's cards, in order, so Back and Forward return to the same session. */
-  queue?: string[];
   /** The address of the entry this one was opened from, so going up can go back to it instead of stacking a copy. */
   from?: string;
   /**
@@ -121,8 +119,8 @@ export function useRouter(known: Known): Router {
   }, []);
 
   const route = useMemo(
-    () => resolveRoute(location.pathname, location.search, known),
-    [location.pathname, location.search, known],
+    () => resolveRoute(location.pathname, known),
+    [location.pathname, known],
   );
 
   // An address that names nothing real, or an untidy one, is replaced with the
@@ -155,7 +153,7 @@ export function useRouter(known: Known): Router {
     (to?: Route) => {
       // From the address, not the last render: after a Back has just landed, the page may not show it yet.
       whenSettled(() => {
-        const targets = to ? [to] : upTargets(resolveRoute(window.location.pathname, window.location.search, knownRef.current));
+        const targets = to ? [to] : upTargets(resolveRoute(window.location.pathname, knownRef.current));
         if (targets.length === 0) return;
         for (const target of targets) {
           const back = upSteps(entryState(), routePath(target));

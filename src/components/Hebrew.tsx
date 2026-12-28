@@ -33,25 +33,6 @@ export function ItemGlyph({ item, className = '', plain = false }: { item: Pick<
   return item.carrier ? <RedVowel form={shownAs(item)} letter={item.carrier} className={`vowel-glyph ${className}`} /> : <He className={className}>{item.id}</He>;
 }
 
-/** A Hebrew word you can click to hear. */
-export function SpokenWord({ text, className = '' }: { text: string; className?: string }) {
-  const speaker = useSpeaker();
-  const playable = speaker.canPlay(text);
-  return (
-    <button
-      type="button"
-      lang="he"
-      dir="rtl"
-      className={`he spoken ${className}`}
-      disabled={!playable}
-      title={playable ? 'Play audio' : 'No Hebrew voice available'}
-      onClick={() => speaker.speak(text)}
-    >
-      {text}
-    </button>
-  );
-}
-
 /** The loudspeaker on a play button. */
 export const SpeakerIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">

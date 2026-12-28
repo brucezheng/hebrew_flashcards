@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { content } from '../data';
-import { courseLetters, vowels } from '../data/alphabet';
+import { courseLetters, letters, vowels } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
 import { VOWEL_GROUPS } from '../data/vowelGroups';
 import { DAGESH, nfc, stripPoints } from './hebrew';
@@ -747,8 +746,8 @@ describe('alphabet lessons', () => {
     const finalKaf = lesson('alphabet-6').items.find((i) => i.id === 'ך');
     expect(finalKaf).toMatchObject({ nameTranslit: 'kaf sofit', translit: 'kh', also: [] });
     expect(lesson('alphabet-1').items.find((i) => i.id === 'ג')?.also).toEqual([]);
-    // The flashcard keeps the bare form's own transliteration, sound and name.
-    expect(content.letters.find((l) => l.letter === 'ב')).toMatchObject({ translit: 'v', sound: 'v as in "vine"', nameTranslit: 'vet' });
+    // The letter's own entry keeps the bare form's own transliteration, sound and name.
+    expect(letters.find((l) => l.letter === 'ב')).toMatchObject({ translit: 'v', sound: 'v as in "vine"', nameTranslit: 'vet' });
   });
 
   it('end with a review (then the Sight Reading practices) that practices everything and teaches nothing new', () => {

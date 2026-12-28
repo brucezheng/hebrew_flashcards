@@ -50,10 +50,6 @@ Copy
 
 Copied
 
-## title.reference
-
-Reference
-
 ## nav.lessons
 
 Lessons
@@ -66,17 +62,9 @@ Practice
 
 Practice
 
-## title.legacy
-
-Flashcards
-
 ## home.all-done
 
 You've finished every lesson there is so far. Nice work! More are on the way. In the meantime, practice keeps it all fresh.
-
-## home.legacy-note
-
-These flashcard decks are from an earlier version of the app. They still work and keep your progress, but the lessons are where the course lives now.
 
 ## lesson.letters-hint
 
@@ -703,18 +691,6 @@ you: {typed}
 ## quiz.true-false-prompt
 
 True or false?
-
-## deck.practice-note
-
-Practice all goes through every card in the selection without changing your schedule.
-
-## study.nothing-due
-
-Nothing to study right now: no cards are due and no new cards are left in this selection.
-
-## reference.hint
-
-Click any Hebrew word to hear it.
 
 ## streak.days
 

@@ -69,7 +69,7 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
   }, []);
 
   // While the dialog is open, keys belong to it: the screen underneath (a lesson,
-  // a study session) and the app's Esc = back don't see them, pressed or
+  // a practice) and the app's Esc = back don't see them, pressed or
   // released (a session cancels Space's release, which would stop Space pressing
   // a button here). Esc still closes the dialog, since that's the browser's own
   // handling of a modal dialog. It reads the dialog itself, not `open`, so the
@@ -163,16 +163,6 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
               </button>
             </div>
             <SyncPanel />
-            <label>
-              New cards per session
-              <input
-                type="number"
-                min={0}
-                max={200}
-                value={settings.newPerSession}
-                onChange={(e) => onChange({ newPerSession: Math.max(0, Number(e.target.value) || 0) })}
-              />
-            </label>
             <label>
               Speech rate
               <select value={settings.speechRate} onChange={(e) => onChange({ speechRate: Number(e.target.value) })}>

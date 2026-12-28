@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'r
 import { speaker } from '../../audio/speaker';
 import { He, PlayButton } from '../../components/Hebrew';
 import { AnswerOption, CompareTiles, FeedbackSheet, Question, QuestionRun, type OptionState } from '../../components/Question';
-import { isTabbedButton, isTypingTarget } from '../../components/StudySession';
+import { isTabbedButton, isTypingTarget } from '../../components/keys';
 import { feedbackHead } from '../../components/TranslitAnswer';
 import { Markdown, RichText } from '../../copy/Markdown';
 import { progressThrough } from '../../engine/lessons';

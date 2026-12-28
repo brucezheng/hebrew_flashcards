@@ -12,11 +12,6 @@ import type { Route } from '../router/routes';
 
 type Section = 'lessons' | 'practice';
 
-/**
- * The flashcard decks from an earlier version of the app aren't one of these:
- * they're at /legacy, for anyone who types it. Nor is Reference (the alphabet
- * and paradigm tables), at /reference.
- */
 const SECTIONS: { id: Section; route: Route; label: () => string; icon: ReactNode }[] = [
   { id: 'lessons', route: { name: 'lessons' }, label: () => ui('nav.lessons').text.trim(), icon: <BookIcon /> },
   { id: 'practice', route: { name: 'practice' }, label: () => ui('nav.practice').text.trim(), icon: <TargetIcon /> },
@@ -26,8 +21,8 @@ const SECTIONS: { id: Section; route: Route; label: () => string; icon: ReactNod
  * The section whose own screen this is, which is the one link underlined.
  * A lesson underlines neither: a practice is a lesson too, and you can get to
  * it from Practice as well as from Lessons, so underlining Lessons there would
- * say you're somewhere you might not have come from. Reference and the screens
- * at /legacy are in neither section either.
+ * say you're somewhere you might not have come from. The streak is in
+ * neither section either.
  */
 function sectionOf(route: Route): Section | null {
   if (route.name === 'lessons') return 'lessons';

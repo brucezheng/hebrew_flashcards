@@ -1,7 +1,6 @@
 // Progress and settings in localStorage. All access is guarded: storage can be
 // unavailable (private mode, blocked site data) and the app must still work.
 
-import type { Progress } from './srs';
 import { legacySessions, mergeSessions, parseSessions, type SessionLog } from './sessions';
 import { parseStreak } from './streak';
 import type { ReadingTotals } from './words';
@@ -17,7 +16,6 @@ const SESSIONS_KEY = 'hebrew-flashcards:sessions';
 const SECTIONS_KEY = 'hebrew-flashcards:sections';
 
 export interface Settings {
-  newPerSession: number;
   /** Speech rate for synthesized audio. */
   speechRate: number;
   autoPlay: boolean;
@@ -55,10 +53,9 @@ export interface OnboardingRecord {
   at: number;
 }
 
-export const DEFAULT_SETTINGS: Settings = { newPerSession: 10, speechRate: 0.8, autoPlay: false };
+export const DEFAULT_SETTINGS: Settings = { speechRate: 0.8, autoPlay: false };
 
 export interface SavedState {
-  progress: Progress;
   /** Lesson ID → when it was first finished. */
   lessons: LessonProgress;
   /** Lesson ID → rounds of practice done, for lessons meant to be repeated. */
@@ -87,7 +84,6 @@ export function loadState(): SavedState {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<SavedState>;
       return {
-        progress: parsed.progress ?? {},
         lessons: parsed.lessons ?? {},
         practice: parsed.practice ?? {},
         onboarding: parsed.onboarding ?? null,
@@ -100,7 +96,7 @@ export function loadState(): SavedState {
   } catch {
     // fall through to defaults
   }
-  return { progress: {}, lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: loadSessions() };
+  return { lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: loadSessions() };
 }
 
 /** The log as last saved, so an unchanged log isn't written again. */

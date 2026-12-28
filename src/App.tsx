@@ -1,36 +1,31 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from './audio/speaker';
 import { useSpeaker } from './audio/useSpeaker';
 import { cloud } from './cloud/cloud';
 import { useCloudStatus } from './cloud/useCloud';
-import { cardsInGroup, DeckScreen } from './components/DeckScreen';
 import { CourseOutline } from './components/CourseOutline';
 import { DevChips, useSignInSkipped, useUnlockAll } from './components/DevChips';
 import { Home } from './components/Home';
 import { LessonScreen } from './components/LessonScreen';
 import { LockedLesson } from './components/LockedLesson';
 import { PracticeScreen } from './components/PracticeScreen';
-import { Reference } from './components/Reference';
 import { SectionNav } from './components/SectionNav';
 import { SettingsMenu } from './components/Settings';
 import { SignInScreen } from './components/SignInScreen';
 import { useScrollTop } from './components/useScrollTop';
 import { ui } from './copy/content';
 import { Markdown } from './copy/Markdown';
-import { isTypingTarget, StudySession, type StudyMode } from './components/StudySession';
+import { isTypingTarget } from './components/keys';
 import { StreakBadge } from './components/Streak';
 import { StreakPage } from './components/StreakPage';
 import { entryState, goBack, Link, RouterProvider, useRouter, whenSettled } from './router/router';
 import { resolveRoute, routePath, type Known, type Route } from './router/routes';
-import { content } from './data';
 import { courseLetters, vowels } from './data/alphabet';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
-import { buildDecks } from './engine/decks';
 import { buildCourse, chooseSection, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
 import { addReading, type Reading } from './engine/words';
 import { readingTogether } from './engine/phraseReading';
-import { isDue, isNew, planSession, schedule, shuffle, type Grade } from './engine/srs';
 import { loadSectionChoices, loadState, saveSectionChoices, saveState, type Settings } from './engine/storage';
 import { dayCounts, MAX_SESSION_MS, newSessionId, type Session, type SessionKind } from './engine/sessions';
 import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/streak';
@@ -38,7 +33,6 @@ import { mergeRemote } from './engine/sync';
 import type { SessionDetails } from './components/LessonScreen';
 
 export function App() {
-  const decks = useMemo(() => buildDecks(content), []);
   const sections = useMemo(() => buildCourse(course, courseLetters, vowels), []);
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
   const [saved, setSaved] = useState(loadState);
@@ -46,9 +40,8 @@ export function App() {
   useEffect(() => saveSectionChoices(sectionChoices), [sectionChoices]);
   const known = useMemo<Known>(() => {
     const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
-    const deckGroups = new Map(decks.map((d) => [d.id, d.groups.map((g) => g.key)]));
-    return { lessonPages: (id) => lessonPages.get(id), deckGroups: (id) => deckGroups.get(id) };
-  }, [allLessons, decks]);
+    return { lessonPages: (id) => lessonPages.get(id) };
+  }, [allLessons]);
   const router = useRouter(known);
   const { route, navigate, up } = router;
   // Up a level from a screen's own Home button. Not `up` itself: a click handler
@@ -58,11 +51,11 @@ export function App() {
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
   const signedIn = 'user' in cloudStatus;
-  const { progress, settings, lessons, practice } = saved;
+  const { settings, lessons, practice } = saved;
   // Dev tools only: every lesson open, for testing.
   const unlockAll = useUnlockAll();
   const signInSkipped = useSignInSkipped();
-  // Bumped at local midnight and on coming back to the tab, so "today" (the streak, cards due) is redrawn.
+  // Bumped at local midnight and on coming back to the tab, so "today" (the streak) is redrawn.
   const [, setClock] = useState(0);
   const now = Date.now();
   const today = dayKey(now);
@@ -87,7 +80,6 @@ export function App() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  // The path, not the query: choosing a drill chip isn't a new screen.
   useScrollTop(`${window.location.pathname}#${run}`, () => router.savedScroll ?? (route.name === 'lessons' ? homeScroll.current : 0));
 
   useEffect(() => {
@@ -236,7 +228,7 @@ export function App() {
     if (route.name !== 'lesson') return;
     const { lessonId } = route;
     whenSettled(() => {
-      const here = resolveRoute(window.location.pathname, window.location.search, known);
+      const here = resolveRoute(window.location.pathname, known);
       if (here.name !== 'lesson' || here.lessonId !== lessonId || here.page === page) return;
       const to: Route = { ...here, page };
       const current = entryState();
@@ -245,53 +237,6 @@ export function App() {
     });
   };
 
-  const onGrade = (cardId: string, grade: Grade) =>
-    setSaved((s) => ({ ...s, progress: { ...s.progress, [cardId]: schedule(s.progress[cardId], grade, Date.now()) } }));
-
-  /** The cards for a session, in order: all of them shuffled to practice, or those due and some new to study. */
-  const planQueue = (deckId: string, mode: StudyMode, group: string | null) => {
-    const deck = decks.find((d) => d.id === deckId)!;
-    const ids = cardsInGroup(deck, group).map((c) => c.id);
-    if (mode === 'practice') return shuffle(ids);
-    const plan = planSession(ids, savedRef.current.progress, savedRef.current.settings.newPerSession, Date.now());
-    return [...shuffle(plan.due), ...shuffle(plan.fresh)];
-  };
-  const startSession = (deckId: string, mode: StudyMode, group: string | null) =>
-    navigate({ name: 'session', deckId, mode, group }, { state: { queue: planQueue(deckId, mode, group) } });
-
-  const deck = 'deckId' in route ? decks.find((d) => d.id === route.deckId) : undefined;
-  // The session's cards, as its history entry keeps them, so Back and Forward return to the same session.
-  const storedQueue = route.name === 'session' ? router.state.queue : undefined;
-  const studyMode = route.name === 'session' ? route.mode : undefined;
-  const queue = useMemo(() => {
-    // None under the sign-in screen: signing in can change which cards are due, so it's worked out once that's gone.
-    if (showSignIn || !storedQueue || !deck) return undefined;
-    // Cards the deck no longer has (it changed since) are left out; with none left, it's planned afresh.
-    const inDeck = new Set(deck.cards.map((c) => c.id));
-    const cards = storedQueue.filter((id) => inDeck.has(id));
-    if (cards.length === 0 && storedQueue.length > 0) return undefined;
-    if (studyMode !== 'study') return cards;
-    // Coming back to a study session (Back, Forward, a reload): the cards already graded are done,
-    // and grading them again would push them further out.
-    // Once all of them are, it's a new session, planned afresh: there may be new cards
-    // past the last one's limit, and "nothing to study" would be wrong.
-    const { progress } = savedRef.current;
-    const at = Date.now();
-    const left = cards.filter((id) => isNew(id, progress) || isDue(id, progress, at));
-    return left.length === 0 && cards.length > 0 ? undefined : left;
-  }, [showSignIn, storedQueue, deck, studyMode]);
-  // A session opened from its address (a reload, a link) has no cards yet: plan them now,
-  // or once the sign-in screen is gone, from the progress that came with signing in.
-  useLayoutEffect(() => {
-    if (showSignIn || route.name !== 'session' || queue) return;
-    navigate(route, { replace: true, state: { run, queue: planQueue(route.deckId, route.mode, route.group) } });
-  }, [showSignIn, route, queue]);
-
-  // The drill chip last chosen on each deck, so going back into a deck from the list keeps it.
-  const lastGroup = useRef(new Map<string, string | null>());
-  useEffect(() => {
-    if (route.name === 'deck') lastGroup.current.set(route.deckId, route.group);
-  }, [route]);
   const lessonIndex = route.name === 'lesson' ? allLessons.findIndex((l) => l.id === route.lessonId) : -1;
   /** The lesson to complete before this one opens; none while dev tools unlock everything. */
   const lockOf = (lesson: Lesson) => (unlockAll ? undefined : lockedBy(lesson, lessons, allLessons));
@@ -316,13 +261,9 @@ export function App() {
         ? ui('nav.lessons').text.trim()
         : route.name === 'practice'
           ? ui('title.practice').text.trim()
-          : route.name === 'reference'
-          ? ui('title.reference').text.trim()
           : route.name === 'streak'
           ? ui('title.streak').text.trim()
-          : route.name === 'legacy'
-            ? ui('title.legacy').text.trim()
-            : deck?.title;
+          : undefined;
   useEffect(() => {
     document.title = screenTitle ? `${screenTitle} · ${appName}` : appName;
   }, [screenTitle, appName]);
@@ -339,7 +280,7 @@ export function App() {
     );
   }
 
-  const home = route.name === 'home' || route.name === 'lessons' || route.name === 'practice' || route.name === 'reference';
+  const home = route.name === 'home' || route.name === 'lessons' || route.name === 'practice';
   return (
     <RouterProvider router={router}>
       <div className="app">
@@ -364,8 +305,7 @@ export function App() {
               apps are silent too, your computer's audio output is stuck; restarting the browser or computer usually fixes it.
             </p>
           )}
-          {/* On Home, Lessons and Practice too, not only Reference, since that's where most of the audio is. */}
-          {(home || route.name === 'legacy') && speakerState.noVoice && (
+          {home && speakerState.noVoice && (
             <div className="notice" role="status" data-testid="no-voice">
               <Markdown copy={ui('speech.no-voice')} />
             </div>
@@ -406,59 +346,7 @@ export function App() {
             />
           )}
 
-          {route.name === 'reference' && <Reference tab={route.tab} />}
-
           {route.name === 'streak' && <StreakPage days={days} today={today} />}
-
-          {route.name === 'legacy' && (
-            <section className="home-section">
-              <h2>Flashcards</h2>
-              <Markdown copy={ui('home.legacy-note')} className="muted small" />
-              <ul className="deck-list">
-                {decks.map((d) => {
-                  const due = d.cards.filter((c) => isDue(c.id, progress, now)).length;
-                  const fresh = d.cards.filter((c) => isNew(c.id, progress)).length;
-                  return (
-                    <li key={d.id}>
-                      <Link to={{ name: 'deck', deckId: d.id, group: lastGroup.current.get(d.id) ?? null }} className="deck-tile">
-                        <span className="deck-title">{d.title}</span>
-                        <span className="muted small">{d.subtitle}</span>
-                        <span className="deck-counts">
-                          <span className={due ? 'due' : ''}>{due} due</span> · {fresh} new · {d.cards.length} cards
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-
-          {route.name === 'deck' && deck && (
-            <DeckScreen
-              deck={deck}
-              group={route.group}
-              progress={progress}
-              newPerSession={settings.newPerSession}
-              now={now}
-              // A filter on this screen, not a new one: in place of this entry.
-              onGroup={(group) => navigate({ ...route, group }, { replace: true })}
-              onStart={(mode) => startSession(deck.id, mode, route.group)}
-            />
-          )}
-
-          {route.name === 'session' && deck && queue && (
-            <StudySession
-              key={run}
-              deck={deck}
-              queue={queue}
-              mode={route.mode}
-              autoPlay={settings.autoPlay}
-              onGrade={onGrade}
-              onExit={exit}
-              onRestart={() => navigate(route, { replace: true, state: { run: run + 1, queue: planQueue(deck.id, route.mode, route.group) } })}
-            />
-          )}
 
           {route.name === 'lesson' && lessonIndex >= 0 && lockedLesson && (
             <LockedLesson
