@@ -264,20 +264,22 @@ export type VocabQuestion = { word: string } & (
   | { kind: 'read'; how: Reading }
 );
 
-/** A few words from a verse on a lesson page, with the lesson's word picked out, and what it points to. */
-export interface PagePhrase {
+/** What a word does in its sentence, as a lesson page colors it (RoleSteps.tsx). `marker`: אֵת, which marks the object. */
+export type Role = 'subject' | 'verb' | 'object' | 'marker';
+
+/** A few words from a verse on a lesson page, each with what it does, and their English in pieces, each with what it does. */
+export interface RolePhrase {
   reference: string;
-  words: VerseWord[];
-  /** Its English, with what the word points to in [brackets]. */
-  english: string;
-  /** Which of `words` are the lesson's word, in blue. */
-  marks: number[];
-  /** Which are what it points to. */
-  points: number[];
+  words: (VerseWord & { role?: Role })[];
+  english: { text: string; role?: Role }[];
 }
 
-/** A part of a lesson page: a section of the word's copy, or a phrase to show. */
-export type PageBlock = { copy: string } | { phrase: PagePhrase };
+/**
+ * A part of a lesson page: a section of the word's copy; "The dog saw the cat",
+ * stepped through with the numbered list in a section of its copy; or a phrase,
+ * stepped through the same way, or all at once without `steps`.
+ */
+export type PageBlock = { copy: string } | { englishSteps: string } | { phrase: RolePhrase; steps?: string };
 
 /**
  * A word lesson: a video, if there's one on the word, or a page that teaches it,
@@ -309,53 +311,43 @@ function practice(word: LearnedWord, meaning: string[], listen: string[]): Vocab
   ];
 }
 
-/** What אֵת does: it points to what a verb acts on, and only to something specific. */
+/** What אֵת does: it marks what a verb acts on, which in English the order of the words shows, and only something specific. */
 const ET_PAGE: PageBlock[] = [
-  { copy: 'What it does' },
+  { englishSteps: 'English order' },
   {
     phrase: {
       reference: 'Genesis 1:4',
       words: [
-        { hebrew: 'וַיַּרְא', translit: 'vayar', meaning: 'and he saw' },
-        { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
-        { hebrew: 'אֶת', translit: 'et', meaning: '', joined: true },
-        { hebrew: 'הָאוֹר', translit: "ha'or", meaning: 'the light' },
+        { hebrew: 'וַיַּרְא', translit: 'vayar', meaning: 'and he saw', role: 'verb' },
+        { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God', role: 'subject' },
+        { hebrew: 'אֶת', translit: 'et', meaning: '', joined: true, role: 'marker' },
+        { hebrew: 'הָאוֹר', translit: "ha'or", meaning: 'the light', role: 'object' },
       ],
-      english: 'And God saw [the light]',
-      marks: [2],
-      points: [3],
-    },
-  },
-  { copy: 'Seen, not seeing' },
-  {
-    phrase: {
-      reference: 'Genesis 1:1',
-      words: [
-        { hebrew: 'בָּרָא', translit: 'bara', meaning: 'he created' },
-        { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
-        { hebrew: 'אֵת', translit: 'et', meaning: '' },
-        { hebrew: 'הַשָּׁמַיִם', translit: 'hashamayim', meaning: 'the heavens' },
-        { hebrew: 'וְאֵת', translit: "ve'et", meaning: 'and' },
-        { hebrew: 'הָאָרֶץ', translit: "ha'arets", meaning: 'the earth' },
+      english: [
+        { text: 'And', role: 'verb' },
+        { text: 'God', role: 'subject' },
+        { text: 'saw', role: 'verb' },
+        { text: 'the light', role: 'object' },
       ],
-      english: 'God created [the heavens] and [the earth]',
-      marks: [2, 4],
-      points: [3, 5],
     },
+    steps: 'Hebrew order',
   },
-  { copy: 'Two at once' },
+  { copy: 'Nothing to translate' },
   { copy: 'Only something specific' },
   {
     phrase: {
       reference: 'Genesis 1:11',
       words: [
-        { hebrew: 'תַּדְשֵׁא', translit: 'tadshe', meaning: 'let it sprout' },
-        { hebrew: 'הָאָרֶץ', translit: "ha'arets", meaning: 'the earth' },
-        { hebrew: 'דֶּשֶׁא', translit: 'deshe', meaning: 'vegetation' },
+        { hebrew: 'תַּדְשֵׁא', translit: 'tadshe', meaning: 'let it sprout', role: 'verb' },
+        { hebrew: 'הָאָרֶץ', translit: "ha'arets", meaning: 'the earth', role: 'subject' },
+        { hebrew: 'דֶּשֶׁא', translit: 'deshe', meaning: 'vegetation', role: 'object' },
       ],
-      english: 'Let the earth sprout [vegetation]',
-      marks: [],
-      points: [2],
+      english: [
+        { text: 'Let', role: 'verb' },
+        { text: 'the earth', role: 'subject' },
+        { text: 'sprout', role: 'verb' },
+        { text: 'vegetation', role: 'object' },
+      ],
     },
   },
   { copy: 'Not any one' },

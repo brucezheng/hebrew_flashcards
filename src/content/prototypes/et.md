@@ -2,21 +2,29 @@
 
 Here's a word with no English of its own, and it's one of the most common words in the Bible: about 11,000 times. So it's worth knowing what it's doing there.
 
-## What it does
+## English order
 
-In English, the order of the words tells you who did what. *The dog saw the cat* and *the cat saw the dog* are two different stories. Hebrew often puts the verb first and the one doing it next, and then it marks the thing the verb acts on with a little word in front of it: אֵת `et`.
+1. In English, the order of the words tells you who did what. Here's how.
+2. *saw* is the **verb**: what happened.
+3. Before the verb comes the **subject**: who did it. The dog did the seeing.
+4. After the verb comes the **object**: what it was done to. The cat is what got seen.
+5. Swap them round, and it's a different story: now the cat did the seeing. Only the order changed.
 
-## Seen, not seeing
+## Hebrew order
 
-God is the one seeing. The light is what gets seen, so אֶת goes in front of it. English has no word for it, so translations just leave it out, and you can skip over it in your head too. Think of it as a sign that says "this is the thing".
+1. Here's Genesis 1:4, "And God saw the light". Hebrew tells it in a different order.
+2. The verb comes first: וַיַּרְא `vayar` "and he saw".
+3. Then the subject: אֱלֹהִים `elohim` "God".
+4. Then the object: הָאוֹר `ha'or` "the light".
+5. And right in front of the object, אֶת marks it. English goes by the order of the words. Hebrew has אֶת to say which one is the object.
 
-## Two at once
+## Nothing to translate
 
-When a verb acts on two things, each one gets its own: that's why the Bible's first verse has it twice. The second one has "and" on the front, וְאֵת `ve'et`.
+English has no word for אֵת, so translations just leave it out, and you can skip over it in your head too. Think of it as a sign that says "this is the thing".
 
 ## Only something specific
 
-It only goes in front of something specific: "the light", "the earth", or someone's name. When it's nothing in particular, it's left out:
+It only goes in front of something specific: "the light", "the earth", or someone's name. When the object is nothing in particular, it's left out:
 
 ## Not any one
 

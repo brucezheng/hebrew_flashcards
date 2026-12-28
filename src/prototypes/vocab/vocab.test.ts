@@ -6,6 +6,7 @@ import { asInText, verseText as textOf } from '../../engine/phraseReading';
 import { parseTrueFalse } from '../../engine/quiz';
 import { isRight } from '../../engine/words';
 import { protoCopy, protoCopyIf } from './copy';
+import { stepsOf } from './RoleSteps';
 import { lessonsIn, buildCourse } from '../../engine/lessons';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
@@ -118,15 +119,23 @@ describe('vocab prototype: lesson pages', () => {
         expect(protoCopy(id, block.copy).text.trim(), block.copy).toBeTruthy();
         continue;
       }
-      const { reference, words, english, marks, points } = block.phrase;
+      if ('englishSteps' in block) {
+        // Plain, then the verb, the subject and the object, then swapped round.
+        expect(stepsOf(protoCopy(id, block.englishSteps))).toHaveLength(5);
+        continue;
+      }
+      const { reference, words, english } = block.phrase;
       const text = PHRASE_VERSES.find((v) => v.ref === reference)!;
       const phrase = nfc(words.map((w, i) => w.hebrew + (i === words.length - 1 ? '' : w.joined ? '־' : ' ')).join(''));
       expect(textOf(text), reference).toContain(phrase);
       for (const w of words) expect(w.translit, w.hebrew).toBe(translitOf.get(asInText(w.hebrew)));
-      // What's in blue is the word, and what it points to is highlighted in the English too.
-      for (const i of marks) expect(stripPoints(words[i].hebrew).endsWith('את')).toBe(true);
-      expect(points.length).toBeGreaterThan(0);
-      expect(english.match(/\[[^\]]+\]/g)?.length).toBe(points.length);
+      // Each part the Hebrew colors is colored in the English too, but the marker, which has no English.
+      const roles = (list: { role?: string }[]) => new Set(list.map((w) => w.role).filter((r) => r && r !== 'marker'));
+      expect(roles(english)).toEqual(roles(words));
+      // The marker is אֵת, however it's spelled there.
+      for (const w of words.filter((w) => w.role === 'marker')) expect(stripPoints(w.hebrew).endsWith('את')).toBe(true);
+      // Stepped through: plain, then a step for each part.
+      if (block.steps) expect(stepsOf(protoCopy(id, block.steps))).toHaveLength(new Set(words.map((w) => w.role).filter(Boolean)).size + 1);
     }
   });
 });

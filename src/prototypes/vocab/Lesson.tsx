@@ -13,11 +13,11 @@ import { Markdown } from '../../copy/Markdown';
 import { protoCopy, protoCopyIf } from './copy';
 import { Questions } from './Practice';
 import { learn, levelOf, whenDue, type Reading, type VocabState } from './store';
-import { Glossed, joinedRuns, NO_ENGLISH, SayPill } from './translit';
+import { EnglishOrderSteps, RolePhraseFigure } from './RoleSteps';
+import { SayPill } from './translit';
 import { Video } from './Video';
 import { CheckIcon, VocabCard } from './VocabCard';
-import { MAQAF } from '../../engine/phraseReading';
-import type { PagePhrase, WordLesson } from './words';
+import type { WordLesson } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key);
 
@@ -78,7 +78,15 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
           <SayPill word={word} />
         </div>
         <Intro word={word.id} />
-        {lesson.page.map((block, i) => ('copy' in block ? <Markdown key={i} copy={copy(block.copy)} className="prose" /> : <PhraseFigure key={i} phrase={block.phrase} />))}
+        {lesson.page.map((block, i) =>
+          'copy' in block ? (
+            <Markdown key={i} copy={copy(block.copy)} className="prose" />
+          ) : 'englishSteps' in block ? (
+            <EnglishOrderSteps key={i} copy={copy(block.englishSteps)} />
+          ) : (
+            <RolePhraseFigure key={i} phrase={block.phrase} steps={block.steps ? copy(block.steps) : undefined} />
+          ),
+        )}
         <LessonNav onBack={onHome} onNext={() => onStep('card')} next="Next: the word" />
       </div>
     );
@@ -143,35 +151,6 @@ function MeetWord({ lesson, level, due, autoPlay, onBack, onNext }: { lesson: Wo
 function Intro({ word }: { word: string }) {
   const intro = protoCopy(word, null);
   return intro.text ? <Markdown copy={intro} className="prose" /> : null;
-}
-
-/**
- * A few words of a verse on a lesson page: each with how it sounds and what it
- * means, the lesson's word in blue and what it points to highlighted, then the
- * English, with what it points to highlighted there too.
- */
-function PhraseFigure({ phrase }: { phrase: PagePhrase }) {
-  const { words, marks, points } = phrase;
-  return (
-    <figure className="vocab-phrase">
-      <p className="vocab-verse" dir="rtl">
-        {joinedRuns(words).map((run) => (
-          <span key={run[0]} className="vocab-verse-run">
-            {run.map((i) => (
-              <Glossed key={i} hebrew={words[i].joined ? words[i].hebrew + MAQAF : words[i].hebrew} translit={words[i].translit} gloss={words[i].meaning || NO_ENGLISH} mark={marks.includes(i)} point={points.includes(i)} />
-            ))}
-          </span>
-        ))}
-      </p>
-      <figcaption>
-        <span className="vocab-phrase-english">
-          "
-          {phrase.english.split(/(\[[^\]]*\])/).map((piece, i) => (piece.startsWith('[') ? <strong key={i}>{piece.slice(1, -1)}</strong> : piece))}"
-        </span>
-        <span className="vocab-phrase-ref">{phrase.reference}</span>
-      </figcaption>
-    </figure>
-  );
 }
 
 /** The gaps between a word's reviews, each wider than the last: how far apart, not how many days. */

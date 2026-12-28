@@ -36,12 +36,12 @@ export function SayPill({ word }: { word: Pick<VocabWord, 'hebrew' | 'translit'>
 /**
  * A Hebrew word with its transliteration right under it, while the learner
  * needs it. `gloss`: what it means, under that, as a word of a card's verse has.
- * `mark`: the word being learned, in blue. `point`: what it points to, on a lesson page (אֵת's).
+ * `mark`: the word being learned, in blue.
  */
-export function Glossed({ hebrew, translit, gloss, mark = false, point = false, saying = false }: { hebrew: string; translit: string; gloss?: string; mark?: boolean; point?: boolean; saying?: boolean }) {
+export function Glossed({ hebrew, translit, gloss, mark = false, saying = false }: { hebrew: string; translit: string; gloss?: string; mark?: boolean; saying?: boolean }) {
   const shown = useTranslitShown();
   return (
-    <span className={`vocab-glossed ${mark ? 'marked' : ''} ${point ? 'pointed' : ''} ${saying ? 'saying' : ''}`}>
+    <span className={`vocab-glossed ${mark ? 'marked' : ''} ${saying ? 'saying' : ''}`}>
       <He>{mark ? <mark>{hebrew}</mark> : hebrew}</He>
       {shown && (
         <span className="vocab-glossed-translit" dir="ltr">
