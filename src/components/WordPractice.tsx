@@ -106,7 +106,8 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
     <QuestionRun label={title} progress={progressThrough(practice.answered, practice.words.length - practice.answered)}>
       {header}
       <Question prompt={<Markdown copy={ui(letterOnly ? 'quiz.translit-prompt' : 'quiz.word-prompt')} className="question-prompt" />} data-answer={item.translit} data-question={letterOnly ? 'letter' : 'word'}>
-        <div className="card-front">
+        {/* Until it's read right, a word with a meaning keeps its room on a wide screen, so the box and its button don't move when it shows. */}
+        <div className={`card-front ${item.gloss && !right ? 'meaning-to-come' : ''}`}>
           <He className="quiz-word">{item.word}</He>
           {/* What it means comes with a right answer: a little exposure each time, no drilling. */}
           {/* Hidden from screen readers here: the feedback below reads it out with the rest. */}

@@ -4,8 +4,9 @@
 // - Question: what's asked, and what to answer it with, right on the page.
 // - AnswerOption: one answer to pick, and how it looks once answered.
 // - FeedbackSheet: everything said after an answer, in one sheet: a head, the
-//   whole explanation, then the way on. At the foot of a phone's screen, and
-//   right under the answers on a wider one.
+//   whole explanation, and the way on. At the foot of a phone's screen. On a
+//   wider one it's right under the answers: the head where the answer box was,
+//   the way on where Check was, and the explanation in a card under them.
 // - CompareTiles, Tiles and Tile: the Hebrew inside an explanation.
 //
 // Letters to look at again (LetterRows, LookAlikeNote) are in LetterRows.tsx,
@@ -13,10 +14,10 @@
 //
 // None of them handles keys: each screen does, so Enter goes on from the sheet.
 
-import { useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref } from 'react';
+import { Children, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { ui } from '../copy/content';
 import { He } from './Hebrew';
-import { usePinned } from './usePinned';
+import { useInPage, usePinned } from './usePinned';
 
 /** How an answer went. 'shown': "I don't know", so the answer was just shown. */
 export type Result = 'right' | 'missed' | 'shown';
@@ -116,9 +117,12 @@ export interface Feedback {
 }
 
 /**
- * Everything there is to say after an answer, ending with the way on. Put it
- * right after the answers. On a wide screen that's where it shows, in the page,
- * all of it (SHEET_IN_PAGE). On a phone it's pinned to the foot of the screen,
+ * Everything there is to say after an answer, and the way on. Put it right
+ * after the answers. On a wide screen that's where it shows, in the page, all
+ * of it (IN_PAGE), as wide as the answer box: the head in a box of its own, in
+ * the answer box's place, the way on under it, where Check was, and the rest in
+ * a card under that (`.sheet.in-page` in styles.css puts them in that order).
+ * On a phone it's pinned to the foot of the screen, ending with the way on,
  * as tall as what it says up to about two thirds of the screen: past that it
  * scrolls, with the way on still at its foot. The page moves up, if it can, so
  * the answers stay in sight over it, and moves back once it's gone. With `keep`,
@@ -146,10 +150,10 @@ export function FeedbackSheet({
 }) {
   const sheet = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  /** Marks where the answers end. */
+  /** Marks where the answers end, under a pinned sheet. In the page the sheet itself starts there, so there's no mark: it would add a gap over the sheet, which stands where the answer box was. */
   const after = useRef<HTMLSpanElement>(null);
   const [scrolls, setScrolls] = useState(false);
-  const inPage = useSheetInPage();
+  const inPage = useInPage();
   usePinned(
     sheet,
     () => {
@@ -161,11 +165,12 @@ export function FeedbackSheet({
   /** Where the page was before it moved for the sheet. */
   const before = useRef<number | null>(null);
   useLayoutEffect(() => {
-    if (!after.current || !sheet.current) return;
+    if (!sheet.current) return;
     // Another one: what's said about it starts at its top.
     if (body.current) body.current.scrollTop = 0;
     let by: number;
-    if (inPage) by = scrollToSheet(after.current, sheet.current);
+    if (inPage) by = scrollToSheet(sheet.current);
+    else if (!after.current) return;
     else if (keep) by = scrollToShow(keep, sheet.current);
     else {
       const clear = scrollToClear(after.current, sheet.current);
@@ -187,12 +192,13 @@ export function FeedbackSheet({
 
   return (
     <>
-      <span ref={after} className="sheet-after" />
+      {!inPage && <span ref={after} className="sheet-after" />}
       <div ref={sheet} className={`sheet ${inPage ? 'in-page' : 'pinned'} ${result}`} data-result={result}>
         <div ref={body} className={`sheet-body ${scrolls && !inPage ? 'scrolls' : ''}`} tabIndex={scrolls && !inPage ? 0 : undefined}>
           <div className="sheet-said" data-testid={testId} role="status">
             {head && <p className="sheet-head">{head}</p>}
-            {children}
+            {/* Everything after the head: on a wide screen, the card under the way on. */}
+            {Children.toArray(children).length > 0 && <div className="sheet-more">{children}</div>}
           </div>
           {aside}
         </div>
@@ -202,23 +208,6 @@ export function FeedbackSheet({
       </div>
     </>
   );
-}
-
-/** Wide enough that the sheet goes in the page, right under the answers, instead of being pinned to the foot of the screen. `.sheet.in-page` in styles.css is how it looks there. */
-export const SHEET_IN_PAGE = '(min-width: 521px)';
-
-/** Whether the screen is wide enough for the sheet to go in the page (SHEET_IN_PAGE), kept up to date as the window changes. */
-function useSheetInPage(): boolean {
-  const [inPage, setInPage] = useState(() => (typeof window !== 'undefined' && window.matchMedia?.(SHEET_IN_PAGE).matches) || false);
-  useLayoutEffect(() => {
-    const query = window.matchMedia?.(SHEET_IN_PAGE);
-    if (!query) return;
-    const changed = () => setInPage(query.matches);
-    changed();
-    query.addEventListener('change', changed);
-    return () => query.removeEventListener('change', changed);
-  }, []);
-  return inPage;
 }
 
 /** The gap left between the answers and the sheet, and over them. */
@@ -235,15 +224,17 @@ function scrollToShow(el: HTMLElement, sheet: HTMLElement): number {
 }
 
 /**
- * In the page (a wide screen): how far to scroll down so the whole sheet, down
- * to its way on, is on screen, though never so far that the question itself
- * goes off the top (the bar over it can).
+ * In the page (a wide screen): how far to scroll down so the way on is on
+ * screen, though never so far that the question itself goes off the top (the
+ * bar over it can). The way on is near the sheet's top, where Check was, so
+ * most of the time that's no way at all, and it stays where it is. The card
+ * under it can run off the screen: it's read by scrolling, like any page.
  */
-function scrollToSheet(end: HTMLElement, sheet: HTMLElement): number {
-  // Where it comes to rest: its way in moves it (a transform), which offsetHeight and the end of the answers leave out.
-  const gap = parseFloat(getComputedStyle(sheet).marginTop || '0');
-  const by = Math.max(0, end.getBoundingClientRect().bottom + gap + sheet.offsetHeight + CLEAR - window.innerHeight);
-  const head = end.closest('.question');
+function scrollToSheet(sheet: HTMLElement): number {
+  // The sheet doesn't move on its way in (only its card does), so where it is now is where it rests.
+  const on = sheet.querySelector(':scope > button') ?? sheet;
+  const by = Math.max(0, on.getBoundingClientRect().bottom + CLEAR - window.innerHeight);
+  const head = sheet.closest('.question');
   return head ? Math.min(by, Math.max(0, head.getBoundingClientRect().top - CLEAR)) : by;
 }
 
