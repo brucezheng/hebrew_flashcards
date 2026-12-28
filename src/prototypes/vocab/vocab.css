@@ -17,143 +17,584 @@
   color: var(--accent);
 }
 
-/* ---------- Home ---------- */
-
-.vocab-tile-translit {
-  font-weight: 400;
+/* A small heading over what it names: a card's kind, a count. */
+.vocab-label {
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--muted);
 }
 
-/* ---------- The word card (VocabCard.tsx) ---------- */
+/* ---------- How well a word is known, and saying it (VocabCard.tsx, translit.tsx) ---------- */
 
-/* How well a word is known: a chip with a color for each level. */
-.vocab-level {
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
+/* A step for each level past new, filled as far as the word has come. */
+.vocab-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vocab-meter-steps {
+  display: flex;
+  gap: 3px;
+}
+
+.vocab-meter-steps i {
+  width: 1rem;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.vocab-meter-steps i.on {
+  background: var(--accent);
+}
+
+.vocab-meter-name {
   font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.vocab-level[data-level='new'] {
-  background: color-mix(in srgb, var(--muted) 11%, var(--surface));
-  color: var(--muted);
+/* The speaker and how the word sounds, as one button. */
+.vocab-say {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem 0 0.85rem;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  white-space: nowrap;
 }
 
-.vocab-level[data-level='learning'] {
-  background: color-mix(in srgb, var(--streak-core) 32%, var(--surface));
-  color: #865200;
-}
-
-.vocab-level[data-level='familiar'] {
-  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+.vocab-say svg {
+  flex: none;
   color: var(--accent);
 }
 
-.vocab-level[data-level='known'] {
-  background: var(--good);
-  color: var(--accent-ink);
+.vocab-say-translit {
+  font-style: italic;
 }
 
-@media (prefers-color-scheme: dark) {
-  .vocab-level[data-level='learning'] {
-    background: var(--streak-weak-bg);
-    color: var(--streak-weak-ink);
-  }
-}
+/* ---------- The word card (VocabCard.tsx) ---------- */
 
-/* The short cards share their columns: word, meaning, level, chevron, play. The
-   first is only as wide as the longest word. */
-.vocab-words {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) auto auto auto;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.vocab-card {
+  max-width: 30rem;
+  margin: 0.75rem auto 0;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 20px;
   background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
   text-align: start;
 }
 
-.vocab-words li {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
+.vocab-card-status {
+  display: flex;
   align-items: center;
-  column-gap: 0.75rem;
-  padding-inline-end: 1rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem 0;
 }
 
-.vocab-words li + li {
+.vocab-card-due {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.vocab-card-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 1.25rem 1.4rem;
+}
+
+.vocab-card-he {
+  font-size: clamp(3.5rem, 20vw, 5.25rem);
+  line-height: 1.45;
+}
+
+/* Turns the card: from its front, the word alone, to what it means, and back. */
+.vocab-card-flip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3.25rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.vocab-card-flip:focus-visible {
+  outline-offset: -3px;
+}
+
+.vocab-card-means {
+  padding: 1.1rem 1.25rem;
   border-top: 1px solid var(--line);
 }
 
-/* All of the row but its play button opens it. */
-button.vocab-row {
-  display: grid;
-  grid-column: 1 / 5;
-  grid-template-columns: subgrid;
-  align-items: center;
-  min-height: 3.8rem;
-  padding: 0.4rem 0 0.4rem 1rem;
-  border: 0;
-  border-radius: 13px;
-  background: none;
-  text-align: start;
+.vocab-card-meaning {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.25;
 }
 
-.vocab-row-level {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.15rem;
-}
-
-.vocab-row-chevron {
+.vocab-card-also,
+.vocab-card-facts {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
-.vocab-row[aria-expanded='true'] .vocab-row-chevron {
-  transform: rotate(180deg);
+.vocab-card-verse {
+  padding: 0.6rem 1.25rem 1.25rem;
+  border-top: 1px solid var(--line);
 }
 
-.vocab-row-details {
-  grid-column: 1 / -1;
-  padding: 0 0 1.25rem 1rem;
+.vocab-verse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.vocab-verse-ref {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.vocab-verse {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 0.5rem;
+  margin: 0.75rem 0;
+  font-size: 1.5rem;
+}
+
+/* A Hebrew word with how it sounds under it, and in a card's verse what it means under that (translit.tsx). */
+.vocab-glossed {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.vocab-glossed .he {
+  line-height: 1.5;
+}
+
+.vocab-glossed-translit,
+.vocab-glossed-gloss {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.vocab-glossed-translit {
+  font-style: italic;
+}
+
+.vocab-verse .vocab-glossed {
+  padding: 0 0.3rem 0.25rem;
+  border-radius: 10px;
+}
+
+/* Words a maqaf joins, with no space between them: where what's under one is wider than it, the Hebrew still meets. */
+.vocab-verse-run {
+  display: inline-flex;
+}
+
+.vocab-verse .vocab-verse-run > .vocab-glossed:not(:last-child) {
+  padding-inline-end: 0;
+}
+
+.vocab-verse .vocab-verse-run > .vocab-glossed:not(:first-child) {
+  padding-inline-start: 0;
+}
+
+.vocab-verse-run > :not(:last-child) .he {
+  align-self: flex-end;
+}
+
+.vocab-verse-run > :not(:first-child) .he {
+  align-self: flex-start;
+}
+
+.vocab-verse-run > :not(:last-child) > :not(.he) {
+  padding-left: 0.3rem;
+}
+
+.vocab-verse-run > :not(:first-child) > :not(.he) {
+  padding-right: 0.3rem;
+}
+
+/* The card's own word is tinted, so the ring on each word as it's said stands apart from it. */
+.vocab-verse .vocab-glossed.marked {
+  padding-inline: 0.5rem;
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+}
+
+.vocab-verse mark {
+  background: none;
+  color: inherit;
+}
+
+.vocab-verse .marked > * {
+  color: var(--accent);
+}
+
+.vocab-verse .marked .vocab-glossed-gloss {
+  font-weight: 700;
+}
+
+.vocab-verse .saying {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.vocab-verse-english {
+  margin: 0;
   text-align: center;
 }
 
-.vocab-row-details .vocab-facts {
-  margin: 0.4rem 0 1rem;
+.vocab-verse-english strong {
+  color: var(--accent);
 }
 
-.vocab-row-details .note {
-  max-width: 34rem;
-  margin: 0 auto;
+.vocab-card-note {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: var(--bg);
 }
 
-.vocab-words-he {
-  font-size: 1.6rem;
-  line-height: 1.5;
-  /* Every row's word starts at the same padding as the rest of the row. */
-  text-align: left;
+.vocab-card-note h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
-.vocab-words-text {
+.vocab-card-note .markdown {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+/* The brief card: the word, what it means, then how well it's known as its foot. */
+.vocab-card.brief .vocab-card-hero {
+  padding-bottom: 0.5rem;
+}
+
+.vocab-card.brief .vocab-card-means {
+  padding-top: 0;
+  border-top: 0;
+  text-align: center;
+}
+
+.vocab-card.brief .vocab-card-status {
+  padding: 0.8rem 1.25rem;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+/* The medium card: smaller, and all of it but the verse. */
+.vocab-card.medium {
+  margin: 0;
+}
+
+.vocab-card.medium .vocab-card-he {
+  font-size: 3rem;
+}
+
+.vocab-card.medium .vocab-card-hero {
+  padding-bottom: 1rem;
+}
+
+.vocab-card.medium .vocab-card-means {
+  padding-block: 0.85rem 1rem;
+}
+
+.vocab-card.medium .vocab-card-meaning {
+  font-size: 1.25rem;
+}
+
+.vocab-mediums {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+}
+
+/* What the card's turn shows comes in from under the word. */
+@media (prefers-reduced-motion: no-preference) {
+  .vocab-card-flip + .vocab-card-entry > * {
+    animation: vocab-turn 0.25s ease-out;
+  }
+}
+
+@keyframes vocab-turn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* The whole card over the page, opened from a tile. */
+/* It hangs from near the top, so the word stays where it is when the card turns and grows. */
+.vocab-dialog {
+  --top: min(10vh, 5rem);
+  width: min(30rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - var(--top) - 0.75rem);
+  margin-top: var(--top);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.vocab-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.vocab-dialog-box {
   display: flex;
   flex-direction: column;
 }
 
-.vocab-words-text .translit {
-  margin: 0;
-  font-size: 0.85rem;
+.vocab-dialog-close {
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  border-radius: 50%;
 }
 
-.vocab-words-due {
-  font-size: 0.85rem;
+.vocab-dialog .vocab-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+/* ---------- Tiles (VocabCard.tsx) ---------- */
+
+.vocab-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: start;
+}
+
+.vocab-tiles li {
+  display: flex;
+}
+
+.vocab-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  padding: 0.6rem 0.85rem 0.75rem;
+  border-radius: 14px;
+  text-align: start;
+}
+
+.vocab-tile:hover {
+  border-color: var(--accent);
+}
+
+.vocab-tile-he {
+  font-size: 1.9rem;
+  line-height: 1.5;
+  /* Every tile's word starts at the same edge as the rest of it. */
+  text-align: left;
+}
+
+.vocab-tile-meaning {
+  line-height: 1.35;
+}
+
+.vocab-tile-translit {
+  font-size: 0.8rem;
+  font-style: italic;
   color: var(--muted);
-  text-align: end;
+}
+
+.vocab-tile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.vocab-tile .vocab-meter-steps i {
+  width: 0.75rem;
+  height: 5px;
+}
+
+.vocab-tile-due {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.vocab-tile-due.ready {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ---------- Home ---------- */
+
+.vocab-home-cards {
+  display: grid;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .vocab-home-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Words are ready: the one thing on the page in the accent color. */
+.vocab-review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.1rem;
+  border-radius: 18px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.vocab-review-card .vocab-label {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.vocab-review-card-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.vocab-review-card-text {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  opacity: 0.92;
+}
+
+/* Looks like a button; the whole card is the link. */
+.vocab-review-card-go {
+  display: grid;
+  place-items: center;
+  min-height: 2.9rem;
+  margin-top: 0.75rem;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Nothing to review. */
+.vocab-review-card.none {
+  align-items: flex-start;
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+
+.vocab-review-card.none .vocab-label {
+  opacity: 1;
+}
+
+.vocab-review-card.none .markdown {
+  margin: 0;
+}
+
+.vocab-review-card.none button {
+  margin-top: 0.5rem;
+}
+
+.vocab-lesson-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-decoration: none;
+}
+
+.vocab-lesson-card:hover {
+  border-color: var(--accent);
+}
+
+.vocab-lesson-card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vocab-lesson-card-word {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 2rem;
+}
+
+.vocab-lesson-card-word .he {
+  line-height: 1.5;
+}
+
+.vocab-lesson-card-translit {
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.vocab-lesson-card-parts {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.vocab-lesson-card-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+}
+
+.vocab-count {
+  margin: 0 0 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .vocab-controls {
@@ -199,6 +640,28 @@ button.vocab-row {
 }
 
 /* ---------- The lesson ---------- */
+
+.vocab-lesson {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.vocab-lesson-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.vocab-lesson-hero h2 {
+  margin: 0;
+  font-size: clamp(2.75rem, 14vw, 3.5rem);
+  font-weight: 400;
+}
+
+.vocab-lesson-hero .he {
+  line-height: 1.45;
+}
 
 /* The video, with who made it and what it's about in one card under it (Video.tsx). */
 .vocab-video {
@@ -286,106 +749,17 @@ button.vocab-row {
   box-shadow: 0 4px 18px rgb(0 0 0 / 0.18);
 }
 
-.vocab-watch-first {
-  text-align: end;
-}
-
-.vocab-card {
-  margin-top: 0.75rem;
-  text-align: center;
-}
-
-.vocab-card > .vocab-level {
-  display: block;
-  width: fit-content;
-  margin-inline-start: auto;
-}
-
-.vocab-card > .card-front {
-  padding-top: 0.25rem;
-}
-
-/* Medium: smaller, and only as tall as what's in it. */
-.vocab-card[data-size='medium'] {
-  min-height: 0;
-  margin: 0;
-  padding: 1rem;
-}
-
-.vocab-card[data-size='medium'] .vocab-card-he {
-  font-size: 3rem;
-}
-
-.vocab-card[data-size='medium'] > .card-front {
-  gap: 0.6rem;
-  padding-bottom: 0;
-}
-
-.vocab-card[data-size='medium'] .vocab-card-translit {
-  font-size: 1rem;
-}
-
-.vocab-card[data-size='medium'] .vocab-card-meaning {
-  font-size: 1.25rem;
-}
-
-.vocab-card[data-size='medium'] .vocab-facts {
-  margin: 0.6rem 0 0;
-}
-
-.vocab-mediums {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 0.75rem;
-}
-
-/* Dense, so the tiles after an open one still fill its row, over the long card. */
-.vocab-minis {
-  display: grid;
-  grid-auto-flow: dense;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 0.6rem;
-}
-
-button.vocab-mini {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0.6rem 0.6rem 0.8rem;
-  border-radius: 12px;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.vocab-mini[aria-expanded='true'] {
-  border-color: var(--accent);
-}
-
-.vocab-minis > .vocab-card {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-
-.vocab-mini-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  align-self: stretch;
-  color: var(--accent);
-}
-
-.vocab-mini-top svg {
-  width: 1.1rem;
-  height: 1.1rem;
-}
-
-.vocab-mini-he {
-  font-size: 2rem;
-  line-height: 1.6;
-}
-
-.vocab-mini-translit {
+/* Why the way on is closed, over Back and the way on in the lesson's footer (LessonFooter). */
+.vocab-foot-hint {
+  order: -1;
+  flex: 1 0 100%;
+  font-size: 0.8rem;
   color: var(--muted);
+  text-align: center;
+}
+
+.vocab-foot-hint p {
+  margin: 0;
 }
 
 .vocab-level-picker {
@@ -401,134 +775,120 @@ button.vocab-mini {
   color: var(--accent);
 }
 
-/* The level just earned pops in. */
-@media (prefers-reduced-motion: no-preference) {
-  .session-done .vocab-card > .vocab-level {
-    animation: vocab-level-in 0.35s 0.5s ease-out backwards;
-  }
+.vocab-cards > h3 {
+  margin: 2rem 0 0.75rem;
 }
 
-@keyframes vocab-level-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
+/* ---------- Word learned, and the end of a review ---------- */
+
+.vocab-done {
+  max-width: 30rem;
+  margin-inline: auto;
+  padding-top: 1.5rem;
+}
+
+.vocab-done-check {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--good) 14%, var(--surface));
+  color: var(--good);
+}
+
+.vocab-done h2 {
+  margin: 0.5rem 0 1rem;
+  font-size: 1.75rem;
+}
+
+.vocab-done .vocab-card {
+  margin-top: 0;
 }
 
 .vocab-done-text {
   text-wrap: balance;
-  margin: 0.5rem auto 1.25rem;
+  margin: 1.25rem auto 1rem;
 }
 
-.vocab-card-he {
-  font-size: clamp(3.5rem, 17vw, 5.5rem);
-  line-height: 1.4;
+/* The step just earned pops in. */
+@media (prefers-reduced-motion: no-preference) {
+  .vocab-done .vocab-card .vocab-meter-steps i.on {
+    animation: vocab-step-in 0.4s 0.5s ease-out backwards;
+  }
 }
 
-.vocab-card-translit {
-  margin: 0;
-  font-size: 1.15rem;
-  color: var(--muted);
+@keyframes vocab-step-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
 }
 
-.vocab-card-meaning {
-  margin: 0.2rem 0 0;
-  font-size: 1.6rem;
+/* The word's reviews to come, each further off than the last. */
+.vocab-path {
+  max-width: 22rem;
+  margin: 0 auto 1.5rem;
+}
+
+.vocab-path-line,
+.vocab-path-line span {
+  display: flex;
+  align-items: center;
+}
+
+.vocab-path-line span::before {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--line);
+}
+
+.vocab-path-line i {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+
+.vocab-path-line i.now {
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 0;
+  background: var(--accent);
+}
+
+.vocab-path p {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
   font-weight: 600;
-}
-
-.vocab-card-also {
-  margin: 0;
-}
-
-.vocab-facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem;
-  margin: 1rem 0 1.25rem;
-}
-
-.vocab-verse-ref {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.vocab-verse {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem 0.6rem;
-  margin: 0.25rem 0 0.75rem;
-  font-size: clamp(1.5rem, 6vw, 2rem);
-}
-
-/* Words a maqaf joins, with no space between them. */
-.vocab-verse-run {
-  display: inline-flex;
-}
-
-/* A Hebrew word with its transliteration under it (translit.tsx). */
-.vocab-glossed {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.vocab-glossed .he {
-  line-height: 1.6;
-}
-
-.vocab-glossed-translit {
-  font-family: var(--font-ui);
-  font-size: 0.95rem;
-  line-height: 1.3;
-  color: var(--muted);
-}
-
-.vocab-question .option .vocab-glossed {
-  padding: 0.35rem 0;
-}
-
-/* The card's own word is in color, so the light on each word as it's said stands apart from it. */
-.vocab-verse mark {
-  background: none;
   color: var(--accent);
+  text-align: start;
 }
 
-.vocab-verse .vocab-glossed {
-  border-radius: 6px;
+.vocab-done-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
 }
 
-.vocab-verse .saying {
-  --lit: color-mix(in srgb, var(--accent) 16%, transparent);
-  background: var(--lit);
-  box-shadow: 0 0 0 3px var(--lit);
+.vocab-done-actions button {
+  min-height: 3rem;
 }
 
-.vocab-verse-english {
-  margin: 0 0 1rem;
+.vocab-done .vocab-tiles {
+  margin: 1.5rem 0;
 }
 
-.vocab-card .note {
-  max-width: 34rem;
-  margin: 0 auto;
-}
-
-/* ---------- Questions and review ---------- */
+/* ---------- Questions and review (Practice.tsx), on the app's own question pieces ---------- */
 
 .vocab-question-word {
-  padding-bottom: 0;
-}
-
-.vocab-question .vocab-card-translit {
-  margin-bottom: 1rem;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
 }
 
 .vocab-listen {
@@ -547,60 +907,58 @@ button.vocab-mini {
   height: 2rem;
 }
 
+.option .vocab-glossed {
+  padding: 0.35rem 0;
+}
+
+.option .vocab-glossed-translit {
+  font-size: 0.95rem;
+  font-style: normal;
+}
+
+/* Whole words to pick from, not single letters: a little smaller, so the longest fits its half of a phone. */
+.vocab-options-words .option .he {
+  font-size: 1.9rem;
+}
+
+/* The verse's own words are the answers, in its order. */
 .vocab-verse-options {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.4rem;
-  margin: 1.25rem 0 0.75rem;
+  margin: 0.5rem 0 0.75rem;
 }
 
 .vocab-verse-options .option {
+  min-height: 0;
   padding: 0.2rem 0.7rem;
   font-size: clamp(1.5rem, 6vw, 1.75rem);
   line-height: 1.6;
 }
 
-/* Beside the word the keys' numbers would crowd it: the keys still work. */
-.vocab-verse-options .option kbd {
+/* Beside the word, the keys' numbers and the marks after an answer would crowd it: the keys still work, and the answer is named in the sheet. */
+.vocab-verse-options .option kbd,
+.vocab-verse-options .option .check-icon,
+.vocab-verse-options .option .yours-label {
   display: none;
+}
+
+/* A word in a comparison (CompareTiles): smaller than a letter is, with how it sounds over what it means. */
+.vocab-figure-word .he {
+  font-size: 2.1rem;
+}
+
+.vocab-figure-text {
+  display: flex;
+  flex-direction: column;
 }
 
 .vocab-figure-translit {
   font-style: italic;
+  color: var(--muted);
 }
 
 .vocab-practice-note {
   text-align: center;
-}
-
-.session-done .vocab-words {
-  max-width: 34rem;
-  margin: 1.5rem auto;
-}
-
-@media (max-width: 520px) {
-  /* No room beside a longer meaning, and a phone has no number keys. */
-  .vocab-question .options .option kbd {
-    display: none;
-  }
-
-  .vocab-words li {
-    column-gap: 0.5rem;
-    padding-inline-end: 0.75rem;
-  }
-
-  button.vocab-row,
-  .vocab-row-details {
-    padding-inline-start: 0.75rem;
-  }
-
-  .vocab-row .vocab-level {
-    padding-inline: 0.45rem;
-    font-size: 0.75rem;
-  }
-
-  .vocab-words-he {
-    font-size: 1.4rem;
-  }
 }

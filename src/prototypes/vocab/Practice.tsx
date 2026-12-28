@@ -3,12 +3,13 @@
 // it out (ReadWord.tsx). The
 // word lesson's practice and the review (Review.tsx) both ask them. As in the
 // app's lessons, a missed one quietly comes back later, every miss shows the
-// answer and what was picked instead, and nothing is scored.
+// answer and what was picked instead, and nothing is scored. They're made of the
+// app's own question pieces (src/components/Question.tsx).
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { speaker } from '../../audio/speaker';
 import { He, PlayButton } from '../../components/Hebrew';
-import { AnswerOption, CompareTiles, FeedbackSheet, optionState, Question, QuestionRun, TileFigure } from '../../components/Question';
+import { AnswerOption, CompareTiles, FeedbackSheet, Question, QuestionRun, type OptionState } from '../../components/Question';
 import { isTabbedButton, isTypingTarget } from '../../components/StudySession';
 import { feedbackHead } from '../../components/TranslitAnswer';
 import { Markdown, RichText } from '../../copy/Markdown';
@@ -18,7 +19,7 @@ import { answerQuiz, parseTrueFalse, startQuiz, type TrueFalse } from '../../eng
 import { shuffle } from '../../engine/srs';
 import { protoCopy } from './copy';
 import { ReadWord } from './ReadWord';
-import { Glossed, TranslitLine } from './translit';
+import { Glossed, SayPill } from './translit';
 import { choiceById, ELOHIM, verseText, wordById, type LearnedWord, type VocabQuestion } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key);
@@ -70,6 +71,11 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
     setChosen(null);
   };
 
+  // Each question starts at the top of the page, wherever the last one's sheet left it.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [answered]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
@@ -84,10 +90,9 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const answer = options.findIndex((o) => o.right);
+  const stateOf = (i: number): OptionState => (chosen === null ? '' : options[i].right ? 'right' : i === chosen ? 'yours' : 'dim');
   const buttons = options.map((o, i) => (
-    // A word that's in its verse twice is the answer either time.
-    <AnswerOption key={i} state={chosen !== null && o.right ? 'right' : optionState(i, answer, chosen)} n={i + 1} data-right={o.right} onClick={() => choose(i)}>
+    <AnswerOption key={i} state={stateOf(i)} n={i + 1} data-right={o.right} onClick={() => choose(i)}>
       {o.label}
     </AnswerOption>
   ));
@@ -108,8 +113,6 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
         />
       ) : (
         <Question
-          key={answered}
-          className="vocab-question"
           prompt={
             question.kind === 'verse' ? (
               <RichText text={vocab('ask-verse').text.replace('{verse}', word.verse.reference).replace('{meaning}', word.meaning)} className="question-prompt" />
@@ -119,13 +122,10 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
           }
         >
           {question.kind === 'meaning' && (
-            <>
-              <div className="card-front vocab-question-word">
-                <He className="quiz-word">{word.hebrew}</He>
-                <PlayButton text={word.hebrew} />
-              </div>
-              <TranslitLine text={word.translit} />
-            </>
+            <div className="vocab-question-word">
+              <He className="quiz-word">{word.hebrew}</He>
+              <SayPill word={word} />
+            </div>
           )}
           {question.kind === 'listen' && (
             <div className="vocab-listen">
@@ -138,12 +138,13 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
               {buttons}
             </div>
           ) : (
-            <div className={`options ${question.kind === 'listen' ? 'options-letters' : ''}`}>{buttons}</div>
+            <div className={`options ${question.kind === 'listen' ? 'options-letters vocab-options-words' : ''}`}>{buttons}</div>
           )}
           {chosen !== null && (
             <FeedbackSheet result={right ? 'right' : 'missed'} head={feedbackHead(right, false)} onContinue={() => next()} testId="feedback">
               {trueFalse ? (
                 <>
+                  {/* A right answer needs no telling which it was. */}
                   {!right && <p>It's {trueFalse.answer ? 'true' : 'false'}.</p>}
                   <RichText text={trueFalse.explanation} />
                 </>
@@ -196,6 +197,17 @@ function Explain({ word, picked, verse }: { word: LearnedWord; picked?: Picked; 
   );
 }
 
-const WordFigure = ({ word }: { word: Picked }) => (
-  <TileFigure glyph={<He>{word.hebrew}</He>} name={<span className="vocab-figure-translit">{word.translit}</span>} reads={word.meaning ? `"${word.meaning}"` : '(has no English word)'} />
-);
+/** A word in a comparison: the word, how it sounds, and what it means. CompareTiles marks which was the learner's. */
+function WordFigure({ word }: { word: Picked }) {
+  return (
+    <>
+      <span className="compare-glyph vocab-figure-word">
+        <He>{word.hebrew}</He>
+      </span>
+      <figcaption className="vocab-figure-text">
+        <span className="vocab-figure-translit">{word.translit}</span>
+        <strong>{word.meaning ? `"${word.meaning}"` : '(has no English word)'}</strong>
+      </figcaption>
+    </>
+  );
+}

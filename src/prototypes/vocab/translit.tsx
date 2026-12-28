@@ -5,28 +5,51 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { speaker } from '../../audio/speaker';
 import { verseWordAt } from '../../audio/verseTimes';
-import { He, PlayButton } from '../../components/Hebrew';
+import { useSpeaker } from '../../audio/useSpeaker';
+import { He, PlayButton, SpeakerIcon } from '../../components/Hebrew';
 import { MAQAF } from '../../engine/phraseReading';
-import { verseText, type Verse } from './words';
+import { protoCopy } from './copy';
+import { verseText, type Verse, type VocabWord } from './words';
 
 /** Whether the learner still needs transliteration (needsTranslit in store.ts). */
 export const TranslitShown = createContext(true);
 export const useTranslitShown = () => useContext(TranslitShown);
 
-/** A word's transliteration on a line of its own, while the learner needs it. */
-export function TranslitLine({ text }: { text: string }) {
-  return useTranslitShown() ? <p className="vocab-card-translit">{text}</p> : null;
+/**
+ * Says a word: a speaker with how the word sounds beside it, while the learner
+ * needs that. After that it only says "Listen", so it never gives away how a
+ * word reads.
+ */
+export function SayPill({ word }: { word: Pick<VocabWord, 'hebrew' | 'translit'> }) {
+  const speaker = useSpeaker();
+  const shown = useTranslitShown();
+  const playable = speaker.canPlay(word.hebrew);
+  const label = shown ? `Say ${word.translit}` : 'Play audio';
+  return (
+    <button type="button" className="vocab-say" disabled={!playable} aria-label={label} title={playable ? `${label} (S)` : 'No Hebrew voice available'} onClick={() => speaker.speak(word.hebrew)}>
+      <SpeakerIcon />
+      {shown ? <span className="vocab-say-translit">{word.translit}</span> : <span>{protoCopy('vocab', 'listen').text.trim()}</span>}
+    </button>
+  );
 }
 
-/** A Hebrew word with its transliteration right under it, while the learner needs it. */
-export function Glossed({ hebrew, translit, mark = false, saying = false }: { hebrew: string; translit: string; mark?: boolean; saying?: boolean }) {
+/**
+ * A Hebrew word with its transliteration right under it, while the learner
+ * needs it. `gloss`: what it means, under that, as a word of a card's verse has.
+ */
+export function Glossed({ hebrew, translit, gloss, mark = false, saying = false }: { hebrew: string; translit: string; gloss?: string; mark?: boolean; saying?: boolean }) {
   const shown = useTranslitShown();
   return (
-    <span className={`vocab-glossed ${saying ? 'saying' : ''}`}>
+    <span className={`vocab-glossed ${mark ? 'marked' : ''} ${saying ? 'saying' : ''}`}>
       <He>{mark ? <mark>{hebrew}</mark> : hebrew}</He>
       {shown && (
         <span className="vocab-glossed-translit" dir="ltr">
           {translit}
+        </span>
+      )}
+      {gloss !== undefined && (
+        <span className="vocab-glossed-gloss" dir="ltr">
+          {gloss}
         </span>
       )}
     </span>
@@ -43,7 +66,14 @@ export function joinedRuns(words: Verse['words']): number[][] {
   return runs;
 }
 
-/** A whole verse to read and hear, with one word in color. Each word is lit as it's said, as in Reading Practice (src/audio/verseTimes.ts). */
+/** Under a word of a verse that has no English word of its own (אֵת). */
+const NO_ENGLISH = '–';
+
+/**
+ * A whole verse to read and hear, word by word: each with how it sounds and
+ * what it means under it, and the card's own word in color. Each word is lit as
+ * it's said, as in Reading Practice (src/audio/verseTimes.ts).
+ */
 export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
   /** The word being said, while the verse plays. */
   const [saying, setSaying] = useState<number | null>(null);
@@ -56,15 +86,16 @@ export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
   const play = () => speaker.speakTimed(text, (seconds) => setSaying(seconds === null ? null : verseWordAt(text, seconds)));
   return (
     <>
-      <p className="vocab-verse-ref">
-        {verse.reference} <PlayButton text={text} label={`Play ${verse.reference}`} onPlay={play} />
-      </p>
+      <div className="vocab-verse-head">
+        <h3 className="vocab-verse-ref">{protoCopy('vocab', 'in-verse').text.trim().replace('{verse}', verse.reference)}</h3>
+        <PlayButton text={text} label={`Play ${verse.reference}`} onPlay={play} />
+      </div>
       <p className="vocab-verse" dir="rtl">
         {joinedRuns(verse.words).map((run) => (
           <span key={run[0]} className="vocab-verse-run">
             {run.map((i) => {
               const w = verse.words[i];
-              return <Glossed key={i} hebrew={w.joined ? w.hebrew + MAQAF : w.hebrew} translit={w.translit} mark={w.hebrew === mark} saying={saying === i} />;
+              return <Glossed key={i} hebrew={w.joined ? w.hebrew + MAQAF : w.hebrew} translit={w.translit} gloss={w.meaning || NO_ENGLISH} mark={w.hebrew === mark} saying={saying === i} />;
             })}
           </span>
         ))}
