@@ -624,6 +624,14 @@ export function lessonPageCount(lesson: Lesson): number {
 }
 
 /**
+ * The parts a lesson's progress has a segment for: its introduction, each thing
+ * it teaches (a letter, a vowel mark, or a reading lesson's page), then its
+ * practice, if it ends with one. Quick checks, and what a page asks, are part of
+ * what they follow. pageOf says which part a place is in.
+ */
+export const lessonParts = (lesson: Pick<Lesson, 'kind' | 'pages' | 'items'>): number => (lesson.kind === 'reading' ? lesson.pages.length + 1 : lesson.items.length + 2);
+
+/**
  * Where someone is in a lesson, as far as its address goes: the parts of
  * LessonScreen's phases that say which page they're on.
  */

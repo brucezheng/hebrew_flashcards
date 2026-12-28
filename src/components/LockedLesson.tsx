@@ -1,6 +1,7 @@
 import { Markdown } from '../copy/Markdown';
 import { ui } from '../copy/content';
-import type { Lesson } from '../engine/lessons';
+import { lessonParts, type Lesson } from '../engine/lessons';
+import { LessonProgress } from './LessonProgress';
 
 /**
  * A lesson that opens once another is complete. Its first page shows blurred
@@ -22,10 +23,7 @@ export function LockedLesson({
   const title = required.title.replace(/^Practice:\s*/, '');
   return (
     <div className="lesson locked-lesson" data-testid="lesson-locked">
-      <p className="lesson-kicker">
-        {lesson.sectionTitle} · Lesson {lesson.number}
-        {lesson.introHeading && ` · ${lesson.title}`}
-      </p>
+      <LessonProgress at={1} parts={lessonParts(lesson)} name={lesson.introHeading ?? ui('lesson.part-intro').text.trim()} lesson={`Lesson ${lesson.number} · ${lesson.title}`} />
       <h2>{lesson.introHeading ?? lesson.title}</h2>
       <div className="locked-body">
         {/* The lesson, out of reach until it opens: not readable, focusable or clickable. */}

@@ -2,19 +2,18 @@
 // (PageExercise 'sheva'): a word with one of its letters highlighted, and a
 // question about it with two answers: whether its dagesh doubles it, yes or no,
 // or whether its Sheva is said, vocal or silent. A tap (or 1 and 2, or each
-// answer's first letter) answers right away. Laid out like the syllable split
-// (SyllableSplit.tsx): the word in a box that turns green or red, the answers and
-// then Continue under it, and the feedback under that, with how the word splits
-// and why. A missed word comes back a few words later.
+// answer's first letter) answers right away. The feedback, in the sheet
+// (Question.tsx), says how the word splits and why. A missed
+// word comes back a few words later.
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
-import { RETRY_GAP } from '../engine/lessons';
-import { advanceSplit, isDoubled, isHardened, isVocal, splitTranslit, startSplitPractice, type DoubledQuestion, type ShevaQuestion, type SplitWord } from '../engine/syllables';
-import { He } from './Hebrew';
+import { progressThrough, RETRY_GAP } from '../engine/lessons';
+import { advanceSplit, isDoubled, isHardened, isVocal, startSplitPractice, type DoubledQuestion, type ShevaQuestion, type SplitWord } from '../engine/syllables';
+import { AnswerOption, FeedbackSheet, optionState, Question, QuestionRun } from './Question';
 import { isTypingTarget } from './StudySession';
-import { ownKey, SessionHead } from './SyllableSplit';
+import { ownKey, SplitReads } from './SyllableSplit';
 import { feedbackHead } from './TranslitAnswer';
 
 /** A question about one letter of a word: the word, and which of its letters. */
@@ -38,7 +37,7 @@ interface Asking<Q extends LetterQuestion> {
 }
 
 /** Why a letter is doubled, or isn't, as a sentence with its name. */
-const DOUBLED: Asking<DoubledQuestion> = {
+export const DOUBLED: Asking<DoubledQuestion> = {
   prompt: 'doubled.prompt',
   answers: ['Yes', 'No'],
   isFirst: isDoubled,
@@ -55,7 +54,7 @@ const DOUBLED: Asking<DoubledQuestion> = {
 export const shevaWhy = (q: ShevaQuestion): string =>
   ui(`sheva.${q.reason as Exclude<ShevaQuestion['reason'], 'long'>}`).text.replaceAll('{letter}', q.word.parts[q.at].sheva!.name);
 
-const SHEVA: Asking<ShevaQuestion> = {
+export const SHEVA: Asking<ShevaQuestion> = {
   prompt: 'sheva.prompt',
   answers: ['Vocal', 'Silent'],
   isFirst: isVocal,
@@ -83,7 +82,6 @@ function LetterQuestionSession<Q extends LetterQuestion>({ title, questions, hea
   const first = kind.isFirst(question);
   const asking = answer === null;
   const right = answer === first;
-  const state = asking || answer === 'shown' ? '' : right ? 'right' : 'wrong';
 
   const choose = (pick: boolean) => {
     if (asking) setAnswer(pick);
@@ -114,57 +112,44 @@ function LetterQuestionSession<Q extends LetterQuestion>({ title, questions, hea
   });
 
   return (
-    <div className="session lesson">
-      <SessionHead title={title} answered={practice.correct + practice.missed} left={practice.queue.length} />
+    <QuestionRun label={title} progress={progressThrough(practice.correct + practice.missed, practice.queue.length)}>
       {header}
-      <div className="card quiz-card split-card" data-answer={first ? kind.answers[0].toLowerCase() : kind.answers[1].toLowerCase()}>
-        <Markdown copy={ui(kind.prompt)} className="quiz-prompt" />
-        <div className={`split-box doubled-word ${state}`} lang="he" dir="rtl" role="img" aria-label={`${word.word}, with the ${kind.letterName(question)} highlighted`}>
+      <Question key={practice.correct + practice.missed} prompt={<Markdown copy={ui(kind.prompt)} className="question-prompt" />} data-answer={kind.answers[first ? 0 : 1].toLowerCase()}>
+        <div className={`doubled-word ${right ? 'right' : ''}`} lang="he" dir="rtl" role="img" aria-label={`${word.word}, with the ${kind.letterName(question)} highlighted`}>
           {word.parts.map((part, i) => (
             <span key={i} className={i === at ? 'doubled-letter' : undefined}>
               {part.form}
             </span>
           ))}
         </div>
-        <div className="options options-yes-no">
+        <div className="options">
           {[true, false].map((pick, i) => (
-            <button
-              key={String(pick)}
-              type="button"
-              className={`option ${asking ? '' : pick === first ? 'right' : pick === answer ? 'wrong' : 'dim'}`}
-              disabled={!asking}
-              onClick={() => choose(pick)}
-            >
-              <kbd>{i + 1}</kbd>
+            <AnswerOption key={String(pick)} state={optionState<boolean | 'shown'>(pick, first, answer)} n={i + 1} onClick={() => choose(pick)}>
               {kind.answers[i]}
-            </button>
+            </AnswerOption>
           ))}
         </div>
-        <div className="split-buttons">
-          {asking ? (
-            <button type="button" className="link give-up" data-testid="give-up" onClick={() => setAnswer('shown')}>
-              I don't know
-            </button>
-          ) : (
-            <button type="button" className="primary wide" onClick={proceed}>
-              Continue <kbd>Enter</kbd>
-            </button>
-          )}
-        </div>
-        {!asking && (
-          <div className={`feedback ${answer === 'shown' ? 'shown' : state}`} data-testid="lesson-feedback" role="status">
-            <p className="feedback-head">{answer === 'shown' ? ui(kind.shown[first ? 0 : 1]).text : feedbackHead(right, false)}</p>
-            <p className="word-answer">
-              <He className="inline-he">{word.word}</He> is <strong className="word-translit">{splitTranslit(word)}</strong>
-              {right && word.gloss && <span className="muted split-gloss"> "{word.gloss}"</span>}
-            </p>
-            <RichText text={kind.why(question)} className="split-note" />
-          </div>
+        {asking ? (
+          <button type="button" className="link give-up" data-testid="give-up" onClick={() => setAnswer('shown')}>
+            I don't know
+          </button>
+        ) : (
+          <LetterQuestionResult asking={kind} question={question} answer={answer} onContinue={proceed} />
         )}
-      </div>
-      <p className="keys-hint">
-        <kbd>1</kbd> {kind.answers[0].toLowerCase()} · <kbd>2</kbd> {kind.answers[1].toLowerCase()} · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
-      </p>
-    </div>
+      </Question>
+    </QuestionRun>
+  );
+}
+
+/** What an answer says: how the word splits, and why its letter is the one or the other. */
+export function LetterQuestionResult<Q extends LetterQuestion>({ asking, question, answer, onContinue }: { asking: Asking<Q>; question: Q; answer: boolean | 'shown'; onContinue: () => void }) {
+  const first = asking.isFirst(question);
+  const right = answer === first;
+  const shown = answer === 'shown';
+  return (
+    <FeedbackSheet result={shown ? 'shown' : right ? 'right' : 'missed'} head={shown ? ui(asking.shown[first ? 0 : 1]).text : feedbackHead(right, false)} onContinue={onContinue}>
+      <SplitReads word={question.word} gloss={right} />
+      <RichText text={asking.why(question)} className="split-note" />
+    </FeedbackSheet>
   );
 }
