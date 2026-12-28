@@ -1,6 +1,6 @@
 // A vocab word's card, the one way the prototype shows a word outside a question.
 // It comes in four sizes, and each says how well the word is known (levelOf in
-// store.ts) on a meter of three steps, except a card that's given no level:
+// store.ts) as a plant at that stage of growing, except a card that's given no level:
 //   VocabCard        the whole card: the word large, then everything about it,
 //                    like a lexicon entry
 //          medium   the same without its verse
@@ -13,22 +13,61 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { He } from '../../components/Hebrew';
 import { Markdown } from '../../copy/Markdown';
 import { protoCopy } from './copy';
-import { LEVELS, type Level } from './store';
+import type { Level } from './store';
 import { GlossedVerse, SayPill, useTranslitShown } from './translit';
 import { ELOHIM, type LearnedWord } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key).text.trim();
 
-/** How well a word is known: a step of the meter for each level past new, and the level's name. `quiet` leaves the name to screen readers. */
+/**
+ * How well a word is known, as a plant growing: a seed (New), a sprout
+ * (Learning), a young plant (Familiar), a tree (Known). The Vocab tab's own
+ * icon is the sprout. Drawn like the app's other icons: lines, no fill.
+ */
+const PLANTS: Record<Level, ReactNode> = {
+  new: (
+    <>
+      <path d="M3 12h18" />
+      <ellipse cx="12" cy="17" rx="3.5" ry="2.6" />
+    </>
+  ),
+  learning: (
+    <>
+      <path d="M4 21h16M12 21v-6" />
+      <path d="M12 15c0-3-2.5-4.5-5.5-4.5 0 3 2.5 4.5 5.5 4.5Z" />
+      <path d="M12 15c0-3 2.5-4.5 5.5-4.5 0 3-2.5 4.5-5.5 4.5Z" />
+    </>
+  ),
+  familiar: (
+    <>
+      <path d="M4 21h16M12 21V7" />
+      <path d="M12 16c0-2.5-2-4-5-4 0 2.5 2 4 5 4Z" />
+      <path d="M12 13c0-2.5 2-4 5-4 0 2.5-2 4-5 4Z" />
+      <path d="M12 7c0-2 1.5-3.5 3.5-3.5 0 2-1.5 3.5-3.5 3.5Z" />
+    </>
+  ),
+  known: (
+    <>
+      <path d="M4 21h16M12 21v-6" />
+      <path d="M12 15a6 6 0 1 1 0-12 6 6 0 0 1 0 12Z" />
+      <path d="M12 15l-2.5-2.5M12 13l2.5-2.5" />
+    </>
+  ),
+};
+
+export function LevelPlant({ level }: { level: Level }) {
+  return (
+    <svg className="vocab-plant" data-level={level} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {PLANTS[level]}
+    </svg>
+  );
+}
+
+/** How well a word is known: the plant for its level (LevelPlant), and the level's name. `quiet` leaves the name to screen readers. */
 export function LevelMeter({ level, quiet = false }: { level: Level; quiet?: boolean }) {
-  const filled = LEVELS.indexOf(level);
   return (
     <span className="vocab-meter" data-level={level}>
-      <span className="vocab-meter-steps" aria-hidden="true">
-        {LEVELS.slice(1).map((l, i) => (
-          <i key={l} className={i < filled ? 'on' : ''} />
-        ))}
-      </span>
+      <LevelPlant level={level} />
       <span className={quiet ? 'visually-hidden' : 'vocab-meter-name'}>{vocab(`level-${level}`)}</span>
     </span>
   );

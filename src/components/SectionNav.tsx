@@ -20,7 +20,7 @@ type Section = 'lessons' | 'vocab' | 'practice';
  */
 const SECTIONS: { id: Section; route: Route; label: () => string; icon: ReactNode }[] = [
   { id: 'lessons', route: { name: 'lessons' }, label: () => ui('nav.lessons').text.trim(), icon: <BookIcon /> },
-  { id: 'vocab', route: { name: 'vocab', screen: '' }, label: () => ui('nav.vocab').text.trim(), icon: <CardsIcon /> },
+  { id: 'vocab', route: { name: 'vocab', screen: '' }, label: () => ui('nav.vocab').text.trim(), icon: <SproutIcon /> },
   { id: 'practice', route: { name: 'practice' }, label: () => ui('nav.practice').text.trim(), icon: <TargetIcon /> },
 ];
 
@@ -71,12 +71,13 @@ function BookIcon() {
   );
 }
 
-/** Two word cards, one behind the other: the learner's words. */
-function CardsIcon() {
+/** A sprout: the learner's words, which grow from New to Known as they're reviewed. */
+function SproutIcon() {
   return (
     <svg className="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <rect x="3" y="7" width="13" height="14" rx="2" />
-      <path d="M8 3h11a2 2 0 0 1 2 2v12" />
+      <path d="M12 21v-9" />
+      <path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7Z" />
+      <path d="M12 14c0-4 3-6 8-6 0 4-3 6-8 6Z" />
     </svg>
   );
 }
