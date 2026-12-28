@@ -101,9 +101,11 @@ interface CardProps {
   size?: 'long' | 'medium' | 'brief';
   /** Whether to show the note on the word, if it has one. */
   note?: boolean;
+  /** Goes to the word's lesson: a button at the card's foot, for a word that has one. */
+  onLesson?: () => void;
 }
 
-export function VocabCard({ word, level, due, flip = false, size = 'long', note = true }: CardProps) {
+export function VocabCard({ word, level, due, flip = false, size = 'long', note = true, onLesson }: CardProps) {
   const [open, setOpen] = useState(!flip);
   const entry = useId();
   const facts = word.facts.join(' · ');
@@ -144,6 +146,11 @@ export function VocabCard({ word, level, due, flip = false, size = 'long', note 
           </>
         )}
       </div>
+      {onLesson && (
+        <button type="button" className="vocab-card-foot" onClick={onLesson}>
+          {vocab('see-lesson')}
+        </button>
+      )}
       {brief && <CardStatus level={level} due={due} />}
     </article>
   );
@@ -192,9 +199,11 @@ interface TileProps {
    * Without it the tile is the card's front, and so is the card it opens.
    */
   meaning?: boolean;
+  /** Goes to the word's lesson, from the card it opens. */
+  onLesson?: () => void;
 }
 
-export function WordTile({ word, level, due, meaning = false }: TileProps) {
+export function WordTile({ word, level, due, meaning = false, onLesson }: TileProps) {
   const [open, setOpen] = useState(false);
   const translit = useTranslitShown();
   return (
@@ -210,7 +219,7 @@ export function WordTile({ word, level, due, meaning = false }: TileProps) {
       </button>
       {open && (
         <CardDialog label={word.hebrew} onClose={() => setOpen(false)}>
-          <VocabCard word={word} level={level} due={due} flip={!meaning} />
+          <VocabCard word={word} level={level} due={due} flip={!meaning} onLesson={onLesson} />
         </CardDialog>
       )}
     </li>

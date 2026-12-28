@@ -48,6 +48,10 @@ Show what it means
 
 Hide what it means
 
+## see-lesson
+
+See the lesson again
+
 ## in-verse
 
 In {verse}
@@ -84,10 +88,6 @@ Nothing to review right now. That's the idea: a little time away helps it stick.
 
 Learn your first word, and it'll come back here tomorrow.
 
-## practice-anyway
-
-This one's just for fun. It won't change when your words come back.
-
 ## video-description
 
 Description
@@ -110,7 +110,7 @@ True or false?
 
 ## ask-verse
 
-This is {verse}, read from right to left. Tap the word that means "{meaning}".
+Tap the word that means "{meaning}".
 
 ## ask-letters
 

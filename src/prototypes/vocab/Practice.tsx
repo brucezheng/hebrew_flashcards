@@ -29,14 +29,13 @@ interface Props {
   label: string;
   /** Asked in this order, as the run starts; later changes don't matter to it. */
   questions: VocabQuestion[];
-  note?: ReactNode;
   autoPlay: boolean;
   /** Each answer, as soon as it's given. */
   onAnswer?: (question: VocabQuestion, right: boolean) => void;
   onDone: () => void;
 }
 
-export function Questions({ label, questions: asked, note, autoPlay, onAnswer, onDone }: Props) {
+export function Questions({ label, questions: asked, autoPlay, onAnswer, onDone }: Props) {
   const [questions] = useState(asked);
   const [quiz, setQuiz] = useState(() => startQuiz(questions.length));
   /** What was picked, by its place among the options; null while asking. */
@@ -99,7 +98,6 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
 
   return (
     <QuestionRun label={label} progress={progressThrough(answered, quiz.queue.length)} data-testid="vocab-questions" data-kind={question.kind} data-word={word.id}>
-      {note}
       {question.kind === 'read' ? (
         <ReadWord
           key={answered}
@@ -115,7 +113,7 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
         <Question
           prompt={
             question.kind === 'verse' ? (
-              <RichText text={vocab('ask-verse').text.replace('{verse}', word.verse.reference).replace('{meaning}', word.meaning)} className="question-prompt" />
+              <RichText text={vocab('ask-verse').text.replace('{meaning}', word.meaning)} className="question-prompt" />
             ) : (
               <Markdown copy={vocab(`ask-${question.kind}`)} className="question-prompt" />
             )

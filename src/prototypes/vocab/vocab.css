@@ -115,6 +115,22 @@
   line-height: 1.45;
 }
 
+/* Back to the word's lesson. */
+.vocab-card-foot {
+  width: 100%;
+  min-height: 3.25rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.vocab-card-foot:focus-visible {
+  outline-offset: -3px;
+}
+
 /* Turns the card: from its front, the word alone, to what it means, and back. */
 .vocab-card-flip {
   display: flex;
@@ -957,8 +973,4 @@
 .vocab-figure-translit {
   font-style: italic;
   color: var(--muted);
-}
-
-.vocab-practice-note {
-  text-align: center;
 }
