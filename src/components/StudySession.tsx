@@ -124,8 +124,19 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
   }
 
   const done = session.completed;
+  const modeName = mode === 'practice' ? 'Practice (schedule unchanged)' : 'Study';
   return (
-    <QuestionRun label={mode === 'practice' ? 'Practice (schedule unchanged)' : 'Study'} progress={{ current: done, total: session.total, fraction: done / session.total }} wide>
+    <QuestionRun
+      label={modeName}
+      progress={{ current: done, total: session.total, fraction: done / session.total }}
+      // Shown too: in Practice, grades don't change the schedule, and nothing else on screen says so.
+      end={
+        <span className="run-mode" data-testid="study-mode">
+          {modeName}
+        </span>
+      }
+      wide
+    >
       <CardView key={`${card.id}#${showing}`} card={card} revealed={revealed} />
 
       <div className="actions">
