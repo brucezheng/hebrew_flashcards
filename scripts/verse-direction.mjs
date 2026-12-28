@@ -1,14 +1,16 @@
-// How each verse of Reading Practice: The Creation Narrative is read aloud, a phrase
-// at a time, for scripts/record-audio.mjs: a voice left to itself reads every verse
-// the same way, whatever it says.
+// How each verse of the reading practices (The Creation Narrative, Psalms 1 and 2) is
+// read aloud, a phrase at a time, for scripts/record-audio.mjs: a voice left to itself
+// reads every verse the same way, whatever it says.
 //
 // Where a phrase ends follows the cantillation marks (the te'amim) of the Westminster
 // Leningrad Codex: the ones that divide a verse. Some of the slightest are left out, so
 // a phrase isn't cut into single words, and "And there was evening" has a pause of its own.
+// The Psalms have marks of their own: where a verse has an oleh we-yored, that's its main
+// pause, and the atnah comes second.
 //
 // The pitch stays close to the voice's own, and every phrase ends lower than it started:
 // a high voice, or one that ends on a rise, sounds unsure, as if it were asking. What
-// matters most is said slower and louder instead.
+// matters most is said slower and louder instead. Only a real question (Psalm 2:1) rises.
 //
 // Each phrase has:
 //   say     its words, just as the verse writes them. A verse's phrases, in order, are the verse.
@@ -18,6 +20,7 @@
 //           Azure moves it two to four times as far as it's asked to, so these are small.
 //   volume  louder or softer, in percent
 //   pause   the silence after it, in milliseconds
+//   asks    true for a verse's last phrase when the verse is a question, so the voice rises at its end
 //
 // A verse that isn't here is read with one pause, at its main one (the atnah).
 
@@ -252,5 +255,108 @@ export const VERSE_DIRECTION = {
     { say: 'כִּי בוֹ שָׁבַת', how: 'Soft: rest', speed: -28, pitch: [0, -0.2, -1.2], volume: -4, pause: 200 },
     { say: 'מִכָּל־מְלַאכְתּוֹ', how: 'Soft', speed: -26, pitch: [-0.1, -0.1, -1.1], volume: -2, pause: 300 },
     { say: 'אֲשֶׁר־בָּרָא אֱלֹהִים לַעֲשׂוֹת', how: 'Slows to the end of the story', speed: -29, pitch: [0, -0.4, -2.2], volume: 0, pause: 0 },
+  ],
+  'Psalm 1:1': [
+    { say: 'אַשְׁרֵי־הָאִישׁ', how: 'Warm and sure: a blessing', speed: -27, pitch: [0.2, 0.3, -1.2], volume: 7, pause: 380 },
+    { say: 'אֲשֶׁר לֹא הָלַךְ', how: 'Plain telling', speed: -20, pitch: [0, -0.1, -1.4], volume: 0, pause: 140 },
+    { say: 'בַּעֲצַת רְשָׁעִים', how: 'Low, for the wicked, then a long wait', speed: -26, pitch: [-0.9, -1.2, -2], volume: -9, pause: 620 },
+    { say: 'וּבְדֶרֶךְ חַטָּאִים', how: 'The same again, a step further', speed: -20, pitch: [0, -0.1, -1.4], volume: 0, pause: 130 },
+    { say: 'לֹא עָמָד', how: 'Firm, and comes down', speed: -24, pitch: [0, -0.3, -1.6], volume: 0, pause: 420 },
+    { say: 'וּבְמוֹשַׁב לֵצִים', how: 'And a step further', speed: -20, pitch: [0, -0.1, -1.4], volume: 0, pause: 130 },
+    { say: 'לֹא יָשָׁב', how: 'Slows, and comes to a stop', speed: -27, pitch: [-0.1, -0.4, -1.9], volume: 0, pause: 0 },
+  ],
+  'Psalm 1:2': [
+    { say: 'כִּי אִם בְּתוֹרַת יְהוָה', how: 'Warm: the turn to what they love', speed: -27, pitch: [0.2, 0.4, -1.2], volume: 5, pause: 180 },
+    { say: 'חֶפְצוֹ', how: 'Slow and glad: their delight', speed: -29, pitch: [0.1, 0.1, -1.3], volume: 4, pause: 620 },
+    { say: 'וּבְתוֹרָתוֹ יֶהְגֶּה', how: 'Low and thoughtful, as if murmuring it', speed: -28, pitch: [0, -0.5, -2.2], volume: -5, pause: 320 },
+    { say: 'יוֹמָם וָלָיְלָה', how: 'Slow and even: day, and night', speed: -27, pitch: [-0.1, -0.4, -1.9], volume: 0, pause: 0 },
+  ],
+  'Psalm 1:3': [
+    { say: 'וְהָיָה כְּעֵץ שָׁתוּל', how: 'Calm and rooted', speed: -26, pitch: [0, 0.1, -1], volume: 2, pause: 180 },
+    { say: 'עַל־פַּלְגֵי מָיִם', how: 'Slow and flowing, like the water', speed: -27, pitch: [0, 0, -1.4], volume: 0, pause: 620 },
+    { say: 'אֲשֶׁר פִּרְיוֹ יִתֵּן בְּעִתּוֹ', how: 'Warm, for the fruit', speed: -27, pitch: [0.2, 0.4, -1.2], volume: 5, pause: 330 },
+    { say: 'וְעָלֵהוּ לֹא־יִבּוֹל', how: 'Steady: it lasts', speed: -24, pitch: [0, -0.3, -1.6], volume: 0, pause: 520 },
+    { say: 'וְכֹל אֲשֶׁר־יַעֲשֶׂה', how: 'Builds', speed: -21, pitch: [0.3, 0, -1.9], volume: 3, pause: 160 },
+    { say: 'יַצְלִיחַ', how: 'Slow and full: all of it does well', speed: -30, pitch: [0.3, 0.3, -1.5], volume: 8, pause: 0 },
+  ],
+  'Psalm 1:4': [
+    { say: 'לֹא־כֵן הָרְשָׁעִים', how: 'Firm and flat: a hard turn', speed: -28, pitch: [0.2, 0.1, -1.4], volume: 9, pause: 560 },
+    { say: 'כִּי אִם־כַּמֹּץ', how: 'Plain telling', speed: -20, pitch: [0, -0.1, -1.4], volume: 0, pause: 140 },
+    { say: 'אֲשֶׁר־תִּדְּפֶנּוּ רוּחַ', how: 'Light and thin: blown away', speed: -24, pitch: [-0.5, -0.7, -1.8], volume: -9, pause: 0 },
+  ],
+  'Psalm 1:5': [
+    { say: 'עַל־כֵּן לֹא־יָקֻמוּ רְשָׁעִים', how: 'Plain telling', speed: -20, pitch: [0, -0.1, -1.4], volume: 0, pause: 150 },
+    { say: 'בַּמִּשְׁפָּט', how: 'Slow and weighty: the judgment', speed: -29, pitch: [0.1, 0, -1.4], volume: 7, pause: 480 },
+    { say: 'וְחַטָּאִים', how: 'Low, for the sinners', speed: -26, pitch: [-0.9, -1.2, -2], volume: -9, pause: 140 },
+    { say: 'בַּעֲדַת צַדִּיקִים', how: 'Steady, for the righteous', speed: -24, pitch: [0, -0.3, -1.6], volume: 0, pause: 0 },
+  ],
+  'Psalm 1:6': [
+    { say: 'כִּי־יוֹדֵעַ יְהוָה', how: 'Warm and sure', speed: -26, pitch: [0.1, 0.2, -1], volume: 4, pause: 150 },
+    { say: 'דֶּרֶךְ צַדִּיקִים', how: 'Warm, for the righteous, then a long wait', speed: -27, pitch: [0.2, 0.4, -1.2], volume: 5, pause: 620 },
+    { say: 'וְדֶרֶךְ רְשָׁעִים', how: 'Low, for the wicked', speed: -26, pitch: [-0.9, -1.2, -2], volume: -9, pause: 260 },
+    { say: 'תֹּאבֵד', how: 'Slow, and falls away to nothing', speed: -32, pitch: [-0.6, -0.9, -2], volume: -7, pause: 0 },
+  ],
+  'Psalm 2:1': [
+    { say: 'לָמָּה רָגְשׁוּ גוֹיִם', how: 'Strong and amazed: why?', speed: -25, pitch: [0.8, 0.3, 0.5], volume: 11, pause: 480 },
+    { say: 'וּלְאֻמִּים יֶהְגּוּ־רִיק', how: 'Slower, and up at the end: it’s a real question', speed: -27, pitch: [0, 0.1, 0.8], volume: 2, pause: 0, asks: true },
+  ],
+  'Psalm 2:2': [
+    { say: 'יִתְיַצְּבוּ מַלְכֵי־אֶרֶץ', how: 'Hard and proud, for the kings', speed: -24, pitch: [0.2, 0.3, -0.9], volume: 8, pause: 260 },
+    { say: 'וְרוֹזְנִים נוֹסְדוּ־יָחַד', how: 'Lower: they plot together', speed: -25, pitch: [0, 0, -1.2], volume: 4, pause: 560 },
+    { say: 'עַל־יְהוָה', how: 'Slow and weighty: against the LORD', speed: -28, pitch: [0.3, 0.2, -1.9], volume: 8, pause: 200 },
+    { say: 'וְעַל־מְשִׁיחוֹ', how: 'The same weight, coming down', speed: -28, pitch: [0, -0.1, -1.6], volume: 6, pause: 0 },
+  ],
+  'Psalm 2:3': [
+    { say: 'נְנַתְּקָה אֶת־מוֹסְרוֹתֵימוֹ', how: 'The kings speak: loud and defiant', speed: -22, pitch: [0.4, 0.4, -1], volume: 13, pause: 420 },
+    { say: 'וְנַשְׁלִיכָה מִמֶּנּוּ עֲבֹתֵימוֹ', how: 'Just as hard, to the end', speed: -23, pitch: [0.3, 0.2, -1.3], volume: 12, pause: 0 },
+  ],
+  'Psalm 2:4': [
+    { say: 'יוֹשֵׁב בַּשָּׁמַיִם', how: 'Calm and high above it all', speed: -27, pitch: [0.2, 0.2, -1], volume: 3, pause: 260 },
+    { say: 'יִשְׂחָק', how: 'Slow and easy: God laughs', speed: -29, pitch: [0.2, 0, -2.1], volume: 5, pause: 560 },
+    { say: 'אֲדֹנָי יִלְעַג־לָמוֹ', how: 'Dry and unworried', speed: -27, pitch: [-0.1, -0.3, -1.6], volume: 0, pause: 0 },
+  ],
+  'Psalm 2:5': [
+    { say: 'אָז יְדַבֵּר אֵלֵימוֹ בְאַפּוֹ', how: 'Low and stern: the mood turns', speed: -28, pitch: [0, -0.4, -2.2], volume: 8, pause: 520 },
+    { say: 'וּבַחֲרוֹנוֹ יְבַהֲלֵמוֹ', how: 'Slow, loud and dark', speed: -29, pitch: [-0.1, -0.3, -1.8], volume: 13, pause: 0 },
+  ],
+  'Psalm 2:6': [
+    { say: 'וַאֲנִי', how: 'God speaks: slow and strong', speed: -29, pitch: [0.2, 0.2, -1], volume: 11, pause: 230 },
+    { say: 'נָסַכְתִּי מַלְכִּי', how: 'Firm: it’s already done', speed: -28, pitch: [0.5, 0.5, -0.8], volume: 14, pause: 480 },
+    { say: 'עַל־צִיּוֹן', how: 'The name, with weight', speed: -27, pitch: [0.3, 0.4, -1.2], volume: 8, pause: 220 },
+    { say: 'הַר־קָדְשִׁי', how: 'Firm, and comes down', speed: -24, pitch: [0, -0.3, -1.6], volume: 0, pause: 0 },
+  ],
+  'Psalm 2:7': [
+    { say: 'אֲסַפְּרָה אֶל חֹק', how: 'The king speaks: clear and steady', speed: -24, pitch: [0, 0, -1.1], volume: 2, pause: 580 },
+    { say: 'יְהוָה אָמַר אֵלַי', how: 'Plain telling, then a wait for what God says', speed: -20, pitch: [0, -0.1, -1.4], volume: 0, pause: 420 },
+    { say: 'בְּנִי אַתָּה', how: 'Slow and tender: my son', speed: -30, pitch: [0.1, 0.1, -1.3], volume: 4, pause: 480 },
+    { say: 'אֲנִי הַיּוֹם יְלִדְתִּיךָ', how: 'Gentle, and comes to rest', speed: -27, pitch: [0, 0, -1.4], volume: -2, pause: 0 },
+  ],
+  'Psalm 2:8': [
+    { say: 'שְׁאַל מִמֶּנִּי', how: 'Warm: an offer', speed: -26, pitch: [0.1, 0.2, -1], volume: 3, pause: 340 },
+    { say: 'וְאֶתְּנָה גוֹיִם', how: 'Fuller', speed: -25, pitch: [0.2, 0.3, -0.9], volume: 5, pause: 150 },
+    { say: 'נַחֲלָתֶךָ', how: 'Comes down', speed: -24, pitch: [0, -0.3, -1.6], volume: 0, pause: 500 },
+    { say: 'וַאֲחֻזָּתְךָ', how: 'Fuller again', speed: -26, pitch: [0.3, 0, -2.2], volume: 4, pause: 170 },
+    { say: 'אַפְסֵי־אָרֶץ', how: 'Slow and wide: to the ends of the earth', speed: -29, pitch: [0.1, 0, -1.6], volume: 4, pause: 0 },
+  ],
+  'Psalm 2:9': [
+    { say: 'תְּרֹעֵם בְּשֵׁבֶט בַּרְזֶל', how: 'Hard and loud: iron', speed: -26, pitch: [0.2, 0.2, -1.2], volume: 14, pause: 500 },
+    { say: 'כִּכְלִי יוֹצֵר', how: 'Lighter, for the clay', speed: -20, pitch: [0, -0.1, -1.4], volume: 0, pause: 190 },
+    { say: 'תְּנַפְּצֵם', how: 'Slow and hard: it shatters', speed: -29, pitch: [0, -0.2, -1.8], volume: 13, pause: 0 },
+  ],
+  'Psalm 2:10': [
+    { say: 'וְעַתָּה', how: 'Slow: now, listen', speed: -28, pitch: [0, 0, -1], volume: 3, pause: 300 },
+    { say: 'מְלָכִים הַשְׂכִּילוּ', how: 'Firm: a warning to kings', speed: -26, pitch: [0.2, 0.2, -1.2], volume: 9, pause: 520 },
+    { say: 'הִוָּסְרוּ שֹׁפְטֵי אָרֶץ', how: 'Firm, and comes down', speed: -27, pitch: [0, -0.2, -1.6], volume: 6, pause: 0 },
+  ],
+  'Psalm 2:11': [
+    { say: 'עִבְדוּ אֶת־יְהוָה בְּיִרְאָה', how: 'Slow and full of awe', speed: -28, pitch: [0, 0, -1.4], volume: 3, pause: 520 },
+    { say: 'וְגִילוּ בִּרְעָדָה', how: 'Glad, but quieter: with trembling', speed: -28, pitch: [0, -0.2, -1.7], volume: -3, pause: 0 },
+  ],
+  'Psalm 2:12': [
+    { say: 'נַשְּׁקוּ־בַר', how: 'Firm: a command', speed: -27, pitch: [0.2, 0.2, -1.1], volume: 9, pause: 280 },
+    { say: 'פֶּן־יֶאֱנַף', how: 'Lower: the warning', speed: -20, pitch: [0, -0.1, -1.4], volume: 0, pause: 150 },
+    { say: 'וְתֹאבְדוּ דֶרֶךְ', how: 'Lower still, for the way that’s lost', speed: -26, pitch: [-0.9, -1.2, -2], volume: -9, pause: 380 },
+    { say: 'כִּי־יִבְעַר כִּמְעַט אַפּוֹ', how: 'Stern, then a long wait', speed: -26, pitch: [0, -0.2, -1.5], volume: 7, pause: 700 },
+    { say: 'אַשְׁרֵי כָּל־חוֹסֵי בוֹ', how: 'Slow and warm: a blessing, to close', speed: -29, pitch: [0.1, 0.1, -1.8], volume: 4, pause: 0 },
   ],
 };

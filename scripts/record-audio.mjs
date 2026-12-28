@@ -552,10 +552,13 @@ const WORDS = {
   },
 };
 
+/** A word whose stress falls on an א or ע straight after another consonant (זַרְעוֹ, zar'o). Without its stress the voice skips the stop between them (zaro). */
+const STOPPED = /[^aeiouː.]\.ˈʔ/;
+
 /**
  * A verse's sounds: each word's from SOUNDS, a space apart, with a | between its halves. Empty if a word has none yet.
  * `given` is what the voice is given, when that's different: a word in GIVEN is given that (its spaces as +, so it
- * stays one word), and a word before a maqaf loses its stress.
+ * stays one word), and a word before a maqaf loses its stress, unless it's STOPPED.
  */
 function verseSounds(verse, soundsOf, givenFor) {
   // A word joined to the next by a maqaf (עַל־פְּנֵי) is said with it, without a stress of its own.
@@ -569,7 +572,7 @@ function verseSounds(verse, soundsOf, givenFor) {
   const said = join(() => {
     const { w, joined } = words[i++];
     const given = givenFor.get(w)?.replaceAll(' ', '+') ?? soundsOf.get(w);
-    return joined ? given.replaceAll('ˈ', '') : given;
+    return joined && !STOPPED.test(given) ? given.replaceAll('ˈ', '') : given;
   });
   return { sounds, given: said === sounds ? undefined : said };
 }
@@ -581,7 +584,7 @@ function directionOf(ref, text) {
   const wordsIn = (s) => nfc(s).split(/[ \u05BE]/).join(' ');
   if (wordsIn(phrases.map((p) => p.say).join(' ')) !== wordsIn(text)) throw new Error(`The phrases of ${ref} in scripts/verse-direction.mjs aren't the words of the verse`);
   // How it's put in words is for people, so rewording it doesn't record the verse again.
-  return phrases.map(({ say, speed, pitch, volume, pause }) => ({ say: nfc(say), speed, pitch, volume, pause }));
+  return phrases.map(({ say, speed, pitch, volume, pause, asks }) => ({ say: nfc(say), speed, pitch, volume, pause, ...(asks && { asks }) }));
 }
 
 async function load(path) {
@@ -642,13 +645,13 @@ function ssml({ text, sounds, given, verse, direction }) {
   if (direction) {
     let at = 0;
     const signed = (n) => (n < 0 ? `${n}` : `+${n}`);
-    const phrases = direction.map(({ say, speed, pitch, volume }, p) => {
+    const phrases = direction.map(({ say, speed, pitch, volume, asks }, p) => {
       const from = at;
       at += say.split(/[ \u05BE]/).length;
       const contour = pitch.map((st, i) => `(${Math.round((100 * i) / (pitch.length - 1))}%,${signed(st)}st)`).join(' ');
       const body = words.slice(from, at).map((w, i) => phoneme(w, from + i)).join(' ');
       // The comma makes the voice stop, for longer than asked: setPauses makes each pause as long as it should be.
-      return `<prosody rate="${signed(speed)}%" volume="${signed(volume)}%" contour="${contour}">${body}${p < direction.length - 1 ? ',' : '.'}</prosody>`;
+      return `<prosody rate="${signed(speed)}%" volume="${signed(volume)}%" contour="${contour}">${body}${p < direction.length - 1 ? ',' : asks ? '?' : '.'}</prosody>`;
     });
     return speak(phrases.join(' '));
   }
