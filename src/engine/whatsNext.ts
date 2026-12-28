@@ -70,7 +70,7 @@ export function whatsNext({ all, completed, rounds, lockOf, just, vocab = [] }: 
       ? { kind: 'round', lesson: did, left: Math.max(1, did.rounds.toComplete - rounds(did)) }
       : step && { kind: 'lesson', lesson: step };
 
-  const taken = (l: Lesson) => l === did || (first !== undefined && first.kind !== 'vocab' && l === first.lesson);
+  const taken = (l: Lesson) => l === did || (l === step && first?.kind === 'lesson');
   const practices = unlockedPractices(all, completed, rounds, lockOf).filter((l) => !taken(l));
   const reading = practices.filter((l) => nextVerses(l, rounds(l)).length > 0);
   // The furthest one first; any others only come up once every lesson is finished.
