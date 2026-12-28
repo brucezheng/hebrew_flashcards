@@ -479,11 +479,16 @@ describe('a line of a verse', () => {
   const first = verses(id)[0].phrases[0];
   const reads = first.words.map((w) => w.item.translit);
 
-  it('says how it went, and how each missed word reads', () => {
-    expect(line(first, reads).text).toBe('Correct Continue Enter');
+  it('says how it went, and how each missed word reads, to a screen reader only: the words on the page show it', () => {
+    const right = line(first, reads);
+    expect(right.text).toBe('Correct. Continue Enter');
     const missed = line(first, ['bereshit', 'bra', 'elhim']);
     expect(missed.result).toBe('missed');
-    expect(missed.text).toBe('Not quite בָּרָא is bara. אֱלֹהִים is elohim. Continue Enter');
+    expect(missed.text).toBe('Not quite. בָּרָא is bara. אֱלֹהִים is elohim. Continue Enter');
+    for (const shown of [right, missed]) {
+      expect(shown.html).not.toContain('sheet-head');
+      expect(shown.html).toContain('class="visually-hidden" data-testid="phrase-status"');
+    }
   });
 
   it('a missed word, tapped: to hear, its English, what was typed over how it reads, and why', () => {
@@ -500,6 +505,7 @@ describe('a line of a verse', () => {
   it('a near miss, tapped: Close!, and its note', () => {
     const look = line(first, ['bereshit', 'kara', 'elohim'], 1);
     expect(look.text).toMatch(/^Close!/);
+    expect(look.html).not.toContain('sheet-head');
     expect(look.has('word-mixup')).toBe(true);
     expect(look.pairs).toBe(1);
   });

@@ -196,7 +196,8 @@ export function WordQuestion({
       data-answer={word ? (full ? word.translit : splitTranslit(word)) : item.translit}
       data-question="word"
     >
-      <div className="card-front">
+      {/* Until it's read right, a word with a meaning keeps its room on a wide screen, so the box and its button don't move when it shows. */}
+      <div className={`card-front ${item.gloss && !right ? 'meaning-to-come' : ''}`}>
         <He className="quiz-word">{item.word}</He>
         {right && item.gloss && (
           <div className="card-meaning" data-testid="word-meaning" lang="en" aria-hidden="true">

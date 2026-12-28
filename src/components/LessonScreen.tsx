@@ -1268,6 +1268,7 @@ export function TypedQuestionCard({
         {answered && <PlayButton text={item.hebrewName} />}
       </div>
       <TranslitAnswer
+        saysTyped
         answer={answer}
         right={right}
         specials={specials}
@@ -1355,6 +1356,7 @@ export function SyllableQuestionCard({
         <He className="quiz-glyph">{s.form}</He>
       </div>
       <TranslitAnswer
+        saysTyped
         answer={answer}
         right={right}
         specials={specials}
@@ -1454,6 +1456,7 @@ export function SoundCheckCard({
         </p>
       )}
       <TranslitAnswer
+        saysTyped
         answer={answer}
         right={right}
         specials={specials}

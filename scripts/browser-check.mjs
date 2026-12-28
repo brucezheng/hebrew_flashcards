@@ -596,6 +596,9 @@ await page.keyboard.press('Enter');
 let asked = 0;
 let cameBack = false;
 let translitShot = false;
+let placeChecked = false;
+/** Where something is on the page, and how big. */
+const placeOf = (selector) => page.locator(selector).evaluate((el) => Object.values(el.getBoundingClientRect().toJSON()).slice(0, 4).map(Math.round).join(' '));
 while (!(await page.isVisible('[data-testid=lesson-done]')) && asked < 40) {
   q = await quiz();
   asked++;
@@ -607,7 +610,12 @@ while (!(await page.isVisible('[data-testid=lesson-done]')) && asked < 40) {
   if (q.direction === 'translit') {
     // Typed, like Sight Reading: Enter checks, Enter again continues.
     await page.fill('[data-testid=word-input]', await page.getAttribute('.question', 'data-translit'));
+    const [box, button] = [await placeOf('.word-entry'), await placeOf('.word-form > .wide')];
     await page.keyboard.press('Enter');
+    if (!placeChecked) {
+      placeChecked = true;
+      check((await placeOf('.sheet-head')) === box && (await placeOf('[data-testid=continue]')) === button, 'wide screen: after a typed answer, the head is where the answer box was and Continue where Check was');
+    }
   } else {
     await page.keyboard.press(String(q.options.indexOf(q.answer) + 1));
   }

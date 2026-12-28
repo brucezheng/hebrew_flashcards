@@ -7,6 +7,7 @@ import { normalizeAnswer, readingsOf, shownReadings, type MixUp, type WordLetter
 import { He } from './Hebrew';
 import { CheckIcon, FeedbackSheet, YoursLabel, type Feedback } from './Question';
 import { isTabbedButton, isTypingTarget } from './StudySession';
+import { useInPage } from './usePinned';
 
 interface Props {
   /** The answer as submitted; null while still typing. */
@@ -46,6 +47,8 @@ interface Props {
    * all in the sheet (FeedbackSheet), which has the way on.
    */
   feedback: Feedback | undefined;
+  /** The feedback says what was typed itself ("you typed m"), so a wide screen doesn't add it as the sheet's first line. */
+  saysTyped?: boolean;
 }
 
 /** How many characters fit in the middle of a phone's box, with "Your answer" beside them. */
@@ -55,7 +58,7 @@ const ROOM = 10;
  * A box to type a transliteration in. Enter checks, then Enter again
  * continues. Give it a new `key` for each question, so it starts empty.
  */
-export function TranslitAnswer({ answer, right, specials, het = false, sendBack, tooLong, longNote = 'quiz.letter-long', onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit, feedback }: Props) {
+export function TranslitAnswer({ answer, right, specials, het = false, sendBack, tooLong, longNote = 'quiz.letter-long', onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit, feedback, saysTyped = false }: Props) {
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<ReactNode | null>(null);
   /** Showing the tip that x types ẖ. */
@@ -64,6 +67,8 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
   const answered = answer !== null;
+  /** On a wide screen, once answered, the sheet's head stands where the box was. */
+  const inPage = useInPage();
   const long = !answered && !!tooLong?.(typed);
   /** A miss stays in the box, marked as theirs. ("I don't know" leaves it empty: nothing to mark.) */
   const yours = !right && !!answer;
@@ -153,7 +158,8 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
 
   return (
     <>
-      <form className="word-form" onSubmit={submit}>
+      {/* Once answered, a wide screen shows the sheet's head in the box's place (.word-form.answered in styles.css). */}
+      <form className={`word-form ${answered ? 'answered' : ''}`} onSubmit={submit}>
         {/* The box, with the keys for ' and ẖ beside it, as in the reading practice. */}
         <div className="word-entry">
           <input
@@ -232,7 +238,18 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
           {note}
         </div>
       )}
-      {feedback && <FeedbackSheet {...feedback} aside={tip} onContinue={onContinue} continueLabel={continueLabel} />}
+      {feedback && (
+        <FeedbackSheet {...feedback} aside={tip} onContinue={onContinue} continueLabel={continueLabel}>
+          {/* The box isn't on a wide screen any more, so a miss is the sheet's first line, marked as it was in the box. The box still says it to a screen reader. */}
+          {inPage && yours && !saysTyped && (
+            <p className="answer-box yours sheet-typed" dir="ltr" lang="en" data-testid="sheet-typed" aria-hidden="true">
+              <span>{answer}</span>
+              <YoursLabel />
+            </p>
+          )}
+          {feedback.children}
+        </FeedbackSheet>
+      )}
     </>
   );
 }
