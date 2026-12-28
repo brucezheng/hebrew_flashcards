@@ -4484,6 +4484,14 @@ button.link.give-up {
   }
 }
 
+/* Three (Long, Short, Extra-short) go in a row once "Extra-short" has room for "Your answer" beside it. */
+@media (min-width: 700px) {
+  .options:has(> .option:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+}
+
 .option {
   display: flex;
   align-items: center;
