@@ -35,9 +35,9 @@ import { englishOwners, MAQAF } from '../../engine/phraseReading';
 import { shuffle } from '../../engine/srs';
 import { RichText } from '../../copy/Markdown';
 import { protoCopy } from './copy';
-import { useTranslitShown } from './translit';
+import { SayPill, useTranslitShown } from './translit';
 import { dayVerse, firstLesson, sayLine, type DayVerse } from './dayVerse';
-import { VocabCard, WordGrid, WordTile } from './VocabCard';
+import { VocabCard } from './VocabCard';
 import { wordById, type LearnedWord } from './words';
 
 const copy = (key: string) => protoCopy('verse', key).text.trim();
@@ -223,7 +223,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
       } else if (sheet && !right && /^[1-9]$/.test(e.key) && options[Number(e.key) - 1]) {
         e.preventDefault();
         pick(options[Number(e.key) - 1].i);
-      } else if (e.key.toLowerCase() === 's' && !closer) {
+      } else if (e.key.toLowerCase() === 's' && !closer && ending === 'no') {
         e.preventDefault();
         play();
       }
@@ -389,6 +389,21 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
   );
 }
 
+/** The word the verse gave them: a card as wide as the streak's above it, with what the word means and a way to hear it. */
+function CollectedWord({ word }: { word: LearnedWord }) {
+  const facts = word.facts.join(' · ');
+  return (
+    <div className="votd-got" data-testid="votd-got">
+      <He className="votd-got-he">{word.hebrew}</He>
+      <div className="votd-got-means">
+        <p className="vocab-card-meaning">{word.meaning}</p>
+        <p className="vocab-card-facts">{facts[0].toUpperCase() + facts.slice(1)}</p>
+      </div>
+      <SayPill word={word} />
+    </div>
+  );
+}
+
 /** The parts of the page the verse ends on, in the order they come in. The page keeps the ones before. */
 type Step = 'streak' | 'word' | 'next';
 
@@ -422,7 +437,13 @@ function VerseComplete({ reference, word, onLearn, onWhatsNext }: { reference: s
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Enter on something focused already presses it.
-      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || step === 'next' || (e.target instanceof HTMLElement && e.target.closest('input, textarea, select'))) return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof HTMLElement && e.target.closest('input, textarea, select'))) return;
+      if (word && step !== 'streak' && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        speaker.speak(word.hebrew);
+        return;
+      }
+      if (step === 'next') return;
       if (e.key !== 'ArrowRight' && (e.key !== 'Enter' || (e.target instanceof HTMLElement && e.target.closest('a, button')))) return;
       e.preventDefault();
       forward();
@@ -449,9 +470,7 @@ function VerseComplete({ reference, word, onLearn, onWhatsNext }: { reference: s
       {word && step !== 'streak' && (
         <div className="votd-part" data-testid="votd-collected" ref={step === 'word' ? latest : undefined}>
           <h3>{copy('collected-head')}</h3>
-          <WordGrid>
-            <WordTile word={word} level="new" meaning />
-          </WordGrid>
+          <CollectedWord word={word} />
           {step === 'word' && nextButton}
         </div>
       )}
