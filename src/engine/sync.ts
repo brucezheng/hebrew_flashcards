@@ -1,11 +1,10 @@
 // Merging progress between devices. Pure functions; the Firebase wiring is in
-// src/cloud/. Each card (and the settings object) carries an updatedAt
-// timestamp, and for each one the newer side wins; so does each practice record
-// (with its reading totals: the newer record has every round the older one has).
+// src/cloud/. The settings object carries an updatedAt timestamp, and the
+// newer side wins; so does each practice record (with its reading totals: the
+// newer record has every round the older one has).
 // A lesson finished on either side counts as finished, the higher onboarding
 // version wins, and the session logs merge into one (see mergeSessions).
 
-import type { CardState, Progress } from './srs';
 import {
   DEFAULT_SETTINGS,
   type LessonProgress,
@@ -19,9 +18,12 @@ import { legacySessions, mergeSessions, missingSessions, type SessionLog } from 
 import { parseStreak, type StreakRecord } from './streak';
 import { parseReadingTotals } from './words';
 
-/** What is stored in the cloud: the same shape as SavedState, possibly partial. */
+/**
+ * What is stored in the cloud: the same shape as SavedState, possibly partial.
+ * Documents written before the flashcard decks were removed also have
+ * `progress`, their cards' schedule, which is no longer read.
+ */
 export interface RemoteState {
-  progress: Progress;
   /** Absent in documents written before lessons existed. */
   lessons?: LessonProgress;
   /** Absent until a practice round has been synced. */
@@ -36,21 +38,13 @@ export interface RemoteState {
   sessions?: SessionLog;
 }
 
-const stamp = (s: CardState | PracticeRecord | undefined) => s?.updatedAt ?? 0;
+const stamp = (s: PracticeRecord | undefined) => s?.updatedAt ?? 0;
 
 /**
  * Bring remote changes into local state. Returns `local` itself (same object)
  * when nothing remote is newer, so callers can skip re-rendering.
  */
 export function mergeRemote(local: SavedState, remote: RemoteState): SavedState {
-  let progress: Progress | null = null;
-  for (const [id, r] of Object.entries(remote.progress)) {
-    const l = local.progress[id];
-    if (!l || stamp(r) > stamp(l)) {
-      progress ??= { ...local.progress };
-      progress[id] = r;
-    }
-  }
   let lessons: LessonProgress | null = null;
   for (const [id, r] of Object.entries(remote.lessons ?? {})) {
     if (!local.lessons[id]) {
@@ -69,10 +63,9 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
   const remoteSettingsNewer = !!remote.settings && (remote.settingsUpdatedAt ?? 0) > local.settingsUpdatedAt;
   const sessions = mergeSessions(mergeSessions(local.sessions, remote.sessions ?? {}), legacySessions(remote.streak ?? null));
   const sessionsChanged = sessions !== local.sessions;
-  if (!progress && !lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer && !sessionsChanged) return local;
+  if (!lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer && !sessionsChanged) return local;
   return {
     onboarding: remoteOnboardingNewer ? remote.onboarding! : local.onboarding,
-    progress: progress ?? local.progress,
     lessons: lessons ?? local.lessons,
     practice: practice ?? local.practice,
     settings: remoteSettingsNewer ? { ...DEFAULT_SETTINGS, ...remote.settings } : local.settings,
@@ -83,15 +76,6 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
 
 /** The local changes the remote user document doesn't have yet, or null if there are none. Sessions go elsewhere: see sessionChanges. */
 export function localChanges(local: SavedState, remote: RemoteState): RemoteState | null {
-  const progress: Progress = {};
-  let any = false;
-  for (const [id, l] of Object.entries(local.progress)) {
-    const r = remote.progress[id];
-    if (!r || stamp(l) > stamp(r)) {
-      progress[id] = l;
-      any = true;
-    }
-  }
   const lessons: LessonProgress = {};
   let anyLessons = false;
   for (const [id, l] of Object.entries(local.lessons)) {
@@ -110,8 +94,8 @@ export function localChanges(local: SavedState, remote: RemoteState): RemoteStat
   }
   const onboardingNewer = !!local.onboarding && local.onboarding.version > (remote.onboarding?.version ?? 0);
   const settingsNewer = local.settingsUpdatedAt > (remote.settingsUpdatedAt ?? 0);
-  if (!any && !anyLessons && !anyPractice && !onboardingNewer && !settingsNewer) return null;
-  const changes: RemoteState = { progress };
+  if (!anyLessons && !anyPractice && !onboardingNewer && !settingsNewer) return null;
+  const changes: RemoteState = {};
   if (anyLessons) changes.lessons = lessons;
   if (anyPractice) changes.practice = practice;
   if (onboardingNewer) changes.onboarding = local.onboarding!;
@@ -139,26 +123,10 @@ function isPracticeRecord(v: unknown): v is PracticeRecord {
   );
 }
 
-function isCardState(v: unknown): v is CardState {
-  const s = v as CardState;
-  return (
-    typeof s === 'object' &&
-    s !== null &&
-    typeof s.box === 'number' &&
-    typeof s.due === 'number' &&
-    typeof s.reps === 'number' &&
-    typeof s.lapses === 'number'
-  );
-}
-
 /** Validate a cloud document; malformed entries are dropped. */
 export function parseRemote(data: unknown): RemoteState {
   const d = (data ?? {}) as Record<string, unknown>;
-  const progress: Progress = {};
-  if (typeof d.progress === 'object' && d.progress !== null) {
-    for (const [id, v] of Object.entries(d.progress)) if (isCardState(v)) progress[id] = v;
-  }
-  const out: RemoteState = { progress };
+  const out: RemoteState = {};
   if (typeof d.lessons === 'object' && d.lessons !== null) {
     const lessons: LessonProgress = {};
     for (const [id, v] of Object.entries(d.lessons)) {
