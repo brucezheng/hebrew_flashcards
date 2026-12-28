@@ -18,7 +18,7 @@ import { Link } from '../router/router';
 import { He } from './Hebrew';
 import { HomeCard, roundsStatus } from './Home';
 import { PracticeTarget } from './PracticeTarget';
-import { isTypingTarget } from './StudySession';
+import { isTypingTarget } from './keys';
 
 const text = (key: UiKey) => ui(key).text.trim();
 
