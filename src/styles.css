@@ -1,4 +1,6 @@
 :root {
+  /* How wide the main button is where there's room (.wide and .lesson-foot-row). */
+  --main-button: 18rem;
   --bg: #f8f6f1;
   --surface: #ffffff;
   --surface-2: #f0ede6;
@@ -4088,9 +4090,17 @@ button.link.give-up {
   margin-top: 1rem;
 }
 
+/* The one button to press: the whole width on a phone, and in the middle of a wider page, where all of it would be a bar. */
 .wide {
   width: 100%;
   padding: 0.8rem;
+}
+
+@media (min-width: 521px) {
+  .wide {
+    width: min(100%, var(--main-button));
+    margin-inline: auto;
+  }
 }
 
 .grades {
@@ -4730,6 +4740,19 @@ button.link.give-up {
 /* The way on takes the rest of the row, or one of its own when there isn't much left. */
 .lesson-foot-row .primary {
   flex: 1 1 10rem;
+}
+
+/* On a wide screen they're in the middle, the way on as wide as a question's Check and Continue. */
+@media (min-width: 521px) {
+  .lesson-foot-row {
+    justify-content: center;
+  }
+
+  .lesson-foot-row .primary {
+    flex: none;
+    min-width: var(--main-button);
+    max-width: 100%;
+  }
 }
 
 /* ---------- Daily streak ---------- */
