@@ -791,7 +791,7 @@ const SOUNDS = {
   'נִהְיָתָה': 'nih.ˈja.ta',
   'וְכָמֹהוּ': 've.xa.ˈmo.hu',
   'תֹסִף': 'to.ˈsif',
-  'וְכָכָה': 've.xa.ˈxa',
+  'וְכָכָה': 've.ˈxa.xa',
   'תֹּאכְלוּ': 'to.xe.ˈlu',
   'מָתְנֵיכֶם': 'mot.ne.ˈxem',
   'חֲגֻרִים': 'xa.gu.ˈʁim',
@@ -812,7 +812,7 @@ const SOUNDS = {
   'בַּשָּׁנָה': 'ba.ʃa.ˈna',
   'וַיָּשָׁב': 'va.ˈja.ʃov',
   'מֹשֶׁה': 'mo.ˈʃe',
-  'אָנָּא': 'ˈʔa.na',
+  'אָנָּא': 'ʔa.ˈna',
   'חָטָא': 'xa.ˈta',
   'הָעָם': 'ha.ˈʔam',
   'חֲטָאָה': 'xa.ta.ˈʔa',
@@ -991,6 +991,8 @@ const SOUNDS = {
   'תַּנִּין': 'ta.ˈnin',
   'תָשִׂים': 'ta.ˈsim',
   'מִשְׁמָר': 'miʃ.ˈmaʁ',
+  // A word said differently in one verse than in others that spell it the same: here at the end of the verse, which moves its stress back.
+  'Genesis 24:34 אָנֹכִי': 'ʔa.ˈno.xi',
   // The vocab words themselves, where no verse has them in the same form.
   'עַתָּה': 'ʔa.ˈta',
   'מִן': 'ˈmin',
@@ -1124,14 +1126,16 @@ function verseSounds(verse, soundsOf, givenFor) {
   // A word joined to the next by a maqaf (עַל־פְּנֵי) is said with it, without a stress of its own.
   const halves = verse.halves.map((half) => half.flatMap((p) => nfc(p.he).trim().split(/\s+/).flatMap((token) => token.split('\u05BE').map((w, i, all) => ({ w, joined: i < all.length - 1 })))));
   const words = halves.flat().map(({ w, joined }) => ({ w: w.replaceAll('\u05C7', '\u05B8'), joined }));
-  if (words.some(({ w }) => !soundsOf.has(w))) return {};
+  // A word can have sounds of its own in one verse ('Genesis 24:34 אָנֹכִי').
+  const soundOf = (w) => soundsOf.get(`${verse.ref} ${w}`) ?? soundsOf.get(w);
+  if (words.some(({ w }) => !soundOf(w))) return {};
   const join = (each) => halves.map((half) => half.map(each).join(' ')).join(' | ');
   let i = 0;
-  const sounds = join(() => soundsOf.get(words[i++].w));
+  const sounds = join(() => soundOf(words[i++].w));
   i = 0;
   const said = join(() => {
     const { w, joined } = words[i++];
-    const given = givenFor.get(w)?.replaceAll(' ', '+') ?? soundsOf.get(w);
+    const given = givenFor.get(w)?.replaceAll(' ', '+') ?? soundOf(w);
     return joined && !STOPPED.test(given) ? given.replaceAll('ˈ', '') : given;
   });
   return { sounds, given: said === sounds ? undefined : said };

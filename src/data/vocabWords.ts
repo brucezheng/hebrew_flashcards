@@ -2,7 +2,8 @@ import type { VerseText } from '../engine/types';
 
 // The words the app launches with as vocabulary, and the verses that show them in use.
 //
-// Each word is in the form its card shows: a noun on its own, a verb as "he did".
+// Each word is in the form its card shows: a noun on its own, a verb as "he did". יָחַל `yaẖal`
+// is the dictionary's form, which the Bible itself never uses: there it's always another stem.
 // `verse` is where a learner meets it: a verse one of the reading practices reads
 // (src/data/phrases.ts, src/data/psalmPhrases.ts), or one of VOCAB_VERSES below. A word
 // with no verse is collected from a lesson. Both are recorded (scripts/record-audio.mjs).
