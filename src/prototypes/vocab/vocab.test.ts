@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import manifest from '../../../public/audio/manifest.json';
 import { PHRASE_VERSES } from '../../data/phrases';
-import { nfc } from '../../engine/hebrew';
+import { nfc, stripPoints } from '../../engine/hebrew';
 import { asInText, verseText as textOf } from '../../engine/phraseReading';
 import { parseTrueFalse } from '../../engine/quiz';
 import { isRight } from '../../engine/words';
 import { protoCopy, protoCopyIf } from './copy';
+import { stepsOf } from './RoleSteps';
 import { lessonsIn, buildCourse } from '../../engine/lessons';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
@@ -100,6 +101,43 @@ describe('vocab prototype: verses', () => {
     // Asked for by its meaning, so nothing else in the verse can mean the same.
     const senses = [word.meaning, ...found.map((w) => w.meaning)];
     expect(word.verse.words.filter((w) => senses.includes(w.meaning))).toEqual(found);
+  });
+});
+
+describe('vocab prototype: lesson pages', () => {
+  const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-genesis-1')!;
+  const translitOf = new Map((lesson as { words: { word: string; translit: string }[] }).words.map((w) => [asInText(w.word), w.translit]));
+  const paged = LESSONS.filter((l) => l.page);
+
+  it('has a page for et, in place of a video', () => {
+    expect(paged.map((l) => l.word.id)).toEqual(['et']);
+    for (const l of paged) expect(l.video).toBeUndefined();
+  });
+
+  it.each(paged.map((l) => [l.word.id, l] as const))('shows %s in phrases as their verses have them, and has the copy it asks for', (id, l) => {
+    for (const block of l.page!) {
+      if ('copy' in block) {
+        expect(protoCopy(id, block.copy).text.trim(), block.copy).toBeTruthy();
+        continue;
+      }
+      if ('englishSteps' in block) {
+        // Plain, then the verb, the subject and the object, then swapped round.
+        expect(stepsOf(protoCopy(id, block.englishSteps))).toHaveLength(5);
+        continue;
+      }
+      const { reference, words, english } = block.phrase;
+      const text = PHRASE_VERSES.find((v) => v.ref === reference)!;
+      const phrase = nfc(words.map((w, i) => w.hebrew + (i === words.length - 1 ? '' : w.joined ? '־' : ' ')).join(''));
+      expect(textOf(text), reference).toContain(phrase);
+      for (const w of words) expect(w.translit, w.hebrew).toBe(translitOf.get(asInText(w.hebrew)));
+      // Each part the Hebrew colors is colored in the English too, but the marker, which has no English.
+      const roles = (list: { role?: string }[]) => new Set(list.map((w) => w.role).filter((r) => r && r !== 'marker'));
+      expect(roles(english)).toEqual(roles(words));
+      // The marker is אֵת, however it's spelled there.
+      for (const w of words.filter((w) => w.role === 'marker')) expect(stripPoints(w.hebrew).endsWith('את')).toBe(true);
+      // Stepped through: plain, then a step for each part.
+      if (block.steps) expect(stepsOf(protoCopy(id, block.steps))).toHaveLength(new Set(words.map((w) => w.role).filter(Boolean)).size + 1);
+    }
   });
 });
 

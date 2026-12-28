@@ -120,6 +120,10 @@ Word lesson
 
 Watch
 
+## step-learn
+
+Learn
+
 ## step-meet
 
 Meet the word
@@ -263,3 +267,19 @@ Long, with everything
 ## collected-status
 
 Collected in the verse of the day, and ready to learn.
+
+## role-subject
+
+subject
+
+## role-verb
+
+verb
+
+## role-object
+
+object
+
+## role-marker
+
+marks the object

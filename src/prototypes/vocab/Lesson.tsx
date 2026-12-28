@@ -1,8 +1,8 @@
 // A word lesson's screens (WordLesson in words.ts): BibleProject's video, if
-// there's one on the word, then the word's card, then a few questions, then the
-// end. A lesson with no video starts at its card, with its intro over it, if
-// it has one: most don't, as the card says it all. Each
-// lesson's copy is src/content/prototypes/<word id>.md.
+// there's one on the word, or a page that teaches it (`page`), then the word's
+// card, then a few questions, then the end. A lesson with neither starts at its
+// card, with its intro over it, if it has one: most don't, as the card says it
+// all. Each lesson's copy is src/content/prototypes/<word id>.md.
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { speaker } from '../../audio/speaker';
@@ -17,6 +17,7 @@ import type { StreakChange, StreakState } from '../../engine/streak';
 import { protoCopy } from './copy';
 import { Questions } from './Practice';
 import { learn, levelOf, whenDue, type Reading, type VocabState } from './store';
+import { EnglishOrderSteps, RolePhraseFigure } from './RoleSteps';
 import { SayPill } from './translit';
 import { Video } from './Video';
 import { VocabCard, WordRow } from './VocabCard';
@@ -29,7 +30,8 @@ export const LESSON_STEPS = ['', 'card', 'practice', 'done'] as const;
 export type LessonStep = (typeof LESSON_STEPS)[number];
 
 /** A lesson's parts, as its progress bar names them. */
-const partsOf = (lesson: WordLesson) => (lesson.video ? (['watch', 'meet', 'practice'] as const) : (['meet', 'practice'] as const));
+type Part = 'watch' | 'learn' | 'meet' | 'practice';
+const partsOf = (lesson: WordLesson): Part[] => [...(lesson.video ? (['watch'] as const) : lesson.page ? (['learn'] as const) : []), 'meet', 'practice'];
 
 interface Props {
   lesson: WordLesson;
@@ -75,9 +77,32 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
         <LessonNav onBack={onHome} onNext={() => onStep('card')} next="Next: the word" hint={!watched && !learned && !unplayable && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
       </div>
     );
+  if (step === '' && lesson.page)
+    return (
+      <div className="lesson vocab-lesson vocab-page" data-testid="vocab-page" data-word={word.id}>
+        <LessonTop lesson={lesson} part="learn" />
+        <div className="vocab-lesson-hero">
+          <h2>
+            <He>{word.hebrew}</He>
+          </h2>
+          <SayPill word={word} />
+        </div>
+        <Intro word={word.id} />
+        {lesson.page.map((block, i) =>
+          'copy' in block ? (
+            <Markdown key={i} copy={copy(block.copy)} className="prose" />
+          ) : 'englishSteps' in block ? (
+            <EnglishOrderSteps key={i} copy={copy(block.englishSteps)} />
+          ) : (
+            <RolePhraseFigure key={i} phrase={block.phrase} steps={block.steps ? copy(block.steps) : undefined} />
+          ),
+        )}
+        <LessonNav onBack={onHome} onNext={() => onStep('card')} next="Next: the word" />
+      </div>
+    );
   if (step === '' || step === 'card')
     return (
-      <MeetWord key={word.id} lesson={lesson} level={levelOf(state, word.id)} due={due} autoPlay={autoPlay} onBack={lesson.video ? () => onStep('') : onHome} onNext={() => onStep('practice')} />
+      <MeetWord key={word.id} lesson={lesson} level={levelOf(state, word.id)} due={due} autoPlay={autoPlay} onBack={lesson.video || lesson.page ? () => onStep('') : onHome} onNext={() => onStep('practice')} />
     );
   if (step === 'practice')
     return (
@@ -103,7 +128,7 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
       <StreakUp state={streak} change={streakUp} />
       <section className="done-part">
         <h3>{vocab('in-your-words').text}</h3>
-        <WordRow word={word} note={due && vocab('next-review').text.trim().replace('{when}', due)} />
+        <WordRow word={word} level={levelOf(state, word.id)} note={due && vocab('next-review').text.trim().replace('{when}', due)} />
       </section>
       {whatsNext({ again: { label: ui('done.repeat-lesson').text.trim(), onAgain: () => onStep('') } })}
     </div>
@@ -111,8 +136,8 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
 }
 
 /** The top of a lesson's page: a segment for each of its parts, and which one this is (as a lesson's pages have in the app). */
-function LessonTop({ lesson, part }: { lesson: WordLesson; part: 'watch' | 'meet' | 'practice' }) {
-  const parts: readonly string[] = partsOf(lesson);
+function LessonTop({ lesson, part }: { lesson: WordLesson; part: Part }) {
+  const parts = partsOf(lesson);
   const at = parts.indexOf(part) + 1;
   return <LessonProgress at={at} parts={parts.length} name={vocab(`step-${part}`).text.trim()} count={`part ${at} of ${parts.length}`} lesson={vocab('lesson-name').text.trim()} />;
 }
@@ -138,7 +163,7 @@ function MeetWord({ lesson, level, due, autoPlay, onBack, onNext }: { lesson: Wo
   return (
     <div className="lesson vocab-lesson" data-testid="vocab-card" data-word={word.id}>
       <LessonTop lesson={lesson} part="meet" />
-      {!lesson.video && <Intro word={word.id} />}
+      {!lesson.video && !lesson.page && <Intro word={word.id} />}
       <VocabCard word={word} level={level} due={due} />
       <LessonNav onBack={onBack} onNext={onNext} next="Next: practice" />
     </div>

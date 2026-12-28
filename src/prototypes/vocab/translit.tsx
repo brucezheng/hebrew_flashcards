@@ -36,6 +36,7 @@ export function SayPill({ word }: { word: Pick<VocabWord, 'hebrew' | 'translit'>
 /**
  * A Hebrew word with its transliteration right under it, while the learner
  * needs it. `gloss`: what it means, under that, as a word of a card's verse has.
+ * `mark`: the word being learned, in blue.
  */
 export function Glossed({ hebrew, translit, gloss, mark = false, saying = false }: { hebrew: string; translit: string; gloss?: string; mark?: boolean; saying?: boolean }) {
   const shown = useTranslitShown();
@@ -67,7 +68,7 @@ export function joinedRuns(words: Verse['words']): number[][] {
 }
 
 /** Under a word of a verse that has no English word of its own (אֵת). */
-const NO_ENGLISH = '–';
+export const NO_ENGLISH = '–';
 
 /** A piece of the English without the punctuation around it: "light" in "light,'". */
 const PIECE = /^(\W*)(.*?)(\W*)$/;
