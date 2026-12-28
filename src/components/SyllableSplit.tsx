@@ -6,8 +6,8 @@
 // between each two. Tapping a gap (or its number key) splits the word there.
 // It's laid out like Sight Reading: the word is in a box where the text box
 // goes, which stays as it was split after Check, green with a check when it's
-// right and marked "Your answer" when it isn't. The feedback is in the sheet at
-// the foot of the screen (Question.tsx). It shows the letters
+// right and marked "Your answer" when it isn't. The feedback is in the sheet
+// (Question.tsx). It shows the letters
 // with a mark at each split, right, extra or missing, and says why each one
 // that's off is off (src/engine/syllables.ts). "I don't know" shows the splits.
 // A missed word comes back a few words later. Nothing is counted but how far
@@ -131,20 +131,6 @@ const SaidSheva = ({ translit }: { translit: string }) => (
  */
 export const ownKey = (e: KeyboardEvent, answers?: string) =>
   e.target instanceof HTMLButtonElement && !(e.key === 'Enter' && answers && e.target.matches(answers)) && e.target.matches(':focus-visible');
-
-/** The number keys a question takes, for the keys hint: 1–4, or just 1. */
-function NumberKeys({ last }: { last: number }) {
-  return (
-    <>
-      <kbd>1</kbd>
-      {last > 1 && (
-        <>
-          –<kbd>{Math.min(9, last)}</kbd>
-        </>
-      )}
-    </>
-  );
-}
 
 /** Where a question is: being answered, checked, or shown after "I don't know". */
 type Phase = 'asking' | 'checked' | 'shown';
@@ -476,9 +462,6 @@ export function SyllableSplitSession({
         )}
         {phase !== 'asking' && <SplitResult word={word} picked={picked} phase={phase} onContinue={proceed} />}
       </Question>
-      <p className="keys-hint">
-        <NumberKeys last={places.length} /> split · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
-      </p>
     </QuestionRun>
   );
 }
@@ -623,9 +606,6 @@ export function OpenClosedSession({ title, words, header, onFinish }: { title: s
         {asking && <AnswerButtons canCheck={allMarked} onCheck={check} onGiveUp={giveUp} />}
         {phase !== 'asking' && <OpenClosedResult word={word} marked={marked as boolean[]} phase={phase} onContinue={proceed} />}
       </Question>
-      <p className="keys-hint">
-        <NumberKeys last={syllables.length} /> switch · <kbd>o</kbd> open · <kbd>c</kbd> closed · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
-      </p>
     </QuestionRun>
   );
 }

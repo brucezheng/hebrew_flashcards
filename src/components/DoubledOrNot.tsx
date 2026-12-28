@@ -2,8 +2,8 @@
 // (PageExercise 'sheva'): a word with one of its letters highlighted, and a
 // question about it with two answers: whether its dagesh doubles it, yes or no,
 // or whether its Sheva is said, vocal or silent. A tap (or 1 and 2, or each
-// answer's first letter) answers right away. The feedback, in the sheet at the
-// foot of the screen (Question.tsx), says how the word splits and why. A missed
+// answer's first letter) answers right away. The feedback, in the sheet
+// (Question.tsx), says how the word splits and why. A missed
 // word comes back a few words later.
 
 import { useEffect, useState, type ReactNode } from 'react';
@@ -137,9 +137,6 @@ function LetterQuestionSession<Q extends LetterQuestion>({ title, questions, hea
           <LetterQuestionResult asking={kind} question={question} answer={answer} onContinue={proceed} />
         )}
       </Question>
-      <p className="keys-hint">
-        <kbd>1</kbd> {kind.answers[0].toLowerCase()} · <kbd>2</kbd> {kind.answers[1].toLowerCase()} · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
-      </p>
     </QuestionRun>
   );
 }

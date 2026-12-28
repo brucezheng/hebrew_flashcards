@@ -43,7 +43,7 @@ interface Props {
   onExit: () => void;
   /**
    * What to say about the answer, once there is one (undefined until then). It's
-   * all in the sheet at the foot of the screen, which has the way on.
+   * all in the sheet (FeedbackSheet), which has the way on.
    */
   feedback: Feedback | undefined;
 }

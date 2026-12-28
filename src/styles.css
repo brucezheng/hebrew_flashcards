@@ -4394,17 +4394,14 @@ button.link.give-up {
   box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
 }
 
-/* Past a phone's width it's a card as wide as the questions, just off the foot of the window. */
-@media (min-width: 521px) {
-  .sheet {
-    bottom: calc(var(--covered, 0px) + 0.75rem);
-    width: min(var(--question-width, 30rem), 760px - 32px, 100% - 32px);
-    margin-inline: auto;
-    padding-bottom: 1rem;
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    box-shadow: 0 4px 24px rgb(0 0 0 / 0.12);
-  }
+/* Past a phone's width it isn't pinned: it's a card in the page, right under the answers and as wide as they are (SHEET_IN_PAGE in Question.tsx). */
+.sheet.in-page {
+  max-height: none;
+  margin-top: 0.5rem;
+  padding-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
 }
 
 @media (prefers-reduced-motion: no-preference) {
