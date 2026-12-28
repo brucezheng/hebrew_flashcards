@@ -8889,7 +8889,7 @@ button.phrase-piece.lit:hover {
 
 .phrase-verse-en {
   margin: 0.8rem 0 0;
-  font-size: clamp(1.05rem, 4.2vw, 1.25rem);
+  font-size: clamp(1.15rem, 5vw, 1.4rem);
   line-height: 1.45;
   color: var(--muted);
   text-wrap: balance;
@@ -8966,6 +8966,10 @@ button.phrase-piece.lit:hover {
 
   .phrase-verse-he {
     font-size: 2.75rem;
+  }
+
+  .phrase-verse-en {
+    font-size: 1.5rem;
   }
 
   .phrase-line {
