@@ -235,8 +235,13 @@ button.vocab-row {
   margin: 0;
 }
 
+.vocab-video-text h3 {
+  margin: 0.75rem 0 0;
+  font-size: 0.95rem;
+}
+
 .vocab-video-text .vocab-video-description {
-  margin-top: 0.5rem;
+  margin-top: 0.15rem;
   font-size: 0.95rem;
   color: var(--muted);
 }
