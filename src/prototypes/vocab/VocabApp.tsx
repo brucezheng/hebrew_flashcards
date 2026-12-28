@@ -10,7 +10,7 @@
 //   /prototype/vocab/elohim/practice   The questions
 //   /prototype/vocab/elohim/done       The end
 //   /prototype/vocab/review            The review
-//   /prototype/vocab/cards             The word card, both lengths, in every state
+//   /prototype/vocab/cards             The word card, every size, in every state
 //   /prototype/vocab/practice          The same, for words that aren't due: changes nothing
 //
 // Its words are saved apart from the learner's real progress (store.ts), which
@@ -29,7 +29,7 @@ import { Questions } from './Practice';
 import { Review } from './Review';
 import { dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
 import { TranslitShown, useTranslitShown } from './translit';
-import { VocabCard, VocabCardList, VocabCardRow } from './VocabCard';
+import { VocabCard, VocabCardList, VocabCardMini, VocabCardRow } from './VocabCard';
 import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, wordById, WORDS } from './words';
 import './vocab.css';
 
@@ -385,18 +385,30 @@ function Done({ state, onAgain, onHome }: { state: VocabState; onAgain: () => vo
   );
 }
 
-/** The word card in every state, short and long, to compare them. */
+/** The word card in every size and state, to compare them. */
 function Cards({ onHome }: { onHome: () => void }) {
   const [level, setLevel] = useState<Level>('learning');
   return (
     <div className="lesson" data-testid="vocab-cards">
       <h2>{vocab('cards').text}</h2>
+      <h3>{vocab('cards-mini').text}</h3>
+      <div className="vocab-minis">
+        {LEVELS.map((l, i) => (
+          <VocabCardMini key={l} word={WORDS[i]} level={l} />
+        ))}
+      </div>
       <h3>{vocab('cards-short').text}</h3>
       <VocabCardList>
         {LEVELS.map((l, i) => (
           <VocabCardRow key={l} word={WORDS[i]} level={l} />
         ))}
       </VocabCardList>
+      <h3>{vocab('cards-medium').text}</h3>
+      <div className="vocab-mediums">
+        {LEVELS.map((l, i) => (
+          <VocabCard key={l} word={WORDS[i]} level={l} size="medium" />
+        ))}
+      </div>
       <h3>{vocab('cards-long').text}</h3>
       <div className="row vocab-level-picker">
         {LEVELS.map((l) => (

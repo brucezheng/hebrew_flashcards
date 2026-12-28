@@ -104,10 +104,18 @@ Known
 
 The word card
 
+## cards-mini
+
+Mini. Tap one to hear it.
+
 ## cards-short
 
-Short, in a list. Tap one to open it.
+In a list. Tap one to open it.
+
+## cards-medium
+
+Medium, without the verse
 
 ## cards-long
 
-Long, on its own
+Long, with everything

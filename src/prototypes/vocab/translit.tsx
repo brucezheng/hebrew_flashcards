@@ -33,6 +33,16 @@ export function Glossed({ hebrew, translit, mark = false, saying = false }: { he
   );
 }
 
+/** A verse's words by index, with those a maqaf joins (כִּי־טוֹב) together: there's no space between them, and they stay on one line. */
+export function joinedRuns(words: Verse['words']): number[][] {
+  const runs: number[][] = [];
+  words.forEach((_, i) => {
+    if (words[i - 1]?.joined) runs[runs.length - 1].push(i);
+    else runs.push([i]);
+  });
+  return runs;
+}
+
 /** A whole verse to read and hear, with one word in color. Each word is lit as it's said, as in Reading Practice (src/audio/verseTimes.ts). */
 export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
   /** The word being said, while the verse plays. */
@@ -50,8 +60,13 @@ export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
         {verse.reference} <PlayButton text={text} label={`Play ${verse.reference}`} onPlay={play} />
       </p>
       <p className="vocab-verse" dir="rtl">
-        {verse.words.map((w, i) => (
-          <Glossed key={i} hebrew={w.joined ? w.hebrew + MAQAF : w.hebrew} translit={w.translit} mark={w.hebrew === mark} saying={saying === i} />
+        {joinedRuns(verse.words).map((run) => (
+          <span key={run[0]} className="vocab-verse-run">
+            {run.map((i) => {
+              const w = verse.words[i];
+              return <Glossed key={i} hebrew={w.joined ? w.hebrew + MAQAF : w.hebrew} translit={w.translit} mark={w.hebrew === mark} saying={saying === i} />;
+            })}
+          </span>
         ))}
       </p>
     </>
