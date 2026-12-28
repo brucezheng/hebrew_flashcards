@@ -1,6 +1,8 @@
 :root {
   /* How wide the main button is where there's room (.wide and .lesson-foot-row). */
   --main-button: 18rem;
+  /* The same, beside something: an answer's box, or at the end of what's said about it. */
+  --side-button: 11rem;
   --bg: #f8f6f1;
   --surface: #ffffff;
   --surface-2: #f0ede6;
@@ -4417,6 +4419,27 @@ button.link.give-up {
   border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: var(--shadow);
+}
+
+/* The way on is at the end of it, on the right. */
+.sheet.in-page > .wide {
+  align-self: flex-end;
+  width: var(--side-button);
+  margin-inline: auto 0;
+}
+
+/* Only "Correct" or "Not quite" to say (a line of a verse): the way on is beside it, not under it. */
+.sheet.in-page:not(:has(> .sheet-body > :not(.sheet-said), .sheet-said > :not(.sheet-head, .visually-hidden))) {
+  flex-direction: row;
+  align-items: center;
+  padding-block: 0.75rem;
+}
+
+/* Nothing to say at all: no card, and the way on stays where it was in it. */
+.sheet.in-page:has(> .sheet-body > .sheet-said:only-child:empty) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -8890,6 +8913,34 @@ button.phrase-piece.lit:hover {
   flex-direction: column;
   gap: 0.6rem;
   margin-top: 0.5rem;
+}
+
+/* On a wide screen the button is beside the box, so the two fill the page's width together. Once it's answered the box has the row. */
+@media (min-width: 521px) {
+  .word-form,
+  .phrase-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  :is(.word-form, .phrase-form) > * {
+    grid-column: 1 / -1;
+  }
+
+  :is(.word-form, .phrase-form) > .word-entry:has(~ .wide:not([hidden])) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  :is(.word-form, .phrase-form) > .wide {
+    grid-column: 2;
+    grid-row: 1;
+    width: var(--side-button);
+  }
+
+  :is(.word-form, .phrase-form) > .give-up {
+    justify-self: center;
+  }
 }
 
 /* "Type the marked word" is longer than "Transliteration": smaller, so it fits beside the keys on a phone. */
