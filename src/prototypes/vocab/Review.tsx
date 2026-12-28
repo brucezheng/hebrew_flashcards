@@ -27,10 +27,12 @@ interface Props {
   autoPlay: boolean;
   /** A word is done: every question about it is right, after missing this many of the two about knowing it at first. */
   onReviewed: (id: string, missed: number) => void;
+  /** Goes to the lesson on a word, for one that has a lesson. */
+  lessonOf: (id: string) => (() => void) | undefined;
   onHome: () => void;
 }
 
-export function Review({ state, queue, practice = false, reading, autoPlay, onReviewed, onHome }: Props) {
+export function Review({ state, queue, practice = false, reading, autoPlay, onReviewed, lessonOf, onHome }: Props) {
   const [words] = useState(() => queue.filter(wordById));
   const [questions] = useState(() => {
     const company = practice ? [] : companyFor(state, words).filter(wordById);
@@ -46,7 +48,6 @@ export function Review({ state, queue, practice = false, reading, autoPlay, onRe
       <Questions
         label={practice ? 'Practice' : 'Review'}
         questions={questions}
-        note={practice && <Markdown copy={vocab('practice-anyway')} className="small muted vocab-practice-note" />}
         autoPlay={autoPlay}
         onAnswer={(question, right) => {
           if (!right) {
@@ -68,7 +69,7 @@ export function Review({ state, queue, practice = false, reading, autoPlay, onRe
       {words.length > 0 && !practice && (
         <WordGrid>
           {words.map((w) => (
-            <WordTile key={w} word={wordById(w)!} level={levelOf(state, w)} due={whenDue(state, w, Date.now())} meaning />
+            <WordTile key={w} word={wordById(w)!} level={levelOf(state, w)} due={whenDue(state, w, Date.now())} meaning onLesson={lessonOf(w)} />
           ))}
         </WordGrid>
       )}

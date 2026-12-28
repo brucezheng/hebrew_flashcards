@@ -109,6 +109,8 @@ export default function VocabApp() {
   const reading = readingFor(state.stage, lessons);
   /** When the lesson's word is back, once it's learned. */
   const back = state.words[ELOHIM.id] ? whenDue(state, ELOHIM.id, Date.now()) : undefined;
+  /** Goes to the lesson on a word. Only elohim has one so far. */
+  const lessonOf = (id: string) => (id === ELOHIM.id ? () => go(lesson) : undefined);
   let shown: ReactNode;
   if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={home} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onWhatsNext={() => setVerseBar(true)} />;
   else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
@@ -119,7 +121,8 @@ export default function VocabApp() {
         // Another stage in the controls starts it over, with that stage's questions.
         key={`practice ${reading}`}
         label="Elohim · practice"
-        questions={reading ? [...ELOHIM_QUESTIONS, { kind: 'read', word: ELOHIM.id, how: reading }] : ELOHIM_QUESTIONS}
+        // Reading it comes first, as in a review: the answers after it say how it sounds.
+        questions={reading ? [{ kind: 'read', word: ELOHIM.id, how: reading }, ...ELOHIM_QUESTIONS] : ELOHIM_QUESTIONS}
         autoPlay={settings.autoPlay}
         onDone={() => {
           setState((s) => learn(s, [ELOHIM.id], Date.now()));
@@ -137,13 +140,14 @@ export default function VocabApp() {
         queue={dueWords(state, Date.now())}
         autoPlay={settings.autoPlay}
         onReviewed={(id, missed) => setState((s) => reviewed(s, id, missed, Date.now()))}
+        lessonOf={lessonOf}
         onHome={home}
       />
     );
   else if (screen === 'practice')
-    shown = <Review key={`practice ${reading}`} practice reading={reading} state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} onHome={home} />;
+    shown = <Review key={`practice ${reading}`} practice reading={reading} state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} lessonOf={lessonOf} onHome={home} />;
   else if (screen === 'cards') shown = <Cards onHome={home} />;
-  else shown = <Home state={state} setState={setState} go={go} />;
+  else shown = <Home state={state} setState={setState} lessonOf={lessonOf} go={go} />;
   // Home has it among its controls; every other screen has it at the bottom right, to compare the two in place.
   const onHome = !SCREENS.has(screen);
   const setStage = (stage: Stage) => setState((s) => ({ ...s, stage }));
@@ -205,7 +209,7 @@ function VocabLink({ to, go, className, children }: { to: string; go: (to: strin
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** The learner's words, the word lesson and the review. */
-function Home({ state, setState, go }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; go: (to: string) => void }) {
+function Home({ state, setState, lessonOf, go }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; lessonOf: (id: string) => (() => void) | undefined; go: (to: string) => void }) {
   const now = Date.now();
   const due = dueWords(state, now).filter(wordById);
   const mine = Object.keys(state.words)
@@ -278,7 +282,7 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
           </h3>
           <WordGrid testId="your-words">
             {yours.map((id) => (
-              <WordTile key={id} word={wordById(id)!} level={levelOf(state, id)} due={state.words[id] && whenDue(state, id, now)} />
+              <WordTile key={id} word={wordById(id)!} level={levelOf(state, id)} due={state.words[id] && whenDue(state, id, now)} onLesson={lessonOf(id)} />
             ))}
           </WordGrid>
         </>
