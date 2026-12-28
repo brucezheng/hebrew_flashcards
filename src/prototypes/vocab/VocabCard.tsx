@@ -2,16 +2,14 @@
 // It comes in four sizes, and each says how well the word is known (levelOf in
 // store.ts) on a meter of three steps:
 //   VocabCard        the whole card: the word large, then everything about it,
-//                    like a lexicon entry. With `flip` it starts on its front,
-//                    the word alone, and a tap shows the rest: every look at
-//                    it is a small try at remembering.
+//                    like a lexicon entry
 //          medium   the same without its verse
 //          brief    only the word and what it means, at the end of its lesson
 //   WordTile         a tile in a grid (WordGrid). Tapping it opens the whole
 //                    card over the page.
 // Every state of them is at /prototype/vocab/cards.
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { He } from '../../components/Hebrew';
 import { Markdown } from '../../copy/Markdown';
 import { protoCopy } from './copy';
@@ -42,22 +40,26 @@ export function dueText(when: string, form: 'tile' | 'card'): string {
   return form === 'card' ? vocab('back').replace('{when}', when) : when[0].toUpperCase() + when.slice(1);
 }
 
-/** How well the word is known, and when it's back, if it's coming back. */
-function CardStatus({ level, due }: { level: Level; due?: string }) {
+/** How well the word is known, and when it's back, if it's coming back. Over the page, it stays at the top with the way to close the card. */
+function CardStatus({ level, due, onClose }: { level: Level; due?: string; onClose?: () => void }) {
   return (
     <div className="vocab-card-status">
       <LevelMeter level={level} />
       {due && <span className="vocab-card-due">{dueText(due, 'card')}</span>}
+      {onClose && (
+        <button type="button" className="vocab-card-close" aria-label="Close" onClick={onClose}>
+          <CloseIcon />
+        </button>
+      )}
     </div>
   );
 }
 
-const FlipIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-    <path d="M21 3v5h-5" />
-    <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-    <path d="M3 21v-5h5" />
+/** An open book. */
+const LessonIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2z" />
+    <path d="M12 6.5v13" />
   </svg>
 );
 
@@ -95,91 +97,78 @@ interface CardProps {
   level: Level;
   /** When it's back (whenDue in store.ts), for a word that's learned. */
   due?: string;
-  /** Start on the front: the word alone, until a tap shows what it means. */
-  flip?: boolean;
   /** 'long' has everything, 'medium' all but the verse, and 'brief' only the word and what it means. */
   size?: 'long' | 'medium' | 'brief';
   /** Whether to show the note on the word, if it has one. */
   note?: boolean;
-  /** Goes to the word's lesson: a button at the card's foot, for a word that has one. */
+  /** Goes to the word's lesson: a button beside the one that says it, for a word that has one. */
   onLesson?: () => void;
+  /** Closes the card, when it's open over the page: a button in its top corner. */
+  onClose?: () => void;
 }
 
-export function VocabCard({ word, level, due, flip = false, size = 'long', note = true, onLesson }: CardProps) {
-  const [open, setOpen] = useState(!flip);
-  const entry = useId();
+export function VocabCard({ word, level, due, size = 'long', note = true, onLesson, onClose }: CardProps) {
   const facts = word.facts.join(' · ');
   const brief = size === 'brief';
   return (
     <article className={`vocab-card ${size}`} data-testid={`vocab-${size}-card`}>
-      {!brief && <CardStatus level={level} due={due} />}
+      {!brief && <CardStatus level={level} due={due} onClose={onClose} />}
       <div className="vocab-card-hero">
         <He className="vocab-card-he">{word.hebrew}</He>
-        <SayPill word={word} />
+        <div className="vocab-card-buttons">
+          <SayPill word={word} />
+          {onLesson && (
+            <button type="button" className="vocab-say" onClick={onLesson}>
+              <LessonIcon />
+              {vocab('lesson')}
+            </button>
+          )}
+        </div>
       </div>
-      {flip && (
-        <button type="button" className="vocab-card-flip" aria-expanded={open} aria-controls={entry} onClick={() => setOpen(!open)}>
-          <FlipIcon />
-          {vocab(open ? 'hide-meaning' : 'show-meaning')}
-        </button>
-      )}
-      <div id={entry} className="vocab-card-entry" hidden={!open}>
-        {open && (
-          <>
-            <div className="vocab-card-means">
-              <p className="vocab-card-meaning">{word.meaning}</p>
-              {word.also && <p className="vocab-card-also">also {word.also}</p>}
-              {!brief && <p className="vocab-card-facts">{facts[0].toUpperCase() + facts.slice(1)}</p>}
+      <div className="vocab-card-means">
+        <p className="vocab-card-meaning">{word.meaning}</p>
+        {word.also && <p className="vocab-card-also">also {word.also}</p>}
+        {!brief && <p className="vocab-card-facts">{facts[0].toUpperCase() + facts.slice(1)}</p>}
+      </div>
+      {size === 'long' && (
+        <div className="vocab-card-verse">
+          <GlossedVerse verse={word.verse} mark={word.hebrew} />
+          <VerseEnglish word={word} />
+          {note && word === ELOHIM && (
+            <div className="vocab-card-note">
+              <h3>{vocab('good-to-know')}</h3>
+              <Markdown copy={protoCopy('elohim', 'Card note')} />
             </div>
-            {size === 'long' && (
-              <div className="vocab-card-verse">
-                <GlossedVerse verse={word.verse} mark={word.hebrew} />
-                <VerseEnglish word={word} />
-                {note && word === ELOHIM && (
-                  <div className="vocab-card-note">
-                    <h3>{vocab('good-to-know')}</h3>
-                    <Markdown copy={protoCopy('elohim', 'Card note')} />
-                  </div>
-                )}
-              </div>
-            )}
-          </>
-        )}
-      </div>
-      {onLesson && (
-        <button type="button" className="vocab-card-foot" onClick={onLesson}>
-          {/* New is a word that's collected but not learned yet. */}
-          {vocab(level === 'new' ? 'start-lesson' : 'see-lesson')}
-        </button>
+          )}
+        </div>
       )}
       {brief && <CardStatus level={level} due={due} />}
     </article>
   );
 }
 
-/** The whole card over the page, until it's closed: its button, Esc, or a click beside it. */
-function CardDialog({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+/** The whole card over the page, until it's closed: its button, Esc, or a click beside it. `children` gets what closes it. */
+function CardDialog({ label, onClose, children }: { label: string; onClose: () => void; children: (close: () => void) => ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = dialog.current;
-    if (el && !el.open) el.showModal();
+    if (!el || el.open) return;
+    el.showModal();
+    // Rather than its first button, which would open with a ring around it.
+    el.focus();
   }, []);
   return (
     <dialog
       ref={dialog}
       className="vocab-dialog"
+      tabIndex={-1}
       aria-label={label}
       onClose={onClose}
       onClick={(e) => {
         if (e.target === dialog.current) dialog.current.close();
       }}
     >
-      <div className="vocab-dialog-box">
-        <button type="button" className="vocab-dialog-close" aria-label="Close" onClick={() => dialog.current?.close()}>
-          <CloseIcon />
-        </button>
-        {children}
-      </div>
+      {children(() => dialog.current?.close())}
     </dialog>
   );
 }
@@ -197,7 +186,7 @@ interface TileProps {
   due?: string;
   /**
    * Show what the word means, as after a review, when it's just been asked.
-   * Without it the tile is the card's front, and so is the card it opens.
+   * Without it, looking at the tile is a small try at remembering.
    */
   meaning?: boolean;
   /** Goes to the word's lesson, from the card it opens. */
@@ -220,7 +209,7 @@ export function WordTile({ word, level, due, meaning = false, onLesson }: TilePr
       </button>
       {open && (
         <CardDialog label={word.hebrew} onClose={() => setOpen(false)}>
-          <VocabCard word={word} level={level} due={due} flip={!meaning} onLesson={onLesson} />
+          {(close) => <VocabCard word={word} level={level} due={due} onLesson={onLesson} onClose={close} />}
         </CardDialog>
       )}
     </li>
