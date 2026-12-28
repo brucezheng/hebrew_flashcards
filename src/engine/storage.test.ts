@@ -41,6 +41,27 @@ describe('saved sessions', () => {
   });
 });
 
+describe('saved state from before the flashcard decks were removed', () => {
+  let storage: ReturnType<typeof fakeStorage>;
+  beforeEach(() => {
+    storage = fakeStorage();
+    Object.assign(globalThis, { localStorage: storage });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(globalThis, 'localStorage');
+  });
+
+  it("still loads, and stops saving the cards' schedule", () => {
+    const card = { box: 1, due: 0, reps: 1, lapses: 0 };
+    storage.setItem('hebrew-flashcards:v1', JSON.stringify({ progress: { a: card }, lessons: { welcome: { completedAt: 5 } }, settings: { newPerSession: 10, speechRate: 1 } }));
+    const state = loadState();
+    expect(state.lessons).toEqual({ welcome: { completedAt: 5 } });
+    expect(state.settings.speechRate).toBe(1);
+    saveState(state);
+    expect(JSON.parse(storage.items.get('hebrew-flashcards:v1')!)).not.toHaveProperty('progress');
+  });
+});
+
 describe('sections shown or hidden by hand', () => {
   let storage: ReturnType<typeof fakeStorage>;
   beforeEach(() => {

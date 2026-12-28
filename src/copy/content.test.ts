@@ -3,8 +3,6 @@ import { splitPieces } from '../components/SplitDemo';
 import { demoSplitWord } from '../components/SyllableSplit';
 import { describe, expect, it } from 'vitest';
 import { courseLetters, letters, vowels } from '../data/alphabet';
-import { nouns } from '../data/nouns';
-import { suffixedNouns } from '../data/suffixes';
 import { TOUR_STOPS } from '../components/LetterCardTour';
 import { DEFAULT_SCROLL_TOUR, SCROLL_TOURS } from '../components/ScrollTour';
 import { ABJAD_SENTENCE, ABJAD_STEPS } from '../components/AbjadSteps';
@@ -41,8 +39,6 @@ describe('content files', () => {
     };
     check('notes/letters.md', courseLetters.map((l) => l.letter));
     check('notes/vowels.md', vowels.map((v) => v.name));
-    check('notes/nouns.md', nouns.map((n) => n.lemma));
-    check('notes/possessive.md', suffixedNouns.map((n) => n.lemma));
     check('sound-changes.md', Object.values(SOUND_HISTORIES).flatMap((w) => w.stages.map((s) => noteKey(w, s.id))));
   });
 

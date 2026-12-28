@@ -220,12 +220,11 @@ export class Cloud {
     const { firestore, db } = this.fb;
     if (changes) {
       // Count these as written so a second push before the echo doesn't resend them.
-      Object.assign(this.remote.progress, changes.progress);
       if (changes.lessons) this.remote.lessons = { ...this.remote.lessons, ...changes.lessons };
       if (changes.practice) this.remote.practice = { ...this.remote.practice, ...changes.practice };
       if (changes.onboarding) this.remote.onboarding = changes.onboarding;
       if (changes.settings) Object.assign(this.remote, { settings: changes.settings, settingsUpdatedAt: changes.settingsUpdatedAt });
-      // merge: true merges the progress map key by key, so other cards are untouched.
+      // merge: true merges the lessons and practice maps key by key, so other entries are untouched.
       this.write(user, firestore.doc(db, 'users', user.uid), { ...changes, updatedAt: firestore.serverTimestamp() });
     }
     for (const [month, added] of Object.entries(sessions ?? {})) {

@@ -55,7 +55,7 @@ import { shevaWhy } from './DoubledOrNot';
 import { He, SpeakerIcon } from './Hebrew';
 import { LetterRows, WordLetterRow } from './LetterRows';
 import { CompareTiles, Question, QuestionRun, type Feedback } from './Question';
-import { isTypingTarget } from './StudySession';
+import { isTypingTarget } from './keys';
 import { noteText, splitRules, SyllableRow } from './SyllableSplit';
 import { feedbackHead, TranslitAnswer } from './TranslitAnswer';
 import { FormsFigure, VowelCompare } from './VowelCompare';

@@ -85,8 +85,8 @@ describe('backSteps', () => {
 
 describe('upSteps', () => {
   it('goes back to the screen this one was opened from, and otherwise opens it', () => {
-    expect(upSteps({ from: '/legacy' }, '/legacy')).toBe(1);
-    expect(upSteps({ from: '/reference' }, '/legacy')).toBe(0);
+    expect(upSteps({ from: '/practice' }, '/practice')).toBe(1);
+    expect(upSteps({ from: '/streak' }, '/practice')).toBe(0);
     expect(upSteps({}, '/')).toBe(0);
   });
 
@@ -100,8 +100,8 @@ describe('upSteps', () => {
 
 describe('navigation', () => {
   it('pushes a new address, and replaces the one already showing', () => {
-    expect(navigation('/', '/legacy', false)).toBe('push');
-    expect(navigation('/legacy', '/legacy', false)).toBe('replace');
-    expect(navigation('/', '/legacy', true)).toBe('replace');
+    expect(navigation('/', '/practice', false)).toBe('push');
+    expect(navigation('/practice', '/practice', false)).toBe('replace');
+    expect(navigation('/', '/practice', true)).toBe('replace');
   });
 });

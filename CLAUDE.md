@@ -1,6 +1,6 @@
 # Learn Biblical Hebrew
 
-A learning app for Biblical Hebrew: lessons, practice and flashcards. See [README.md](README.md) for how it works, [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md) for letters and diacritics, [docs/TRANSLITERATION.md](docs/TRANSLITERATION.md) for the transliteration rules every `translit` follows, and [docs/FORMATTING.md](docs/FORMATTING.md) for how copy writes Hebrew, transliteration, pronunciation and translation.
+A learning app for Biblical Hebrew: lessons and practice. See [README.md](README.md) for how it works, [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md) for letters and diacritics, [docs/TRANSLITERATION.md](docs/TRANSLITERATION.md) for the transliteration rules every `translit` follows, and [docs/FORMATTING.md](docs/FORMATTING.md) for how copy writes Hebrew, transliteration, pronunciation and translation.
 
 ```sh
 npm run dev     # local app; "Edit copy" saves text straight to src/content/
