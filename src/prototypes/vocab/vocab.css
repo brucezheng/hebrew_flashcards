@@ -1866,6 +1866,20 @@
   justify-content: center;
   gap: 0.5rem 0.4rem;
   margin: 0;
+  transition: column-gap 0.3s;
+}
+
+/* Spaced as ordinary words until a part is picked out, then spread to make room for the colors. */
+.role-english-big:not([data-lit]) {
+  column-gap: 0.28em;
+}
+
+.role-hebrew:not([data-lit]) {
+  column-gap: 0.6rem;
+}
+
+:is(.role-hebrew, .role-english-big):not([data-lit]) .role-part {
+  padding-inline: 0;
 }
 
 .role-part {
@@ -1876,7 +1890,28 @@
   border-radius: 10px;
   transition:
     background-color 0.3s,
-    color 0.3s;
+    color 0.3s,
+    padding 0.3s;
+}
+
+/* A gloss and a label in one place (Part's stack): the label, on two lines, takes over once the part is picked out. */
+.role-foot {
+  display: grid;
+  justify-items: center;
+}
+
+.role-foot > * {
+  grid-area: 1 / 1;
+}
+
+.role-foot > .role-label {
+  width: min-content;
+  margin-top: 0;
+  text-align: center;
+}
+
+[data-role] .role-foot > .role-gloss {
+  visibility: hidden;
 }
 
 .role-he {
@@ -1994,4 +2029,25 @@
 .vocab-phrase-ref {
   font-size: 0.875rem;
   color: var(--muted);
+}
+
+/* On a phone, a verse's four words still fit on one line once they're colored. */
+@media (max-width: 420px) {
+  .role-hebrew[data-lit] {
+    column-gap: 0.25rem;
+  }
+
+  .role-hebrew[data-lit] .role-part {
+    padding-inline: 0.3rem;
+  }
+
+  .role-hebrew .role-gloss {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .role-hebrew .role-he {
+    font-size: 1.6rem;
+  }
 }
