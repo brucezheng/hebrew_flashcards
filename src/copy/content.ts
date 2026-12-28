@@ -4,7 +4,8 @@
 import type { Copy } from '../engine/types';
 import { parseCopyDoc, type CopyDoc } from './format';
 
-const raw = import.meta.glob<string>('../content/**/*.md', { query: '?raw', import: 'default', eager: true });
+// Not the prototypes' copy: production builds leave prototypes out (src/prototypes/).
+const raw = import.meta.glob<string>(['../content/**/*.md', '!../content/prototypes/**'], { query: '?raw', import: 'default', eager: true });
 
 const docs = new Map<string, CopyDoc>(
   Object.entries(raw).map(([path, src]) => [path.replace(/^\.\.\/content\//, ''), parseCopyDoc(src)]),

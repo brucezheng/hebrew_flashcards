@@ -1,0 +1,171 @@
+import { describe, expect, it } from 'vitest';
+import manifest from '../../../public/audio/manifest.json';
+import { PHRASE_VERSES } from '../../data/phrases';
+import { nfc } from '../../engine/hebrew';
+import { asInText, verseText as textOf } from '../../engine/phraseReading';
+import { parseTrueFalse } from '../../engine/quiz';
+import { isRight } from '../../engine/words';
+import { protoCopy } from './copy';
+import { lessonsIn, buildCourse } from '../../engine/lessons';
+import { courseLetters, vowels } from '../../data/alphabet';
+import { course } from '../../data/course';
+import { clock, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
+import { readingItem } from './ReadWord';
+import { joinedRuns } from './translit';
+import { verseWordAt } from '../../audio/verseTimes';
+import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, WORDS } from './words';
+
+const NOW = new Date(2026, 11, 27, 11).getTime();
+const later = (state: typeof EMPTY, days: number) => ({ ...state, daysAhead: state.daysAhead + days });
+
+describe('vocab prototype: words', () => {
+  it('has a recording for everything it plays', () => {
+    const recorded = new Set(Object.keys(manifest).map(nfc));
+    for (const text of [...WORDS, ...OTHER_WORDS].map((w) => w.hebrew).concat(WORDS.map((w) => verseText(w.verse)))) expect(recorded.has(nfc(text)), text).toBe(true);
+  });
+
+  it('can light every verse as it plays, to its last word', () => {
+    for (const { verse } of WORDS) expect(verseWordAt(verseText(verse), Infinity), verse.reference).toBe(verse.words.length - 1);
+  });
+
+  it('keeps words joined by a maqaf together', () => {
+    const { words } = WORDS.find((w) => w.id === 'tov')!.verse;
+    expect(joinedRuns(words)).toEqual([[0], [1], [2, 3], [4, 5], [6], [7], [8], [9], [10], [11]]);
+  });
+
+  it('asks only questions with an answer', () => {
+    const quiz = parseTrueFalse(protoCopy('elohim', 'Quiz').text);
+    for (const q of ELOHIM_QUESTIONS) {
+      if (q.kind === 'true-false') expect(quiz[q.index]).toBeDefined();
+      else if (q.kind === 'meaning' || q.kind === 'listen') {
+        expect(q.options).toContain(q.word);
+        expect(q.options.every(choiceById)).toBe(true);
+      }
+    }
+  });
+});
+
+describe('vocab prototype: verses', () => {
+  const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-genesis-1')!;
+  const translitOf = new Map((lesson as { words: { word: string; translit: string }[] }).words.map((w) => [asInText(w.word), w.translit]));
+
+  it.each(WORDS.map((w) => [w.id, w] as const))('has %s in its verse, as the text and the app have it', (_, word) => {
+    const text = PHRASE_VERSES.find((v) => v.ref === word.verse.reference)!;
+    expect(nfc(verseText(word.verse))).toBe(textOf(text));
+    for (const w of word.verse.words) expect(w.translit, w.hebrew).toBe(translitOf.get(asInText(w.hebrew)));
+    const found = word.verse.words.filter((w) => w.hebrew === word.hebrew);
+    expect(found.length).toBeGreaterThan(0);
+    // The word has its English in the sentence too, for the card to show in blue.
+    expect(word.verse.english.some((piece) => piece.word !== null && word.verse.words[piece.word].hebrew === word.hebrew)).toBe(true);
+    // Asked for by its meaning, so nothing else in the verse can mean the same.
+    const senses = [word.meaning, ...found.map((w) => w.meaning)];
+    expect(word.verse.words.filter((w) => senses.includes(w.meaning))).toEqual(found);
+  });
+});
+
+describe('vocab prototype: transliteration', () => {
+  it('shows until Full Sight Reading is done, by their own progress or the stage chosen', () => {
+    expect(lessonsIn(buildCourse(course, courseLetters, vowels)).map((l) => l.id)).toContain(READS_AFTER);
+    const done = { [READS_AFTER]: { completedAt: NOW } };
+    expect([needsTranslit('own', {}), needsTranslit('own', done)]).toEqual([true, false]);
+    expect([needsTranslit('learning', done), needsTranslit('reads', {})]).toEqual([true, false]);
+    expect(parseVocab('{"stage":"reads"}').stage).toBe('reads');
+  });
+});
+
+describe('vocab prototype: reading', () => {
+  it('asks for letters once Sight Reading Letters is done, and the whole word after Full Sight Reading', () => {
+    expect(lessonsIn(buildCourse(course, courseLetters, vowels)).map((l) => l.id)).toContain(LETTERS_AFTER);
+    const letters = { [LETTERS_AFTER]: { completedAt: NOW } };
+    const full = { ...letters, [READS_AFTER]: { completedAt: NOW } };
+    expect([{}, letters, full].map((done) => readingFor('own', done))).toEqual([null, 'letters', 'full']);
+    expect((['learning', 'letters', 'reads'] as const).map((stage) => readingFor(stage, {}))).toEqual([null, 'letters', 'full']);
+  });
+
+  it.each(WORDS.map((w) => [w.id, w] as const))('can ask to read %s both ways', (_, word) => {
+    expect(readingItem(word, 'letters').gloss).toBeUndefined();
+    expect(isRight(readingItem(word, 'full'), word.translit)).toBe(true);
+  });
+
+  it('asks for reading before the answers that say how a word sounds', () => {
+    expect(reviewQuestions(['or', 'tov'], [], 'full').map((q) => q.kind)).toEqual(['read', 'read', 'meaning', 'meaning', 'verse', 'verse']);
+  });
+});
+
+describe('vocab prototype: levels', () => {
+  it('go from new to learning, familiar at a 7-day wait and known at a 30-day one', () => {
+    expect(levelOf(EMPTY, 'elohim')).toBe('new');
+    let s = learn(EMPTY, ['elohim'], NOW);
+    const seen = [levelOf(s, 'elohim')];
+    for (let i = 1; i < WAIT_DAYS.length; i++) seen.push(levelOf((s = reviewed(s, 'elohim', 0, NOW)), 'elohim'));
+    expect(seen).toEqual(['learning', 'learning', 'familiar', 'familiar', 'known', 'known', 'known']);
+    // A sticky word is still being learned.
+    expect(levelOf(reviewed(learn(EMPTY, ['elohim'], NOW), 'elohim', 2, NOW), 'elohim')).toBe('learning');
+    for (const l of LEVELS) expect(protoCopy('vocab', `level-${l}`).text).toBeTruthy();
+  });
+});
+
+describe('vocab prototype: review', () => {
+  it('brings a learned word back tomorrow, then further apart', () => {
+    let s = learn(EMPTY, ['elohim'], NOW);
+    expect(dueWords(s, NOW)).toEqual([]);
+    expect(whenDue(s, 'elohim', NOW)).toBe('tomorrow');
+    s = later(s, 1);
+    expect(dueWords(s, NOW)).toEqual(['elohim']);
+    for (const days of WAIT_DAYS.slice(1)) {
+      s = reviewed(s, 'elohim', 0, NOW);
+      expect(whenDue(s, 'elohim', NOW)).toBe(`in ${days} days`);
+      s = later(s, days);
+      expect(dueWords(s, NOW)).toEqual(['elohim']);
+    }
+    // The longest wait is the last.
+    expect(whenDue(reviewed(s, 'elohim', 0, NOW), 'elohim', NOW)).toBe('in 120 days');
+  });
+
+  it('goes back a step for one miss and two for both, but never past the 1-day wait', () => {
+    const onStep = (step: number) => Array.from({ length: step - 1 }).reduce<typeof EMPTY>((s) => reviewed(s, 'elohim', 0, NOW), learn(EMPTY, ['elohim'], NOW));
+    const after = (step: number) => [0, 1, 2].map((missed) => whenDue(reviewed(onStep(step), 'elohim', missed, NOW), 'elohim', NOW));
+    expect(after(4)).toEqual(['in 30 days', 'in 7 days', 'in 3 days']);
+    expect(after(2)).toEqual(['in 7 days', 'tomorrow', 'tomorrow']);
+    expect(after(1)).toEqual(['in 3 days', 'tomorrow', 'later today']);
+  });
+
+  it('asks a sticky word again the same day, among others, before its 1-day wait counts', () => {
+    const start = learn(EMPTY, ['elohim', 'or', 'tov', 'yom'], NOW);
+    expect(companyFor(start, ['elohim'])).toEqual([]);
+    const s = reviewed(reviewed(start, 'or', 0, NOW), 'elohim', 2, NOW);
+    expect(s.words.elohim.box).toBe(STICKY);
+    expect(dueWords(s, NOW)).toEqual([]);
+    expect(dueWords({ ...s, hoursAhead: 1 }, NOW)).toEqual(['elohim']);
+    // The one they know best comes first.
+    expect(companyFor(s, ['elohim'])).toEqual(['or', 'tov']);
+    expect([0, 1, 2].map((missed) => whenDue(reviewed(s, 'elohim', missed, NOW), 'elohim', NOW))).toEqual(['tomorrow', 'tomorrow', 'later today']);
+  });
+
+  it('asks what each word means, then to find each in its verse', () => {
+    const mine = ['elohim', 'or', 'tov', 'yom', 'erev'];
+    const questions = reviewQuestions(['or', 'elohim'], mine);
+    expect(questions.map((q) => [q.kind, q.word])).toEqual([
+      ['meaning', 'or'],
+      ['meaning', 'elohim'],
+      ['verse', 'or'],
+      ['verse', 'elohim'],
+    ]);
+    for (const q of questions) if (q.kind === 'meaning') expect([q.options.includes(q.word), new Set(q.options).size, q.options.every((o) => mine.includes(o))]).toEqual([true, REVIEW_CHOICES, true]);
+    // With few words of their own, the rest are others'.
+    const [only] = reviewQuestions(['elohim'], ['elohim', 'or']);
+    expect(only.kind === 'meaning' && [only.options.length, only.options.includes('or')]).toEqual([REVIEW_CHOICES, true]);
+  });
+
+  it("keeps a word's schedule when its lesson is done again", () => {
+    const s = reviewed(later(learn(EMPTY, ['elohim'], NOW), 1), 'elohim', 0, NOW);
+    expect(learn(s, ['elohim'], NOW)).toBe(s);
+  });
+
+  it('loads whatever was saved', () => {
+    for (const raw of [null, '', '{', 'null', '[]', '{"words":{"elohim":null,"or":{"box":"x"}},"daysAhead":"2","stage":"x"}']) expect(parseVocab(raw)).toEqual(EMPTY);
+    const s = later(learn(EMPTY, ['elohim'], NOW), 2);
+    expect(parseVocab(JSON.stringify(s))).toEqual(s);
+    expect(new Date(clock(s, NOW)).getDate()).toBe(29);
+  });
+});
