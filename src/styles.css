@@ -4475,8 +4475,9 @@ button.link.give-up {
   gap: 0.6rem;
 }
 
-/* Past a phone's width, four names or sounds go two by two, as letters do. */
+/* Past a phone's width, two choices (True and False) go side by side, and four two by two, as letters do. */
 @media (min-width: 521px) {
+  .options:has(> .option:nth-child(2):last-child),
   .options:has(> .option:nth-child(4):last-child) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.6rem;
