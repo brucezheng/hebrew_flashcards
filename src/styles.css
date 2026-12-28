@@ -4115,6 +4115,8 @@ button.link.give-up {
 }
 
 .actions {
+  display: flex;
+  flex-direction: column;
   margin-top: 1rem;
 }
 
@@ -4125,7 +4127,7 @@ button.link.give-up {
 }
 
 @media (min-width: 521px) {
-  .wide {
+  button.wide {
     width: min(100%, var(--main-button));
     margin-inline: auto;
   }
