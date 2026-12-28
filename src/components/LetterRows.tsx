@@ -77,20 +77,24 @@ const Reads = ({ letter }: { letter: WordLetter }) => <Translits readings={shown
 /**
  * One letter read as its look-alike: which, the two side by side, and the hint
  * that tells them apart (src/content/look-alikes.md). `said`: the sentence over
- * them, if not "You read ד (Dalet d) as ר (Resh r)."
+ * them, if not "You read ד (Dalet d) as ר (Resh r)." `teach`: the letter has no
+ * row of its own, so how it sounds is on its tile, with a button to hear it.
  */
-export function LookAlikeNote({ mixUp, said }: { mixUp: MixUp; said?: ReactNode }) {
+export function LookAlikeNote({ mixUp, said, teach = false }: { mixUp: MixUp; said?: ReactNode; teach?: boolean }) {
   const { letter, readAs } = mixUp;
   const hint = findCopy('look-alikes.md', lookAlikeKey(letter.letter, readAs.letter));
   return (
     <div className="look-alike-note" data-testid="word-mixup">
-      {said ?? (
-        <p>
-          You read <LetterRef letter={letter} /> as <LetterRef letter={readAs} />.
-        </p>
-      )}
+      <div className="look-alike-said">
+        {said ?? (
+          <p>
+            You read <LetterRef letter={letter} /> as <LetterRef letter={readAs} />.
+          </p>
+        )}
+        {teach && letter.hebrewName && <PlayButton text={letter.hebrewName} label={`Say ${letter.name}`} />}
+      </div>
       <CompareTiles
-        right={<TileFigure glyph={<He>{letter.letter}</He>} name={letter.name} reads={<Reads letter={letter} />} />}
+        right={<TileFigure glyph={<He>{letter.letter}</He>} name={letter.name} reads={<><Reads letter={letter} />{teach && letter.sound && <span className="compare-sound">{letter.sound}</span>}</>} />}
         yours={<TileFigure glyph={<He>{readAs.letter}</He>} name={readAs.name} reads={<Reads letter={readAs} />} />}
       />
       {isVariantMixUp(mixUp) && <VariantNote mixUp={mixUp} />}

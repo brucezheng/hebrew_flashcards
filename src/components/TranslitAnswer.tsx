@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { findCopy, ui, type UiKey } from '../copy/content';
+import { ui, type UiKey } from '../copy/content';
 import { Markdown, RichText } from '../copy/Markdown';
 import { HET, HET_SHORTCUT, hasHet, hasHetShortcut, isDesktop, isHetTipOff, shouldShowHetTip, turnOffHetTip, typeHetShortcut } from '../engine/hetShortcut';
 import { isMark, stripPoints } from '../engine/hebrew';
-import { lookAlikeKey, normalizeAnswer, readingsOf, shownReadings, type MixUp, type WordLetter } from '../engine/words';
+import { normalizeAnswer, readingsOf, shownReadings, type MixUp, type WordLetter } from '../engine/words';
 import { He } from './Hebrew';
 import { CheckIcon, FeedbackSheet, YoursLabel, type Feedback } from './Question';
 import { isTabbedButton, isTypingTarget } from './StudySession';
@@ -11,7 +11,7 @@ import { isTabbedButton, isTypingTarget } from './StudySession';
 interface Props {
   /** The answer as submitted; null while still typing. */
   answer: string | null;
-  /** Whether the submitted answer is right (colours the box). */
+  /** Whether the submitted answer is right (marks the box). */
   right: boolean;
   /** Buttons for characters an English keyboard doesn't have (' and ẖ). */
   specials: { char: string }[];
@@ -42,13 +42,14 @@ interface Props {
   continueLabel?: string;
   onExit: () => void;
   /**
-   * What to say about the answer, once there is one. Then it's all in the sheet
-   * (FeedbackSheet), which has the way on, and a missed answer is
-   * marked as the learner's own. Without it, Continue takes Check's place here,
-   * and what's said is up to the caller.
+   * What to say about the answer, once there is one (undefined until then). It's
+   * all in the sheet (FeedbackSheet), which has the way on.
    */
-  feedback?: Feedback;
+  feedback: Feedback | undefined;
 }
+
+/** How many characters fit in the middle of a phone's box, with "Your answer" beside them. */
+const ROOM = 10;
 
 /**
  * A box to type a transliteration in. Enter checks, then Enter again
@@ -64,9 +65,8 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
   const cursor = useRef<number | null>(null);
   const answered = answer !== null;
   const long = !answered && !!tooLong?.(typed);
-  /** The answer goes with a sheet: a miss in the box is marked as theirs. */
-  const sheet = answered ? feedback : undefined;
-  const yours = !!sheet && !right && !!answer;
+  /** A miss stays in the box, marked as theirs. ("I don't know" leaves it empty: nothing to mark.) */
+  const yours = !right && !!answer;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -158,8 +158,7 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
         <div className="word-entry">
           <input
             ref={input}
-            // Nothing typed ("I don't know"): nothing to colour.
-            className={`word-input ${answered ? (right ? 'right' : !answer ? '' : sheet ? 'yours' : 'wrong') : long ? 'too-long' : ''}`}
+            className={['word-input', right && 'right', yours && 'yours', yours && typed.length > ROOM && 'long', long && 'too-long'].filter(Boolean).join(' ')}
             aria-invalid={long || undefined}
             aria-describedby={long ? 'word-input-too-long' : yours ? 'word-input-yours' : undefined}
             data-testid="word-input"
@@ -192,15 +191,14 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
             enterKeyHint={answered ? 'next' : 'done'}
           />
           {yours && <YoursLabel id="word-input-yours" />}
-          {sheet && right && <CheckIcon />}
-          {specials.length > 0 && !sheet && (
+          {right && <CheckIcon />}
+          {specials.length > 0 && !answered && (
             <div className="special-keys" role="group" aria-label="Special characters">
               {specials.map(({ char }) => (
                 <button
                   key={char}
                   type="button"
                   className="special-key"
-                  disabled={answered}
                   aria-label={`Type ${char}`}
                   title={char === HET ? `Type ${char} (or press ${HET_SHORTCUT})` : undefined}
                   // Keep focus (and the cursor) in the box.
@@ -219,9 +217,9 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
             <Markdown copy={ui(longNote)} />
           </div>
         )}
-        {/* Answered with a sheet, the way on is there; this one is only so Enter in the box still goes on. */}
-        <button type="submit" className="primary wide" hidden={!!sheet} disabled={!answered && (!typed.trim() || long)}>
-          {answered ? continueLabel : 'Check'} <kbd>Enter</kbd>
+        {/* Once answered, the way on is in the sheet; this one is only so Enter in the box still goes on. */}
+        <button type="submit" className="primary wide" hidden={answered} disabled={!answered && (!typed.trim() || long)}>
+          Check <kbd>Enter</kbd>
         </button>
         {onGiveUp && !answered && (
           <button type="button" className="link give-up" data-testid="give-up" onClick={giveUp}>
@@ -234,28 +232,13 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
           {note}
         </div>
       )}
-      {sheet && <FeedbackSheet {...sheet} aside={tip} onContinue={onContinue} continueLabel={continueLabel} />}
-      {!sheet && tip}
+      {feedback && <FeedbackSheet {...feedback} aside={tip} onContinue={onContinue} continueLabel={continueLabel} />}
     </>
   );
 }
 
 /** The feedback head: a near miss (a look-alike, or Yod typed as ') is "Close!". */
 export const feedbackHead = (right: boolean, near: boolean) => (right ? 'Correct' : near ? 'Close!' : 'Not quite');
-
-/** One letter read as a look-alike: which, and the hint that tells them apart (src/content/look-alikes.md). */
-export function MixUpNote({ mixUp }: { mixUp: MixUp }) {
-  const hint = findCopy('look-alikes.md', lookAlikeKey(mixUp.letter.letter, mixUp.readAs.letter));
-  return (
-    <div className="word-mixup" data-testid="word-mixup">
-      <p>
-        You read <LetterRef letter={mixUp.letter} /> as <LetterRef letter={mixUp.readAs} />.
-      </p>
-      {isVariantMixUp(mixUp) && <VariantNote mixUp={mixUp} />}
-      {hint && <Markdown copy={hint} className="word-mixup-tip" />}
-    </div>
-  );
-}
 
 /**
  * A letter read as its own variant, the same letter with or without a mark
