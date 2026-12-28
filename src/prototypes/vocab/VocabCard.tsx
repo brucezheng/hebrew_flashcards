@@ -3,12 +3,13 @@
 // store.ts), on a chip with a color for each level:
 //   VocabCard      long: the word large, and everything about it
 //                  medium: the same without its verse
-//   VocabCardMini  a small tile, for a few side by side. Tapping it says the word.
+//   VocabCardMini  a small tile. Tapping it says the word, and in a grid of them
+//                  (VocabCardGrid) opens its long card too.
 //   VocabCardRow   a row in a list (VocabCardList). Tapping it opens the rest of
 //                  the long one under it.
 // Every state of each is at /prototype/vocab/cards.
 
-import { useId, useState, type ReactNode } from 'react';
+import { Fragment, useId, useState, type ReactNode } from 'react';
 import { speaker } from '../../audio/speaker';
 import { useSpeaker } from '../../audio/useSpeaker';
 import { He, PlayButton, SpeakerIcon } from '../../components/Hebrew';
@@ -71,11 +72,22 @@ export function VocabCard({ word, level, size = 'long', note }: { word: LearnedW
   );
 }
 
-/** The mini card: the word, what it means and its level. The whole tile is its play button. */
-export function VocabCardMini({ word, level }: { word: LearnedWord; level: Level }) {
+/** The mini card: the word, what it means and its level. The whole tile is its play button. With `onToggle`, it opens something as well. */
+export function VocabCardMini({ word, level, open, onToggle }: { word: LearnedWord; level: Level; open?: boolean; onToggle?: () => void }) {
   const playable = useSpeaker().canPlay(word.hebrew);
   return (
-    <button type="button" className="vocab-mini" data-testid="vocab-mini-card" disabled={!playable} onClick={() => speaker.speak(word.hebrew)}>
+    <button
+      type="button"
+      className="vocab-mini"
+      data-testid="vocab-mini-card"
+      data-word={word.id}
+      disabled={!playable && !onToggle}
+      aria-expanded={onToggle && !!open}
+      onClick={() => {
+        if (!open && playable) speaker.speak(word.hebrew);
+        onToggle?.();
+      }}
+    >
       <span className="vocab-mini-top">
         <LevelChip level={level} />
         <SpeakerIcon />
@@ -84,6 +96,21 @@ export function VocabCardMini({ word, level }: { word: LearnedWord; level: Level
       {useTranslitShown() && <span className="vocab-mini-translit">{word.translit}</span>}
       <strong>{word.meaning}</strong>
     </button>
+  );
+}
+
+/** Mini cards side by side. Tapping one opens its long card right under its row, one at a time. */
+export function VocabCardGrid({ cards, testId }: { cards: { word: LearnedWord; level: Level }[]; testId?: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <div className="vocab-minis" data-testid={testId}>
+      {cards.map(({ word, level }) => (
+        <Fragment key={word.id}>
+          <VocabCardMini word={word} level={level} open={open === word.id} onToggle={() => setOpen(open === word.id ? null : word.id)} />
+          {open === word.id && <VocabCard word={word} level={level} />}
+        </Fragment>
+      ))}
+    </div>
   );
 }
 

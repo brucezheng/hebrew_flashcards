@@ -267,8 +267,10 @@ button.vocab-row {
   gap: 0.75rem;
 }
 
+/* Dense, so the tiles after an open one still fill its row, over the long card. */
 .vocab-minis {
   display: grid;
+  grid-auto-flow: dense;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: 0.6rem;
 }
@@ -281,6 +283,15 @@ button.vocab-mini {
   border-radius: 12px;
   line-height: 1.35;
   text-align: center;
+}
+
+.vocab-mini[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+.vocab-minis > .vocab-card {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .vocab-mini-top {

@@ -29,7 +29,7 @@ import { Questions } from './Practice';
 import { Review } from './Review';
 import { dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
 import { TranslitShown, useTranslitShown } from './translit';
-import { VocabCard, VocabCardList, VocabCardMini, VocabCardRow } from './VocabCard';
+import { VocabCard, VocabCardGrid, VocabCardList, VocabCardMini, VocabCardRow } from './VocabCard';
 import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, wordById, WORDS } from './words';
 import './vocab.css';
 
@@ -240,11 +240,7 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
       {mine.length === 0 ? (
         <Markdown copy={vocab('no-words')} className="muted" />
       ) : (
-        <VocabCardList testId="your-words">
-          {mine.map((id) => (
-            <VocabCardRow key={id} word={wordById(id)!} level={levelOf(state, id)} />
-          ))}
-        </VocabCardList>
+        <VocabCardGrid testId="your-words" cards={mine.map((id) => ({ word: wordById(id)!, level: levelOf(state, id) }))} />
       )}
 
       <section className="vocab-controls" aria-label="Prototype controls">
