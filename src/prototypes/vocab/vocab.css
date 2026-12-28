@@ -200,18 +200,85 @@ button.vocab-row {
 
 /* ---------- The lesson ---------- */
 
+/* The video, with who made it and what it's about in one card under it (Video.tsx). */
 .vocab-video {
+  margin: 1rem 0 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.vocab-video > iframe {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   border: 0;
-  border-radius: 12px;
+  border-radius: 13px 13px 0 0;
   background: #000;
 }
 
-.vocab-credit {
-  margin: 0.6rem 0 1.5rem;
+.vocab-video-text {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.vocab-video-credit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.vocab-video-text .markdown,
+.vocab-video-text .markdown p {
+  margin: 0;
+}
+
+.vocab-video-text .vocab-video-description {
+  margin-top: 0.5rem;
   font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.vocab-video-about > button {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
+}
+
+/* Easier to hit than it looks. */
+.vocab-video-about > button::after {
+  content: '';
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.vocab-video-about > button[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Under the credit, as wide as it needs, and never past the card's text. */
+.vocab-video-note {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  max-width: min(100%, 24rem);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.18);
 }
 
 .vocab-watch-first {

@@ -16,7 +16,7 @@
 // Its words are saved apart from the learner's real progress (store.ts), which
 // it never writes to.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { speaker } from '../../audio/speaker';
 import { Confetti } from '../../components/Confetti';
 import { He } from '../../components/Hebrew';
@@ -29,6 +29,7 @@ import { Questions } from './Practice';
 import { Review } from './Review';
 import { dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
 import { TranslitShown, useTranslitShown } from './translit';
+import { Video } from './Video';
 import { VocabCard, VocabCardGrid, VocabCardList, VocabCardMini, VocabCardRow } from './VocabCard';
 import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, wordById, WORDS } from './words';
 import './vocab.css';
@@ -288,41 +289,8 @@ function LessonNav({ onBack, onNext, next, wait = false }: { onBack: () => void;
   );
 }
 
-const MUX_PLAYER = 'https://player.mux.com';
-
-/**
- * Calls back when the video in Mux's hosted player ends. The player follows the
- * Player.js spec (github.com/embedly/player.js): it posts "ready", is asked for
- * the events to send, then posts those.
- */
-function useVideoEnd(onEnd: () => void) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const ended = useRef(onEnd);
-  useEffect(() => {
-    ended.current = onEnd;
-  });
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      const player = frame.current?.contentWindow;
-      if (!player || e.source !== player || e.origin !== MUX_PLAYER || typeof e.data !== 'string') return;
-      if (e.data.includes('"event":"ready"')) player.postMessage(JSON.stringify({ context: 'player.js', version: '0.0.11', method: 'addEventListener', value: 'ended' }), MUX_PLAYER);
-      if (e.data.includes('"event":"ended"')) ended.current();
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, []);
-  return frame;
-}
-
-/**
- * Step 1: BibleProject's video, in Mux's hosted player with the playback ID
- * their own page uses. Their terms (bibleproject.com/terms) allow embedding it
- * free of charge, with a clear credit and link right beside it. They also ask
- * for a prominent note on anything made with AI from their materials, which this
- * page doesn't have: settle that before a lesson like this goes on the live site.
- */
+/** Step 1: BibleProject's video (Video.tsx). */
 function Watch({ watched, onWatched, onBack, onNext }: { watched: boolean; onWatched: () => void; onBack: () => void; onNext: () => void }) {
-  const frame = useVideoEnd(onWatched);
   return (
     <div className="lesson" data-testid="vocab-watch">
       <Kicker step={1} />
@@ -330,17 +298,7 @@ function Watch({ watched, onWatched, onBack, onNext }: { watched: boolean; onWat
         <He>{ELOHIM.hebrew}</He> Elohim
       </h2>
       <Markdown copy={elohim(null)} className="prose" />
-      <iframe
-        ref={frame}
-        className="vocab-video"
-        src={`${MUX_PLAYER}/${ELOHIM_VIDEO.playbackId}?${new URLSearchParams({ 'metadata-video-title': ELOHIM_VIDEO.title, 'video-title': ELOHIM_VIDEO.title })}`}
-        title={`${ELOHIM_VIDEO.title}, a video by BibleProject`}
-        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
-        allowFullScreen
-      />
-      <Markdown copy={elohim('Video credit')} className="vocab-credit" />
-      <h3>About this video</h3>
-      <Markdown copy={elohim('Video description')} className="prose" />
+      <Video video={ELOHIM_VIDEO} credit={elohim('Video credit')} about={elohim('Video about')} description={elohim('Video description')} onEnd={onWatched} />
       {!watched && <Markdown copy={vocab('watch-first')} className="small muted vocab-watch-first" />}
       <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" wait={!watched} />
     </div>
