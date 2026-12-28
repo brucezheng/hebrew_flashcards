@@ -900,7 +900,7 @@ button.vocab-row {
 }
 
 /*
- * The word's card, after Learn this word: it rises out of where the sheet was
+ * The word's card, after Collect this word: it rises out of where the sheet was
  * as the sheet goes down, over the verse, dimmed. Tall, it scrolls.
  */
 .votd-card {
@@ -984,7 +984,7 @@ button.vocab-row {
   font-size: 1.05rem;
 }
 
-/* After Learn this word, the whole screen fades into the page under it. */
+/* After Collect this word, the whole screen fades into the page under it. */
 .votd {
   transition: opacity 0.7s ease-in-out;
 }

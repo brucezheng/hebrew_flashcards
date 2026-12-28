@@ -7,8 +7,8 @@
 //      English as it's heard, and the sun rises a step with each new word.
 //   4. At the last word the light breaks over the whole page: day.
 //   5. A beat after the verse ends: where the verse is from, Play again and Next.
-//   6. Next slides the day's word up from the bottom, with "Learn this word".
-//   7. Learn this word collects it: it's added to the learner's words, to learn
+//   6. Next slides the day's word up from the bottom, with "Collect this word".
+//   7. Collect this word: it's added to the learner's words, to learn
 //      properly later on their words page, and its word card (VocabCard.tsx), the
 //      same card it has everywhere else, rises out of the sheet as the sheet goes
 //      down, under "Word collected". The verse itself is no word lesson.
@@ -46,7 +46,7 @@ const LETTERS_REST_MS = 500;
 /** The beat between the verse ending and what comes after it: where it's from, Play again and Next. */
 const BEAT_MS = 900;
 
-/** After Learn this word: how long the word takes to go away, the screen to fade, and the streak to have the page to itself before What's next. */
+/** After Collect this word: how long the word takes to go away, the screen to fade, and the streak to have the page to itself before What's next. */
 const PUT_AWAY_MS = 500;
 const FADE_MS = 700;
 const STREAK_ALONE_MS = 2000;
@@ -55,7 +55,7 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 
 interface Props {
   day: DayVerse;
-  /** Learn this word: collect it, into the learner's words. */
+  /** Collect this word: collect it, into the learner's words. */
   onLearn: () => void;
   onClose: () => void;
   /** To the learner's words. */
@@ -90,7 +90,7 @@ export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: P
   const [done, setDone] = useState(false);
   /** Whether Next has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
-  /** Whether Learn this word has brought up the word's card. */
+  /** Whether Collect this word has brought up the word's card. */
   const [card, setCard] = useState(false);
   /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
   const [ending, setEnding] = useState<'no' | 'put-away' | 'fading' | 'gone'>('no');
@@ -120,7 +120,7 @@ export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: P
     const timer = window.setTimeout(() => setEnding(ending === 'put-away' ? 'fading' : 'gone'), wait);
     return () => window.clearTimeout(timer);
   }, [ending]);
-  /** Learn this word: the sheet goes down as the word's card comes up. */
+  /** Collect this word: the sheet goes down as the word's card comes up. */
   const learn = () => {
     speaker.stop();
     setSheet(false);
@@ -248,7 +248,7 @@ export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: P
               <SpeakerIcon />
               {copy(playing ? 'stop' : 'again')} {!playing && <kbd>S</kbd>}
             </button>
-            {/* Gone once it has brought the day's word up: Learn this word is the next thing then. */}
+            {/* Gone once it has brought the day's word up: Collect this word is the next thing then. */}
             <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || sheet || ending !== 'no'} onClick={() => setSheet(true)}>
               {copy('next')} <kbd>→</kbd>
             </button>

@@ -34,11 +34,11 @@ Today's word
 
 ## word
 
-That's your first word, and it only takes a few minutes to learn.
+That's your first word. Collect it now, and learn it on your words page whenever you like.
 
 ## learn
 
-Learn this word
+Collect this word
 
 ## collected
 
