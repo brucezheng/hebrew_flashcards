@@ -433,7 +433,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
       </div>
       {finished ? (
         <div className="card quiz-card phrase-card phrase-verse" data-testid="phrase-verse" data-ref={finished.verse.ref}>
-          <p className="phrase-verse-ref">{ui('phrases.verse-read').text.trim().replaceAll('{ref}', finished.verse.ref)}</p>
+          <p className="phrase-verse-ref">{finished.verse.ref}</p>
           {/* The verse as the text writes it: a maqaf keeps its two words together. */}
           <p className="he phrase-verse-he" lang="he" dir="rtl" data-testid="phrase-verse-he">
             {finished.verse.verse.words.map((w, i, all) => (

@@ -547,7 +547,7 @@
   "genesis-1-11-cd26c7.m4a": {
     "text": "וַיֹּאמֶר אֱלֹהִים תַּדְשֵׁא הָאָרֶץ דֶּשֶׁא עֵשֶׂב מַזְרִיעַ זֶרַע עֵץ פְּרִי עֹשֶׂה פְּרִי לְמִינוֹ אֲשֶׁר זַרְעוֹ־בוֹ עַל־הָאָרֶץ וַיְהִי־כֵן",
     "sounds": "va.ˈjo.mer ʔe.lo.ˈhim tad.ˈʃe ha.ˈʔa.ʁet͡s ˈde.ʃe ˈʔe.sev maz.ˈʁi.a ˈze.ʁa ˈʔet͡s pe.ˈʁi ʔo.ˈse pe.ˈʁi le.mi.ˈno ʔa.ˈʃeʁ zaʁ.ˈʔo ˈvo ˈʔal ha.ˈʔa.ʁet͡s | vaj.ˈhi ˈxen",
-    "given": "va.ˈjo.mer ʔe.lo.ˈhim tad.ˈʃe ha.ˈʔa.ʁet͡s ˈde.ʃe ˈʔe.sev maz.ˈʁi.a ˈze.ʁa ˈʔet͡s pe.ˈʁi ʔo.ˈse pe.ˈʁi le.mi.ˈno ʔa.ˈʃeʁ zaʁ.ʔo ˈvo ʔal ha.ˈʔa.ʁet͡s | vaj.hi ˈxen",
+    "given": "va.ˈjo.mer ʔe.lo.ˈhim tad.ˈʃe ha.ˈʔa.ʁet͡s ˈde.ʃe ˈʔe.sev maz.ˈʁi.a ˈze.ʁa ˈʔet͡s pe.ˈʁi ʔo.ˈse pe.ˈʁi le.mi.ˈno ʔa.ˈʃeʁ zaʁ.ˈʔo ˈvo ʔal ha.ˈʔa.ʁet͡s | vaj.hi ˈxen",
     "verse": "Genesis 1:11",
     "direction": [
       {
@@ -623,7 +623,7 @@
   "genesis-1-12-38352e.m4a": {
     "text": "וַתּוֹצֵא הָאָרֶץ דֶּשֶׁא עֵשֶׂב מַזְרִיעַ זֶרַע לְמִינֵהוּ וְעֵץ עֹשֶׂה־פְּרִי אֲשֶׁר זַרְעוֹ־בוֹ לְמִינֵהוּ וַיַּרְא אֱלֹהִים כִּי־טוֹב",
     "sounds": "va.to.ˈt͡se ha.ˈʔa.ʁet͡s ˈde.ʃe ˈʔe.sev maz.ˈʁi.a ˈze.ʁa le.mi.ˈne.hu ve.ˈʔet͡s ʔo.ˈse pe.ˈʁi ʔa.ˈʃeʁ zaʁ.ˈʔo ˈvo le.mi.ˈne.hu | va.ˈjaʁ ʔe.lo.ˈhim ˈki ˈtov",
-    "given": "va.to.ˈt͡se ha.ˈʔa.ʁet͡s ˈde.ʃe ˈʔe.sev maz.ˈʁi.a ˈze.ʁa le.mi.ˈne.hu ve.ˈʔet͡s ʔo.se pe.ˈʁi ʔa.ˈʃeʁ zaʁ.ʔo ˈvo le.mi.ˈne.hu | va.ˈjaʁ ʔe.lo.ˈhim ki ˈtov",
+    "given": "va.to.ˈt͡se ha.ˈʔa.ʁet͡s ˈde.ʃe ˈʔe.sev maz.ˈʁi.a ˈze.ʁa le.mi.ˈne.hu ve.ˈʔet͡s ʔo.se pe.ˈʁi ʔa.ˈʃeʁ zaʁ.ˈʔo ˈvo le.mi.ˈne.hu | va.ˈjaʁ ʔe.lo.ˈhim ki ˈtov",
     "verse": "Genesis 1:12",
     "direction": [
       {
@@ -3480,6 +3480,85 @@
     "sounds": "ʔaʃ.ˈʁe ha.ˈʔiʃ ʔa.ˈʃeʁ ˈlo ha.ˈlax ba.ʔa.ˈt͡sat ʁe.ʃa.ˈʔim | u.ve.ˈde.ʁex xa.ta.ˈʔim ˈlo ʔa.ˈmad u.ve.mo.ˈʃav le.ˈt͡sim ˈlo ja.ˈʃav",
     "given": "ʔaʃ.ʁe ha.ˈʔiʃ ʔa.ˈʃeʁ ˈlo ha.ˈlax ba.ʔa.ˈt͡sat ʁe.ʃa.ˈʔim | u.ve.ˈde.ʁex xa.ta.ˈʔim ˈlo ʔa.ˈmad u.ve.mo.ˈʃav le.ˈt͡sim ˈlo ja.ˈʃav",
     "verse": "Psalm 1:1",
+    "direction": [
+      {
+        "say": "אַשְׁרֵי־הָאִישׁ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.3,
+          -1.2
+        ],
+        "volume": 7,
+        "pause": 380
+      },
+      {
+        "say": "אֲשֶׁר לֹא הָלַךְ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 140
+      },
+      {
+        "say": "בַּעֲצַת רְשָׁעִים",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 620
+      },
+      {
+        "say": "וּבְדֶרֶךְ חַטָּאִים",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 130
+      },
+      {
+        "say": "לֹא עָמָד",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 420
+      },
+      {
+        "say": "וּבְמוֹשַׁב לֵצִים",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 130
+      },
+      {
+        "say": "לֹא יָשָׁב",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3488,6 +3567,52 @@
     "sounds": "ˈki ˈʔim be.to.ˈʁat ʔa.do.ˈnaj xef.ˈt͡so | u.ve.to.ʁa.ˈto jeh.ˈge jo.ˈmam va.ˈlaj.la",
     "given": "ˈki ˈʔim be.to.ˈʁa.at ʔa.do.ˈnaj xef.ˈt͡so | u.ve.to.ʁa.ˈto jeh.ˈge jo.ˈmam va.ˈlaj.la",
     "verse": "Psalm 1:2",
+    "direction": [
+      {
+        "say": "כִּי אִם בְּתוֹרַת יְהוָה",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 180
+      },
+      {
+        "say": "חֶפְצוֹ",
+        "speed": -29,
+        "pitch": [
+          0.1,
+          0.1,
+          -1.3
+        ],
+        "volume": 4,
+        "pause": 620
+      },
+      {
+        "say": "וּבְתוֹרָתוֹ יֶהְגֶּה",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.5,
+          -2.2
+        ],
+        "volume": -5,
+        "pause": 320
+      },
+      {
+        "say": "יוֹמָם וָלָיְלָה",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3496,6 +3621,74 @@
     "sounds": "ve.ha.ˈja ke.ˈʔet͡s ʃa.ˈtul ˈʔal pal.ˈge ˈma.jim | ʔa.ˈʃeʁ piʁ.ˈjo ji.ˈten be.ʔi.ˈto ve.ʔa.ˈle.hu ˈlo ji.ˈbol ve.ˈxol ʔa.ˈʃeʁ ja.ʔa.ˈse jat͡s.ˈli.ax",
     "given": "ve.ha.ˈja ke.ˈʔet͡s ʃa.ˈtul ʔal pal.ˈge ˈma.jim | ʔa.ˈʃeʁ piʁ.ˈjo ji.ˈten be.ʔi.ˈto ve.ʔa.ˈle.hu lo ji.ˈbol ve.ˈxol ʔa.ʃeʁ ja.ʔa.ˈse jat͡s.ˈli.ax",
     "verse": "Psalm 1:3",
+    "direction": [
+      {
+        "say": "וְהָיָה כְּעֵץ שָׁתוּל",
+        "speed": -26,
+        "pitch": [
+          0,
+          0.1,
+          -1
+        ],
+        "volume": 2,
+        "pause": 180
+      },
+      {
+        "say": "עַל־פַּלְגֵי מָיִם",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 620
+      },
+      {
+        "say": "אֲשֶׁר פִּרְיוֹ יִתֵּן בְּעִתּוֹ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 330
+      },
+      {
+        "say": "וְעָלֵהוּ לֹא־יִבּוֹל",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 520
+      },
+      {
+        "say": "וְכֹל אֲשֶׁר־יַעֲשֶׂה",
+        "speed": -21,
+        "pitch": [
+          0.3,
+          0,
+          -1.9
+        ],
+        "volume": 3,
+        "pause": 160
+      },
+      {
+        "say": "יַצְלִיחַ",
+        "speed": -30,
+        "pitch": [
+          0.3,
+          0.3,
+          -1.5
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3504,6 +3697,41 @@
     "sounds": "ˈlo ˈxen ha.ʁe.ʃa.ˈʔim | ˈki ˈʔim ka.ˈmot͡s ʔa.ˈʃeʁ ti.de.ˈfe.nu ˈʁu.ax",
     "given": "lo ˈxen ha.ʁe.ʃa.ˈʔim | ˈki ʔim ka.ˈmot͡s ʔa.ʃeʁ ti.de.ˈfe.nu ˈʁu.ax",
     "verse": "Psalm 1:4",
+    "direction": [
+      {
+        "say": "לֹא־כֵן הָרְשָׁעִים",
+        "speed": -28,
+        "pitch": [
+          0.2,
+          0.1,
+          -1.4
+        ],
+        "volume": 9,
+        "pause": 560
+      },
+      {
+        "say": "כִּי אִם־כַּמֹּץ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 140
+      },
+      {
+        "say": "אֲשֶׁר־תִּדְּפֶנּוּ רוּחַ",
+        "speed": -24,
+        "pitch": [
+          -0.5,
+          -0.7,
+          -1.8
+        ],
+        "volume": -9,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3512,6 +3740,52 @@
     "sounds": "ˈʔal ˈken ˈlo ja.ˈku.mu ʁe.ʃa.ˈʔim ba.miʃ.ˈpat | ve.xa.ta.ˈʔim ba.ʔa.ˈdat t͡sa.di.ˈkim",
     "given": "ʔal ˈken lo ja.ˈku.mu ʁe.ʃa.ˈʔim ba.miʃ.ˈpat | ve.xa.ta.ˈʔim ba.ʔa.ˈdat t͡sa.di.ˈkim",
     "verse": "Psalm 1:5",
+    "direction": [
+      {
+        "say": "עַל־כֵּן לֹא־יָקֻמוּ רְשָׁעִים",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 150
+      },
+      {
+        "say": "בַּמִּשְׁפָּט",
+        "speed": -29,
+        "pitch": [
+          0.1,
+          0,
+          -1.4
+        ],
+        "volume": 7,
+        "pause": 480
+      },
+      {
+        "say": "וְחַטָּאִים",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 140
+      },
+      {
+        "say": "בַּעֲדַת צַדִּיקִים",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3520,6 +3794,52 @@
     "sounds": "ˈki jo.ˈde.a ʔa.do.ˈnaj ˈde.ʁex t͡sa.di.ˈkim | ve.ˈde.ʁex ʁe.ʃa.ˈʔim to.ˈved",
     "given": "ki jo.ˈde.a ʔa.do.ˈnaj ˈde.ʁex t͡sa.di.ˈkim | ve.ˈde.ʁex ʁe.ʃa.ˈʔim to.ˈved",
     "verse": "Psalm 1:6",
+    "direction": [
+      {
+        "say": "כִּי־יוֹדֵעַ יְהוָה",
+        "speed": -26,
+        "pitch": [
+          0.1,
+          0.2,
+          -1
+        ],
+        "volume": 4,
+        "pause": 150
+      },
+      {
+        "say": "דֶּרֶךְ צַדִּיקִים",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 620
+      },
+      {
+        "say": "וְדֶרֶךְ רְשָׁעִים",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 260
+      },
+      {
+        "say": "תֹּאבֵד",
+        "speed": -32,
+        "pitch": [
+          -0.6,
+          -0.9,
+          -2
+        ],
+        "volume": -7,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3528,6 +3848,31 @@
     "sounds": "ˈla.ma ʁa.ge.ˈʃu go.ˈjim | u.le.ʔu.ˈmim jeh.ˈgu ˈʁik",
     "given": "ˈla.ma ʁa.ge.ˈʃu go.ˈjim | u.le.ʔu.ˈmim jeh.gu ˈʁik",
     "verse": "Psalm 2:1",
+    "direction": [
+      {
+        "say": "לָמָּה רָגְשׁוּ גוֹיִם",
+        "speed": -25,
+        "pitch": [
+          0.8,
+          0.3,
+          0.5
+        ],
+        "volume": 11,
+        "pause": 480
+      },
+      {
+        "say": "וּלְאֻמִּים יֶהְגּוּ־רִיק",
+        "speed": -27,
+        "pitch": [
+          0,
+          0.1,
+          0.8
+        ],
+        "volume": 2,
+        "pause": 0,
+        "asks": true
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3535,6 +3880,41 @@
     "text": "וְעַתָּה מְלָכִים הַשְׂכִּילוּ הִוָּסְרוּ שֹׁפְטֵי אָרֶץ",
     "sounds": "ve.ʔa.ˈta me.la.ˈxim has.ˈki.lu | hi.va.se.ˈʁu ʃo.fe.ˈte ˈʔa.ʁet͡s",
     "verse": "Psalm 2:10",
+    "direction": [
+      {
+        "say": "וְעַתָּה",
+        "speed": -28,
+        "pitch": [
+          0,
+          0,
+          -1
+        ],
+        "volume": 3,
+        "pause": 300
+      },
+      {
+        "say": "מְלָכִים הַשְׂכִּילוּ",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.2,
+          -1.2
+        ],
+        "volume": 9,
+        "pause": 520
+      },
+      {
+        "say": "הִוָּסְרוּ שֹׁפְטֵי אָרֶץ",
+        "speed": -27,
+        "pitch": [
+          0,
+          -0.2,
+          -1.6
+        ],
+        "volume": 6,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3543,6 +3923,30 @@
     "sounds": "ʔiv.ˈdu ˈʔet ʔa.do.ˈnaj be.jiʁ.ˈʔa | ve.ˈgi.lu biʁ.ʔa.ˈda",
     "given": "ʔiv.ˈdu ʔet ʔa.do.ˈnaj be.jiʁ.ˈʔa | ve.ˈgi.lu biʁ.ʔa.ˈda",
     "verse": "Psalm 2:11",
+    "direction": [
+      {
+        "say": "עִבְדוּ אֶת־יְהוָה בְּיִרְאָה",
+        "speed": -28,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": 3,
+        "pause": 520
+      },
+      {
+        "say": "וְגִילוּ בִּרְעָדָה",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.7
+        ],
+        "volume": -3,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3551,6 +3955,63 @@
     "sounds": "na.ʃe.ˈku ˈvaʁ ˈpen je.ʔe.ˈnaf ve.to.ve.ˈdu ˈde.ʁex ˈki jiv.ˈʔaʁ kim.ˈʔat ʔa.ˈpo | ʔaʃ.ˈʁe ˈkol xo.ˈse ˈvo",
     "given": "na.ʃe.ku ˈvaʁ pen je.ʔe.ˈnaf ve.to.ve.ˈdu ˈde.ʁex ki jiv.ˈʔaʁ kim.ˈʔat ʔa.ˈpo | ʔaʃ.ˈʁe kol xo.ˈse ˈvo",
     "verse": "Psalm 2:12",
+    "direction": [
+      {
+        "say": "נַשְּׁקוּ־בַר",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.2,
+          -1.1
+        ],
+        "volume": 9,
+        "pause": 280
+      },
+      {
+        "say": "פֶּן־יֶאֱנַף",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 150
+      },
+      {
+        "say": "וְתֹאבְדוּ דֶרֶךְ",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 380
+      },
+      {
+        "say": "כִּי־יִבְעַר כִּמְעַט אַפּוֹ",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 700
+      },
+      {
+        "say": "אַשְׁרֵי כָּל־חוֹסֵי בוֹ",
+        "speed": -29,
+        "pitch": [
+          0.1,
+          0.1,
+          -1.8
+        ],
+        "volume": 4,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3559,6 +4020,52 @@
     "sounds": "jit.ja.t͡se.ˈvu mal.ˈxe ˈʔe.ʁet͡s ve.ʁo.ze.ˈnim no.se.ˈdu ˈja.xad | ˈʔal ʔa.do.ˈnaj ve.ˈʔal me.ʃi.ˈxo",
     "given": "jit.ja.t͡se.ˈvu mal.xe ˈʔe.ʁet͡s ve.ʁo.ze.ˈnim no.se.du ˈja.xad | ʔal ʔa.do.ˈnaj ve.ʔal me.ʃi.ˈxo",
     "verse": "Psalm 2:2",
+    "direction": [
+      {
+        "say": "יִתְיַצְּבוּ מַלְכֵי־אֶרֶץ",
+        "speed": -24,
+        "pitch": [
+          0.2,
+          0.3,
+          -0.9
+        ],
+        "volume": 8,
+        "pause": 260
+      },
+      {
+        "say": "וְרוֹזְנִים נוֹסְדוּ־יָחַד",
+        "speed": -25,
+        "pitch": [
+          0,
+          0,
+          -1.2
+        ],
+        "volume": 4,
+        "pause": 560
+      },
+      {
+        "say": "עַל־יְהוָה",
+        "speed": -28,
+        "pitch": [
+          0.3,
+          0.2,
+          -1.9
+        ],
+        "volume": 8,
+        "pause": 200
+      },
+      {
+        "say": "וְעַל־מְשִׁיחוֹ",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.1,
+          -1.6
+        ],
+        "volume": 6,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3567,14 +4074,72 @@
     "sounds": "ne.na.te.ˈka ˈʔet mo.se.ʁo.ˈte.mo | ve.naʃ.ˈli.xa mi.ˈme.nu ʔa.vo.ˈte.mo",
     "given": "ne.na.te.ˈka ʔet mo.se.ʁo.ˈte.mo | ve.naʃ.ˈli.xa mi.ˈme.nu ʔa.vo.ˈte.mo",
     "verse": "Psalm 2:3",
+    "direction": [
+      {
+        "say": "נְנַתְּקָה אֶת־מוֹסְרוֹתֵימוֹ",
+        "speed": -22,
+        "pitch": [
+          0.4,
+          0.4,
+          -1
+        ],
+        "volume": 13,
+        "pause": 420
+      },
+      {
+        "say": "וְנַשְׁלִיכָה מִמֶּנּוּ עֲבֹתֵימוֹ",
+        "speed": -23,
+        "pitch": [
+          0.3,
+          0.2,
+          -1.3
+        ],
+        "volume": 12,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
   "psalm-2-4-dd756e.m4a": {
     "text": "יוֹשֵׁב בַּשָּׁמַיִם יִשְׂחָק אֲדֹנָי יִלְעַג־לָמוֹ",
     "sounds": "jo.ˈʃev ba.ʃa.ˈma.jim jis.ˈxak | ʔa.do.ˈnaj jil.ˈʔag ˈla.mo",
-    "given": "jo.ˈʃev ba.ʃa.ˈma.jim jis.ˈxak | ʔa.do.ˈnaj jil.ʔag ˈla.mo",
     "verse": "Psalm 2:4",
+    "direction": [
+      {
+        "say": "יוֹשֵׁב בַּשָּׁמַיִם",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.2,
+          -1
+        ],
+        "volume": 3,
+        "pause": 260
+      },
+      {
+        "say": "יִשְׂחָק",
+        "speed": -29,
+        "pitch": [
+          0.2,
+          0,
+          -2.1
+        ],
+        "volume": 5,
+        "pause": 560
+      },
+      {
+        "say": "אֲדֹנָי יִלְעַג־לָמוֹ",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3582,6 +4147,30 @@
     "text": "אָז יְדַבֵּר אֵלֵימוֹ בְאַפּוֹ וּבַחֲרוֹנוֹ יְבַהֲלֵמוֹ",
     "sounds": "ˈʔaz je.da.ˈbeʁ ʔe.ˈle.mo ve.ʔa.ˈpo | u.va.xa.ʁo.ˈno je.va.ha.ˈle.mo",
     "verse": "Psalm 2:5",
+    "direction": [
+      {
+        "say": "אָז יְדַבֵּר אֵלֵימוֹ בְאַפּוֹ",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.4,
+          -2.2
+        ],
+        "volume": 8,
+        "pause": 520
+      },
+      {
+        "say": "וּבַחֲרוֹנוֹ יְבַהֲלֵמוֹ",
+        "speed": -29,
+        "pitch": [
+          -0.1,
+          -0.3,
+          -1.8
+        ],
+        "volume": 13,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3590,6 +4179,52 @@
     "sounds": "va.ʔa.ˈni na.ˈsax.ti mal.ˈki | ˈʔal t͡si.ˈjon ˈhaʁ kod.ˈʃi",
     "given": "va.ʔa.ˈni na.ˈsax.ti mal.ˈki | ʔal t͡si.ˈjon haʁ kod.ˈʃi",
     "verse": "Psalm 2:6",
+    "direction": [
+      {
+        "say": "וַאֲנִי",
+        "speed": -29,
+        "pitch": [
+          0.2,
+          0.2,
+          -1
+        ],
+        "volume": 11,
+        "pause": 230
+      },
+      {
+        "say": "נָסַכְתִּי מַלְכִּי",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 480
+      },
+      {
+        "say": "עַל־צִיּוֹן",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 220
+      },
+      {
+        "say": "הַר־קָדְשִׁי",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3597,6 +4232,52 @@
     "text": "אֲסַפְּרָה אֶל חֹק יְהוָה אָמַר אֵלַי בְּנִי אַתָּה אֲנִי הַיּוֹם יְלִדְתִּיךָ",
     "sounds": "ʔa.sa.pe.ˈʁa ˈʔel ˈxok | ʔa.do.ˈnaj ʔa.ˈmaʁ ʔe.ˈlaj be.ˈni ʔa.ˈta ʔa.ˈni ha.ˈjom je.lid.ˈti.xa",
     "verse": "Psalm 2:7",
+    "direction": [
+      {
+        "say": "אֲסַפְּרָה אֶל חֹק",
+        "speed": -24,
+        "pitch": [
+          0,
+          0,
+          -1.1
+        ],
+        "volume": 2,
+        "pause": 580
+      },
+      {
+        "say": "יְהוָה אָמַר אֵלַי",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 420
+      },
+      {
+        "say": "בְּנִי אַתָּה",
+        "speed": -30,
+        "pitch": [
+          0.1,
+          0.1,
+          -1.3
+        ],
+        "volume": 4,
+        "pause": 480
+      },
+      {
+        "say": "אֲנִי הַיּוֹם יְלִדְתִּיךָ",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3605,6 +4286,63 @@
     "sounds": "ʃe.ˈʔal mi.ˈme.ni ve.ʔe.te.ˈna go.ˈjim na.xa.la.ˈte.xa | va.ʔa.xu.za.te.ˈxa ʔaf.ˈse ˈʔa.ʁet͡s",
     "given": "ʃe.ˈʔal mi.ˈme.ni ve.ʔe.te.ˈna go.ˈjim na.xa.la.ˈte.xa | va.ʔa.xu.za.te.ˈxa ʔaf.se ˈʔa.ʁet͡s",
     "verse": "Psalm 2:8",
+    "direction": [
+      {
+        "say": "שְׁאַל מִמֶּנִּי",
+        "speed": -26,
+        "pitch": [
+          0.1,
+          0.2,
+          -1
+        ],
+        "volume": 3,
+        "pause": 340
+      },
+      {
+        "say": "וְאֶתְּנָה גוֹיִם",
+        "speed": -25,
+        "pitch": [
+          0.2,
+          0.3,
+          -0.9
+        ],
+        "volume": 5,
+        "pause": 150
+      },
+      {
+        "say": "נַחֲלָתֶךָ",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 500
+      },
+      {
+        "say": "וַאֲחֻזָּתְךָ",
+        "speed": -26,
+        "pitch": [
+          0.3,
+          0,
+          -2.2
+        ],
+        "volume": 4,
+        "pause": 170
+      },
+      {
+        "say": "אַפְסֵי־אָרֶץ",
+        "speed": -29,
+        "pitch": [
+          0.1,
+          0,
+          -1.6
+        ],
+        "volume": 4,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3612,6 +4350,41 @@
     "text": "תְּרֹעֵם בְּשֵׁבֶט בַּרְזֶל כִּכְלִי יוֹצֵר תְּנַפְּצֵם",
     "sounds": "te.ʁo.ˈʔem be.ˈʃe.vet baʁ.ˈzel | kix.ˈli jo.ˈt͡seʁ te.na.pe.ˈt͡sem",
     "verse": "Psalm 2:9",
+    "direction": [
+      {
+        "say": "תְּרֹעֵם בְּשֵׁבֶט בַּרְזֶל",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.2,
+          -1.2
+        ],
+        "volume": 14,
+        "pause": 500
+      },
+      {
+        "say": "כִּכְלִי יוֹצֵר",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 190
+      },
+      {
+        "say": "תְּנַפְּצֵם",
+        "speed": -29,
+        "pitch": [
+          0,
+          -0.2,
+          -1.8
+        ],
+        "volume": 13,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },

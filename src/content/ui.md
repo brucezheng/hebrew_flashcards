@@ -390,10 +390,6 @@ Tap any word to light up its English, and more information if available.
 
 Next word
 
-## phrases.verse-read
-
-You read all of {ref}
-
 ## phrases.verse-play
 
 Play verse
