@@ -78,30 +78,46 @@ const STOP_EARLY = 0.3;
 
 /** The pause between two words said one after another, when the verse has no recording to play. */
 const WORD_GAP_MS = 150;
+/** The same when there's nothing to say them with either: time to read each as it fills in. */
+const SILENT_GAP_MS = 700;
 
 /**
  * Say the line, `onWord` getting the index of the word being said, then null once
  * it's over: from the whole verse's recording, stopped where the line ends, if it
- * has one with its word times, or else its words one after another.
+ * has one with its word times that plays, or else its words one after another.
+ * With no way to say them, the words still go by, so the verse can always be finished.
  */
 export function sayLine(line: Phrase, whole: Phrase, onWord: (index: number | null) => void): void {
   const text = verseText(whole);
   const count = line.words.length;
   const stop = stopAt(whole, count);
   const timed = STARTS.has(nfc(text)) && (count === whole.words.length || stop !== null);
-  if (speaker.hasFile(text) && timed) {
-    return speaker.speakTimed(text, (seconds) => {
+  if (!speaker.hasFile(text) || !timed) return sayWords(line, onWord);
+  speaker.speakTimed(
+    text,
+    (seconds) => {
       if (seconds === null) return onWord(null);
-      if (stop !== null && seconds >= stop) return void speaker.stop();
+      if (stop !== null && seconds >= stop) {
+        onWord(count - 1);
+        return void speaker.stop();
+      }
       const at = verseWordAt(text, seconds);
       onWord(at === null ? null : Math.min(at, count - 1));
-    });
-  }
-  const playable = line.words.map((w, i) => ({ i, text: w.item.word })).filter((w) => speaker.canPlay(w.text));
-  if (playable.length === 0) return onWord(null);
+    },
+    () => sayWords(line, onWord),
+  );
+}
+
+function sayWords(line: Phrase, onWord: (index: number | null) => void): void {
+  const words = line.words.map((w) => w.item.word);
+  const failuresBefore = speaker.failures;
   speaker.speakEach(
-    playable.map((w) => w.text),
-    (step) => onWord(step === null ? null : playable[step].i),
-    WORD_GAP_MS,
+    words,
+    (step) => {
+      // The voice broke part way, which ends the run: go to the last word rather than leave the verse unfinished.
+      if (step === null && speaker.failures !== failuresBefore) onWord(words.length - 1);
+      onWord(step);
+    },
+    words.some((w) => speaker.canPlay(w)) ? WORD_GAP_MS : SILENT_GAP_MS,
   );
 }

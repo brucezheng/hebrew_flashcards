@@ -355,6 +355,31 @@ describe('Speaker.speakTimed', () => {
     expect(times).toEqual([0, null]);
   });
 
+  it('calls onFileFail instead of speaking when the file fails', async () => {
+    const synth = new FakeSynth();
+    const sp = speakerWith(synth);
+    Object.assign(sp, { manifest: new Map([['א', 'a.m4a']]) });
+    const times: (number | null)[] = [];
+    const failed = vi.fn();
+    sp.speakTimed('א', (t) => times.push(t), failed);
+    FakeAudio.last.emit('error');
+    await vi.runAllTimersAsync();
+    expect(failed).toHaveBeenCalledTimes(1);
+    expect(times).toEqual([0]);
+    expect(synth.said).toEqual([]);
+  });
+
+  it('still gives the time when no frames come, as in a tab out of sight', () => {
+    vi.stubGlobal('requestAnimationFrame', () => 0);
+    const times: (number | null)[] = [];
+    withRecording().speakTimed('א', (t) => times.push(t));
+    FakeAudio.last.currentTime = 0.5;
+    FakeAudio.last.emit('timeupdate');
+    FakeAudio.last.emit('ended');
+    FakeAudio.last.emit('timeupdate');
+    expect(times).toEqual([0, 0.5, null]);
+  });
+
   it('gives null when the recording is paused from outside the app', () => {
     const times: (number | null)[] = [];
     withRecording().speakTimed('א', (t) => times.push(t));
