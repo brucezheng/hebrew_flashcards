@@ -73,8 +73,7 @@ export const VERSE_DIRECTION = {
     { say: 'וַיְהִי־כֵן', how: 'Quiet: it simply happens', speed: -28, pitch: [-0.6, -0.6, -1.4], volume: -6, pause: 0 },
   ],
   'Genesis 1:8': [
-    { say: 'וַיִּקְרָא אֱלֹהִים לָרָקִיעַ', how: 'Builds up to the name', speed: -20, pitch: [0.2, 0.2, -0.8], volume: 2, pause: 260 },
-    { say: 'שָׁמָיִם', how: 'The name, with weight', speed: -27, pitch: [0.3, 0.4, -1.2], volume: 8, pause: 600 },
+    { say: 'וַיִּקְרָא אֱלֹהִים לָרָקִיעַ שָׁמָיִם', how: 'In one breath, up to the name', speed: -24, pitch: [0.2, 0.3, -1.2], volume: 5, pause: 600 },
     { say: 'וַיְהִי־עֶרֶב', how: 'Evening: low and quiet', speed: -25, pitch: [-0.4, -0.7, -1.8], volume: -4, pause: 220 },
     { say: 'וַיְהִי־בֹקֶר', how: 'Morning: steady, a little fuller', speed: -24, pitch: [-0.2, -0.4, -1.3], volume: 3, pause: 320 },
     { say: 'יוֹם שֵׁנִי', how: 'The day comes to a close', speed: -27, pitch: [-0.1, -0.4, -1.9], volume: 0, pause: 0 },
