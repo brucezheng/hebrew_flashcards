@@ -1,8 +1,8 @@
 // Over and under a lesson's pages: how far through the lesson they are, and the
 // ways back and on. A run of questions has its own bar instead (Question.tsx).
 
-import { useRef, type ReactNode } from 'react';
-import { usePinned } from './usePinned';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useInPage, usePinned } from './usePinned';
 
 /**
  * A segment for each part of the lesson (its introduction, each thing it
@@ -31,12 +31,18 @@ export function LessonProgress({ at, parts, name, count, lesson }: { /** The par
   );
 }
 
-/** Back, any other ways on, and the main one, at the foot of the screen, where they stay as the page scrolls. The main way on is the last child. */
+/**
+ * Back, any other ways on, and the main one (the last child). On a wide screen
+ * they come right after what's on the page (IN_PAGE). On a phone they're pinned
+ * to the foot of the screen, with a line over them when the page scrolls under.
+ */
 export function LessonFooter({ onBack, children }: { onBack?: () => void; children: ReactNode }) {
   const foot = useRef<HTMLDivElement>(null);
-  usePinned(foot);
+  const inPage = useInPage();
+  const scrolls = usePageScrolls();
+  usePinned(foot, undefined, !inPage);
   return (
-    <div ref={foot} className="lesson-foot pinned">
+    <div ref={foot} className={`lesson-foot ${inPage ? '' : 'pinned'} ${scrolls && !inPage ? 'over' : ''}`}>
       <div className="lesson-foot-row">
         {onBack && (
           <button type="button" className="secondary" onClick={onBack}>
@@ -47,4 +53,22 @@ export function LessonFooter({ onBack, children }: { onBack?: () => void; childr
       </div>
     </div>
   );
+}
+
+/** Whether there's more on the page than fits on the screen, kept up to date as either changes size. */
+function usePageScrolls(): boolean {
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const look = () => setScrolls(root.scrollHeight > root.clientHeight + 1);
+    look();
+    const sized = new ResizeObserver(look);
+    sized.observe(document.body);
+    window.addEventListener('resize', look);
+    return () => {
+      sized.disconnect();
+      window.removeEventListener('resize', look);
+    };
+  }, []);
+  return scrolls;
 }

@@ -463,6 +463,7 @@ check(await page.isVisible('.lesson-tile.next[data-lesson=alphabet-1]'), 'home: 
 await page.click('[data-lesson=alphabet-1]');
 check(await page.isVisible('[data-testid=lesson-intro]'), 'Lesson 1 opens on its intro');
 await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
+check(!(await page.isVisible('.lesson-foot.pinned')) && (await page.isVisible('.lesson-foot')), "wide screen: a lesson page's buttons follow the page, not pinned to the foot of the screen");
 {
   // Each page has its address. The lesson's own Back goes back in history, and Esc
   // goes back past all its pages to home, so neither adds history entries.
@@ -783,6 +784,17 @@ await p2.click('[data-lesson=alphabet-2]');
 await p2.keyboard.press('Enter');
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on a lesson page');
 await p2.screenshot({ path: SHOTS + '17-phone-dark-teach.png' });
+{
+  // The buttons are pinned to the foot of the screen, with a line over them only when the page scrolls.
+  const lined = () => p2.locator('.lesson-foot.pinned').evaluate((el) => getComputedStyle(el).borderTopColor !== 'rgba(0, 0, 0, 0)');
+  await p2.setViewportSize({ width: 375, height: 500 });
+  await p2.locator('.lesson-foot.over').waitFor();
+  check(await lined(), "phone width: a line over a lesson page's pinned buttons when the page scrolls");
+  await p2.setViewportSize({ width: 375, height: 1400 });
+  await p2.locator('.lesson-foot:not(.over)').waitFor();
+  check(!(await lined()), 'phone width: no line over them when it all fits');
+  await p2.setViewportSize({ width: 375, height: 760 });
+}
 await p2.keyboard.press('Escape');
 await p2.click('[data-lesson=alphabet-2]');
 await p2.getByRole('button', { name: 'Skip to practice' }).click();

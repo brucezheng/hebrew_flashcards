@@ -4399,7 +4399,7 @@ button.link.give-up {
   box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
 }
 
-/* Past a phone's width it isn't pinned: it's a card in the page, right under the answers and as wide as they are (SHEET_IN_PAGE in Question.tsx). */
+/* Past a phone's width it isn't pinned: it's a card in the page, right under the answers and as wide as they are (IN_PAGE in usePinned.ts). */
 .sheet.in-page {
   max-height: none;
   margin-top: 0.5rem;
@@ -4698,10 +4698,21 @@ button.link.give-up {
   color: var(--ink);
 }
 
+/* Right after what's on the page. On a phone it's pinned instead (IN_PAGE in usePinned.ts). */
 .lesson-foot {
+  margin-top: 1.75rem;
+}
+
+.lesson-foot.pinned {
+  margin-top: 0;
   padding: 0.75rem 16px calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line);
+  border-top: 1px solid transparent;
   background: var(--bg);
+}
+
+/* The page goes on under it. */
+.lesson-foot.pinned.over {
+  border-top-color: var(--line);
 }
 
 .lesson-foot-row {

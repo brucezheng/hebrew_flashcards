@@ -16,7 +16,7 @@
 import { useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { ui } from '../copy/content';
 import { He } from './Hebrew';
-import { usePinned } from './usePinned';
+import { useInPage, usePinned } from './usePinned';
 
 /** How an answer went. 'shown': "I don't know", so the answer was just shown. */
 export type Result = 'right' | 'missed' | 'shown';
@@ -118,7 +118,7 @@ export interface Feedback {
 /**
  * Everything there is to say after an answer, ending with the way on. Put it
  * right after the answers. On a wide screen that's where it shows, in the page,
- * all of it (SHEET_IN_PAGE). On a phone it's pinned to the foot of the screen,
+ * all of it (IN_PAGE). On a phone it's pinned to the foot of the screen,
  * as tall as what it says up to about two thirds of the screen: past that it
  * scrolls, with the way on still at its foot. The page moves up, if it can, so
  * the answers stay in sight over it, and moves back once it's gone. With `keep`,
@@ -149,7 +149,7 @@ export function FeedbackSheet({
   /** Marks where the answers end. */
   const after = useRef<HTMLSpanElement>(null);
   const [scrolls, setScrolls] = useState(false);
-  const inPage = useSheetInPage();
+  const inPage = useInPage();
   usePinned(
     sheet,
     () => {
@@ -202,23 +202,6 @@ export function FeedbackSheet({
       </div>
     </>
   );
-}
-
-/** Wide enough that the sheet goes in the page, right under the answers, instead of being pinned to the foot of the screen. `.sheet.in-page` in styles.css is how it looks there. */
-export const SHEET_IN_PAGE = '(min-width: 521px)';
-
-/** Whether the screen is wide enough for the sheet to go in the page (SHEET_IN_PAGE), kept up to date as the window changes. */
-function useSheetInPage(): boolean {
-  const [inPage, setInPage] = useState(() => (typeof window !== 'undefined' && window.matchMedia?.(SHEET_IN_PAGE).matches) || false);
-  useLayoutEffect(() => {
-    const query = window.matchMedia?.(SHEET_IN_PAGE);
-    if (!query) return;
-    const changed = () => setInPage(query.matches);
-    changed();
-    query.addEventListener('change', changed);
-    return () => query.removeEventListener('change', changed);
-  }, []);
-  return inPage;
 }
 
 /** The gap left between the answers and the sheet, and over them. */
