@@ -1,7 +1,5 @@
 # Yom
 
-יוֹם `yom` is a day. Every day of creation ends the same way: "And there was evening and there was morning", then which day it was.
-
 ## Card note
 
 A day here goes from evening to morning, not morning to evening. That's why a Jewish day, the Sabbath too, still starts at sunset.

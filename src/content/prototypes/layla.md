@@ -1,7 +1,5 @@
 # Layla
 
-לַיְלָה `layla` is night. God names the darkness Night on the very first day, and on the fourth he makes the moon and stars to rule it.
-
 ## Card note
 
 Here it's הַלַּיְלָה `halayla` "the night". With "the" on the front, its first letter is doubled: that's the dagesh in Lamed (ל).

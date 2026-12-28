@@ -1,7 +1,5 @@
 # Or
 
-The first thing God says in the Bible is "Let there be light". This is that light: אוֹר `or`. Short, and it shines all through the Bible.
-
 ## Card note
 
 In this verse it's הָאוֹר `ha'or` "the light". The הָ on the front is "the", and the rest is the word you're learning.

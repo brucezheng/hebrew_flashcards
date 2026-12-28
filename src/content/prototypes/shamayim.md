@@ -1,7 +1,5 @@
 # Shamayim
 
-שָׁמַיִם `shamayim` is the sky over your head, and the heavens beyond it. It's in the Bible's very first verse: "In the beginning God created the heavens and the earth". The video is just a minute long.
-
 ## Video description
 
 Discover the meaning of `shamayim`, the Hebrew term for heavens. In the biblical imagination, this is the realm above Earth where God's throne exists.

@@ -2022,13 +2022,3 @@
     transition-delay: 0s;
   }
 }
-
-/* On the prototype's Home, the verse comes first, as it would open the app each day. */
-.votd-home-card {
-  margin-bottom: 0.9rem;
-}
-
-.votd-home-card-ref {
-  font-size: 1.3rem;
-  font-weight: 600;
-}

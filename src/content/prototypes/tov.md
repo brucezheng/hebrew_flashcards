@@ -1,7 +1,5 @@
 # Tov
 
-Seven times in Genesis 1, God looks at what he's made and sees that it's good. That's this word, טוֹב `tov`. The video is just a minute long.
-
 ## Video description
 
 Discover the Hebrew meaning of `tov`, a word used to describe God's beautiful, thriving harmony among plants, trees, and animals that reflects what is morally good in the world.

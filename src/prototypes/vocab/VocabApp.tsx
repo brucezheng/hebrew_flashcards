@@ -6,7 +6,7 @@
 // does its routing (the `vocab` route) and Esc.
 //
 //   /vocab                   The learner's words, and what's up for review
-//   /vocab/verse             The verse of the day, day one, full screen: listen, then a word from it
+//   /vocab/verse             The verse of the day, day one, full screen: listen, then a word from it. Opened from the app's Home (VerseCard.tsx)
 //   /vocab/<word>            A word lesson (Lesson.tsx): the video, or for a word with none, its card
 //   /vocab/<word>/card       The word's card
 //   /vocab/<word>/practice   The questions
@@ -34,7 +34,7 @@ import { protoCopy } from './copy';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
 import { CollectPanel } from './CollectPanel';
-import { DAY_ONE, dayVerse } from './dayVerse';
+import { DAY_ONE } from './dayVerse';
 import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
 import { collect, dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
 import { TranslitShown, useTranslitShown } from './translit';
@@ -44,7 +44,6 @@ import './vocab.css';
 
 const BASE = '/vocab';
 const vocab = (key: string) => protoCopy('vocab', key);
-const verse = (key: string) => protoCopy('verse', key);
 
 function load(): VocabState {
   try {
@@ -89,9 +88,11 @@ interface VocabAppProps {
   lessons: Record<string, unknown>;
   /** Whether the app's top bar is held back, while the verse of the day has the whole screen. */
   onHeld: (held: boolean) => void;
+  /** Leaves the verse of the day, which opens from the app's Home: up a level, as Esc does. */
+  onExit: () => void;
 }
 
-export default function VocabApp({ screen, go, settings, lessons, onHeld }: VocabAppProps) {
+export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit }: VocabAppProps) {
   const [state, setState] = useState(load);
   useEffect(() => {
     try {
@@ -123,7 +124,7 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld }: Voca
   const lessonOf = (id: string) => (lessonFor(id) ? () => go(`${BASE}/${id}`) : undefined);
   const inLesson = lessonScreen(screen);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay key={skips} atWord={skips > 0} day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={home} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onWhatsNext={() => setVerseBar(true)} />;
+  if (screen === 'verse') shown = <VerseOfTheDay key={skips} atWord={skips > 0} day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={onExit} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onWhatsNext={() => setVerseBar(true)} />;
   else if (inLesson)
     shown = (
       <WordLessonScreen
@@ -286,16 +287,6 @@ function Home({ state, setState, lessonOf, go, every }: { state: VocabState; set
   return (
     <div className="home vocab-home" data-testid="vocab-home">
       <h2 className="home-title">{vocab('your-words').text}</h2>
-      <VocabLink to={`${BASE}/verse`} go={go} className="vocab-lesson-card votd-home-card">
-        <span className="vocab-lesson-card-text">
-          <span className="vocab-label">Verse of the day · Day 1</span>
-          <span className="votd-home-card-ref">{dayVerse(DAY_ONE).line.ref}</span>
-          <span className="vocab-lesson-card-parts">{verse('home').text}</span>
-        </span>
-        <span className="vocab-lesson-card-go" aria-hidden="true">
-          <ArrowIcon />
-        </span>
-      </VocabLink>
       {/* Whichever there's something to do in comes first. */}
       <div className="vocab-home-cards">
         {due.length > 0 ? review : lesson}
