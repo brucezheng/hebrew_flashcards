@@ -8,17 +8,17 @@
 import { useState } from 'react';
 import { speaker } from '../../audio/speaker';
 import { He } from '../../components/Hebrew';
+import { Question } from '../../components/Question';
 import { WordQuestion } from '../../components/SyllableReading';
 import { TranslitAnswer } from '../../components/TranslitAnswer';
-import { WordFeedback } from '../../components/WordPractice';
-import { ui } from '../../copy/content';
+import { wordFeedback, wordSlip } from '../../components/WordPractice';
 import { Markdown } from '../../copy/Markdown';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course, LOOK_ALIKES } from '../../data/course';
 import { nfc, stripPoints } from '../../engine/hebrew';
 import { hasHet } from '../../engine/hetShortcut';
-import { buildCourse, lessonsIn } from '../../engine/lessons';
-import { findMixUp, findShapeReadings, isReadLeftToRight, isRight, isRightWithVowels, specialCharacters, wordVowelsNote, type WordItem, type WordLetter } from '../../engine/words';
+import { buildCourse, lessonsIn, type LessonItem } from '../../engine/lessons';
+import { isRight, specialCharacters, wordVowelsNote, type WordItem, type WordLetter } from '../../engine/words';
 import { protoCopy } from './copy';
 import type { Reading } from './store';
 import type { VocabWord } from './words';
@@ -28,7 +28,9 @@ const BANKS: Record<Reading, string> = { letters: 'transliteration', full: 'full
 
 interface Bank {
   words: WordItem[];
-  /** Every letter an answer can read a letter as. */
+  /** Every letter taught by then. */
+  items: LessonItem[];
+  /** The same, as what an answer can read a letter as. */
   known: WordLetter[];
 }
 
@@ -38,7 +40,7 @@ function bankOf(how: Reading): Bank {
   if (!bank) {
     const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === BANKS[how]);
     if (!lesson) throw new Error(`No lesson ${BANKS[how]}`);
-    bank = { words: lesson.words, known: lesson.known.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also })) };
+    bank = { words: lesson.words, items: lesson.known, known: lesson.known.map((k) => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also })) };
     banks.set(how, bank);
   }
   return bank;
@@ -65,21 +67,18 @@ const leave = () => {};
 
 export function ReadWord({ word, how, autoPlay, onDone }: Props) {
   const [item] = useState(() => readingItem(word, how));
-  const { words, known } = bankOf(how);
+  const bank = bankOf(how);
+  const { words, known } = bank;
   if (how === 'full') return <WordQuestion item={item} words={words} known={known} lookAlikes={LOOK_ALIKES} full onDone={onDone} onExit={leave} />;
-  return <ReadLetters word={word} item={item} words={words} known={known} autoPlay={autoPlay} onDone={onDone} />;
+  return <ReadLetters word={word} item={item} bank={bank} autoPlay={autoPlay} onDone={onDone} />;
 }
 
 /** A word by its letters, as Sight Reading Words asks it, but on its own: a missed letter isn't asked again after it. */
-function ReadLetters({ word, item, words, known, autoPlay, onDone }: { word: VocabWord; item: WordItem; words: WordItem[]; known: WordLetter[]; autoPlay: boolean; onDone: (right: boolean) => void }) {
+function ReadLetters({ word, item, bank, autoPlay, onDone }: { word: VocabWord; item: WordItem; bank: Bank; autoPlay: boolean; onDone: (right: boolean) => void }) {
+  const { words, items, known } = bank;
   /** The answer as submitted, or '' for "I don't know"; null while still typing. */
   const [answer, setAnswer] = useState<string | null>(null);
-  const answered = answer !== null;
-  const gaveUp = answer === '';
-  const right = answered && isRight(item, answer);
-  const missed = answered && !right && !gaveUp;
-  const mixUp = missed ? findMixUp(item, answer, known, LOOK_ALIKES) : null;
-  const shapes = missed && !mixUp ? findShapeReadings(item, answer) : null;
+  const right = answer !== null && isRight(item, answer);
 
   // Heard once it's read, not before.
   const show = (typed: string) => {
@@ -87,42 +86,26 @@ function ReadLetters({ word, item, words, known, autoPlay, onDone }: { word: Voc
     if (autoPlay) speaker.speak(word.hebrew);
   };
 
-  /** The word read right but the task misread: say so, and they try again. */
-  const sendBack = (typed: string) => {
-    if (isRight(item, typed)) return null;
-    if (isRightWithVowels(item, typed)) return <Markdown copy={ui(wordVowelsNote(words))} />;
-    if (isReadLeftToRight(item, typed)) return <Markdown copy={ui('quiz.word-reversed')} />;
-    return null;
-  };
-
   return (
-    <>
-      <div className="card quiz-card word-card" data-answer={item.translit}>
-        <Markdown copy={protoCopy('vocab', 'ask-letters')} className="quiz-prompt" />
-        <div className="card-front">
-          <He className="quiz-word">{item.word}</He>
-        </div>
-        <TranslitAnswer
-          answer={answer}
-          right={right}
-          specials={specialCharacters(words)}
-          het={hasHet(item.translit)}
-          sendBack={sendBack}
-          onAnswer={show}
-          onGiveUp={() => show('')}
-          onContinue={() => {
-            speaker.stop();
-            onDone(right);
-          }}
-          onExit={leave}
-        />
-        {answered && (
-          <WordFeedback item={item} answer={answer} readable={known} right={right} gaveUp={gaveUp} letterOnly={false} mixUp={mixUp} slip={null} furtive={null} shapes={!!shapes} />
-        )}
+    <Question prompt={<Markdown copy={protoCopy('vocab', 'ask-letters')} className="question-prompt" />} data-answer={item.translit}>
+      <div className="card-front">
+        <He className="quiz-word">{item.word}</He>
       </div>
-      <p className="keys-hint">
-        <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
-      </p>
-    </>
+      <TranslitAnswer
+        answer={answer}
+        right={right}
+        specials={specialCharacters(words)}
+        het={hasHet(item.translit)}
+        sendBack={(typed) => wordSlip({ item, typed, known: items, vowelsNote: wordVowelsNote(words) })}
+        onAnswer={show}
+        onGiveUp={() => show('')}
+        onContinue={() => {
+          speaker.stop();
+          onDone(right);
+        }}
+        onExit={leave}
+        feedback={answer === null ? undefined : wordFeedback({ item, answer, gaveUp: answer === '', known, lookAlikes: LOOK_ALIKES })}
+      />
+    </Question>
   );
 }

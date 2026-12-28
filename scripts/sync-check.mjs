@@ -105,7 +105,7 @@ async function finishLesson({ page }, lessonId) {
   await page.click(`[data-lesson=${lessonId}]`);
   await page.getByRole('button', { name: 'Skip to practice' }).click();
   for (let i = 0; i < 40 && !(await page.getByTestId('lesson-done').count()); i++) {
-    const answer = await page.getAttribute('.quiz-card', 'data-answer');
+    const answer = await page.getAttribute('.question', 'data-answer');
     const options = await page.locator('.option').evaluateAll((els) => els.map((e) => e.dataset.item));
     await page.keyboard.press(String(options.indexOf(answer) + 1));
     await page.keyboard.press('Enter');

@@ -37,7 +37,7 @@ import { RichText } from '../../copy/Markdown';
 import { protoCopy } from './copy';
 import { useTranslitShown } from './translit';
 import { dayVerse, firstLesson, sayLine, type DayVerse } from './dayVerse';
-import { VocabCard, VocabCardList, VocabCardRow } from './VocabCard';
+import { VocabCard, WordGrid, WordTile } from './VocabCard';
 import { wordById, type LearnedWord } from './words';
 
 const copy = (key: string) => protoCopy('verse', key).text.trim();
@@ -449,9 +449,9 @@ function VerseComplete({ reference, word, onLearn, onWhatsNext }: { reference: s
       {word && step !== 'streak' && (
         <div className="votd-part" data-testid="votd-collected" ref={step === 'word' ? latest : undefined}>
           <h3>{copy('collected-head')}</h3>
-          <VocabCardList>
-            <VocabCardRow word={word} level="new" />
-          </VocabCardList>
+          <WordGrid>
+            <WordTile word={word} level="new" meaning />
+          </WordGrid>
           {step === 'word' && nextButton}
         </div>
       )}
@@ -474,7 +474,7 @@ function VerseComplete({ reference, word, onLearn, onWhatsNext }: { reference: s
               <a className="home-card" href={`/prototype/vocab/${word.id}`} onClick={toLesson} data-testid="votd-learn">
                 <span className="home-card-label">{copy('word-label')}</span>
                 <span className="home-card-title">
-                  <He>{word.hebrew}</He> {translit && <span className="vocab-tile-translit">{word.translit}</span>}
+                  <He>{word.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{word.translit}</span>}
                 </span>
                 <span className="home-card-status">{copy('word-status')}</span>
                 <span className="home-card-go">{copy('word-go')} →</span>

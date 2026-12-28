@@ -21,6 +21,7 @@ import { useCallback, useEffect, useLayoutEffect, useState, type MouseEvent, typ
 import { speaker } from '../../audio/speaker';
 import { Confetti } from '../../components/Confetti';
 import { He } from '../../components/Hebrew';
+import { LessonFooter, LessonProgress } from '../../components/LessonProgress';
 import { CopyEditToggle } from '../../copy/editor';
 import { Markdown } from '../../copy/Markdown';
 import { shuffle } from '../../engine/srs';
@@ -31,9 +32,9 @@ import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
 import { DAY_ONE, dayVerse } from './dayVerse';
 import { collect, dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
-import { TranslitShown, useTranslitShown } from './translit';
+import { SayPill, TranslitShown, useTranslitShown } from './translit';
 import { Video } from './Video';
-import { VocabCard, VocabCardGrid, VocabCardList, VocabCardMini, VocabCardRow } from './VocabCard';
+import { ArrowIcon, CheckIcon, VocabCard, WordGrid, WordTile } from './VocabCard';
 import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, wordById, WORDS } from './words';
 import './vocab.css';
 
@@ -106,10 +107,12 @@ export default function VocabApp() {
   const [watched, setWatched] = useState(false);
   const lesson = `${BASE}/${ELOHIM.id}`;
   const reading = readingFor(state.stage, lessons);
+  /** When the lesson's word is back, once it's learned. */
+  const back = state.words[ELOHIM.id] ? whenDue(state, ELOHIM.id, Date.now()) : undefined;
   let shown: ReactNode;
   if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={home} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onWhatsNext={() => setVerseBar(true)} />;
   else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
-  else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
+  else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} due={back} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
     shown = (
       <Questions
@@ -212,52 +215,73 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
   // Collected words, from the verse of the day, aren't learned yet: they come first, as New.
   const yours = [...state.collected.filter(wordById), ...mine];
   const translit = useTranslitShown();
-  return (
-    <div className="home" data-testid="vocab-home">
-      <h2 className="home-title">{vocab('title').text}</h2>
-      <Markdown copy={vocab('lede')} className="prose" />
-      <VocabLink to={`${BASE}/verse`} go={go} className="home-card votd-home-card">
-        <span className="home-card-label">Verse of the day · Day 1</span>
-        <span className="home-card-title">{dayVerse(DAY_ONE).line.ref}</span>
-        <Markdown copy={verse('home')} className="home-card-status" />
-        <span className="home-card-go">Listen</span>
+  const lesson = (
+    <VocabLink to={`${BASE}/${ELOHIM.id}`} go={go} className="vocab-lesson-card">
+      <span className="vocab-lesson-card-text">
+        <span className="vocab-label">{vocab(learned ? 'lesson-again' : 'lesson-next').text}</span>
+        <span className="vocab-lesson-card-word">
+          <He>{ELOHIM.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{ELOHIM.translit}</span>}
+        </span>
+        <span className="vocab-lesson-card-parts">{vocab(!learned && state.collected.includes(ELOHIM.id) ? 'collected-status' : 'lesson-parts').text}</span>
+      </span>
+      <span className="vocab-lesson-card-go" aria-hidden="true">
+        <ArrowIcon />
+      </span>
+    </VocabLink>
+  );
+  const review =
+    due.length > 0 ? (
+      <VocabLink to={`${BASE}/review`} go={go} className="vocab-review-card">
+        <span className="vocab-label">Review</span>
+        <span className="vocab-review-card-title" data-testid="due">
+          {plural(due.length, 'word')} ready
+        </span>
+        <span className="vocab-review-card-text">{vocab('review-ready').text}</span>
+        <span className="vocab-review-card-go">Review</span>
       </VocabLink>
-      <div className="home-cards">
-        <VocabLink to={`${BASE}/${ELOHIM.id}`} go={go} className="home-card">
-          <span className="home-card-label">Word lesson</span>
-          <span className="home-card-title">
-            <He>{ELOHIM.hebrew}</He> {translit && <span className="vocab-tile-translit">{ELOHIM.translit}</span>}
-          </span>
-          <span className="home-card-status">{!learned && state.collected.includes(ELOHIM.id) ? vocab('collected-status').text.trim() : 'Video, word card, a few questions'}</span>
-          <span className="home-card-go">{learned ? 'Do it again' : 'Start'}</span>
-        </VocabLink>
-        {due.length > 0 ? (
-          <VocabLink to={`${BASE}/review`} go={go} className="home-card">
-            <span className="home-card-label">Review</span>
-            <span className="home-card-title" data-testid="due">
-              {plural(due.length, 'word')} ready
-            </span>
-            <span className="home-card-status">{vocab('review-ready').text}</span>
-            <span className="home-card-go">Review</span>
-          </VocabLink>
-        ) : (
-          <div className="home-card empty">
-            <span className="home-card-label">Review</span>
-            <Markdown copy={vocab(mine.length > 0 ? 'review-none' : 'review-empty')} />
-            {mine.length > 0 && (
-              <button type="button" className="secondary" onClick={() => go(`${BASE}/practice`)}>
-                Practice anyway
-              </button>
-            )}
-          </div>
+    ) : (
+      <div className="vocab-review-card none">
+        <span className="vocab-label">Review</span>
+        <Markdown copy={vocab(mine.length > 0 ? 'review-none' : 'review-empty')} />
+        {mine.length > 0 && (
+          <button type="button" className="secondary" onClick={() => go(`${BASE}/practice`)}>
+            Practice anyway
+          </button>
         )}
       </div>
-
-      <h3 className="practice-others">{vocab('your-words').text}</h3>
+    );
+  return (
+    <div className="home vocab-home" data-testid="vocab-home">
+      <h2 className="home-title">{vocab('your-words').text}</h2>
+      <VocabLink to={`${BASE}/verse`} go={go} className="vocab-lesson-card votd-home-card">
+        <span className="vocab-lesson-card-text">
+          <span className="vocab-label">Verse of the day · Day 1</span>
+          <span className="votd-home-card-ref">{dayVerse(DAY_ONE).line.ref}</span>
+          <span className="vocab-lesson-card-parts">{verse('home').text}</span>
+        </span>
+        <span className="vocab-lesson-card-go" aria-hidden="true">
+          <ArrowIcon />
+        </span>
+      </VocabLink>
+      {/* Whichever there's something to do in comes first. */}
+      <div className="vocab-home-cards">
+        {due.length > 0 ? review : lesson}
+        {due.length > 0 ? lesson : review}
+      </div>
       {yours.length === 0 ? (
         <Markdown copy={vocab('no-words')} className="muted" />
       ) : (
-        <VocabCardGrid testId="your-words" cards={yours.map((id) => ({ word: wordById(id)!, level: levelOf(state, id) }))} />
+        <>
+          <h3 className="vocab-count">
+            {plural(yours.length, 'word')}
+            {mine.length > 1 && `, ${vocab('soonest-first').text.trim()}`}
+          </h3>
+          <WordGrid testId="your-words">
+            {yours.map((id) => (
+              <WordTile key={id} word={wordById(id)!} level={levelOf(state, id)} due={state.words[id] && whenDue(state, id, now)} />
+            ))}
+          </WordGrid>
+        </>
       )}
 
       <section className="vocab-controls" aria-label="Prototype controls">
@@ -290,60 +314,85 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
   );
 }
 
-const Kicker = ({ step }: { step: number }) => <p className="lesson-kicker">Word lesson · Step {step} of 3</p>;
+const STEPS = ['watch', 'meet', 'practice'] as const;
 
-function LessonNav({ onBack, onNext, next, wait = false }: { onBack: () => void; onNext: () => void; next: string; wait?: boolean }) {
+/** The top of a lesson's page: a segment for each of its three parts, and which one this is (as a lesson's pages have in the app). */
+function LessonTop({ step }: { step: number }) {
+  return <LessonProgress at={step} parts={STEPS.length} name={vocab(`step-${STEPS[step - 1]}`).text.trim()} count={`part ${step} of ${STEPS.length}`} lesson={vocab('lesson-name').text.trim()} />;
+}
+
+/** Back and on, pinned to the foot of a lesson's page. `hint`: why the way on is closed. */
+function LessonNav({ onBack, onNext, next, hint }: { onBack: () => void; onNext: () => void; next: string; hint?: ReactNode }) {
   return (
-    <div className="row lesson-nav">
-      <button type="button" className="secondary" onClick={onBack}>
-        Back
-      </button>
-      <button type="button" className="primary" onClick={onNext} disabled={wait}>
+    <LessonFooter onBack={onBack}>
+      {hint}
+      <button type="button" className="primary" onClick={onNext} disabled={!!hint}>
         {next}
       </button>
-    </div>
+    </LessonFooter>
   );
 }
 
 /** Step 1: BibleProject's video (Video.tsx). */
 function Watch({ watched, onWatched, onBack, onNext }: { watched: boolean; onWatched: () => void; onBack: () => void; onNext: () => void }) {
   return (
-    <div className="lesson" data-testid="vocab-watch">
-      <Kicker step={1} />
-      <h2>
-        <He>{ELOHIM.hebrew}</He> Elohim
-      </h2>
+    <div className="lesson vocab-lesson" data-testid="vocab-watch">
+      <LessonTop step={1} />
+      <div className="vocab-lesson-hero">
+        <h2>
+          <He>{ELOHIM.hebrew}</He>
+        </h2>
+        <SayPill word={ELOHIM} />
+      </div>
       <Markdown copy={elohim(null)} className="prose" />
       <Video video={ELOHIM_VIDEO} credit={elohim('Video credit')} about={elohim('Video about')} description={elohim('Video description')} onEnd={onWatched} />
-      {!watched && <Markdown copy={vocab('watch-first')} className="small muted vocab-watch-first" />}
-      <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" wait={!watched} />
+      <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" hint={!watched && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
     </div>
   );
 }
 
 /** Step 2: the word itself, and where it turns up. */
-function WordCard({ level, autoPlay, onBack, onNext }: { level: Level; autoPlay: boolean; onBack: () => void; onNext: () => void }) {
+function WordCard({ level, due, autoPlay, onBack, onNext }: { level: Level; due?: string; autoPlay: boolean; onBack: () => void; onNext: () => void }) {
   useEffect(() => {
     if (autoPlay) speaker.speak(ELOHIM.hebrew);
   }, [autoPlay]);
   return (
-    <div className="lesson" data-testid="vocab-card">
-      <Kicker step={2} />
-      <VocabCard word={ELOHIM} level={level} />
+    <div className="lesson vocab-lesson" data-testid="vocab-card">
+      <LessonTop step={2} />
+      <VocabCard word={ELOHIM} level={level} due={due} />
       <LessonNav onBack={onBack} onNext={onNext} next="Next: practice" />
     </div>
   );
 }
 
+/** The gaps between a word's reviews, each wider than the last: how far apart, not how many days. */
+const PATH = [1, 2, 3, 5];
+
 function Done({ state, onAgain, onHome }: { state: VocabState; onAgain: () => void; onHome: () => void }) {
+  const when = state.words[ELOHIM.id] ? whenDue(state, ELOHIM.id, Date.now()) : undefined;
   return (
-    <div className="session-done" data-testid="vocab-done">
+    <div className="session-done vocab-done" data-testid="vocab-done">
       <Confetti variant="fall" />
+      <span className="vocab-done-check" aria-hidden="true">
+        <CheckIcon />
+      </span>
       <h2>Word learned</h2>
+      <VocabCard word={ELOHIM} level={levelOf(state, ELOHIM.id)} due={when} size="brief" />
       <Markdown copy={elohim('Complete')} className="prose vocab-done-text" />
-      <VocabCard word={ELOHIM} level={levelOf(state, ELOHIM.id)} note={false} />
-      {state.words[ELOHIM.id] && <p className="muted">Next review: {whenDue(state, ELOHIM.id, Date.now())}</p>}
-      <div className="row">
+      {when && (
+        <div className="vocab-path">
+          <div className="vocab-path-line" aria-hidden="true">
+            <i className="now" />
+            {PATH.map((gap) => (
+              <span key={gap} style={{ flexGrow: gap }}>
+                <i />
+              </span>
+            ))}
+          </div>
+          <p>{vocab('next-review').text.replace('{when}', when)}</p>
+        </div>
+      )}
+      <div className="vocab-done-actions">
         <button type="button" className="primary" onClick={onHome}>
           Your words
         </button>
@@ -355,28 +404,31 @@ function Done({ state, onAgain, onHome }: { state: VocabState; onAgain: () => vo
   );
 }
 
-/** The word card in every size and state, to compare them. */
+/** When a sample word of each level is back, to show on its card. */
+const SAMPLE_DUE: Record<Level, string | undefined> = { new: undefined, learning: 'now', familiar: 'in 5 days', known: 'in 21 days' };
+
+/** The word card in every state, each size of it, to compare them. */
 function Cards({ onHome }: { onHome: () => void }) {
   const [level, setLevel] = useState<Level>('learning');
   return (
-    <div className="lesson" data-testid="vocab-cards">
+    <div className="lesson vocab-cards" data-testid="vocab-cards">
       <h2>{vocab('cards').text}</h2>
-      <h3>{vocab('cards-mini').text}</h3>
-      <div className="vocab-minis">
+      <h3>{vocab('cards-tiles').text}</h3>
+      <WordGrid>
         {LEVELS.map((l, i) => (
-          <VocabCardMini key={l} word={WORDS[i]} level={l} />
+          <WordTile key={l} word={WORDS[i]} level={l} due={SAMPLE_DUE[l]} />
         ))}
-      </div>
-      <h3>{vocab('cards-short').text}</h3>
-      <VocabCardList>
-        {LEVELS.map((l, i) => (
-          <VocabCardRow key={l} word={WORDS[i]} level={l} />
+      </WordGrid>
+      <h3>{vocab('cards-tiles-shown').text}</h3>
+      <WordGrid>
+        {LEVELS.slice(1).map((l, i) => (
+          <WordTile key={l} word={WORDS[i + 1]} level={l} due={SAMPLE_DUE[l]} meaning />
         ))}
-      </VocabCardList>
+      </WordGrid>
       <h3>{vocab('cards-medium').text}</h3>
       <div className="vocab-mediums">
         {LEVELS.map((l, i) => (
-          <VocabCard key={l} word={WORDS[i]} level={l} size="medium" />
+          <VocabCard key={l} word={WORDS[i]} level={l} due={SAMPLE_DUE[l]} size="medium" />
         ))}
       </div>
       <h3>{vocab('cards-long').text}</h3>
@@ -387,7 +439,11 @@ function Cards({ onHome }: { onHome: () => void }) {
           </button>
         ))}
       </div>
-      <VocabCard word={ELOHIM} level={level} />
+      <VocabCard word={ELOHIM} level={level} due={SAMPLE_DUE[level]} />
+      <h3>{vocab('cards-flip').text}</h3>
+      <VocabCard word={ELOHIM} level={level} due={SAMPLE_DUE[level]} flip />
+      <h3>{vocab('cards-brief').text}</h3>
+      <VocabCard word={ELOHIM} level={level} due={SAMPLE_DUE[level]} size="brief" />
       <div className="row">
         <button type="button" className="secondary" onClick={onHome}>
           Your words
