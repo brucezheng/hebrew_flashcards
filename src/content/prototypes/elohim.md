@@ -12,7 +12,7 @@ Video made and owned by [BibleProject](https://bibleproject.com/)
 
 ## Video about
 
-Video made and owned by [BibleProject](https://bibleproject.com/), which does not endorse lesson content on Learn Biblical Hebrew. [Watch the original video on their site](https://bibleproject.com/videos/elohim/).
+BibleProject is an organization that makes educational resources about the Bible. BibleProject does not endorse lesson content on Learn Biblical Hebrew. [Watch the original video on their site](https://bibleproject.com/videos/elohim/).
 
 ## Card note
 
