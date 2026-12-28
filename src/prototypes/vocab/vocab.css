@@ -606,7 +606,7 @@ button.vocab-mini {
    out pale on the night and near black on the paper, so a word stays readable
    while the edge of the light crosses it. The colors below are picked for what
    they come out as: --votd-soft is the muted gray, --votd-dim a letter not heard
-   yet, --votd-lit gold at night and deep blue by day, --votd-pick the accent by day. */
+   yet, --votd-lit the word being said, gold at night, and --votd-pick the accent by day. */
 .votd-ink {
   --votd-soft: #b6b2aa;
   --votd-dim: #a2a09a;
@@ -614,6 +614,12 @@ button.vocab-mini {
   --votd-pick: #c99967;
   mix-blend-mode: difference;
   color: #fff;
+}
+
+/* The gold comes out nearly black on the paper, so by day the word being said has a
+   color of its own, which comes out a bright blue. */
+.votd[data-time='day'] .votd-ink {
+  --votd-lit: #d98a1f;
 }
 
 .votd-close {
@@ -981,17 +987,31 @@ button.vocab-mini {
   min-height: 3rem;
 }
 
-/* Says which word a wrong pick was, or that it's right. Its line is kept, so nothing jumps. */
+/* Says which word a wrong pick was, or that it's right. No room is kept for it: the sheet grows to fit. */
 .votd-sheet-feedback {
-  min-height: 1.5em;
-  margin: 0.6rem 0 0;
+  display: grid;
+  grid-template-rows: 0fr;
   color: var(--muted);
+  transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.votd-sheet-feedback[data-shown] {
+  grid-template-rows: 1fr;
+}
+
+.votd-sheet-feedback > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.votd-sheet-feedback .markdown {
+  margin: 0;
 }
 
 .votd-sheet-feedback p {
   margin: 0;
+  padding-top: 0.9rem;
 }
-
 
 /*
  * The word's card, once the word is collected: it rises out of where the sheet was
@@ -1092,31 +1112,66 @@ button.vocab-mini {
   pointer-events: none;
 }
 
-/* That page: the verse is complete, the streak it started, then What's next. */
-.votd-complete {
+/* That page, a step at a time: the verse is complete and the streak it started, the word they collected, then What's next. */
+.votd-step {
   animation: votd-fade 0.8s ease-out backwards;
+}
+
+/* The first two are as tall as each other, so Next stays where it is. */
+.votd-complete:not([data-step='next']) .votd-step {
+  min-height: 19rem;
+}
+
+.votd-step-next {
+  min-width: 9rem;
+  margin-top: 1rem;
+  animation: votd-fade 0.8s 0.8s ease-out backwards;
+}
+
+/* The word they collected, on a card that drops into place. */
+.votd-collected {
+  box-sizing: border-box;
+  max-width: 17rem;
+  margin: 1.5rem auto 0;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface));
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.08);
+  animation: votd-collected-in 0.7s 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+@keyframes votd-collected-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2rem) rotate(-6deg) scale(1.1);
+  }
+}
+
+.votd-collected-he {
+  display: block;
+  color: var(--accent);
+  font-size: 3rem;
+  line-height: 1.5;
+}
+
+.votd-collected p {
+  margin: 0;
+}
+
+.votd-collected-translit {
+  color: var(--muted);
+}
+
+.votd-collected-meaning {
+  font-size: 1.15rem;
+  font-weight: 600;
 }
 
 .votd-whats-next {
   max-width: var(--done-width, 30rem);
-  margin: 2rem auto 0;
+  margin: 1.25rem auto 0;
   text-align: start;
-  opacity: 0;
-  transform: translateY(0.6rem);
-  visibility: hidden;
-  transition:
-    opacity 0.8s ease-out,
-    transform 0.8s ease-out;
-}
-
-.votd-whats-next[data-shown] {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-}
-
-.votd-whats-next h3 {
-  margin: 0 0 0.75rem;
 }
 
 /* The prototype's header, which the full screen hid, comes back with What's next. */
@@ -1130,8 +1185,12 @@ button.vocab-mini {
   transition: none;
 }
 
-/* On a computer the day's word is a card near the bottom, not a sheet across it. */
+/* On a computer the sun is higher, nearer the verse, and the day's word is a card near the bottom, not a sheet across it. */
 @media (min-width: 40rem) {
+  .votd {
+    --votd-sun-at: max(8.75rem, 26vh);
+  }
+
   .votd-sheet {
     bottom: 1.5rem;
     border-radius: 24px;
@@ -1154,7 +1213,9 @@ button.vocab-mini {
   .votd-start,
   .votd-day,
   .votd-word,
-  .votd-complete {
+  .votd-step,
+  .votd-step-next,
+  .votd-collected {
     animation-duration: 0.01s;
     animation-delay: 0s;
   }
@@ -1169,12 +1230,12 @@ button.vocab-mini {
   .votd-sun,
   .votd-sun-label,
   .votd-sheet,
+  .votd-sheet-feedback,
   .votd-card,
   .votd-card-scrim,
   .votd-card[data-shown] .votd-card-box,
   .votd-card-box,
   .votd,
-  .votd-whats-next,
   .vocab .top {
     transition-duration: 0.01s;
     transition-delay: 0s;

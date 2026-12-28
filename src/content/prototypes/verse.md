@@ -56,6 +56,10 @@ Continue
 
 Verse of the day complete
 
+## collected-head
+
+You collected a new word
+
 ## whats-next
 
 What's next
@@ -68,21 +72,17 @@ First lesson
 
 Start lesson
 
-## words-label
+## word-label
 
-Vocab
+Today's word
 
-## words-title
+## word-status
 
-Your words
+Watch a short video about it, then practice it.
 
-## words-status
+## word-go
 
-Today's word is there to learn, and so is every word after it.
-
-## words-go
-
-See your words
+Learn this word
 
 ## home
 

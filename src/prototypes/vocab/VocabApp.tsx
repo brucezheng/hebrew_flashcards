@@ -86,7 +86,7 @@ export default function VocabApp() {
 
   const home = () => go(BASE);
   const screen = path.slice(BASE.length + 1);
-  // The verse of the day is full screen, and its last page keeps the header back until What's next comes up.
+  // The verse of the day is full screen, and its last page keeps the header back until its last step, What's next.
   const [verseBar, setVerseBar] = useState(false);
   useEffect(() => setVerseBar(false), [screen]);
   // Esc leaves, as everywhere in the app.
@@ -106,7 +106,7 @@ export default function VocabApp() {
   const lesson = `${BASE}/${ELOHIM.id}`;
   const reading = readingFor(state.stage, lessons);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={home} onWords={home} onWhatsNext={() => setVerseBar(true)} />;
+  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={home} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onWhatsNext={() => setVerseBar(true)} />;
   else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
   else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
