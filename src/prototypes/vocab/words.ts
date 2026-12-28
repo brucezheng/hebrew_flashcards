@@ -1,13 +1,14 @@
-// The vocab prototype's words. One has a word lesson (elohim); the rest are
-// samples, so a review has more than one word in it. Each has a verse to be
-// found in, and everything here has a recording (public/audio/manifest.json).
-// Checked in vocab.test.ts.
+// The vocab prototype's words. Most have a word lesson (LESSONS), in the order the
+// verse of the day brings them in (the launch list in src/data/vocabWords.ts);
+// the rest are samples, so a review has more than one word in it. Each has a
+// verse to be found in, and everything here has a recording
+// (public/audio/manifest.json). Checked in vocab.test.ts.
 
 import { PHRASE_VERSES } from '../../data/phrases';
 import { buildPhrases, MAQAF, type EnglishPart } from '../../engine/phraseReading';
 import { shuffle } from '../../engine/srs';
 import type { WordItem } from '../../engine/words';
-import type { Reading } from './store';
+import type { Reading, VocabState } from './store';
 
 export interface VerseWord {
   hebrew: string;
@@ -56,9 +57,16 @@ export interface VocabWord {
 export interface LearnedWord extends VocabWord {
   /** What kind of word it is, and anything else as short, for its card. */
   facts: string[];
-  /** Where the review asks for it to be found. It's in there spelled just like `hebrew`, maybe more than once. */
+  /** Where the review asks for it to be found: the verse src/data/vocabWords.ts gives it, if it has one there. */
   verse: Verse;
+  /** How the verse spells it, when that isn't just `hebrew`: with "the" on the front (הָאוֹר), or a vowel that changes (אֶת). */
+  form?: string;
+  /** Other words of the verse that are this word too, with something more on the front (וַיִּקְרָא, לָמָיִם): they're right in its verse as well. */
+  alsoIn?: string[];
 }
+
+/** The words of its verse that are this word: in blue on its card, and right when it's asked to be found there. */
+export const formsInVerse = (word: LearnedWord): string[] => [word.form ?? word.hebrew, ...(word.alsoIn ?? [])];
 
 const GENESIS_1_1: Verse = {
   reference: 'Genesis 1:1',
@@ -71,19 +79,6 @@ const GENESIS_1_1: Verse = {
     { hebrew: 'הַשָּׁמַיִם', translit: 'hashamayim', meaning: 'the heavens' },
     { hebrew: 'וְאֵת', translit: "ve'et", meaning: 'and' },
     { hebrew: 'הָאָרֶץ', translit: "ha'arets", meaning: 'the earth' },
-  ],
-};
-
-const GENESIS_1_3: Verse = {
-  reference: 'Genesis 1:3',
-  english: inEnglish('Genesis 1:3'),
-  words: [
-    { hebrew: 'וַיֹּאמֶר', translit: 'vayomer', meaning: 'and he said' },
-    { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
-    { hebrew: 'יְהִי', translit: 'yehi', meaning: 'let there be' },
-    { hebrew: 'אוֹר', translit: 'or', meaning: 'light' },
-    { hebrew: 'וַיְהִי', translit: 'vayhi', meaning: 'and there was', joined: true },
-    { hebrew: 'אוֹר', translit: 'or', meaning: 'light' },
   ],
 };
 
@@ -106,6 +101,44 @@ const GENESIS_1_4: Verse = {
   ],
 };
 
+const GENESIS_1_5: Verse = {
+  reference: 'Genesis 1:5',
+  english: inEnglish('Genesis 1:5'),
+  words: [
+    { hebrew: 'וַיִּקְרָא', translit: 'vayikra', meaning: 'and he called' },
+    { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
+    { hebrew: 'לָאוֹר', translit: "la'or", meaning: 'the light' },
+    { hebrew: 'יוֹם', translit: 'yom', meaning: 'Day' },
+    { hebrew: 'וְלַחֹשֶׁךְ', translit: 'velaẖoshekh', meaning: 'and the darkness' },
+    { hebrew: 'קָרָא', translit: 'kara', meaning: 'he called' },
+    { hebrew: 'לָיְלָה', translit: 'layla', meaning: 'Night' },
+    { hebrew: 'וַיְהִי', translit: 'vayhi', meaning: 'and there was', joined: true },
+    { hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening' },
+    { hebrew: 'וַיְהִי', translit: 'vayhi', meaning: 'and there was', joined: true },
+    { hebrew: 'בֹקֶר', translit: 'voker', meaning: 'morning' },
+    { hebrew: 'יוֹם', translit: 'yom', meaning: 'day' },
+    { hebrew: 'אֶחָד', translit: 'eẖad', meaning: 'one' },
+  ],
+};
+
+const GENESIS_1_6: Verse = {
+  reference: 'Genesis 1:6',
+  english: inEnglish('Genesis 1:6'),
+  words: [
+    { hebrew: 'וַיֹּאמֶר', translit: 'vayomer', meaning: 'and he said' },
+    { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
+    { hebrew: 'יְהִי', translit: 'yehi', meaning: 'let there be' },
+    { hebrew: 'רָקִיעַ', translit: 'rakia', meaning: 'a vault' },
+    { hebrew: 'בְּתוֹךְ', translit: 'betokh', meaning: 'in the midst of' },
+    { hebrew: 'הַמָּיִם', translit: 'hamayim', meaning: 'the waters' },
+    { hebrew: 'וִיהִי', translit: 'vihi', meaning: 'and let it be' },
+    { hebrew: 'מַבְדִּיל', translit: 'mavdil', meaning: 'separating' },
+    { hebrew: 'בֵּין', translit: 'ben', meaning: 'between' },
+    { hebrew: 'מַיִם', translit: 'mayim', meaning: 'waters' },
+    { hebrew: 'לָמָיִם', translit: 'lamayim', meaning: 'and waters' },
+  ],
+};
+
 const GENESIS_1_10: Verse = {
   reference: 'Genesis 1:10',
   english: inEnglish('Genesis 1:10'),
@@ -118,6 +151,50 @@ const GENESIS_1_10: Verse = {
     { hebrew: 'הַמַּיִם', translit: 'hamayim', meaning: 'the waters' },
     { hebrew: 'קָרָא', translit: 'kara', meaning: 'he called' },
     { hebrew: 'יַמִּים', translit: 'yamim', meaning: 'seas' },
+    { hebrew: 'וַיַּרְא', translit: 'vayar', meaning: 'and he saw' },
+    { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
+    { hebrew: 'כִּי', translit: 'ki', meaning: 'that', joined: true },
+    { hebrew: 'טוֹב', translit: 'tov', meaning: 'good' },
+  ],
+};
+
+const GENESIS_1_16: Verse = {
+  reference: 'Genesis 1:16',
+  english: inEnglish('Genesis 1:16'),
+  words: [
+    { hebrew: 'וַיַּעַשׂ', translit: "vaya'as", meaning: 'and he made' },
+    { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
+    { hebrew: 'אֶת', translit: 'et', meaning: '', joined: true },
+    { hebrew: 'שְׁנֵי', translit: 'shene', meaning: 'the two' },
+    { hebrew: 'הַמְּאֹרֹת', translit: "hame'orot", meaning: 'lights' },
+    { hebrew: 'הַגְּדֹלִים', translit: 'hagedolim', meaning: 'great' },
+    { hebrew: 'אֶת', translit: 'et', meaning: '', joined: true },
+    { hebrew: 'הַמָּאוֹר', translit: "hama'or", meaning: 'light' },
+    { hebrew: 'הַגָּדֹל', translit: 'hagadol', meaning: 'the greater' },
+    { hebrew: 'לְמֶמְשֶׁלֶת', translit: 'lememshelet', meaning: 'to rule' },
+    { hebrew: 'הַיּוֹם', translit: 'hayom', meaning: 'the day' },
+    { hebrew: 'וְאֶת', translit: "ve'et", meaning: 'and', joined: true },
+    { hebrew: 'הַמָּאוֹר', translit: "hama'or", meaning: 'light' },
+    { hebrew: 'הַקָּטֹן', translit: 'hakaton', meaning: 'the lesser' },
+    { hebrew: 'לְמֶמְשֶׁלֶת', translit: 'lememshelet', meaning: 'to rule' },
+    { hebrew: 'הַלַּיְלָה', translit: 'halayla', meaning: 'the night' },
+    { hebrew: 'וְאֵת', translit: "ve'et", meaning: 'and' },
+    { hebrew: 'הַכּוֹכָבִים', translit: 'hakokhavim', meaning: 'the stars' },
+  ],
+};
+
+const GENESIS_1_18: Verse = {
+  reference: 'Genesis 1:18',
+  english: inEnglish('Genesis 1:18'),
+  words: [
+    { hebrew: 'וְלִמְשֹׁל', translit: 'velimshol', meaning: 'and to rule' },
+    { hebrew: 'בַּיּוֹם', translit: 'bayom', meaning: 'over the day' },
+    { hebrew: 'וּבַלַּיְלָה', translit: 'uvalayla', meaning: 'and over the night' },
+    { hebrew: 'וּלֲהַבְדִּיל', translit: 'ulahavdil', meaning: 'and to separate' },
+    { hebrew: 'בֵּין', translit: 'ben', meaning: 'between' },
+    { hebrew: 'הָאוֹר', translit: "ha'or", meaning: 'the light' },
+    { hebrew: 'וּבֵין', translit: 'uven', meaning: 'and between' },
+    { hebrew: 'הַחֹשֶׁךְ', translit: 'haẖoshekh', meaning: 'the darkness' },
     { hebrew: 'וַיַּרְא', translit: 'vayar', meaning: 'and he saw' },
     { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
     { hebrew: 'כִּי', translit: 'ki', meaning: 'that', joined: true },
@@ -139,37 +216,42 @@ const dayEnds = (reference: string, last: VerseWord): Verse => ({
   ],
 });
 
+/** About how many times a word is in the Hebrew Bible, as its card says. */
+const times = (n: string) => `about ${n} times in the Hebrew Bible`;
+
 export const ELOHIM: LearnedWord = {
   id: 'elohim',
   hebrew: 'אֱלֹהִים',
   translit: 'elohim',
   meaning: 'God / spiritual being(s)',
-  facts: ['noun', 'about 2,600 times in the Hebrew Bible'],
+  facts: ['noun', times('2,600')],
   verse: GENESIS_1_1,
 };
 
-export const SAMPLE_WORDS: LearnedWord[] = [
-  { id: 'erets', hebrew: 'אֶרֶץ', translit: 'erets', meaning: 'earth', also: 'land', facts: ['noun'], verse: GENESIS_1_10 },
-  { id: 'or', hebrew: 'אוֹר', translit: 'or', meaning: 'light', facts: ['noun'], verse: GENESIS_1_3 },
-  { id: 'tov', hebrew: 'טוֹב', translit: 'tov', meaning: 'good', facts: ['adjective'], verse: GENESIS_1_4 },
-  { id: 'yom', hebrew: 'יוֹם', translit: 'yom', meaning: 'day', facts: ['noun'], verse: dayEnds('Genesis 1:13', { hebrew: 'שְׁלִישִׁי', translit: 'shelishi', meaning: 'third' }) },
-  { id: 'erev', hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening', facts: ['noun'], verse: dayEnds('Genesis 1:19', { hebrew: 'רְבִיעִי', translit: "revi'i", meaning: 'fourth' }) },
-  { id: 'bara', hebrew: 'בָּרָא', translit: 'bara', meaning: 'he created', facts: ['verb'], verse: GENESIS_1_1 },
-];
+const OR: LearnedWord = { id: 'or', hebrew: 'אוֹר', translit: 'or', meaning: 'light', facts: ['noun', times('120')], verse: GENESIS_1_4, form: 'הָאוֹר' };
+const TOV: LearnedWord = { id: 'tov', hebrew: 'טוֹב', translit: 'tov', meaning: 'good', facts: ['adjective', times('560')], verse: GENESIS_1_18 };
+/** It has no English word, so its card and questions say what it does. */
+const ET: LearnedWord = { id: 'et', hebrew: 'אֵת', translit: 'et', meaning: 'points to the object', facts: ['object marker', times('11,000')], verse: GENESIS_1_4, form: 'אֶת' };
+const ERETS: LearnedWord = { id: 'erets', hebrew: 'אֶרֶץ', translit: 'erets', meaning: 'earth', also: 'land, country', facts: ['noun', times('2,500')], verse: GENESIS_1_10 };
+const SHAMAYIM: LearnedWord = { id: 'shamayim', hebrew: 'שָׁמַיִם', translit: 'shamayim', meaning: 'heavens', also: 'sky', facts: ['noun', times('420')], verse: GENESIS_1_1, form: 'הַשָּׁמַיִם' };
+const KARA: LearnedWord = { id: 'kara', hebrew: 'קָרָא', translit: 'kara', meaning: 'he called', also: 'he named, he read aloud', facts: ['verb', times('740')], verse: GENESIS_1_5, alsoIn: ['וַיִּקְרָא'] };
+const YOM: LearnedWord = { id: 'yom', hebrew: 'יוֹם', translit: 'yom', meaning: 'day', facts: ['noun', times('2,300')], verse: dayEnds('Genesis 1:13', { hebrew: 'שְׁלִישִׁי', translit: 'shelishi', meaning: 'third' }) };
+const LAYLA: LearnedWord = { id: 'layla', hebrew: 'לַיְלָה', translit: 'layla', meaning: 'night', facts: ['noun', times('230')], verse: GENESIS_1_16, form: 'הַלַּיְלָה' };
+const KI: LearnedWord = { id: 'ki', hebrew: 'כִּי', translit: 'ki', meaning: 'that, because', facts: ['conjunction', times('4,500')], verse: GENESIS_1_4 };
+const MAYIM: LearnedWord = { id: 'mayim', hebrew: 'מַיִם', translit: 'mayim', meaning: 'water', facts: ['noun', times('580')], verse: GENESIS_1_6, alsoIn: ['הַמָּיִם', 'לָמָיִם'] };
 
-/** The words that can be learned and reviewed. */
-export const WORDS: LearnedWord[] = [ELOHIM, ...SAMPLE_WORDS];
-export const wordById = (id: string): LearnedWord | undefined => WORDS.find((w) => w.id === id);
+/** Words with no lesson yet, so a review has more in it. */
+const EREV: LearnedWord = { id: 'erev', hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening', facts: ['noun'], verse: dayEnds('Genesis 1:19', { hebrew: 'רְבִיעִי', translit: "revi'i", meaning: 'fourth' }) };
+const BARA: LearnedWord = { id: 'bara', hebrew: 'בָּרָא', translit: 'bara', meaning: 'he created', facts: ['verb'], verse: GENESIS_1_1 };
 
-/** Words that are only ever another choice. */
-export const OTHER_WORDS: VocabWord[] = [
-  { id: 'melekh', hebrew: 'מֶלֶךְ', translit: 'melekh', meaning: 'king' },
-  { id: 'nefesh', hebrew: 'נֶפֶשׁ', translit: 'nefesh', meaning: 'soul' },
-];
-export const choiceById = (id: string): VocabWord | undefined => wordById(id) ?? OTHER_WORDS.find((w) => w.id === id);
+/** Words the prototype's controls can add at once, as if learned. */
+export const SAMPLE_WORDS: LearnedWord[] = [ERETS, OR, TOV, YOM, EREV, BARA];
 
-/** BibleProject's video on elohim: the Mux playback ID their own page plays (bibleproject.com/videos/elohim/). */
-export const ELOHIM_VIDEO = { playbackId: 'N3AnsNCz1OIXI700w5rGO00JX01LmfzoRntluIj9NTH2HI', title: 'Elohim' };
+/** A BibleProject video: the Mux playback ID their own page plays (Video.tsx). */
+export interface LessonVideo {
+  playbackId: string;
+  title: string;
+}
 
 /** A question about a word (its ID). `options` are the IDs of the words to pick from. */
 export type VocabQuestion = { word: string } & (
@@ -183,16 +265,68 @@ export type VocabQuestion = { word: string } & (
 );
 
 /**
- * The lesson's practice, in order. Someone on their first day can't read Hebrew
- * yet, so nothing asks them to: they can go by ear, or by a word's shape.
+ * A word lesson: a video, if there's one on the word, then its card, then a few
+ * questions. Its copy is src/content/prototypes/<word id>.md.
  */
-export const ELOHIM_QUESTIONS: VocabQuestion[] = [
-  { kind: 'meaning', word: 'elohim', options: ['elohim', 'melekh', 'erets', 'or'] },
-  { kind: 'true-false', word: 'elohim', index: 0 },
-  { kind: 'listen', word: 'elohim', options: ['elohim', 'melekh', 'erets', 'nefesh'] },
-  { kind: 'true-false', word: 'elohim', index: 1 },
-  { kind: 'verse', word: 'elohim' },
+export interface WordLesson {
+  word: LearnedWord;
+  video?: LessonVideo;
+  /** The practice, in order. */
+  questions: VocabQuestion[];
+}
+
+/**
+ * A lesson's practice: what it means, true or false, which word you hear, true
+ * or false again, and finding it in its verse. Someone on their first day can't
+ * read Hebrew yet, so nothing asks them to: they can go by ear, or by a word's
+ * shape. `meaning` and `listen` are the other words to pick from: words that
+ * mean something else, and for listening, ones that don't sound alike.
+ */
+function practice(word: LearnedWord, meaning: string[], listen: string[]): VocabQuestion[] {
+  return [
+    { kind: 'meaning', word: word.id, options: [word.id, ...meaning] },
+    { kind: 'true-false', word: word.id, index: 0 },
+    { kind: 'listen', word: word.id, options: [word.id, ...listen] },
+    { kind: 'true-false', word: word.id, index: 1 },
+    { kind: 'verse', word: word.id },
+  ];
+}
+
+/** The word lessons, in the order the verse of the day brings their words in. Their videos are BibleProject's (bibleproject.com/videos/…). */
+export const LESSONS: WordLesson[] = [
+  { word: ELOHIM, video: { playbackId: 'N3AnsNCz1OIXI700w5rGO00JX01LmfzoRntluIj9NTH2HI', title: 'Elohim' }, questions: practice(ELOHIM, ['melekh', 'erets', 'or'], ['melekh', 'erets', 'nefesh']) },
+  { word: OR, questions: practice(OR, ['yom', 'mayim', 'melekh'], ['erets', 'tov', 'elohim']) },
+  { word: TOV, video: { playbackId: 'cVSEMJhzuhINDaf006Y25VsQXKS0102wghdSs1s5LPO1KA', title: 'Tov / Good' }, questions: practice(TOV, ['or', 'erets', 'melekh'], ['elohim', 'mayim', 'or']) },
+  { word: ET, questions: practice(ET, ['ki', 'tov', 'or'], ['tov', 'mayim', 'or']) },
+  { word: ERETS, video: { playbackId: 'p6sgzpA7blvqk3DgK58R00YCWFSNYxREh02YvSLpxgO6U', title: 'Erets / Land' }, questions: practice(ERETS, ['shamayim', 'mayim', 'or'], ['elohim', 'tov', 'nefesh']) },
+  { word: SHAMAYIM, video: { playbackId: 'pupUVtpvn00u1rd02tUrinAXiA9Ap1cvrOnr21Q01a3Q24', title: 'Shamayim / Skies' }, questions: practice(SHAMAYIM, ['erets', 'mayim', 'layla'], ['elohim', 'erets', 'melekh']) },
+  { word: KARA, questions: practice(KARA, ['bara', 'tov', 'or'], ['layla', 'yom', 'elohim']) },
+  { word: YOM, questions: practice(YOM, ['layla', 'or', 'erets'], ['layla', 'mayim', 'kara']) },
+  { word: LAYLA, questions: practice(LAYLA, ['yom', 'shamayim', 'tov'], ['elohim', 'mayim', 'kara']) },
+  { word: KI, questions: practice(KI, ['et', 'tov', 'or'], ['et', 'yom', 'tov']) },
+  { word: MAYIM, questions: practice(MAYIM, ['shamayim', 'erets', 'layla'], ['layla', 'elohim', 'ki']) },
 ];
+export const lessonFor = (id: string): WordLesson | undefined => LESSONS.find((l) => l.word.id === id);
+
+/**
+ * The lesson Home offers: a word collected in the verse of the day comes first,
+ * then the first one not learned yet, in the order they're taught. Once all are
+ * learned, the first again.
+ */
+export function nextLesson(state: VocabState): WordLesson {
+  return LESSONS.find((l) => state.collected.includes(l.word.id)) ?? LESSONS.find((l) => !state.words[l.word.id]) ?? LESSONS[0];
+}
+
+/** The words that can be learned and reviewed. */
+export const WORDS: LearnedWord[] = [...LESSONS.map((l) => l.word), EREV, BARA];
+export const wordById = (id: string): LearnedWord | undefined => WORDS.find((w) => w.id === id);
+
+/** Words that are only ever another choice. */
+export const OTHER_WORDS: VocabWord[] = [
+  { id: 'melekh', hebrew: 'מֶלֶךְ', translit: 'melekh', meaning: 'king' },
+  { id: 'nefesh', hebrew: 'נֶפֶשׁ', translit: 'nefesh', meaning: 'soul' },
+];
+export const choiceById = (id: string): VocabWord | undefined => wordById(id) ?? OTHER_WORDS.find((w) => w.id === id);
 
 /** How many meanings a review's question has to pick from. */
 export const REVIEW_CHOICES = 4;
