@@ -334,7 +334,6 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   return (
     <QuestionRun
       label={verseRef}
-      wide
       className="phrase-session"
       progress={progressThrough(at.answered, at.phrases.length - at.answered)}
       // Not on a missed word on its own: its sheet has its own Auto-play button, as in Full Sight Reading.

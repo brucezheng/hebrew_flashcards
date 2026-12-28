@@ -135,7 +135,6 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
           {modeName}
         </span>
       }
-      wide
     >
       <CardView key={`${card.id}#${showing}`} card={card} revealed={revealed} />
 

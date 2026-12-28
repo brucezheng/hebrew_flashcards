@@ -4138,18 +4138,6 @@ button.link.give-up {
 
 /* ---------- Questions (Question.tsx) ---------- */
 
-/* A run of questions, or a quick check: its own narrower column, in the middle. */
-.question-run {
-  --question-width: 30rem;
-  max-width: var(--question-width);
-  margin-inline: auto;
-}
-
-/* One that needs the page's whole column. */
-.question-run.wide-run {
-  --question-width: 100%;
-}
-
 .run-progress {
   display: flex;
   align-items: center;
@@ -7757,6 +7745,12 @@ a.dev-link {
   background: var(--surface-2);
 }
 
+/* In the sheet, as wide as everything else in it. */
+.sheet .split-note {
+  max-width: none;
+  margin-top: 0;
+}
+
 .sheet .split-note p {
   margin: 0;
 }
@@ -8682,13 +8676,6 @@ a.dev-link {
   color: var(--muted);
 }
 
-/* A missed word back on its own is as wide as in Full Sight Reading, and so is its sheet. */
-.phrase-redo {
-  --question-width: 30rem;
-  max-width: var(--question-width);
-  margin-inline: auto;
-}
-
 .phrase-redo .phrase-ref {
   margin-bottom: 0.25rem;
 }
@@ -8846,9 +8833,7 @@ button.phrase-piece.lit:hover {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  width: 100%;
-  max-width: 30rem;
-  margin: 0.5rem auto 0;
+  margin-top: 0.5rem;
 }
 
 /* "Type the marked word" is longer than "Transliteration": smaller, so it fits beside the keys on a phone. */

@@ -46,12 +46,13 @@ export function RunProgress({ current, total, fraction, end }: Progress & { end?
 
 /**
  * A run of questions. `label` is the practice's name, for screen readers: it
- * isn't shown. `wide` lets the questions use the whole column, for one that
- * needs the room (a verse). `end` goes after the count (RunProgress).
+ * isn't shown. `end` goes after the count (RunProgress). Every run, like every
+ * quick check, is as wide as the page's column, so the width doesn't change from
+ * one practice to the next.
  */
-export function QuestionRun({ label, progress, end, wide = false, className = '', children, ...rest }: { label: string; progress: Progress; end?: ReactNode; wide?: boolean } & HTMLAttributes<HTMLDivElement>) {
+export function QuestionRun({ label, progress, end, className = '', children, ...rest }: { label: string; progress: Progress; end?: ReactNode } & HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`session lesson question-run ${wide ? 'wide-run' : ''} ${className}`} role="group" aria-label={label} {...rest}>
+    <div className={`session lesson question-run ${className}`} role="group" aria-label={label} {...rest}>
       <RunProgress {...progress} end={end} />
       {children}
     </div>
