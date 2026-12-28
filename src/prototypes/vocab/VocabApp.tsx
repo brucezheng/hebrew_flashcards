@@ -30,7 +30,7 @@ import { Questions } from './Practice';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
 import { DAY_ONE, dayVerse } from './dayVerse';
-import { dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
+import { collect, dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
 import { TranslitShown, useTranslitShown } from './translit';
 import { VocabCard, VocabCardList, VocabCardRow } from './VocabCard';
 import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, wordById, WORDS } from './words';
@@ -106,7 +106,7 @@ export default function VocabApp() {
   const lesson = `${BASE}/${ELOHIM.id}`;
   const reading = readingFor(state.stage, lessons);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onLearn={() => setState((s) => learn(s, [DAY_ONE.word], Date.now()))} onClose={home} onWords={home} onWhatsNext={() => setVerseBar(true)} />;
+  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={home} onWords={home} onWhatsNext={() => setVerseBar(true)} />;
   else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
   else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
@@ -225,7 +225,7 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
           <span className="home-card-title">
             <He>{ELOHIM.hebrew}</He> {translit && <span className="vocab-tile-translit">{ELOHIM.translit}</span>}
           </span>
-          <span className="home-card-status">Video, word card, a few questions</span>
+          <span className="home-card-status">{!learned && state.collected.includes(ELOHIM.id) ? vocab('collected-status').text.trim() : 'Video, word card, a few questions'}</span>
           <span className="home-card-go">{learned ? 'Do it again' : 'Start'}</span>
         </VocabLink>
         {due.length > 0 ? (

@@ -111,3 +111,7 @@ Short, in a list. Tap one to open it.
 ## cards-long
 
 Long, on its own
+
+## collected-status
+
+Collected in the verse of the day, and ready to learn.

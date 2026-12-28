@@ -32,13 +32,17 @@ Next
 
 Today's word
 
-## word
+## ask
 
-That's your first word. Collect it now, and learn it on your words page whenever you like.
+Play it, then pick how it sounds.
 
-## learn
+## pick-miss
 
-Collect this word
+Not quite: `{picked}` is the word for "{english}". Listen again and try another.
+
+## pick-right
+
+That's it!
 
 ## collected
 

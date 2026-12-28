@@ -9,7 +9,7 @@ import { protoCopy } from './copy';
 import { lessonsIn, buildCourse } from '../../engine/lessons';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
-import { clock, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
+import { clock, collect, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
 import { readingItem } from './ReadWord';
 import { verseWordAt } from '../../audio/verseTimes';
 import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
@@ -186,5 +186,28 @@ describe('vocab prototype: verse of the day', () => {
   it("teaches a word that's in it and has a word lesson", () => {
     const word = wordById(DAY_ONE.word)!;
     expect(line.words.map((w) => w.item.word)).toContain(nfc(word.hebrew));
+  });
+});
+
+describe('vocab prototype: collecting a word', () => {
+  it('only collects it: nothing is learned or due until its lesson', () => {
+    const state = collect(EMPTY, 'elohim');
+    expect(state.collected).toEqual(['elohim']);
+    expect(state.words).toEqual({});
+    expect(dueWords(later(state, 30), NOW)).toEqual([]);
+    expect(collect(state, 'elohim')).toBe(state);
+  });
+
+  it('is learned, and no longer just collected, once its lesson is done', () => {
+    const state = learn(collect(EMPTY, 'elohim'), ['elohim'], NOW);
+    expect(state.collected).toEqual([]);
+    expect(state.words.elohim).toBeDefined();
+    expect(collect(state, 'elohim')).toBe(state);
+  });
+
+  it('keeps what was collected, and loads what was saved before collecting', () => {
+    expect(parseVocab(JSON.stringify(collect(EMPTY, 'elohim'))).collected).toEqual(['elohim']);
+    expect(parseVocab(JSON.stringify({ words: {} })).collected).toEqual([]);
+    expect(parseVocab(JSON.stringify({ collected: ['elohim', 3] })).collected).toEqual(['elohim']);
   });
 });

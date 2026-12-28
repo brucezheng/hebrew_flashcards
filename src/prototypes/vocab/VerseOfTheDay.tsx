@@ -7,9 +7,12 @@
 //      English as it's heard, and the sun rises a step with each new word.
 //   4. At the last word the light breaks over the whole page: day.
 //   5. A beat after the verse ends: where the verse is from, Play again and Next.
-//   6. Next slides the day's word up from the bottom, with "Collect this word".
-//   7. Collect this word: it's added to the learner's words, to learn
-//      properly later on their words page, and its word card (VocabCard.tsx), the
+//   6. Next slides the day's word up from the bottom, with a question about it:
+//      play it and pick its transliteration, from the verse's words. Meant to be
+//      easy, since the transliteration is right there on the page. A wrong pick
+//      says which word that was and lets them pick again.
+//   7. The right pick collects the word: it's there to learn on the words page,
+//      with its word lesson, but isn't learned or reviewed until then, and its word card (VocabCard.tsx), the
 //      same card it has everywhere else, rises out of the sheet as the sheet goes
 //      down, under "Word collected". The verse itself is no word lesson.
 //   8. Continue puts the card away. Then the screen fades into the page under it,
@@ -22,11 +25,13 @@
 import { Fragment, useEffect, useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
 import { speaker } from '../../audio/speaker';
 import { useSpeaker } from '../../audio/useSpeaker';
-import { He, SpeakerIcon } from '../../components/Hebrew';
+import { He, PlayButton, SpeakerIcon } from '../../components/Hebrew';
 import { StreakUp } from '../../components/Streak';
 import { dayKey, deriveStreak } from '../../engine/streak';
 import { nfc, stripPoints } from '../../engine/hebrew';
 import { englishOwners, MAQAF } from '../../engine/phraseReading';
+import { shuffle } from '../../engine/srs';
+import { RichText } from '../../copy/Markdown';
 import { protoCopy } from './copy';
 import { useTranslitShown } from './translit';
 import { dayVerse, firstLesson, sayLine, type DayVerse } from './dayVerse';
@@ -46,7 +51,9 @@ const LETTERS_REST_MS = 500;
 /** The beat between the verse ending and what comes after it: where it's from, Play again and Next. */
 const BEAT_MS = 900;
 
-/** After Collect this word: how long the word takes to go away, the screen to fade, and the streak to have the page to itself before What's next. */
+/** After the right pick, how long it shows as right before the word's card comes up. */
+const RIGHT_MS = 800;
+/** After the right pick: how long the word takes to go away, the screen to fade, and the streak to have the page to itself before What's next. */
 const PUT_AWAY_MS = 500;
 const FADE_MS = 700;
 const STREAK_ALONE_MS = 2000;
@@ -55,8 +62,8 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 
 interface Props {
   day: DayVerse;
-  /** Collect this word: collect it, into the learner's words. */
-  onLearn: () => void;
+  /** The right pick: collect the day's word, to learn later on the words page. */
+  onCollect: () => void;
   onClose: () => void;
   /** To the learner's words. */
   onWords: () => void;
@@ -64,7 +71,7 @@ interface Props {
   onWhatsNext: () => void;
 }
 
-export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: Props) {
+export function VerseOfTheDay({ day, onCollect, onClose, onWords, onWhatsNext }: Props) {
   useSpeaker();
   const { line, whole } = useMemo(() => dayVerse(day), [day]);
   const owners = useMemo(() => englishOwners(line), [line]);
@@ -79,6 +86,14 @@ export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: P
       // Without the verse's own punctuation around it.
       .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '') || word?.meaning;
   const translit = useTranslitShown();
+  /** A word of the verse's English on its own, for saying which word a wrong pick was: "And … said" where its pieces are apart. */
+  const englishOf = (i: number) =>
+    line.english
+      .map((piece, k) => ({ text: piece.text, k }))
+      .filter(({ k }) => owners[k] === i)
+      .map(({ text, k }, n, all) => (n > 0 && all[n - 1].k !== k - 1 ? '… ' : '') + text)
+      .join(' ')
+      .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
 
   const [opening, setOpening] = useState<Opening>('blank');
   const ready = opening === 'ready';
@@ -90,7 +105,13 @@ export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: P
   const [done, setDone] = useState(false);
   /** Whether Next has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
-  /** Whether Collect this word has brought up the word's card. */
+  /** The question on the sheet: the verse's words to pick the day's word's transliteration from, in an order of their own. */
+  const options = useMemo(() => shuffle(line.words.map((w, i) => ({ i, translit: w.item.translit })).filter((o, k, all) => all.findIndex((x) => x.translit === o.translit) === k)), [line]);
+  /** The words picked that weren't it, and whether it has been picked. */
+  const [misses, setMisses] = useState<ReadonlySet<number>>(() => new Set());
+  const [right, setRight] = useState(false);
+  const lastMiss = [...misses].at(-1);
+  /** Whether the right pick has brought up the word's card. */
   const [card, setCard] = useState(false);
   /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
   const [ending, setEnding] = useState<'no' | 'put-away' | 'fading' | 'gone'>('no');
@@ -120,11 +141,27 @@ export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: P
     const timer = window.setTimeout(() => setEnding(ending === 'put-away' ? 'fading' : 'gone'), wait);
     return () => window.clearTimeout(timer);
   }, [ending]);
-  /** Collect this word: the sheet goes down as the word's card comes up. */
-  const learn = () => {
+  /** Next: the day's word comes up, and is said. */
+  const openSheet = () => {
+    setSheet(true);
+    if (word) speaker.speak(word.hebrew);
+  };
+  /**
+   * An answer to the question. The right one collects the word, a moment later.
+   * Another is no miss to count: it's said, so they hear how it differs, and they pick again.
+   */
+  const pick = (i: number) => {
+    if (!sheet || right) return;
+    speaker.speak(line.words[i].item.word);
+    if (i !== chosen) return void setMisses((m) => new Set(m).add(i));
+    setRight(true);
+    window.setTimeout(collectWord, reducedMotion() ? 200 : RIGHT_MS);
+  };
+  /** Collecting the word: the sheet goes down as the word's card comes up. */
+  const collectWord = () => {
     speaker.stop();
     setSheet(false);
-    onLearn();
+    onCollect();
     setCard(true);
   };
   /** Off the card, to the page that says the verse is complete. */
@@ -151,8 +188,8 @@ export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: P
     if (opening === 'blank') setOpening('letters');
     else if (!ready) setOpening('ready');
     else if (card) finish();
-    else if (sheet) learn();
-    else if (done) setSheet(true);
+    else if (sheet) return;
+    else if (done) openSheet();
     else if (!playing) play();
   };
 
@@ -165,6 +202,9 @@ export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: P
       if (e.key === 'ArrowRight' || e.key === 'Enter') {
         e.preventDefault();
         forward();
+      } else if (sheet && !right && /^[1-9]$/.test(e.key) && options[Number(e.key) - 1]) {
+        e.preventDefault();
+        pick(options[Number(e.key) - 1].i);
       } else if (e.key.toLowerCase() === 's') {
         e.preventDefault();
         play();
@@ -248,8 +288,8 @@ export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: P
               <SpeakerIcon />
               {copy(playing ? 'stop' : 'again')} {!playing && <kbd>S</kbd>}
             </button>
-            {/* Gone once it has brought the day's word up: Collect this word is the next thing then. */}
-            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || sheet || ending !== 'no'} onClick={() => setSheet(true)}>
+            {/* Gone once it has brought the day's word up: the question about it is the next thing then. */}
+            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || sheet || ending !== 'no'} onClick={openSheet}>
               {copy('next')} <kbd>→</kbd>
             </button>
           </div>
@@ -272,16 +312,30 @@ export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: P
         <aside className="votd-sheet" data-testid="votd-word" data-shown={sheet || undefined} aria-hidden={!sheet}>
           <p className="votd-sheet-label">{copy('todays-word')}</p>
           <div className="votd-sheet-word">
-            <div className="votd-sheet-text">
-              <span className="votd-sheet-meaning">{meaning}</span>
-              {translit && <span className="votd-sheet-translit">{word.translit}</span>}
-            </div>
-            <He className="votd-sheet-he">{word.hebrew}</He>
+            <span className="votd-sheet-meaning">{meaning}</span>
+            <span className="votd-sheet-hear">
+              <He className="votd-sheet-he">{word.hebrew}</He>
+              <PlayButton text={word.hebrew} label={`Say ${copy('todays-word').toLowerCase()}`} />
+            </span>
           </div>
-          <p className="votd-sheet-note">{copy('word')}</p>
-          <button type="button" className="primary votd-learn" data-testid="votd-learn" disabled={!sheet} onClick={learn}>
-            {copy('learn')} <kbd>→</kbd>
-          </button>
+          <p className="votd-sheet-ask">{copy('ask')}</p>
+          <div className="options votd-options" role="group" aria-label={copy('ask')} data-testid="votd-options">
+            {options.map((o, k) => {
+              const state = o.i === chosen && right ? 'right' : misses.has(o.i) ? 'missed' : undefined;
+              return (
+                <button key={o.i} type="button" className={`option ${state === 'right' ? 'right' : state === 'missed' ? 'dim' : ''}`} data-state={state} data-answer={o.i === chosen || undefined} disabled={!sheet || right || misses.has(o.i)} onClick={() => pick(o.i)}>
+                  {o.translit} <kbd>{k + 1}</kbd>
+                </button>
+              );
+            })}
+          </div>
+          <div className="votd-sheet-feedback" aria-live="polite" data-testid="votd-feedback">
+            {(right || lastMiss !== undefined) && (
+              <RichText
+                text={right ? copy('pick-right') : copy('pick-miss').replaceAll('{picked}', line.words[lastMiss!].item.translit).replaceAll('{english}', englishOf(lastMiss!))}
+              />
+            )}
+          </div>
         </aside>
       )}
 
