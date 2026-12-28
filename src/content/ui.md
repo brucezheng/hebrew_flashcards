@@ -94,6 +94,22 @@ Click a vowel mark to hear its name.
 
 Now let's practice!
 
+## lesson.part-intro
+
+Introduction
+
+## lesson.part-check
+
+Quick check
+
+## lesson.part-practice
+
+Practice
+
+## lesson.vowels-list
+
+This lesson's vowels
+
 ## lesson.locked
 
 Reading the letters quickly makes everything here a lot easier, so this one opens once you've finished that practice. Come back when it's done!
@@ -373,10 +389,6 @@ Tap any word to light up its English, and more information if available.
 ## phrases.next
 
 Next word
-
-## phrases.verse-read
-
-You read all of {ref}
 
 ## phrases.verse-play
 
@@ -675,6 +687,18 @@ Now that we're including the diacritic, you have to type `{translit}` for {name}
 ## quiz.word-meaning-lead
 
 It means:
+
+## quiz.your-answer
+
+Your answer
+
+## quiz.the-answer
+
+The answer
+
+## quiz.tile-yours
+
+you: {typed}
 
 ## quiz.true-false-prompt
 

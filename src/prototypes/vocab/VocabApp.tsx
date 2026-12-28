@@ -20,6 +20,7 @@ import { useCallback, useEffect, useLayoutEffect, useState, type MouseEvent, typ
 import { speaker } from '../../audio/speaker';
 import { Confetti } from '../../components/Confetti';
 import { He } from '../../components/Hebrew';
+import { LessonFooter, LessonProgress } from '../../components/LessonProgress';
 import { CopyEditToggle } from '../../copy/editor';
 import { Markdown } from '../../copy/Markdown';
 import { shuffle } from '../../engine/srs';
@@ -274,18 +275,16 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
   );
 }
 
-const Kicker = ({ step }: { step: number }) => <p className="lesson-kicker">Word lesson · Step {step} of 3</p>;
+/** Over each step of the word lesson, as over a lesson's pages. */
+const Step = ({ at, name }: { at: number; name: string }) => <LessonProgress at={at} parts={3} name={name} lesson="Word lesson · Elohim" />;
 
 function LessonNav({ onBack, onNext, next, wait = false }: { onBack: () => void; onNext: () => void; next: string; wait?: boolean }) {
   return (
-    <div className="row lesson-nav">
-      <button type="button" className="secondary" onClick={onBack}>
-        Back
-      </button>
+    <LessonFooter onBack={onBack}>
       <button type="button" className="primary" onClick={onNext} disabled={wait}>
         {next}
       </button>
-    </div>
+    </LessonFooter>
   );
 }
 
@@ -293,7 +292,7 @@ function LessonNav({ onBack, onNext, next, wait = false }: { onBack: () => void;
 function Watch({ watched, onWatched, onBack, onNext }: { watched: boolean; onWatched: () => void; onBack: () => void; onNext: () => void }) {
   return (
     <div className="lesson" data-testid="vocab-watch">
-      <Kicker step={1} />
+      <Step at={1} name="Video" />
       <h2>
         <He>{ELOHIM.hebrew}</He> Elohim
       </h2>
@@ -312,7 +311,7 @@ function WordCard({ level, autoPlay, onBack, onNext }: { level: Level; autoPlay:
   }, [autoPlay]);
   return (
     <div className="lesson" data-testid="vocab-card">
-      <Kicker step={2} />
+      <Step at={2} name="The word" />
       <VocabCard word={ELOHIM} level={level} />
       <LessonNav onBack={onBack} onNext={onNext} next="Next: practice" />
     </div>

@@ -8,14 +8,15 @@
 // how it reads has been heard. Its English fills in underneath, in the order
 // English says it, each piece keeping its place until its word is typed.
 //
-// Nothing is checked until the last word. Then every word shows how it reads.
+// Nothing is checked until the last word. Then every word shows how it reads,
+// and the sheet (FeedbackSheet) has the way on.
 // Tapping a word, or a piece of the English, lights up the two together. A
-// word that was missed has a small magnifying glass: tapping it opens the same
-// letter-by-letter look that Sight Reading gives, with what was typed struck
-// out over how it reads.
+// word that was missed has a small magnifying glass: tapping it puts the same
+// letter-by-letter look that Sight Reading gives in the sheet, with what was
+// typed over how it reads, and the word itself stays in sight above it.
 //
 // Once the rest of the verse is read, each missed word comes back on its own,
-// on Full Sight Reading's own card (WordQuestion).
+// asked just as Full Sight Reading does (WordQuestion).
 //
 // After a verse's last phrase comes the verse itself: all of it, its English,
 // and a speaker button that says it, each word lit as it's said.
@@ -25,7 +26,7 @@ import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
 import { sayVerse } from '../audio/verseTimes';
 import { isWordAutoPlayOn, setWordAutoPlay } from '../audio/wordAutoPlay';
-import { findCopy, ui } from '../copy/content';
+import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { HET, HET_SHORTCUT, hasHetShortcut, turnOffHetTip, typeHetShortcut } from '../engine/hetShortcut';
 import { lineScale } from '../engine/fitLine';
@@ -45,13 +46,15 @@ import {
   type PhraseVerse,
   type PhraseWord,
 } from '../engine/phraseReading';
-import { findFurtiveSwap, findPointedMixUp, findVowelSlip, isDivineNameSpelledOut, isLettersOnly } from '../engine/pointedWords';
-import { findShapeReadings, isRight, normalizeAnswer, specialCharacters, type Reading, type WordItem, type WordLetter } from '../engine/words';
+import { isDivineNameSpelledOut, isLettersOnly } from '../engine/pointedWords';
+import { normalizeAnswer, specialCharacters, type Reading, type WordItem, type WordLetter } from '../engine/words';
 import { He, PlayButton, SpeakerIcon } from './Hebrew';
+import { LessonFooter } from './LessonProgress';
+import { FeedbackSheet, Question, QuestionRun } from './Question';
 import { isTabbedButton, isTypingTarget } from './StudySession';
 import { SpeakerOffIcon, WordQuestion } from './SyllableReading';
 import { feedbackHead } from './TranslitAnswer';
-import { WordFeedback } from './WordPractice';
+import { SlipNote, wordFeedback } from './WordPractice';
 
 /** The pause between two words said in a row, as a verse is: shorter than between words said on their own. */
 const WORD_GAP_MS = 150;
@@ -88,6 +91,8 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   const [finished, setFinished] = useState<{ verse: PhraseVerse; after: PhrasePractice } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const line = useRef<HTMLOListElement>(null);
+  /** The line and its English, once they're on the page: what the sheet keeps in sight. */
+  const [asked, setAsked] = useState<HTMLElement | null>(null);
   const helpBox = useRef<HTMLDivElement>(null);
   /** Where to put the cursor once a typed special character has rendered. */
   const cursor = useRef<number | null>(null);
@@ -104,14 +109,13 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   const specials = useMemo(() => specialCharacters(bank), [bank]);
   const known = useMemo(() => knownItems.map((k): WordLetter => ({ letter: k.id, name: k.name, translit: k.translit, also: k.also })), [knownItems]);
   const phrase = practice.phrases[practice.answered];
-  /** A missed word back on its own: asked on Full Sight Reading's card. */
+  /** A missed word back on its own: asked as Full Sight Reading does. */
   const redo = phrase.level === 'word' ? phrase.words[0].item : null;
   const owners = useMemo(() => englishOwners(phrase), [phrase]);
   const done = typed.length >= phrase.words.length;
   const right = useMemo(() => (done ? checkPhrase(phrase, typed) : []), [done, phrase, typed]);
   // The verse's page comes after its last line: that line counts as read.
   const at = finished?.after ?? practice;
-  const progress = progressThrough(at.answered, at.phrases.length - at.answered);
 
   // A new line: the clock starts, and the cursor is in the box. Straight away, so a phone keeps its keyboard up.
   useLayoutEffect(() => {
@@ -184,22 +188,6 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
     setSound(!sound);
   };
 
-  /** The Hebrew read, but the task misread: why, so they type the word again. Null to take it. */
-  const sendBack = (item: WordItem, text: string): ReactNode | null => {
-    if (isDivineNameSpelledOut(item, text)) {
-      return (
-        <div data-testid="word-divine-name">
-          <Markdown copy={ui('quiz.word-divine-name')} />
-        </div>
-      );
-    }
-    return isLettersOnly(item, text) ? (
-      <div data-testid="word-letters-only">
-        <Markdown copy={ui('quiz.word-letters-only')} />
-      </div>
-    ) : null;
-  };
-
   /**
    * Take what's typed: `words` are finished (a space came after each), `rest`
    * is still being typed. Each finished word goes under the next word of the
@@ -213,7 +201,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
     const taken: number[] = [];
     for (const [i, word] of words.entries()) {
       if (next.length >= phrase.words.length) break;
-      const why = sendBack(phrase.words[next.length].item, word);
+      const why = phraseSlip(phrase.words[next.length].item, word);
       if (why) {
         // Back in the box on its own; whatever came after it waits until it's fixed.
         setTyped(next);
@@ -272,7 +260,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
     if (isPhraseRoundOver(after)) return onFinish(after.reading);
     setFinished(null);
     setPractice(after);
-    setSound(isWordAutoPlayOn()); // a missed word's card can turn it on or off too
+    setSound(isWordAutoPlayOn()); // a missed word's sheet can turn it on or off too
     setTyped([]);
     setBox('');
     setNote(null);
@@ -286,7 +274,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
     const verse = finishedVerse(after);
     if (!verse) return advance(after);
     // That was the verse's last line: the whole of it, to see and hear, before going on.
-    setSound(isWordAutoPlayOn()); // a missed word's card can turn it on or off too
+    setSound(isWordAutoPlayOn()); // a missed word's sheet can turn it on or off too
     speaker.stop();
     setSaying(null);
     setHelp(false);
@@ -300,7 +288,6 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (done || finished) return proceed();
     if (box.trim()) take([box.trim()], '');
   };
 
@@ -338,26 +325,22 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
     setHelpTip(false);
   };
   const light = (word: number) => setLit(lit === word ? null : word);
-  const missed = done ? phrase.words.filter((_, i) => !right[i]) : [];
-  const looking = done && lit !== null && !right[lit] ? lit : null;
   /** The word the box is for is the line's last: its button checks. */
   const last = typed.length === phrase.words.length - 1;
   const hearVerse = ui('phrases.verse-play').text.trim();
+  /** Which verse it's from: "Genesis 1:3". */
+  const verseRef = finished?.verse.ref ?? phrase.ref;
 
   return (
-    <div className="session lesson phrase-session">
-      <div className="session-bar">
-        <span className="mode-badge" data-testid="phrase-ref">
-          {phrase.ref}
-        </span>
+    <QuestionRun
+      label={verseRef}
+      className="phrase-session"
+      progress={progressThrough(at.answered, at.phrases.length - at.answered)}
+      // Not on a missed word on its own: its sheet has its own Auto-play button, as in Full Sight Reading.
+      end={(finished || !redo) && (
         <span className="phrase-tools">
-          <span className="count" data-testid="progress">
-            {progress.current} / {progress.total}
-          </span>
-          {/* A missed word's card has its own Auto-play button under the word, as in Full Sight Reading. */}
           <button
             type="button"
-            hidden={!!redo && !finished}
             className={`phrase-tool ${sound ? 'on' : ''}`}
             data-testid="word-auto-play"
             aria-pressed={sound}
@@ -368,10 +351,10 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
           >
             {sound ? <SpeakerIcon /> : <SpeakerOffIcon />}
           </button>
-          {/* How it works is about typing a line: a verse's own page has no use for it, or a missed word's. */}
+          {/* How it works is about typing a line: a verse's own page has no use for it. */}
           <button
             type="button"
-            hidden={!!finished || !!redo}
+            hidden={!!finished}
             className={`phrase-tool ${help ? 'on' : ''}`}
             data-testid="phrase-help-toggle"
             aria-haspopup="dialog"
@@ -385,14 +368,14 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
             ?
           </button>
           {/* Until the help has been opened once, or a first line read: a bubble under the ? that points at it. Tapping it opens the help. */}
-          {helpTip && !help && !finished && !redo && (
+          {helpTip && !help && !finished && (
             <div className="phrase-help-tip" data-testid="phrase-help-tip" role="status">
               <button type="button" className="phrase-help-tip-open" onMouseDown={keepFocus} onClick={() => openHelp(true)}>
                 {ui('phrases.help-tip').text.trim()}
               </button>
             </div>
           )}
-          {/* How it works: a popup under the ?, over the card, so nothing moves. The cursor stays in the box. */}
+          {/* How it works: a popup under the ?, over the line, so nothing moves. The cursor stays in the box. */}
           {help && (
             <div ref={helpBox} className="phrase-help" id="phrase-help" data-testid="phrase-help" role="dialog" aria-labelledby="phrase-help-title">
               <div className="phrase-help-top">
@@ -427,13 +410,11 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
             </div>
           )}
         </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${100 * progress.fraction}%` }} />
-      </div>
+      )}
+    >
       {finished ? (
-        <div className="card quiz-card phrase-card phrase-verse" data-testid="phrase-verse" data-ref={finished.verse.ref}>
-          <p className="phrase-verse-ref">{ui('phrases.verse-read').text.trim().replaceAll('{ref}', finished.verse.ref)}</p>
+        <div className="phrase-verse" data-testid="phrase-verse" data-ref={finished.verse.ref}>
+          <p className="phrase-verse-ref">{finished.verse.ref}</p>
           {/* The verse as the text writes it: a maqaf keeps its two words together. */}
           <p className="he phrase-verse-he" lang="he" dir="rtl" data-testid="phrase-verse-he">
             {finished.verse.verse.words.map((w, i, all) => (
@@ -469,84 +450,83 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
               {hearVerse} <kbd>S</kbd>
             </button>
           </div>
-          <form className="phrase-form" onSubmit={submit}>
-            <button type="submit" className="primary wide" data-testid="phrase-continue">
+          <LessonFooter>
+            <button type="button" className="primary" data-testid="phrase-continue" onClick={proceed}>
               Continue <kbd>Enter</kbd>
             </button>
-          </form>
+          </LessonFooter>
         </div>
       ) : redo ? (
-        <WordQuestion key={practice.answered} item={redo} words={bank} known={known} lookAlikes={lookAlikes} full alsoRight={isRightOnLine} onDone={(right) => answered([right])} onExit={onExit} />
+        <div className="phrase-redo">
+          <PhraseRef verse={verseRef} />
+          <WordQuestion key={practice.answered} item={redo} words={bank} known={known} lookAlikes={lookAlikes} full alsoRight={isRightOnLine} onDone={(right) => answered([right])} onExit={onExit} />
+        </div>
       ) : (
-        <div className="card quiz-card phrase-card" data-answer={phrase.words.map((w) => w.item.translit).join(' ')} data-done={done || undefined}>
-          <ol ref={line} className="phrase-line" dir="rtl" data-testid="phrase-line">
-            {phrase.words.map((w, i) => {
-              const english = englishOf(phrase, i);
-              const state = done ? (right[i] ? 'right' : 'missed') : i === typed.length ? 'current' : i < typed.length ? 'typed' : 'ahead';
-              const inside = (
-                <>
-                  <He className="phrase-he">
-                    {w.item.word}
-                    {w.joined && MAQAF}
-                  </He>
-                  {/* How it reads: as typed, until the line is checked. Then a missed word shows how it does read. */}
-                  <span className="phrase-reading" dir="ltr" lang="en" data-testid="phrase-reading">
-                    {done && !right[i] ? w.item.translit : (typed[i] ?? '')}
-                    {done && !right[i] && <GlassIcon />}
-                  </span>
-                </>
-              );
-              return (
-                <li key={i} className={`phrase-word ${state} ${lit === i ? 'lit' : ''}`} data-testid="phrase-word" data-state={state} aria-current={state === 'current' || undefined}>
-                  {done ? (
-                    <button
-                      type="button"
-                      className="phrase-word-tap"
-                      aria-pressed={lit === i}
-                      aria-label={`${w.item.word}: ${w.item.translit}${english ? `, ${english}` : ''}${right[i] ? '' : '. Look closer'}`}
-                      // Doesn't take focus, so Enter still continues.
-                      onMouseDown={keepFocus}
-                      onClick={() => light(i)}
-                    >
-                      {inside}
-                    </button>
-                  ) : (
-                    <span className="phrase-word-tap">{inside}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          {/* The English, in the order English says it, as one sentence. A piece is there from the start, unseen, so the line doesn't shift as it fills in. It's one colour whatever was typed: it's the translation, not a mark. */}
-          <p className="phrase-english" lang="en" data-testid="phrase-english">
-            {phrase.english.map((piece, i) => {
-              const owner = owners[i];
-              const shown = done || owner < typed.length;
-              const cls = `phrase-piece ${shown ? 'shown' : ''} ${piece.word === null ? 'supplied' : ''} ${done && lit === owner ? 'lit' : ''}`;
-              return (
-                <Fragment key={i}>
-                  {i > 0 && ' '}
-                  {done ? (
-                    <button type="button" className={cls} aria-pressed={lit === owner} onMouseDown={keepFocus} onClick={() => light(owner)}>
-                      {piece.text}
-                    </button>
-                  ) : (
-                    <span className={cls} aria-hidden={!shown || undefined}>
-                      {piece.text}
+        <Question prompt={<PhraseRef verse={verseRef} />} className="phrase-question" data-answer={phrase.words.map((w) => w.item.translit).join(' ')} data-done={done || undefined}>
+          <div ref={setAsked}>
+            <ol ref={line} className="phrase-line" dir="rtl" data-testid="phrase-line">
+              {phrase.words.map((w, i) => {
+                const english = englishOf(phrase, i);
+                const state = done ? (right[i] ? 'right' : 'missed') : i === typed.length ? 'current' : i < typed.length ? 'typed' : 'ahead';
+                const inside = (
+                  <>
+                    <He className="phrase-he">
+                      {w.item.word}
+                      {w.joined && MAQAF}
+                    </He>
+                    {/* How it reads: as typed, until the line is checked. Then a missed word shows how it does read. */}
+                    <span className="phrase-reading" dir="ltr" lang="en" data-testid="phrase-reading">
+                      {done && !right[i] ? w.item.translit : (typed[i] ?? '')}
+                      {done && !right[i] && <GlassIcon />}
                     </span>
-                  )}
-                </Fragment>
-              );
-            })}
-          </p>
-          {done && (
-            // The colours say it to the eye; this says it to a screen reader.
-            <p className="visually-hidden" role="status" data-testid="phrase-status">
-              {feedbackHead(missed.length === 0, false)}. {missed.map((w) => `${w.item.word} is ${w.item.translit}.`).join(' ')}
+                  </>
+                );
+                return (
+                  <li key={i} className={`phrase-word ${state} ${lit === i ? 'lit' : ''}`} data-testid="phrase-word" data-state={state} aria-current={state === 'current' || undefined}>
+                    {done ? (
+                      <button
+                        type="button"
+                        className="phrase-word-tap"
+                        aria-pressed={lit === i}
+                        aria-label={`${w.item.word}: ${w.item.translit}${english ? `, ${english}` : ''}${right[i] ? '' : '. Look closer'}`}
+                        // Doesn't take focus, so Enter still continues.
+                        onMouseDown={keepFocus}
+                        onClick={() => light(i)}
+                      >
+                        {inside}
+                      </button>
+                    ) : (
+                      <span className="phrase-word-tap">{inside}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+            {/* The English, in the order English says it, as one sentence. A piece is there from the start, unseen, so the line doesn't shift as it fills in. It's one colour whatever was typed: it's the translation, not a mark. */}
+            <p className="phrase-english" lang="en" data-testid="phrase-english">
+              {phrase.english.map((piece, i) => {
+                const owner = owners[i];
+                const shown = done || owner < typed.length;
+                const cls = `phrase-piece ${shown ? 'shown' : ''} ${piece.word === null ? 'supplied' : ''} ${done && lit === owner ? 'lit' : ''}`;
+                return (
+                  <Fragment key={i}>
+                    {i > 0 && ' '}
+                    {done ? (
+                      <button type="button" className={cls} aria-pressed={lit === owner} onMouseDown={keepFocus} onClick={() => light(owner)}>
+                        {piece.text}
+                      </button>
+                    ) : (
+                      <span className={cls} aria-hidden={!shown || undefined}>
+                        {piece.text}
+                      </span>
+                    )}
+                  </Fragment>
+                );
+              })}
             </p>
-          )}
-          <form className="phrase-form" onSubmit={submit}>
-            {!done && (
+          </div>
+          {!done && (
+            <form className="phrase-form" onSubmit={submit}>
               <div className="word-entry">
                 <input
                   ref={input}
@@ -586,53 +566,58 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
                   </div>
                 )}
               </div>
-            )}
-            {/* Under the box, the button every practice has. While a word is being typed it takes the word, as Space does (and checks the line on
-                the last one); with nothing typed it waits, dimmed, without taking the cursor out of the box. */}
-            <button type="submit" className="primary wide" data-testid={done ? 'phrase-continue' : 'phrase-next'} aria-disabled={(!done && !box.trim()) || undefined} onMouseDown={keepFocus}>
-              {done ? (
-                <>
-                  Continue <kbd>Enter</kbd>
-                </>
-              ) : last ? (
-                <>
-                  Check <kbd>Enter</kbd>
-                </>
-              ) : (
-                <>
-                  {ui('phrases.next').text.trim()} <kbd>Space</kbd>
-                </>
-              )}
-            </button>
-          </form>
+              {/* Under the box, the button every practice has. While a word is being typed it takes the word, as Space does (and checks the line on
+                  the last one); with nothing typed it waits, dimmed, without taking the cursor out of the box. */}
+              <button type="submit" className="primary wide" data-testid="phrase-next" aria-disabled={!box.trim() || undefined} onMouseDown={keepFocus}>
+                {last ? (
+                  <>
+                    Check <kbd>Enter</kbd>
+                  </>
+                ) : (
+                  <>
+                    {ui('phrases.next').text.trim()} <kbd>Space</kbd>
+                  </>
+                )}
+              </button>
+            </form>
+          )}
           {note && !done && (
             <div className="feedback hint" data-testid="answer-note" role="status">
               {note}
             </div>
           )}
-          {looking !== null && <LookCloser key={looking} phrase={phrase} word={looking} answer={typed[looking].replaceAll('-', '')} known={known} lookAlikes={lookAlikes} />}
-        </div>
+          {done && (
+            <LineFeedback
+              phrase={phrase}
+              typed={typed}
+              right={right}
+              lit={lit}
+              known={known}
+              lookAlikes={lookAlikes}
+              keep={lit === null ? asked : asked?.querySelectorAll<HTMLElement>('.phrase-word')[lit]}
+              onContinue={proceed}
+            />
+          )}
+        </Question>
       )}
-      {/* A missed word's card says its own keys. */}
-      <p className="keys-hint" hidden={!!redo && !finished}>
-        {finished ? (
-          <>
-            <kbd>Enter</kbd> continue · <kbd>S</kbd> play the verse
-          </>
-        ) : done ? (
-          <>
-            <kbd>Enter</kbd> continue · <kbd>M</kbd> sound on or off
-          </>
-        ) : (
-          <>
-            <kbd>Space</kbd> next word
-          </>
-        )}{' '}
-        · <kbd>Esc</kbd> leave
-      </p>
-    </div>
+    </QuestionRun>
   );
 }
+
+/** The Hebrew read, but the task misread: why, so they type the word again. Null to take it. */
+export const phraseSlip = (item: WordItem, typed: string): ReactNode | null =>
+  isDivineNameSpelledOut(item, typed) ? (
+    <SlipNote copy="quiz.word-divine-name" testId="word-divine-name" />
+  ) : isLettersOnly(item, typed) ? (
+    <SlipNote copy="quiz.word-letters-only" testId="word-letters-only" />
+  ) : null;
+
+/** Over a line, or a missed word back on its own: the verse it's from. */
+const PhraseRef = ({ verse }: { verse: string }) => (
+  <p className="phrase-ref" data-testid="phrase-ref">
+    {verse}
+  </p>
+);
 
 /** The magnifying glass beside a missed word's reading, and the space before it. */
 const GLASS_PX = 18;
@@ -694,46 +679,63 @@ const GlassIcon = () => (
 );
 
 /**
- * A missed word, up close: the word, to hear on its own, what it means, and
- * what was typed struck out over how it reads, then letter by letter, as Sight
- * Reading shows a miss (WordFeedback), with what a near miss mixed up.
+ * What there is to say about a typed line: whether every word was read right.
+ * The words themselves show how each reads, on the page; here a screen reader
+ * gets the missed ones. With a missed word lit, it's all about that word: to
+ * hear on its own, what it means, and what was typed over how it reads, then
+ * letter by letter, as Sight Reading shows a miss (wordFeedback). With one lit
+ * that was read right, there's nothing to say, so it's just the way on.
  */
-function LookCloser({ phrase, word, answer, known, lookAlikes }: { phrase: Phrase; word: number; answer: string; known: WordLetter[]; lookAlikes: string[][] }) {
-  const { item } = phrase.words[word];
-  const english = englishOf(phrase, word);
-  const right = isRight(item, answer);
-  const mixUp = right ? null : findPointedMixUp(item, answer, known, lookAlikes);
-  // One vowel read wrong, and everything else right: a near miss.
-  const slip = !right && !mixUp ? findVowelSlip(item, answer, known) : null;
-  // A furtive Patah read after its letter: a near miss too.
-  const furtive = !right && !mixUp && !slip ? findFurtiveSwap(item, answer) : null;
-  // י typed as an apostrophe, which it looks like.
-  const shapes = !right && !mixUp ? findShapeReadings(item, answer) : null;
+export function LineFeedback({
+  phrase,
+  typed,
+  right,
+  lit,
+  known,
+  lookAlikes,
+  keep,
+  onContinue,
+}: {
+  phrase: Phrase;
+  /** How each word was typed, and whether that was right. */
+  typed: string[];
+  right: boolean[];
+  /** The word that's lit, if one is. */
+  lit: number | null;
+  known: WordLetter[];
+  lookAlikes: string[][];
+  keep?: HTMLElement | null;
+  onContinue: () => void;
+}) {
+  const missed = phrase.words.filter((_, i) => !right[i]);
+  const looking = lit !== null && !right[lit] ? lit : null;
+  const item = looking === null ? null : phrase.words[looking].item;
+  const look = item && wordFeedback({ item, answer: typed[looking!].replaceAll('-', ''), compare: true, known, lookAlikes });
+  const english = looking === null ? '' : englishOf(phrase, looking);
+  /** A word that was read right is lit: "Not quite", about the line, would read as if it were about that word. */
+  const quiet = lit !== null && looking === null;
   return (
-    <div className="phrase-look" data-testid="phrase-look">
-      <div className="phrase-look-top">
-        <He className="phrase-look-word">{item.word}</He>
-        <PlayButton text={item.word} label={`Hear ${item.word}`} />
-        {english && (
-          <span className="phrase-look-en" lang="en">
-            {english}
-          </span>
-        )}
-      </div>
-      <WordFeedback
-        item={item}
-        answer={answer}
-        readable={known}
-        right={right}
-        gaveUp={false}
-        letterOnly={false}
-        mixUp={mixUp}
-        slip={slip}
-        furtive={furtive}
-        shapes={!!shapes}
-        note={findCopy('word-notes.md', item.word)}
-        compare
-      />
-    </div>
+    <FeedbackSheet result={missed.length === 0 ? 'right' : 'missed'} head={quiet ? undefined : (look?.head ?? feedbackHead(missed.length === 0, false))} keep={keep} onContinue={onContinue}>
+      {item && look ? (
+        <div key={looking} className="phrase-look" data-testid="phrase-look">
+          <div className="phrase-look-top">
+            <He className="phrase-look-word">{item.word}</He>
+            <PlayButton text={item.word} label={`Hear ${item.word}`} />
+            {english && (
+              <span className="phrase-look-en" lang="en">
+                {english}
+              </span>
+            )}
+          </div>
+          {look.children}
+        </div>
+      ) : (
+        !quiet && missed.length > 0 && (
+          <p className="visually-hidden" data-testid="phrase-status">
+            {missed.map((w) => `${w.item.word} is ${w.item.translit}.`).join(' ')}
+          </p>
+        )
+      )}
+    </FeedbackSheet>
   );
 }

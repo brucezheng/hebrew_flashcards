@@ -40,7 +40,7 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
-const useEditMode = () => useSyncExternalStore(subscribe, getEditMode);
+const useEditMode = () => useSyncExternalStore(subscribe, getEditMode, getEditMode);
 
 const where = (copy: Copy) => `src/content/${copy.file} › ${copy.section === null ? 'intro' : `## ${copy.section}`}`;
 

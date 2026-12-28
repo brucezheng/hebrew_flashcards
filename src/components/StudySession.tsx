@@ -5,6 +5,7 @@ import { Markdown } from '../copy/Markdown';
 import { cardAudio, type Card, type Deck } from '../engine/decks';
 import { answer, startSession, type Grade } from '../engine/srs';
 import { CardView } from './CardView';
+import { QuestionRun } from './Question';
 
 export type StudyMode = 'study' | 'practice';
 
@@ -123,18 +124,18 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
   }
 
   const done = session.completed;
+  const modeName = mode === 'practice' ? 'Practice (schedule unchanged)' : 'Study';
   return (
-    <div className="session">
-      <div className="session-bar">
-        <span className="mode-badge">{mode === 'practice' ? 'Practice (schedule unchanged)' : 'Study'}</span>
-        <span className="count" data-testid="progress">
-          {done} / {session.total}
+    <QuestionRun
+      label={modeName}
+      progress={{ current: done, total: session.total, fraction: done / session.total }}
+      // Shown too: in Practice, grades don't change the schedule, and nothing else on screen says so.
+      end={
+        <span className="run-mode" data-testid="study-mode">
+          {modeName}
         </span>
-      </div>
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${(100 * done) / session.total}%` }} />
-      </div>
-
+      }
+    >
       <CardView key={`${card.id}#${showing}`} card={card} revealed={revealed} />
 
       <div className="actions">
@@ -152,9 +153,6 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
           </div>
         )}
       </div>
-      <p className="keys-hint">
-        <kbd>Space</kbd> reveal · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> grade · <kbd>S</kbd> audio · <kbd>Esc</kbd> back
-      </p>
-    </div>
+    </QuestionRun>
   );
 }

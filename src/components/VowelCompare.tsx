@@ -1,30 +1,24 @@
-import type { ReactNode } from 'react';
 import { ui } from '../copy/content';
 import { vowels } from '../data/alphabet';
 import { nfc, withoutVowel } from '../engine/hebrew';
 import type { PointedPart } from '../engine/words';
 import { He } from './Hebrew';
+import { CompareTiles, TileFigure } from './Question';
+import { Translit } from './Translit';
 
-/** The right reading and the one typed, side by side, as a look-alike's note shows its two letters. */
-export const Compare = ({ right, yours }: { right: ReactNode; yours: ReactNode }) => (
-  <div className="compare">
-    <figure>{right}</figure>
-    <figure className="yours">{yours}</figure>
-  </div>
-);
-
-/** A letter, or each that reads the same way, over its name and how it reads. Left to right, as the names are. */
+/** A letter, or each that reads the same way, over its name and how it reads, for CompareTiles. Left to right, as the names are. */
 export const FormsFigure = ({ forms, name, translit }: { forms: string[]; name: string; translit: string }) => (
-  <>
-    <span className="compare-forms" dir="ltr">
-      {forms.map((form) => (
-        <He key={form}>{form}</He>
-      ))}
-    </span>
-    <figcaption>
-      {name} <span className="word-translit">{translit}</span>
-    </figcaption>
-  </>
+  <TileFigure
+    glyph={
+      <span className="compare-forms" dir="ltr">
+        {forms.map((form) => (
+          <He key={form}>{form}</He>
+        ))}
+      </span>
+    }
+    name={name}
+    reads={<Translit text={translit} />}
+  />
 );
 
 /** The vowel marks that say a vowel by themselves, to show which one says what was typed. */
@@ -43,7 +37,7 @@ export function VowelCompare({ form, part, typed }: { form: string; part: Pointe
   const marks = VOWEL_MARKS.filter((v) => v.translit === typed);
   const reads = (sound: string) => (bare.also?.includes('') ? '' : bare.translit) + sound;
   return (
-    <Compare
+    <CompareTiles
       right={<FormsFigure forms={[form]} name={vowel.name} translit={reads(vowel.translit)} />}
       yours={
         marks.length > 0 ? (

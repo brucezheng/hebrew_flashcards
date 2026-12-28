@@ -522,10 +522,6 @@ button.vocab-mini {
 
 /* ---------- Questions and review ---------- */
 
-.card.vocab-question {
-  min-height: 0;
-}
-
 .vocab-question-word {
   padding-bottom: 0;
 }
@@ -572,10 +568,6 @@ button.vocab-mini {
 
 .vocab-figure-translit {
   font-style: italic;
-}
-
-.vocab-question .note {
-  margin: 0.5rem auto 0;
 }
 
 .vocab-practice-note {
