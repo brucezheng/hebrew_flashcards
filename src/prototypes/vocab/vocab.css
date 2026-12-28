@@ -1821,3 +1821,48 @@
     transition-delay: 0s;
   }
 }
+
+/* A lesson page's phrase (Lesson.tsx): a few words of a verse, the lesson's word in blue (.marked), and what it points to highlighted, in the Hebrew and the English alike. */
+.vocab-phrase {
+  margin: 1rem 0 1.25rem;
+  padding: 1rem 1rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.vocab-phrase .vocab-verse {
+  margin: 0 0 0.6rem;
+}
+
+.vocab-verse .pointed {
+  background: var(--streak-weak-bg);
+}
+
+.vocab-verse .pointed .vocab-glossed-gloss {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.vocab-phrase figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.vocab-phrase-english strong {
+  /* Highlighted past its edges, without pushing the words around it apart. */
+  padding: 0 0.2rem;
+  margin: 0 -0.2rem;
+  border-radius: 4px;
+  background: var(--streak-weak-bg);
+}
+
+.vocab-phrase-ref {
+  font-size: 0.875rem;
+  color: var(--muted);
+}

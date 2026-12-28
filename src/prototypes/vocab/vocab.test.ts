@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import manifest from '../../../public/audio/manifest.json';
 import { PHRASE_VERSES } from '../../data/phrases';
-import { nfc } from '../../engine/hebrew';
+import { nfc, stripPoints } from '../../engine/hebrew';
 import { asInText, verseText as textOf } from '../../engine/phraseReading';
 import { parseTrueFalse } from '../../engine/quiz';
 import { isRight } from '../../engine/words';
@@ -99,6 +99,35 @@ describe('vocab prototype: verses', () => {
     // Asked for by its meaning, so nothing else in the verse can mean the same.
     const senses = [word.meaning, ...found.map((w) => w.meaning)];
     expect(word.verse.words.filter((w) => senses.includes(w.meaning))).toEqual(found);
+  });
+});
+
+describe('vocab prototype: lesson pages', () => {
+  const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-genesis-1')!;
+  const translitOf = new Map((lesson as { words: { word: string; translit: string }[] }).words.map((w) => [asInText(w.word), w.translit]));
+  const paged = LESSONS.filter((l) => l.page);
+
+  it('has a page for et, in place of a video', () => {
+    expect(paged.map((l) => l.word.id)).toEqual(['et']);
+    for (const l of paged) expect(l.video).toBeUndefined();
+  });
+
+  it.each(paged.map((l) => [l.word.id, l] as const))('shows %s in phrases as their verses have them, and has the copy it asks for', (id, l) => {
+    for (const block of l.page!) {
+      if ('copy' in block) {
+        expect(protoCopy(id, block.copy).text.trim(), block.copy).toBeTruthy();
+        continue;
+      }
+      const { reference, words, english, marks, points } = block.phrase;
+      const text = PHRASE_VERSES.find((v) => v.ref === reference)!;
+      const phrase = nfc(words.map((w, i) => w.hebrew + (i === words.length - 1 ? '' : w.joined ? '־' : ' ')).join(''));
+      expect(textOf(text), reference).toContain(phrase);
+      for (const w of words) expect(w.translit, w.hebrew).toBe(translitOf.get(asInText(w.hebrew)));
+      // What's in blue is the word, and what it points to is highlighted in the English too.
+      for (const i of marks) expect(stripPoints(words[i].hebrew).endsWith('את')).toBe(true);
+      expect(points.length).toBeGreaterThan(0);
+      expect(english.match(/\[[^\]]+\]/g)?.length).toBe(points.length);
+    }
   });
 });
 

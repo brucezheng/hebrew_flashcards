@@ -40,6 +40,10 @@ Word lesson
 
 Watch
 
+## step-learn
+
+Learn
+
 ## step-meet
 
 Meet the word
