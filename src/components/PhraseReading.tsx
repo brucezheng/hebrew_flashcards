@@ -679,12 +679,13 @@ const GlassIcon = () => (
 );
 
 /**
- * What there is to say about a typed line: whether every word was read right.
- * The words themselves show how each reads, on the page; here a screen reader
- * gets the missed ones. With a missed word lit, it's all about that word: to
- * hear on its own, what it means, and what was typed over how it reads, then
- * letter by letter, as Sight Reading shows a miss (wordFeedback). With one lit
- * that was read right, there's nothing to say, so it's just the way on.
+ * What there is to say about a typed line. The words themselves show how each
+ * reads and which were read right, on the page, so the sheet has no head:
+ * it's just the way on. A screen reader gets how the line went, and the missed
+ * words. With a missed word lit, it's all about that word: to hear on its own,
+ * what it means, and what was typed over how it reads, then letter by letter,
+ * as Sight Reading shows a miss (wordFeedback). With one lit that was read
+ * right, there's nothing to say.
  */
 export function LineFeedback({
   phrase,
@@ -715,9 +716,10 @@ export function LineFeedback({
   /** A word that was read right is lit: "Not quite", about the line, would read as if it were about that word. */
   const quiet = lit !== null && looking === null;
   return (
-    <FeedbackSheet result={missed.length === 0 ? 'right' : 'missed'} head={quiet ? undefined : (look?.head ?? feedbackHead(missed.length === 0, false))} keep={keep} onContinue={onContinue}>
+    <FeedbackSheet result={missed.length === 0 ? 'right' : 'missed'} keep={keep} onContinue={onContinue}>
       {item && look ? (
         <div key={looking} className="phrase-look" data-testid="phrase-look">
+          <p className="visually-hidden">{look.head}</p>
           <div className="phrase-look-top">
             <He className="phrase-look-word">{item.word}</He>
             <PlayButton text={item.word} label={`Hear ${item.word}`} />
@@ -730,9 +732,9 @@ export function LineFeedback({
           {look.children}
         </div>
       ) : (
-        !quiet && missed.length > 0 && (
+        !quiet && (
           <p className="visually-hidden" data-testid="phrase-status">
-            {missed.map((w) => `${w.item.word} is ${w.item.translit}.`).join(' ')}
+            {[`${feedbackHead(missed.length === 0, false)}.`, ...missed.map((w) => `${w.item.word} is ${w.item.translit}.`)].join(' ')}
           </p>
         )
       )}
