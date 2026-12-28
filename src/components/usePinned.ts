@@ -4,14 +4,15 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
  * Keeps room at the end of the page for something pinned to the foot of the
  * screen (class `pinned`), so everything can be scrolled clear of it, and keeps
  * it above a phone's on-screen keyboard. One at a time. `onSize`: its size, or
- * the screen's, may have changed.
+ * the screen's, may have changed. With `on` false it does nothing (it's in the
+ * page, not pinned).
  */
-export function usePinned(ref: RefObject<HTMLElement | null>, onSize?: () => void) {
+export function usePinned(ref: RefObject<HTMLElement | null>, onSize?: () => void, on = true) {
   const sized = useRef(onSize);
   sized.current = onSize;
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !on) return;
     const root = document.documentElement;
     const view = window.visualViewport;
     const place = () => {
@@ -37,5 +38,5 @@ export function usePinned(ref: RefObject<HTMLElement | null>, onSize?: () => voi
       delete root.dataset.pinned;
       root.style.removeProperty('--pinned');
     };
-  }, []);
+  }, [on]);
 }

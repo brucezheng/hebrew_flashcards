@@ -154,9 +154,6 @@ export function StudySession({ deck, queue, mode, autoPlay, onGrade, onExit, onR
           </div>
         )}
       </div>
-      <p className="keys-hint">
-        <kbd>Space</kbd> reveal · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> grade · <kbd>S</kbd> audio · <kbd>Esc</kbd> back
-      </p>
     </QuestionRun>
   );
 }

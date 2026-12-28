@@ -3,8 +3,9 @@
 // - QuestionRun: a run of questions, with one bar and its count on top.
 // - Question: what's asked, and what to answer it with, right on the page.
 // - AnswerOption: one answer to pick, and how it looks once answered.
-// - FeedbackSheet: everything said after an answer, in one sheet at the foot of
-//   the screen: a head, the whole explanation, then the way on.
+// - FeedbackSheet: everything said after an answer, in one sheet: a head, the
+//   whole explanation, then the way on. At the foot of a phone's screen, and
+//   right under the answers on a wider one.
 // - CompareTiles, Tiles and Tile: the Hebrew inside an explanation.
 //
 // Letters to look at again (LetterRows, LookAlikeNote) are in LetterRows.tsx,
@@ -114,12 +115,14 @@ export interface Feedback {
 }
 
 /**
- * Everything there is to say after an answer, pinned to the foot of the screen,
- * ending with the way on. It's as tall as what it says, up to about two thirds
- * of the screen: past that it scrolls, with the way on still at its foot. Put it
- * right after the answers: the page moves up, if it can, so they stay in sight
- * over it, and moves back once it's gone. With `keep`, that's what stays in
- * sight instead (the word it's about), and again each time it's another one.
+ * Everything there is to say after an answer, ending with the way on. Put it
+ * right after the answers. On a wide screen that's where it shows, in the page,
+ * all of it (SHEET_IN_PAGE). On a phone it's pinned to the foot of the screen,
+ * as tall as what it says up to about two thirds of the screen: past that it
+ * scrolls, with the way on still at its foot. The page moves up, if it can, so
+ * the answers stay in sight over it, and moves back once it's gone. With `keep`,
+ * that's what stays in sight instead (the word it's about), and again each time
+ * it's another one.
  */
 export function FeedbackSheet({
   result,
@@ -145,16 +148,22 @@ export function FeedbackSheet({
   /** Marks where the answers end. */
   const after = useRef<HTMLSpanElement>(null);
   const [scrolls, setScrolls] = useState(false);
-  usePinned(sheet, () => {
-    if (body.current) setScrolls(body.current.scrollHeight > body.current.clientHeight + 1);
-  });
+  const inPage = useSheetInPage();
+  usePinned(
+    sheet,
+    () => {
+      if (body.current) setScrolls(body.current.scrollHeight > body.current.clientHeight + 1);
+    },
+    !inPage,
+  );
 
   /** Where the page was before it moved for the sheet. */
   const before = useRef<number | null>(null);
   useLayoutEffect(() => {
     if (!after.current || !sheet.current) return;
     let by: number;
-    if (keep) by = scrollToShow(keep, sheet.current);
+    if (inPage) by = scrollToSheet(after.current, sheet.current);
+    else if (keep) by = scrollToShow(keep, sheet.current);
     else {
       const clear = scrollToClear(after.current, sheet.current);
       by = clear.by;
@@ -164,7 +173,7 @@ export function FeedbackSheet({
     before.current ??= window.scrollY;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     window.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
-  }, [keep]);
+  }, [keep, inPage]);
   useLayoutEffect(
     () => () => {
       if (before.current !== null) window.scrollTo({ top: before.current, behavior: 'instant' });
@@ -176,8 +185,8 @@ export function FeedbackSheet({
   return (
     <>
       <span ref={after} className="sheet-after" />
-      <div ref={sheet} className={`sheet pinned ${result}`} data-result={result}>
-        <div ref={body} className={`sheet-body ${scrolls ? 'scrolls' : ''}`} tabIndex={scrolls ? 0 : undefined}>
+      <div ref={sheet} className={`sheet ${inPage ? 'in-page' : 'pinned'} ${result}`} data-result={result}>
+        <div ref={body} className={`sheet-body ${scrolls && !inPage ? 'scrolls' : ''}`} tabIndex={scrolls && !inPage ? 0 : undefined}>
           <div className="sheet-said" data-testid={testId} role="status">
             {head && <p className="sheet-head">{head}</p>}
             {children}
@@ -192,6 +201,23 @@ export function FeedbackSheet({
   );
 }
 
+/** Wide enough that the sheet goes in the page, right under the answers, instead of being pinned to the foot of the screen. `.sheet.in-page` in styles.css is how it looks there. */
+export const SHEET_IN_PAGE = '(min-width: 521px)';
+
+/** Whether the screen is wide enough for the sheet to go in the page (SHEET_IN_PAGE), kept up to date as the window changes. */
+function useSheetInPage(): boolean {
+  const [inPage, setInPage] = useState(() => (typeof window !== 'undefined' && window.matchMedia?.(SHEET_IN_PAGE).matches) || false);
+  useLayoutEffect(() => {
+    const query = window.matchMedia?.(SHEET_IN_PAGE);
+    if (!query) return;
+    const changed = () => setInPage(query.matches);
+    changed();
+    query.addEventListener('change', changed);
+    return () => query.removeEventListener('change', changed);
+  }, []);
+  return inPage;
+}
+
 /** The gap left between the answers and the sheet, and over them. */
 const CLEAR = 12;
 
@@ -203,6 +229,19 @@ function scrollToShow(el: HTMLElement, sheet: HTMLElement): number {
   const { top, bottom } = el.getBoundingClientRect();
   const over = top - CLEAR;
   return over < 0 ? over : Math.min(over, Math.max(0, bottom + CLEAR - restingTop(sheet)));
+}
+
+/**
+ * In the page (a wide screen): how far to scroll down so the whole sheet, down
+ * to its way on, is on screen, though never so far that the question itself
+ * goes off the top (the bar over it can).
+ */
+function scrollToSheet(end: HTMLElement, sheet: HTMLElement): number {
+  // Where it comes to rest: its way in moves it (a transform), which offsetHeight and the end of the answers leave out.
+  const gap = parseFloat(getComputedStyle(sheet).marginTop || '0');
+  const by = Math.max(0, end.getBoundingClientRect().bottom + gap + sheet.offsetHeight + CLEAR - window.innerHeight);
+  const head = end.closest('.question');
+  return head ? Math.min(by, Math.max(0, head.getBoundingClientRect().top - CLEAR)) : by;
 }
 
 /**

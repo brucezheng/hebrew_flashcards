@@ -805,9 +805,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         <ExerciseSource source={pageQuiz.source} />
         {/* Keyed by how many were answered: a missed one that comes straight back is asked afresh. */}
         <TrueFalseQuestion key={quiz.correct + quiz.missed} question={tfQuestion} chosen={tfChosen} onChoose={setTfChosen} onContinue={proceedQuiz} />
-        <p className="keys-hint">
-          <kbd>1</kbd> true · <kbd>2</kbd> false · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
-        </p>
       </QuestionRun>
     );
   }
@@ -830,9 +827,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           onContinue={proceedCheck}
           continueLabel={right ? (moreSteps ? 'Next' : last ? `See all the ${noun}s` : `Next ${noun}`) : 'Look at it again'}
         />
-        <p className="keys-hint">
-          <kbd>1</kbd>–<kbd>{choicesOf(question).length}</kbd> answer · <kbd>Enter</kbd> continue · <kbd>Esc</kbd> leave
-        </p>
       </div>
     );
   }
@@ -855,9 +849,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           onContinue={proceedSoundCheck}
           onExit={onExit}
         />
-        <p className="keys-hint">
-          <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
-        </p>
       </div>
     );
   }
@@ -984,22 +975,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
           onContinue={proceed}
         />
       )}
-      <p className="keys-hint">
-        {question.direction === 'translit' ? (
-          <>
-            <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
-          </>
-        ) : (
-          <>
-            <kbd>1</kbd>–<kbd>{choicesOf(question).length}</kbd> answer · <kbd>Enter</kbd> continue · {audioOf(question) && (
-              <>
-                <kbd>S</kbd> audio ·{' '}
-              </>
-            )}
-            <kbd>Esc</kbd> leave
-          </>
-        )}
-      </p>
     </QuestionRun>
   );
 }
@@ -1800,9 +1775,6 @@ function SoundsSession({ title, items, header, onFinish }: { title: string; item
         )}
         {mark && <FeedbackSheet {...soundsFeedback(item, picked, items)} onContinue={proceed} />}
       </QuestionBody>
-      <p className="keys-hint">
-        <kbd>1</kbd>–<kbd>{options.length}</kbd> pick · <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
-      </p>
     </QuestionRun>
   );
 }

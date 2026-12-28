@@ -43,7 +43,7 @@ interface Props {
   onExit: () => void;
   /**
    * What to say about the answer, once there is one. Then it's all in the sheet
-   * at the foot of the screen, which has the way on, and a missed answer is
+   * (FeedbackSheet), which has the way on, and a missed answer is
    * marked as the learner's own. Without it, Continue takes Check's place here,
    * and what's said is up to the caller.
    */
