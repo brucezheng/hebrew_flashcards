@@ -32,7 +32,7 @@ import { VerseOfTheDay } from './VerseOfTheDay';
 import { DAY_ONE, dayVerse } from './dayVerse';
 import { collect, dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
 import { TranslitShown, useTranslitShown } from './translit';
-import { VocabCard, VocabCardList, VocabCardMini, VocabCardRow } from './VocabCard';
+import { VocabCard, VocabCardGrid, VocabCardList, VocabCardMini, VocabCardRow } from './VocabCard';
 import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, wordById, WORDS } from './words';
 import './vocab.css';
 
@@ -208,6 +208,8 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
     .filter(wordById)
     .sort((a, b) => state.words[a].due - state.words[b].due);
   const learned = !!state.words[ELOHIM.id];
+  // Collected words, from the verse of the day, aren't learned yet: they come first, as New.
+  const yours = [...state.collected.filter(wordById), ...mine];
   const translit = useTranslitShown();
   return (
     <div className="home" data-testid="vocab-home">
@@ -251,14 +253,10 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
       </div>
 
       <h3 className="practice-others">{vocab('your-words').text}</h3>
-      {mine.length === 0 ? (
+      {yours.length === 0 ? (
         <Markdown copy={vocab('no-words')} className="muted" />
       ) : (
-        <VocabCardList testId="your-words">
-          {mine.map((id) => (
-            <VocabCardRow key={id} word={wordById(id)!} level={levelOf(state, id)} />
-          ))}
-        </VocabCardList>
+        <VocabCardGrid testId="your-words" cards={yours.map((id) => ({ word: wordById(id)!, level: levelOf(state, id) }))} />
       )}
 
       <section className="vocab-controls" aria-label="Prototype controls">
