@@ -1,4 +1,21 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+
+/** Wide enough that nothing is pinned to the foot of the screen: what's said after an answer, and a lesson's buttons, follow what's on the page. */
+export const IN_PAGE = '(min-width: 521px)';
+
+/** Whether the screen is that wide (IN_PAGE), kept up to date as the window changes. */
+export function useInPage(): boolean {
+  const [inPage, setInPage] = useState(() => (typeof window !== 'undefined' && window.matchMedia?.(IN_PAGE).matches) || false);
+  useLayoutEffect(() => {
+    const query = window.matchMedia?.(IN_PAGE);
+    if (!query) return;
+    const changed = () => setInPage(query.matches);
+    changed();
+    query.addEventListener('change', changed);
+    return () => query.removeEventListener('change', changed);
+  }, []);
+  return inPage;
+}
 
 /**
  * Keeps room at the end of the page for something pinned to the foot of the

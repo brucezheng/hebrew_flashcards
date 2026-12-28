@@ -168,7 +168,8 @@ export function App() {
   useEffect(() => {
     if (showSignIn) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isTypingTarget(e.target)) up();
+      // With a dialog open (a word's card, in Vocab), Esc only closes it, which the dialog does itself.
+      if (e.key === 'Escape' && !isTypingTarget(e.target) && !document.querySelector('dialog[open]')) up();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

@@ -1,4 +1,11 @@
 :root {
+  /* How wide the main button is where there's room (.wide and .lesson-foot-row). */
+  --main-button: 18rem;
+  /* On a wide screen, how wide everything a question is answered with is, in the middle of the page under what's asked:
+     the answer box, Check, "I don't know", and what's said after (.sheet.in-page). */
+  --answer-column: 32.5rem;
+  /* How tall the answer box is (.word-input: a line of its 1.4rem text, its padding and its border). */
+  --answer-box: calc(3.5rem + 2px);
   --bg: #f8f6f1;
   --surface: #ffffff;
   --surface-2: #f0ede6;
@@ -3606,6 +3613,21 @@ button.link.give-up {
   text-underline-offset: 0.2em;
 }
 
+/* On a wide screen it's a button of its own under Check, as wide as it: a quiet one, like Back. */
+@media (min-width: 521px) {
+  button.link.give-up {
+    align-self: stretch;
+    width: min(100%, var(--answer-column));
+    margin-inline: auto;
+    padding: 0.8rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    text-decoration: none;
+  }
+}
+
 /* Word practice: a letter read as its look-alike, and the hint telling them apart. */
 .word-mixup-tip {
   max-width: 32rem;
@@ -3620,6 +3642,14 @@ button.link.give-up {
 .quiz-word {
   font-size: clamp(3rem, 15vw, 4.5rem);
   line-height: 1.4;
+}
+
+/* On a wide screen, room for the line it means, before it's there: it comes with a right answer, and the answer box
+   and Check under it stay where they are (the sheet's head and way on take their places, .sheet.in-page). */
+@media (min-width: 521px) {
+  .question .card-front.meaning-to-come {
+    padding-bottom: calc(0.5rem + 1.6rem * 1.5);
+  }
 }
 
 /* What it means, under the Hebrew once it's read right. */
@@ -4085,12 +4115,22 @@ button.link.give-up {
 }
 
 .actions {
+  display: flex;
+  flex-direction: column;
   margin-top: 1rem;
 }
 
+/* The one button to press: the whole width on a phone, and in the middle of a wider page, where all of it would be a bar. */
 .wide {
   width: 100%;
   padding: 0.8rem;
+}
+
+@media (min-width: 521px) {
+  button.wide {
+    width: min(100%, var(--main-button));
+    margin-inline: auto;
+  }
 }
 
 .grades {
@@ -4399,18 +4439,110 @@ button.link.give-up {
   box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
 }
 
-/* Past a phone's width it isn't pinned: it's a card in the page, right under the answers and as wide as they are (SHEET_IN_PAGE in Question.tsx). */
+/* Past a phone's width it isn't pinned (IN_PAGE in usePinned.ts). It's in the page, in the answer column, right under
+   the answers, and nothing of it is a card but the explanation: the head is in a box where the answer box was, the way
+   on is where Check was, and the rest is in a card under them. One order for both, so the way on doesn't move. */
 .sheet.in-page {
+  width: min(100%, var(--answer-column));
   max-height: none;
-  margin-top: 0.5rem;
-  padding-bottom: 1rem;
+  margin: 0.5rem auto 0;
+  gap: 0.6rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Its three pieces are laid out by the sheet itself. */
+.sheet.in-page > .sheet-body,
+.sheet.in-page .sheet-said {
+  display: contents;
+}
+
+/* The head: as tall as the answer box it stands in for, and marked as an answer is. */
+.sheet.in-page .sheet-head {
+  order: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--answer-box);
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.sheet.in-page.right .sheet-head {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 12%, var(--surface));
+}
+
+.sheet.in-page > .wide {
+  order: 2;
+  width: 100%;
+  margin: 0;
+}
+
+/* Everything after the head. It's part of the sheet's own column, except on a wide screen with something to show (not
+   only words for a screen reader): then it's a card. */
+.sheet-more {
+  display: contents;
+}
+
+.sheet.in-page .sheet-more:has(> :not(.visually-hidden)) {
+  order: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
   border: 1px solid var(--line);
   border-radius: 20px;
+  background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+/* What was typed, a miss, now that the head has the box's place (TranslitAnswer): marked as it was in the box. */
+.sheet-typed {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0.25rem 0.75rem;
+  border-radius: 10px;
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.sheet-typed .yours-label {
+  letter-spacing: 0;
+}
+
+/* The rows of letters end with a line, over the way on. Last in the card, there's nothing under them to keep apart. */
+.sheet.in-page .letter-rows:last-child {
+  border-bottom: none;
+}
+
+/* A tip that isn't about the answer comes last. */
+.sheet.in-page > .sheet-body > :not(.sheet-said) {
+  order: 4;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .sheet {
+    animation: sheet-in 0.2s ease-out;
+  }
+
+  /* In the page, the head and the way on are just there, where the box and Check were. Only the card comes in. */
+  .sheet.in-page {
+    animation: none;
+  }
+
+  .sheet.in-page .sheet-more:has(> :not(.visually-hidden)) {
     animation: sheet-in 0.2s ease-out;
   }
 }
@@ -4435,6 +4567,11 @@ button.link.give-up {
 /* Nothing to say (a word read right, tapped on a verse line): just the way on. */
 .sheet-body:has(> .sheet-said:only-child:empty) {
   display: none;
+}
+
+/* Only words for a screen reader (a line of a verse, just read): they take up no room over the way on. */
+.sheet.pinned > .sheet-body:not(:has(.sheet-head, .sheet-more > :not(.visually-hidden), > :not(.sheet-said))) {
+  position: absolute;
 }
 
 /* More below: a line where it's cut off. */
@@ -4698,10 +4835,21 @@ button.link.give-up {
   color: var(--ink);
 }
 
+/* Right after what's on the page. On a phone it's pinned instead (IN_PAGE in usePinned.ts). */
 .lesson-foot {
+  margin-top: 1.75rem;
+}
+
+.lesson-foot.pinned {
+  margin-top: 0;
   padding: 0.75rem 16px calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line);
+  border-top: 1px solid transparent;
   background: var(--bg);
+}
+
+/* The page goes on under it. */
+.lesson-foot.pinned.over {
+  border-top-color: var(--line);
 }
 
 .lesson-foot-row {
@@ -4719,6 +4867,19 @@ button.link.give-up {
 /* The way on takes the rest of the row, or one of its own when there isn't much left. */
 .lesson-foot-row .primary {
   flex: 1 1 10rem;
+}
+
+/* On a wide screen they're in the middle, the way on as wide as a question's Check and Continue. */
+@media (min-width: 521px) {
+  .lesson-foot-row {
+    justify-content: center;
+  }
+
+  .lesson-foot-row .primary {
+    flex: none;
+    min-width: var(--main-button);
+    max-width: 100%;
+  }
 }
 
 /* ---------- Daily streak ---------- */
@@ -8856,6 +9017,43 @@ button.phrase-piece.lit:hover {
   flex-direction: column;
   gap: 0.6rem;
   margin-top: 0.5rem;
+}
+
+/* On a wide screen the box, its button and "I don't know" keep to the answer column, each as wide as it is. */
+@media (min-width: 521px) {
+  .word-form,
+  .phrase-form,
+  .split-buttons {
+    width: min(100%, var(--answer-column));
+    margin-inline: auto;
+  }
+
+  :is(.word-form, .phrase-form, .split-buttons) > .wide {
+    width: 100%;
+  }
+
+  /* The keys beside the box are squares as tall as it is. */
+  .word-entry .special-key {
+    width: var(--answer-box);
+  }
+
+  /* Answered: the sheet's head is where the box was, and its way on where Check was (.sheet.in-page). The box is
+     still there for a screen reader, and for Enter. */
+  .word-form.answered {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* A line of a verse, once it's read: its sheet has no head, so the box's row is left empty over the way on, which
+     is then where "Next word" was. */
+  .phrase-question .sheet.in-page {
+    margin-top: calc(0.5rem + var(--answer-box) + 0.6rem);
+  }
 }
 
 /* "Type the marked word" is longer than "Transliteration": smaller, so it fits beside the keys on a phone. */

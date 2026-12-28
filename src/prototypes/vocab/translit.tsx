@@ -82,10 +82,8 @@ export function GlossedVerse({ verse, marks }: { verse: Verse; marks: string[] }
   /** The word being said, while the verse plays. */
   const [saying, setSaying] = useState<number | null>(null);
   const playing = saying !== null;
-  // Closing the card stops it.
-  useEffect(() => {
-    if (playing) return () => void speaker.stop();
-  }, [playing]);
+  // Closing the card stops it. Only then: when the verse gives way to another sound, that one plays on.
+  useEffect(() => () => void speaker.stop(), []);
   const text = verseText(verse);
   /** Say it from the start. A second press while it plays stops it, as Reading Practice's Play verse does. */
   const play = () => (playing ? void speaker.stop() : speaker.speakTimed(text, (seconds) => setSaying(seconds === null ? null : verseWordAt(text, seconds))));

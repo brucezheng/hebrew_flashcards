@@ -43,6 +43,8 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
   const { word } = lesson;
   // Doing the lesson again, or coming back to the video, doesn't mean watching it all again.
   const [watched, setWatched] = useState(false);
+  /** The video can't be played here, so it can't be what the way on waits for. */
+  const [unplayable, setUnplayable] = useState(false);
   const learned = !!state.words[word.id];
   const due = learned ? whenDue(state, word.id, Date.now()) : undefined;
   const copy = (section: string | null) => protoCopy(word.id, section);
@@ -58,8 +60,8 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
           <SayPill word={word} />
         </div>
         <Markdown copy={copy(null)} className="prose" />
-        <Video video={lesson.video} credit={copy('Video credit')} about={copy('Video about')} description={copy('Video description')} onEnd={() => setWatched(true)} />
-        <LessonNav onBack={onHome} onNext={() => onStep('card')} next="Next: the word" hint={!watched && !learned && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
+        <Video video={lesson.video} credit={copy('Video credit')} about={copy('Video about')} description={copy('Video description')} onEnd={() => setWatched(true)} onUnplayable={() => setUnplayable(true)} />
+        <LessonNav onBack={onHome} onNext={() => onStep('card')} next="Next: the word" hint={!watched && !learned && !unplayable && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
       </div>
     );
   if (step === '' || step === 'card')
