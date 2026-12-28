@@ -155,7 +155,13 @@ export function FeedbackSheet({
     if (!after.current || !sheet.current) return;
     // Another one: what's said about it starts at its top.
     if (body.current) body.current.scrollTop = 0;
-    const by = keep ? scrollToShow(keep, sheet.current) : Math.max(0, scrollToClear(after.current, sheet.current));
+    let by: number;
+    if (keep) by = scrollToShow(keep, sheet.current);
+    else {
+      const clear = scrollToClear(after.current, sheet.current);
+      by = clear.by;
+      if (clear.room !== null) sheet.current.style.setProperty('--room', `${clear.room}px`);
+    }
     if (by === 0) return;
     before.current ??= window.scrollY;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -204,18 +210,32 @@ function scrollToShow(el: HTMLElement, sheet: HTMLElement): number {
 /**
  * How far to scroll so that what comes before `end` is clear of the sheet. When
  * there isn't room for all of it, the answers that matter are (the right one and
- * the learner's own), or as many as fit from the top.
+ * the learner's own), or as many as fit from the top. It never scrolls the
+ * question's bar and prompt off the top: when that's what it would take, it
+ * stops with them at the top and gives the sheet `room`, how tall it can be with
+ * those answers still clear of it (the sheet keeps to about 40% of the screen at
+ * least, and scrolls inside).
  */
-function scrollToClear(end: HTMLElement, sheet: HTMLElement): number {
+function scrollToClear(end: HTMLElement, sheet: HTMLElement): { by: number; room: number | null } {
   const top = restingTop(sheet);
   const under = end.getBoundingClientRect().top + CLEAR - top;
   const marked = [...(end.parentElement?.querySelectorAll('.option.right, .option.yours, .word-entry, .answer-box') ?? [])].map((el) => el.getBoundingClientRect());
-  if (marked.length === 0) return under;
-  /** As far as it can go with the first of them still on screen. */
-  const first = Math.min(...marked.map((r) => r.top)) - CLEAR;
-  if (under <= first) return under;
-  const last = Math.max(...marked.map((r) => r.bottom)) + CLEAR - top;
-  return Math.min(last, first);
+  let by = under;
+  /** Where what matters ends, before scrolling. */
+  let last = end.getBoundingClientRect().top;
+  if (marked.length > 0) {
+    /** As far as it can go with the first of them still on screen. */
+    const first = Math.min(...marked.map((r) => r.top)) - CLEAR;
+    last = Math.max(...marked.map((r) => r.bottom));
+    if (under > first) by = Math.min(last + CLEAR - top, first);
+  }
+  by = Math.max(0, by);
+  const head = end.closest('.question-run')?.querySelector('.run-progress') ?? end.closest('.question');
+  if (!head) return { by, room: null };
+  const most = Math.max(0, head.getBoundingClientRect().top - CLEAR);
+  if (by <= most) return { by, room: null };
+  const foot = parseFloat(getComputedStyle(sheet).bottom || '0');
+  return { by: most, room: Math.floor(window.innerHeight - foot - (last - most) - CLEAR) };
 }
 
 /**
