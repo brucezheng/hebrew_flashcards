@@ -1,6 +1,7 @@
 // A word lesson's screens (WordLesson in words.ts): BibleProject's video, if
 // there's one on the word, then the word's card, then a few questions, then the
-// end. A lesson with no video starts at its card, with its intro over it. Each
+// end. A lesson with no video starts at its card, with its intro over it, if
+// it has one: most don't, as the card says it all. Each
 // lesson's copy is src/content/prototypes/<word id>.md.
 
 import { useEffect, useState, type ReactNode } from 'react';
@@ -59,7 +60,7 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
           </h2>
           <SayPill word={word} />
         </div>
-        <Markdown copy={copy(null)} className="prose" />
+        <Intro word={word.id} />
         <Video video={lesson.video} credit={copy('Video credit')} about={copy('Video about')} description={copy('Video description')} onEnd={() => setWatched(true)} onUnplayable={() => setUnplayable(true)} />
         <LessonNav onBack={onHome} onNext={() => onStep('card')} next="Next: the word" hint={!watched && !learned && !unplayable && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
       </div>
@@ -114,11 +115,17 @@ function MeetWord({ lesson, level, due, autoPlay, onBack, onNext }: { lesson: Wo
   return (
     <div className="lesson vocab-lesson" data-testid="vocab-card" data-word={word.id}>
       <LessonTop lesson={lesson} part="meet" />
-      {!lesson.video && <Markdown copy={protoCopy(word.id, null)} className="prose" />}
+      {!lesson.video && <Intro word={word.id} />}
       <VocabCard word={word} level={level} due={due} />
       <LessonNav onBack={onBack} onNext={onNext} next="Next: practice" />
     </div>
   );
+}
+
+/** A few words about the word before the lesson starts, for a lesson whose copy has something worth saying there (its intro). */
+function Intro({ word }: { word: string }) {
+  const intro = protoCopy(word, null);
+  return intro.text ? <Markdown copy={intro} className="prose" /> : null;
 }
 
 /** The gaps between a word's reviews, each wider than the last: how far apart, not how many days. */
