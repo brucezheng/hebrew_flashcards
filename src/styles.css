@@ -4396,18 +4396,6 @@ button.link.give-up {
 
 /* ---------- Questions (Question.tsx) ---------- */
 
-/* A run of questions, or a quick check: its own narrower column, in the middle. */
-.question-run {
-  --question-width: 30rem;
-  max-width: var(--question-width);
-  margin-inline: auto;
-}
-
-/* One that needs the page's whole column. */
-.question-run.wide-run {
-  --question-width: 100%;
-}
-
 .run-progress {
   display: flex;
   align-items: center;
@@ -8006,6 +7994,12 @@ a.dev-link {
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
   background: var(--surface-2);
+}
+
+/* In the sheet, as wide as everything else in it. */
+.sheet .split-note {
+  max-width: none;
+  margin-top: 0;
 }
 
 .feedback .split-note p,
