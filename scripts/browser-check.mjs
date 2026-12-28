@@ -463,6 +463,7 @@ check(await page.isVisible('.lesson-tile.next[data-lesson=alphabet-1]'), 'home: 
 await page.click('[data-lesson=alphabet-1]');
 check(await page.isVisible('[data-testid=lesson-intro]'), 'Lesson 1 opens on its intro');
 await page.screenshot({ path: SHOTS + '12b-lesson-intro.png' });
+check(!(await page.isVisible('.lesson-foot.pinned')) && (await page.isVisible('.lesson-foot')), "wide screen: a lesson page's buttons follow the page, not pinned to the foot of the screen");
 {
   // Each page has its address. The lesson's own Back goes back in history, and Esc
   // goes back past all its pages to home, so neither adds history entries.
@@ -595,6 +596,9 @@ await page.keyboard.press('Enter');
 let asked = 0;
 let cameBack = false;
 let translitShot = false;
+let placeChecked = false;
+/** Where something is on the page, and how big. */
+const placeOf = (selector) => page.locator(selector).evaluate((el) => Object.values(el.getBoundingClientRect().toJSON()).slice(0, 4).map(Math.round).join(' '));
 while (!(await page.isVisible('[data-testid=lesson-done]')) && asked < 40) {
   q = await quiz();
   asked++;
@@ -606,7 +610,12 @@ while (!(await page.isVisible('[data-testid=lesson-done]')) && asked < 40) {
   if (q.direction === 'translit') {
     // Typed, like Sight Reading: Enter checks, Enter again continues.
     await page.fill('[data-testid=word-input]', await page.getAttribute('.question', 'data-translit'));
+    const [box, button] = [await placeOf('.word-entry'), await placeOf('.word-form > .wide')];
     await page.keyboard.press('Enter');
+    if (!placeChecked) {
+      placeChecked = true;
+      check((await placeOf('.sheet-head')) === box && (await placeOf('[data-testid=continue]')) === button, 'wide screen: after a typed answer, the head is where the answer box was and Continue where Check was');
+    }
   } else {
     await page.keyboard.press(String(q.options.indexOf(q.answer) + 1));
   }
@@ -783,6 +792,17 @@ await p2.click('[data-lesson=alphabet-2]');
 await p2.keyboard.press('Enter');
 check((await overflow()) <= 0, 'phone width: no horizontal page scroll on a lesson page');
 await p2.screenshot({ path: SHOTS + '17-phone-dark-teach.png' });
+{
+  // The buttons are pinned to the foot of the screen, with a line over them only when the page scrolls.
+  const lined = () => p2.locator('.lesson-foot.pinned').evaluate((el) => getComputedStyle(el).borderTopColor !== 'rgba(0, 0, 0, 0)');
+  await p2.setViewportSize({ width: 375, height: 500 });
+  await p2.locator('.lesson-foot.over').waitFor();
+  check(await lined(), "phone width: a line over a lesson page's pinned buttons when the page scrolls");
+  await p2.setViewportSize({ width: 375, height: 1400 });
+  await p2.locator('.lesson-foot:not(.over)').waitFor();
+  check(!(await lined()), 'phone width: no line over them when it all fits');
+  await p2.setViewportSize({ width: 375, height: 760 });
+}
 await p2.keyboard.press('Escape');
 await p2.click('[data-lesson=alphabet-2]');
 await p2.getByRole('button', { name: 'Skip to practice' }).click();

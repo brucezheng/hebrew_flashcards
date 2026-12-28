@@ -16,26 +16,37 @@ import { protoCopy } from './copy';
 
 const MUX_PLAYER = 'https://player.mux.com';
 
+/** How long the player has to load before the video counts as one that can't be played here (a blocked site, no connection). */
+const LOAD_MS = 12_000;
+
 /**
- * Calls back when the video in Mux's hosted player ends. The player follows the
- * Player.js spec (github.com/embedly/player.js): it posts "ready", is asked for
- * the events to send, then posts those.
+ * Calls back when the video in Mux's hosted player ends, or can't be played. The
+ * player follows the Player.js spec (github.com/embedly/player.js): it posts
+ * "ready", is asked for the events to send, then posts those.
  */
-function useVideoEnd(onEnd: () => void) {
+function useVideoEnd(onEnd: () => void, onUnplayable: () => void) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const ended = useRef(onEnd);
+  const calls = useRef({ onEnd, onUnplayable });
   useEffect(() => {
-    ended.current = onEnd;
+    calls.current = { onEnd, onUnplayable };
   });
   useEffect(() => {
+    const loading = setTimeout(() => calls.current.onUnplayable(), LOAD_MS);
     const onMessage = (e: MessageEvent) => {
       const player = frame.current?.contentWindow;
       if (!player || e.source !== player || e.origin !== MUX_PLAYER || typeof e.data !== 'string') return;
-      if (e.data.includes('"event":"ready"')) player.postMessage(JSON.stringify({ context: 'player.js', version: '0.0.11', method: 'addEventListener', value: 'ended' }), MUX_PLAYER);
-      if (e.data.includes('"event":"ended"')) ended.current();
+      if (e.data.includes('"event":"ready"')) {
+        clearTimeout(loading);
+        for (const value of ['ended', 'error']) player.postMessage(JSON.stringify({ context: 'player.js', version: '0.0.11', method: 'addEventListener', value }), MUX_PLAYER);
+      }
+      if (e.data.includes('"event":"ended"')) calls.current.onEnd();
+      if (e.data.includes('"event":"error"')) calls.current.onUnplayable();
     };
     window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
+    return () => {
+      clearTimeout(loading);
+      window.removeEventListener('message', onMessage);
+    };
   }, []);
   return frame;
 }
@@ -48,10 +59,12 @@ interface Props {
   about: Copy;
   description: Copy;
   onEnd: () => void;
+  /** The player didn't load, or couldn't play it. */
+  onUnplayable: () => void;
 }
 
-export function Video({ video, credit, about, description, onEnd }: Props) {
-  const frame = useVideoEnd(onEnd);
+export function Video({ video, credit, about, description, onEnd, onUnplayable }: Props) {
+  const frame = useVideoEnd(onEnd, onUnplayable);
   return (
     <div className="vocab-video" data-testid="vocab-video">
       <iframe

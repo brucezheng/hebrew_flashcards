@@ -862,9 +862,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
       <div className="lesson" data-testid="lesson-teach">
         {progress(item.name, itemOfAll(phase.index))}
         <TeachCard key={item.id} item={item} autoPlay={autoPlay} />
-        <p className="keys-hint">
-          <kbd>Enter</kbd> {skipCheck ? (last ? `see all the ${noun}s` : `next ${noun}`) : 'review'} · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
-        </p>
         <LessonFooter onBack={back}>
           {skipCheck && (
             <button type="button" className="secondary" onClick={() => beginCheck(phase.index)}>
@@ -875,6 +872,9 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
             {skipCheck ? (last ? `See all the ${noun}s` : `Next ${noun}`) : 'Review'} <kbd>Enter</kbd>
           </button>
         </LessonFooter>
+        <p className="keys-hint">
+          <kbd>Enter</kbd> {skipCheck ? (last ? `see all the ${noun}s` : `next ${noun}`) : 'review'} · <kbd>S</kbd> hear the name · <kbd>Esc</kbd> leave
+        </p>
       </div>
     );
   }
@@ -1268,6 +1268,7 @@ export function TypedQuestionCard({
         {answered && <PlayButton text={item.hebrewName} />}
       </div>
       <TranslitAnswer
+        saysTyped
         answer={answer}
         right={right}
         specials={specials}
@@ -1355,6 +1356,7 @@ export function SyllableQuestionCard({
         <He className="quiz-glyph">{s.form}</He>
       </div>
       <TranslitAnswer
+        saysTyped
         answer={answer}
         right={right}
         specials={specials}
@@ -1454,6 +1456,7 @@ export function SoundCheckCard({
         </p>
       )}
       <TranslitAnswer
+        saysTyped
         answer={answer}
         right={right}
         specials={specials}

@@ -1,7 +1,106 @@
 {
+  "2-kings-10-18-c84faf.m4a": {
+    "text": "וַיִּקְבֹּץ יֵהוּא אֶת־כָּל־הָעָם וַיֹּאמֶר אֲלֵהֶם אַחְאָב עָבַד אֶת־הַבַּעַל מְעָט יֵהוּא יַעַבְדֶנּוּ הַרְבֵּה",
+    "sounds": "va.jik.ˈbot͡s je.ˈhu ˈʔet ˈkol ha.ˈʔam va.ˈjo.mer ʔa.le.ˈhem ʔax.ˈʔav ʔa.ˈvad ˈʔet ha.ˈba.ʔal me.ˈʔat | je.ˈhu ja.ʔav.ˈde.nu haʁ.ˈbe",
+    "given": "va.jik.ˈbot͡s je.ˈhu ʔet kol ha.ˈʔam va.ˈjo.mer ʔa.le.ˈhem ʔax.ˈʔav ʔa.ˈvad ʔet ha.ˈba.ʔal me.ˈʔat | je.ˈhu ja.ʔav.ˈde.nu haʁ.ˈbe",
+    "verse": "2 Kings 10:18",
+    "direction": [
+      {
+        "say": "וַיִּקְבֹּץ יֵהוּא",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "אֶת־כָּל־הָעָם",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 360
+      },
+      {
+        "say": "וַיֹּאמֶר אֲלֵהֶם",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 380
+      },
+      {
+        "say": "אַחְאָב",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 200
+      },
+      {
+        "say": "עָבַד אֶת־הַבַּעַל מְעָט",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 560
+      },
+      {
+        "say": "יֵהוּא",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 200
+      },
+      {
+        "say": "יַעַבְדֶנּוּ הַרְבֵּה",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ad-5f8b50.m4a": {
+    "text": "עַד",
+    "sounds": "ˈʔad",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "adam-e0459e.m4a": {
     "text": "אָדָם",
     "sounds": "ʔa.ˈdam",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "adama-52bc44.m4a": {
+    "text": "אֲדָמָה",
+    "sounds": "ʔa.da.ˈma",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -23,8 +122,44 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "ah-06c1c7.m4a": {
+    "text": "אָח",
+    "sounds": "ˈʔax",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ahare-64b2bc.m4a": {
+    "text": "אַחֲרֵי",
+    "sounds": "ʔa.xa.ˈʁe",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ahav-654f71.m4a": {
+    "text": "אָהַב",
+    "sounds": "ʔa.ˈhav",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ahava-e18638.m4a": {
+    "text": "אַהֲבָה",
+    "sounds": "ʔa.ha.ˈva",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "akhal-2cd8c1.m4a": {
+    "text": "אָכַל",
+    "sounds": "ʔa.ˈxal",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "al-0a2ad5.m4a": {
     "text": "עַל",
+    "sounds": "ˈʔal",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "al-bdf864.m4a": {
+    "text": "אַל",
     "sounds": "ˈʔal",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
@@ -38,6 +173,12 @@
   "alef-2e0fc6.m4a": {
     "text": "אָלֶף",
     "sounds": "ˈʔa.lef",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "am-2d8d67.m4a": {
+    "text": "עַם",
+    "sounds": "ˈʔam",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -101,6 +242,30 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "atta-55cddc.m4a": {
+    "text": "עַתָּה",
+    "sounds": "ʔa.ˈta",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "av-d1ef74.m4a": {
+    "text": "אָב",
+    "sounds": "ˈʔav",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "avad-144d6f.m4a": {
+    "text": "עָבַד",
+    "sounds": "ʔa.ˈvad",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "avon-aa46b2.m4a": {
+    "text": "עָוֺן",
+    "sounds": "ʔa.ˈvon",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "avotemo-b49dc5.m4a": {
     "text": "עֲבֹתֵימוֹ",
     "sounds": "ʔa.vo.ˈte.mo",
@@ -137,6 +302,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "ba-e9a8e7.m4a": {
+    "text": "בָּא",
+    "sounds": "ˈba",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "bammishpat-721f74.m4a": {
     "text": "בַּמִּשְׁפָּט",
     "sounds": "ba.miʃ.ˈpat",
@@ -155,6 +326,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "basar-c1ccd1.m4a": {
+    "text": "בָּשָׂר",
+    "sounds": "ba.ˈsaʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "bashshamayim-307fd6.m4a": {
     "text": "בַּשָּׁמַיִם",
     "sounds": "ba.ʃa.ˈma.jim",
@@ -164,6 +341,12 @@
   "bat-082f47.m4a": {
     "text": "בַּת",
     "sounds": "ˈbat",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "bayit-139a48.m4a": {
+    "text": "בַּיִת",
+    "sounds": "ˈba.jit",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -294,6 +477,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "boker-d00c07.m4a": {
+    "text": "בֹּקֶר",
+    "sounds": "ˈbo.keʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "dalet-2ebd7f.m4a": {
     "text": "דָּלֶת",
     "sounds": "ˈda.let",
@@ -303,6 +492,18 @@
   "dalet-484a7f.m4a": {
     "text": "דָלֶת",
     "sounds": "ˈda.let",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "dam-0ca093.m4a": {
+    "text": "דָּם",
+    "sounds": "ˈdam",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "davar-a656d5.m4a": {
+    "text": "דָּבָר",
+    "sounds": "da.ˈvaʁ",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -321,6 +522,91 @@
   "deshe-5044c0.m4a": {
     "text": "דֶּשֶׁא",
     "sounds": "ˈde.ʃe",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "deuteronomy-18-13-b74976.m4a": {
+    "text": "תָּמִים תִּהְיֶה עִם יְהוָה אֱלֹהֶיךָ",
+    "sounds": "ta.ˈmim tih.ˈje ˈʔim ʔa.do.ˈnaj ʔe.lo.ˈhe.xa",
+    "verse": "Deuteronomy 18:13",
+    "direction": [
+      {
+        "say": "תָּמִים תִּהְיֶה",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 320
+      },
+      {
+        "say": "עִם יְהוָה אֱלֹהֶיךָ",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "deuteronomy-33-4-25eace.m4a": {
+    "text": "תּוֹרָה צִוָּה־לָנוּ מֹשֶׁה מוֹרָשָׁה קְהִלַּת יַעֲקֹב",
+    "sounds": "to.ˈʁa t͡si.ˈva ˈla.nu mo.ˈʃe | mo.ʁa.ˈʃa ke.hi.ˈlat ja.ʔa.ˈkov",
+    "given": "to.ˈʁa t͡si.va ˈla.nu mo.ˈʃe | mo.ʁa.ˈʃa ke.hi.ˈlat ja.ʔa.ˈkov",
+    "verse": "Deuteronomy 33:4",
+    "direction": [
+      {
+        "say": "תּוֹרָה צִוָּה־לָנוּ",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 180
+      },
+      {
+        "say": "מֹשֶׁה",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 520
+      },
+      {
+        "say": "מוֹרָשָׁה",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 220
+      },
+      {
+        "say": "קְהִלַּת יַעֲקֹב",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -354,6 +640,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "elle-d0fb52.m4a": {
+    "text": "אֵלֶּה",
+    "sounds": "ˈʔe.le",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "elohay-2970cb.m4a": {
     "text": "אֱלֹהַי",
     "sounds": "ʔe.lo.ˈhaj",
@@ -366,9 +658,33 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "em-0d9041.m4a": {
+    "text": "אֵם",
+    "sounds": "ˈʔem",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "emet-129d54.m4a": {
+    "text": "אֱמֶת",
+    "sounds": "ʔe.ˈmet",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "en-25eeb6.m4a": {
+    "text": "אֵין",
+    "sounds": "ˈʔen",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "enay-9f95e3.m4a": {
     "text": "עֵינַי",
     "sounds": "ʔe.ˈnaj",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "erekh-appayim-55d6fd.m4a": {
+    "text": "אֶרֶךְ אַפַּיִם",
+    "sounds": "ˈʔe.ʁex ʔa.ˈpa.jim",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -408,6 +724,704 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "eved-460029.m4a": {
+    "text": "עֶבֶד",
+    "sounds": "ˈʔe.ved",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "exodus-11-6-7b3727.m4a": {
+    "text": "וְהָיְתָה צְעָקָה גְדֹלָה בְּכָל־אֶרֶץ מִצְרָיִם אֲשֶׁר כָּמֹהוּ לֹא נִהְיָתָה וְכָמֹהוּ לֹא תֹסִף",
+    "sounds": "ve.ha.je.ˈta t͡se.ʔa.ˈka ge.do.ˈla be.ˈxol ˈʔe.ʁet͡s mit͡s.ˈʁa.jim | ʔa.ˈʃeʁ ka.ˈmo.hu ˈlo nih.ˈja.ta ve.xa.ˈmo.hu ˈlo to.ˈsif",
+    "given": "ve.ha.je.ˈta t͡se.ʔa.ˈka ge.do.ˈla be.xol ˈʔe.ʁet͡s mit͡s.ˈʁa.jim | ʔa.ˈʃeʁ ka.ˈmo.hu ˈlo nih.ˈja.ta ve.xa.ˈmo.hu ˈlo to.ˈsif",
+    "verse": "Exodus 11:6",
+    "direction": [
+      {
+        "say": "וְהָיְתָה",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 180
+      },
+      {
+        "say": "צְעָקָה גְדֹלָה",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "בְּכָל־אֶרֶץ מִצְרָיִם",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 600
+      },
+      {
+        "say": "אֲשֶׁר כָּמֹהוּ לֹא נִהְיָתָה",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 380
+      },
+      {
+        "say": "וְכָמֹהוּ לֹא תֹסִף",
+        "speed": -26,
+        "pitch": [
+          -0.5,
+          -1,
+          -2.8
+        ],
+        "volume": -9,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "exodus-12-11-b0b9a7.m4a": {
+    "text": "וְכָכָה תֹּאכְלוּ אֹתוֹ מָתְנֵיכֶם חֲגֻרִים נַעֲלֵיכֶם בְּרַגְלֵיכֶם וּמַקֶּלְכֶם בְּיֶדְכֶם וַאֲכַלְתֶּם אֹתוֹ בְּחִפָּזוֹן פֶּסַח הוּא לַיהוָה",
+    "sounds": "ve.ˈxa.xa to.xe.ˈlu ʔo.ˈto mot.ne.ˈxem xa.gu.ˈʁim na.ʔa.le.ˈxem be.ʁag.le.ˈxem u.ma.kel.ˈxem be.jed.ˈxem | va.ʔa.xal.ˈtem ʔo.ˈto be.xi.pa.ˈzon ˈpe.sax ˈhu la.do.ˈnaj",
+    "verse": "Exodus 12:11",
+    "direction": [
+      {
+        "say": "וְכָכָה תֹּאכְלוּ אֹתוֹ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 360
+      },
+      {
+        "say": "מָתְנֵיכֶם חֲגֻרִים",
+        "speed": -20,
+        "pitch": [
+          0.1,
+          0.1,
+          -0.8
+        ],
+        "volume": 0,
+        "pause": 260
+      },
+      {
+        "say": "נַעֲלֵיכֶם בְּרַגְלֵיכֶם",
+        "speed": -20,
+        "pitch": [
+          0.1,
+          0.1,
+          -0.8
+        ],
+        "volume": 0,
+        "pause": 260
+      },
+      {
+        "say": "וּמַקֶּלְכֶם בְּיֶדְכֶם",
+        "speed": -20,
+        "pitch": [
+          0.1,
+          0.1,
+          -0.8
+        ],
+        "volume": 0,
+        "pause": 520
+      },
+      {
+        "say": "וַאֲכַלְתֶּם אֹתוֹ בְּחִפָּזוֹן",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 420
+      },
+      {
+        "say": "פֶּסַח הוּא לַיהוָה",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "exodus-20-8-1c66a3.m4a": {
+    "text": "זָכוֹר אֶת־יוֹם הַשַּׁבָּת לְקַדְּשׁוֹ",
+    "sounds": "za.ˈxoʁ ˈʔet ˈjom ha.ʃa.ˈbat le.ka.de.ˈʃo",
+    "given": "za.ˈxoʁ ʔet ˈjom ha.ʃa.ˈbat le.ka.de.ˈʃo",
+    "verse": "Exodus 20:8",
+    "direction": [
+      {
+        "say": "זָכוֹר",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 260
+      },
+      {
+        "say": "אֶת־יוֹם הַשַּׁבָּת",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 320
+      },
+      {
+        "say": "לְקַדְּשׁוֹ",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "exodus-23-14-3d33b7.m4a": {
+    "text": "שָׁלֹשׁ רְגָלִים תָּחֹג לִי בַּשָּׁנָה",
+    "sounds": "ʃa.ˈloʃ ʁe.ga.ˈlim ta.ˈxog ˈli ba.ʃa.ˈna",
+    "verse": "Exodus 23:14",
+    "direction": [
+      {
+        "say": "שָׁלֹשׁ רְגָלִים",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 320
+      },
+      {
+        "say": "תָּחֹג לִי בַּשָּׁנָה",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "exodus-32-31-add027.m4a": {
+    "text": "וַיָּשָׁב מֹשֶׁה אֶל־יְהוָה וַיֹּאמַר אָנָּא חָטָא הָעָם הַזֶּה חֲטָאָה גְדֹלָה וַיַּעֲשׂוּ לָהֶם אֱלֹהֵי זָהָב",
+    "sounds": "va.ˈja.ʃov mo.ˈʃe ˈʔel ʔa.do.ˈnaj va.jo.ˈmaʁ | ʔa.ˈna xa.ˈta ha.ˈʔam ha.ˈze xa.ta.ˈʔa ge.do.ˈla va.ja.ʔa.ˈsu la.ˈhem ʔe.lo.ˈhe za.ˈhav",
+    "given": "va.ˈja.ʃov mo.ˈʃe ʔel ʔa.do.ˈnaj va.jo.ˈmaʁ | ʔa.ˈna xa.ˈta ha.ˈʔam ha.ˈze xa.ta.ˈʔa ge.do.ˈla va.ja.ʔa.ˈsu la.ˈhem ʔe.lo.ˈhe za.ˈhav",
+    "verse": "Exodus 32:31",
+    "direction": [
+      {
+        "say": "וַיָּשָׁב מֹשֶׁה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "אֶל־יְהוָה וַיֹּאמַר",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 560
+      },
+      {
+        "say": "אָנָּא",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 280
+      },
+      {
+        "say": "חָטָא הָעָם הַזֶּה",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "חֲטָאָה גְדֹלָה",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 420
+      },
+      {
+        "say": "וַיַּעֲשׂוּ לָהֶם",
+        "speed": -26,
+        "pitch": [
+          -0.4,
+          -1,
+          -2.6
+        ],
+        "volume": -9,
+        "pause": 180
+      },
+      {
+        "say": "אֱלֹהֵי זָהָב",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "exodus-34-28-33293b.m4a": {
+    "text": "וַיְהִי־שָׁם עִם־יְהוָה אַרְבָּעִים יוֹם וְאַרְבָּעִים לַיְלָה לֶחֶם לֹא אָכַל וּמַיִם לֹא שָׁתָה וַיִּכְתֹּב עַל־הַלֻּחֹת אֵת דִּבְרֵי הַבְּרִית עֲשֶׂרֶת הַדְּבָרִים",
+    "sounds": "vaj.ˈhi ˈʃam ˈʔim ʔa.do.ˈnaj ʔaʁ.ba.ˈʔim ˈjom ve.ʔaʁ.ba.ˈʔim ˈlaj.la ˈle.xem ˈlo ʔa.ˈxal u.ˈma.jim ˈlo ʃa.ˈta | va.jix.ˈtov ˈʔal ha.lu.ˈxot ˈʔet div.ˈʁe ha.be.ˈʁit ʔa.ˈse.ʁet ha.de.va.ˈʁim",
+    "given": "vaj.hi ˈʃam ʔim ʔa.do.ˈnaj ʔaʁ.ba.ˈʔim ˈjom ve.ʔaʁ.ba.ˈʔim ˈlaj.la ˈle.xem ˈlo ʔa.ˈxal u.ˈma.jim ˈlo ʃa.ˈta | va.jix.ˈtov ʔal ha.lu.ˈxot ˈʔet div.ˈʁe ha.be.ˈʁit ʔa.ˈse.ʁet ha.de.va.ˈʁim",
+    "verse": "Exodus 34:28",
+    "direction": [
+      {
+        "say": "וַיְהִי־שָׁם עִם־יְהוָה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 200
+      },
+      {
+        "say": "אַרְבָּעִים יוֹם",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "וְאַרְבָּעִים לַיְלָה",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 420
+      },
+      {
+        "say": "לֶחֶם לֹא אָכַל",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 260
+      },
+      {
+        "say": "וּמַיִם לֹא שָׁתָה",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 600
+      },
+      {
+        "say": "וַיִּכְתֹּב עַל־הַלֻּחֹת",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 200
+      },
+      {
+        "say": "אֵת דִּבְרֵי הַבְּרִית",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 320
+      },
+      {
+        "say": "עֲשֶׂרֶת הַדְּבָרִים",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "exodus-34-6-750d45.m4a": {
+    "text": "וַיַּעֲבֹר יְהוָה עַל־פָּנָיו וַיִּקְרָא יְהוָה יְהוָה אֵל רַחוּם וְחַנּוּן אֶרֶךְ אַפַּיִם וְרַב־חֶסֶד וֶאֱמֶת",
+    "sounds": "va.ja.ʔa.ˈvoʁ ʔa.do.ˈnaj ˈʔal pa.ˈnav va.jik.ˈʁa ʔa.do.ˈnaj ʔa.do.ˈnaj ˈʔel ʁa.ˈxum ve.xa.ˈnun | ˈʔe.ʁex ʔa.ˈpa.jim ve.ˈʁav ˈxe.sed ve.ʔe.ˈmet",
+    "given": "va.ja.ʔa.ˈvoʁ ʔa.do.ˈnaj ʔal pa.ˈnav va.jik.ˈʁa ʔa.do.ˈnaj ʔa.do.ˈnaj ˈʔel ʁa.ˈxum ve.xa.ˈnun | ˈʔe.ʁex ʔa.ˈpa.jim ve.ʁav ˈxe.sed ve.ʔe.ˈmet",
+    "verse": "Exodus 34:6",
+    "direction": [
+      {
+        "say": "וַיַּעֲבֹר יְהוָה עַל־פָּנָיו",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 220
+      },
+      {
+        "say": "וַיִּקְרָא",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 440
+      },
+      {
+        "say": "יְהוָה",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 320
+      },
+      {
+        "say": "יְהוָה",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 420
+      },
+      {
+        "say": "אֵל רַחוּם וְחַנּוּן",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 620
+      },
+      {
+        "say": "אֶרֶךְ אַפַּיִם",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 280
+      },
+      {
+        "say": "וְרַב־חֶסֶד וֶאֱמֶת",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "exodus-34-7-c19512.m4a": {
+    "text": "נֹצֵר חֶסֶד לָאֲלָפִים נֹשֵׂא עָוֺן וָפֶשַׁע וְחַטָּאָה וְנַקֵּה לֹא יְנַקֶּה פֹּקֵד עֲוֺן אָבוֹת עַל־בָּנִים וְעַל־בְּנֵי בָנִים עַל־שִׁלֵּשִׁים וְעַל־רִבֵּעִים",
+    "sounds": "no.ˈt͡seʁ ˈxe.sed la.ʔa.la.ˈfim no.ˈse ʔa.ˈvon va.ˈfe.ʃa ve.xa.ta.ˈʔa | ve.na.ˈke ˈlo je.na.ˈke po.ˈked ʔa.ˈvon ʔa.ˈvot ˈʔal ba.ˈnim ve.ˈʔal be.ˈne va.ˈnim ˈʔal ʃi.le.ˈʃim ve.ˈʔal ʁi.be.ˈʔim",
+    "given": "no.ˈt͡seʁ ˈxe.sed la.ʔa.la.ˈfim no.ˈse ʔa.ˈvon va.ˈfe.ʃa ve.xa.ta.ˈʔa | ve.na.ˈke ˈlo je.na.ˈke po.ˈked ʔa.ˈvon ʔa.ˈvot ʔal ba.ˈnim ve.ʔal be.ˈne va.ˈnim ʔal ʃi.le.ˈʃim ve.ʔal ʁi.be.ˈʔim",
+    "verse": "Exodus 34:7",
+    "direction": [
+      {
+        "say": "נֹצֵר חֶסֶד לָאֲלָפִים",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 360
+      },
+      {
+        "say": "נֹשֵׂא עָוֺן וָפֶשַׁע",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 180
+      },
+      {
+        "say": "וְחַטָּאָה",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 660
+      },
+      {
+        "say": "וְנַקֵּה לֹא יְנַקֶּה",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 420
+      },
+      {
+        "say": "פֹּקֵד עֲוֺן אָבוֹת עַל־בָּנִים",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 240
+      },
+      {
+        "say": "וְעַל־בְּנֵי בָנִים",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 360
+      },
+      {
+        "say": "עַל־שִׁלֵּשִׁים וְעַל־רִבֵּעִים",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "exodus-4-22-22e0ab.m4a": {
+    "text": "וְאָמַרְתָּ אֶל־פַּרְעֹה כֹּה אָמַר יְהוָה בְּנִי בְכֹרִי יִשְׂרָאֵל",
+    "sounds": "ve.ʔa.maʁ.ˈta ˈʔel paʁ.ˈʔo | ˈko ʔa.ˈmaʁ ʔa.do.ˈnaj be.ˈni ve.xo.ˈʁi jis.ʁa.ˈʔel",
+    "given": "ve.ʔa.maʁ.ˈta ʔel paʁ.ˈʔo | ˈko ʔa.ˈmaʁ ʔa.do.ˈnaj be.ˈni ve.xo.ˈʁi jis.ʁa.ˈʔel",
+    "verse": "Exodus 4:22",
+    "direction": [
+      {
+        "say": "וְאָמַרְתָּ",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 160
+      },
+      {
+        "say": "אֶל־פַּרְעֹה",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 520
+      },
+      {
+        "say": "כֹּה אָמַר יְהוָה",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 380
+      },
+      {
+        "say": "בְּנִי בְכֹרִי",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 180
+      },
+      {
+        "say": "יִשְׂרָאֵל",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "exodus-40-34-aebe3b.m4a": {
+    "text": "וַיְכַס הֶעָנָן אֶת־אֹהֶל מוֹעֵד וּכְבוֹד יְהוָה מָלֵא אֶת־הַמִּשְׁכָּן",
+    "sounds": "vaj.ˈxas he.ʔa.ˈnan ˈʔet ˈʔo.hel mo.ˈʔed | u.xe.ˈvod ʔa.do.ˈnaj ma.ˈle ˈʔet ha.miʃ.ˈkan",
+    "given": "vaj.ˈxas he.ʔa.ˈnan ʔet ˈʔo.hel mo.ˈʔed | u.xe.ˈvod ʔa.do.ˈnaj ma.ˈle ʔet ha.miʃ.ˈkan",
+    "verse": "Exodus 40:34",
+    "direction": [
+      {
+        "say": "וַיְכַס הֶעָנָן",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 180
+      },
+      {
+        "say": "אֶת־אֹהֶל מוֹעֵד",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 580
+      },
+      {
+        "say": "וּכְבוֹד יְהוָה",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 260
+      },
+      {
+        "say": "מָלֵא אֶת־הַמִּשְׁכָּן",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "fe-7ea018.m4a": {
     "text": "פֵא",
     "sounds": "ˈfe",
@@ -423,6 +1437,24 @@
   "feri-45ca03.m4a": {
     "text": "פְרִי",
     "sounds": "fe.ˈʁi",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ga-al-ae0bc5.m4a": {
+    "text": "גָּאַל",
+    "sounds": "ga.ˈʔal",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "gadol-a17636.m4a": {
+    "text": "גָּדוֹל",
+    "sounds": "ga.ˈdol",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "gam-57038a.m4a": {
+    "text": "גַּם",
+    "sounds": "ˈgam",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -486,25 +1518,14 @@
     "verse": "Genesis 1:10",
     "direction": [
       {
-        "say": "וַיִּקְרָא אֱלֹהִים לַיַּבָּשָׁה",
-        "speed": -20,
+        "say": "וַיִּקְרָא אֱלֹהִים לַיַּבָּשָׁה אֶרֶץ",
+        "speed": -24,
         "pitch": [
           0.2,
-          0.2,
-          -0.8
-        ],
-        "volume": 2,
-        "pause": 200
-      },
-      {
-        "say": "אֶרֶץ",
-        "speed": -27,
-        "pitch": [
           0.3,
-          0.4,
           -1.2
         ],
-        "volume": 8,
+        "volume": 5,
         "pause": 380
       },
       {
@@ -2271,25 +3292,14 @@
     "verse": "Genesis 1:8",
     "direction": [
       {
-        "say": "וַיִּקְרָא אֱלֹהִים לָרָקִיעַ",
-        "speed": -20,
+        "say": "וַיִּקְרָא אֱלֹהִים לָרָקִיעַ שָׁמָיִם",
+        "speed": -24,
         "pitch": [
           0.2,
-          0.2,
-          -0.8
-        ],
-        "volume": 2,
-        "pause": 260
-      },
-      {
-        "say": "שָׁמָיִם",
-        "speed": -27,
-        "pitch": [
           0.3,
-          0.4,
           -1.2
         ],
-        "volume": 8,
+        "volume": 5,
         "pause": 600
       },
       {
@@ -2394,6 +3404,568 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "genesis-11-30-f76fc1.m4a": {
+    "text": "וַתְּהִי שָׂרַי עֲקָרָה אֵין לָהּ וָלָד",
+    "sounds": "va.te.ˈhi sa.ˈʁaj ʔa.ka.ˈʁa | ˈʔen ˈlah va.ˈlad",
+    "verse": "Genesis 11:30",
+    "direction": [
+      {
+        "say": "וַתְּהִי שָׂרַי עֲקָרָה",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 560
+      },
+      {
+        "say": "אֵין לָהּ וָלָד",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-11-4-a60f39.m4a": {
+    "text": "וַיֹּאמְרוּ הָבָה נִבְנֶה־לָּנוּ עִיר וּמִגְדָּל וְרֹאשׁוֹ בַשָּׁמַיִם וְנַעֲשֶׂה־לָּנוּ שֵׁם פֶּן־נָפוּץ עַל־פְּנֵי כָל־הָאָרֶץ",
+    "sounds": "va.jo.me.ˈʁu ˈha.va niv.ˈne ˈla.nu ˈʔiʁ u.mig.ˈdal ve.ʁo.ˈʃo va.ʃa.ˈma.jim ve.na.ʔa.ˈse ˈla.nu ˈʃem | ˈpen na.ˈfut͡s ˈʔal pe.ˈne ˈxol ha.ˈʔa.ʁet͡s",
+    "given": "va.jo.me.ˈʁu ˈha.va niv.ne ˈla.nu ˈʔiʁ u.mig.ˈdal ve.ʁo.ˈʃo va.ʃa.ˈma.jim ve.na.ʔa.se ˈla.nu ˈʃem | pen na.ˈfut͡s ʔal pe.ˈne xol ha.ˈʔa.ʁet͡s",
+    "verse": "Genesis 11:4",
+    "direction": [
+      {
+        "say": "וַיֹּאמְרוּ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 320
+      },
+      {
+        "say": "הָבָה נִבְנֶה־לָּנוּ עִיר",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 220
+      },
+      {
+        "say": "וּמִגְדָּל וְרֹאשׁוֹ בַשָּׁמַיִם",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 420
+      },
+      {
+        "say": "וְנַעֲשֶׂה־לָּנוּ שֵׁם",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 580
+      },
+      {
+        "say": "פֶּן־נָפוּץ עַל־פְּנֵי כָל־הָאָרֶץ",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-11-6-44e29f.m4a": {
+    "text": "וַיֹּאמֶר יְהוָה הֵן עַם אֶחָד וְשָׂפָה אַחַת לְכֻלָּם וְזֶה הַחִלָּם לַעֲשׂוֹת וְעַתָּה לֹא־יִבָּצֵר מֵהֶם כֹּל אֲשֶׁר יָזְמוּ לַעֲשׂוֹת",
+    "sounds": "va.ˈjo.mer ʔa.do.ˈnaj ˈhen ˈʔam ʔe.ˈxad ve.sa.ˈfa ʔa.ˈxat le.xu.ˈlam ve.ˈze ha.xi.ˈlam la.ʔa.ˈsot | ve.ʔa.ˈta ˈlo ji.ba.ˈt͡seʁ me.ˈhem ˈkol ʔa.ˈʃeʁ ja.ze.ˈmu la.ʔa.ˈsot",
+    "given": "va.ˈjo.mer ʔa.do.ˈnaj ˈhen ˈʔam ʔe.ˈxad ve.sa.ˈfa ʔa.ˈxat le.xu.ˈlam ve.ˈze ha.xi.ˈlam la.ʔa.ˈsot | ve.ʔa.ˈta lo ji.ba.ˈt͡seʁ me.ˈhem ˈkol ʔa.ˈʃeʁ ja.ze.ˈmu la.ʔa.ˈsot",
+    "verse": "Genesis 11:6",
+    "direction": [
+      {
+        "say": "וַיֹּאמֶר יְהוָה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 420
+      },
+      {
+        "say": "הֵן עַם אֶחָד",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 240
+      },
+      {
+        "say": "וְשָׂפָה אַחַת לְכֻלָּם",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 380
+      },
+      {
+        "say": "וְזֶה הַחִלָּם לַעֲשׂוֹת",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 600
+      },
+      {
+        "say": "וְעַתָּה",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 220
+      },
+      {
+        "say": "לֹא־יִבָּצֵר מֵהֶם",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 260
+      },
+      {
+        "say": "כֹּל אֲשֶׁר יָזְמוּ לַעֲשׂוֹת",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-14-18-d48afc.m4a": {
+    "text": "וּמַלְכִּי־צֶדֶק מֶלֶךְ שָׁלֵם הוֹצִיא לֶחֶם וָיָיִן וְהוּא כֹהֵן לְאֵל עֶלְיוֹן",
+    "sounds": "u.mal.ˈki ˈt͡se.dek ˈme.lex ʃa.ˈlem ho.ˈt͡si ˈle.xem va.ˈja.jin | ve.ˈhu xo.ˈhen le.ˈʔel ʔel.ˈjon",
+    "given": "u.mal.ki ˈt͡se.dek ˈme.lex ʃa.ˈlem ho.ˈt͡si ˈle.xem va.ˈja.jin | ve.ˈhu xo.ˈhen le.ˈʔel ʔel.ˈjon",
+    "verse": "Genesis 14:18",
+    "direction": [
+      {
+        "say": "וּמַלְכִּי־צֶדֶק",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 160
+      },
+      {
+        "say": "מֶלֶךְ שָׁלֵם",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 320
+      },
+      {
+        "say": "הוֹצִיא לֶחֶם וָיָיִן",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 600
+      },
+      {
+        "say": "וְהוּא כֹהֵן",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "לְאֵל עֶלְיוֹן",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-15-1-70ff9d.m4a": {
+    "text": "אַחַר הַדְּבָרִים הָאֵלֶּה הָיָה דְבַר־יְהוָה אֶל־אַבְרָם בַּמַּחֲזֶה לֵאמֹר אַל־תִּירָא אַבְרָם אָנֹכִי מָגֵן לָךְ שְׂכָרְךָ הַרְבֵּה מְאֹד",
+    "sounds": "ʔa.ˈxaʁ ha.de.va.ˈʁim ha.ˈʔe.le ha.ˈja de.ˈvaʁ ʔa.do.ˈnaj ˈʔel ʔav.ˈʁam ba.ma.xa.ˈze le.ˈmoʁ | ˈʔal ti.ˈʁa ʔav.ˈʁam ʔa.no.ˈxi ma.ˈgen ˈlax se.xa.ʁe.ˈxa haʁ.ˈbe me.ˈʔod",
+    "given": "ʔa.ˈxaʁ ha.de.va.ˈʁim ha.ˈʔe.le ha.ˈja de.vaʁ ʔa.do.ˈnaj ʔel ʔav.ˈʁam ba.ma.xa.ˈze le.ˈmoʁ | ʔal ti.ˈʁa ʔav.ˈʁam ʔa.no.ˈxi ma.ˈgen ˈlax se.xa.ʁe.ˈxa haʁ.ˈbe me.ˈʔod",
+    "verse": "Genesis 15:1",
+    "direction": [
+      {
+        "say": "אַחַר הַדְּבָרִים הָאֵלֶּה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 200
+      },
+      {
+        "say": "הָיָה דְבַר־יְהוָה אֶל־אַבְרָם",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 280
+      },
+      {
+        "say": "בַּמַּחֲזֶה לֵאמֹר",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 640
+      },
+      {
+        "say": "אַל־תִּירָא אַבְרָם",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 320
+      },
+      {
+        "say": "אָנֹכִי מָגֵן לָךְ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 420
+      },
+      {
+        "say": "שְׂכָרְךָ הַרְבֵּה מְאֹד",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-15-18-d153c1.m4a": {
+    "text": "בַּיּוֹם הַהוּא כָּרַת יְהוָה אֶת־אַבְרָם בְּרִית לֵאמֹר לְזַרְעֲךָ נָתַתִּי אֶת־הָאָרֶץ הַזֹּאת מִנְּהַר מִצְרַיִם עַד־הַנָּהָר הַגָּדֹל נְהַר־פְּרָת",
+    "sounds": "ba.ˈjom ha.ˈhu ka.ˈʁat ʔa.do.ˈnaj ˈʔet ʔav.ˈʁam be.ˈʁit le.ˈmoʁ | le.zaʁ.ʔa.ˈxa na.ˈta.ti ˈʔet ha.ˈʔa.ʁet͡s ha.ˈzot mi.ne.ˈhaʁ mit͡s.ˈʁa.jim ˈʔad ha.na.ˈhaʁ ha.ga.ˈdol ne.ˈhaʁ pe.ˈʁat",
+    "given": "ba.ˈjom ha.ˈhu ka.ˈʁat ʔa.do.ˈnaj ʔet ʔav.ˈʁam be.ˈʁit le.ˈmoʁ | le.zaʁ.ʔa.ˈxa na.ˈta.ti ʔet ha.ˈʔa.ʁet͡s ha.ˈzot mi.ne.ˈhaʁ mit͡s.ˈʁa.jim ʔad ha.na.ˈhaʁ ha.ga.ˈdol ne.haʁ pe.ˈʁat",
+    "verse": "Genesis 15:18",
+    "direction": [
+      {
+        "say": "בַּיּוֹם הַהוּא",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 200
+      },
+      {
+        "say": "כָּרַת יְהוָה אֶת־אַבְרָם",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 180
+      },
+      {
+        "say": "בְּרִית לֵאמֹר",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 600
+      },
+      {
+        "say": "לְזַרְעֲךָ נָתַתִּי",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 200
+      },
+      {
+        "say": "אֶת־הָאָרֶץ הַזֹּאת",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 380
+      },
+      {
+        "say": "מִנְּהַר מִצְרַיִם",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 260
+      },
+      {
+        "say": "עַד־הַנָּהָר הַגָּדֹל נְהַר־פְּרָת",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-18-14-5932c5.m4a": {
+    "text": "הֲיִפָּלֵא מֵיְהוָה דָּבָר לַמּוֹעֵד אָשׁוּב אֵלֶיךָ כָּעֵת חַיָּה וּלְשָׂרָה בֵן",
+    "sounds": "ha.ji.pa.ˈle me.ʔa.do.ˈnaj da.ˈvaʁ | la.mo.ˈʔed ʔa.ˈʃuv ʔe.ˈle.xa ka.ˈʔet xa.ˈja u.le.sa.ˈʁa ˈven",
+    "verse": "Genesis 18:14",
+    "direction": [
+      {
+        "say": "הֲיִפָּלֵא מֵיְהוָה דָּבָר",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.1,
+          0.8
+        ],
+        "volume": 5,
+        "pause": 760,
+        "asks": true
+      },
+      {
+        "say": "לַמּוֹעֵד אָשׁוּב אֵלֶיךָ",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 240
+      },
+      {
+        "say": "כָּעֵת חַיָּה",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 220
+      },
+      {
+        "say": "וּלְשָׂרָה בֵן",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-18-4-f06fcc.m4a": {
+    "text": "יֻקַּח־נָא מְעַט־מַיִם וְרַחֲצוּ רַגְלֵיכֶם וְהִשָּׁעֲנוּ תַּחַת הָעֵץ",
+    "sounds": "ju.ˈkax ˈna me.ˈʔat ˈma.jim ve.ʁa.xa.ˈt͡su ʁag.le.ˈxem | ve.hi.ʃa.ʔa.ˈnu ˈta.xat ha.ˈʔet͡s",
+    "given": "ju.kax ˈna me.ʔat ˈma.jim ve.ʁa.xa.ˈt͡su ʁag.le.ˈxem | ve.hi.ʃa.ʔa.ˈnu ˈta.xat ha.ˈʔet͡s",
+    "verse": "Genesis 18:4",
+    "direction": [
+      {
+        "say": "יֻקַּח־נָא מְעַט־מַיִם",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 280
+      },
+      {
+        "say": "וְרַחֲצוּ רַגְלֵיכֶם",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 480
+      },
+      {
+        "say": "וְהִשָּׁעֲנוּ",
+        "speed": -28,
+        "pitch": [
+          0.2,
+          -0.3,
+          -2
+        ],
+        "volume": -4,
+        "pause": 160
+      },
+      {
+        "say": "תַּחַת הָעֵץ",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-19-23-bf1d24.m4a": {
+    "text": "הַשֶּׁמֶשׁ יָצָא עַל־הָאָרֶץ וְלוֹט בָּא צֹעֲרָה",
+    "sounds": "ha.ˈʃe.meʃ ja.ˈt͡sa ˈʔal ha.ˈʔa.ʁet͡s | ve.ˈlot ˈba ˈt͡so.ʔa.ʁa",
+    "given": "ha.ˈʃe.meʃ ja.ˈt͡sa ʔal ha.ˈʔa.ʁet͡s | ve.ˈlot ˈba ˈt͡so.ʔa.ʁa",
+    "verse": "Genesis 19:23",
+    "direction": [
+      {
+        "say": "הַשֶּׁמֶשׁ",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 160
+      },
+      {
+        "say": "יָצָא עַל־הָאָרֶץ",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 520
+      },
+      {
+        "say": "וְלוֹט בָּא צֹעֲרָה",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "genesis-2-1-9a82a0.m4a": {
     "text": "וַיְכֻלּוּ הַשָּׁמַיִם וְהָאָרֶץ וְכָל־צְבָאָם",
     "sounds": "vaj.xu.ˈlu ha.ʃa.ˈma.jim ve.ha.ˈʔa.ʁet͡s ve.ˈxol t͡se.va.ˈʔam",
@@ -2491,6 +4063,136 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "genesis-2-23-1e1153.m4a": {
+    "text": "וַיֹּאמֶר הָאָדָם זֹאת הַפַּעַם עֶצֶם מֵעֲצָמַי וּבָשָׂר מִבְּשָׂרִי לְזֹאת יִקָּרֵא אִשָּׁה כִּי מֵאִישׁ לֻקֳחָה־זֹּאת",
+    "sounds": "va.ˈjo.mer ha.ʔa.ˈdam ˈzot ha.ˈpa.ʔam ˈʔe.t͡sem me.ʔa.t͡sa.ˈmaj u.va.ˈsaʁ mi.be.sa.ˈʁi | le.ˈzot ji.ka.ˈʁe ʔi.ˈʃa ˈki me.ˈʔiʃ lu.ko.ˈxa ˈzot",
+    "given": "va.ˈjo.mer ha.ʔa.ˈdam ˈzot ha.ˈpa.ʔam ˈʔe.t͡sem me.ʔa.t͡sa.ˈmaj u.va.ˈsaʁ mi.be.sa.ˈʁi | le.ˈzot ji.ka.ˈʁe ʔi.ˈʃa ˈki me.ˈʔiʃ lu.ko.xa ˈzot",
+    "verse": "Genesis 2:23",
+    "direction": [
+      {
+        "say": "וַיֹּאמֶר הָאָדָם",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 400
+      },
+      {
+        "say": "זֹאת הַפַּעַם",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "עֶצֶם מֵעֲצָמַי",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 260
+      },
+      {
+        "say": "וּבָשָׂר מִבְּשָׂרִי",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 620
+      },
+      {
+        "say": "לְזֹאת יִקָּרֵא אִשָּׁה",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 320
+      },
+      {
+        "say": "כִּי מֵאִישׁ לֻקֳחָה־זֹּאת",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-2-24-99df74.m4a": {
+    "text": "עַל־כֵּן יַעֲזָב־אִישׁ אֶת־אָבִיו וְאֶת־אִמּוֹ וְדָבַק בְּאִשְׁתּוֹ וְהָיוּ לְבָשָׂר אֶחָד",
+    "sounds": "ˈʔal ˈken ja.ʔa.ˈzov ˈʔiʃ ˈʔet ʔa.ˈviv ve.ˈʔet ʔi.ˈmo | ve.da.ˈvak be.ʔiʃ.ˈto ve.ha.ˈju le.va.ˈsaʁ ʔe.ˈxad",
+    "given": "ʔal ˈken ja.ʔa.zov ˈʔiʃ ʔet ʔa.ˈviv ve.ʔet ʔi.ˈmo | ve.da.ˈvak be.ʔiʃ.ˈto ve.ha.ˈju le.va.ˈsaʁ ʔe.ˈxad",
+    "verse": "Genesis 2:24",
+    "direction": [
+      {
+        "say": "עַל־כֵּן יַעֲזָב־אִישׁ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 220
+      },
+      {
+        "say": "אֶת־אָבִיו וְאֶת־אִמּוֹ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 480
+      },
+      {
+        "say": "וְדָבַק בְּאִשְׁתּוֹ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 320
+      },
+      {
+        "say": "וְהָיוּ לְבָשָׂר אֶחָד",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "genesis-2-3-21bff9.m4a": {
     "text": "וַיְבָרֶךְ אֱלֹהִים אֶת־יוֹם הַשְּׁבִיעִי וַיְקַדֵּשׁ אֹתוֹ כִּי בוֹ שָׁבַת מִכָּל־מְלַאכְתּוֹ אֲשֶׁר־בָּרָא אֱלֹהִים לַעֲשׂוֹת",
     "sounds": "vaj.ˈva.ʁex ʔe.lo.ˈhim ˈʔet ˈjom ha.ʃe.vi.ˈʔi vaj.ka.ˈdeʃ ʔo.ˈto | ˈki ˈvo ʃa.ˈvat mi.ˈkol me.lax.ˈto ʔa.ˈʃeʁ ba.ˈʁa ʔe.lo.ˈhim la.ʔa.ˈsot",
@@ -2548,6 +4250,1891 @@
           0,
           -0.4,
           -2.2
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-2-4-f93910.m4a": {
+    "text": "אֵלֶּה תוֹלְדוֹת הַשָּׁמַיִם וְהָאָרֶץ בְּהִבָּרְאָם בְּיוֹם עֲשׂוֹת יְהוָה אֱלֹהִים אֶרֶץ וְשָׁמָיִם",
+    "sounds": "ˈʔe.le to.le.ˈdot ha.ʃa.ˈma.jim ve.ha.ˈʔa.ʁet͡s be.hi.ba.ʁe.ˈʔam | be.ˈjom ʔa.ˈsot ʔa.do.ˈnaj ʔe.lo.ˈhim ˈʔe.ʁet͡s ve.ʃa.ˈma.jim",
+    "verse": "Genesis 2:4",
+    "direction": [
+      {
+        "say": "אֵלֶּה תוֹלְדוֹת הַשָּׁמַיִם",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "וְהָאָרֶץ בְּהִבָּרְאָם",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 600
+      },
+      {
+        "say": "בְּיוֹם עֲשׂוֹת יְהוָה אֱלֹהִים",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 200
+      },
+      {
+        "say": "אֶרֶץ וְשָׁמָיִם",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-2-8-8be733.m4a": {
+    "text": "וַיִּטַּע יְהוָה אֱלֹהִים גַּן־בְעֵדֶן מִקֶּדֶם וַיָּשֶׂם שָׁם אֶת־הָאָדָם אֲשֶׁר יָצָר",
+    "sounds": "va.ji.ˈta ʔa.do.ˈnaj ʔe.lo.ˈhim ˈgan ve.ˈʔe.den mi.ˈke.dem | va.ˈja.sem ˈʃam ˈʔet ha.ʔa.ˈdam ʔa.ˈʃeʁ ja.ˈt͡saʁ",
+    "given": "va.ji.ˈta ʔa.do.ˈnaj ʔe.lo.ˈhim gan ve.ˈʔe.den mi.ˈke.dem | va.ˈja.sem ˈʃam ʔet ha.ʔa.ˈdam ʔa.ˈʃeʁ ja.ˈt͡saʁ",
+    "verse": "Genesis 2:8",
+    "direction": [
+      {
+        "say": "וַיִּטַּע יְהוָה אֱלֹהִים",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "גַּן־בְעֵדֶן מִקֶּדֶם",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 560
+      },
+      {
+        "say": "וַיָּשֶׂם שָׁם",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 200
+      },
+      {
+        "say": "אֶת־הָאָדָם אֲשֶׁר יָצָר",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-21-5-a59e79.m4a": {
+    "text": "וְאַבְרָהָם בֶּן־מְאַת שָׁנָה בְּהִוָּלֶד לוֹ אֵת יִצְחָק בְּנוֹ",
+    "sounds": "ve.ʔav.ʁa.ˈham ˈben me.ˈʔat ʃa.ˈna | be.hi.ˈva.led ˈlo ˈʔet jit͡s.ˈxak be.ˈno",
+    "given": "ve.ʔav.ʁa.ˈham ben me.ˈʔat ʃa.ˈna | be.hi.ˈva.led ˈlo ˈʔet jit͡s.ˈxak be.ˈno",
+    "verse": "Genesis 21:5",
+    "direction": [
+      {
+        "say": "וְאַבְרָהָם",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "בֶּן־מְאַת שָׁנָה",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 520
+      },
+      {
+        "say": "בְּהִוָּלֶד לוֹ אֵת יִצְחָק בְּנוֹ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-22-1-6a3034.m4a": {
+    "text": "וַיְהִי אַחַר הַדְּבָרִים הָאֵלֶּה וְהָאֱלֹהִים נִסָּה אֶת־אַבְרָהָם וַיֹּאמֶר אֵלָיו אַבְרָהָם וַיֹּאמֶר הִנֵּנִי",
+    "sounds": "vaj.ˈhi ʔa.ˈxaʁ ha.de.va.ˈʁim ha.ˈʔe.le ve.ha.ʔe.lo.ˈhim ni.ˈsa ˈʔet ʔav.ʁa.ˈham | va.ˈjo.mer ʔe.ˈlav ʔav.ʁa.ˈham va.ˈjo.mer hi.ˈne.ni",
+    "given": "vaj.ˈhi ʔa.ˈxaʁ ha.de.va.ˈʁim ha.ˈʔe.le ve.ha.ʔe.lo.ˈhim ni.ˈsa ʔet ʔav.ʁa.ˈham | va.ˈjo.mer ʔe.ˈlav ʔav.ʁa.ˈham va.ˈjo.mer hi.ˈne.ni",
+    "verse": "Genesis 22:1",
+    "direction": [
+      {
+        "say": "וַיְהִי אַחַר הַדְּבָרִים הָאֵלֶּה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 320
+      },
+      {
+        "say": "וְהָאֱלֹהִים",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 200
+      },
+      {
+        "say": "נִסָּה אֶת־אַבְרָהָם",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 640
+      },
+      {
+        "say": "וַיֹּאמֶר אֵלָיו",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 380
+      },
+      {
+        "say": "אַבְרָהָם",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 520
+      },
+      {
+        "say": "וַיֹּאמֶר",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 280
+      },
+      {
+        "say": "הִנֵּנִי",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-24-23-f1e0e3.m4a": {
+    "text": "וַיֹּאמֶר בַּת־מִי אַתְּ הַגִּידִי נָא לִי הֲיֵשׁ בֵּית־אָבִיךְ מָקוֹם לָנוּ לָלִין",
+    "sounds": "va.ˈjo.mer ˈbat ˈmi ˈʔat ha.ˈgi.di ˈna ˈli | ha.ˈjeʃ ˈbet ʔa.ˈvix ma.ˈkom ˈla.nu la.ˈlin",
+    "given": "va.ˈjo.mer bat ˈmi ˈʔat ha.ˈgi.di ˈna ˈli | ha.ˈjeʃ bet ʔa.ˈvix ma.ˈkom ˈla.nu la.ˈlin",
+    "verse": "Genesis 24:23",
+    "direction": [
+      {
+        "say": "וַיֹּאמֶר",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 380
+      },
+      {
+        "say": "בַּת־מִי אַתְּ",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.1,
+          0.8
+        ],
+        "volume": 5,
+        "pause": 420,
+        "asks": true
+      },
+      {
+        "say": "הַגִּידִי נָא לִי",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 560
+      },
+      {
+        "say": "הֲיֵשׁ בֵּית־אָבִיךְ",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 180
+      },
+      {
+        "say": "מָקוֹם לָנוּ לָלִין",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.1,
+          0.6
+        ],
+        "volume": 5,
+        "pause": 0,
+        "asks": true
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-24-34-50634d.m4a": {
+    "text": "וַיֹּאמַר עֶבֶד אַבְרָהָם אָנֹכִי",
+    "sounds": "va.jo.ˈmaʁ | ˈʔe.ved ʔav.ʁa.ˈham ʔa.ˈno.xi",
+    "verse": "Genesis 24:34",
+    "direction": [
+      {
+        "say": "וַיֹּאמַר",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 480
+      },
+      {
+        "say": "עֶבֶד אַבְרָהָם אָנֹכִי",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-25-11-41e4c2.m4a": {
+    "text": "וַיְהִי אַחֲרֵי מוֹת אַבְרָהָם וַיְבָרֶךְ אֱלֹהִים אֶת־יִצְחָק בְּנוֹ וַיֵּשֶׁב יִצְחָק עִם־בְּאֵר לַחַי רֹאִי",
+    "sounds": "vaj.ˈhi ʔa.xa.ˈʁe ˈmot ʔav.ʁa.ˈham vaj.ˈva.ʁex ʔe.lo.ˈhim ˈʔet jit͡s.ˈxak be.ˈno | va.ˈje.ʃev jit͡s.ˈxak ˈʔim be.ˈʔeʁ la.ˈxaj ʁo.ˈʔi",
+    "given": "vaj.ˈhi ʔa.xa.ˈʁe ˈmot ʔav.ʁa.ˈham vaj.ˈva.ʁex ʔe.lo.ˈhim ʔet jit͡s.ˈxak be.ˈno | va.ˈje.ʃev jit͡s.ˈxak ʔim be.ˈʔeʁ la.ˈxaj ʁo.ˈʔi",
+    "verse": "Genesis 25:11",
+    "direction": [
+      {
+        "say": "וַיְהִי אַחֲרֵי מוֹת אַבְרָהָם",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 380
+      },
+      {
+        "say": "וַיְבָרֶךְ אֱלֹהִים",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 180
+      },
+      {
+        "say": "אֶת־יִצְחָק בְּנוֹ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 560
+      },
+      {
+        "say": "וַיֵּשֶׁב יִצְחָק",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 240
+      },
+      {
+        "say": "עִם־בְּאֵר לַחַי רֹאִי",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-3-1-f755c4.m4a": {
+    "text": "וְהַנָּחָשׁ הָיָה עָרוּם מִכֹּל חַיַּת הַשָּׂדֶה אֲשֶׁר עָשָׂה יְהוָה אֱלֹהִים וַיֹּאמֶר אֶל־הָאִשָּׁה אַף כִּי־אָמַר אֱלֹהִים לֹא תֹאכְלוּ מִכֹּל עֵץ הַגָּן",
+    "sounds": "ve.ha.na.ˈxaʃ ha.ˈja ʔa.ˈʁum mi.ˈkol xa.ˈjat ha.sa.ˈde ʔa.ˈʃeʁ ʔa.ˈsa ʔa.do.ˈnaj ʔe.lo.ˈhim | va.ˈjo.mer ˈʔel ha.ʔi.ˈʃa ˈʔaf ˈki ʔa.ˈmaʁ ʔe.lo.ˈhim ˈlo to.xe.ˈlu mi.ˈkol ˈʔet͡s ha.ˈgan",
+    "given": "ve.ha.na.ˈxaʃ ha.ˈja ʔa.ˈʁum mi.ˈkol xa.ˈjat ha.sa.ˈde ʔa.ˈʃeʁ ʔa.ˈsa ʔa.do.ˈnaj ʔe.lo.ˈhim | va.ˈjo.mer ʔel ha.ʔi.ˈʃa ˈʔaf ki ʔa.ˈmaʁ ʔe.lo.ˈhim ˈlo to.xe.ˈlu mi.ˈkol ˈʔet͡s ha.ˈgan",
+    "verse": "Genesis 3:1",
+    "direction": [
+      {
+        "say": "וְהַנָּחָשׁ הָיָה עָרוּם",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 260
+      },
+      {
+        "say": "מִכֹּל חַיַּת הַשָּׂדֶה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 200
+      },
+      {
+        "say": "אֲשֶׁר עָשָׂה יְהוָה אֱלֹהִים",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 640
+      },
+      {
+        "say": "וַיֹּאמֶר אֶל־הָאִשָּׁה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 380
+      },
+      {
+        "say": "אַף כִּי־אָמַר אֱלֹהִים",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 280
+      },
+      {
+        "say": "לֹא תֹאכְלוּ",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "מִכֹּל עֵץ הַגָּן",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.1,
+          0.6
+        ],
+        "volume": 5,
+        "pause": 0,
+        "asks": true
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-3-11-40796d.m4a": {
+    "text": "וַיֹּאמֶר מִי הִגִּיד לְךָ כִּי עֵירֹם אָתָּה הֲמִן־הָעֵץ אֲשֶׁר צִוִּיתִיךָ לְבִלְתִּי אֲכָל־מִמֶּנּוּ אָכָלְתָּ",
+    "sounds": "va.ˈjo.mer ˈmi hi.ˈgid le.ˈxa ˈki ʔe.ˈʁom ˈʔa.ta | ha.ˈmin ha.ˈʔet͡s ʔa.ˈʃeʁ t͡si.vi.ˈti.xa le.vil.ˈti ʔa.ˈxol mi.ˈme.nu ʔa.ˈxal.ta",
+    "given": "va.ˈjo.mer ˈmi hi.ˈgid le.ˈxa ˈki ʔe.ˈʁom ˈʔa.ta | ha.min ha.ˈʔet͡s ʔa.ˈʃeʁ t͡si.vi.ˈti.xa le.vil.ˈti ʔa.xol mi.ˈme.nu ʔa.ˈxal.ta",
+    "verse": "Genesis 3:11",
+    "direction": [
+      {
+        "say": "וַיֹּאמֶר",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 420
+      },
+      {
+        "say": "מִי הִגִּיד לְךָ",
+        "speed": -26,
+        "pitch": [
+          0.4,
+          0.2,
+          -0.4
+        ],
+        "volume": 8,
+        "pause": 240
+      },
+      {
+        "say": "כִּי עֵירֹם אָתָּה",
+        "speed": -26,
+        "pitch": [
+          0,
+          0.1,
+          0.8
+        ],
+        "volume": 2,
+        "pause": 640,
+        "asks": true
+      },
+      {
+        "say": "הֲמִן־הָעֵץ אֲשֶׁר צִוִּיתִיךָ",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 220
+      },
+      {
+        "say": "לְבִלְתִּי אֲכָל־מִמֶּנּוּ אָכָלְתָּ",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.1,
+          0.6
+        ],
+        "volume": 5,
+        "pause": 0,
+        "asks": true
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-3-13-ba0688.m4a": {
+    "text": "וַיֹּאמֶר יְהוָה אֱלֹהִים לָאִשָּׁה מַה־זֹּאת עָשִׂית וַתֹּאמֶר הָאִשָּׁה הַנָּחָשׁ הִשִּׁיאַנִי וָאֹכֵל",
+    "sounds": "va.ˈjo.mer ʔa.do.ˈnaj ʔe.lo.ˈhim la.ʔi.ˈʃa ˈma ˈzot ʔa.ˈsit | va.ˈto.meʁ ha.ʔi.ˈʃa ha.na.ˈxaʃ hi.ʃi.ˈʔa.ni va.ʔo.ˈxel",
+    "given": "va.ˈjo.mer ʔa.do.ˈnaj ʔe.lo.ˈhim la.ʔi.ˈʃa ma ˈzot ʔa.ˈsit | va.ˈto.meʁ ha.ʔi.ˈʃa ha.na.ˈxaʃ hi.ʃi.ˈʔa.ni va.ʔo.ˈxel",
+    "verse": "Genesis 3:13",
+    "direction": [
+      {
+        "say": "וַיֹּאמֶר יְהוָה אֱלֹהִים לָאִשָּׁה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 420
+      },
+      {
+        "say": "מַה־זֹּאת עָשִׂית",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.1,
+          0.8
+        ],
+        "volume": 5,
+        "pause": 720,
+        "asks": true
+      },
+      {
+        "say": "וַתֹּאמֶר הָאִשָּׁה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 400
+      },
+      {
+        "say": "הַנָּחָשׁ הִשִּׁיאַנִי",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 240
+      },
+      {
+        "say": "וָאֹכֵל",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-3-19-49fbf9.m4a": {
+    "text": "בְּזֵעַת אַפֶּיךָ תֹּאכַל לֶחֶם עַד שׁוּבְךָ אֶל־הָאֲדָמָה כִּי מִמֶּנָּה לֻקָּחְתָּ כִּי־עָפָר אַתָּה וְאֶל־עָפָר תָּשׁוּב",
+    "sounds": "be.ze.ˈʔat ʔa.ˈpe.xa to.ˈxal ˈle.xem ˈʔad ʃu.ve.ˈxa ˈʔel ha.ʔa.da.ˈma ˈki mi.ˈme.na lu.ˈkax.ta | ˈki ʔa.ˈfaʁ ʔa.ˈta ve.ˈʔel ʔa.ˈfaʁ ta.ˈʃuv",
+    "given": "be.ze.ˈʔat ʔa.ˈpe.xa to.ˈxal ˈle.xem ˈʔad ʃu.ve.ˈxa ʔel ha.ʔa.da.ˈma ˈki mi.ˈme.na lu.ˈkax.ta | ki ʔa.ˈfaʁ ʔa.ˈta ve.ʔel ʔa.ˈfaʁ ta.ˈʃuv",
+    "verse": "Genesis 3:19",
+    "direction": [
+      {
+        "say": "בְּזֵעַת אַפֶּיךָ",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 160
+      },
+      {
+        "say": "תֹּאכַל לֶחֶם",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 320
+      },
+      {
+        "say": "עַד שׁוּבְךָ אֶל־הָאֲדָמָה",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 300
+      },
+      {
+        "say": "כִּי מִמֶּנָּה לֻקָּחְתָּ",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 620
+      },
+      {
+        "say": "כִּי־עָפָר אַתָּה",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 380
+      },
+      {
+        "say": "וְאֶל־עָפָר תָּשׁוּב",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-3-2-453592.m4a": {
+    "text": "וַתֹּאמֶר הָאִשָּׁה אֶל־הַנָּחָשׁ מִפְּרִי עֵץ־הַגָּן נֹאכֵל",
+    "sounds": "va.ˈto.meʁ ha.ʔi.ˈʃa ˈʔel ha.na.ˈxaʃ | mi.pe.ˈʁi ˈʔet͡s ha.ˈgan no.ˈxel",
+    "given": "va.ˈto.meʁ ha.ʔi.ˈʃa ʔel ha.na.ˈxaʃ | mi.pe.ˈʁi ʔet͡s ha.ˈgan no.ˈxel",
+    "verse": "Genesis 3:2",
+    "direction": [
+      {
+        "say": "וַתֹּאמֶר הָאִשָּׁה אֶל־הַנָּחָשׁ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 480
+      },
+      {
+        "say": "מִפְּרִי עֵץ־הַגָּן נֹאכֵל",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-3-20-815545.m4a": {
+    "text": "וַיִּקְרָא הָאָדָם שֵׁם אִשְׁתּוֹ חַוָּה כִּי הִוא הָיְתָה אֵם כָּל־חָי",
+    "sounds": "va.jik.ˈʁa ha.ʔa.ˈdam ˈʃem ʔiʃ.ˈto xa.ˈva | ˈki ˈhi ha.je.ˈta ˈʔem ˈkol ˈxaj",
+    "given": "va.jik.ˈʁa ha.ʔa.ˈdam ˈʃem ʔiʃ.ˈto xa.ˈva | ˈki ˈhi ha.je.ˈta ˈʔem kol ˈxaj",
+    "verse": "Genesis 3:20",
+    "direction": [
+      {
+        "say": "וַיִּקְרָא הָאָדָם",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "שֵׁם אִשְׁתּוֹ חַוָּה",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 580
+      },
+      {
+        "say": "כִּי הִוא הָיְתָה",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 180
+      },
+      {
+        "say": "אֵם כָּל־חָי",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-3-6-ced243.m4a": {
+    "text": "וַתֵּרֶא הָאִשָּׁה כִּי טוֹב הָעֵץ לְמַאֲכָל וְכִי תַאֲוָה־הוּא לָעֵינַיִם וְנֶחְמָד הָעֵץ לְהַשְׂכִּיל וַתִּקַּח מִפִּרְיוֹ וַתֹּאכַל וַתִּתֵּן גַּם־לְאִישָׁהּ עִמָּהּ וַיֹּאכַל",
+    "sounds": "va.ˈte.ʁe ha.ʔi.ˈʃa ˈki ˈtov ha.ˈʔet͡s le.ma.ʔa.ˈxal ve.ˈxi ta.ʔa.ˈva ˈhu la.ʔe.ˈna.jim ve.nex.ˈmad ha.ˈʔet͡s le.has.ˈkil va.ti.ˈkax mi.piʁ.ˈjo va.to.ˈxal | va.ti.ˈten ˈgam le.ʔi.ˈʃah ʔi.ˈmah va.jo.ˈxal",
+    "given": "va.ˈte.ʁe ha.ʔi.ˈʃa ˈki ˈtov ha.ˈʔet͡s le.ma.ʔa.ˈxal ve.ˈxi ta.ʔa.va ˈhu la.ʔe.ˈna.jim ve.nex.ˈmad ha.ˈʔet͡s le.has.ˈkil va.ti.ˈkax mi.piʁ.ˈjo va.to.ˈxal | va.ti.ˈten gam le.ʔi.ˈʃah ʔi.ˈmah va.jo.ˈxal",
+    "verse": "Genesis 3:6",
+    "direction": [
+      {
+        "say": "וַתֵּרֶא הָאִשָּׁה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 220
+      },
+      {
+        "say": "כִּי טוֹב הָעֵץ לְמַאֲכָל",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 260
+      },
+      {
+        "say": "וְכִי תַאֲוָה־הוּא לָעֵינַיִם",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 260
+      },
+      {
+        "say": "וְנֶחְמָד הָעֵץ לְהַשְׂכִּיל",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 520
+      },
+      {
+        "say": "וַתִּקַּח מִפִּרְיוֹ",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 260
+      },
+      {
+        "say": "וַתֹּאכַל",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 620
+      },
+      {
+        "say": "וַתִּתֵּן גַּם־לְאִישָׁהּ עִמָּהּ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 240
+      },
+      {
+        "say": "וַיֹּאכַל",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-3-8-955431.m4a": {
+    "text": "וַיִּשְׁמְעוּ אֶת־קוֹל יְהוָה אֱלֹהִים מִתְהַלֵּךְ בַּגָּן לְרוּחַ הַיּוֹם וַיִּתְחַבֵּא הָאָדָם וְאִשְׁתּוֹ מִפְּנֵי יְהוָה אֱלֹהִים בְּתוֹךְ עֵץ הַגָּן",
+    "sounds": "va.jiʃ.me.ˈʔu ˈʔet ˈkol ʔa.do.ˈnaj ʔe.lo.ˈhim mit.ha.ˈlex ba.ˈgan le.ˈʁu.ax ha.ˈjom | va.jit.xa.ˈbe ha.ʔa.ˈdam ve.ʔiʃ.ˈto mi.pe.ˈne ʔa.do.ˈnaj ʔe.lo.ˈhim be.ˈtox ˈʔet͡s ha.ˈgan",
+    "given": "va.jiʃ.me.ˈʔu ʔet ˈkol ʔa.do.ˈnaj ʔe.lo.ˈhim mit.ha.ˈlex ba.ˈgan le.ˈʁu.ax ha.ˈjom | va.jit.xa.ˈbe ha.ʔa.ˈdam ve.ʔiʃ.ˈto mi.pe.ˈne ʔa.do.ˈnaj ʔe.lo.ˈhim be.ˈtox ˈʔet͡s ha.ˈgan",
+    "verse": "Genesis 3:8",
+    "direction": [
+      {
+        "say": "וַיִּשְׁמְעוּ אֶת־קוֹל יְהוָה אֱלֹהִים",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 220
+      },
+      {
+        "say": "מִתְהַלֵּךְ בַּגָּן",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 180
+      },
+      {
+        "say": "לְרוּחַ הַיּוֹם",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 600
+      },
+      {
+        "say": "וַיִּתְחַבֵּא הָאָדָם וְאִשְׁתּוֹ",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 220
+      },
+      {
+        "say": "מִפְּנֵי יְהוָה אֱלֹהִים",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 240
+      },
+      {
+        "say": "בְּתוֹךְ עֵץ הַגָּן",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-32-31-3cd86e.m4a": {
+    "text": "וַיִּקְרָא יַעֲקֹב שֵׁם הַמָּקוֹם פְּנִיאֵל כִּי־רָאִיתִי אֱלֹהִים פָּנִים אֶל־פָּנִים וַתִּנָּצֵל נַפְשִׁי",
+    "sounds": "va.jik.ˈʁa ja.ʔa.ˈkov ˈʃem ha.ma.ˈkom pe.ni.ˈʔel | ˈki ʁa.ˈʔi.ti ʔe.lo.ˈhim pa.ˈnim ˈʔel pa.ˈnim va.ti.na.ˈt͡sel naf.ˈʃi",
+    "given": "va.jik.ˈʁa ja.ʔa.ˈkov ˈʃem ha.ma.ˈkom pe.ni.ˈʔel | ki ʁa.ˈʔi.ti ʔe.lo.ˈhim pa.ˈnim ʔel pa.ˈnim va.ti.na.ˈt͡sel naf.ˈʃi",
+    "verse": "Genesis 32:31",
+    "direction": [
+      {
+        "say": "וַיִּקְרָא יַעֲקֹב",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "שֵׁם הַמָּקוֹם",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 180
+      },
+      {
+        "say": "פְּנִיאֵל",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 600
+      },
+      {
+        "say": "כִּי־רָאִיתִי אֱלֹהִים",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 220
+      },
+      {
+        "say": "פָּנִים אֶל־פָּנִים",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 460
+      },
+      {
+        "say": "וַתִּנָּצֵל נַפְשִׁי",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.5,
+          -2.4
+        ],
+        "volume": -4,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-37-11-d5657d.m4a": {
+    "text": "וַיְקַנְאוּ־בוֹ אֶחָיו וְאָבִיו שָׁמַר אֶת־הַדָּבָר",
+    "sounds": "vaj.kan.ˈʔu ˈvo ʔe.ˈxav | ve.ʔa.ˈviv ʃa.ˈmaʁ ˈʔet ha.da.ˈvaʁ",
+    "given": "vaj.kan.ˈʔu ˈvo ʔe.ˈxav | ve.ʔa.ˈviv ʃa.ˈmaʁ ʔet ha.da.ˈvaʁ",
+    "verse": "Genesis 37:11",
+    "direction": [
+      {
+        "say": "וַיְקַנְאוּ־בוֹ",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          -0.3,
+          -2.4
+        ],
+        "volume": 7,
+        "pause": 160
+      },
+      {
+        "say": "אֶחָיו",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 560
+      },
+      {
+        "say": "וְאָבִיו",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 180
+      },
+      {
+        "say": "שָׁמַר אֶת־הַדָּבָר",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-37-22-3bc97f.m4a": {
+    "text": "וַיֹּאמֶר אֲלֵהֶם רְאוּבֵן אַל־תִּשְׁפְּכוּ־דָם הַשְׁלִיכוּ אֹתוֹ אֶל־הַבּוֹר הַזֶּה אֲשֶׁר בַּמִּדְבָּר וְיָד אַל־תִּשְׁלְחוּ־בוֹ לְמַעַן הַצִּיל אֹתוֹ מִיָּדָם לַהֲשִׁיבוֹ אֶל־אָבִיו",
+    "sounds": "va.ˈjo.mer ʔa.le.ˈhem ʁe.ʔu.ˈven ˈʔal tiʃ.pe.ˈxu ˈdam haʃ.ˈli.xu ʔo.ˈto ˈʔel ha.ˈboʁ ha.ˈze ʔa.ˈʃeʁ ba.mid.ˈbaʁ ve.ˈjad ˈʔal tiʃ.le.ˈxu ˈvo | le.ˈma.ʔan ha.ˈt͡sil ʔo.ˈto mi.ja.ˈdam la.ha.ʃi.ˈvo ˈʔel ʔa.ˈviv",
+    "given": "va.ˈjo.mer ʔa.le.ˈhem ʁe.ʔu.ˈven ʔal tiʃ.pe.xu ˈdam haʃ.ˈli.xu ʔo.ˈto ʔel ha.ˈboʁ ha.ˈze ʔa.ˈʃeʁ ba.mid.ˈbaʁ ve.ˈjad ʔal tiʃ.le.xu ˈvo | le.ˈma.ʔan ha.ˈt͡sil ʔo.ˈto mi.ja.ˈdam la.ha.ʃi.ˈvo ʔel ʔa.ˈviv",
+    "verse": "Genesis 37:22",
+    "direction": [
+      {
+        "say": "וַיֹּאמֶר אֲלֵהֶם רְאוּבֵן",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 400
+      },
+      {
+        "say": "אַל־תִּשְׁפְּכוּ־דָם",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 420
+      },
+      {
+        "say": "הַשְׁלִיכוּ אֹתוֹ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "אֶל־הַבּוֹר הַזֶּה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "אֲשֶׁר בַּמִּדְבָּר",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 340
+      },
+      {
+        "say": "וְיָד אַל־תִּשְׁלְחוּ־בוֹ",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 660
+      },
+      {
+        "say": "לְמַעַן הַצִּיל אֹתוֹ מִיָּדָם",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 280
+      },
+      {
+        "say": "לַהֲשִׁיבוֹ אֶל־אָבִיו",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-37-3-9eda09.m4a": {
+    "text": "וְיִשְׂרָאֵל אָהַב אֶת־יוֹסֵף מִכָּל־בָּנָיו כִּי־בֶן־זְקֻנִים הוּא לוֹ וְעָשָׂה לוֹ כְּתֹנֶת פַּסִּים",
+    "sounds": "ve.jis.ʁa.ˈʔel ʔa.ˈhav ˈʔet jo.ˈsef mi.ˈkol ba.ˈnav ˈki ˈven ze.ku.ˈnim ˈhu ˈlo | ve.ʔa.ˈsa ˈlo ke.ˈto.net pa.ˈsim",
+    "given": "ve.jis.ʁa.ˈʔel ʔa.ˈhav ʔet jo.ˈsef mi.kol ba.ˈnav ki ven ze.ku.ˈnim ˈhu ˈlo | ve.ʔa.ˈsa ˈlo ke.ˈto.net pa.ˈsim",
+    "verse": "Genesis 37:3",
+    "direction": [
+      {
+        "say": "וְיִשְׂרָאֵל אָהַב אֶת־יוֹסֵף",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 220
+      },
+      {
+        "say": "מִכָּל־בָּנָיו",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 340
+      },
+      {
+        "say": "כִּי־בֶן־זְקֻנִים הוּא לוֹ",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 560
+      },
+      {
+        "say": "וְעָשָׂה לוֹ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.4,
+          -2.2
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "כְּתֹנֶת פַּסִּים",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-4-1-6579f0.m4a": {
+    "text": "וְהָאָדָם יָדַע אֶת־חַוָּה אִשְׁתּוֹ וַתַּהַר וַתֵּלֶד אֶת־קַיִן וַתֹּאמֶר קָנִיתִי אִישׁ אֶת־יְהוָה",
+    "sounds": "ve.ha.ʔa.ˈdam ja.ˈda ˈʔet xa.ˈva ʔiʃ.ˈto | va.ˈta.haʁ va.ˈte.led ˈʔet ˈka.jin va.ˈto.meʁ ka.ˈni.ti ˈʔiʃ ˈʔet ʔa.do.ˈnaj",
+    "given": "ve.ha.ʔa.ˈdam ja.ˈda ʔet xa.ˈva ʔiʃ.ˈto | va.ˈta.haʁ va.ˈte.led ʔet ˈka.jin va.ˈto.meʁ ka.ˈni.ti ˈʔiʃ ʔet ʔa.do.ˈnaj",
+    "verse": "Genesis 4:1",
+    "direction": [
+      {
+        "say": "וְהָאָדָם",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 200
+      },
+      {
+        "say": "יָדַע אֶת־חַוָּה אִשְׁתּוֹ",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 520
+      },
+      {
+        "say": "וַתַּהַר וַתֵּלֶד אֶת־קַיִן",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 340
+      },
+      {
+        "say": "וַתֹּאמֶר",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 340
+      },
+      {
+        "say": "קָנִיתִי אִישׁ אֶת־יְהוָה",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-4-7-7dcef4.m4a": {
+    "text": "הֲלוֹא אִם־תֵּיטִיב שְׂאֵת וְאִם לֹא תֵיטִיב לַפֶּתַח חַטָּאת רֹבֵץ וְאֵלֶיךָ תְּשׁוּקָתוֹ וְאַתָּה תִּמְשָׁל־בּוֹ",
+    "sounds": "ha.ˈlo ˈʔim te.ˈtiv se.ˈʔet ve.ˈʔim ˈlo te.ˈtiv la.ˈpe.tax xa.ˈtat ʁo.ˈvet͡s | ve.ʔe.ˈle.xa te.ʃu.ka.ˈto ve.ʔa.ˈta tim.ˈʃol ˈbo",
+    "given": "ha.ˈlo ʔim te.ˈtiv se.ˈʔet ve.ˈʔim ˈlo te.ˈtiv la.ˈpe.tax xa.ˈtat ʁo.ˈvet͡s | ve.ʔe.ˈle.xa te.ʃu.ka.ˈto ve.ʔa.ˈta tim.ʃol ˈbo",
+    "verse": "Genesis 4:7",
+    "direction": [
+      {
+        "say": "הֲלוֹא אִם־תֵּיטִיב שְׂאֵת",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 380
+      },
+      {
+        "say": "וְאִם לֹא תֵיטִיב",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 280
+      },
+      {
+        "say": "לַפֶּתַח חַטָּאת רֹבֵץ",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 640
+      },
+      {
+        "say": "וְאֵלֶיךָ תְּשׁוּקָתוֹ",
+        "speed": -26,
+        "pitch": [
+          -0.4,
+          -1,
+          -2.6
+        ],
+        "volume": -9,
+        "pause": 340
+      },
+      {
+        "say": "וְאַתָּה תִּמְשָׁל־בּוֹ",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-41-29-591b32.m4a": {
+    "text": "הִנֵּה שֶׁבַע שָׁנִים בָּאוֹת שָׂבָע גָּדוֹל בְּכָל־אֶרֶץ מִצְרָיִם",
+    "sounds": "hi.ˈne ˈʃe.va ʃa.ˈnim ba.ˈʔot | sa.ˈva ga.ˈdol be.ˈxol ˈʔe.ʁet͡s mit͡s.ˈʁa.jim",
+    "given": "hi.ˈne ˈʃe.va ʃa.ˈnim ba.ˈʔot | sa.ˈva ga.ˈdol be.xol ˈʔe.ʁet͡s mit͡s.ˈʁa.jim",
+    "verse": "Genesis 41:29",
+    "direction": [
+      {
+        "say": "הִנֵּה",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "שֶׁבַע שָׁנִים בָּאוֹת",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 460
+      },
+      {
+        "say": "שָׂבָע גָּדוֹל",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 200
+      },
+      {
+        "say": "בְּכָל־אֶרֶץ מִצְרָיִם",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-5-1-7bd2f2.m4a": {
+    "text": "זֶה סֵפֶר תּוֹלְדֹת אָדָם בְּיוֹם בְּרֹא אֱלֹהִים אָדָם בִּדְמוּת אֱלֹהִים עָשָׂה אֹתוֹ",
+    "sounds": "ˈze ˈse.feʁ to.le.ˈdot ʔa.ˈdam | be.ˈjom be.ˈʁo ʔe.lo.ˈhim ʔa.ˈdam bid.ˈmut ʔe.lo.ˈhim ʔa.ˈsa ʔo.ˈto",
+    "verse": "Genesis 5:1",
+    "direction": [
+      {
+        "say": "זֶה סֵפֶר",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "תּוֹלְדֹת אָדָם",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 560
+      },
+      {
+        "say": "בְּיוֹם בְּרֹא אֱלֹהִים אָדָם",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 260
+      },
+      {
+        "say": "בִּדְמוּת אֱלֹהִים עָשָׂה אֹתוֹ",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-5-24-aca847.m4a": {
+    "text": "וַיִּתְהַלֵּךְ חֲנוֹךְ אֶת־הָאֱלֹהִים וְאֵינֶנּוּ כִּי־לָקַח אֹתוֹ אֱלֹהִים",
+    "sounds": "va.jit.ha.ˈlex xa.ˈnox ˈʔet ha.ʔe.lo.ˈhim | ve.ʔe.ˈne.nu ˈki la.ˈkax ʔo.ˈto ʔe.lo.ˈhim",
+    "given": "va.jit.ha.ˈlex xa.ˈnox ʔet ha.ʔe.lo.ˈhim | ve.ʔe.ˈne.nu ki la.ˈkax ʔo.ˈto ʔe.lo.ˈhim",
+    "verse": "Genesis 5:24",
+    "direction": [
+      {
+        "say": "וַיִּתְהַלֵּךְ חֲנוֹךְ אֶת־הָאֱלֹהִים",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 560
+      },
+      {
+        "say": "וְאֵינֶנּוּ",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 420
+      },
+      {
+        "say": "כִּי־לָקַח אֹתוֹ אֱלֹהִים",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-6-11-bd4343.m4a": {
+    "text": "וַתִּשָּׁחֵת הָאָרֶץ לִפְנֵי הָאֱלֹהִים וַתִּמָּלֵא הָאָרֶץ חָמָס",
+    "sounds": "va.ti.ʃa.ˈxet ha.ˈʔa.ʁet͡s lif.ˈne ha.ʔe.lo.ˈhim | va.ti.ma.ˈle ha.ˈʔa.ʁet͡s xa.ˈmas",
+    "verse": "Genesis 6:11",
+    "direction": [
+      {
+        "say": "וַתִּשָּׁחֵת הָאָרֶץ",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 180
+      },
+      {
+        "say": "לִפְנֵי הָאֱלֹהִים",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 560
+      },
+      {
+        "say": "וַתִּמָּלֵא הָאָרֶץ",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 160
+      },
+      {
+        "say": "חָמָס",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-6-13-6d2935.m4a": {
+    "text": "וַיֹּאמֶר אֱלֹהִים לְנֹחַ קֵץ כָּל־בָּשָׂר בָּא לְפָנַי כִּי־מָלְאָה הָאָרֶץ חָמָס מִפְּנֵיהֶם וְהִנְנִי מַשְׁחִיתָם אֶת־הָאָרֶץ",
+    "sounds": "va.ˈjo.mer ʔe.lo.ˈhim le.ˈno.ax ˈket͡s ˈkol ba.ˈsaʁ ˈba le.fa.ˈnaj ˈki ma.le.ˈʔa ha.ˈʔa.ʁet͡s xa.ˈmas mi.pe.ne.ˈhem | ve.hi.ne.ˈni maʃ.xi.ˈtam ˈʔet ha.ˈʔa.ʁet͡s",
+    "given": "va.ˈjo.mer ʔe.lo.ˈhim le.ˈno.ax ˈket͡s kol ba.ˈsaʁ ˈba le.fa.ˈnaj ki ma.le.ˈʔa ha.ˈʔa.ʁet͡s xa.ˈmas mi.pe.ne.ˈhem | ve.hi.ne.ˈni maʃ.xi.ˈtam ʔet ha.ˈʔa.ʁet͡s",
+    "verse": "Genesis 6:13",
+    "direction": [
+      {
+        "say": "וַיֹּאמֶר אֱלֹהִים לְנֹחַ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 420
+      },
+      {
+        "say": "קֵץ כָּל־בָּשָׂר בָּא לְפָנַי",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 380
+      },
+      {
+        "say": "כִּי־מָלְאָה הָאָרֶץ חָמָס",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 160
+      },
+      {
+        "say": "מִפְּנֵיהֶם",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 600
+      },
+      {
+        "say": "וְהִנְנִי מַשְׁחִיתָם",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 180
+      },
+      {
+        "say": "אֶת־הָאָרֶץ",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-6-5-3e4cc2.m4a": {
+    "text": "וַיַּרְא יְהוָה כִּי רַבָּה רָעַת הָאָדָם בָּאָרֶץ וְכָל־יֵצֶר מַחְשְׁבֹת לִבּוֹ רַק רַע כָּל־הַיּוֹם",
+    "sounds": "va.ˈjaʁ ʔa.do.ˈnaj ˈki ʁa.ˈba ʁa.ˈʔat ha.ʔa.ˈdam ba.ˈʔa.ʁet͡s | ve.ˈxol ˈje.t͡seʁ max.ʃe.ˈvot li.ˈbo ˈʁak ˈʁa ˈkol ha.ˈjom",
+    "given": "va.ˈjaʁ ʔa.do.ˈnaj ˈki ʁa.ˈba ʁa.ˈʔat ha.ʔa.ˈdam ba.ˈʔa.ʁet͡s | ve.xol ˈje.t͡seʁ max.ʃe.ˈvot li.ˈbo ˈʁak ˈʁa kol ha.ˈjom",
+    "verse": "Genesis 6:5",
+    "direction": [
+      {
+        "say": "וַיַּרְא יְהוָה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 280
+      },
+      {
+        "say": "כִּי רַבָּה רָעַת הָאָדָם בָּאָרֶץ",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 620
+      },
+      {
+        "say": "וְכָל־יֵצֶר מַחְשְׁבֹת לִבּוֹ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 280
+      },
+      {
+        "say": "רַק רַע כָּל־הַיּוֹם",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-6-8-b8d2e9.m4a": {
+    "text": "וְנֹחַ מָצָא חֵן בְּעֵינֵי יְהוָה",
+    "sounds": "ve.ˈno.ax ma.ˈt͡sa ˈxen be.ʔe.ˈne ʔa.do.ˈnaj",
+    "verse": "Genesis 6:8",
+    "direction": [
+      {
+        "say": "וְנֹחַ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 320
+      },
+      {
+        "say": "מָצָא חֵן בְּעֵינֵי יְהוָה",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-7-9-75d1e4.m4a": {
+    "text": "שְׁנַיִם שְׁנַיִם בָּאוּ אֶל־נֹחַ אֶל־הַתֵּבָה זָכָר וּנְקֵבָה כַּאֲשֶׁר צִוָּה אֱלֹהִים אֶת־נֹחַ",
+    "sounds": "ʃe.ˈna.jim ʃe.ˈna.jim ˈba.ʔu ˈʔel ˈno.ax ˈʔel ha.te.ˈva za.ˈxaʁ u.ne.ke.ˈva | ka.ʔa.ˈʃeʁ t͡si.ˈva ʔe.lo.ˈhim ˈʔet ˈno.ax",
+    "given": "ʃe.ˈna.jim ʃe.ˈna.jim ˈba.ʔu ʔel ˈno.ax ʔel ha.te.ˈva za.ˈxaʁ u.ne.ke.ˈva | ka.ʔa.ˈʃeʁ t͡si.ˈva ʔe.lo.ˈhim ʔet ˈno.ax",
+    "verse": "Genesis 7:9",
+    "direction": [
+      {
+        "say": "שְׁנַיִם שְׁנַיִם",
+        "speed": -20,
+        "pitch": [
+          0.1,
+          0.1,
+          -0.8
+        ],
+        "volume": 0,
+        "pause": 180
+      },
+      {
+        "say": "בָּאוּ אֶל־נֹחַ אֶל־הַתֵּבָה",
+        "speed": -20,
+        "pitch": [
+          0.1,
+          0.1,
+          -0.8
+        ],
+        "volume": 0,
+        "pause": 220
+      },
+      {
+        "say": "זָכָר וּנְקֵבָה",
+        "speed": -20,
+        "pitch": [
+          0.1,
+          0.1,
+          -0.8
+        ],
+        "volume": 0,
+        "pause": 520
+      },
+      {
+        "say": "כַּאֲשֶׁר צִוָּה אֱלֹהִים",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "אֶת־נֹחַ",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "genesis-9-12-50d0ec.m4a": {
+    "text": "וַיֹּאמֶר אֱלֹהִים זֹאת אוֹת־הַבְּרִית אֲשֶׁר־אֲנִי נֹתֵן בֵּינִי וּבֵינֵיכֶם וּבֵין כָּל־נֶפֶשׁ חַיָּה אֲשֶׁר אִתְּכֶם לְדֹרֹת עוֹלָם",
+    "sounds": "va.ˈjo.mer ʔe.lo.ˈhim ˈzot ˈʔot ha.be.ˈʁit ʔa.ˈʃeʁ ʔa.ˈni no.ˈten be.ˈni u.ve.ne.ˈxem u.ˈven ˈkol ˈne.feʃ xa.ˈja ʔa.ˈʃeʁ ʔi.te.ˈxem | le.do.ˈʁot ʔo.ˈlam",
+    "given": "va.ˈjo.mer ʔe.lo.ˈhim ˈzot ʔot ha.be.ˈʁit ʔa.ʃeʁ ʔa.ˈni no.ˈten be.ˈni u.ve.ne.ˈxem u.ˈven kol ˈne.feʃ xa.ˈja ʔa.ˈʃeʁ ʔi.te.ˈxem | le.do.ˈʁot ʔo.ˈlam",
+    "verse": "Genesis 9:12",
+    "direction": [
+      {
+        "say": "וַיֹּאמֶר אֱלֹהִים",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 420
+      },
+      {
+        "say": "זֹאת אוֹת־הַבְּרִית",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 240
+      },
+      {
+        "say": "אֲשֶׁר־אֲנִי נֹתֵן",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 200
+      },
+      {
+        "say": "בֵּינִי וּבֵינֵיכֶם",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 320
+      },
+      {
+        "say": "וּבֵין כָּל־נֶפֶשׁ חַיָּה אֲשֶׁר אִתְּכֶם",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 560
+      },
+      {
+        "say": "לְדֹרֹת עוֹלָם",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
         ],
         "volume": 0,
         "pause": 0
@@ -2766,6 +6353,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "hata-d659ad.m4a": {
+    "text": "חָטָא",
+    "sounds": "xa.ˈta",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "hataf-kamats-fc8c36.m4a": {
     "text": "חֲטַף קָמָץ",
     "sounds": "xa.ˈtaf ka.ˈmat͡s",
@@ -2793,6 +6386,12 @@
   "hattanninim-f72990.m4a": {
     "text": "הַתַּנִּינִם",
     "sounds": "ha.ta.ni.ˈnim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "hay-d3866a.m4a": {
+    "text": "חַי",
+    "sounds": "ˈxaj",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -2850,9 +6449,27 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "hen-91322b.m4a": {
+    "text": "חֵן",
+    "sounds": "ˈxen",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "hesed-ae4999.m4a": {
+    "text": "חֶסֶד",
+    "sounds": "ˈxe.sed",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "het-6c0a98.m4a": {
     "text": "חֵית",
     "sounds": "ˈxet",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "hi-1fa389.m4a": {
+    "text": "הִיא",
+    "sounds": "ˈhi",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -2880,6 +6497,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "hodesh-45232a.m4a": {
+    "text": "חֹדֶשׁ",
+    "sounds": "ˈxo.deʃ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "hok-6df876.m4a": {
     "text": "חֹק",
     "sounds": "ˈxok",
@@ -2904,9 +6527,276 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "hu-8dc3b9.m4a": {
+    "text": "הוּא",
+    "sounds": "ˈhu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "im-884319.m4a": {
+    "text": "עִם",
+    "sounds": "ˈʔim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "im-f98fc8.m4a": {
     "text": "אִם",
     "sounds": "ˈʔim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ir-e946f7.m4a": {
+    "text": "עִיר",
+    "sounds": "ˈʔiʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "isaiah-40-3-c2aa8f.m4a": {
+    "text": "קוֹל קוֹרֵא בַּמִּדְבָּר פַּנּוּ דֶּרֶךְ יְהוָה יַשְּׁרוּ בָּעֲרָבָה מְסִלָּה לֵאלֹהֵינוּ",
+    "sounds": "ˈkol ko.ˈʁe ba.mid.ˈbaʁ pa.ˈnu ˈde.ʁex ʔa.do.ˈnaj | ja.ʃe.ˈʁu ba.ʔa.ʁa.ˈva me.si.ˈla le.lo.ˈhe.nu",
+    "verse": "Isaiah 40:3",
+    "direction": [
+      {
+        "say": "קוֹל קוֹרֵא",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 420
+      },
+      {
+        "say": "בַּמִּדְבָּר",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 260
+      },
+      {
+        "say": "פַּנּוּ דֶּרֶךְ יְהוָה",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 560
+      },
+      {
+        "say": "יַשְּׁרוּ בָּעֲרָבָה",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 260
+      },
+      {
+        "say": "מְסִלָּה לֵאלֹהֵינוּ",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "isaiah-48-20-03359a.m4a": {
+    "text": "צְאוּ מִבָּבֶל בִּרְחוּ מִכַּשְׂדִּים בְּקוֹל רִנָּה הַגִּידוּ הַשְׁמִיעוּ זֹאת הוֹצִיאוּהָ עַד־קְצֵה הָאָרֶץ אִמְרוּ גָּאַל יְהוָה עַבְדּוֹ יַעֲקֹב",
+    "sounds": "t͡se.ˈʔu mi.ba.ˈvel biʁ.ˈxu mi.kas.ˈdim be.ˈkol ʁi.ˈna ha.ˈgi.du haʃ.ˈmi.ʔu ˈzot ho.t͡si.ˈʔu.ha ˈʔad ke.ˈt͡se ha.ˈʔa.ʁet͡s | ʔim.ˈʁu ga.ˈʔal ʔa.do.ˈnaj ʔav.ˈdo ja.ʔa.ˈkov",
+    "given": "t͡se.ˈʔu mi.ba.ˈvel biʁ.ˈxu mi.kas.ˈdim be.ˈkol ʁi.ˈna ha.ˈgi.du haʃ.ˈmi.ʔu ˈzot ho.t͡si.ˈʔu.ha ʔad ke.ˈt͡se ha.ˈʔa.ʁet͡s | ʔim.ˈʁu ga.ˈʔal ʔa.do.ˈnaj ʔav.ˈdo ja.ʔa.ˈkov",
+    "verse": "Isaiah 48:20",
+    "direction": [
+      {
+        "say": "צְאוּ מִבָּבֶל",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 240
+      },
+      {
+        "say": "בִּרְחוּ מִכַּשְׂדִּים",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 420
+      },
+      {
+        "say": "בְּקוֹל רִנָּה",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "הַגִּידוּ הַשְׁמִיעוּ זֹאת",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 260
+      },
+      {
+        "say": "הוֹצִיאוּהָ עַד־קְצֵה הָאָרֶץ",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 600
+      },
+      {
+        "say": "אִמְרוּ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 340
+      },
+      {
+        "say": "גָּאַל יְהוָה",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 180
+      },
+      {
+        "say": "עַבְדּוֹ יַעֲקֹב",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "isaiah-6-3-1a1501.m4a": {
+    "text": "וְקָרָא זֶה אֶל־זֶה וְאָמַר קָדוֹשׁ קָדוֹשׁ קָדוֹשׁ יְהוָה צְבָאוֹת מְלֹא כָל־הָאָרֶץ כְּבוֹדוֹ",
+    "sounds": "ve.ka.ˈʁa ˈze ˈʔel ˈze ve.ʔa.ˈmaʁ ka.ˈdoʃ ka.ˈdoʃ ka.ˈdoʃ ʔa.do.ˈnaj t͡se.va.ˈʔot | me.ˈlo ˈxol ha.ˈʔa.ʁet͡s ke.vo.ˈdo",
+    "given": "ve.ka.ˈʁa ˈze ʔel ˈze ve.ʔa.ˈmaʁ ka.ˈdoʃ ka.ˈdoʃ ka.ˈdoʃ ʔa.do.ˈnaj t͡se.va.ˈʔot | me.ˈlo xol ha.ˈʔa.ʁet͡s ke.vo.ˈdo",
+    "verse": "Isaiah 6:3",
+    "direction": [
+      {
+        "say": "וְקָרָא זֶה אֶל־זֶה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 180
+      },
+      {
+        "say": "וְאָמַר",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 420
+      },
+      {
+        "say": "קָדוֹשׁ",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 380
+      },
+      {
+        "say": "קָדוֹשׁ",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 380
+      },
+      {
+        "say": "קָדוֹשׁ",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 260
+      },
+      {
+        "say": "יְהוָה צְבָאוֹת",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 640
+      },
+      {
+        "say": "מְלֹא כָל־הָאָרֶץ כְּבוֹדוֹ",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -2916,9 +6806,76 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "isha-e1e175.m4a": {
+    "text": "אִשָּׁה",
+    "sounds": "ʔi.ˈʃa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "ivdu-ddc878.m4a": {
     "text": "עִבְדוּ",
     "sounds": "ʔiv.ˈdu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "job-7-12-1df993.m4a": {
+    "text": "הֲיָם־אָנִי אִם־תַּנִּין כִּי־תָשִׂים עָלַי מִשְׁמָר",
+    "sounds": "ha.ˈjam ˈʔa.ni ˈʔim ta.ˈnin | ˈki ta.ˈsim ʔa.ˈlaj miʃ.ˈmaʁ",
+    "given": "ha.jam ˈʔa.ni ʔim ta.ˈnin | ki ta.ˈsim ʔa.ˈlaj miʃ.ˈmaʁ",
+    "verse": "Job 7:12",
+    "direction": [
+      {
+        "say": "הֲיָם־אָנִי",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 260
+      },
+      {
+        "say": "אִם־תַּנִּין",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 460
+      },
+      {
+        "say": "כִּי־תָשִׂים",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 180
+      },
+      {
+        "say": "עָלַי מִשְׁמָר",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.1,
+          0.6
+        ],
+        "volume": 5,
+        "pause": 0,
+        "asks": true
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "kadosh-acfd92.m4a": {
+    "text": "קָדוֹשׁ",
+    "sounds": "ka.ˈdoʃ",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -2955,6 +6912,12 @@
   "kara-bbecd5.m4a": {
     "text": "קָרָא",
     "sounds": "ka.ˈʁa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "kavod-279b5d.m4a": {
+    "text": "כָּבוֹד",
+    "sounds": "ka.ˈvod",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3018,6 +6981,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "ko-0a297e.m4a": {
+    "text": "כֹּה",
+    "sounds": "ˈko",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "kodshi-fb1b05.m4a": {
     "text": "קָדְשִׁי",
     "sounds": "kod.ˈʃi",
@@ -3030,6 +6999,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "kofer-0b8835.m4a": {
+    "text": "כֹּפֶר",
+    "sounds": "ˈko.feʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "kohen-0b84e7.m4a": {
     "text": "כֹּהֵן",
     "sounds": "ko.ˈhen",
@@ -3038,6 +7013,12 @@
   },
   "kol-562a0e.m4a": {
     "text": "כָּל",
+    "sounds": "ˈkol",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "kol-ddefcd.m4a": {
+    "text": "קוֹל",
     "sounds": "ˈkol",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
@@ -3063,6 +7044,12 @@
   "lahem-41b441.m4a": {
     "text": "לָהֶם",
     "sounds": "la.ˈhem",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "lakah-4fe239.m4a": {
+    "text": "לָקַח",
+    "sounds": "la.ˈkax",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3102,6 +7089,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "layla-506bd4.m4a": {
+    "text": "לַיְלָה",
+    "sounds": "ˈlaj.la",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "layla-f65156.m4a": {
     "text": "לָיְלָה",
     "sounds": "ˈlaj.la",
@@ -3135,6 +7128,12 @@
   "lehavdil-47c2c0.m4a": {
     "text": "לְהַבְדִּיל",
     "sounds": "le.hav.ˈdil",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "lehem-2cf36f.m4a": {
+    "text": "לֶחֶם",
+    "sounds": "ˈle.xem",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3180,6 +7179,18 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "lev-aa1c1a.m4a": {
+    "text": "לֵב",
+    "sounds": "ˈlev",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "lifne-5b05a8.m4a": {
+    "text": "לִפְנֵי",
+    "sounds": "lif.ˈne",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "lim-orot-2dab26.m4a": {
     "text": "לִמְאוֹרֹת",
     "sounds": "lim.ʔo.ˈʁot",
@@ -3189,6 +7200,12 @@
   "lo-32f976.m4a": {
     "text": "לֹא",
     "sounds": "ˈlo",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ma-dec55f.m4a": {
+    "text": "מָה",
+    "sounds": "ˈma",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3294,6 +7311,18 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "mi-7b7c13.m4a": {
+    "text": "מִי",
+    "sounds": "ˈmi",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "midbar-bb23f0.m4a": {
+    "text": "מִדְבָּר",
+    "sounds": "mid.ˈbaʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "mikol-3e6cf4.m4a": {
     "text": "מִכָּל",
     "sounds": "mi.ˈkol",
@@ -3309,6 +7338,18 @@
   "mimmennu-7aabb9.m4a": {
     "text": "מִמֶּנּוּ",
     "sounds": "mi.ˈme.nu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "min-b499e5.m4a": {
+    "text": "מִן",
+    "sounds": "ˈmin",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "mishkan-99c34f.m4a": {
+    "text": "מִשְׁכָּן",
+    "sounds": "miʃ.ˈkan",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3355,6 +7396,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "natan-7dc1c7.m4a": {
+    "text": "נָתַן",
+    "sounds": "na.ˈtan",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "natatti-87b98a.m4a": {
     "text": "נָתַתִּי",
     "sounds": "na.ˈta.ti",
@@ -3373,9 +7420,68 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "nissa-f1be9b.m4a": {
+    "text": "נִסָּה",
+    "sounds": "ni.ˈsa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "nosedu-ec8b31.m4a": {
     "text": "נוֹסְדוּ",
     "sounds": "no.se.ˈdu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "numbers-6-26-739973.m4a": {
+    "text": "יִשָּׂא יְהוָה פָּנָיו אֵלֶיךָ וְיָשֵׂם לְךָ שָׁלוֹם",
+    "sounds": "ji.ˈsa ʔa.do.ˈnaj pa.ˈnav ʔe.ˈle.xa ve.ja.ˈsem le.ˈxa ʃa.ˈlom",
+    "verse": "Numbers 6:26",
+    "direction": [
+      {
+        "say": "יִשָּׂא יְהוָה",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 180
+      },
+      {
+        "say": "פָּנָיו אֵלֶיךָ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 440
+      },
+      {
+        "say": "וְיָשֵׂם לְךָ",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 200
+      },
+      {
+        "say": "שָׁלוֹם",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3397,6 +7503,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "olam-f46099.m4a": {
+    "text": "עוֹלָם",
+    "sounds": "ʔo.ˈlam",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "or-dfef08.m4a": {
     "text": "אוֹר",
     "sounds": "ˈʔoʁ",
@@ -3406,6 +7518,12 @@
   "ose-2a4600.m4a": {
     "text": "עֹשֶׂה",
     "sounds": "ʔo.ˈse",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ot-714c78.m4a": {
+    "text": "אוֹת",
+    "sounds": "ˈʔot",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3427,6 +7545,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "panim-0c1e2c.m4a": {
+    "text": "פָּנִים",
+    "sounds": "pa.ˈnim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "patah-9972ad.m4a": {
     "text": "פַּתַח",
     "sounds": "pa.ˈtax",
@@ -3435,6 +7559,12 @@
   },
   "pe-d4d775.m4a": {
     "text": "פֵּא",
+    "sounds": "ˈpe",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "pe-ed6b08.m4a": {
+    "text": "פֶּה",
     "sounds": "ˈpe",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
@@ -3469,9 +7599,172 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "pesah-36a150.m4a": {
+    "text": "פֶּסַח",
+    "sounds": "ˈpe.sax",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "pesha-f8d95b.m4a": {
+    "text": "פֶּשַׁע",
+    "sounds": "ˈpe.ʃa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "piryo-ba7b39.m4a": {
     "text": "פִּרְיוֹ",
     "sounds": "piʁ.ˈjo",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "proverbs-13-8-1cb9a4.m4a": {
+    "text": "כֹּפֶר נֶפֶשׁ־אִישׁ עָשְׁרוֹ וְרָשׁ לֹא־שָׁמַע גְּעָרָה",
+    "sounds": "ˈko.feʁ ˈne.feʃ ˈʔiʃ ʔoʃ.ˈʁo | ve.ˈʁaʃ ˈlo ʃa.ˈma ge.ʔa.ˈʁa",
+    "given": "ˈko.feʁ ne.feʃ ˈʔiʃ ʔoʃ.ˈʁo | ve.ˈʁaʃ lo ʃa.ˈma ge.ʔa.ˈʁa",
+    "verse": "Proverbs 13:8",
+    "direction": [
+      {
+        "say": "כֹּפֶר נֶפֶשׁ־אִישׁ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 160
+      },
+      {
+        "say": "עָשְׁרוֹ",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 520
+      },
+      {
+        "say": "וְרָשׁ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 220
+      },
+      {
+        "say": "לֹא־שָׁמַע גְּעָרָה",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "proverbs-17-17-c25338.m4a": {
+    "text": "בְּכָל־עֵת אֹהֵב הָרֵעַ וְאָח לְצָרָה יִוָּלֵד",
+    "sounds": "be.ˈxol ˈʔet ʔo.ˈhev ha.ˈʁe.a | ve.ˈʔax le.t͡sa.ˈʁa ji.va.ˈled",
+    "given": "be.xol ˈʔet ʔo.ˈhev ha.ˈʁe.a | ve.ˈʔax le.t͡sa.ˈʁa ji.va.ˈled",
+    "verse": "Proverbs 17:17",
+    "direction": [
+      {
+        "say": "בְּכָל־עֵת",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 180
+      },
+      {
+        "say": "אֹהֵב הָרֵעַ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 520
+      },
+      {
+        "say": "וְאָח לְצָרָה",
+        "speed": -26,
+        "pitch": [
+          0,
+          -0.2,
+          -1.5
+        ],
+        "volume": 7,
+        "pause": 220
+      },
+      {
+        "say": "יִוָּלֵד",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "proverbs-3-18-a79612.m4a": {
+    "text": "עֵץ־חַיִּים הִיא לַמַּחֲזִיקִים בָּהּ וְתֹמְכֶיהָ מְאֻשָּׁר",
+    "sounds": "ˈʔet͡s xa.ˈjim ˈhi la.ma.xa.zi.ˈkim ˈbah | ve.to.me.ˈxe.ha me.ʔu.ˈʃaʁ",
+    "given": "ʔet͡s xa.ˈjim ˈhi la.ma.xa.zi.ˈkim ˈbah | ve.to.me.ˈxe.ha me.ʔu.ˈʃaʁ",
+    "verse": "Proverbs 3:18",
+    "direction": [
+      {
+        "say": "עֵץ־חַיִּים הִיא",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0,
+          -2.2
+        ],
+        "volume": 5,
+        "pause": 200
+      },
+      {
+        "say": "לַמַּחֲזִיקִים בָּהּ",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 520
+      },
+      {
+        "say": "וְתֹמְכֶיהָ מְאֻשָּׁר",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -3837,6 +8130,565 @@
           -2
         ],
         "volume": -7,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-100-3-ef191d.m4a": {
+    "text": "דְּעוּ כִּי־יְהוָה הוּא אֱלֹהִים הוּא־עָשָׂנוּ וְלוֹ אֲנַחְנוּ עַמּוֹ וְצֹאן מַרְעִיתוֹ",
+    "sounds": "de.ˈʔu ˈki ʔa.do.ˈnaj ˈhu ʔe.lo.ˈhim | ˈhu ʔa.ˈsa.nu ve.ˈlo ʔa.ˈnax.nu ʔa.ˈmo ve.ˈt͡son maʁ.ʔi.ˈto",
+    "given": "de.ˈʔu ki ʔa.do.ˈnaj ˈhu ʔe.lo.ˈhim | hu ʔa.ˈsa.nu ve.ˈlo ʔa.ˈnax.nu ʔa.ˈmo ve.ˈt͡son maʁ.ʔi.ˈto",
+    "verse": "Psalm 100:3",
+    "direction": [
+      {
+        "say": "דְּעוּ",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 260
+      },
+      {
+        "say": "כִּי־יְהוָה הוּא אֱלֹהִים",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 520
+      },
+      {
+        "say": "הוּא־עָשָׂנוּ",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 200
+      },
+      {
+        "say": "וְלוֹ אֲנַחְנוּ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 440
+      },
+      {
+        "say": "עַמּוֹ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          -0.2,
+          -2.2
+        ],
+        "volume": 5,
+        "pause": 200
+      },
+      {
+        "say": "וְצֹאן מַרְעִיתוֹ",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-103-4-f2c4ac.m4a": {
+    "text": "הַגּוֹאֵל מִשַּׁחַת חַיָּיְכִי הַמְעַטְּרֵכִי חֶסֶד וְרַחֲמִים",
+    "sounds": "ha.go.ˈʔel mi.ˈʃa.xat xa.ˈja.je.xi | ham.ʔa.te.ˈʁe.xi ˈxe.sed ve.ʁa.xa.ˈmim",
+    "verse": "Psalm 103:4",
+    "direction": [
+      {
+        "say": "הַגּוֹאֵל",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 160
+      },
+      {
+        "say": "מִשַּׁחַת חַיָּיְכִי",
+        "speed": -26,
+        "pitch": [
+          -0.9,
+          -1.2,
+          -2
+        ],
+        "volume": -9,
+        "pause": 520
+      },
+      {
+        "say": "הַמְעַטְּרֵכִי",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "חֶסֶד וְרַחֲמִים",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-103-8-4d59ea.m4a": {
+    "text": "רַחוּם וְחַנּוּן יְהוָה אֶרֶךְ אַפַּיִם וְרַב־חָסֶד",
+    "sounds": "ʁa.ˈxum ve.xa.ˈnun ʔa.do.ˈnaj | ˈʔe.ʁex ʔa.ˈpa.jim ve.ˈʁav ˈxa.sed",
+    "given": "ʁa.ˈxum ve.xa.ˈnun ʔa.do.ˈnaj | ˈʔe.ʁex ʔa.ˈpa.jim ve.ʁav ˈxa.sed",
+    "verse": "Psalm 103:8",
+    "direction": [
+      {
+        "say": "רַחוּם וְחַנּוּן",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 200
+      },
+      {
+        "say": "יְהוָה",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 540
+      },
+      {
+        "say": "אֶרֶךְ אַפַּיִם",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 280
+      },
+      {
+        "say": "וְרַב־חָסֶד",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-105-26-42cca1.m4a": {
+    "text": "שָׁלַח מֹשֶׁה עַבְדּוֹ אַהֲרֹן אֲשֶׁר בָּחַר־בּוֹ",
+    "sounds": "ʃa.ˈlax mo.ˈʃe ʔav.ˈdo | ʔa.ha.ˈʁon ʔa.ˈʃeʁ ba.ˈxaʁ ˈbo",
+    "given": "ʃa.ˈlax mo.ˈʃe ʔav.ˈdo | ʔa.ha.ˈʁon ʔa.ˈʃeʁ ba.xaʁ ˈbo",
+    "verse": "Psalm 105:26",
+    "direction": [
+      {
+        "say": "שָׁלַח",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 180
+      },
+      {
+        "say": "מֹשֶׁה עַבְדּוֹ",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 480
+      },
+      {
+        "say": "אַהֲרֹן",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "אֲשֶׁר בָּחַר־בּוֹ",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-105-8-6f4212.m4a": {
+    "text": "זָכַר לְעוֹלָם בְּרִיתוֹ דָּבָר צִוָּה לְאֶלֶף דּוֹר",
+    "sounds": "za.ˈxaʁ le.ʔo.ˈlam be.ʁi.ˈto | da.ˈvaʁ t͡si.ˈva le.ˈʔe.lef ˈdoʁ",
+    "verse": "Psalm 105:8",
+    "direction": [
+      {
+        "say": "זָכַר לְעוֹלָם",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 200
+      },
+      {
+        "say": "בְּרִיתוֹ",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 520
+      },
+      {
+        "say": "דָּבָר צִוָּה",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 220
+      },
+      {
+        "say": "לְאֶלֶף דּוֹר",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-114-3-f6840d.m4a": {
+    "text": "הַיָּם רָאָה וַיָּנֹס הַיַּרְדֵּן יִסֹּב לְאָחוֹר",
+    "sounds": "ha.ˈjam ʁa.ˈʔa va.ja.ˈnos | ha.jaʁ.ˈden ji.ˈsov le.ʔa.ˈxoʁ",
+    "verse": "Psalm 114:3",
+    "direction": [
+      {
+        "say": "הַיָּם רָאָה",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 200
+      },
+      {
+        "say": "וַיָּנֹס",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 520
+      },
+      {
+        "say": "הַיַּרְדֵּן",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 200
+      },
+      {
+        "say": "יִסֹּב לְאָחוֹר",
+        "speed": -24,
+        "pitch": [
+          0,
+          -0.3,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-115-16-07a968.m4a": {
+    "text": "הַשָּׁמַיִם שָׁמַיִם לַיהוָה וְהָאָרֶץ נָתַן לִבְנֵי־אָדָם",
+    "sounds": "ha.ʃa.ˈma.jim ʃa.ˈma.jim la.do.ˈnaj | ve.ha.ˈʔa.ʁet͡s na.ˈtan liv.ˈne ʔa.ˈdam",
+    "given": "ha.ʃa.ˈma.jim ʃa.ˈma.jim la.do.ˈnaj | ve.ha.ˈʔa.ʁet͡s na.ˈtan liv.ne ʔa.ˈdam",
+    "verse": "Psalm 115:16",
+    "direction": [
+      {
+        "say": "הַשָּׁמַיִם שָׁמַיִם",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 180
+      },
+      {
+        "say": "לַיהוָה",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 520
+      },
+      {
+        "say": "וְהָאָרֶץ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 200
+      },
+      {
+        "say": "נָתַן לִבְנֵי־אָדָם",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-115-5-3a966d.m4a": {
+    "text": "פֶּה־לָהֶם וְלֹא יְדַבֵּרוּ עֵינַיִם לָהֶם וְלֹא יִרְאוּ",
+    "sounds": "ˈpe la.ˈhem ve.ˈlo je.da.ˈbe.ʁu | ʔe.ˈna.jim la.ˈhem ve.ˈlo jiʁ.ˈʔu",
+    "given": "pe la.ˈhem ve.ˈlo je.da.ˈbe.ʁu | ʔe.ˈna.jim la.ˈhem ve.ˈlo jiʁ.ˈʔu",
+    "verse": "Psalm 115:5",
+    "direction": [
+      {
+        "say": "פֶּה־לָהֶם",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 220
+      },
+      {
+        "say": "וְלֹא יְדַבֵּרוּ",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 520
+      },
+      {
+        "say": "עֵינַיִם לָהֶם",
+        "speed": -20,
+        "pitch": [
+          0,
+          -0.1,
+          -1.4
+        ],
+        "volume": 0,
+        "pause": 220
+      },
+      {
+        "say": "וְלֹא יִרְאוּ",
+        "speed": -28,
+        "pitch": [
+          -0.6,
+          -0.6,
+          -1.4
+        ],
+        "volume": -6,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-130-7-5410c2.m4a": {
+    "text": "יַחֵל יִשְׂרָאֵל אֶל־יְהוָה כִּי־עִם־יְהוָה הַחֶסֶד וְהַרְבֵּה עִמּוֹ פְדוּת",
+    "sounds": "ja.ˈxel jis.ʁa.ˈʔel ˈʔel ʔa.do.ˈnaj | ˈki ˈʔim ʔa.do.ˈnaj ha.ˈxe.sed ve.haʁ.ˈbe ʔi.ˈmo fe.ˈdut",
+    "given": "ja.ˈxel jis.ʁa.ˈʔel ʔel ʔa.do.ˈnaj | ki ʔim ʔa.do.ˈnaj ha.ˈxe.sed ve.haʁ.ˈbe ʔi.ˈmo fe.ˈdut",
+    "verse": "Psalm 130:7",
+    "direction": [
+      {
+        "say": "יַחֵל יִשְׂרָאֵל",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 200
+      },
+      {
+        "say": "אֶל־יְהוָה",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 520
+      },
+      {
+        "say": "כִּי־עִם־יְהוָה הַחֶסֶד",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 440
+      },
+      {
+        "say": "וְהַרְבֵּה עִמּוֹ פְדוּת",
+        "speed": -23,
+        "pitch": [
+          0.3,
+          0,
+          -1.8
+        ],
+        "volume": 5,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-18-47-649a56.m4a": {
+    "text": "חַי־יְהוָה וּבָרוּךְ צוּרִי וְיָרוּם אֱלוֹהֵי יִשְׁעִי",
+    "sounds": "ˈxaj ʔa.do.ˈnaj u.va.ˈʁux t͡su.ˈʁi | ve.ja.ˈʁum ʔe.lo.ˈhe jiʃ.ˈʔi",
+    "given": "xaj ʔa.do.ˈnaj u.va.ˈʁux t͡su.ˈʁi | ve.ja.ˈʁum ʔe.lo.ˈhe jiʃ.ˈʔi",
+    "verse": "Psalm 18:47",
+    "direction": [
+      {
+        "say": "חַי־יְהוָה",
+        "speed": -28,
+        "pitch": [
+          0.5,
+          0.5,
+          -0.8
+        ],
+        "volume": 14,
+        "pause": 260
+      },
+      {
+        "say": "וּבָרוּךְ צוּרִי",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 500
+      },
+      {
+        "say": "וְיָרוּם",
+        "speed": -24,
+        "pitch": [
+          0.3,
+          0.4,
+          -1
+        ],
+        "volume": 7,
+        "pause": 180
+      },
+      {
+        "say": "אֱלוֹהֵי יִשְׁעִי",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
         "pause": 0
       }
     ],
@@ -4388,15 +9240,276 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "psalm-24-10-357a75.m4a": {
+    "text": "מִי הוּא זֶה מֶלֶךְ הַכָּבוֹד יְהוָה צְבָאוֹת הוּא מֶלֶךְ הַכָּבוֹד סֶלָה",
+    "sounds": "ˈmi ˈhu ˈze ˈme.lex ha.ka.ˈvod | ʔa.do.ˈnaj t͡se.va.ˈʔot ˈhu ˈme.lex ha.ka.ˈvod ˈse.la",
+    "verse": "Psalm 24:10",
+    "direction": [
+      {
+        "say": "מִי הוּא זֶה",
+        "speed": -26,
+        "pitch": [
+          0.4,
+          0.2,
+          -0.4
+        ],
+        "volume": 8,
+        "pause": 200
+      },
+      {
+        "say": "מֶלֶךְ הַכָּבוֹד",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.1,
+          0.8
+        ],
+        "volume": 5,
+        "pause": 640,
+        "asks": true
+      },
+      {
+        "say": "יְהוָה צְבָאוֹת",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 440
+      },
+      {
+        "say": "הוּא מֶלֶךְ",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 180
+      },
+      {
+        "say": "הַכָּבוֹד",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 420
+      },
+      {
+        "say": "סֶלָה",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-51-12-f9301c.m4a": {
+    "text": "לֵב טָהוֹר בְּרָא־לִי אֱלֹהִים וְרוּחַ נָכוֹן חַדֵּשׁ בְּקִרְבִּי",
+    "sounds": "ˈlev ta.ˈhoʁ be.ˈʁa ˈli ʔe.lo.ˈhim | ve.ˈʁu.ax na.ˈxon xa.ˈdeʃ be.kiʁ.ˈbi",
+    "given": "ˈlev ta.ˈhoʁ be.ʁa ˈli ʔe.lo.ˈhim | ve.ˈʁu.ax na.ˈxon xa.ˈdeʃ be.kiʁ.ˈbi",
+    "verse": "Psalm 51:12",
+    "direction": [
+      {
+        "say": "לֵב טָהוֹר",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 200
+      },
+      {
+        "say": "בְּרָא־לִי אֱלֹהִים",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 540
+      },
+      {
+        "say": "וְרוּחַ נָכוֹן",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.2
+        ],
+        "volume": -4,
+        "pause": 200
+      },
+      {
+        "say": "חַדֵּשׁ בְּקִרְבִּי",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-6-10-854dd3.m4a": {
+    "text": "שָׁמַע יְהוָה תְּחִנָּתִי יְהוָה תְּפִלָּתִי יִקָּח",
+    "sounds": "ʃa.ˈma ʔa.do.ˈnaj te.xi.na.ˈti | ʔa.do.ˈnaj te.fi.la.ˈti ji.ˈkax",
+    "verse": "Psalm 6:10",
+    "direction": [
+      {
+        "say": "שָׁמַע יְהוָה",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 160
+      },
+      {
+        "say": "תְּחִנָּתִי",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 480
+      },
+      {
+        "say": "יְהוָה",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 200
+      },
+      {
+        "say": "תְּפִלָּתִי יִקָּח",
+        "speed": -27,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-90-2-4a20d2.m4a": {
+    "text": "בְּטֶרֶם הָרִים יֻלָּדוּ וַתְּחוֹלֵל אֶרֶץ וְתֵבֵל וּמֵעוֹלָם עַד־עוֹלָם אַתָּה אֵל",
+    "sounds": "be.ˈte.ʁem ha.ˈʁim ju.ˈla.du va.te.xo.ˈlel ˈʔe.ʁet͡s ve.te.ˈvel | u.me.ʔo.ˈlam ˈʔad ʔo.ˈlam ʔa.ˈta ˈʔel",
+    "given": "be.ˈte.ʁem ha.ˈʁim ju.ˈla.du va.te.xo.ˈlel ˈʔe.ʁet͡s ve.te.ˈvel | u.me.ʔo.ˈlam ʔad ʔo.ˈlam ʔa.ˈta ˈʔel",
+    "verse": "Psalm 90:2",
+    "direction": [
+      {
+        "say": "בְּטֶרֶם הָרִים יֻלָּדוּ",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 320
+      },
+      {
+        "say": "וַתְּחוֹלֵל אֶרֶץ וְתֵבֵל",
+        "speed": -20,
+        "pitch": [
+          0.2,
+          0.2,
+          -0.8
+        ],
+        "volume": 2,
+        "pause": 520
+      },
+      {
+        "say": "וּמֵעוֹלָם עַד־עוֹלָם",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 300
+      },
+      {
+        "say": "אַתָּה אֵל",
+        "speed": -29,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ra-237f91.m4a": {
+    "text": "רַע",
+    "sounds": "ˈʁa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ra-a-76fa8b.m4a": {
+    "text": "רָאָה",
+    "sounds": "ʁa.ˈʔa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "rageshu-f1490a.m4a": {
     "text": "רָגְשׁוּ",
     "sounds": "ʁa.ge.ˈʃu",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "rahamim-1e82db.m4a": {
+    "text": "רַחֲמִים",
+    "sounds": "ʁa.xa.ˈmim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "rakia-9edd0c.m4a": {
     "text": "רָקִיעַ",
     "sounds": "ʁa.ˈki.a",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "rav-ebd744.m4a": {
+    "text": "רַב",
+    "sounds": "ˈʁav",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -4442,6 +9555,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "rosh-27086f.m4a": {
+    "text": "רֹאשׁ",
+    "sounds": "ˈʁoʃ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "ruah-149803.m4a": {
     "text": "רוּחַ",
     "sounds": "ˈʁu.ax",
@@ -4457,6 +9576,54 @@
   "seggol-04147c.m4a": {
     "text": "סֶגּוֹל",
     "sounds": "se.ˈgol",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "shabbat-a27f5f.m4a": {
+    "text": "שַׁבָּת",
+    "sounds": "ʃa.ˈbat",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "shalah-7374a5.m4a": {
+    "text": "שָׁלַח",
+    "sounds": "ʃa.ˈlax",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "shalom-dd57be.m4a": {
+    "text": "שָׁלוֹם",
+    "sounds": "ʃa.ˈlom",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "shalosh-d1e6e9.m4a": {
+    "text": "שָׁלֹשׁ",
+    "sounds": "ʃa.ˈloʃ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "sham-fdb76f.m4a": {
+    "text": "שָׁם",
+    "sounds": "ˈʃam",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "shama-c6331e.m4a": {
+    "text": "שָׁמַע",
+    "sounds": "ʃa.ˈma",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "shamar-6cc1f3.m4a": {
+    "text": "שָׁמַר",
+    "sounds": "ʃa.ˈmaʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "shamayim-013b07.m4a": {
+    "text": "שָׁמַיִם",
+    "sounds": "ʃa.ˈma.jim",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -4503,6 +9670,18 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "shem-67de47.m4a": {
+    "text": "שֵׁם",
+    "sounds": "ˈʃem",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "shenayim-ebad04.m4a": {
+    "text": "שְׁנַיִם",
+    "sounds": "ʃe.ˈna.jim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "shene-d16bec.m4a": {
     "text": "שְׁנֵי",
     "sounds": "ʃe.ˈne",
@@ -4518,6 +9697,12 @@
   "sherets-8dfbdd.m4a": {
     "text": "שֶׁרֶץ",
     "sounds": "ˈʃe.ʁet͡s",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "sheva-1ff1d6.m4a": {
+    "text": "שֶׁבַע",
+    "sounds": "ˈʃe.va",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -4563,6 +9748,60 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "song-of-songs-2-4-2b9fa8.m4a": {
+    "text": "הֱבִיאַנִי אֶל־בֵּית הַיָּיִן וְדִגְלוֹ עָלַי אַהֲבָה",
+    "sounds": "he.vi.ˈʔa.ni ˈʔel ˈbet ha.ˈja.jin ve.dig.ˈlo ʔa.ˈlaj ʔa.ha.ˈva",
+    "given": "he.vi.ˈʔa.ni ʔel ˈbet ha.ˈja.jin ve.dig.ˈlo ʔa.ˈlaj ʔa.ha.ˈva",
+    "verse": "Song of Songs 2:4",
+    "direction": [
+      {
+        "say": "הֱבִיאַנִי",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 180
+      },
+      {
+        "say": "אֶל־בֵּית הַיָּיִן",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 460
+      },
+      {
+        "say": "וְדִגְלוֹ עָלַי",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 220
+      },
+      {
+        "say": "אַהֲבָה",
+        "speed": -27,
+        "pitch": [
+          0,
+          0,
+          -1.4
+        ],
+        "volume": -2,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "susekha-9d5abf.m4a": {
     "text": "סוּסֶיךָ",
     "sounds": "su.ˈse.xa",
@@ -4572,6 +9811,18 @@
   "tadshe-d2d57e.m4a": {
     "text": "תַּדְשֵׁא",
     "sounds": "tad.ˈʃe",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "tahat-f4df38.m4a": {
+    "text": "תַּחַת",
+    "sounds": "ˈta.xat",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "tannin-7daed5.m4a": {
+    "text": "תַּנִּין",
+    "sounds": "ta.ˈnin",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -4623,6 +9874,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "tora-bd23da.m4a": {
+    "text": "תּוֹרָה",
+    "sounds": "to.ˈʁa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "totse-1ef8a0.m4a": {
     "text": "תּוֹצֵא",
     "sounds": "to.ˈt͡se",
@@ -4656,6 +9913,12 @@
   "tsade-sofit-57e986.m4a": {
     "text": "צָדֵי סוֹפִית",
     "sounds": "t͡sa.ˈde so.ˈfit",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "tse-aka-c30877.m4a": {
+    "text": "צְעָקָה",
+    "sounds": "t͡se.ʔa.ˈka",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -5158,9 +10421,21 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "yada-95c6c2.m4a": {
+    "text": "יָדַע",
+    "sounds": "ja.ˈda",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "yahad-7bb718.m4a": {
     "text": "יָחַד",
     "sounds": "ˈja.xad",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "yahal-37b830.m4a": {
+    "text": "יָחַל",
+    "sounds": "ja.ˈxal",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -5170,15 +10445,33 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "yam-d5f806.m4a": {
+    "text": "יָם",
+    "sounds": "ˈjam",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "yammim-a0abf0.m4a": {
     "text": "יַמִּים",
     "sounds": "ja.ˈmim",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "yashav-abb9bd.m4a": {
+    "text": "יָשַׁב",
+    "sounds": "ja.ˈʃav",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "yashav-e4bfd7.m4a": {
     "text": "יָשָׁב",
     "sounds": "ja.ˈʃav",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "yatsa-2021da.m4a": {
+    "text": "יָצָא",
+    "sounds": "ja.ˈt͡sa",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -5350,6 +10643,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "zakhar-77257d.m4a": {
+    "text": "זָכַר",
+    "sounds": "za.ˈxaʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "zakhar-b8b43d.m4a": {
     "text": "זָכָר",
     "sounds": "za.ˈxaʁ",
@@ -5374,6 +10673,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "ze-9eacda.m4a": {
+    "text": "זֶה",
+    "sounds": "ˈze",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "zera-de6f27.m4a": {
     "text": "זֶרַע",
     "sounds": "ˈze.ʁa",
@@ -5383,6 +10688,12 @@
   "zorea-c338f9.m4a": {
     "text": "זֹרֵעַ",
     "sounds": "zo.ˈʁe.a",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "zot-e7a39f.m4a": {
+    "text": "זֹאת",
+    "sounds": "ˈzot",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   }
