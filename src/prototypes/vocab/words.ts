@@ -264,13 +264,32 @@ export type VocabQuestion = { word: string } & (
   | { kind: 'read'; how: Reading }
 );
 
+/** What a word does in its sentence, as a lesson page colors it (RoleSteps.tsx). `marker`: אֵת, which marks the object. */
+export type Role = 'subject' | 'verb' | 'object' | 'marker';
+
+/** A few words from a verse on a lesson page, each with what it does, and their English in pieces, each with what it does. */
+export interface RolePhrase {
+  reference: string;
+  words: (VerseWord & { role?: Role })[];
+  english: { text: string; role?: Role }[];
+}
+
 /**
- * A word lesson: a video, if there's one on the word, then its card, then a few
- * questions. Its copy is src/content/prototypes/<word id>.md.
+ * A part of a lesson page: a section of the word's copy; "The dog saw the cat",
+ * stepped through with the numbered list in a section of its copy; or a phrase,
+ * stepped through the same way, or all at once without `steps`.
+ */
+export type PageBlock = { copy: string } | { englishSteps: string } | { phrase: RolePhrase; steps?: string };
+
+/**
+ * A word lesson: a video, if there's one on the word, or a page that teaches it,
+ * then its card, then a few questions. Its copy is src/content/prototypes/<word id>.md.
  */
 export interface WordLesson {
   word: LearnedWord;
   video?: LessonVideo;
+  /** In place of a video: what the word does, for one that needs more than a card to explain. */
+  page?: PageBlock[];
   /** The practice, in order. */
   questions: VocabQuestion[];
 }
@@ -292,12 +311,54 @@ function practice(word: LearnedWord, meaning: string[], listen: string[]): Vocab
   ];
 }
 
+/** What אֵת does: it marks what a verb acts on, which in English the order of the words shows, and only something specific. */
+const ET_PAGE: PageBlock[] = [
+  { englishSteps: 'English order' },
+  {
+    phrase: {
+      reference: 'Genesis 1:4',
+      words: [
+        { hebrew: 'וַיַּרְא', translit: 'vayar', meaning: 'and he saw', role: 'verb' },
+        { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God', role: 'subject' },
+        { hebrew: 'אֶת', translit: 'et', meaning: '', joined: true, role: 'marker' },
+        { hebrew: 'הָאוֹר', translit: "ha'or", meaning: 'the light', role: 'object' },
+      ],
+      english: [
+        { text: 'And', role: 'verb' },
+        { text: 'God', role: 'subject' },
+        { text: 'saw', role: 'verb' },
+        { text: 'the light', role: 'object' },
+      ],
+    },
+    steps: 'Hebrew order',
+  },
+  { copy: 'Nothing to translate' },
+  { copy: 'Only something specific' },
+  {
+    phrase: {
+      reference: 'Genesis 1:11',
+      words: [
+        { hebrew: 'תַּדְשֵׁא', translit: 'tadshe', meaning: 'let it sprout', role: 'verb' },
+        { hebrew: 'הָאָרֶץ', translit: "ha'arets", meaning: 'the earth', role: 'subject' },
+        { hebrew: 'דֶּשֶׁא', translit: 'deshe', meaning: 'vegetation', role: 'object' },
+      ],
+      english: [
+        { text: 'Let', role: 'verb' },
+        { text: 'the earth', role: 'subject' },
+        { text: 'sprout', role: 'verb' },
+        { text: 'vegetation', role: 'object' },
+      ],
+    },
+  },
+  { copy: 'Not any one' },
+];
+
 /** The word lessons, in the order the verse of the day brings their words in. Their videos are BibleProject's (bibleproject.com/videos/…). */
 export const LESSONS: WordLesson[] = [
   { word: ELOHIM, video: { playbackId: 'N3AnsNCz1OIXI700w5rGO00JX01LmfzoRntluIj9NTH2HI', title: 'Elohim' }, questions: practice(ELOHIM, ['melekh', 'erets', 'or'], ['melekh', 'erets', 'nefesh']) },
   { word: OR, questions: practice(OR, ['yom', 'mayim', 'melekh'], ['erets', 'tov', 'elohim']) },
   { word: TOV, video: { playbackId: 'cVSEMJhzuhINDaf006Y25VsQXKS0102wghdSs1s5LPO1KA', title: 'Tov / Good' }, questions: practice(TOV, ['or', 'erets', 'melekh'], ['elohim', 'mayim', 'or']) },
-  { word: ET, questions: practice(ET, ['ki', 'tov', 'or'], ['tov', 'mayim', 'or']) },
+  { word: ET, page: ET_PAGE, questions: practice(ET, ['ki', 'tov', 'or'], ['tov', 'mayim', 'or']) },
   { word: ERETS, video: { playbackId: 'p6sgzpA7blvqk3DgK58R00YCWFSNYxREh02YvSLpxgO6U', title: 'Erets / Land' }, questions: practice(ERETS, ['shamayim', 'mayim', 'or'], ['elohim', 'tov', 'nefesh']) },
   { word: SHAMAYIM, video: { playbackId: 'pupUVtpvn00u1rd02tUrinAXiA9Ap1cvrOnr21Q01a3Q24', title: 'Shamayim / Skies' }, questions: practice(SHAMAYIM, ['erets', 'mayim', 'layla'], ['elohim', 'erets', 'melekh']) },
   { word: KARA, questions: practice(KARA, ['bara', 'tov', 'or'], ['layla', 'yom', 'elohim']) },

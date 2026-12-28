@@ -1,6 +1,34 @@
 # Et
 
-Here's a word with no English of its own. אֵת `et` goes right before what a verb acts on: in "God saw the light", it points to the light, the thing that got seen. English leaves it out, but it's one of the most common words in the Bible, so it's worth knowing when you see it.
+Here's a word with no English of its own, and it's one of the most common words in the Bible: about 11,000 times. So it's worth knowing what it's doing there.
+
+## English order
+
+1. In English, the order of the words tells you who did what. Here's how.
+2. *saw* is the **verb**: what happened.
+3. Before the verb comes the **subject**: who did it. The dog did the seeing.
+4. After the verb comes the **object**: what it was done to. The cat is what got seen.
+5. Swap them round, and it's a different story: now the cat did the seeing. Only the order changed.
+
+## Hebrew order
+
+1. Here's Genesis 1:4, "And God saw the light". Hebrew tells it in a different order.
+2. The verb comes first: וַיַּרְא `vayar` "and he saw".
+3. Then the subject: אֱלֹהִים `elohim` "God".
+4. Then the object: הָאוֹר `ha'or` "the light".
+5. And right in front of the object, אֶת marks it. English goes by the order of the words. Hebrew has אֶת to say which one is the object.
+
+## Nothing to translate
+
+English has no word for אֵת, so translations just leave it out, and you can skip over it in your head too. Think of it as a sign that says "this is the thing".
+
+## Only something specific
+
+It only goes in front of something specific: "the light", "the earth", or someone's name. When the object is nothing in particular, it's left out:
+
+## Not any one
+
+The vegetation is what gets sprouted, but it's vegetation in general, not something particular, so there's no אֵת.
 
 ## Card note
 

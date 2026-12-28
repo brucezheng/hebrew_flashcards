@@ -40,6 +40,10 @@ Word lesson
 
 Watch
 
+## step-learn
+
+Learn
+
 ## step-meet
 
 Meet the word
@@ -191,3 +195,19 @@ Brief, at the end of a lesson
 ## collected-status
 
 Collected in the verse of the day, and ready to learn.
+
+## role-subject
+
+subject
+
+## role-verb
+
+verb
+
+## role-object
+
+object
+
+## role-marker
+
+marks the object
