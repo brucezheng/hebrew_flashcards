@@ -95,7 +95,7 @@ import { pickSlides, SPLIT_ROUND_SIZE, splitRound, splitWord } from '../engine/s
 import { DoubledOrNotSession, VocalOrSilentSession } from './DoubledOrNot';
 import { lengthLabel, QualityLabel, TeachCard } from './TeachCard';
 import { AnswerOption, CompareTiles, FeedbackSheet, optionState, Question as QuestionBody, QuestionRun, TileFigure, type Feedback as SheetFeedback, type OptionState } from './Question';
-import { isTabbedButton, isTypingTarget } from './StudySession';
+import { isTabbedButton, isTypingTarget } from './keys';
 import { Translit, Translits } from './Translit';
 import { VowelChartSort } from './VowelChartSort';
 import { feedbackHead, TranslitAnswer, YodNote } from './TranslitAnswer';

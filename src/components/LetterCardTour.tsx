@@ -14,7 +14,7 @@ import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
 import { buildCourse, lessonsIn, type LessonItem } from '../engine/lessons';
 import { CARD_PARTS, type CardPart } from './cardParts';
-import { isTypingTarget } from './StudySession';
+import { isTypingTarget } from './keys';
 import { TeachCard } from './TeachCard';
 import { GAP, placeTip, SIDE_MIN, TourNav, useTourSteps, type Box, type Tip } from './tour';
 

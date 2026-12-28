@@ -6,7 +6,7 @@ import { isMark, stripPoints } from '../engine/hebrew';
 import { normalizeAnswer, readingsOf, shownReadings, type MixUp, type WordLetter } from '../engine/words';
 import { He } from './Hebrew';
 import { CheckIcon, FeedbackSheet, YoursLabel, type Feedback } from './Question';
-import { isTabbedButton, isTypingTarget } from './StudySession';
+import { isTabbedButton, isTypingTarget } from './keys';
 import { useInPage } from './usePinned';
 
 interface Props {

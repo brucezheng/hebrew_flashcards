@@ -175,13 +175,15 @@ Sign-in on iPhone is more fragile on other hosts (see below).
 
 - **Storage:** one Firestore document per user, `users/{uid}`:
   ```
-  progress: { "<card id>": { box, due, reps, lapses, updatedAt }, … }
-  settings: { newPerSession, speechRate, autoPlay }
+  lessons: { "<lesson id>": { completedAt }, … }
+  practice: { "<lesson id>": { rounds, missed, updatedAt, reading? }, … }
+  onboarding: { version, at }
+  settings: { speechRate, autoPlay }
   settingsUpdatedAt, updatedAt
   ```
-  That's about 80 bytes per studied card. Firestore's 1 MB document limit allows over 10,000 cards.
+  Documents from before the flashcard decks were removed also have `progress`, each card's schedule, which the app no longer reads or writes.
 - **Session log:** every finished lesson and round of practice is a session, kept in one document per month at `users/{uid}/sessions/{YYYY-MM}` (session id → `{ id, day, at, kind, lessonId, durationMs?, words? }`), about 150 bytes each. The streak is computed from it. Sessions are only ever added, so two devices' logs merge by putting both together, and the rules refuse any write that changes or removes one. If the session rules aren't deployed, the rest still syncs and the streak counts this device's sessions only (the console says `Session log not synced`).
-- **Merging:** each card's progress and the settings carry an `updatedAt` timestamp, and the newer side wins, card by card. Studying different cards on two devices, even offline, merges cleanly. If you grade the *same* card on two devices while one of them is offline, the later grade wins, judged by each device's clock.
-- **Writing:** after each change (batched over about a second, and again when the tab is hidden), the app writes only the cards Firestore doesn't already have newer. Anything unsent stays in localStorage and goes up on the next connection.
+- **Merging:** a lesson finished on either device counts as finished. Each practice record and the settings carry an `updatedAt` timestamp, and the newer side wins, judged by each device's clock. The higher onboarding version wins.
+- **Writing:** after each change (batched over about a second, and again when the tab is hidden), the app writes only what Firestore doesn't already have, or has older. Anything unsent stays in localStorage and goes up on the next connection.
 - **Signing out** keeps the device's local progress and shows the sign-in screen again. Signing in again merges it back.
 - **Code:** merge rules are in [`src/engine/sync.ts`](../src/engine/sync.ts) (unit-tested in `sync.test.ts`). Firebase wiring is in [`src/cloud/cloud.ts`](../src/cloud/cloud.ts).
