@@ -81,17 +81,6 @@ export const ArrowIcon = () => (
   </svg>
 );
 
-/** The verse in English, with the card's word in color, where the English has a word for it. */
-function VerseEnglish({ word }: { word: LearnedWord }) {
-  const said = word.verse.words.find((w) => w.hebrew === word.hebrew)?.meaning || word.meaning;
-  const parts = word.verse.english.split(new RegExp(`\\b(${said.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'i'));
-  return (
-    <p className="vocab-verse-english">
-      "{parts.map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}"
-    </p>
-  );
-}
-
 interface CardProps {
   word: LearnedWord;
   level: Level;
@@ -133,7 +122,6 @@ export function VocabCard({ word, level, due, size = 'long', note = true, onLess
       {size === 'long' && (
         <div className="vocab-card-verse">
           <GlossedVerse verse={word.verse} mark={word.hebrew} />
-          <VerseEnglish word={word} />
           {note && word === ELOHIM && (
             <div className="vocab-card-note">
               <h3>{vocab('good-to-know')}</h3>

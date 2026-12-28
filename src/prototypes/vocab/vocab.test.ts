@@ -57,6 +57,8 @@ describe('vocab prototype: verses', () => {
     for (const w of word.verse.words) expect(w.translit, w.hebrew).toBe(translitOf.get(asInText(w.hebrew)));
     const found = word.verse.words.filter((w) => w.hebrew === word.hebrew);
     expect(found.length).toBeGreaterThan(0);
+    // The word has its English in the sentence too, for the card to show in blue.
+    expect(word.verse.english.some((piece) => piece.word !== null && word.verse.words[piece.word].hebrew === word.hebrew)).toBe(true);
     // Asked for by its meaning, so nothing else in the verse can mean the same.
     const senses = [word.meaning, ...found.map((w) => w.meaning)];
     expect(word.verse.words.filter((w) => senses.includes(w.meaning))).toEqual(found);
