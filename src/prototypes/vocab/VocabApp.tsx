@@ -84,14 +84,15 @@ export default function VocabApp() {
 
   const home = () => go(BASE);
   const screen = path.slice(BASE.length + 1);
-  // Esc leaves, as everywhere in the app.
+  // Esc leaves, as everywhere in the app. With a word's card open it only closes the card, which the dialog does itself.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !(e.target instanceof HTMLTextAreaElement)) go(BASE);
+      if (e.key !== 'Escape' || e.target instanceof HTMLTextAreaElement || document.querySelector('dialog[open]')) return;
+      if (path !== BASE) go(BASE);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go]);
+  }, [go, path]);
   useEffect(() => {
     document.title = 'Vocab prototype';
   }, []);
@@ -319,6 +320,8 @@ function LessonNav({ onBack, onNext, next, hint }: { onBack: () => void; onNext:
 
 /** Step 1: BibleProject's video (Video.tsx). */
 function Watch({ watched, onWatched, onBack, onNext }: { watched: boolean; onWatched: () => void; onBack: () => void; onNext: () => void }) {
+  /** The video can't be played here, so it can't be what the way on waits for. */
+  const [unplayable, setUnplayable] = useState(false);
   return (
     <div className="lesson vocab-lesson" data-testid="vocab-watch">
       <LessonTop step={1} />
@@ -329,8 +332,8 @@ function Watch({ watched, onWatched, onBack, onNext }: { watched: boolean; onWat
         <SayPill word={ELOHIM} />
       </div>
       <Markdown copy={elohim(null)} className="prose" />
-      <Video video={ELOHIM_VIDEO} credit={elohim('Video credit')} about={elohim('Video about')} description={elohim('Video description')} onEnd={onWatched} />
-      <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" hint={!watched && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
+      <Video video={ELOHIM_VIDEO} credit={elohim('Video credit')} about={elohim('Video about')} description={elohim('Video description')} onEnd={onWatched} onUnplayable={() => setUnplayable(true)} />
+      <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" hint={!watched && !unplayable && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
     </div>
   );
 }
