@@ -134,6 +134,7 @@ describe('upTargets', () => {
     expect(upTargets({ name: 'legacy' })).toEqual([{ name: 'home' }]);
     expect(upTargets({ name: 'vocab', screen: '' })).toEqual([{ name: 'home' }]);
     expect(upTargets({ name: 'vocab', screen: 'review' })).toEqual([{ name: 'vocab', screen: '' }, { name: 'home' }]);
+    expect(upTargets({ name: 'vocab', screen: 'verse' })).toEqual([{ name: 'home' }, { name: 'vocab', screen: '' }]);
     expect(upTargets({ name: 'deck', deckId: 'letters', group: null })).toEqual([{ name: 'legacy' }]);
   });
 
