@@ -12,7 +12,7 @@ import { Markdown, RichText } from '../copy/Markdown';
 import { progressThrough, RETRY_GAP } from '../engine/lessons';
 import { advanceSplit, isDoubled, isHardened, isVocal, startSplitPractice, type DoubledQuestion, type ShevaQuestion, type SplitWord } from '../engine/syllables';
 import { AnswerOption, FeedbackSheet, optionState, Question, QuestionRun } from './Question';
-import { isTypingTarget } from './StudySession';
+import { isTypingTarget } from './keys';
 import { ownKey, SplitReads } from './SyllableSplit';
 import { feedbackHead } from './TranslitAnswer';
 
