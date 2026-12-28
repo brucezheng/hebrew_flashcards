@@ -36,6 +36,7 @@ import { protoCopy } from './copy';
 import { Questions } from './Practice';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
+import { CollectPanel } from './CollectPanel';
 import { DAY_ONE, dayVerse } from './dayVerse';
 import { collect, dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
 import { SayPill, TranslitShown, useTranslitShown } from './translit';
@@ -108,7 +109,12 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld }: Voca
   const home = () => go(BASE);
   // The verse of the day is full screen, and its last page keeps the top bar back until its last step, What's next.
   const [verseBar, setVerseBar] = useState(false);
-  useEffect(() => setVerseBar(false), [screen]);
+  /** How many times the debug panel has skipped to the verse's word: each starts the verse again from there. */
+  const [skips, setSkips] = useState(0);
+  useEffect(() => {
+    setVerseBar(false);
+    setSkips(0);
+  }, [screen]);
   const held = screen === 'verse' && !verseBar;
   useEffect(() => {
     onHeld(held);
@@ -125,7 +131,7 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld }: Voca
   /** Goes to the lesson on a word. Only elohim has one so far. */
   const lessonOf = (id: string) => (id === ELOHIM.id ? () => go(lesson) : undefined);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={home} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onWhatsNext={() => setVerseBar(true)} />;
+  if (screen === 'verse') shown = <VerseOfTheDay key={skips} atWord={skips > 0} day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={home} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onWhatsNext={() => setVerseBar(true)} />;
   else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
   else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} due={back} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
@@ -180,7 +186,17 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld }: Voca
             {every ? 'Showing every word' : 'Show every word'}
           </button>
         ) : (
-          <StagePicker stage={state.stage} onChange={setStage} className="dev-chip" />
+          <>
+            {screen === 'verse' && (
+              <CollectPanel
+                onSkip={() => {
+                  setVerseBar(false);
+                  setSkips((n) => n + 1);
+                }}
+              />
+            )}
+            <StagePicker stage={state.stage} onChange={setStage} className="dev-chip" />
+          </>
         )}
       </DevChips>
     </>
