@@ -7,7 +7,7 @@
 //          brief    only the word and what it means, at the end of its lesson
 //   WordTile         a tile in a grid (WordGrid). Tapping it opens the whole
 //                    card over the page.
-// Every state of them is at /prototype/vocab/cards.
+// Every state of them is at /vocab/cards.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { He } from '../../components/Hebrew';

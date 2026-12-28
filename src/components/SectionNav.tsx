@@ -1,4 +1,5 @@
-// The top bar's links to the app's sections: Lessons, and Practice once the
+// The top bar's links to the app's sections: Lessons; Vocab, the learner's words,
+// where there is one (dev tools builds only, for now); and Practice once the
 // learner has unlocked a practice (unlockedPractices). Each has an icon, and on a narrow screen the icon is all that shows (the name is
 // still there for screen readers), so the bar never needs a menu.
 //
@@ -10,7 +11,7 @@ import { ui } from '../copy/content';
 import { Link } from '../router/router';
 import type { Route } from '../router/routes';
 
-type Section = 'lessons' | 'practice';
+type Section = 'lessons' | 'vocab' | 'practice';
 
 /**
  * The flashcard decks from an earlier version of the app aren't one of these:
@@ -19,6 +20,7 @@ type Section = 'lessons' | 'practice';
  */
 const SECTIONS: { id: Section; route: Route; label: () => string; icon: ReactNode }[] = [
   { id: 'lessons', route: { name: 'lessons' }, label: () => ui('nav.lessons').text.trim(), icon: <BookIcon /> },
+  { id: 'vocab', route: { name: 'vocab', screen: '' }, label: () => ui('nav.vocab').text.trim(), icon: <CardsIcon /> },
   { id: 'practice', route: { name: 'practice' }, label: () => ui('nav.practice').text.trim(), icon: <TargetIcon /> },
 ];
 
@@ -32,15 +34,21 @@ const SECTIONS: { id: Section; route: Route; label: () => string; icon: ReactNod
 function sectionOf(route: Route): Section | null {
   if (route.name === 'lessons') return 'lessons';
   if (route.name === 'practice') return 'practice';
+  // Its own tab only, as with Lessons: a word lesson or a review is a screen of its own.
+  if (route.name === 'vocab' && !route.screen) return 'vocab';
   return null;
 }
 
-/** `practice`: whether to show Practice, which is there once a practice is unlocked. */
-export function SectionNav({ route, practice }: { route: Route; practice: boolean }) {
+/**
+ * `vocab`: whether to show Vocab, which is in dev tools builds only for now.
+ * `practice`: whether to show Practice, which is there once a practice is unlocked.
+ */
+export function SectionNav({ route, vocab, practice }: { route: Route; vocab: boolean; practice: boolean }) {
   const here = sectionOf(route);
+  const shown = { lessons: true, vocab, practice };
   return (
     <nav className="section-nav">
-      {SECTIONS.filter((s) => s.id !== 'practice' || practice).map((s) => {
+      {SECTIONS.filter((s) => shown[s.id]).map((s) => {
         const on = here === s.id;
         return (
           <Link key={s.id} to={s.route} up className={`section-link${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>
@@ -59,6 +67,16 @@ function BookIcon() {
     <svg className="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2Z" />
       <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7Z" />
+    </svg>
+  );
+}
+
+/** Two word cards, one behind the other: the learner's words. */
+function CardsIcon() {
+  return (
+    <svg className="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="3" y="7" width="13" height="14" rx="2" />
+      <path d="M8 3h11a2 2 0 0 1 2 2v12" />
     </svg>
   );
 }

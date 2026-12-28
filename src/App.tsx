@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from './audio/speaker';
 import { useSpeaker } from './audio/useSpeaker';
 import { cloud } from './cloud/cloud';
@@ -37,6 +37,13 @@ import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/s
 import { mergeRemote } from './engine/sync';
 import type { SessionDetails } from './components/LessonScreen';
 
+// The Vocab tab (src/prototypes/vocab/), in `npm run dev` and the PR previews
+// only while it's a prototype. Written out here rather than imported (DEV_TOOLS
+// in DevChips.tsx), so the build can see it's false in production and leave
+// Vocab out of the bundle altogether, as main.tsx does for the lesson review.
+const VocabApp =
+  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./prototypes/vocab/VocabApp')) : null;
+
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
   const sections = useMemo(() => buildCourse(course, courseLetters, vowels), []);
@@ -47,13 +54,17 @@ export function App() {
   const known = useMemo<Known>(() => {
     const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
     const deckGroups = new Map(decks.map((d) => [d.id, d.groups.map((g) => g.key)]));
-    return { lessonPages: (id) => lessonPages.get(id), deckGroups: (id) => deckGroups.get(id) };
+    return { lessonPages: (id) => lessonPages.get(id), deckGroups: (id) => deckGroups.get(id), vocab: !!VocabApp };
   }, [allLessons, decks]);
   const router = useRouter(known);
   const { route, navigate, up } = router;
   // Up a level from a screen's own Home button. Not `up` itself: a click handler
   // would pass it the click event, which it would take for the screen to go to.
   const exit = useCallback(() => up(), [up]);
+  /** To another of Vocab's screens, by its path (/vocab/review). */
+  const goVocab = useCallback((to: string) => navigate({ name: 'vocab', screen: to.replace(/^\/vocab\/?/, '') }), [navigate]);
+  /** Whether Vocab has the top bar held back, for the verse of the day's full screen. */
+  const [barHeld, setBarHeld] = useState(false);
   const run = router.state.run ?? 0;
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
@@ -316,6 +327,8 @@ export function App() {
         ? ui('nav.lessons').text.trim()
         : route.name === 'practice'
           ? ui('title.practice').text.trim()
+          : route.name === 'vocab'
+          ? ui('title.vocab').text.trim()
           : route.name === 'reference'
           ? ui('title.reference').text.trim()
           : route.name === 'streak'
@@ -339,18 +352,18 @@ export function App() {
     );
   }
 
-  const home = route.name === 'home' || route.name === 'lessons' || route.name === 'practice' || route.name === 'reference';
+  const home = route.name === 'home' || route.name === 'lessons' || route.name === 'vocab' || route.name === 'practice' || route.name === 'reference';
   return (
     <RouterProvider router={router}>
-      <div className="app">
-        <header className="top">
+      <div className={`app${route.name === 'vocab' ? ' vocab' : ''}`}>
+        <header className="top" data-held={(route.name === 'vocab' && barHeld) || undefined}>
           <Link to={{ name: 'home' }} up className="brand" aria-label={appName}>
             <span lang="he" dir="rtl" className="he">
               עִבְרִית
             </span>{' '}
             <span className="brand-text">{appName}</span>
           </Link>
-          <SectionNav route={route} practice={practices.length > 0} />
+          <SectionNav route={route} vocab={!!VocabApp} practice={practices.length > 0} />
           <div className="top-actions">
             <StreakBadge state={streak} flares={flares} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
@@ -364,7 +377,7 @@ export function App() {
               apps are silent too, your computer's audio output is stuck; restarting the browser or computer usually fixes it.
             </p>
           )}
-          {/* On Home, Lessons and Practice too, not only Reference, since that's where most of the audio is. */}
+          {/* On Home, Lessons, Vocab and Practice too, not only Reference, since that's where most of the audio is. */}
           {(home || route.name === 'legacy') && speakerState.noVoice && (
             <div className="notice" role="status" data-testid="no-voice">
               <Markdown copy={ui('speech.no-voice')} />
@@ -404,6 +417,12 @@ export function App() {
               rounds={practice}
               together={together}
             />
+          )}
+
+          {route.name === 'vocab' && VocabApp && (
+            <Suspense>
+              <VocabApp screen={route.screen} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} />
+            </Suspense>
           )}
 
           {route.name === 'reference' && <Reference tab={route.tab} />}
@@ -491,7 +510,8 @@ export function App() {
           )}
 
         </main>
-        <DevChips />
+        {/* Vocab has its own, with its own chips first. */}
+        {route.name !== 'vocab' && <DevChips />}
       </div>
     </RouterProvider>
   );

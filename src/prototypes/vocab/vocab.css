@@ -1,22 +1,5 @@
 /* The vocab prototype (VocabApp.tsx). Dev tools only. */
 
-.vocab-tag {
-  padding: 0.05rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--muted);
-  margin-inline-start: 0.3rem;
-}
-
-.vocab-exit {
-  align-self: center;
-  margin-inline-start: auto;
-  font-size: 0.85rem;
-  color: var(--accent);
-}
-
 /* A small heading over what it names: a card's kind, a count. */
 .vocab-label {
   font-size: 0.8rem;
@@ -619,6 +602,90 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--muted);
+}
+
+/* ---------- Dev tools' "Show every word" (Every in VocabApp.tsx) ---------- */
+
+.vocab-every {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--line);
+}
+
+.vocab-every-note {
+  margin: 0 0 1rem;
+}
+
+.vocab-every-lessons {
+  display: grid;
+  /* Not wider than the page: a long meaning wraps instead. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.vocab-every-lesson {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.vocab-every-lesson:hover {
+  border-color: var(--accent);
+}
+
+.vocab-every-lesson-n {
+  flex: none;
+  min-width: 1.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+
+.vocab-every-lesson-he {
+  flex: none;
+  font-size: 1.5rem;
+  line-height: 1.5;
+}
+
+.vocab-every-lesson-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.vocab-every-lesson-translit {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.vocab-every-lesson-go {
+  flex: none;
+  display: grid;
+  color: var(--accent);
+}
+
+/* On a phone, the meter's dots without its name (still read out), so the meaning has the room. */
+@media (max-width: 480px) {
+  .vocab-every-lesson .vocab-meter-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .vocab-controls {
@@ -1661,7 +1728,7 @@
   animation: votd-fade 0.6s 0.8s ease-out backwards;
 }
 
-/* The prototype's header, which the full screen hid, comes back with What's next. */
+/* The app's top bar, which the full screen hid, comes back with What's next. */
 .vocab .top {
   transition: opacity 0.8s ease-out;
 }

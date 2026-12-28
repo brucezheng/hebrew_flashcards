@@ -4,6 +4,7 @@ import { resolveRoute, routePath, upTargets, type Known, type Route } from './ro
 const known: Known = {
   lessonPages: (id) => ({ welcome: 4, 'alphabet-1': 6, 'sight-reading-letters': 1 })[id],
   deckGroups: (id) => ({ letters: [], 'verbs:qal.perf': ['קטל', 'שמר'], nouns: [] })[id],
+  vocab: true,
 };
 
 /** Resolve a URL as the browser splits it. */
@@ -17,6 +18,8 @@ describe('routePath and resolveRoute', () => {
     { name: 'home' },
     { name: 'lessons' },
     { name: 'practice' },
+    { name: 'vocab', screen: '' },
+    { name: 'vocab', screen: 'elohim/card' },
     { name: 'reference', tab: 'alphabet' },
     { name: 'reference', tab: 'verbs' },
     { name: 'streak' },
@@ -39,6 +42,8 @@ describe('routePath and resolveRoute', () => {
       '/',
       '/lessons',
       '/practice',
+      '/vocab',
+      '/vocab/elohim/card',
       '/reference',
       '/reference/verbs',
       '/streak',
@@ -100,6 +105,13 @@ describe('resolveRoute: addresses that name nothing real', () => {
     expect(at('/nowhere/at/all')).toEqual({ name: 'home' });
   });
 
+  it('sends Vocab home where there is no Vocab section (the live site, for now)', () => {
+    const live = (url: string) => resolveRoute(url, '', { ...known, vocab: false });
+    expect(live('/vocab')).toEqual({ name: 'home' });
+    expect(live('/vocab/elohim')).toEqual({ name: 'home' });
+    expect(routePath(at('/vocab/'))).toBe('/vocab');
+  });
+
   it('tidies trailing slashes and index.html', () => {
     expect(routePath(at('/legacy/'))).toBe('/legacy');
     expect(routePath(at('/lessons/'))).toBe('/lessons');
@@ -120,6 +132,8 @@ describe('upTargets', () => {
     expect(upTargets({ name: 'practice' })).toEqual([{ name: 'home' }]);
     expect(upTargets({ name: 'reference', tab: 'nouns' })).toEqual([{ name: 'home' }]);
     expect(upTargets({ name: 'legacy' })).toEqual([{ name: 'home' }]);
+    expect(upTargets({ name: 'vocab', screen: '' })).toEqual([{ name: 'home' }]);
+    expect(upTargets({ name: 'vocab', screen: 'review' })).toEqual([{ name: 'vocab', screen: '' }, { name: 'home' }]);
     expect(upTargets({ name: 'deck', deckId: 'letters', group: null })).toEqual([{ name: 'legacy' }]);
   });
 

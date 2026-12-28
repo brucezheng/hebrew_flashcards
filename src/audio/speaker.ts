@@ -176,9 +176,10 @@ export class Speaker {
    * Say a text, following its recording: `onTime` gets how far into it playback
    * is, in seconds, every frame, then null once it has ended, stopped part way or
    * anything else is played. Speech synthesis has no such time, so it only gets
-   * the null, at once, also when it takes over from a file that won't play.
+   * the null, at once, also when it takes over from a file that won't play. With
+   * `onFileFail`, a file that won't play calls that instead, and nothing is spoken.
    */
-  speakTimed(text: string, onTime: (seconds: number | null) => void): void {
+  speakTimed(text: string, onTime: (seconds: number | null) => void, onFileFail?: () => void): void {
     this.endSequence();
     let ended = false;
     const end = () => {
@@ -188,8 +189,21 @@ export class Speaker {
       onTime(null);
     };
     this.sequenceEnd = end;
-    this.say(text, end);
+    this.say(
+      text,
+      end,
+      onFileFail &&
+        (() => {
+          ended = true;
+          if (this.sequenceEnd === end) this.sequenceEnd = null;
+          onFileFail();
+        }),
+    );
     const audio = this.audio;
+    // In a tab that's out of sight no frames come, but the recording plays on and still says how far it is.
+    audio?.addEventListener('timeupdate', () => {
+      if (!ended && this.audio === audio && !audio.paused) onTime(audio.currentTime);
+    });
     const tick = () => {
       if (ended) return;
       // Paused from outside the app (a phone call, a media key): no `ended` is coming.
@@ -212,8 +226,8 @@ export class Speaker {
     end?.();
   }
 
-  /** Say one text, cancelling whatever was playing. `onEnd` runs once when it has ended, failed or couldn't play, unless something else was played first. */
-  private say(text: string, onEnd?: () => void): void {
+  /** Say one text, cancelling whatever was playing. `onEnd` runs once when it has ended, failed or couldn't play, unless something else was played first. `onFileFail` runs in place of speech when its file won't play. */
+  private say(text: string, onEnd?: () => void, onFileFail?: () => void): void {
     const key = nfc(text);
     const wasBusy = this.halt();
     const gen = this.generation;
@@ -226,7 +240,7 @@ export class Speaker {
     this.record('request', key);
     const sound = this.sounds.get(text);
     const file = sound ?? this.manifest.get(key);
-    if (file) this.playFile(file, key, gen, wasBusy, finish, !sound);
+    if (file) this.playFile(file, key, gen, wasBusy, finish, !sound, onFileFail);
     else this.speakTts(key, gen, wasBusy, 0, finish);
   }
 
@@ -248,8 +262,8 @@ export class Speaker {
     return busy;
   }
 
-  /** `speakable`: whether `text` can be spoken instead if the file fails. */
-  private playFile(file: string, text: string, gen: number, wasBusy: boolean, finish: () => void, speakable = true): void {
+  /** `speakable`: whether `text` can be spoken instead if the file fails. `onFileFail`: what to do then, instead of either. */
+  private playFile(file: string, text: string, gen: number, wasBusy: boolean, finish: () => void, speakable = true, onFileFail?: () => void): void {
     this.record('file', text, file);
     const audio = new Audio(`${import.meta.env.BASE_URL}audio/${file}`);
     this.audio = audio;
@@ -259,6 +273,11 @@ export class Speaker {
       if (fellBack || gen !== this.generation) return;
       fellBack = true;
       this.audio = null;
+      if (onFileFail) {
+        this.record('error', text, `audio file failed (${why})`);
+        onFileFail();
+        return;
+      }
       if (!speakable) {
         this.record('error', text, `audio file failed (${why})`);
         finish();

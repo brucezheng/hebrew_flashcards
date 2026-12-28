@@ -3,6 +3,8 @@
 //
 //   /                               Home: the next lesson and practice (sign-in, when signed out)
 //   /lessons                        The course: every lesson, by section
+//   /vocab                          Vocab: the learner's words, and their word lessons and reviews (dev tools only, for now)
+//   /vocab/:screen…                 One of its screens: a word lesson's parts, a review (src/prototypes/vocab/VocabApp.tsx)
 //   /practice                       Practice: the practices the learner has unlocked
 //   /reference, /reference/:tab     Reference (Alphabet, or another table). Not in the top bar.
 //   /streak                         The streak: today's fire, the longest streak, recent weeks. From the streak flame.
@@ -24,6 +26,8 @@ export type Route =
   | { name: 'home' }
   | { name: 'lessons' }
   | { name: 'practice' }
+  /** `screen`: the path after /vocab/, which the Vocab section reads itself; '' for the tab. */
+  | { name: 'vocab'; screen: string }
   | { name: 'reference'; tab: ReferenceTab }
   | { name: 'streak' }
   | { name: 'legacy' }
@@ -38,11 +42,14 @@ export interface Known {
   lessonPages(id: string): number | undefined;
   /** A deck's drill groups, or undefined if there's no such deck. */
   deckGroups(id: string): readonly string[] | undefined;
+  /** Whether there's a Vocab section: in `npm run dev` and the PR previews only, for now. */
+  vocab?: boolean;
 }
 
 const HOME: Route = { name: 'home' };
 const LESSONS: Route = { name: 'lessons' };
 const PRACTICE: Route = { name: 'practice' };
+const VOCAB: Route = { name: 'vocab', screen: '' };
 
 // Colons are fine in a path, and deck IDs have them (verbs:qal.perf).
 const segment = (s: string) => encodeURIComponent(s).replaceAll('%3A', ':');
@@ -57,6 +64,8 @@ export function routePath(route: Route): string {
       return '/lessons';
     case 'practice':
       return '/practice';
+    case 'vocab':
+      return route.screen ? `/vocab/${route.screen.split('/').map(segment).join('/')}` : '/vocab';
     case 'reference':
       return route.tab === 'alphabet' ? '/reference' : `/reference/${route.tab}`;
     case 'streak':
@@ -96,6 +105,8 @@ export function resolveRoute(pathname: string, search: string, known: Known): Ro
   if (!first) return HOME;
 
   if (first === 'practice') return PRACTICE;
+
+  if (first === 'vocab') return known.vocab ? { name: 'vocab', screen: [second, third, ...rest].filter((s) => s !== undefined).join('/') } : HOME;
 
   if (first === 'streak') return { name: 'streak' };
 
@@ -143,6 +154,8 @@ export function upTargets(route: Route): Route[] {
     case 'streak':
     case 'legacy':
       return [HOME];
+    case 'vocab':
+      return route.screen ? [VOCAB, HOME] : [HOME];
     case 'lesson':
       return [LESSONS, HOME, PRACTICE];
     case 'deck':

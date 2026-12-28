@@ -4,6 +4,10 @@ The words on the vocab prototype's screens (src/prototypes/vocab/). Only `npm ru
 
 Your words
 
+## every
+
+Every word and word lesson, whatever you've learned. Only dev tools show this.
+
 ## soonest-first
 
 soonest first

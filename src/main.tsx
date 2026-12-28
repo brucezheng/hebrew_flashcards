@@ -19,20 +19,16 @@ const ReviewApp =
   import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./review/ReviewApp')) : null;
 const reviewing = ReviewApp && /^\/review(\/|$)/.test(window.location.pathname);
 
-// The vocab prototype (src/prototypes/vocab/), in the same builds only.
-const VocabApp =
-  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./prototypes/vocab/VocabApp')) : null;
-const vocab = VocabApp && /^\/prototype\/vocab(\/|$)/.test(window.location.pathname);
+// The vocab prototype's old addresses: it's the Vocab tab now, at /vocab.
+if ((import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true') && /^\/prototype\/vocab(\/|$)/.test(window.location.pathname)) {
+  window.history.replaceState(null, '', window.location.pathname.replace(/^\/prototype/, ''));
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {ReviewApp && reviewing ? (
       <Suspense>
         <ReviewApp />
-      </Suspense>
-    ) : VocabApp && vocab ? (
-      <Suspense>
-        <VocabApp />
       </Suspense>
     ) : (
       <App />

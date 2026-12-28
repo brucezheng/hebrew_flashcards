@@ -116,13 +116,13 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
   const lastMiss = [...misses].at(-1);
   /** From Look closer on, it's about the word: Play again and the button itself are gone for good. */
   const closer = sheet || right;
-  /** On a short window the card can grow past the bottom with its feedback: once it has (0.35s in vocab.css), it's scrolled into view. */
+  /** On a short window the sheet can come up past the bottom, or grow past it with its feedback: once it has (0.6s and 0.35s in vocab.css), it's scrolled into view. */
   const sheetBox = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (misses.size === 0) return;
-    const timer = window.setTimeout(() => sheetBox.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' }), 370);
+    if (!sheet) return;
+    const timer = window.setTimeout(() => sheetBox.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' }), misses.size === 0 ? 620 : 370);
     return () => window.clearTimeout(timer);
-  }, [misses]);
+  }, [sheet, misses]);
   /** Whether the right pick has brought up the word's card. */
   const [card, setCard] = useState(false);
   /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
@@ -168,7 +168,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
    * Another is no miss to count: it's said, so they hear how it differs, and they pick again.
    */
   const pick = (i: number) => {
-    if (!sheet || right) return;
+    if (!sheet || right || misses.has(i)) return;
     speaker.speak(line.words[i].item.word);
     if (i !== chosen) return void setMisses((m) => new Set(m).add(i));
     setRight(true);
@@ -188,9 +188,11 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
     setEnding('put-away');
   };
 
+  const hear = (words: number[]) => setHeard((h) => (words.every((i) => h.has(i)) ? h : new Set([...h, ...words])));
+  /** The verse has got to a word: that one and all before it are heard, as one can go by between two updates. */
   const onWord = (i: number | null) => {
     setSaying(i);
-    if (i !== null) setHeard((h) => (h.has(i) ? h : new Set(h).add(i)));
+    if (i !== null) hear(line.words.map((_, k) => k).slice(0, i + 1));
   };
   const play = () => {
     if (!ready || ending !== 'no') return;
@@ -198,7 +200,11 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
     sayLine(line, whole, onWord);
   };
   /** A word on its own: said, and filled in. */
-  const tap = (i: number) => ready && speaker.speakEach([line.words[i].item.word], (s) => onWord(s === null ? null : i));
+  const tap = (i: number) => {
+    if (!ready) return;
+    speaker.speakEach([line.words[i].item.word], (s) => setSaying(s === null ? null : i));
+    hear([i]);
+  };
   /** What → does: whatever the main button on screen does. */
   const forward = () => {
     if (ending !== 'no') return;
@@ -208,7 +214,8 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
     else if (sheet) return;
     else if (lit) openSheet();
     else if (done) light();
-    else if (!playing) play();
+    // Not in the beat after the verse, before Next is there.
+    else if (!playing && !isDay) play();
   };
 
   useEffect(() => {
@@ -490,7 +497,7 @@ function VerseComplete({ reference, word, onLearn, onWhatsNext }: { reference: s
               <span className="home-card-go">{copy('lesson-go')} →</span>
             </a>
             {word && (
-              <a className="home-card" href={`/prototype/vocab/${word.id}`} onClick={toLesson} data-testid="votd-learn">
+              <a className="home-card" href={`/vocab/${word.id}`} onClick={toLesson} data-testid="votd-learn">
                 <span className="home-card-label">{copy('word-label')}</span>
                 <span className="home-card-title">
                   <He>{word.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{word.translit}</span>}

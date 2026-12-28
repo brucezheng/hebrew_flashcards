@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import manifest from '../../../public/audio/manifest.json';
 import { PHRASE_VERSES } from '../../data/phrases';
 import { nfc } from '../../engine/hebrew';
@@ -14,7 +14,8 @@ import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
 import { verseWordAt } from '../../audio/verseTimes';
 import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
-import { dayVerse, DAY_ONE, stopAt } from './dayVerse';
+import { dayVerse, DAY_ONE, sayLine, stopAt } from './dayVerse';
+import { speaker } from '../../audio/speaker';
 import verseTimes from '../../data/verseTimes.json';
 
 const NOW = new Date(2026, 11, 27, 11).getTime();
@@ -189,6 +190,49 @@ describe('vocab prototype: verse of the day', () => {
     expect(stop).toBeGreaterThan(starts[line.words.length - 1]);
     expect(stop).toBeLessThan(starts[line.words.length]);
     expect(stopAt(whole, whole.words.length)).toBeNull();
+  });
+
+  describe('said', () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+    const last = line.words.length - 1;
+
+    it('stops where the line ends, with its last word heard even if time jumped there', () => {
+      const heard: (number | null)[] = [];
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
+      const stop = vi.spyOn(speaker, 'stop').mockReturnValue(true);
+      vi.spyOn(speaker, 'speakTimed').mockImplementation((_, onTime) => {
+        onTime(0);
+        onTime(stopAt(whole, line.words.length)! + 0.1);
+      });
+      sayLine(line, whole, (i) => heard.push(i));
+      expect(heard).toEqual([0, last]);
+      expect(stop).toHaveBeenCalled();
+    });
+
+    it("goes word by word to the end when the recording won't play and there's no voice", async () => {
+      const heard: (number | null)[] = [];
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
+      vi.spyOn(speaker, 'speakTimed').mockImplementation((_, __, onFileFail) => onFileFail!());
+      sayLine(line, whole, (i) => heard.push(i));
+      await vi.runAllTimersAsync();
+      expect(heard).toEqual([...line.words.keys(), null]);
+    });
+
+    it('gets to the last word when the voice breaks part way', () => {
+      const heard: (number | null)[] = [];
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(false);
+      vi.spyOn(speaker, 'speakEach').mockImplementation((_, onStep) => {
+        onStep(0);
+        speaker.failures++;
+        onStep(null);
+      });
+      sayLine(line, whole, (i) => heard.push(i));
+      expect(heard).toEqual([0, last, null]);
+    });
   });
 
   it("teaches a word that's in it and has a word lesson", () => {
