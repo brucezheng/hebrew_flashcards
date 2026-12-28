@@ -48,6 +48,9 @@ const VocabApp =
 /** What there is to do in Vocab, for What's next at the end of a lesson or practice. */
 const loadVocabNext =
   import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? () => import('./prototypes/vocab/next') : null;
+/** The verse of the day's card on Home, which opens it (at /vocab/verse). In the same builds only. */
+const VerseCard =
+  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./prototypes/vocab/VerseCard')) : null;
 
 export function App() {
   const decks = useMemo(() => buildDecks(content), []);
@@ -403,6 +406,13 @@ export function App() {
               practice={homePractice}
               done={lessons}
               rounds={practice}
+              verse={
+                VerseCard && (
+                  <Suspense>
+                    <VerseCard />
+                  </Suspense>
+                )
+              }
             />
           )}
 
@@ -434,7 +444,7 @@ export function App() {
 
           {route.name === 'vocab' && VocabApp && (
             <Suspense>
-              <VocabApp screen={route.screen} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} />
+              <VocabApp screen={route.screen} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} />
             </Suspense>
           )}
 

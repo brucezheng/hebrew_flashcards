@@ -1,7 +1,5 @@
 # Ki
 
-כִּי `ki` is a little word that links one idea to the next. You've already seen it: every time God sees that his work is good.
-
 ## Card note
 
 English needs different words for it: "that" here, "because" when it gives a reason, and sometimes "when".

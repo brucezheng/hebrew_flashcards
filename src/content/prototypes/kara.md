@@ -1,7 +1,5 @@
 # Kara
 
-קָרָא `kara` means "he called": calling out, calling someone over, or calling something by its name. In Genesis 1, God names what he makes, and this is the word for it.
-
 ## Card note
 
 The verse starts with וַיִּקְרָא `vayikra` "and he called". That's the same verb, in the form the Bible tells its stories in. Then comes the plain קָרָא, the form you're learning.

@@ -70,7 +70,7 @@ Verse of the day
 
 ## next-verse-go
 
-Listen
+Start
 
 ## next-review-label
 

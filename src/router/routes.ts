@@ -155,7 +155,8 @@ export function upTargets(route: Route): Route[] {
     case 'legacy':
       return [HOME];
     case 'vocab':
-      return route.screen ? [VOCAB, HOME] : [HOME];
+      // The verse of the day opens from Home, and the rest from Vocab.
+      return route.screen === 'verse' ? [HOME, VOCAB] : route.screen ? [VOCAB, HOME] : [HOME];
     case 'lesson':
       return [LESSONS, HOME, PRACTICE];
     case 'deck':

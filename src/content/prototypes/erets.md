@@ -1,7 +1,5 @@
 # Erets
 
-אֶרֶץ `erets` is the ground under your feet, a whole country, or all the earth. It's the last word of the Bible's very first verse. The video is just a minute long.
-
 ## Video description
 
 `erets`, the Hebrew word for land or earth, appears throughout the Bible as the realm that exists between the heavens above and the chaotic waters below.

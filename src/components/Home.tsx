@@ -19,15 +19,18 @@ interface Props {
   done: LessonProgress;
   /** Rounds done in lessons meant to be repeated. */
   rounds: PracticeProgress;
+  /** The verse of the day's card, first (dev tools builds only, for now: src/prototypes/vocab/VerseCard.tsx). */
+  verse?: ReactNode;
 }
 
-export function Home({ sections, next, practice, done, rounds }: Props) {
+export function Home({ sections, next, practice, done, rounds, verse }: Props) {
   const started = Object.keys(done).length > 0;
   const roundsOf = (lesson: Lesson) => rounds[lesson.id]?.rounds ?? 0;
   return (
     <section className="home" data-testid="home">
       <h2 className="home-title">{started ? 'Pick up where you left off' : "Let's get started"}</h2>
       <div className="home-cards">
+        {verse}
         {!next && (
           <div className="home-card empty" data-testid="home-next">
             <span className="home-card-label">Next lesson</span>

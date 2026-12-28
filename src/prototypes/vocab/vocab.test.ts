@@ -67,7 +67,6 @@ describe('vocab prototype: words', () => {
   });
 
   it.each(LESSONS.map((l) => [l.word.id, l] as const))('has the copy the %s lesson shows', (id, lesson) => {
-    expect(protoCopy(id, null).text.trim()).toBeTruthy();
     for (const section of ['Card note', 'Memory hook']) expect(protoCopy(id, section).text.trim()).toBeTruthy();
     for (const section of ['Video description', 'Video credit', 'Video about']) expect(!!protoCopyIf(id, section), section).toBe(!!lesson.video);
     // A word with no English of its own can't be asked for by its meaning.
