@@ -38,7 +38,7 @@ Today's word
 
 ## ask
 
-Play it, then pick how it sounds.
+Which of these is the pronunciation for this word?
 
 ## pick-miss
 

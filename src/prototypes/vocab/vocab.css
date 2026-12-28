@@ -1285,6 +1285,10 @@ button.vocab-mini {
   .votd-he {
     font-size: clamp(2.4rem, 13vw, 3rem);
   }
+
+  .votd-sheet {
+    padding-block: 1rem 1.25rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
