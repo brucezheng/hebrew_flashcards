@@ -87,8 +87,7 @@ export const VERSE_DIRECTION = {
     { say: 'וַיְהִי־כֵן', how: 'Quiet: it simply happens', speed: -28, pitch: [-0.6, -0.6, -1.4], volume: -6, pause: 0 },
   ],
   'Genesis 1:10': [
-    { say: 'וַיִּקְרָא אֱלֹהִים לַיַּבָּשָׁה', how: 'Builds up to the name', speed: -20, pitch: [0.2, 0.2, -0.8], volume: 2, pause: 200 },
-    { say: 'אֶרֶץ', how: 'The name, with weight', speed: -27, pitch: [0.3, 0.4, -1.2], volume: 8, pause: 380 },
+    { say: 'וַיִּקְרָא אֱלֹהִים לַיַּבָּשָׁה אֶרֶץ', how: 'In one breath, up to the name', speed: -24, pitch: [0.2, 0.3, -1.2], volume: 5, pause: 380 },
     { say: 'וּלְמִקְוֵה הַמַּיִם קָרָא יַמִּים', how: 'The second name, the same way', speed: -27, pitch: [0.3, 0.4, -1.2], volume: 8, pause: 600 },
     { say: 'וַיַּרְא אֱלֹהִים', how: 'Plain telling', speed: -20, pitch: [0, -0.1, -1.4], volume: 0, pause: 280 },
     { say: 'כִּי־טוֹב', how: 'Warm and satisfied', speed: -27, pitch: [0.2, 0.4, -1.2], volume: 5, pause: 0 },
