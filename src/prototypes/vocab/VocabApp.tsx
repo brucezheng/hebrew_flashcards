@@ -5,6 +5,7 @@
 // but a dev chip on Home.
 //
 //   /prototype/vocab                   The learner's words, and what's up for review
+//   /prototype/vocab/verse             The verse of the day, day one, full screen: listen, then a word from it
 //   /prototype/vocab/elohim            The lesson: the video
 //   /prototype/vocab/elohim/card       The word's card
 //   /prototype/vocab/elohim/practice   The questions
@@ -28,7 +29,9 @@ import { loadState } from '../../engine/storage';
 import { protoCopy } from './copy';
 import { Questions } from './Practice';
 import { Review } from './Review';
-import { dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
+import { VerseOfTheDay } from './VerseOfTheDay';
+import { DAY_ONE, dayVerse } from './dayVerse';
+import { collect, dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
 import { SayPill, TranslitShown, useTranslitShown } from './translit';
 import { Video } from './Video';
 import { ArrowIcon, CheckIcon, VocabCard, WordGrid, WordTile } from './VocabCard';
@@ -38,6 +41,7 @@ import './vocab.css';
 const BASE = '/prototype/vocab';
 const vocab = (key: string) => protoCopy('vocab', key);
 const elohim = (key: string | null) => protoCopy('elohim', key);
+const verse = (key: string) => protoCopy('verse', key);
 
 /** Links and Back between the prototype's own screens. */
 function usePath(): [string, (to: string) => void] {
@@ -84,6 +88,9 @@ export default function VocabApp() {
 
   const home = () => go(BASE);
   const screen = path.slice(BASE.length + 1);
+  // The verse of the day is full screen, and its last page keeps the header back until its last step, What's next.
+  const [verseBar, setVerseBar] = useState(false);
+  useEffect(() => setVerseBar(false), [screen]);
   // Esc leaves, as everywhere in the app. With a word's card open it only closes the card, which the dialog does itself.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -106,7 +113,8 @@ export default function VocabApp() {
   /** Goes to the lesson on a word. Only elohim has one so far. */
   const lessonOf = (id: string) => (id === ELOHIM.id ? () => go(lesson) : undefined);
   let shown: ReactNode;
-  if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
+  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={home} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onWhatsNext={() => setVerseBar(true)} />;
+  else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
   else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} due={back} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')
     shown = (
@@ -147,7 +155,7 @@ export default function VocabApp() {
 
   return (
     <div className="app vocab">
-      <header className="top">
+      <header className="top" data-held={(screen === 'verse' && !verseBar) || undefined}>
         <VocabLink to={BASE} go={go} className="brand">
           <He>עִבְרִית</He> <span className="brand-text">Vocab</span>
           <span className="vocab-tag">Prototype</span>
@@ -168,7 +176,7 @@ export default function VocabApp() {
 }
 
 /** The prototype's screens other than its Home, by their address after BASE. */
-const SCREENS = new Set(['elohim', 'elohim/card', 'elohim/practice', 'elohim/done', 'review', 'practice', 'cards']);
+const SCREENS = new Set(['verse', 'elohim', 'elohim/card', 'elohim/practice', 'elohim/done', 'review', 'practice', 'cards']);
 
 /** How far through the course the learner is, for trying the prototype as someone at another point in it. */
 function StagePicker({ stage, onChange, className = '' }: { stage: Stage; onChange: (stage: Stage) => void; className?: string }) {
@@ -209,6 +217,8 @@ function Home({ state, setState, lessonOf, go }: { state: VocabState; setState: 
     .filter(wordById)
     .sort((a, b) => state.words[a].due - state.words[b].due);
   const learned = !!state.words[ELOHIM.id];
+  // Collected words, from the verse of the day, aren't learned yet: they come first, as New.
+  const yours = [...state.collected.filter(wordById), ...mine];
   const translit = useTranslitShown();
   const lesson = (
     <VocabLink to={`${BASE}/${ELOHIM.id}`} go={go} className="vocab-lesson-card">
@@ -217,7 +227,7 @@ function Home({ state, setState, lessonOf, go }: { state: VocabState; setState: 
         <span className="vocab-lesson-card-word">
           <He>{ELOHIM.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{ELOHIM.translit}</span>}
         </span>
-        <span className="vocab-lesson-card-parts">{vocab('lesson-parts').text}</span>
+        <span className="vocab-lesson-card-parts">{vocab(!learned && state.collected.includes(ELOHIM.id) ? 'collected-status' : 'lesson-parts').text}</span>
       </span>
       <span className="vocab-lesson-card-go" aria-hidden="true">
         <ArrowIcon />
@@ -248,22 +258,32 @@ function Home({ state, setState, lessonOf, go }: { state: VocabState; setState: 
   return (
     <div className="home vocab-home" data-testid="vocab-home">
       <h2 className="home-title">{vocab('your-words').text}</h2>
+      <VocabLink to={`${BASE}/verse`} go={go} className="vocab-lesson-card votd-home-card">
+        <span className="vocab-lesson-card-text">
+          <span className="vocab-label">Verse of the day · Day 1</span>
+          <span className="votd-home-card-ref">{dayVerse(DAY_ONE).line.ref}</span>
+          <span className="vocab-lesson-card-parts">{verse('home').text}</span>
+        </span>
+        <span className="vocab-lesson-card-go" aria-hidden="true">
+          <ArrowIcon />
+        </span>
+      </VocabLink>
       {/* Whichever there's something to do in comes first. */}
       <div className="vocab-home-cards">
         {due.length > 0 ? review : lesson}
         {due.length > 0 ? lesson : review}
       </div>
-      {mine.length === 0 ? (
+      {yours.length === 0 ? (
         <Markdown copy={vocab('no-words')} className="muted" />
       ) : (
         <>
           <h3 className="vocab-count">
-            {plural(mine.length, 'word')}
+            {plural(yours.length, 'word')}
             {mine.length > 1 && `, ${vocab('soonest-first').text.trim()}`}
           </h3>
           <WordGrid testId="your-words">
-            {mine.map((id) => (
-              <WordTile key={id} word={wordById(id)!} level={levelOf(state, id)} due={whenDue(state, id, now)} onLesson={lessonOf(id)} />
+            {yours.map((id) => (
+              <WordTile key={id} word={wordById(id)!} level={levelOf(state, id)} due={state.words[id] && whenDue(state, id, now)} onLesson={lessonOf(id)} />
             ))}
           </WordGrid>
         </>

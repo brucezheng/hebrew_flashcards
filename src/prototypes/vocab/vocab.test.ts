@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import manifest from '../../../public/audio/manifest.json';
 import { PHRASE_VERSES } from '../../data/phrases';
 import { nfc } from '../../engine/hebrew';
@@ -9,11 +9,14 @@ import { protoCopy } from './copy';
 import { lessonsIn, buildCourse } from '../../engine/lessons';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
-import { clock, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
+import { clock, collect, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
 import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
 import { verseWordAt } from '../../audio/verseTimes';
-import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, WORDS } from './words';
+import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
+import { dayVerse, DAY_ONE, sayLine, stopAt } from './dayVerse';
+import { speaker } from '../../audio/speaker';
+import verseTimes from '../../data/verseTimes.json';
 
 const NOW = new Date(2026, 11, 27, 11).getTime();
 const later = (state: typeof EMPTY, days: number) => ({ ...state, daysAhead: state.daysAhead + days });
@@ -167,5 +170,96 @@ describe('vocab prototype: review', () => {
     const s = later(learn(EMPTY, ['elohim'], NOW), 2);
     expect(parseVocab(JSON.stringify(s))).toEqual(s);
     expect(new Date(clock(s, NOW)).getDate()).toBe(29);
+  });
+});
+
+describe('vocab prototype: verse of the day', () => {
+  const { line, whole } = dayVerse(DAY_ONE);
+
+  it("is day one's verse, as Reading Practice: Genesis 1 reads it", () => {
+    expect(line.ref).toBe('Genesis 1:3');
+    expect(line.words.map((w) => w.item.word)).toEqual(['וַיֹּאמֶר', 'אֱלֹהִים', 'יְהִי', 'אוֹר'].map(nfc));
+    expect(line.words.every((w) => w.item.translit)).toBe(true);
+    expect(line.english.map((e) => e.text).join(' ')).toBe('And God said, “Let there be light,”');
+  });
+
+  it('plays from the whole verse, stopping in the pause after its first half', () => {
+    expect(Object.keys(manifest).map(nfc)).toContain(nfc(textOf(whole)));
+    const starts = (verseTimes as Record<string, number[]>)[Object.keys(verseTimes).find((k) => nfc(k) === nfc(textOf(whole)))!];
+    const stop = stopAt(whole, line.words.length)!;
+    expect(stop).toBeGreaterThan(starts[line.words.length - 1]);
+    expect(stop).toBeLessThan(starts[line.words.length]);
+    expect(stopAt(whole, whole.words.length)).toBeNull();
+  });
+
+  describe('said', () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+    const last = line.words.length - 1;
+
+    it('stops where the line ends, with its last word heard even if time jumped there', () => {
+      const heard: (number | null)[] = [];
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
+      const stop = vi.spyOn(speaker, 'stop').mockReturnValue(true);
+      vi.spyOn(speaker, 'speakTimed').mockImplementation((_, onTime) => {
+        onTime(0);
+        onTime(stopAt(whole, line.words.length)! + 0.1);
+      });
+      sayLine(line, whole, (i) => heard.push(i));
+      expect(heard).toEqual([0, last]);
+      expect(stop).toHaveBeenCalled();
+    });
+
+    it("goes word by word to the end when the recording won't play and there's no voice", async () => {
+      const heard: (number | null)[] = [];
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
+      vi.spyOn(speaker, 'speakTimed').mockImplementation((_, __, onFileFail) => onFileFail!());
+      sayLine(line, whole, (i) => heard.push(i));
+      await vi.runAllTimersAsync();
+      expect(heard).toEqual([...line.words.keys(), null]);
+    });
+
+    it('gets to the last word when the voice breaks part way', () => {
+      const heard: (number | null)[] = [];
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(false);
+      vi.spyOn(speaker, 'speakEach').mockImplementation((_, onStep) => {
+        onStep(0);
+        speaker.failures++;
+        onStep(null);
+      });
+      sayLine(line, whole, (i) => heard.push(i));
+      expect(heard).toEqual([0, last, null]);
+    });
+  });
+
+  it("teaches a word that's in it and has a word lesson", () => {
+    const word = wordById(DAY_ONE.word)!;
+    expect(line.words.map((w) => w.item.word)).toContain(nfc(word.hebrew));
+  });
+});
+
+describe('vocab prototype: collecting a word', () => {
+  it('only collects it: nothing is learned or due until its lesson', () => {
+    const state = collect(EMPTY, 'elohim');
+    expect(state.collected).toEqual(['elohim']);
+    expect(state.words).toEqual({});
+    expect(dueWords(later(state, 30), NOW)).toEqual([]);
+    expect(collect(state, 'elohim')).toBe(state);
+  });
+
+  it('is learned, and no longer just collected, once its lesson is done', () => {
+    const state = learn(collect(EMPTY, 'elohim'), ['elohim'], NOW);
+    expect(state.collected).toEqual([]);
+    expect(state.words.elohim).toBeDefined();
+    expect(collect(state, 'elohim')).toBe(state);
+  });
+
+  it('keeps what was collected, and loads what was saved before collecting', () => {
+    expect(parseVocab(JSON.stringify(collect(EMPTY, 'elohim'))).collected).toEqual(['elohim']);
+    expect(parseVocab(JSON.stringify({ words: {} })).collected).toEqual([]);
+    expect(parseVocab(JSON.stringify({ collected: ['elohim', 3] })).collected).toEqual(['elohim']);
   });
 });

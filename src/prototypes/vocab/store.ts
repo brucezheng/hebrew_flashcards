@@ -48,9 +48,14 @@ export interface VocabState {
   /** The same for "Skip ahead an hour". */
   hoursAhead: number;
   stage: Stage;
+  /**
+   * Words collected (in the verse of the day) and not learned yet: there to
+   * learn, with their word lesson, but not reviewed until they are (`words`).
+   */
+  collected: string[];
 }
 
-export const EMPTY: VocabState = { words: {}, daysAhead: 0, hoursAhead: 0, stage: 'own' };
+export const EMPTY: VocabState = { words: {}, daysAhead: 0, hoursAhead: 0, stage: 'own', collected: [] };
 
 /** Whether Hebrew shows with its transliteration: until Full Sight Reading is done. `lessons`: the lessons they've really completed. */
 export const needsTranslit = (stage: Stage, lessons: Record<string, unknown>): boolean => (stage === 'own' ? !lessons[READS_AFTER] : stage !== 'reads');
@@ -80,6 +85,7 @@ export function parseVocab(raw: string | null): VocabState {
       daysAhead: ahead(saved?.daysAhead),
       hoursAhead: ahead(saved?.hoursAhead),
       stage: STAGES.find((s) => s === saved?.stage) ?? 'own',
+      collected: Array.isArray(saved?.collected) ? saved.collected.filter((id): id is string => typeof id === 'string') : [],
     };
   } catch {
     return EMPTY;
@@ -103,12 +109,23 @@ function onStep(step: number, now: number): Pick<CardState, 'box' | 'due' | 'upd
   return { box, due: due.getTime(), updatedAt: now };
 }
 
-/** Learned: due tomorrow. A word they already have keeps its schedule. */
+/** Collected: there to learn. A word already collected or learned stays as it is. */
+export function collect(state: VocabState, id: string): VocabState {
+  if (state.words[id] || state.collected.includes(id)) return state;
+  return { ...state, collected: [...state.collected, id] };
+}
+
+/** Learned: due tomorrow, and no longer just collected. A word they already have keeps its schedule. */
 export function learn(state: VocabState, ids: string[], now: number): VocabState {
   const fresh = ids.filter((id) => !state.words[id]);
   if (fresh.length === 0) return state;
   const at = clock(state, now);
-  return { ...state, words: { ...state.words, ...Object.fromEntries(fresh.map((id) => [id, { ...onStep(1, at), reps: 1, lapses: 0 }])) } };
+  return {
+    ...state,
+    words: { ...state.words, ...Object.fromEntries(fresh.map((id) => [id, { ...onStep(1, at), reps: 1, lapses: 0 }])) },
+    // Learned now, not just collected.
+    collected: state.collected.filter((id) => !fresh.includes(id)),
+  };
 }
 
 /**

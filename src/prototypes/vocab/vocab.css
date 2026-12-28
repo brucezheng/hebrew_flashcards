@@ -982,3 +982,785 @@
   font-style: italic;
   color: var(--muted);
 }
+
+/* ---------- Verse of the day (VerseOfTheDay.tsx) ---------- */
+
+/* Full screen, over the prototype's header, and a daybreak: night until the
+   verse has been heard, then day. Its colors are its own, the same in the dark,
+   since the light coming is the point. */
+.votd {
+  --votd-night: #15171a;
+  --votd-paper: #f8f6f1;
+  /* The sun: how wide, and how far up from the bottom its middle is. */
+  --votd-sun-size: 5.5rem;
+  --votd-sun-at: 8.75rem;
+  /* How far the light reaches before it breaks over the page. */
+  --votd-reach: max(14.5rem, 28vh);
+  /* What isn't text over the light (the day's word, Play again) is always on paper. */
+  --ink: #1f1d1a;
+  --muted: #6b665d;
+  --line: #ddd8cd;
+  --bg: #f8f6f1;
+  --surface: #ffffff;
+  --surface-2: #f0ede6;
+  --accent: #2f5d8a;
+  --accent-ink: #ffffff;
+  --good: #2f7a4b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.05);
+  color-scheme: light;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  /* Its one child centered by margin: auto, so a tall one scrolls rather than being cut off at the top. */
+  display: flex;
+  /* Room at the bottom for the sun, and later the day's word. */
+  padding: 4.5rem 1.25rem 19rem;
+  background: var(--votd-night);
+  overflow-y: auto;
+  text-align: center;
+}
+
+/* The light: a circle of paper around the sun, a step wider with each word heard, then the whole page. */
+.votd-light {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--votd-paper);
+  clip-path: circle(
+    calc(var(--votd-sun-size) / 2 + (var(--votd-reach) - var(--votd-sun-size) / 2) * var(--votd-rise)) at 50% calc(100% - var(--votd-sun-at))
+  );
+  transition:
+    clip-path 1.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 1.2s ease-out;
+}
+
+/* No sun until the letters have had the screen to themselves. */
+.votd:not([data-opening='ready']) .votd-light {
+  opacity: 0;
+}
+
+.votd[data-time='day'] .votd-light {
+  clip-path: circle(150vmax at 50% calc(100% - var(--votd-sun-at)));
+}
+
+@keyframes votd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Text that's over the night and the light at once. White in "difference" comes
+   out pale on the night and near black on the paper, so a word stays readable
+   while the edge of the light crosses it. The colors below are picked for what
+   they come out as: --votd-soft is the muted gray, --votd-dim a letter not heard
+   yet, --votd-lit the word being said, gold at night, and --votd-pick the accent by day. */
+.votd-ink {
+  --votd-soft: #b6b2aa;
+  --votd-dim: #a2a09a;
+  --votd-lit: #ffed85;
+  --votd-pick: #c99967;
+  mix-blend-mode: difference;
+  color: #fff;
+}
+
+/* The gold comes out nearly black on the paper, so by day the word being said has a
+   color of its own, which comes out a bright blue. */
+.votd[data-time='day'] .votd-ink {
+  --votd-lit: #d98a1f;
+}
+
+.votd-close {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--votd-soft);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.votd-close:hover {
+  color: #fff;
+}
+
+.votd-day {
+  position: fixed;
+  top: 0.75rem;
+  right: 1.25rem;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 2.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--votd-soft);
+  animation: votd-fade 1.2s ease-out backwards;
+}
+
+.votd-stage {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 52rem;
+}
+
+.votd-ref {
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--votd-soft);
+  /* Where the verse is from waits until it's been heard: there, so nothing moves, but not seen. */
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+
+.votd-ref[data-shown] {
+  opacity: 1;
+}
+
+/* The verse a word at a time, right to left, each word's transliteration under it. */
+.votd-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem clamp(1.1rem, 3vw, 1.8rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Each word comes in after the one before it, settling down into place (the times match VerseOfTheDay.tsx). */
+.votd-word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--votd-dim);
+  transition: color 0.6s;
+  animation: votd-word-in 0.9s calc(var(--votd-i) * 0.38s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes votd-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.9rem);
+  }
+}
+
+.votd-word[data-heard] {
+  color: #fff;
+}
+
+.votd-word[data-state='saying'] {
+  color: var(--votd-lit);
+  transition-duration: 0.2s;
+}
+
+.votd-word[data-state='chosen'] {
+  color: var(--votd-pick);
+}
+
+/* The day's word, picked out: a little larger too. */
+.votd-tap {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.votd-word[data-state='chosen'] .votd-tap {
+  transform: scale(1.1);
+}
+
+.votd-tap {
+  padding: 0 0.1rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+/* The letters, with the same word pointed laid exactly over them, to fade in. */
+.votd-he {
+  display: inline-grid;
+  justify-items: start;
+  /* As large as lets a short verse sit two words to a line on a phone, and on one line on a computer. */
+  font-size: clamp(2.6rem, min(15.4vw, 9.5vh), 5rem);
+  line-height: 1.5;
+}
+
+.votd-letters,
+.votd-pointed {
+  grid-area: 1 / 1;
+}
+
+.votd-pointed {
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out;
+}
+
+.votd-pointed[data-shown] {
+  opacity: 1;
+}
+
+.votd-translit {
+  min-height: 1.5em;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--votd-soft);
+}
+
+.votd-word[data-state] .votd-translit {
+  color: inherit;
+}
+
+.votd-word[data-state='chosen'] .votd-translit {
+  font-weight: 600;
+}
+
+/* Not heard yet: there, so nothing moves when it is, but not seen. */
+.votd-reveal {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.7s ease-out,
+    color 0.6s;
+}
+
+.votd-reveal[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Under the verse, its English. */
+.votd-en {
+  font-family: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  margin: 1.25rem 0 0;
+  font-size: clamp(1.25rem, 5.6vw, 1.5rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.votd-en [data-state='saying'] {
+  color: var(--votd-lit);
+}
+
+.votd-en [data-state='chosen'] {
+  color: var(--votd-pick);
+  font-weight: 600;
+}
+
+/* Once the verse has been heard: the verse again, and Next, which brings up the day's word. */
+.votd-again,
+.votd-next {
+  transition: opacity 0.6s;
+}
+
+.votd-again:disabled,
+.votd-next:disabled {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+
+.votd-next {
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  padding: 0 1.8rem;
+  border-radius: 999px;
+}
+
+.votd-next-label {
+  animation: votd-fade 0.5s ease-out;
+}
+
+.votd-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-top: 0.9rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+/* All there is at first, in the middle of the screen: a word about sound, and Start. */
+.votd-start {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  /* The close button is under it. */
+  pointer-events: none;
+}
+
+.votd-sound {
+  margin: 0;
+  color: #a19b90;
+  animation: votd-fade 0.9s 0.4s ease-out backwards;
+}
+
+.votd-start-button {
+  min-height: 3rem;
+  padding: 0 1.8rem;
+  border-color: rgb(235 232 226 / 0.4);
+  border-radius: 999px;
+  background: none;
+  color: #ebe8e2;
+  font-weight: 600;
+  pointer-events: auto;
+  /* A beat after the word about sound, so that's read first. */
+  animation: votd-fade 0.9s 1.6s ease-out backwards;
+}
+
+.votd-start-button:hover {
+  border-color: #ebe8e2;
+}
+
+/* The sun is the play button. The light's first circle is its face. */
+.votd-sun {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--votd-sun-at) - var(--votd-sun-size) / 2);
+  margin-left: calc(var(--votd-sun-size) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #1f1d1a;
+  transition: opacity 1.2s ease-out;
+}
+
+.votd-sun:disabled {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+
+.votd-sun-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--votd-sun-size);
+  height: var(--votd-sun-size);
+}
+
+.votd-sun-label {
+  position: absolute;
+  top: calc(100% + 0.9rem);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ebe8e2;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.votd-sun-label[data-shown] {
+  opacity: 1;
+}
+
+/* The day's word, up from the bottom. */
+.votd-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  box-sizing: border-box;
+  width: min(100%, 28rem);
+  padding: 1.5rem 1.5rem 1.75rem;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 -4px 24px rgb(0 0 0 / 0.08);
+  text-align: start;
+  transform: translate(-50%, calc(100% + 3rem));
+  visibility: hidden;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s 0.6s;
+}
+
+.votd-sheet[data-shown] {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.votd-sheet-label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.votd-sheet-word {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.votd-sheet-meaning {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.votd-sheet-he {
+  font-size: 3rem;
+  line-height: 1.5;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* The day's word to hear, and what it means. */
+.votd-sheet-hear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.votd-sheet-ask {
+  margin: 0.5rem 0 0.6rem;
+  font-weight: 600;
+}
+
+/* Two by two on a phone as well: the words are short, and one under another they'd cover the verse. */
+.options.votd-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.votd-options .option {
+  min-height: 3rem;
+}
+
+/* Says which word a wrong pick was, or that it's right. No room is kept for it: the sheet grows to fit. */
+.votd-sheet-feedback {
+  display: grid;
+  grid-template-rows: 0fr;
+  color: var(--muted);
+  transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.votd-sheet-feedback[data-shown] {
+  grid-template-rows: 1fr;
+}
+
+.votd-sheet-feedback > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.votd-sheet-feedback .markdown {
+  margin: 0;
+}
+
+.votd-sheet-feedback p {
+  margin: 0;
+  padding-top: 0.9rem;
+}
+
+/*
+ * The word's card, once the word is collected: it rises out of where the sheet was
+ * as the sheet goes down, over the verse, dimmed. Tall, it scrolls.
+ */
+.votd-card {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  padding: 1.5rem 1rem;
+  visibility: hidden;
+  transition: visibility 0s 0.6s;
+}
+
+.votd-card[data-shown] {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.votd-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.3);
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+
+.votd-card[data-shown] .votd-card-scrim {
+  opacity: 1;
+}
+
+.votd-card-box {
+  position: relative;
+  box-sizing: border-box;
+  /* The card scrolls if it's tall; Continue stays in view under it. */
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 28rem);
+  max-height: 100%;
+  margin: auto;
+  color: var(--ink);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(3rem) scale(0.94);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.4s ease-in,
+    transform 0.5s cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* In just after the sheet starts down, so the one seems to become the other. */
+.votd-card[data-shown] .votd-card-box {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.25s ease-out 0.15s,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s;
+}
+
+.votd-card-label {
+  flex-shrink: 0;
+  /* A pill of its own, as the dimmed verse can be right behind it. */
+  align-self: center;
+  margin: 0 0 0.75rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: #3d3a36;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.votd-card-box .vocab-card {
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+}
+
+/* The word is the first thing on it here, with no row over it. */
+.votd-card-box .vocab-card-hero {
+  padding-top: 0.75rem;
+}
+
+.votd-card-go {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 0.9rem;
+  border-radius: 12px;
+  font-size: 1.05rem;
+}
+
+/* After the word's card, the whole screen fades into the page under it. */
+.votd {
+  transition: opacity 0.7s ease-in-out;
+}
+
+.votd[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* That page fills in a part at a time: the verse is complete and the streak it started, the word they collected, then What's next. */
+.votd-complete {
+  animation: votd-fade 0.8s ease-out backwards;
+}
+
+.votd-part {
+  max-width: var(--done-width, 30rem);
+  margin: 2rem auto 0;
+  /* Room under it when it's scrolled into view. */
+  scroll-margin-bottom: 2rem;
+  text-align: start;
+  animation: votd-part-in 0.8s ease-out backwards;
+}
+
+@keyframes votd-part-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+.votd-part h3 {
+  margin: 0 0 0.75rem;
+}
+
+/* The verse's own Next, a beat after the part it's under. */
+/* The word they collected, as wide as the streak's card: the word, what it means, and the button that says it. */
+.votd-got {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: start;
+}
+
+.votd-got-he {
+  font-size: 2.75rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.votd-got-means {
+  flex: 1;
+  min-width: 0;
+}
+
+.votd-got .vocab-card-meaning {
+  font-size: 1.25rem;
+}
+
+/* On a phone, the word and its button, with what it means under them. */
+@media (max-width: 39.99rem) {
+  .votd-got {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+  }
+
+  .votd-got-means {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+.votd-part-next {
+  display: block;
+  margin: 1.5rem auto 0;
+  animation: votd-fade 0.6s 0.8s ease-out backwards;
+}
+
+/* The prototype's header, which the full screen hid, comes back with What's next. */
+.vocab .top {
+  transition: opacity 0.8s ease-out;
+}
+
+.vocab .top[data-held] {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+/* On a computer the sun is higher, nearer the verse, and the day's word is a card that rises into place right under the verse, not a sheet across the bottom. */
+@media (min-width: 40rem) {
+  .votd {
+    --votd-sun-at: max(8.75rem, 26vh);
+  }
+
+  /* No height of its own: the card hangs from it, over where Play again and Look closer were. */
+  .votd-sheet-spot {
+    position: relative;
+    width: 100%;
+  }
+
+  .votd-sheet {
+    position: absolute;
+    top: 1.75rem;
+    bottom: auto;
+    scroll-margin-bottom: 1rem;
+    border-radius: 24px;
+    box-shadow: 0 4px 24px rgb(0 0 0 / 0.1);
+    opacity: 0;
+    transform: translate(-50%, 4rem);
+    transition:
+      opacity 0.3s ease-out,
+      transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s 0.6s;
+  }
+
+  .votd-sheet[data-shown] {
+    opacity: 1;
+  }
+}
+
+/* A short screen: a smaller verse and a shorter sheet, so the one doesn't cover the other. */
+@media (max-height: 760px) {
+  .votd {
+    padding: 4rem 1.25rem 11.5rem;
+  }
+
+  .votd-he {
+    font-size: clamp(2.4rem, 13vw, 3rem);
+  }
+
+  .votd-sheet {
+    padding-block: 1rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .votd-sound,
+  .votd-start-button,
+  .votd-day,
+  .votd-word,
+  .votd-complete,
+  .votd-part,
+  .votd-next-label,
+  .votd-part-next {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+
+  .votd-light,
+  .votd-word,
+  .votd-tap,
+  .votd-pointed,
+  .votd-reveal,
+  .votd-ref,
+  .votd-again,
+  .votd-next,
+  .votd-sun,
+  .votd-sun-label,
+  .votd-sheet,
+  .votd-sheet-feedback,
+  .votd-card,
+  .votd-card-scrim,
+  .votd-card[data-shown] .votd-card-box,
+  .votd-card-box,
+  .votd,
+  .vocab .top {
+    transition-duration: 0.01s;
+    transition-delay: 0s;
+  }
+}
+
+/* On the prototype's Home, the verse comes first, as it would open the app each day. */
+.votd-home-card {
+  margin-bottom: 0.9rem;
+}
+
+.votd-home-card-ref {
+  font-size: 1.3rem;
+  font-weight: 600;
+}

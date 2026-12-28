@@ -175,3 +175,7 @@ Long, with everything
 ## cards-brief
 
 Brief, at the end of a lesson
+
+## collected-status
+
+Collected in the verse of the day, and ready to learn.
