@@ -1,16 +1,76 @@
 The words on the vocab prototype's screens (src/prototypes/vocab/). Only `npm run dev` and the PR previews have them.
 
-## title
-
-Vocab
-
-## lede
-
-Learn a word, then keep it. Each word starts with a short lesson, and comes back for review just before you'd forget it.
-
 ## your-words
 
 Your words
+
+## soonest-first
+
+soonest first
+
+## lesson-next
+
+Next word lesson
+
+## lesson-again
+
+Word lesson
+
+## lesson-parts
+
+Video, word card, a few questions
+
+## step-watch
+
+Watch
+
+## step-meet
+
+Meet the word
+
+## step-practice
+
+Practice
+
+## about-video
+
+About this video
+
+## listen
+
+Listen
+
+## show-meaning
+
+Show what it means
+
+## hide-meaning
+
+Hide what it means
+
+## in-verse
+
+In {verse}
+
+## good-to-know
+
+Good to know
+
+## ready-now
+
+Ready now
+
+## back
+
+Back {when}
+
+## next-review
+
+Next review: {when}
+
+## your-answer
+
+Your answer
 
 ## no-words
 
@@ -104,10 +164,22 @@ Known
 
 The word card
 
-## cards-short
+## cards-tiles
 
-Short, in a list. Tap one to open it.
+Tiles, in a grid. Each is a card's front: tap one to open its card.
+
+## cards-tiles-shown
+
+Tiles after a review, with what each word means
 
 ## cards-long
 
-Long, on its own
+The whole card
+
+## cards-flip
+
+The whole card, front first
+
+## cards-brief
+
+Brief, at the end of a lesson

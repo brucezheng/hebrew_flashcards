@@ -11,7 +11,7 @@ import { shuffle } from '../../engine/srs';
 import { protoCopy } from './copy';
 import { Questions } from './Practice';
 import { companyFor, levelOf, whenDue, type Reading, type VocabState } from './store';
-import { VocabCardList, VocabCardRow } from './VocabCard';
+import { WordGrid, WordTile } from './VocabCard';
 import { reviewQuestions, wordById, type VocabQuestion } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key);
@@ -62,15 +62,15 @@ export function Review({ state, queue, practice = false, reading, autoPlay, onRe
     );
 
   return (
-    <div className="session-done" data-testid="review-done">
+    <div className="session-done vocab-done" data-testid="review-done">
       <h2>{words.length > 0 ? 'Review complete' : 'All caught up'}</h2>
       <Markdown copy={vocab(words.length > 0 ? 'review-done' : Object.keys(state.words).length > 0 ? 'review-none' : 'review-empty')} className="prose" />
       {words.length > 0 && !practice && (
-        <VocabCardList>
+        <WordGrid>
           {words.map((w) => (
-            <VocabCardRow key={w} word={wordById(w)!} level={levelOf(state, w)} aside={`Back ${whenDue(state, w, Date.now())}`} />
+            <WordTile key={w} word={wordById(w)!} level={levelOf(state, w)} due={whenDue(state, w, Date.now())} meaning />
           ))}
-        </VocabCardList>
+        </WordGrid>
       )}
       <div className="row">
         <button type="button" className="primary" onClick={onHome}>
