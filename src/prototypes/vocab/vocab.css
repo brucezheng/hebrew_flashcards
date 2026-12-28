@@ -721,6 +721,15 @@ button.vocab-mini {
   color: var(--votd-pick);
 }
 
+/* The day's word, picked out: a little larger too. */
+.votd-tap {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.votd-word[data-state='chosen'] .votd-tap {
+  transform: scale(1.1);
+}
+
 .votd-tap {
   padding: 0 0.1rem;
   border: 0;
@@ -819,6 +828,10 @@ button.vocab-mini {
   margin-top: 0.75rem;
   padding: 0 1.8rem;
   border-radius: 999px;
+}
+
+.votd-next-label {
+  animation: votd-fade 0.5s ease-out;
 }
 
 .votd-again {
@@ -1193,6 +1206,7 @@ button.vocab-mini {
   .votd-word,
   .votd-complete,
   .votd-part,
+  .votd-next-label,
   .votd-part-next {
     animation-duration: 0.01s;
     animation-delay: 0s;
@@ -1200,6 +1214,7 @@ button.vocab-mini {
 
   .votd-light,
   .votd-word,
+  .votd-tap,
   .votd-pointed,
   .votd-reveal,
   .votd-ref,

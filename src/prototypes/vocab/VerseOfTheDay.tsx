@@ -7,7 +7,8 @@
 //      English as it's heard, and the sun rises a step with each new word.
 //   4. At the last word the light breaks over the whole page: day.
 //   5. A beat after the verse ends: where the verse is from, Play again and Next.
-//   6. Next slides the day's word up from the bottom, with a question about it:
+//   6. Next picks the day's word out in the verse, in color and a little larger, and
+//      turns into Look closer. That slides the word up from the bottom, with a question about it:
 //      play it and pick its transliteration, from the verse's words. Meant to be
 //      easy, since the transliteration is right there on the page. A wrong pick
 //      says which word that was and lets them pick again.
@@ -103,7 +104,9 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
   const [saying, setSaying] = useState<number | null>(null);
   /** Whether the verse has been heard through, and a beat has passed: where it's from shows, with Play again and Next. */
   const [done, setDone] = useState(false);
-  /** Whether Next has brought the day's word up. */
+  /** Whether Next has picked the day's word out in the verse, which turns Next into Look closer. */
+  const [lit, setLit] = useState(false);
+  /** Whether Look closer has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
   /** The question on the sheet: the verse's words to pick the day's word's transliteration from, in an order of their own. */
   const options = useMemo(() => shuffle(line.words.map((w, i) => ({ i, translit: w.item.translit })).filter((o, k, all) => all.findIndex((x) => x.translit === o.translit) === k)), [line]);
@@ -141,7 +144,12 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
     const timer = window.setTimeout(() => setEnding(ending === 'put-away' ? 'fading' : 'gone'), wait);
     return () => window.clearTimeout(timer);
   }, [ending]);
-  /** Next: the day's word comes up, and is said. */
+  /** Next: the day's word is picked out in the verse, with any replay stopped so it's the only one lit. */
+  const light = () => {
+    speaker.stop();
+    setLit(true);
+  };
+  /** Look closer: the day's word comes up, and is said. */
   const openSheet = () => {
     setSheet(true);
     if (word) speaker.speak(word.hebrew);
@@ -189,7 +197,8 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
     else if (!ready) setOpening('ready');
     else if (card) finish();
     else if (sheet) return;
-    else if (done) openSheet();
+    else if (lit) openSheet();
+    else if (done) light();
     else if (!playing) play();
   };
 
@@ -247,7 +256,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
             <ol className="votd-line votd-ink" dir="rtl" data-testid="votd-line">
               {line.words.map((w, i) => {
                 const written = w.item.word + (w.joined ? MAQAF : '');
-                const state = saying === i ? 'saying' : sheet && i === chosen ? 'chosen' : undefined;
+                const state = saying === i ? 'saying' : lit && i === chosen ? 'chosen' : undefined;
                 const isHeard = heard.has(i);
                 return (
                   <li key={i} className="votd-word" data-state={state} data-heard={isHeard || undefined} style={{ '--votd-i': i } as CSSProperties}>
@@ -272,7 +281,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
             {/* The English, in its own order, each piece fading in with the word it translates. */}
             <p className="votd-en votd-ink" lang="en" data-testid="votd-en">
               {line.english.map((piece, i) => {
-                const state = saying !== null && owners[i] === saying ? 'saying' : sheet && owners[i] === chosen ? 'chosen' : undefined;
+                const state = saying !== null && owners[i] === saying ? 'saying' : lit && owners[i] === chosen ? 'chosen' : undefined;
                 return (
                   <Fragment key={i}>
                     {i > 0 && ' '}
@@ -289,8 +298,11 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
               {copy(playing ? 'stop' : 'again')} {!playing && <kbd>S</kbd>}
             </button>
             {/* Gone once it has brought the day's word up: the question about it is the next thing then. */}
-            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || sheet || ending !== 'no'} onClick={openSheet}>
-              {copy('next')} <kbd>→</kbd>
+            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || sheet || ending !== 'no'} onClick={lit ? openSheet : light}>
+              {/* Its own key, so the new words fade in. */}
+              <span className="votd-next-label" key={lit ? 'look' : 'next'}>
+                {copy(lit ? 'look-closer' : 'next')} <kbd>→</kbd>
+              </span>
             </button>
           </div>
         </>

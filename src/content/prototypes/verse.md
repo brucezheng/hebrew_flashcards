@@ -28,6 +28,10 @@ Play again
 
 Next
 
+## look-closer
+
+Look closer
+
 ## todays-word
 
 Today's word
