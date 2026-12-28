@@ -40,17 +40,9 @@ Practice
 
 Listen
 
-## show-meaning
+## lesson
 
-Show what it means
-
-## hide-meaning
-
-Hide what it means
-
-## see-lesson
-
-See the lesson again
+Lesson
 
 ## in-verse
 
@@ -166,7 +158,7 @@ The word card
 
 ## cards-tiles
 
-Tiles, in a grid. Each is a card's front: tap one to open its card.
+Tiles, in a grid. Tap one to open its card.
 
 ## cards-tiles-shown
 
@@ -179,10 +171,6 @@ Medium, without the verse
 ## cards-long
 
 Long, with everything
-
-## cards-flip
-
-Long, front first
 
 ## cards-brief
 

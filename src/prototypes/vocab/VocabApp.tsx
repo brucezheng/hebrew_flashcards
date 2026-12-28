@@ -424,8 +424,6 @@ function Cards({ onHome }: { onHome: () => void }) {
         ))}
       </div>
       <VocabCard word={ELOHIM} level={level} due={SAMPLE_DUE[level]} />
-      <h3>{vocab('cards-flip').text}</h3>
-      <VocabCard word={ELOHIM} level={level} due={SAMPLE_DUE[level]} flip />
       <h3>{vocab('cards-brief').text}</h3>
       <VocabCard word={ELOHIM} level={level} due={SAMPLE_DUE[level]} size="brief" />
       <div className="row">
