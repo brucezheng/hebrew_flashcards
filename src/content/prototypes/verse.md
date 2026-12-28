@@ -40,6 +40,14 @@ That's your first word, and it only takes a few minutes to learn.
 
 Learn this word
 
+## collected
+
+Word collected
+
+## card-go
+
+Continue
+
 ## complete
 
 Verse of the day complete

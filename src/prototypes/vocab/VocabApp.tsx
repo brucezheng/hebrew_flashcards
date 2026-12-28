@@ -106,7 +106,7 @@ export default function VocabApp() {
   const lesson = `${BASE}/${ELOHIM.id}`;
   const reading = readingFor(state.stage, lessons);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onClose={home} onWords={home} onWhatsNext={() => setVerseBar(true)} />;
+  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onLearn={() => setState((s) => learn(s, [DAY_ONE.word], Date.now()))} onClose={home} onWords={home} onWhatsNext={() => setVerseBar(true)} />;
   else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
   else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
   else if (screen === 'elohim/practice')

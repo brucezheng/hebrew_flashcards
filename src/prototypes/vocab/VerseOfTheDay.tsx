@@ -8,10 +8,14 @@
 //   4. At the last word the light breaks over the whole page: day.
 //   5. A beat after the verse ends: where the verse is from, Play again and Next.
 //   6. Next slides the day's word up from the bottom, with "Learn this word".
-//   7. For now, Learn this word just puts the word away again. Then the screen fades
-//      into the page under it, with the prototype's header: "Verse of the day
-//      complete", the streak starting (the first anyone sees of it), then What's
-//      next: the course's first lesson, and the learner's words.
+//   7. Learn this word collects it: it's added to the learner's words, to learn
+//      properly later on their words page, and its word card (VocabCard.tsx), the
+//      same card it has everywhere else, rises out of the sheet as the sheet goes
+//      down, under "Word collected". The verse itself is no word lesson.
+//   8. Continue puts the card away. Then the screen fades into the page under it,
+//      with the prototype's header: "Verse of the day complete", the streak
+//      starting (the first anyone sees of it), then What's next: the course's
+//      first lesson, and the learner's words.
 //
 // → (or Enter) does whatever the main button on screen does; S plays the verse.
 
@@ -26,6 +30,7 @@ import { englishOwners, MAQAF } from '../../engine/phraseReading';
 import { protoCopy } from './copy';
 import { useTranslitShown } from './translit';
 import { dayVerse, firstLesson, sayLine, type DayVerse } from './dayVerse';
+import { VocabCard } from './VocabCard';
 import { wordById } from './words';
 
 const copy = (key: string) => protoCopy('verse', key).text.trim();
@@ -50,6 +55,8 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 
 interface Props {
   day: DayVerse;
+  /** Learn this word: collect it, into the learner's words. */
+  onLearn: () => void;
   onClose: () => void;
   /** To the learner's words. */
   onWords: () => void;
@@ -57,7 +64,7 @@ interface Props {
   onWhatsNext: () => void;
 }
 
-export function VerseOfTheDay({ day, onClose, onWords, onWhatsNext }: Props) {
+export function VerseOfTheDay({ day, onLearn, onClose, onWords, onWhatsNext }: Props) {
   useSpeaker();
   const { line, whole } = useMemo(() => dayVerse(day), [day]);
   const owners = useMemo(() => englishOwners(line), [line]);
@@ -83,7 +90,9 @@ export function VerseOfTheDay({ day, onClose, onWords, onWhatsNext }: Props) {
   const [done, setDone] = useState(false);
   /** Whether Next has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
-  /** After Learn this word: the word put away, then the screen fading out over the page that says it's complete, then gone. */
+  /** Whether Learn this word has brought up the word's card. */
+  const [card, setCard] = useState(false);
+  /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
   const [ending, setEnding] = useState<'no' | 'put-away' | 'fading' | 'gone'>('no');
   const playing = saying !== null;
   /** Every word heard: the light has broken over the page. */
@@ -104,16 +113,24 @@ export function VerseOfTheDay({ day, onClose, onWords, onWhatsNext }: Props) {
     return () => window.clearTimeout(timer);
   }, [done, playing, isDay]);
 
-  // Learn this word puts the word away; then the screen fades into the page under it.
+  // Continue puts the card away; then the screen fades into the page under it.
   useEffect(() => {
     if (ending !== 'put-away' && ending !== 'fading') return;
     const wait = reducedMotion() ? 50 : ending === 'put-away' ? PUT_AWAY_MS : FADE_MS;
     const timer = window.setTimeout(() => setEnding(ending === 'put-away' ? 'fading' : 'gone'), wait);
     return () => window.clearTimeout(timer);
   }, [ending]);
+  /** Learn this word: the sheet goes down as the word's card comes up. */
   const learn = () => {
     speaker.stop();
     setSheet(false);
+    onLearn();
+    setCard(true);
+  };
+  /** Off the card, to the page that says the verse is complete. */
+  const finish = () => {
+    speaker.stop();
+    setCard(false);
     setEnding('put-away');
   };
 
@@ -133,6 +150,7 @@ export function VerseOfTheDay({ day, onClose, onWords, onWhatsNext }: Props) {
     if (ending !== 'no') return;
     if (opening === 'blank') setOpening('letters');
     else if (!ready) setOpening('ready');
+    else if (card) finish();
     else if (sheet) learn();
     else if (done) setSheet(true);
     else if (!playing) play();
@@ -265,6 +283,20 @@ export function VerseOfTheDay({ day, onClose, onWords, onWhatsNext }: Props) {
             {copy('learn')} <kbd>→</kbd>
           </button>
         </aside>
+      )}
+
+      {word && (
+        <div className="votd-card" data-testid="votd-card" data-shown={card || undefined} aria-hidden={!card} role="dialog" aria-modal="true" aria-label={word.translit}>
+          <div className="votd-card-scrim" onClick={finish} />
+          <div className="votd-card-box">
+            <p className="votd-card-label">{copy('collected')}</p>
+            {/* New: collected, not learned yet. That happens on the learner's words page. */}
+            <VocabCard word={word} level="new" />
+            <button type="button" className="primary votd-card-go" data-testid="votd-card-go" disabled={!card} onClick={finish}>
+              {copy('card-go')} <kbd>→</kbd>
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
