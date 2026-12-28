@@ -9046,6 +9046,12 @@ button.phrase-piece.lit:hover {
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* A line of a verse, once it's read: its sheet has no head, so the box's row is left empty over the way on, which
+     is then where "Next word" was. */
+  .phrase-question .sheet.in-page {
+    margin-top: calc(0.5rem + var(--answer-box) + 0.6rem);
+  }
 }
 
 /* "Type the marked word" is longer than "Transliteration": smaller, so it fits beside the keys on a phone. */
