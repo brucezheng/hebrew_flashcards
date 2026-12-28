@@ -24,6 +24,14 @@ Word lesson
 
 Video, word card, a few questions
 
+## lesson-parts-no-video
+
+Word card, a few questions
+
+## lesson-complete
+
+It's in your words now, and it'll come back for a quick review, a little further apart each time, so it sticks.
+
 ## lesson-name
 
 Word lesson
