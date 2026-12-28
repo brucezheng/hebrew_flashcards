@@ -7756,7 +7756,8 @@ a.dev-link {
 }
 
 /* The note is surface-2 already, so its chips take the page's surface, at the size of its text. */
-.sheet .split-note .md-translit {
+.sheet .split-note .md-translit,
+.sheet .word-mixup-tip .md-translit {
   background: var(--surface);
 }
 
@@ -8917,7 +8918,17 @@ button.phrase-piece.lit:hover {
 .phrase-look-top {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
+}
+
+/* The word looked at, down to its tiles, is centered. The letters' rows under it start at the side, as in every sheet. */
+.sheet:has(.phrase-look) .sheet-head {
+  text-align: center;
+}
+
+.phrase-look .word-reads {
+  justify-content: center;
 }
 
 .phrase-look-word {
