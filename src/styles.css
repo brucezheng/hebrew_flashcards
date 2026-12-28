@@ -6056,6 +6056,15 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   margin: 0 0 0.75rem;
 }
 
+/* What was learned fills the column: four letters in a row, on a phone too. */
+.done-part .letter-chart {
+  margin: 0;
+}
+
+.done-part .letter-chart-grid {
+  grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr));
+}
+
 /* One card is as wide as the column; two share it, or stack on a phone. */
 .whats-next .home-cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
