@@ -344,8 +344,8 @@ export function VerseOfTheDay({ day, onCollect, onClose, onWords, onWhatsNext }:
           <div className="votd-card-scrim" onClick={finish} />
           <div className="votd-card-box">
             <p className="votd-card-label">{copy('collected')}</p>
-            {/* New: collected, not learned yet. That happens on the learner's words page. */}
-            <VocabCard word={word} level="new" />
+            {/* New: collected, not learned yet. That happens on the learner's words page. Medium: without a verse, as it has just had one. */}
+            <VocabCard word={word} level="new" size="medium" />
             <button type="button" className="primary votd-card-go" data-testid="votd-card-go" disabled={!card} onClick={finish}>
               {copy('card-go')} <kbd>→</kbd>
             </button>

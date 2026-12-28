@@ -233,6 +233,78 @@ button.vocab-row {
   padding-top: 0.25rem;
 }
 
+/* Medium: smaller, and only as tall as what's in it. */
+.vocab-card[data-size='medium'] {
+  min-height: 0;
+  margin: 0;
+  padding: 1rem;
+}
+
+.vocab-card[data-size='medium'] .vocab-card-he {
+  font-size: 3rem;
+}
+
+.vocab-card[data-size='medium'] > .card-front {
+  gap: 0.6rem;
+  padding-bottom: 0;
+}
+
+.vocab-card[data-size='medium'] .vocab-card-translit {
+  font-size: 1rem;
+}
+
+.vocab-card[data-size='medium'] .vocab-card-meaning {
+  font-size: 1.25rem;
+}
+
+.vocab-card[data-size='medium'] .vocab-facts {
+  margin: 0.6rem 0 0;
+}
+
+.vocab-mediums {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+}
+
+.vocab-minis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.6rem;
+}
+
+button.vocab-mini {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.6rem 0.6rem 0.8rem;
+  border-radius: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.vocab-mini-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  color: var(--accent);
+}
+
+.vocab-mini-top svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.vocab-mini-he {
+  font-size: 2rem;
+  line-height: 1.6;
+}
+
+.vocab-mini-translit {
+  color: var(--muted);
+}
+
 .vocab-level-picker {
   gap: 0.4rem;
 }
@@ -311,6 +383,11 @@ button.vocab-row {
   gap: 0.25rem 0.6rem;
   margin: 0.25rem 0 0.75rem;
   font-size: clamp(1.5rem, 6vw, 2rem);
+}
+
+/* Words a maqaf joins, with no space between them. */
+.vocab-verse-run {
+  display: inline-flex;
 }
 
 /* A Hebrew word with its transliteration under it (translit.tsx). */
@@ -966,13 +1043,17 @@ button.vocab-row {
 
 .votd-card-label {
   flex-shrink: 0;
+  /* A pill of its own, as the dimmed verse can be right behind it. */
+  align-self: center;
   margin: 0 0 0.75rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: #3d3a36;
   color: #fff;
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
 }
 
 .votd-card-box .vocab-card {

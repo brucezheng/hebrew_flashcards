@@ -1,13 +1,17 @@
 // A vocab word's card, the one way the prototype shows a word outside a question.
-// It comes in two lengths, and both say how well the word is known (levelOf in
+// It comes in four sizes, and each says how well the word is known (levelOf in
 // store.ts), on a chip with a color for each level:
-//   VocabCard      the long one: the word large, and everything about it
-//   VocabCardRow   the short one, a row in a list (VocabCardList). Tapping it
-//                  opens the rest of the long one under it.
-// Every state of both is at /prototype/vocab/cards.
+//   VocabCard      long: the word large, and everything about it
+//                  medium: the same without its verse
+//   VocabCardMini  a small tile, for a few side by side. Tapping it says the word.
+//   VocabCardRow   a row in a list (VocabCardList). Tapping it opens the rest of
+//                  the long one under it.
+// Every state of each is at /prototype/vocab/cards.
 
 import { useId, useState, type ReactNode } from 'react';
-import { He, PlayButton } from '../../components/Hebrew';
+import { speaker } from '../../audio/speaker';
+import { useSpeaker } from '../../audio/useSpeaker';
+import { He, PlayButton, SpeakerIcon } from '../../components/Hebrew';
 import { Markdown, RichText } from '../../copy/Markdown';
 import { protoCopy } from './copy';
 import type { Level } from './store';
@@ -23,17 +27,22 @@ export function LevelChip({ level }: { level: Level }) {
   );
 }
 
-/** What the long card has under the word: what kind of word it is, its verse, and a note on it if it has one. */
+/** What kind of word it is, and anything else as short. */
+const Facts = ({ word }: { word: LearnedWord }) => (
+  <p className="vocab-facts">
+    {word.facts.map((f) => (
+      <span key={f} className="tag">
+        {f}
+      </span>
+    ))}
+  </p>
+);
+
+/** What the long card has under the word: its facts, its verse, and a note on it if it has one. */
 function Details({ word, note = true }: { word: LearnedWord; note?: boolean }) {
   return (
     <>
-      <p className="vocab-facts">
-        {word.facts.map((f) => (
-          <span key={f} className="tag">
-            {f}
-          </span>
-        ))}
-      </p>
+      <Facts word={word} />
       <div className="card-back">
         <GlossedVerse verse={word.verse} mark={word.hebrew} />
         <RichText text={`"${word.verse.english}"`} className="vocab-verse-english" />
@@ -45,10 +54,10 @@ function Details({ word, note = true }: { word: LearnedWord; note?: boolean }) {
 
 const Also = ({ word }: { word: LearnedWord }) => (word.also ? <span className="muted vocab-card-also">also {word.also}</span> : null);
 
-/** The long card. */
-export function VocabCard({ word, level, note }: { word: LearnedWord; level: Level; note?: boolean }) {
+/** The long card, or the medium one, which stops before the verse. */
+export function VocabCard({ word, level, size = 'long', note }: { word: LearnedWord; level: Level; size?: 'long' | 'medium'; note?: boolean }) {
   return (
-    <div className="card vocab-card" data-testid="vocab-long-card">
+    <div className="card vocab-card" data-size={size} data-testid={`vocab-${size}-card`}>
       <LevelChip level={level} />
       <div className="card-front">
         <He className="vocab-card-he">{word.hebrew}</He>
@@ -57,8 +66,24 @@ export function VocabCard({ word, level, note }: { word: LearnedWord; level: Lev
       <TranslitLine text={word.translit} />
       <p className="vocab-card-meaning">{word.meaning}</p>
       <Also word={word} />
-      <Details word={word} note={note} />
+      {size === 'long' ? <Details word={word} note={note} /> : <Facts word={word} />}
     </div>
+  );
+}
+
+/** The mini card: the word, what it means and its level. The whole tile is its play button. */
+export function VocabCardMini({ word, level }: { word: LearnedWord; level: Level }) {
+  const playable = useSpeaker().canPlay(word.hebrew);
+  return (
+    <button type="button" className="vocab-mini" data-testid="vocab-mini-card" disabled={!playable} onClick={() => speaker.speak(word.hebrew)}>
+      <span className="vocab-mini-top">
+        <LevelChip level={level} />
+        <SpeakerIcon />
+      </span>
+      <He className="vocab-mini-he">{word.hebrew}</He>
+      {useTranslitShown() && <span className="vocab-mini-translit">{word.translit}</span>}
+      <strong>{word.meaning}</strong>
+    </button>
   );
 }
 

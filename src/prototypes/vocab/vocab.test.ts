@@ -11,6 +11,7 @@ import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
 import { clock, collect, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
 import { readingItem } from './ReadWord';
+import { joinedRuns } from './translit';
 import { verseWordAt } from '../../audio/verseTimes';
 import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { dayVerse, DAY_ONE, stopAt } from './dayVerse';
@@ -27,6 +28,11 @@ describe('vocab prototype: words', () => {
 
   it('can light every verse as it plays, to its last word', () => {
     for (const { verse } of WORDS) expect(verseWordAt(verseText(verse), Infinity), verse.reference).toBe(verse.words.length - 1);
+  });
+
+  it('keeps words joined by a maqaf together', () => {
+    const { words } = WORDS.find((w) => w.id === 'tov')!.verse;
+    expect(joinedRuns(words)).toEqual([[0], [1], [2, 3], [4, 5], [6], [7], [8], [9], [10], [11]]);
   });
 
   it('asks only questions with an answer', () => {
