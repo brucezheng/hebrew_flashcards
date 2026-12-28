@@ -227,12 +227,7 @@
   padding-right: 0.3rem;
 }
 
-/* The card's own word is tinted, so the ring on each word as it's said stands apart from it. */
-.vocab-verse .vocab-glossed.marked {
-  padding-inline: 0.5rem;
-  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
-}
-
+/* The card's own word is in blue, and that's all: a tint is for the word being said. */
 .vocab-verse mark {
   background: none;
   color: inherit;
@@ -246,13 +241,46 @@
   font-weight: 700;
 }
 
-.vocab-verse .saying {
-  box-shadow: 0 0 0 2px var(--accent);
+/* Being said: the word and its English are tinted together, as in Reading Practice (.phrase-verse-he .saying). */
+.vocab-verse .vocab-glossed,
+.vocab-verse-english span {
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.vocab-verse .saying,
+.vocab-verse-english .saying {
+  --lit: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: var(--lit);
+}
+
+.vocab-verse .saying:not(.marked) .vocab-glossed-gloss {
+  color: var(--ink);
+}
+
+.vocab-verse-english .saying {
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px var(--lit);
+}
+
+/* The play button while the verse plays: a press stops it. */
+.vocab-verse-head.playing .play {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vocab-verse .vocab-glossed,
+  .vocab-verse-english span {
+    transition: none;
+  }
 }
 
 .vocab-verse-english {
   margin: 0;
   text-align: center;
+  text-wrap: balance;
 }
 
 .vocab-verse-english strong {

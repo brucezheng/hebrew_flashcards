@@ -3,8 +3,10 @@
 // found in, and everything here has a recording (public/audio/manifest.json).
 // Checked in vocab.test.ts.
 
-import { MAQAF } from '../../engine/phraseReading';
+import { PHRASE_VERSES } from '../../data/phrases';
+import { buildPhrases, MAQAF, type EnglishPart } from '../../engine/phraseReading';
 import { shuffle } from '../../engine/srs';
+import type { WordItem } from '../../engine/words';
 import type { Reading } from './store';
 
 export interface VerseWord {
@@ -19,11 +21,26 @@ export interface VerseWord {
 export interface Verse {
   reference: string;
   words: VerseWord[];
-  english: string;
+  /** Its English in pieces, each tied to its Hebrew word, so the two light up together. */
+  english: EnglishPart[];
 }
 
 /** A verse as it's written, which is how its recording is listed. */
 export const verseText = (verse: Verse): string => verse.words.map((w, i) => w.hebrew + (i === verse.words.length - 1 ? '' : w.joined ? MAQAF : ' ')).join('');
+
+/** A verse's English as one sentence. */
+export const englishText = (verse: Verse): string => verse.english.map((piece) => piece.text).join(' ');
+
+/**
+ * A verse's English as Reading Practice has it (src/data/phrases.ts). A card puts a verse in "double quotes", so
+ * what's said in it is in single ones.
+ */
+function inEnglish(reference: string): EnglishPart[] {
+  const text = PHRASE_VERSES.filter((v) => v.ref === reference);
+  // Only the English is used, so the words don't need anything more than their spelling.
+  const [{ verse }] = buildPhrases(text, (word) => ({ word }) as WordItem);
+  return verse.english.map((piece) => ({ ...piece, text: piece.text.replace(/[“”]/g, "'") }));
+}
 
 export interface VocabWord {
   id: string;
@@ -45,7 +62,7 @@ export interface LearnedWord extends VocabWord {
 
 const GENESIS_1_1: Verse = {
   reference: 'Genesis 1:1',
-  english: 'In the beginning God created the heavens and the earth.',
+  english: inEnglish('Genesis 1:1'),
   words: [
     { hebrew: 'בְּרֵאשִׁית', translit: 'bereshit', meaning: 'in the beginning' },
     { hebrew: 'בָּרָא', translit: 'bara', meaning: 'he created' },
@@ -59,7 +76,7 @@ const GENESIS_1_1: Verse = {
 
 const GENESIS_1_3: Verse = {
   reference: 'Genesis 1:3',
-  english: "And God said, 'Let there be light,' and there was light.",
+  english: inEnglish('Genesis 1:3'),
   words: [
     { hebrew: 'וַיֹּאמֶר', translit: 'vayomer', meaning: 'and he said' },
     { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
@@ -72,7 +89,7 @@ const GENESIS_1_3: Verse = {
 
 const GENESIS_1_4: Verse = {
   reference: 'Genesis 1:4',
-  english: 'And God saw the light, that it was good. And God separated between the light and the darkness.',
+  english: inEnglish('Genesis 1:4'),
   words: [
     { hebrew: 'וַיַּרְא', translit: 'vayar', meaning: 'and he saw' },
     { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
@@ -91,7 +108,7 @@ const GENESIS_1_4: Verse = {
 
 const GENESIS_1_10: Verse = {
   reference: 'Genesis 1:10',
-  english: 'And God called the dry land Earth, and the gathering of the waters he called Seas. And God saw that it was good.',
+  english: inEnglish('Genesis 1:10'),
   words: [
     { hebrew: 'וַיִּקְרָא', translit: 'vayikra', meaning: 'and he called' },
     { hebrew: 'אֱלֹהִים', translit: 'elohim', meaning: 'God' },
@@ -109,9 +126,9 @@ const GENESIS_1_10: Verse = {
 };
 
 /** "And there was evening and there was morning, …", as each day of creation ends. */
-const dayEnds = (reference: string, english: string, last: VerseWord): Verse => ({
+const dayEnds = (reference: string, last: VerseWord): Verse => ({
   reference,
-  english: `And there was evening and there was morning, ${english}.`,
+  english: inEnglish(reference),
   words: [
     { hebrew: 'וַיְהִי', translit: 'vayhi', meaning: 'and there was', joined: true },
     { hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening' },
@@ -135,8 +152,8 @@ export const SAMPLE_WORDS: LearnedWord[] = [
   { id: 'erets', hebrew: 'אֶרֶץ', translit: 'erets', meaning: 'earth', also: 'land', facts: ['noun'], verse: GENESIS_1_10 },
   { id: 'or', hebrew: 'אוֹר', translit: 'or', meaning: 'light', facts: ['noun'], verse: GENESIS_1_3 },
   { id: 'tov', hebrew: 'טוֹב', translit: 'tov', meaning: 'good', facts: ['adjective'], verse: GENESIS_1_4 },
-  { id: 'yom', hebrew: 'יוֹם', translit: 'yom', meaning: 'day', facts: ['noun'], verse: dayEnds('Genesis 1:13', 'a third day', { hebrew: 'שְׁלִישִׁי', translit: 'shelishi', meaning: 'third' }) },
-  { id: 'erev', hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening', facts: ['noun'], verse: dayEnds('Genesis 1:19', 'a fourth day', { hebrew: 'רְבִיעִי', translit: "revi'i", meaning: 'fourth' }) },
+  { id: 'yom', hebrew: 'יוֹם', translit: 'yom', meaning: 'day', facts: ['noun'], verse: dayEnds('Genesis 1:13', { hebrew: 'שְׁלִישִׁי', translit: 'shelishi', meaning: 'third' }) },
+  { id: 'erev', hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening', facts: ['noun'], verse: dayEnds('Genesis 1:19', { hebrew: 'רְבִיעִי', translit: "revi'i", meaning: 'fourth' }) },
   { id: 'bara', hebrew: 'בָּרָא', translit: 'bara', meaning: 'he created', facts: ['verb'], verse: GENESIS_1_1 },
 ];
 

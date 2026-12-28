@@ -20,7 +20,7 @@ import { shuffle } from '../../engine/srs';
 import { protoCopy } from './copy';
 import { ReadWord } from './ReadWord';
 import { Glossed, SayPill } from './translit';
-import { choiceById, ELOHIM, verseText, wordById, type LearnedWord, type VocabQuestion } from './words';
+import { choiceById, ELOHIM, englishText, verseText, wordById, type LearnedWord, type VocabQuestion } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key);
 
@@ -190,7 +190,7 @@ function Explain({ word, picked, verse }: { word: LearnedWord; picked?: Picked; 
       ) : (
         <RichText text={`${word.hebrew} \`${word.translit}\` "${word.meaning}"`} />
       )}
-      {verse && <RichText text={`"${word.verse.english}"`} />}
+      {verse && <RichText text={`"${englishText(word.verse)}"`} />}
     </>
   );
 }

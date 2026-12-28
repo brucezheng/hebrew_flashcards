@@ -2,7 +2,7 @@
 // without it: once they've done Full Sight Reading, it only shows in answers
 // (the word, or a miss next to it).
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, Fragment, useContext, useEffect, useState } from 'react';
 import { speaker } from '../../audio/speaker';
 import { verseWordAt } from '../../audio/verseTimes';
 import { useSpeaker } from '../../audio/useSpeaker';
@@ -69,10 +69,14 @@ export function joinedRuns(words: Verse['words']): number[][] {
 /** Under a word of a verse that has no English word of its own (אֵת). */
 const NO_ENGLISH = '–';
 
+/** A piece of the English without the punctuation around it: "light" in "light,'". */
+const PIECE = /^(\W*)(.*?)(\W*)$/;
+
 /**
  * A whole verse to read and hear, word by word: each with how it sounds and
- * what it means under it, and the card's own word in color. Each word is lit as
- * it's said, as in Reading Practice (src/audio/verseTimes.ts).
+ * what it means under it, then the verse in English. The card's own word is in
+ * blue in both. A tint only ever means the word being said: it's on the word and
+ * its English, as in Reading Practice (src/audio/verseTimes.ts).
  */
 export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
   /** The word being said, while the verse plays. */
@@ -83,12 +87,13 @@ export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
     if (playing) return () => void speaker.stop();
   }, [playing]);
   const text = verseText(verse);
-  const play = () => speaker.speakTimed(text, (seconds) => setSaying(seconds === null ? null : verseWordAt(text, seconds)));
+  /** Say it from the start. A second press while it plays stops it, as Reading Practice's Play verse does. */
+  const play = () => (playing ? void speaker.stop() : speaker.speakTimed(text, (seconds) => setSaying(seconds === null ? null : verseWordAt(text, seconds))));
   return (
     <>
-      <div className="vocab-verse-head">
+      <div className={`vocab-verse-head ${playing ? 'playing' : ''}`}>
         <h3 className="vocab-verse-ref">{protoCopy('vocab', 'in-verse').text.trim().replace('{verse}', verse.reference)}</h3>
-        <PlayButton text={text} label={`Play ${verse.reference}`} onPlay={play} />
+        <PlayButton text={text} label={`${playing ? 'Stop' : 'Play'} ${verse.reference}`} onPlay={play} />
       </div>
       <p className="vocab-verse" dir="rtl">
         {joinedRuns(verse.words).map((run) => (
@@ -99,6 +104,24 @@ export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
             })}
           </span>
         ))}
+      </p>
+      <p className="vocab-verse-english">
+        "
+        {verse.english.map((piece, i) => {
+          const [, before, said, after] = PIECE.exec(piece.text)!;
+          const own = piece.word !== null && verse.words[piece.word].hebrew === mark;
+          return (
+            <Fragment key={i}>
+              {i > 0 && ' '}
+              <span className={saying !== null && piece.word === saying ? 'saying' : undefined}>
+                {before}
+                {own ? <strong>{said}</strong> : said}
+                {after}
+              </span>
+            </Fragment>
+          );
+        })}
+        "
       </p>
     </>
   );
