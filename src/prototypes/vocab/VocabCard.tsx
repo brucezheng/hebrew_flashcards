@@ -1,6 +1,6 @@
 // A vocab word's card, the one way the prototype shows a word outside a question.
 // It comes in four sizes, and each says how well the word is known (levelOf in
-// store.ts) on a meter of three steps:
+// store.ts) on a meter of three steps, except a card that's given no level:
 //   VocabCard        the whole card: the word large, then everything about it,
 //                    like a lexicon entry
 //          medium   the same without its verse
@@ -83,7 +83,8 @@ export const ArrowIcon = () => (
 
 interface CardProps {
   word: LearnedWord;
-  level: Level;
+  /** How well it's known. Without it, as when it's just been collected, the card doesn't say. */
+  level?: Level;
   /** When it's back (whenDue in store.ts), for a word that's learned. */
   due?: string;
   /** 'long' has everything, 'medium' all but the verse, and 'brief' only the word and what it means. */
@@ -101,7 +102,7 @@ export function VocabCard({ word, level, due, size = 'long', note = true, onLess
   const brief = size === 'brief';
   return (
     <article className={`vocab-card ${size}`} data-testid={`vocab-${size}-card`}>
-      {!brief && <CardStatus level={level} due={due} onClose={onClose} />}
+      {level && !brief && <CardStatus level={level} due={due} onClose={onClose} />}
       <div className="vocab-card-hero">
         <He className="vocab-card-he">{word.hebrew}</He>
         <div className="vocab-card-buttons">
@@ -130,7 +131,7 @@ export function VocabCard({ word, level, due, size = 'long', note = true, onLess
           )}
         </div>
       )}
-      {brief && <CardStatus level={level} due={due} />}
+      {level && brief && <CardStatus level={level} due={due} />}
     </article>
   );
 }

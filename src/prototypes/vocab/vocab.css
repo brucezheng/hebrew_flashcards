@@ -1563,6 +1563,11 @@
   overflow-y: auto;
 }
 
+/* The word is the first thing on it here, with no row over it. */
+.votd-card-box .vocab-card-hero {
+  padding-top: 0.75rem;
+}
+
 .votd-card-go {
   flex-shrink: 0;
   width: 100%;
