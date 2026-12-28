@@ -90,9 +90,9 @@ export type OptionState = '' | 'picked' | 'right' | 'yours' | 'dim';
 export const optionState = <T,>(option: T, answer: T, chosen: T | null): OptionState => (chosen === null ? '' : option === answer ? 'right' : option === chosen ? 'yours' : 'dim');
 
 /**
- * One answer to pick, inside `<div className="options">`: a column of them, or
- * with `options-letters` a grid of Hebrew letters. `n` is its number key,
- * hinted at until it's answered.
+ * One answer to pick, inside `<div className="options">`: a column of them
+ * (four go two by two past a phone's width), or with `options-letters` a grid of
+ * Hebrew letters. `n` is its number key, hinted at until it's answered.
  */
 export function AnswerOption({ state, n, className = '', children, ...rest }: { state: OptionState; n?: number } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const asking = state === '' || state === 'picked';
