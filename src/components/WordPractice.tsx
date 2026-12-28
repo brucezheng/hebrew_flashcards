@@ -139,9 +139,6 @@ export function WordPracticeSession({ title, start, words, known: knownItems, lo
           feedback={answered ? wordFeedback({ item, answer, gaveUp, letterOnly, known, lookAlikes }) : undefined}
         />
       </Question>
-      <p className="keys-hint">
-        <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
-      </p>
     </QuestionRun>
   );
 }

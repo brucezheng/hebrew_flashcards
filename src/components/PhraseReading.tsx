@@ -9,7 +9,7 @@
 // English says it, each piece keeping its place until its word is typed.
 //
 // Nothing is checked until the last word. Then every word shows how it reads,
-// and the sheet at the foot of the screen (Question.tsx) has the way on.
+// and the sheet (FeedbackSheet) has the way on.
 // Tapping a word, or a piece of the English, lights up the two together. A
 // word that was missed has a small magnifying glass: tapping it puts the same
 // letter-by-letter look that Sight Reading gives in the sheet, with what was
@@ -601,23 +601,6 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
           )}
         </Question>
       )}
-      {/* A missed word on its own says its own keys. */}
-      <p className="keys-hint" hidden={!!redo && !finished}>
-        {finished ? (
-          <>
-            <kbd>Enter</kbd> continue · <kbd>S</kbd> play the verse
-          </>
-        ) : done ? (
-          <>
-            <kbd>Enter</kbd> continue · <kbd>M</kbd> sound on or off
-          </>
-        ) : (
-          <>
-            <kbd>Space</kbd> next word
-          </>
-        )}{' '}
-        · <kbd>Esc</kbd> leave
-      </p>
     </QuestionRun>
   );
 }

@@ -7,9 +7,10 @@
 // as it's said. Auto-play, beside Replay, turns that off (src/audio/wordAutoPlay.ts);
 // Replay still plays it.
 //
-// What an answer got wrong is a row each in the sheet at the foot of the screen
-// (Question.tsx), all laid out like a look-alike's: the letter and how it reads,
-// then the right reading and the one typed side by side, and why. Its sounds come first (findMisses), and where it's split once they're right.
+// What an answer got wrong is a row each in the sheet (FeedbackSheet in
+// Question.tsx), all laid out like a look-alike's: the letter and how it reads,
+// then the right reading and the one typed side by side, and why. Its sounds
+// come first (findMisses), and where it's split once they're right.
 //
 // Full Sight Reading (`full`) goes the same way, but each word is typed whole, with
 // no hyphens (readWhole): there's no split to get right, only each doubled letter
@@ -189,56 +190,44 @@ export function WordQuestion({
 
   const wordNote = findCopy('word-notes.md', item.word);
   return (
-    <>
-      <Question
-        prompt={<Markdown copy={ui(full ? 'full.prompt' : 'by-syllable.prompt')} className="question-prompt" />}
-        className="syllable-reading"
-        data-answer={word ? (full ? word.translit : splitTranslit(word)) : item.translit}
-        data-question="word"
-      >
-        <div className="card-front">
-          <He className="quiz-word">{item.word}</He>
-          {right && item.gloss && (
-            <div className="card-meaning" data-testid="word-meaning" lang="en" aria-hidden="true">
-              <p>{item.gloss}</p>
-              {wordNote && <Markdown copy={wordNote} className="card-meaning-note" />}
-            </div>
-          )}
-        </div>
-        <TranslitAnswer
-          answer={answer}
-          right={right}
-          specials={specials}
-          het={hasHet(item.translit)}
-          sendBack={(typed) => syllableSlip({ item, word, typed, full })}
-          onAnswer={(typed) => {
-            setReadMs(performance.now() - shownAt.current);
-            show(typed);
-          }}
-          onGiveUp={() => {
-            setGaveUp(true);
-            show('');
-          }}
-          onContinue={proceed}
-          onExit={onExit}
-          feedback={
-            reading
-              ? syllableFeedback({ item, word, reading, gaveUp, known, lookAlikes, saying, children: <SoundButtons text={item.word} autoPlay={autoPlay} onReplay={play} onToggle={toggleAutoPlay} /> })
-              : undefined
-          }
-        />
-      </Question>
-      <p className="keys-hint">
-        <kbd>Enter</kbd> check, then continue
-        {answered && (
-          <>
-            {' '}
-            · <kbd>S</kbd> replay · <kbd>M</kbd> auto-play on or off
-          </>
-        )}{' '}
-        · <kbd>Esc</kbd> leave
-      </p>
-    </>
+    <Question
+      prompt={<Markdown copy={ui(full ? 'full.prompt' : 'by-syllable.prompt')} className="question-prompt" />}
+      className="syllable-reading"
+      data-answer={word ? (full ? word.translit : splitTranslit(word)) : item.translit}
+      data-question="word"
+    >
+      <div className="card-front">
+        <He className="quiz-word">{item.word}</He>
+        {right && item.gloss && (
+          <div className="card-meaning" data-testid="word-meaning" lang="en" aria-hidden="true">
+            <p>{item.gloss}</p>
+            {wordNote && <Markdown copy={wordNote} className="card-meaning-note" />}
+          </div>
+        )}
+      </div>
+      <TranslitAnswer
+        answer={answer}
+        right={right}
+        specials={specials}
+        het={hasHet(item.translit)}
+        sendBack={(typed) => syllableSlip({ item, word, typed, full })}
+        onAnswer={(typed) => {
+          setReadMs(performance.now() - shownAt.current);
+          show(typed);
+        }}
+        onGiveUp={() => {
+          setGaveUp(true);
+          show('');
+        }}
+        onContinue={proceed}
+        onExit={onExit}
+        feedback={
+          reading
+            ? syllableFeedback({ item, word, reading, gaveUp, known, lookAlikes, saying, children: <SoundButtons text={item.word} autoPlay={autoPlay} onReplay={play} onToggle={toggleAutoPlay} /> })
+            : undefined
+        }
+      />
+    </Question>
   );
 }
 
