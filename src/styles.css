@@ -8553,6 +8553,13 @@ a.dev-link {
   transform: rotate(45deg);
 }
 
+/* On a narrow screen the bubble would sit on the verse's reference, centered under the bar: while it shows, the reference starts under it. */
+@media (max-width: 640px) {
+  .question-run:has(.phrase-help-tip) .phrase-ref {
+    margin-top: 2.1rem;
+  }
+}
+
 .phrase-help-tip button {
   position: relative;
   padding: 0;
