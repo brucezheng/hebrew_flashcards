@@ -8,7 +8,7 @@
 //   4. At the last word the light breaks over the whole page: day.
 //   5. A beat after the verse ends: where the verse is from, Play again and Next.
 //   6. Next picks the day's word out in the verse, in color and a little larger, and
-//      turns into Look closer. That slides the word up from the bottom, with a question about it:
+//      turns into Look closer. That brings the word up under the verse, with a question about it:
 //      play it and pick its transliteration, from the verse's words. Meant to be
 //      easy, since the transliteration is right there on the page. A wrong pick
 //      says which word that was and lets them pick again.
@@ -116,6 +116,13 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
   const lastMiss = [...misses].at(-1);
   /** From Look closer on, it's about the word: Play again and the button itself are gone for good. */
   const closer = sheet || right;
+  /** On a short window the card can grow past the bottom with its feedback: once it has (0.35s in vocab.css), it's scrolled into view. */
+  const sheetBox = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (misses.size === 0) return;
+    const timer = window.setTimeout(() => sheetBox.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' }), 370);
+    return () => window.clearTimeout(timer);
+  }, [misses]);
   /** Whether the right pick has brought up the word's card. */
   const [card, setCard] = useState(false);
   /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
@@ -294,6 +301,41 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
                 );
               })}
             </p>
+            {/* Right under the verse on a computer, and up from the bottom of a phone, wherever this is. */}
+            {word && (
+              <div className="votd-sheet-spot">
+                <aside ref={sheetBox} className="votd-sheet" data-testid="votd-word" data-shown={sheet || undefined} aria-hidden={!sheet}>
+                  <p className="votd-sheet-label">{copy('todays-word')}</p>
+                  <div className="votd-sheet-word">
+                    <span className="votd-sheet-meaning">{meaning}</span>
+                    <span className="votd-sheet-hear">
+                      <He className="votd-sheet-he">{word.hebrew}</He>
+                      <PlayButton text={word.hebrew} label={`Say ${copy('todays-word').toLowerCase()}`} />
+                    </span>
+                  </div>
+                  <p className="votd-sheet-ask">{copy('ask')}</p>
+                  <div className="options votd-options" role="group" aria-label={copy('ask')} data-testid="votd-options">
+                    {options.map((o, k) => {
+                      const state = o.i === chosen && right ? 'right' : misses.has(o.i) ? 'missed' : undefined;
+                      return (
+                        <button key={o.i} type="button" className={`option ${state === 'right' ? 'right' : state === 'missed' ? 'dim' : ''}`} data-state={state} data-answer={o.i === chosen || undefined} disabled={!sheet || right || misses.has(o.i)} onClick={() => pick(o.i)}>
+                          {o.translit} <kbd>{k + 1}</kbd>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="votd-sheet-feedback" aria-live="polite" data-testid="votd-feedback" data-shown={right || lastMiss !== undefined || undefined}>
+                    <div>
+                      {(right || lastMiss !== undefined) && (
+                        <RichText
+                          text={right ? copy('pick-right') : copy('pick-miss').replaceAll('{picked}', line.words[lastMiss!].item.translit).replaceAll('{english}', englishOf(lastMiss!))}
+                        />
+                      )}
+                    </div>
+                  </div>
+                </aside>
+              </div>
+            )}
             {/* Not until the verse has been heard through, or it would come in saying Stop. */}
             <button type="button" className="votd-again" data-testid="votd-again" disabled={!done || closer} aria-pressed={playing} onClick={play}>
               <SpeakerIcon />
@@ -321,39 +363,6 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
           {copy('play')} <kbd>→</kbd>
         </span>
       </button>
-
-      {word && (
-        <aside className="votd-sheet" data-testid="votd-word" data-shown={sheet || undefined} aria-hidden={!sheet}>
-          <p className="votd-sheet-label">{copy('todays-word')}</p>
-          <div className="votd-sheet-word">
-            <span className="votd-sheet-meaning">{meaning}</span>
-            <span className="votd-sheet-hear">
-              <He className="votd-sheet-he">{word.hebrew}</He>
-              <PlayButton text={word.hebrew} label={`Say ${copy('todays-word').toLowerCase()}`} />
-            </span>
-          </div>
-          <p className="votd-sheet-ask">{copy('ask')}</p>
-          <div className="options votd-options" role="group" aria-label={copy('ask')} data-testid="votd-options">
-            {options.map((o, k) => {
-              const state = o.i === chosen && right ? 'right' : misses.has(o.i) ? 'missed' : undefined;
-              return (
-                <button key={o.i} type="button" className={`option ${state === 'right' ? 'right' : state === 'missed' ? 'dim' : ''}`} data-state={state} data-answer={o.i === chosen || undefined} disabled={!sheet || right || misses.has(o.i)} onClick={() => pick(o.i)}>
-                  {o.translit} <kbd>{k + 1}</kbd>
-                </button>
-              );
-            })}
-          </div>
-          <div className="votd-sheet-feedback" aria-live="polite" data-testid="votd-feedback" data-shown={right || lastMiss !== undefined || undefined}>
-            <div>
-              {(right || lastMiss !== undefined) && (
-                <RichText
-                  text={right ? copy('pick-right') : copy('pick-miss').replaceAll('{picked}', line.words[lastMiss!].item.translit).replaceAll('{english}', englishOf(lastMiss!))}
-                />
-              )}
-            </div>
-          </div>
-        </aside>
-      )}
 
       {word && (
         <div className="votd-card" data-testid="votd-card" data-shown={card || undefined} aria-hidden={!card} role="dialog" aria-modal="true" aria-label={word.translit}>
