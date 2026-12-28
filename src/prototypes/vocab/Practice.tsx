@@ -3,12 +3,15 @@
 // it out (ReadWord.tsx). The
 // word lesson's practice and the review (Review.tsx) both ask them. As in the
 // app's lessons, a missed one quietly comes back later, every miss shows the
-// answer and what was picked instead, and nothing is scored.
+// answer and what was picked instead, and nothing is scored. They're made of the
+// app's own question pieces (src/components/Question.tsx).
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { speaker } from '../../audio/speaker';
 import { He, PlayButton } from '../../components/Hebrew';
+import { AnswerOption, CompareTiles, FeedbackSheet, Question, QuestionRun, type OptionState } from '../../components/Question';
 import { isTabbedButton, isTypingTarget } from '../../components/StudySession';
+import { feedbackHead } from '../../components/TranslitAnswer';
 import { Markdown, RichText } from '../../copy/Markdown';
 import { progressThrough } from '../../engine/lessons';
 import { MAQAF } from '../../engine/phraseReading';
@@ -17,7 +20,6 @@ import { shuffle } from '../../engine/srs';
 import { protoCopy } from './copy';
 import { ReadWord } from './ReadWord';
 import { Glossed, SayPill } from './translit';
-import { CheckIcon } from './VocabCard';
 import { choiceById, ELOHIM, verseText, wordById, type LearnedWord, type VocabQuestion } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key);
@@ -43,7 +45,6 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
   /** What was picked, by its place among the options; null while asking. */
   const [chosen, setChosen] = useState<number | null>(null);
   const answered = quiz.correct + quiz.missed;
-  const { current, total, fraction } = progressThrough(answered, quiz.queue.length);
   const question = questions[quiz.queue[0]];
   const word = wordById(question.word)!;
   const trueFalse = useMemo(() => (question.kind === 'true-false' ? parseTrueFalse(protoCopy(question.word, 'Quiz').text)[question.index] : null), [question]);
@@ -71,20 +72,12 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
     if (after.queue.length === 0) return onDone();
     setQuiz(after);
     setChosen(null);
-    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  // The feedback stays at the foot of a small screen, where it can sit over the
-  // last choices. So the page moves up until they're clear of it: the answer and
-  // the learner's pick stay in sight above what's said about them.
-  const choices = useRef<HTMLDivElement>(null);
-  const feedback = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (chosen === null || !choices.current || !feedback.current) return;
-    const under = choices.current.getBoundingClientRect().bottom - feedback.current.getBoundingClientRect().top;
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (under > 0) window.scrollBy({ top: under + 12, behavior: still ? 'instant' : 'smooth' });
-  }, [chosen]);
+  // Each question starts at the top of the page, wherever the last one's sheet left it.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [answered]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -100,28 +93,15 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const stateOf = (i: number) => (chosen === null ? '' : options[i].right ? 'right' : i === chosen ? 'wrong' : 'dim');
-  // After an answer, the right one has a check and a missed pick says it was theirs, so color isn't all that tells them apart.
+  const stateOf = (i: number): OptionState => (chosen === null ? '' : options[i].right ? 'right' : i === chosen ? 'yours' : 'dim');
   const buttons = options.map((o, i) => (
-    <button key={i} type="button" className={`option vocab-option ${stateOf(i)}`} disabled={chosen !== null} data-right={o.right} onClick={() => choose(i)}>
-      <span className="vocab-option-label">{o.label}</span>
-      {chosen === null && <kbd>{i + 1}</kbd>}
-      {stateOf(i) === 'right' && <CheckIcon />}
-      {stateOf(i) === 'wrong' && <span className="vocab-option-yours">{vocab('your-answer').text}</span>}
-    </button>
+    <AnswerOption key={i} state={stateOf(i)} n={i + 1} data-right={o.right} onClick={() => choose(i)}>
+      {o.label}
+    </AnswerOption>
   ));
 
   return (
-    <div className="session lesson vocab-session" role="group" aria-label={label} data-testid="vocab-questions" data-kind={question.kind} data-word={word.id}>
-      <div className="vocab-top">
-        <div className="progress" aria-hidden="true">
-          <div style={{ width: `${100 * fraction}%` }} />
-        </div>
-        {/* How far along, never how many were right. */}
-        <span className="count" data-testid="progress">
-          {current} / {total}
-        </span>
-      </div>
+    <QuestionRun label={label} progress={progressThrough(answered, quiz.queue.length)} data-testid="vocab-questions" data-kind={question.kind} data-word={word.id}>
       {note}
       {question.kind === 'read' ? (
         <ReadWord
@@ -136,12 +116,15 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
         />
       ) : (
         <>
-          <div className="vocab-question" ref={choices}>
-            {question.kind === 'verse' ? (
-              <RichText text={vocab('ask-verse').text.replace('{verse}', word.verse.reference).replace('{meaning}', word.meaning)} className="vocab-prompt" />
-            ) : (
-              <Markdown copy={vocab(`ask-${question.kind}`)} className="vocab-prompt" />
-            )}
+          <Question
+            prompt={
+              question.kind === 'verse' ? (
+                <RichText text={vocab('ask-verse').text.replace('{verse}', word.verse.reference).replace('{meaning}', word.meaning)} className="question-prompt" />
+              ) : (
+                <Markdown copy={vocab(`ask-${question.kind}`)} className="question-prompt" />
+              )
+            }
+          >
             {question.kind === 'meaning' && (
               <div className="vocab-question-word">
                 <He className="quiz-word">{word.hebrew}</He>
@@ -159,27 +142,22 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
                 {buttons}
               </div>
             ) : (
-              <div className={`options ${question.kind === 'meaning' ? 'vocab-options-list' : ''} ${question.kind === 'listen' ? 'options-letters' : ''}`}>{buttons}</div>
+              <div className={`options ${question.kind === 'listen' ? 'options-letters vocab-options-words' : ''}`}>{buttons}</div>
             )}
-          </div>
-          {chosen !== null && (
-            <div className={`vocab-feedback ${right ? 'right' : 'missed'}`} ref={feedback}>
-              <div data-testid="feedback" role="status">
-                <p className="vocab-feedback-head">{right ? 'Correct' : 'Not quite'}</p>
+            {chosen !== null && (
+              <FeedbackSheet result={right ? 'right' : 'missed'} head={feedbackHead(right, false)} onContinue={() => next()} testId="feedback">
                 {trueFalse ? (
                   <>
+                    {/* A right answer needs no telling which it was. */}
                     {!right && <p>It's {trueFalse.answer ? 'true' : 'false'}.</p>}
-                    <RichText text={trueFalse.explanation} className="vocab-feedback-why" />
+                    <RichText text={trueFalse.explanation} />
                   </>
                 ) : (
                   <Explain word={word} picked={right ? undefined : options[chosen].word} verse={question.kind === 'verse'} />
                 )}
-              </div>
-              <button type="button" className="primary wide" onClick={() => next()}>
-                Continue <kbd>Enter</kbd>
-              </button>
-            </div>
-          )}
+              </FeedbackSheet>
+            )}
+          </Question>
           <p className="keys-hint">
             <kbd>1</kbd>–<kbd>{Math.min(options.length, MAX_KEYS)}</kbd> answer · <kbd>Enter</kbd> continue ·{' '}
             {audio && (
@@ -191,7 +169,7 @@ export function Questions({ label, questions: asked, note, autoPlay, onAnswer, o
           </p>
         </>
       )}
-    </div>
+    </QuestionRun>
   );
 }
 
@@ -222,29 +200,28 @@ function Explain({ word, picked, verse }: { word: LearnedWord; picked?: Picked; 
     <>
       {picked ? (
         <>
-          <div className="vocab-compare">
-            <WordFigure word={word} />
-            <WordFigure word={picked} yours />
-          </div>
-          {word === ELOHIM && <Markdown copy={protoCopy('elohim', 'Memory hook')} className="vocab-feedback-why" />}
+          <CompareTiles right={<WordFigure word={word} />} yours={<WordFigure word={picked} />} />
+          {word === ELOHIM && <Markdown copy={protoCopy('elohim', 'Memory hook')} />}
         </>
       ) : (
         <RichText text={`${word.hebrew} \`${word.translit}\` "${word.meaning}"`} />
       )}
-      {verse && <RichText text={`"${word.verse.english}"`} className="vocab-feedback-why" />}
+      {verse && <RichText text={`"${word.verse.english}"`} />}
     </>
   );
 }
 
-function WordFigure({ word, yours = false }: { word: Picked; yours?: boolean }) {
+/** A word in a comparison: the word, how it sounds, and what it means. CompareTiles marks which was the learner's. */
+function WordFigure({ word }: { word: Picked }) {
   return (
-    <figure className={yours ? 'yours' : ''}>
-      <He>{word.hebrew}</He>
-      <figcaption>
+    <>
+      <span className="compare-glyph vocab-figure-word">
+        <He>{word.hebrew}</He>
+      </span>
+      <figcaption className="vocab-figure-text">
         <span className="vocab-figure-translit">{word.translit}</span>
         <strong>{word.meaning ? `"${word.meaning}"` : '(has no English word)'}</strong>
-        {yours && <span className="vocab-figure-yours">{vocab('your-answer').text}</span>}
       </figcaption>
-    </figure>
+    </>
   );
 }

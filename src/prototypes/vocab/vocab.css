@@ -583,64 +583,6 @@
   margin-bottom: 0;
 }
 
-/* ---------- The top of a lesson's or a review's screen ---------- */
-
-.vocab-top {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.75rem;
-}
-
-.vocab-top .progress {
-  flex: 1;
-  height: 6px;
-  margin: 0;
-  border-radius: 3px;
-}
-
-.vocab-top .count {
-  font-size: 0.8rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-/* The lesson's three parts, each a bar with its name under it. */
-.vocab-steps {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.vocab-steps li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.vocab-steps li::before {
-  content: '';
-  height: 4px;
-  border-radius: 2px;
-  background: var(--line);
-}
-
-.vocab-steps li.now::before,
-.vocab-steps li.done::before {
-  background: var(--accent);
-}
-
-.vocab-steps li.now {
-  font-weight: 700;
-  color: var(--ink);
-}
-
 /* ---------- The lesson ---------- */
 
 .vocab-lesson {
@@ -724,40 +666,17 @@
   margin-top: 0;
 }
 
-/* Back and on stay at the foot of the window as the page scrolls. */
-.vocab-nav {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  margin: 1.25rem -16px 0;
-  padding: 0.75rem 16px;
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-}
-
-.vocab-nav-hint {
-  margin: 0 0 0.6rem;
+/* Why the way on is closed, over Back and the way on in the lesson's footer (LessonFooter). */
+.vocab-foot-hint {
+  order: -1;
+  flex: 1 0 100%;
   font-size: 0.8rem;
   color: var(--muted);
   text-align: center;
 }
 
-.vocab-nav-hint p {
+.vocab-foot-hint p {
   margin: 0;
-}
-
-.vocab-nav-row {
-  display: flex;
-  gap: 0.6rem;
-}
-
-.vocab-nav-row button {
-  min-height: 3rem;
-  padding-inline: 1.25rem;
-}
-
-.vocab-nav-row .primary {
-  flex: 1;
 }
 
 .vocab-level-picker {
@@ -880,41 +799,13 @@
   margin: 1.5rem 0;
 }
 
-/* ---------- Questions and review ---------- */
-
-.vocab-session {
-  max-width: 30rem;
-  margin-inline: auto;
-}
-
-.vocab-question {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.vocab-prompt {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.vocab-prompt p {
-  margin: 0;
-}
+/* ---------- Questions and review (Practice.tsx), on the app's own question pieces ---------- */
 
 .vocab-question-word {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.1rem;
-}
-
-.vocab-question .tf-statement {
-  margin: 0.5rem auto;
 }
 
 .vocab-listen {
@@ -933,67 +824,21 @@
   height: 2rem;
 }
 
-.vocab-option {
-  flex-direction: column;
-  border-radius: 12px;
-}
-
-.vocab-option .vocab-glossed {
+.option .vocab-glossed {
   padding: 0.35rem 0;
 }
 
-.vocab-option .vocab-glossed-translit {
+.option .vocab-glossed-translit {
   font-size: 0.95rem;
   font-style: normal;
 }
 
-/* What a word means: the choices in a column, each the width of the page. */
-.options.vocab-options-list {
-  grid-template-columns: 1fr;
-  gap: 0.5rem;
+/* Whole words to pick from, not single letters: a little smaller, so the longest fits its half of a phone. */
+.vocab-options-words .option .he {
+  font-size: 1.9rem;
 }
 
-.vocab-options-list .vocab-option {
-  flex-direction: row;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 3.1rem;
-  padding-inline: 1rem;
-  text-align: start;
-}
-
-.vocab-options-list .vocab-option kbd {
-  position: static;
-  margin: 0;
-}
-
-.vocab-option.right {
-  border-width: 1.5px;
-  font-weight: 600;
-}
-
-.vocab-option.right svg {
-  flex: none;
-  color: var(--good);
-}
-
-/* A missed pick is quiet, not red: it's part of practice. */
-.vocab-option.wrong {
-  border: 1.5px dashed var(--muted);
-  background: var(--surface-2);
-}
-
-.vocab-option.dim {
-  opacity: 0.5;
-}
-
-.vocab-option-yours {
-  font-size: 0.8rem;
-  font-weight: 400;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
+/* The verse's own words are the answers, in its order. */
 .vocab-verse-options {
   display: flex;
   flex-wrap: wrap;
@@ -1003,101 +848,27 @@
 }
 
 .vocab-verse-options .option {
+  min-height: 0;
   padding: 0.2rem 0.7rem;
   font-size: clamp(1.5rem, 6vw, 1.75rem);
   line-height: 1.6;
 }
 
-/* Beside the word, the keys' numbers and the marks after an answer would crowd it: the keys still work, and the answer is named under the verse. */
+/* Beside the word, the keys' numbers and the marks after an answer would crowd it: the keys still work, and the answer is named in the sheet. */
 .vocab-verse-options .option kbd,
-.vocab-verse-options .option svg,
-.vocab-verse-options .vocab-option-yours {
+.vocab-verse-options .option .check-icon,
+.vocab-verse-options .option .yours-label {
   display: none;
 }
 
-/* After an answer: what it was and why, then the way on. On a phone it rises from the foot of the screen. */
-.vocab-feedback {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-  padding: 1.1rem 1rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-/* It stays in reach under a long verse, on a window tall enough to show all of it. */
-@media (min-height: 640px) {
-  .vocab-feedback {
-    position: sticky;
-    bottom: 0.75rem;
-    z-index: 1;
-  }
-}
-
-@media (max-width: 520px) {
-  .vocab-feedback {
-    bottom: 0;
-    margin-inline: -16px;
-    border-width: 1px 0 0;
-    border-radius: 22px 22px 0 0;
-    box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
-  }
-}
-
-.vocab-feedback > [role='status'] {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.vocab-feedback p,
-.vocab-feedback .markdown {
-  margin: 0;
-}
-
-.vocab-feedback-head {
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.vocab-feedback.right .vocab-feedback-head {
-  color: var(--good);
-}
-
-/* The word and the one picked instead, side by side. */
-.vocab-compare {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-.vocab-compare figure {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 0;
-  padding: 0.4rem 0.5rem 0.7rem;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--good) 12%, var(--surface));
-  text-align: center;
-}
-
-.vocab-compare figure.yours {
-  background: var(--surface-2);
-}
-
-.vocab-compare .he {
+/* A word in a comparison (CompareTiles): smaller than a letter is, with how it sounds over what it means. */
+.vocab-figure-word .he {
   font-size: 2.1rem;
-  line-height: 1.5;
 }
 
-.vocab-compare figcaption {
+.vocab-figure-text {
   display: flex;
   flex-direction: column;
-  font-size: 0.9rem;
 }
 
 .vocab-figure-translit {
@@ -1105,18 +876,6 @@
   color: var(--muted);
 }
 
-.vocab-figure-yours {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
 .vocab-practice-note {
   text-align: center;
-}
-
-@media (max-width: 520px) {
-  /* A phone has no number keys. */
-  .vocab-question .options .option kbd {
-    display: none;
-  }
 }

@@ -8,9 +8,10 @@
 import { useState } from 'react';
 import { speaker } from '../../audio/speaker';
 import { He } from '../../components/Hebrew';
+import { Question } from '../../components/Question';
 import { WordQuestion } from '../../components/SyllableReading';
 import { TranslitAnswer } from '../../components/TranslitAnswer';
-import { WordFeedback } from '../../components/WordPractice';
+import { wordFeedback } from '../../components/WordPractice';
 import { ui } from '../../copy/content';
 import { Markdown } from '../../copy/Markdown';
 import { courseLetters, vowels } from '../../data/alphabet';
@@ -18,7 +19,7 @@ import { course, LOOK_ALIKES } from '../../data/course';
 import { nfc, stripPoints } from '../../engine/hebrew';
 import { hasHet } from '../../engine/hetShortcut';
 import { buildCourse, lessonsIn } from '../../engine/lessons';
-import { findMixUp, findShapeReadings, isReadLeftToRight, isRight, isRightWithVowels, specialCharacters, wordVowelsNote, type WordItem, type WordLetter } from '../../engine/words';
+import { isReadLeftToRight, isRight, isRightWithVowels, specialCharacters, wordVowelsNote, type WordItem, type WordLetter } from '../../engine/words';
 import { protoCopy } from './copy';
 import type { Reading } from './store';
 import type { VocabWord } from './words';
@@ -77,9 +78,6 @@ function ReadLetters({ word, item, words, known, autoPlay, onDone }: { word: Voc
   const answered = answer !== null;
   const gaveUp = answer === '';
   const right = answered && isRight(item, answer);
-  const missed = answered && !right && !gaveUp;
-  const mixUp = missed ? findMixUp(item, answer, known, LOOK_ALIKES) : null;
-  const shapes = missed && !mixUp ? findShapeReadings(item, answer) : null;
 
   // Heard once it's read, not before.
   const show = (typed: string) => {
@@ -97,8 +95,7 @@ function ReadLetters({ word, item, words, known, autoPlay, onDone }: { word: Voc
 
   return (
     <>
-      <div className="card quiz-card word-card" data-answer={item.translit}>
-        <Markdown copy={protoCopy('vocab', 'ask-letters')} className="quiz-prompt" />
+      <Question prompt={<Markdown copy={protoCopy('vocab', 'ask-letters')} className="question-prompt" />} data-answer={item.translit} data-question="word">
         <div className="card-front">
           <He className="quiz-word">{item.word}</He>
         </div>
@@ -115,11 +112,9 @@ function ReadLetters({ word, item, words, known, autoPlay, onDone }: { word: Voc
             onDone(right);
           }}
           onExit={leave}
+          feedback={answered ? wordFeedback({ item, answer, gaveUp, known, lookAlikes: LOOK_ALIKES }) : undefined}
         />
-        {answered && (
-          <WordFeedback item={item} answer={answer} readable={known} right={right} gaveUp={gaveUp} letterOnly={false} mixUp={mixUp} slip={null} furtive={null} shapes={!!shapes} />
-        )}
-      </div>
+      </Question>
       <p className="keys-hint">
         <kbd>Enter</kbd> check, then continue · <kbd>Esc</kbd> leave
       </p>

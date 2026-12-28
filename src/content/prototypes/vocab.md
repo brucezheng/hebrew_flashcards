@@ -20,6 +20,10 @@ Word lesson
 
 Video, word card, a few questions
 
+## lesson-name
+
+Word lesson
+
 ## step-watch
 
 Watch
@@ -67,10 +71,6 @@ Back {when}
 ## next-review
 
 Next review: {when}
-
-## your-answer
-
-Your answer
 
 ## no-words
 

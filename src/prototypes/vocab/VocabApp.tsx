@@ -20,6 +20,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEv
 import { speaker } from '../../audio/speaker';
 import { Confetti } from '../../components/Confetti';
 import { He } from '../../components/Hebrew';
+import { LessonFooter, LessonProgress } from '../../components/LessonProgress';
 import { CopyEditToggle } from '../../copy/editor';
 import { Markdown } from '../../copy/Markdown';
 import { shuffle } from '../../engine/srs';
@@ -294,35 +295,20 @@ function Home({ state, setState, go }: { state: VocabState; setState: (update: (
 
 const STEPS = ['watch', 'meet', 'practice'] as const;
 
-/** The top of a lesson's page: which of its three parts this is. */
+/** The top of a lesson's page: a segment for each of its three parts, and which one this is (as a lesson's pages have in the app). */
 function LessonTop({ step }: { step: number }) {
-  return (
-    <div className="vocab-top">
-      <ol className="vocab-steps" aria-label="Word lesson">
-        {STEPS.map((s, i) => (
-          <li key={s} className={i + 1 === step ? 'now' : i + 1 < step ? 'done' : ''} aria-current={i + 1 === step ? 'step' : undefined}>
-            {vocab(`step-${s}`).text}
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
+  return <LessonProgress at={step} parts={STEPS.length} name={vocab(`step-${STEPS[step - 1]}`).text.trim()} count={`part ${step} of ${STEPS.length}`} lesson={vocab('lesson-name').text.trim()} />;
 }
 
-/** Back and on, at the foot of a lesson's page, where they stay as it scrolls. `hint`: why the way on is closed. */
+/** Back and on, pinned to the foot of a lesson's page. `hint`: why the way on is closed. */
 function LessonNav({ onBack, onNext, next, hint }: { onBack: () => void; onNext: () => void; next: string; hint?: ReactNode }) {
   return (
-    <div className="vocab-nav">
+    <LessonFooter onBack={onBack}>
       {hint}
-      <div className="vocab-nav-row">
-        <button type="button" className="secondary" onClick={onBack}>
-          Back
-        </button>
-        <button type="button" className="primary" onClick={onNext} disabled={!!hint}>
-          {next}
-        </button>
-      </div>
-    </div>
+      <button type="button" className="primary" onClick={onNext} disabled={!!hint}>
+        {next}
+      </button>
+    </LessonFooter>
   );
 }
 
@@ -384,7 +370,7 @@ function Watch({ watched, onWatched, onBack, onNext }: { watched: boolean; onWat
         <summary>{vocab('about-video').text}</summary>
         <Markdown copy={elohim('Video description')} className="prose" />
       </details>
-      <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" hint={!watched && <Markdown copy={vocab('watch-first')} className="vocab-nav-hint" />} />
+      <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" hint={!watched && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
     </div>
   );
 }
