@@ -279,7 +279,9 @@ export interface RolePhrase {
  * stepped through with the numbered list in a section of its copy; or a phrase,
  * stepped through the same way, or all at once without `steps`.
  */
-export type PageBlock = { copy: string } | { englishSteps: string } | { phrase: RolePhrase; steps?: string };
+/** What a step of a stepped phrase picks out: roles, or `noun` for the subject and object while it isn't yet clear which is which. */
+export type Shown = Role | 'noun';
+export type PageBlock = { copy: string } | { englishSteps: string } | { phrase: RolePhrase; steps?: string; /** What each step picks out, one entry per step of `steps`. */ reveal?: Shown[][] };
 
 /**
  * A word lesson: a video, if there's one on the word, or a page that teaches it,
@@ -299,14 +301,17 @@ export interface WordLesson {
  * or false again, and finding it in its verse. Someone on their first day can't
  * read Hebrew yet, so nothing asks them to: they can go by ear, or by a word's
  * shape. `meaning` and `listen` are the other words to pick from: words that
- * mean something else, and for listening, ones that don't sound alike.
+ * mean something else, and for listening, ones that don't sound alike. `more`:
+ * more of its true-or-false questions, by their place in its copy.
  */
-function practice(word: LearnedWord, meaning: string[], listen: string[]): VocabQuestion[] {
+function practice(word: LearnedWord, meaning: string[], listen: string[], more: number[] = []): VocabQuestion[] {
+  const trueFalse = (index: number): VocabQuestion => ({ kind: 'true-false', word: word.id, index });
   return [
     { kind: 'meaning', word: word.id, options: [word.id, ...meaning] },
-    { kind: 'true-false', word: word.id, index: 0 },
+    trueFalse(0),
     { kind: 'listen', word: word.id, options: [word.id, ...listen] },
-    { kind: 'true-false', word: word.id, index: 1 },
+    ...more.map(trueFalse),
+    trueFalse(1),
     { kind: 'verse', word: word.id },
   ];
 }
@@ -314,6 +319,7 @@ function practice(word: LearnedWord, meaning: string[], listen: string[]): Vocab
 /** What אֵת does: it marks what a verb acts on, which in English the order of the words shows, and only something specific. */
 const ET_PAGE: PageBlock[] = [
   { englishSteps: 'English order' },
+  { copy: 'Order matters' },
   {
     phrase: {
       reference: 'Genesis 1:4',
@@ -331,9 +337,11 @@ const ET_PAGE: PageBlock[] = [
       ],
     },
     steps: 'Hebrew order',
+    // The verb, then the two nouns, not yet telling which is which; then אֶת says which one is the object, so the other is the subject.
+    reveal: [[], ['verb'], ['verb', 'noun'], ['verb', 'noun', 'marker'], ['verb', 'noun', 'marker', 'object'], ['verb', 'marker', 'object', 'subject']],
   },
-  { copy: 'Nothing to translate' },
-  { copy: 'Only something specific' },
+  { copy: 'English has its own ways' },
+  { copy: "It's not always used" },
   {
     phrase: {
       reference: 'Genesis 1:11',
@@ -358,7 +366,12 @@ export const LESSONS: WordLesson[] = [
   { word: ELOHIM, video: { playbackId: 'N3AnsNCz1OIXI700w5rGO00JX01LmfzoRntluIj9NTH2HI', title: 'Elohim' }, questions: practice(ELOHIM, ['melekh', 'erets', 'or'], ['melekh', 'erets', 'nefesh']) },
   { word: OR, questions: practice(OR, ['yom', 'mayim', 'melekh'], ['erets', 'tov', 'elohim']) },
   { word: TOV, video: { playbackId: 'cVSEMJhzuhINDaf006Y25VsQXKS0102wghdSs1s5LPO1KA', title: 'Tov / Good' }, questions: practice(TOV, ['or', 'erets', 'melekh'], ['elohim', 'mayim', 'or']) },
-  { word: ET, page: ET_PAGE, questions: practice(ET, ['ki', 'tov', 'or'], ['tov', 'mayim', 'or']) },
+  {
+    word: ET,
+    page: ET_PAGE,
+    // Its page has more to check than most: what the "by" comparison, English's pronouns and leaving אֵת out teach.
+    questions: practice(ET, ['ki', 'tov', 'or'], ['tov', 'mayim', 'or'], [2, 3, 4]),
+  },
   { word: ERETS, video: { playbackId: 'p6sgzpA7blvqk3DgK58R00YCWFSNYxREh02YvSLpxgO6U', title: 'Erets / Land' }, questions: practice(ERETS, ['shamayim', 'mayim', 'or'], ['elohim', 'tov', 'nefesh']) },
   { word: SHAMAYIM, video: { playbackId: 'pupUVtpvn00u1rd02tUrinAXiA9Ap1cvrOnr21Q01a3Q24', title: 'Shamayim / Skies' }, questions: practice(SHAMAYIM, ['erets', 'mayim', 'layla'], ['elohim', 'erets', 'melekh']) },
   { word: KARA, questions: practice(KARA, ['bara', 'tov', 'or'], ['layla', 'yom', 'elohim']) },
