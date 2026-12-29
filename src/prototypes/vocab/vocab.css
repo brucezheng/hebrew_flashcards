@@ -1121,12 +1121,11 @@
    out pale on the night and near black on the paper, so a word stays readable
    while the edge of the light crosses it. The colors below are picked for what
    they come out as: --votd-soft is the muted gray, --votd-dim a letter not heard
-   yet, --votd-lit the word being said, gold at night, and --votd-pick the accent by day. */
+   yet, and --votd-lit the word being said, gold at night. */
 .votd-ink {
   --votd-soft: #b6b2aa;
   --votd-dim: #a2a09a;
   --votd-lit: #ffed85;
-  --votd-pick: #c99967;
   mix-blend-mode: difference;
   color: #fff;
 }
@@ -1232,19 +1231,6 @@
   transition-duration: 0.2s;
 }
 
-.votd-word[data-state='chosen'] {
-  color: var(--votd-pick);
-}
-
-/* The day's word, picked out: a little larger too. */
-.votd-tap {
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.votd-word[data-state='chosen'] .votd-tap {
-  transform: scale(1.1);
-}
-
 .votd-tap {
   padding: 0 0.1rem;
   border: 0;
@@ -1287,31 +1273,25 @@
   color: inherit;
 }
 
-.votd-word[data-state='chosen'] .votd-translit {
-  font-weight: 600;
-}
-
-/* The plus that collects the day's word, and the check it turns into (collectOptions.ts has the ways to mark it). */
-.votd-spot,
-.votd-reads {
+/* The plus that collects the day's word, and the check it turns into, on the word's top corner, where it ends. */
+.votd-spot {
   position: relative;
 }
 
-.votd-reads {
-  min-height: 1.5em;
-}
-
 .votd-plus {
-  display: inline-flex;
+  position: absolute;
+  top: 0;
+  left: -0.9rem;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
+  width: 1.6rem;
+  height: 1.6rem;
   padding: 0;
   border: 1.5px solid var(--accent);
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
-  font: inherit;
   /* The verse comes out inverted on the paper (.votd-ink), so this is inverted first, to come out in its own colors. */
   filter: invert(1);
   animation: votd-plus-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
@@ -1328,8 +1308,7 @@
 }
 
 /* Easy to press, however small it looks. */
-.votd-plus.corner::after,
-.votd-plus.beside::after {
+.votd-plus::after {
   content: '';
   position: absolute;
   inset: 50% auto auto 50%;
@@ -1361,135 +1340,6 @@
   }
 }
 
-/* On the word's top corner, where it ends. */
-.votd-plus.corner {
-  position: absolute;
-  top: 0;
-  left: -0.9rem;
-  width: 1.6rem;
-  height: 1.6rem;
-}
-
-/* After how it reads, in the space beside it, so the word stays where it is. */
-.votd-plus.beside {
-  position: absolute;
-  top: 50%;
-  left: calc(100% + 0.4rem);
-  width: 1.4rem;
-  height: 1.4rem;
-  margin-top: -0.7rem;
-  background: var(--surface);
-  color: var(--accent);
-}
-
-.votd-plus.beside:first-child {
-  left: -0.7rem;
-}
-
-.votd-plus.beside svg {
-  width: 0.85rem;
-  height: 0.85rem;
-}
-
-.votd-plus.beside[data-collected] {
-  border-color: transparent;
-  background: none;
-  color: var(--good);
-}
-
-/* Under it, saying what it does. There's always room for it, so nothing moves when it comes. */
-.votd-line[data-mark='under'] .votd-word[data-chosen] {
-  position: relative;
-  padding-bottom: 2.6rem;
-}
-
-.votd-plus.under {
-  position: absolute;
-  bottom: 0;
-  min-height: 2.1rem;
-  padding: 0 0.85rem 0 0.6rem;
-  direction: ltr;
-  font-size: 0.875rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* The debug panel, under its chip at the top right, clear of the question and the card. It's the one dev chip that shows over the verse. */
-.vocab .votd ~ .dev-chips {
-  position: fixed;
-  inset: 0.9rem 0.9rem auto auto;
-  z-index: 50;
-  flex-direction: column;
-  align-items: flex-end;
-  margin: 0;
-}
-
-.votd ~ .dev-chips > :not(.votd-panel, .votd-panel-chip) {
-  display: none;
-}
-
-/* Beside which day it is, in the corner. */
-.votd ~ .dev-chips > .votd-panel-chip {
-  margin-right: 4.25rem;
-}
-
-.votd-panel {
-  order: 1;
-  width: 15rem;
-  padding: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow);
-  font-size: 0.85rem;
-}
-
-.votd-panel-label {
-  margin: 0 0 0.25rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.votd-panel > div + div {
-  margin-top: 0.7rem;
-}
-
-.votd-panel-option {
-  display: block;
-  width: 100%;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-}
-
-.votd-panel-option:hover {
-  background: var(--surface-2);
-}
-
-.votd-panel-option[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  font-weight: 600;
-}
-
-.votd-panel-skip {
-  width: 100%;
-  margin-top: 0.75rem;
-  padding: 0.4rem;
-  font-size: 0.85rem;
-}
-
-/* Skipped to the word: the verse is just there. */
-.votd[data-at-word] .votd-word {
-  animation: none;
-}
-
 /* Not heard yet: there, so nothing moves when it is, but not seen. */
 .votd-reveal {
   display: inline-block;
@@ -1517,11 +1367,6 @@
 
 .votd-en [data-state='saying'] {
   color: var(--votd-lit);
-}
-
-.votd-en [data-state='chosen'] {
-  color: var(--votd-pick);
-  font-weight: 600;
 }
 
 /* Once the verse has been heard: the verse again, and Next, which brings up the day's word. */
