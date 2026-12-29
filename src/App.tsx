@@ -111,6 +111,11 @@ export function App() {
     void cloud.start({
       getLocal: () => savedRef.current,
       applyRemote: (remote) => setSaved((s) => mergeRemote(s, remote)),
+      replaceLocal: (state) => {
+        // At once, as the cloud reads it straight after (and before the next render).
+        savedRef.current = state;
+        setSaved(state);
+      },
     });
   }, []);
   useEffect(() => {

@@ -94,7 +94,7 @@ Transliteration everywhere in the app follows the Academy of the Hebrew Language
 
 ## Syncing between devices (optional)
 
-Progress is always saved in the browser. To sync it between devices, sign in with Google; the data goes to Firebase (Firestore). Setup, hosting and deployment are covered in **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**. With sync set up, a signed-out device shows only a fullscreen sign-in screen, at every address, and the address stays for after signing in (see [Onboarding](#onboarding)). Without the `VITE_FIREBASE_*` settings the app runs local-only and shows no sign-in screen or button.
+Progress is always saved in the browser. To sync it between devices, sign in with Google; the data goes to Firebase (Firestore). Setup, hosting and deployment are covered in **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**. With sync set up, a signed-out device shows only a fullscreen sign-in screen, at every address, and the address stays for after signing in (see [Onboarding](#onboarding)). Without the `VITE_FIREBASE_*` settings the app runs local-only and shows no sign-in screen or button. Progress on a device belongs to the account signed in there: signing out clears it (anything not yet synced is kept for that account and syncs when it signs in again), so the next account starts from its own progress. Progress made before ever signing in becomes the account's that signs in next.
 
 ## Editing text (copy)
 

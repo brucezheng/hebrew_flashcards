@@ -8,11 +8,17 @@
 // Anything not yet written is still in localStorage and is pushed on the next
 // snapshot, so closing the tab while offline loses nothing.
 //
+// The progress on a device belongs to one account at a time (see loadOwner).
+// Signing out clears it, so the next account to sign in on the device starts
+// from its own progress, not the last one's. Anything that hadn't reached the
+// cloud yet is kept apart for that account and synced when it signs in again.
+// Progress made before ever signing in becomes the account's that signs in.
+//
 // Firebase is only loaded (as a separate chunk) when VITE_FIREBASE_* is set.
 
-import type { SavedState } from '../engine/storage';
+import { emptyState, loadOwner, loadSignedOut, saveOwner, saveSignedOut, saveState, type SavedState } from '../engine/storage';
 import { isMonth, parseSessions, type SessionLog } from '../engine/sessions';
-import { localChanges, parseRemote, sessionChanges, type RemoteState } from '../engine/sync';
+import { hasProgress, localChanges, mergeSaved, parseRemote, sessionChanges, type RemoteState } from '../engine/sync';
 
 const env = import.meta.env;
 const config = {
@@ -25,6 +31,8 @@ const config = {
 export const cloudConfigured = Object.values(config).every(Boolean);
 
 const PUSH_DEBOUNCE_MS = 800;
+/** How long signing out waits for the last changes to reach the cloud. Whatever hasn't by then is kept on the device for the account. */
+const SIGN_OUT_WAIT_MS = 5000;
 
 export interface CloudUser {
   uid: string;
@@ -46,6 +54,8 @@ interface Hooks {
   getLocal: () => SavedState;
   /** Called with each remote snapshot; merge it into local state. */
   applyRemote: (remote: RemoteState) => void;
+  /** Called to replace local state outright, as when an account signs out. What getLocal returns must change at once. */
+  replaceLocal: (state: SavedState) => void;
 }
 
 type Firebase = Awaited<ReturnType<typeof loadFirebase>>;
@@ -86,6 +96,8 @@ export class Cloud {
   private unsubscribeSessions: (() => void) | null = null;
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
   private inFlight = 0;
+  /** Counts sign-ins (and outs), so a write that finishes after its account has gone is ignored. */
+  private turn = 0;
   /** Set after a failed write; pushing stops until retry() or a new sign-in. */
   private failed = false;
   /**
@@ -95,6 +107,8 @@ export class Cloud {
    */
   private sessionsFailed = false;
   private listeners = new Set<() => void>();
+  /** Called once no write is in flight (see settled). */
+  private idle: (() => void)[] = [];
 
   async start(hooks: Hooks): Promise<void> {
     if (!cloudConfigured || this.fb) return;
@@ -119,6 +133,8 @@ export class Cloud {
     if (!this.fb) return;
     const { auth, authInstance } = this.fb;
     const provider = new auth.GoogleAuthProvider();
+    // Always ask which account, so someone who signed out can pick another.
+    provider.setCustomParameters({ prompt: 'select_account' });
     try {
       await auth.signInWithPopup(authInstance, provider);
     } catch (e) {
@@ -131,10 +147,29 @@ export class Cloud {
     }
   }
 
+  /**
+   * Write what's left, then clear this device's progress and sign out. What
+   * didn't reach the cloud in time is kept for the account (putAway).
+   */
   async signOut(): Promise<void> {
     if (!this.fb) return;
-    this.pushNow();
-    await this.fb.auth.signOut(this.fb.authInstance);
+    const user = this.user;
+    if (user && this.hooks) {
+      this.pushNow();
+      await this.settled(SIGN_OUT_WAIT_MS);
+      if (this.user?.uid !== user.uid) return; // signed out (or in as someone else) meanwhile, which handled it
+      const unsynced = this.unsynced();
+      // Nothing more comes in from the cloud or goes out to it, so the cleared progress stays cleared.
+      this.stopListening();
+      this.putAway(user.uid, unsynced);
+    }
+    try {
+      await this.fb.auth.signOut(this.fb.authInstance);
+    } catch (e) {
+      // Still signed in: pick up the account again, and with it what was put away.
+      this.onUser(this.fb.authInstance.currentUser);
+      if (this.user) this.setStatus({ state: 'error', user: this.user, error: errorMessage(e) });
+    }
   }
 
   /** After an error: try writing again. */
@@ -157,20 +192,44 @@ export class Cloud {
 
   getStatus = (): CloudStatus => this.status;
 
-  private onUser(u: { uid: string; displayName: string | null; email: string | null } | null): void {
+  private stopListening(): void {
+    if (this.pushTimer) clearTimeout(this.pushTimer);
+    this.pushTimer = null;
     this.unsubscribeDoc?.();
     this.unsubscribeDoc = null;
     this.unsubscribeSessions?.();
     this.unsubscribeSessions = null;
     this.remote = null;
     this.remoteSessions = null;
+  }
+
+  private onUser(u: { uid: string; displayName: string | null; email: string | null } | null): void {
+    this.stopListening();
+    // Writes still on their way are the last account's: they no longer count here.
+    this.turn++;
+    this.inFlight = 0;
+    this.wroteAll();
     this.sessionsFailed = false;
     this.lastSynced = undefined;
     this.failed = false;
+    const owner = loadOwner();
     if (!u) {
+      // Signed out some other way than signOut (in another tab, or the sign-in ran out): whether it all synced isn't known, so keep it all.
+      if (owner) this.putAway(owner, true);
       this.user = null;
       this.setStatus({ state: 'signed-out' });
       return;
+    }
+    if (owner !== u.uid) {
+      // Another account's progress, still here because it never signed out here: put it away first.
+      // With no owner, it's progress made signed out, and becomes this account's.
+      if (owner) this.putAway(owner, true);
+      const kept = loadSignedOut(u.uid);
+      if (kept) {
+        this.replace(mergeSaved(this.hooks!.getLocal(), kept));
+        saveSignedOut(u.uid, null);
+      }
+      saveOwner(u.uid);
     }
     const user = { uid: u.uid, name: u.displayName, email: u.email };
     this.user = user;
@@ -201,6 +260,60 @@ export class Cloud {
       },
       (e) => this.sessionsUnavailable(e),
     );
+  }
+
+  /** Whether this device has progress the cloud may not have: a write that failed or is still on its way, or changes not yet written. */
+  private unsynced(): boolean {
+    if (!this.remote || !this.hooks || this.failed || this.inFlight > 0) return true;
+    const local = this.hooks.getLocal();
+    if (localChanges(local, this.remote)) return true;
+    // A session log that can't sync at all (sessionsUnavailable) is only here.
+    if (this.sessionsFailed) return Object.keys(local.sessions).length > 0;
+    return Object.keys(sessionChanges(local, this.remote) ?? {}).length > 0;
+  }
+
+  /**
+   * Clear this device's progress, the account `uid`'s, so whoever signs in next
+   * starts from their own. With `keep`, it's kept apart for that account first
+   * (added to anything already kept), and merged back when it signs in here again.
+   */
+  private putAway(uid: string, keep: boolean): void {
+    const local = this.hooks!.getLocal();
+    if (keep && hasProgress(local)) {
+      const kept = loadSignedOut(uid);
+      saveSignedOut(uid, kept ? mergeSaved(kept, local) : local);
+    }
+    this.replace(emptyState());
+    saveOwner(null);
+  }
+
+  private replace(state: SavedState): void {
+    saveState(state);
+    this.hooks!.replaceLocal(state);
+  }
+
+  /** Resolves once no write is in flight, or after `ms` if one still is. */
+  private settled(ms: number): Promise<void> {
+    if (this.inFlight === 0) return Promise.resolve();
+    return new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(done, ms);
+      this.idle.push(done);
+    });
+  }
+
+  private wroteOne(): void {
+    this.inFlight--;
+    if (this.inFlight === 0) this.wroteAll();
+  }
+
+  private wroteAll(): void {
+    const idle = this.idle;
+    this.idle = [];
+    for (const done of idle) done();
   }
 
   private sessionsUnavailable(e: unknown): void {
@@ -237,16 +350,19 @@ export class Cloud {
   /** Write with merge: true. A failure stops pushing (see `failed`), unless `onError` handles it. */
   private write(user: CloudUser, ref: Parameters<Firebase['firestore']['setDoc']>[0], data: Record<string, unknown>, onError?: (e: unknown) => void): void {
     const { firestore } = this.fb!;
+    const turn = this.turn;
     this.inFlight++;
     this.setStatus({ state: 'pending', user, lastSynced: this.lastSynced });
     firestore
       .setDoc(ref, data, { merge: true })
       .then(() => {
-        this.inFlight--;
+        if (turn !== this.turn) return;
+        this.wroteOne();
         if (this.user?.uid === user.uid && this.inFlight === 0 && !this.failed) this.markSynced();
       })
       .catch((e) => {
-        this.inFlight--;
+        if (turn !== this.turn) return;
+        this.wroteOne();
         if (onError) {
           onError(e);
           if (this.user?.uid === user.uid && this.inFlight === 0 && !this.failed) this.markSynced();
