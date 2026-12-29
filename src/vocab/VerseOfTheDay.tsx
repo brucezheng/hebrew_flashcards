@@ -1,5 +1,5 @@
-// Day one's verse of the day (dayVerse.ts), the first thing a learner does
-// in the app, so it doubles as its intro. Full screen, and a daybreak:
+// The verse of the day (dayVerse.ts, days.ts). Day one's is the first thing a
+// learner does in the app, so it doubles as its intro. Full screen, and a daybreak:
 //
 //   1. Night, and nothing but Start, with a word about turning the sound on.
 //   2. The verse's letters come in a word at a time, with no vowels yet. Then a small sun to press: Listen.
@@ -20,6 +20,10 @@
 //      which fills in a part at a time, with Next: "Verse of the day complete"
 //      with the streak's card, then under it the word they collected, then
 //      What's next, with the app's top bar. After their first day it's all there at once.
+//
+// Days 2 and up are the same, full screen with a way out, without the daybreak:
+// no Start (they know to turn the sound on by now), and daylight from the start,
+// with the sun just a button to play the verse.
 //
 // → (or Enter) does whatever the main button on screen does; S plays the verse, until Look closer.
 
@@ -88,15 +92,22 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
   const { line, whole } = useMemo(() => dayVerse(day), [day]);
   const owners = useMemo(() => englishOwners(line), [line]);
   const word = wordById(day.word);
-  const chosen = word ? line.words.findIndex((w) => nfc(w.item.word) === nfc(word.hebrew)) : -1;
-  /** What the day's word means in this verse ("God"), which is shorter than all it can mean. */
+  /** Day one is a daybreak, the app's intro; the days after it are in daylight from the start. */
+  const daybreak = day.day === 1;
+  const chosen = word ? line.words.findIndex((w) => nfc(w.item.word) === nfc(day.form ?? word.hebrew)) : -1;
+  /**
+   * What the day's word means in this verse ("God"), which is shorter than all it can mean. Where the verse has
+   * something on its front (וְאוֹר "and a light"), what the word itself means.
+   */
   const meaning =
-    line.english
-      .filter((_, i) => owners[i] === chosen)
-      .map((piece) => piece.text)
-      .join(' ')
-      // Without the verse's own punctuation around it.
-      .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '') || word?.meaning;
+    (day.form
+      ? ''
+      : line.english
+          .filter((_, i) => owners[i] === chosen)
+          .map((piece) => piece.text)
+          .join(' ')
+          // Without the verse's own punctuation around it.
+          .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')) || word?.meaning;
   const translit = useTranslitShown();
   /** A word of the verse's English on its own, for saying which word a wrong pick was: "And … said" where its pieces are apart. */
   const englishOf = (i: number) =>
@@ -107,7 +118,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
       .join(' ')
       .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
 
-  const [opening, setOpening] = useState<Opening>('blank');
+  const [opening, setOpening] = useState<Opening>(daybreak ? 'blank' : 'letters');
   const ready = opening === 'ready';
   /** The words heard so far: each has its vowels, transliteration and English, and raised the sun a step. */
   const [heard, setHeard] = useState<ReadonlySet<number>>(() => new Set());
@@ -121,8 +132,14 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
   const [collected, setCollected] = useState(false);
   /** Whether Look closer has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
-  /** The question on the sheet: the verse's words to pick the day's word's transliteration from, in an order of their own. */
-  const options = useMemo(() => shuffle(line.words.map((w, i) => ({ i, translit: w.item.translit })).filter((o, k, all) => all.findIndex((x) => x.translit === o.translit) === k)), [line]);
+  /**
+   * The question on the sheet: the verse's words to pick the day's word's transliteration from, in an order of their
+   * own. The day's word is there as itself (`or`), not as the verse spells it (`ve'or`), as that's the word on the sheet.
+   */
+  const options = useMemo(
+    () => shuffle(line.words.map((w, i) => ({ i, translit: i === chosen && word ? word.translit : w.item.translit })).filter((o, k, all) => all.findIndex((x) => x.translit === o.translit) === k)),
+    [line, chosen, word],
+  );
   /** The words picked that weren't it, and whether it has been picked. */
   const [misses, setMisses] = useState<ReadonlySet<number>>(() => new Set());
   const [right, setRight] = useState(false);
@@ -183,7 +200,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
    */
   const pick = (i: number) => {
     if (!sheet || right || misses.has(i)) return;
-    speaker.speak(line.words[i].item.word);
+    speaker.speak(i === chosen && word ? word.hebrew : line.words[i].item.word);
     if (i !== chosen) return void setMisses((m) => new Set(m).add(i));
     setRight(true);
     window.setTimeout(collectWord, reducedMotion() ? 200 : RIGHT_MS);
@@ -272,7 +289,8 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
       data-testid="votd"
       data-leaving={ending === 'fading' || undefined}
       data-opening={opening}
-      data-time={isDay ? 'day' : 'night'}
+      data-time={isDay || !daybreak ? 'day' : 'night'}
+      data-daybreak={daybreak || undefined}
       // How far the sun has risen, from 0 to 1.
       style={{ '--votd-rise': heard.size / line.words.length } as CSSProperties}
     >
@@ -291,7 +309,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
 
       {opening !== 'blank' && (
         <>
-          <p className="votd-day votd-ink">{copy('day')}</p>
+          <p className="votd-day votd-ink">{copy('day').replace('{n}', String(day.day))}</p>
           <div className="votd-stage">
             <p className="votd-ref votd-ink" data-testid="votd-ref" data-shown={done || undefined}>
               {line.ref}

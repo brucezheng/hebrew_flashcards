@@ -1,4 +1,4 @@
-The words on the vocab prototype's verse of the day (src/vocab/VerseOfTheDay.tsx). Only `npm run dev` and the PR previews have them.
+The words on the verse of the day (src/vocab/VerseOfTheDay.tsx). Only `npm run dev` and the PR previews have them.
 
 ## sound
 
@@ -10,7 +10,7 @@ Start
 
 ## day
 
-Day 1
+Day {n}
 
 ## play
 
@@ -71,3 +71,11 @@ Listen to today's verse, then learn a word from it.
 ## collect
 
 Collect this word
+
+## home-done
+
+You've heard today's verse. Listen again any time.
+
+## home-again
+
+Listen again

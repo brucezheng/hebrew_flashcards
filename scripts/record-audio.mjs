@@ -1024,6 +1024,34 @@ const SOUNDS = {
   'שַׁבָּת': 'ʃa.ˈbat',
   'בַּיִת': 'ˈba.jit',
   'רַב': 'ˈʁav',
+  // The verse of the day's verses that no reading practice reads (src/data/dayVerses.ts). Stress from their cantillation marks.
+  'נֵר': 'ˈneʁ',
+  'לְרַגְלִי': 'le.ʁag.ˈli',
+  'דְבָרֶךָ': 'de.va.ˈʁe.xa',
+  'וְאוֹר': 've.ˈʔoʁ',
+  'לִנְתִיבָתִי': 'lin.ti.va.ˈti',
+  'טַעֲמוּ': 'ta.ʔa.ˈmu',
+  'וּרְאוּ': 'u.ʁe.ˈʔu',
+  'הַגֶּבֶר': 'ha.ˈge.veʁ',
+  'יֶחֱסֶה': 'je.xe.ˈse',
+  'וְאָהַבְתָּ': 've.ʔa.hav.ˈta',
+  'לְבָבְךָ': 'le.va.ve.ˈxa',
+  'נַפְשְׁךָ': 'naf.ʃe.ˈxa',
+  'מְאֹדֶךָ': 'me.ʔo.ˈde.xa',
+  'לְדָוִד': 'le.da.ˈvid',
+  'מִזְמוֹר': 'miz.ˈmoʁ',
+  'וּמְלוֹאָהּ': 'u.me.lo.ˈʔah',
+  'תֵּבֵל': 'te.ˈvel',
+  // Its stress moves back before the one-syllable בָהּ that follows it in Psalm 24:1, its only verse here.
+  'וְיֹשְׁבֵי': 've.ˈjoʃ.ve',
+  'בָהּ': 'ˈvah',
+  'מְסַפְּרִים': 'me.sa.pe.ˈʁim',
+  'כְּבוֹד': 'ke.ˈvod',
+  'וּמַעֲשֵׂה': 'u.ma.ʔa.ˈse',
+  'יָדָיו': 'ja.ˈdav',
+  'מַגִּיד': 'ma.ˈgid',
+  // In Genesis 1:5 its stress moves back before לָיְלָה, which is stressed at its start (ve-la-ẖo-shekh KA-ra LAY-la).
+  'Genesis 1:5 קָרָא': 'ˈka.ʁa',
 };
 
 /**
@@ -1110,6 +1138,12 @@ const WORDS = {
   async vocabVerses() {
     const [{ VOCAB_VERSES, vocabVerseText }, { verseText }] = await Promise.all([load('/src/data/vocabWords.ts'), load('/src/engine/phraseReading.ts')]);
     return VOCAB_VERSES.map(vocabVerseText).map((v) => ({ text: verseText(v), verse: v, name: v.ref }));
+  },
+  /** The verse of the day's verses that no reading practice reads, whole, and each of their words on its own, as tapping one says it. */
+  async dayVerses() {
+    const [{ DAY_VERSES }, { verseText }] = await Promise.all([load('/src/data/dayVerses.ts'), load('/src/engine/phraseReading.ts')]);
+    const words = [...new Set(DAY_VERSES.flatMap((v) => verseText(v).split(/[ \u05BE]/)))];
+    return [...DAY_VERSES.map((v) => ({ text: verseText(v), verse: v, name: v.ref })), ...words.map((text) => ({ text }))];
   },
   /** The reading practices' verses, whole, which play on a verse's page once its last line is read. Each verse's sounds come from its words' (verseSounds): one with a word that has none isn't recorded yet. */
   async verses() {

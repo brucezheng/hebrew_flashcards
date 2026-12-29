@@ -117,10 +117,21 @@ export function clock(state: VocabState, now: number): number {
 /** Today, by the prototype's clock. */
 export const verseDay = (state: VocabState, now: number): string => dayKey(clock(state, now));
 
-/** Today's verse of the day is done. */
-export function finishVerse(state: VocabState, now: number): VocabState {
-  const day = verseDay(state, now);
-  return state.verses.includes(day) ? state : { ...state, verses: [...state.verses, day] };
+/**
+ * Which day of the verse of the day (src/vocab/days.ts) is the learner's today, and whether it's done: the day done
+ * today if there is one, or else the one after the last day done, so a day missed doesn't skip a verse. Each day done
+ * is a calendar day in `verses`, so the days done before today are the days before it.
+ */
+export function verseToday(state: VocabState, now: number): { day: number; done: boolean } {
+  const today = verseDay(state, now);
+  return { day: new Set(state.verses.filter((d) => d < today)).size + 1, done: state.verses.includes(today) };
+}
+
+/** Day `day` of the verse of the day is done, today. Only today's day is recorded (verseToday): another, opened to check it, isn't. */
+export function finishVerse(state: VocabState, day: number, now: number): VocabState {
+  const today = verseDay(state, now);
+  if (day !== verseToday(state, now).day || state.verses.includes(today)) return state;
+  return { ...state, verses: [...state.verses, today] };
 }
 
 /** On a step: due at the start of the day, that many days on. By the calendar, like the clock. A sticky word is due the same day. */

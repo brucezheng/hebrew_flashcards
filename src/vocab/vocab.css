@@ -1419,6 +1419,32 @@
   opacity: 1;
 }
 
+/* Days 2 and up: no daybreak. Daylight from the start, so the paper is the page,
+   and the sun is just a round button to play the verse with. */
+.votd:not([data-daybreak]) {
+  background: var(--votd-paper);
+}
+
+.votd:not([data-daybreak]) .votd-light {
+  display: none;
+}
+
+.votd:not([data-daybreak]) .votd-sun-disc {
+  --votd-sun-size: 4.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow);
+}
+
+.votd:not([data-daybreak]) .votd-sun {
+  --votd-sun-size: 4.5rem;
+}
+
+.votd:not([data-daybreak]) .votd-sun-label {
+  color: var(--muted);
+}
+
 /* The day's word, up from the bottom. */
 .votd-sheet {
   position: fixed;

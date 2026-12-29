@@ -62,7 +62,7 @@ All caught up
 
 ## next-verse
 
-Verse of the day
+Verse of the day · Day {n}
 
 ## next-verse-go
 
@@ -203,6 +203,10 @@ Prototype controls. Only this prototype's words change, and only in this browser
 ## stage
 
 Learner's progress
+
+## verse-day
+
+Verse day
 
 ## stage-own
 
