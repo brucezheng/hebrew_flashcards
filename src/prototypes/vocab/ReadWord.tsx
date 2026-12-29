@@ -46,16 +46,20 @@ function bankOf(how: Reading): Bank {
   return bank;
 }
 
-/** A vocab word as its reading question asks it. */
-export function readingItem(word: VocabWord, how: Reading): WordItem {
-  const text = nfc(how === 'letters' ? stripPoints(word.hebrew) : word.hebrew);
-  const item = bankOf(how).words.find((w) => nfc(w.word) === text);
-  if (!item) throw new Error(`${text} isn't one of the words of ${BANKS[how]}`);
+/**
+ * A vocab word as its reading question asks it. A word the bank doesn't have
+ * just as it is is asked as its verse spells it (`form` in words.ts): Genesis 1
+ * only has שָׁמַיִם as הַשָּׁמַיִם, for one.
+ */
+export function readingItem(word: VocabWord & { form?: string }, how: Reading): WordItem {
+  const texts = [word.hebrew, word.form].filter((t): t is string => !!t).map((t) => nfc(how === 'letters' ? stripPoints(t) : t));
+  const item = texts.map((text) => bankOf(how).words.find((w) => nfc(w.word) === text)).find(Boolean);
+  if (!item) throw new Error(`${texts[0]} isn't one of the words of ${BANKS[how]}`);
   return { ...item, gloss: undefined };
 }
 
 interface Props {
-  word: VocabWord;
+  word: VocabWord & { form?: string };
   how: Reading;
   autoPlay: boolean;
   /** Continue, after an answer. */

@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import manifest from '../../../public/audio/manifest.json';
 import { PHRASE_VERSES } from '../../data/phrases';
-import { nfc } from '../../engine/hebrew';
+import { nfc, stripPoints } from '../../engine/hebrew';
 import { asInText, verseText as textOf } from '../../engine/phraseReading';
 import { parseTrueFalse } from '../../engine/quiz';
 import { isRight } from '../../engine/words';
-import { protoCopy } from './copy';
+import { protoCopy, protoCopyIf } from './copy';
+import { stepsOf } from './RoleSteps';
 import { lessonsIn, buildCourse } from '../../engine/lessons';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
@@ -13,7 +14,8 @@ import { clock, collect, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVE
 import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
 import { verseWordAt } from '../../audio/verseTimes';
-import { choiceById, ELOHIM_QUESTIONS, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
+import { choiceById, formsInVerse, LESSONS, lessonFor, nextLesson, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
+import { VOCAB_WORDS } from '../../data/vocabWords';
 import { dayVerse, DAY_ONE, sayLine, stopAt } from './dayVerse';
 import { speaker } from '../../audio/speaker';
 import verseTimes from '../../data/verseTimes.json';
@@ -32,19 +34,52 @@ describe('vocab prototype: words', () => {
   });
 
   it('keeps words joined by a maqaf together', () => {
-    const { words } = WORDS.find((w) => w.id === 'tov')!.verse;
+    const { words } = WORDS.find((w) => w.id === 'or')!.verse;
     expect(joinedRuns(words)).toEqual([[0], [1], [2, 3], [4, 5], [6], [7], [8], [9], [10], [11]]);
   });
 
-  it('asks only questions with an answer', () => {
-    const quiz = parseTrueFalse(protoCopy('elohim', 'Quiz').text);
-    for (const q of ELOHIM_QUESTIONS) {
+  it.each(LESSONS.map((l) => [l.word.id, l] as const))('asks only questions with one answer in the %s lesson', (id, lesson) => {
+    const quiz = parseTrueFalse(protoCopy(id, 'Quiz').text);
+    expect(quiz.length).toBeGreaterThanOrEqual(2);
+    for (const q of lesson.questions) {
+      expect(q.word).toBe(id);
       if (q.kind === 'true-false') expect(quiz[q.index]).toBeDefined();
       else if (q.kind === 'meaning' || q.kind === 'listen') {
         expect(q.options).toContain(q.word);
-        expect(q.options.every(choiceById)).toBe(true);
+        expect(new Set(q.options).size).toBe(q.options.length);
+        const choices = q.options.map(choiceById);
+        expect(choices.every(Boolean)).toBe(true);
+        // No two options to pick from mean the same, or look the same.
+        const shown = choices.map((w) => (q.kind === 'meaning' ? w!.meaning : w!.hebrew));
+        expect(new Set(shown).size).toBe(shown.length);
       }
     }
+  });
+
+  it('has a lesson on each of the next words the verse of the day brings in, in its order', () => {
+    expect(LESSONS.map((l) => l.word.id)).toEqual(['elohim', 'or', 'tov', 'et', 'erets', 'shamayim', 'kara', 'yom', 'layla', 'ki', 'mayim']);
+    // Each word is spelled as the launch list has it, and is found in the verse it gives (elohim's is the verse of the day's own, Genesis 1:3).
+    for (const { word } of LESSONS.slice(1)) {
+      const listed = VOCAB_WORDS.find((w) => nfc(w.word) === nfc(word.hebrew));
+      expect(listed, word.id).toBeDefined();
+      expect([listed!.translit, listed!.verse]).toEqual([word.translit, word.verse.reference]);
+    }
+  });
+
+  it.each(LESSONS.map((l) => [l.word.id, l] as const))('has the copy the %s lesson shows', (id, lesson) => {
+    for (const section of ['Card note', 'Memory hook']) expect(protoCopy(id, section).text.trim()).toBeTruthy();
+    for (const section of ['Video description', 'Video credit', 'Video about']) expect(!!protoCopyIf(id, section), section).toBe(!!lesson.video);
+    // A word with no English of its own can't be asked for by its meaning.
+    const own = lesson.word.verse.words.filter((w) => formsInVerse(lesson.word).includes(w.hebrew));
+    if (own.every((w) => !w.meaning)) expect(protoCopyIf(id, 'Find it')).toBeDefined();
+  });
+
+  it('offers the lesson on a word just collected, then the first one not learned', () => {
+    expect(nextLesson(EMPTY).word.id).toBe('elohim');
+    expect(nextLesson(collect(EMPTY, 'tov')).word.id).toBe('tov');
+    expect(nextLesson(learn(EMPTY, ['elohim', 'or'], NOW)).word.id).toBe('tov');
+    expect(nextLesson(learn(EMPTY, LESSONS.map((l) => l.word.id), NOW)).word.id).toBe('elohim');
+    expect(lessonFor('erev')).toBeUndefined();
   });
 });
 
@@ -56,13 +91,54 @@ describe('vocab prototype: verses', () => {
     const text = PHRASE_VERSES.find((v) => v.ref === word.verse.reference)!;
     expect(nfc(verseText(word.verse))).toBe(textOf(text));
     for (const w of word.verse.words) expect(w.translit, w.hebrew).toBe(translitOf.get(asInText(w.hebrew)));
-    const found = word.verse.words.filter((w) => w.hebrew === word.hebrew);
-    expect(found.length).toBeGreaterThan(0);
-    // The word has its English in the sentence too, for the card to show in blue.
-    expect(word.verse.english.some((piece) => piece.word !== null && word.verse.words[piece.word].hebrew === word.hebrew)).toBe(true);
+    const forms = formsInVerse(word);
+    const found = word.verse.words.filter((w) => forms.includes(w.hebrew));
+    // Every way it's spelled there is there.
+    expect(new Set(found.map((w) => w.hebrew))).toEqual(new Set(forms));
+    // The word has its English in the sentence too, for the card to show in blue, unless it has none (אֵת).
+    if (found.some((w) => w.meaning)) expect(word.verse.english.some((piece) => piece.word !== null && forms.includes(word.verse.words[piece.word].hebrew))).toBe(true);
     // Asked for by its meaning, so nothing else in the verse can mean the same.
     const senses = [word.meaning, ...found.map((w) => w.meaning)];
     expect(word.verse.words.filter((w) => senses.includes(w.meaning))).toEqual(found);
+  });
+});
+
+describe('vocab prototype: lesson pages', () => {
+  const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-genesis-1')!;
+  const translitOf = new Map((lesson as { words: { word: string; translit: string }[] }).words.map((w) => [asInText(w.word), w.translit]));
+  const paged = LESSONS.filter((l) => l.page);
+
+  it('has a page for et, in place of a video', () => {
+    expect(paged.map((l) => l.word.id)).toEqual(['et']);
+    for (const l of paged) expect(l.video).toBeUndefined();
+  });
+
+  it.each(paged.map((l) => [l.word.id, l] as const))('shows %s in phrases as their verses have them, and has the copy it asks for', (id, l) => {
+    for (const block of l.page!) {
+      if ('copy' in block) {
+        expect(protoCopy(id, block.copy).text.trim(), block.copy).toBeTruthy();
+        continue;
+      }
+      if ('englishSteps' in block) {
+        // Plain, then the verb, the subject and the object, then swapped round.
+        expect(stepsOf(protoCopy(id, block.englishSteps))).toHaveLength(5);
+        continue;
+      }
+      const { reference, words, english } = block.phrase;
+      const text = PHRASE_VERSES.find((v) => v.ref === reference)!;
+      const phrase = nfc(words.map((w, i) => w.hebrew + (i === words.length - 1 ? '' : w.joined ? '־' : ' ')).join(''));
+      expect(textOf(text), reference).toContain(phrase);
+      for (const w of words) expect(w.translit, w.hebrew).toBe(translitOf.get(asInText(w.hebrew)));
+      // Each part the Hebrew colors is colored in the English too, but the marker, which has no English.
+      const roles = (list: { role?: string }[]) => new Set(list.map((w) => w.role).filter((r) => r && r !== 'marker'));
+      expect(roles(english)).toEqual(roles(words));
+      // The marker is אֵת, however it's spelled there.
+      for (const w of words.filter((w) => w.role === 'marker')) expect(stripPoints(w.hebrew).endsWith('את')).toBe(true);
+      // Stepped through: plain, then a step for each part.
+      // A step for each role, after one with none picked out, unless it says what each step picks out; then that ends with them all.
+      if (block.steps) expect(stepsOf(protoCopy(id, block.steps))).toHaveLength(block.reveal?.length ?? new Set(words.map((w) => w.role).filter(Boolean)).size + 1);
+      if (block.reveal) expect(new Set(block.reveal.at(-1))).toEqual(new Set(words.map((w) => w.role).filter(Boolean)));
+    }
   });
 });
 
@@ -87,7 +163,10 @@ describe('vocab prototype: reading', () => {
 
   it.each(WORDS.map((w) => [w.id, w] as const))('can ask to read %s both ways', (_, word) => {
     expect(readingItem(word, 'letters').gloss).toBeUndefined();
-    expect(isRight(readingItem(word, 'full'), word.translit)).toBe(true);
+    // As it is, or else as its verse spells it.
+    const full = readingItem(word, 'full');
+    const typed = nfc(full.word) === nfc(word.hebrew) ? word.translit : word.verse.words.find((w) => w.hebrew === word.form)!.translit;
+    expect(isRight(full, typed)).toBe(true);
   });
 
   it('asks for reading before the answers that say how a word sounds', () => {

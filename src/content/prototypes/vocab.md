@@ -24,6 +24,14 @@ Word lesson
 
 Video, word card, a few questions
 
+## lesson-parts-no-video
+
+Word card, a few questions
+
+## lesson-complete
+
+It's in your words now, and it'll come back for a quick review, a little further apart each time, so it sticks.
+
 ## lesson-name
 
 Word lesson
@@ -31,6 +39,10 @@ Word lesson
 ## step-watch
 
 Watch
+
+## step-learn
+
+Learn
 
 ## step-meet
 
@@ -183,3 +195,23 @@ Brief, at the end of a lesson
 ## collected-status
 
 Collected in the verse of the day, and ready to learn.
+
+## role-subject
+
+subject
+
+## role-verb
+
+verb
+
+## role-object
+
+object
+
+## role-noun
+
+noun
+
+## role-marker
+
+object marker

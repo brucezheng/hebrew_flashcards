@@ -1822,3 +1822,261 @@
     transition-delay: 0s;
   }
 }
+
+/* A lesson page's explainers (RoleSteps.tsx): each part of a sentence in its own colors, with what it is under it, in a card. */
+.vocab-phrase {
+  --role-subject: #1f5fae;
+  --role-subject-bg: #e3edf9;
+  --role-verb: #b23a3a;
+  --role-verb-bg: #fbe6e3;
+  --role-object: #2c7a3f;
+  --role-object-bg: #e2f2e5;
+  --role-noun: #55524b;
+  --role-noun-bg: #ebe8e1;
+  margin: 1rem 0 1.25rem;
+  padding: 1rem 1rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  .vocab-phrase {
+    --role-subject: #8db8f0;
+    --role-subject-bg: #1c2a3d;
+    --role-verb: #f19a8f;
+    --role-verb-bg: #3d2321;
+    --role-object: #86cf98;
+    --role-object-bg: #1e3326;
+    --role-noun: #d6d2c8;
+    --role-noun-bg: #34322d;
+  }
+}
+
+.role-stage {
+  padding: 0.25rem 0 0.5rem;
+}
+
+.role-steps .card-tour-tip.scroll-tour-under {
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Spaced as ordinary words, each part spreading out as it's picked out, to make room for its colors. */
+.role-hebrew,
+.role-english-big {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0.28em;
+  margin: 0;
+}
+
+.role-hebrew {
+  column-gap: 0.5rem;
+}
+
+.role-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.1rem 0 0.3rem;
+  border-radius: 10px;
+  /* The words make room first, then take their colors. */
+  transition:
+    background-color 0.3s 0.15s,
+    color 0.3s 0.15s,
+    padding 0.3s ease-out;
+}
+
+/* A gloss and a label in one place (Part's stack): the label, on two lines, takes over once the part is picked out. */
+.role-foot {
+  display: grid;
+  justify-items: center;
+}
+
+.role-foot > * {
+  grid-area: 1 / 1;
+}
+
+.role-foot > .role-label {
+  margin-top: 0;
+}
+
+.role-foot > .role-gloss {
+  transition: opacity 0.3s;
+}
+
+[data-role] .role-foot > .role-gloss {
+  opacity: 0;
+}
+
+.role-he {
+  font-size: 1.9rem;
+  line-height: 1.5;
+}
+
+.role-english-big {
+  font-size: clamp(1.4rem, 6vw, 1.9rem);
+  font-weight: 600;
+  padding: 0.5rem 0;
+}
+
+.role-translit,
+.role-gloss {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.role-translit {
+  font-style: italic;
+}
+
+.role-label {
+  margin-top: 0.15rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  /* No wider than its word until it shows (min-width wins over max-width), then as wide as it needs, overflowing evenly either side until then. */
+  display: flex;
+  justify-content: center;
+  min-width: 100%;
+  max-width: 0;
+  transition:
+    opacity 0.3s 0.15s,
+    max-width 0.3s ease-out;
+}
+
+/* Each part in its role's colors, once it's picked out. The marker (אֵת) is in the object's color, without a fill: it isn't the object, it points at it. */
+[data-role] .role-label {
+  max-width: 10rem;
+  opacity: 1;
+  /* Its own color, not the part's on its way there, so it never shows in the text color first. */
+  color: var(--role);
+}
+
+.role-part[data-role='subject'],
+.role-piece[data-role='subject'] {
+  --role: var(--role-subject);
+  --role-bg: var(--role-subject-bg);
+}
+
+.role-part[data-role='verb'],
+.role-piece[data-role='verb'] {
+  --role: var(--role-verb);
+  --role-bg: var(--role-verb-bg);
+}
+
+.role-part[data-role='object'],
+.role-piece[data-role='object'],
+.role-part[data-role='marker'] {
+  --role: var(--role-object);
+  --role-bg: var(--role-object-bg);
+}
+
+/* A noun, before it's clear whether it's the subject or the object. */
+.role-part[data-role='noun'],
+.role-piece[data-role='noun'] {
+  --role: var(--role-noun);
+  --role-bg: var(--role-noun-bg);
+}
+
+.role-part[data-role] {
+  padding-inline: 0.45rem;
+  background: var(--role-bg);
+  color: var(--role);
+}
+
+.role-part[data-role='marker'] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--role);
+}
+
+.role-part[data-role] .role-gloss,
+.role-part[data-role] .role-translit {
+  color: var(--role);
+}
+
+.role-part[data-role] .role-gloss {
+  font-weight: 700;
+}
+
+.role-english {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin: 0.6rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.role-steps .role-english {
+  border-top: none;
+  padding-top: 0;
+}
+
+.role-piece {
+  /* Filled past its edges, without pushing the words around it apart. */
+  padding: 0 0.2rem;
+  margin: 0 -0.2rem;
+  border-radius: 4px;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+/* Drawn over a highlight that runs into it. */
+.role-quote {
+  position: relative;
+}
+
+.role-piece[data-role] {
+  background: var(--role-bg);
+  color: var(--role);
+  font-weight: 700;
+}
+
+.vocab-phrase-ref {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* On a phone, a verse's four words still fit on one line once they're colored. */
+@media (max-width: 420px) {
+  .role-hebrew {
+    column-gap: 0.3rem;
+  }
+
+  .role-hebrew .role-part[data-role] {
+    padding-inline: 0.3rem;
+  }
+
+  .role-hebrew .role-gloss {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .role-hebrew .role-he {
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-hebrew,
+  .role-english-big,
+  .role-part,
+  .role-label,
+  .role-foot > .role-gloss {
+    transition: none;
+  }
+}

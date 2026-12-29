@@ -16,3 +16,10 @@ export function protoCopy(name: string, section: string | null): Copy {
   if (text === undefined) throw new Error(`No section "## ${section}" in src/content/prototypes/${name}.md`);
   return { text, file: `prototypes/${name}.md`, section };
 }
+
+/** One section of a file in src/content/prototypes/, if the file has it. */
+export function protoCopyIf(name: string, section: string): Copy | undefined {
+  const src = raw[`../../content/prototypes/${name}.md`];
+  const text = src === undefined ? undefined : parseCopyDoc(src).sections.find((s) => s.key === section)?.body;
+  return text === undefined ? undefined : { text, file: `prototypes/${name}.md`, section };
+}

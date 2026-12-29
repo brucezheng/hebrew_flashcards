@@ -17,10 +17,10 @@ import { progressThrough } from '../../engine/lessons';
 import { MAQAF } from '../../engine/phraseReading';
 import { answerQuiz, parseTrueFalse, startQuiz, type TrueFalse } from '../../engine/quiz';
 import { shuffle } from '../../engine/srs';
-import { protoCopy } from './copy';
+import { protoCopy, protoCopyIf } from './copy';
 import { ReadWord } from './ReadWord';
 import { Glossed, SayPill } from './translit';
-import { choiceById, ELOHIM, englishText, verseText, wordById, type LearnedWord, type VocabQuestion } from './words';
+import { choiceById, englishText, formsInVerse, verseText, wordById, type LearnedWord, type VocabQuestion } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key);
 
@@ -33,11 +33,16 @@ interface Props {
   /** Each answer, as soon as it's given. */
   onAnswer?: (question: VocabQuestion, right: boolean) => void;
   onDone: () => void;
+  /** Opens at this question, as if the ones before it were done (the lesson review's frames). */
+  start?: number;
 }
 
-export function Questions({ label, questions: asked, autoPlay, onAnswer, onDone }: Props) {
+export function Questions({ label, questions: asked, autoPlay, onAnswer, onDone, start = 0 }: Props) {
   const [questions] = useState(asked);
-  const [quiz, setQuiz] = useState(() => startQuiz(questions.length));
+  const [quiz, setQuiz] = useState(() => {
+    const quiz = startQuiz(questions.length);
+    return { ...quiz, queue: quiz.queue.slice(start), correct: start };
+  });
   /** What was picked, by its place among the options; null while asking. */
   const [chosen, setChosen] = useState<number | null>(null);
   const answered = quiz.correct + quiz.missed;
@@ -113,7 +118,8 @@ export function Questions({ label, questions: asked, autoPlay, onAnswer, onDone 
         <Question
           prompt={
             question.kind === 'verse' ? (
-              <RichText text={vocab('ask-verse').text.replace('{meaning}', word.meaning)} className="question-prompt" />
+              // A word with no English of its own (אֵת) says how to find it instead, in its copy.
+              <RichText text={(protoCopyIf(word.id, 'Find it') ?? vocab('ask-verse')).text.replace('{meaning}', word.meaning)} className="question-prompt" />
             ) : (
               <Markdown copy={vocab(`ask-${question.kind}`)} className="question-prompt" />
             )
@@ -171,7 +177,7 @@ function optionsOf(question: VocabQuestion, word: LearnedWord, trueFalse: TrueFa
   if (question.kind === 'true-false') return [true, false].map((v) => ({ label: v ? 'True' : 'False', right: v === trueFalse!.answer }));
   // The verse stays in its own order. A word that's in it twice is right either time.
   if (question.kind === 'verse')
-    return word.verse.words.map((w) => ({ label: <Glossed hebrew={w.joined ? w.hebrew + MAQAF : w.hebrew} translit={w.translit} />, right: w.hebrew === word.hebrew, word: w }));
+    return word.verse.words.map((w) => ({ label: <Glossed hebrew={w.joined ? w.hebrew + MAQAF : w.hebrew} translit={w.translit} />, right: formsInVerse(word).includes(w.hebrew), word: w }));
   return shuffle(question.options).map((id) => {
     const w = choiceById(id)!;
     return { label: question.kind === 'meaning' ? w.meaning : <Glossed hebrew={w.hebrew} translit={w.translit} />, right: id === word.id, word: w };
@@ -185,7 +191,7 @@ function Explain({ word, picked, verse }: { word: LearnedWord; picked?: Picked; 
       {picked ? (
         <>
           <CompareTiles right={<WordFigure word={word} />} yours={<WordFigure word={picked} />} />
-          {word === ELOHIM && <Markdown copy={protoCopy('elohim', 'Memory hook')} />}
+          <MemoryHook word={word} />
         </>
       ) : (
         <RichText text={`${word.hebrew} \`${word.translit}\` "${word.meaning}"`} />
@@ -193,6 +199,12 @@ function Explain({ word, picked, verse }: { word: LearnedWord; picked?: Picked; 
       {verse && <RichText text={`"${englishText(word.verse)}"`} />}
     </>
   );
+}
+
+/** A line to help a word stick, after a miss, for a word whose lesson has one. */
+function MemoryHook({ word }: { word: LearnedWord }) {
+  const hook = protoCopyIf(word.id, 'Memory hook');
+  return hook ? <Markdown copy={hook} /> : null;
 }
 
 /** A word in a comparison: the word, how it sounds, and what it means. CompareTiles marks which was the learner's. */

@@ -12,10 +12,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { He } from '../../components/Hebrew';
 import { Markdown } from '../../copy/Markdown';
-import { protoCopy } from './copy';
+import { protoCopy, protoCopyIf } from './copy';
 import type { Level } from './store';
 import { GlossedVerse, SayPill, useTranslitShown } from './translit';
-import { ELOHIM, type LearnedWord } from './words';
+import { formsInVerse, type LearnedWord } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key).text.trim();
 
@@ -139,6 +139,7 @@ interface CardProps {
 export function VocabCard({ word, level, due, size = 'long', note = true, onLesson, onClose }: CardProps) {
   const facts = word.facts.join(' · ');
   const brief = size === 'brief';
+  const cardNote = note ? protoCopyIf(word.id, 'Card note') : undefined;
   return (
     <article className={`vocab-card ${size}`} data-testid={`vocab-${size}-card`}>
       {level && !brief && <CardStatus level={level} due={due} onClose={onClose} />}
@@ -161,11 +162,11 @@ export function VocabCard({ word, level, due, size = 'long', note = true, onLess
       </div>
       {size === 'long' && (
         <div className="vocab-card-verse">
-          <GlossedVerse verse={word.verse} mark={word.hebrew} />
-          {note && word === ELOHIM && (
+          <GlossedVerse verse={word.verse} marks={formsInVerse(word)} />
+          {cardNote && (
             <div className="vocab-card-note">
               <h3>{vocab('good-to-know')}</h3>
-              <Markdown copy={protoCopy('elohim', 'Card note')} />
+              <Markdown copy={cardNote} />
             </div>
           )}
         </div>
