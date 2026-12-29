@@ -40,14 +40,15 @@ interface Props {
   /** Goes to another of the lesson's screens. */
   onStep: (step: LessonStep) => void;
   onHome: () => void;
+  /** Whether its video has been watched to the end, so coming back to it doesn't mean watching it all again. */
+  watched: boolean;
+  onWatched: () => void;
   /** Opens its practice at this question (the lesson review's frames). */
   question?: number;
 }
 
-export function WordLessonScreen({ lesson, step, state, setState, reading, autoPlay, onStep, onHome, question }: Props) {
+export function WordLessonScreen({ lesson, step, state, setState, reading, autoPlay, onStep, onHome, watched, onWatched, question }: Props) {
   const { word } = lesson;
-  // Doing the lesson again, or coming back to the video, doesn't mean watching it all again.
-  const [watched, setWatched] = useState(false);
   /** The video can't be played here, so it can't be what the way on waits for. */
   const [unplayable, setUnplayable] = useState(false);
   const learned = !!state.words[word.id];
@@ -65,7 +66,7 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
           <SayPill word={word} />
         </div>
         <Intro word={word.id} />
-        <Video video={lesson.video} credit={copy('Video credit')} about={copy('Video about')} description={copy('Video description')} onEnd={() => setWatched(true)} onUnplayable={() => setUnplayable(true)} />
+        <Video video={lesson.video} credit={copy('Video credit')} about={copy('Video about')} description={copy('Video description')} onEnd={onWatched} onUnplayable={() => setUnplayable(true)} />
         <LessonNav onBack={onHome} onNext={() => onStep('card')} next="Next: the word" hint={!watched && !learned && !unplayable && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
       </div>
     );
@@ -101,7 +102,8 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
       <Questions
         // Another stage in the controls starts it over, with that stage's questions.
         key={`practice ${word.id} ${reading}`}
-        label={`${word.translit} · practice`}
+        // Doesn't name the word: how it reads may be the question, and a screen reader says this first.
+        label={`${vocab('lesson-name').text.trim()} · practice`}
         // Reading it comes first, as in a review: the answers after it say how it sounds.
         questions={reading ? [{ kind: 'read', word: word.id, how: reading }, ...lesson.questions] : lesson.questions}
         autoPlay={autoPlay}
