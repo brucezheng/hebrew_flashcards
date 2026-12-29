@@ -5,10 +5,10 @@ Here's a word with no English of its own, and it's one of the most common words 
 ## English order
 
 1. In English, the order of the words tells you who did what. Here's how.
-2. First comes the **subject**: who did it. The dog did the seeing.
-3. Then the **verb**: what happened. The dog *saw*.
-4. Then the **object**: what it was done to. The cat is what got seen.
-5. Swap them round, and it's a different story: now the cat did the seeing. Only the order changed.
+2. First comes the **subject**: who did it. The dog did the eating.
+3. Then the **verb**: what happened. The dog *ate*.
+4. Then the **object**: what it was done to. The food is what got eaten.
+5. Swap them round, and it's a different story: now the food did the eating. Only the order changed.
 
 ## Hebrew order
 
