@@ -4,8 +4,8 @@
 // newer record has every round the older one has).
 // A lesson finished on either side counts as finished, the higher onboarding
 // version wins, and the session logs merge into one (see mergeSessions).
-// Vocab (`vocab`): each word's review record goes by its updatedAt like a
-// practice record; a word collected or a verse day done on either side counts
+// Vocab (`vocab`): a word's record with more reviews wins, or the newer
+// of two with as many; a word collected or a verse day done on either side counts
 // on both, from the first time.
 
 import {
@@ -61,12 +61,13 @@ function missing<T>(from: Record<string, T> | undefined, into: Record<string, T>
   return out;
 }
 
-const newerCard = (a: CardState, b: CardState) => cardStamp(a) > cardStamp(b);
+/** The record reviewed more, or the newer of two reviewed as often: a word learned again on a device that hadn't synced doesn't undo its reviews. */
+const furtherCard = (a: CardState, b: CardState) => (a.reps === b.reps ? cardStamp(a) > cardStamp(b) : a.reps > b.reps);
 const earlier = (a: { at: number }, b: { at: number }) => a.at < b.at;
 
 /** The parts of vocab `from` has that belong in `into`: only those entries, or null if there are none. */
 function vocabChanges(from: Partial<VocabProgress> | undefined, into: Partial<VocabProgress> | undefined): Partial<VocabProgress> | null {
-  const words = missing(from?.words, into?.words, newerCard);
+  const words = missing(from?.words, into?.words, furtherCard);
   // The first time on any device is kept, so they all agree on when it was.
   const collected = missing(from?.collected, into?.collected, earlier);
   const verseDays = missing(from?.verseDays, into?.verseDays, earlier);

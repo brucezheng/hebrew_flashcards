@@ -42,7 +42,7 @@ import { VerseOfTheDay } from './VerseOfTheDay';
 import { DAY_ONE } from './dayVerse';
 import { vocabNext } from './next';
 import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
-import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseDay, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
+import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseDay, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
 import { EMPTY_VOCAB } from '../engine/storage';
 import { TranslitShown, useTranslitShown } from './translit';
 import { ArrowIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
@@ -135,7 +135,8 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, se
     const first = Object.values(state.verseDays).every((done) => done.on === today);
     setStepped(first);
     if (!first) setVerseBar(true);
-    setState((s) => finishVerse(s, verseToday(s, Date.now()).day, Date.now()));
+    // Day 1's is the only verse there is so far, whichever day it's done on.
+    setState((s) => finishVerse(s, 1, Date.now()));
   };
 
   /** The words whose lesson's video has been watched to the end. Kept here, as a lesson's screen goes when another is shown. */

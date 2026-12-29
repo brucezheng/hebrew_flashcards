@@ -198,7 +198,7 @@ Type this word's letters.
 
 ## controls
 
-Dev controls. The learner's progress and the clock change in this browser only. Sample words and Start over change your account's words and verse days too, when you're signed in.
+Dev controls. The learner's progress and the clock change in this browser only. When you're signed in, everything else changes your account: sample words, Start over, and whatever you do while skipped ahead, which keeps its later dates.
 
 ## stage
 

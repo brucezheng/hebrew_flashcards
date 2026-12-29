@@ -33,15 +33,14 @@ export function SyncPanel() {
   }
 
   const who = status.user.email ?? status.user.name ?? 'your account';
+  const offline = 'Offline: progress is saved on this device and will sync when you are back online.';
   let line: string;
   switch (status.state) {
     case 'connecting':
-      line = 'Connecting…';
+      line = navigator.onLine ? 'Connecting…' : offline;
       break;
     case 'pending':
-      line = navigator.onLine
-        ? 'Saving…'
-        : 'Offline: progress is saved on this device and will sync when you are back online.';
+      line = navigator.onLine ? 'Saving…' : offline;
       break;
     case 'synced':
       line = `Synced at ${time(status.lastSynced)}`;

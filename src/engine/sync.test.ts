@@ -172,9 +172,16 @@ describe('vocab', () => {
   const card = (updatedAt: number, box = 1) => ({ box, due: updatedAt + 86_400_000, reps: box, lapses: 0, updatedAt });
   const withVocab = (vocab: Partial<SavedState['vocab']>): SavedState => ({ ...state(), vocab: { ...EMPTY_VOCAB, ...vocab } });
 
-  it("a word's newer review record wins, in either direction", () => {
-    const local = withVocab({ words: { elohim: card(10, 2), or: card(5) } });
-    const remote = { vocab: { words: { elohim: card(8), or: card(9, 3) } } };
+  it("a word learned again on a device that hadn't synced keeps its reviews", () => {
+    const local = withVocab({ words: { elohim: card(20, 1) } });
+    const remote = { vocab: { words: { elohim: card(10, 6) } } };
+    expect(mergeRemote(local, remote).vocab.words.elohim).toEqual(card(10, 6));
+    expect(localChanges(local, remote)).toBeNull();
+  });
+
+  it('the newer of two records reviewed as often wins, in either direction', () => {
+    const local = withVocab({ words: { elohim: card(10, 2), or: card(5, 3) } });
+    const remote = { vocab: { words: { elohim: card(8, 2), or: card(9, 3) } } };
     expect(mergeRemote(local, remote).vocab.words).toEqual({ elohim: card(10, 2), or: card(9, 3) });
     expect(localChanges(local, remote)).toEqual({ vocab: { words: { elohim: card(10, 2) } } });
   });

@@ -78,7 +78,7 @@ export interface VerseDayRecord {
 
 /** The learner's words and verse days (src/vocab/store.ts). */
 export interface VocabProgress {
-  /** Word ID → its place in review, for the words they've learned. The newer record (`updatedAt`) wins when syncing. */
+  /** Word ID → its place in review, for the words they've learned. The one reviewed more wins when syncing, then the newer (`updatedAt`). */
   words: Progress;
   /** Word ID → when it was collected. Still to learn while it isn't in `words` (toLearn in src/vocab/store.ts). */
   collected: Record<string, CollectedRecord>;
