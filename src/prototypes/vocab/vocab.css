@@ -29,7 +29,8 @@
 
 /* A seed hasn't grown yet: quieter than the rest. */
 .vocab-plant[data-level='new'] {
-  stroke: var(--muted);
+  color: var(--muted);
+  stroke: currentColor;
 }
 
 .vocab-meter-name {
@@ -1273,7 +1274,7 @@
   color: inherit;
 }
 
-/* The plus that collects the day's word, and the check it turns into, on the word's top corner, where it ends. */
+/* The plus that collects the day's word, and the seed it turns into, on the word's top corner, where it ends. */
 .votd-spot {
   position: relative;
 }
@@ -1327,10 +1328,13 @@
   height: 1rem;
 }
 
+.votd-plus .vocab-plant {
+  color: var(--accent);
+}
+
 .votd-plus[data-collected] {
   border-color: var(--line);
   background: var(--surface);
-  color: var(--good);
 }
 
 @keyframes votd-plus-in {
@@ -1667,6 +1671,14 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.votd-card-label .vocab-plant {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.2rem;
+  color: inherit;
+  vertical-align: -0.2rem;
 }
 
 .votd-card-box .vocab-card {
