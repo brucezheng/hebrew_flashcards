@@ -22,7 +22,7 @@ Hebrew, however, works differently:
 
 1. Here's Genesis 1:4, "And God saw the light".
 2. The verb comes first: וַיַּרְא `vayar` "and he saw". Already different!
-3. Then there are two nouns: אֱלֹהִים `elohim` "God" and הָאוֹר `ha'or` "the light". Unlike English, the subject doesn't *have* to come first, so how do we know who saw whom?
+3. Then there are two nouns: אֱלֹהִים `elohim` "God" and הָאוֹר `ha'or` "the light". Order doesn't matter, so which is the object?
 4. There's a word that marks the object: אֶת `et`.
 5. So the object is הָאוֹר `ha'or` "the light".
 6. And the other noun, אֱלֹהִים `elohim` "God", must be the subject.
