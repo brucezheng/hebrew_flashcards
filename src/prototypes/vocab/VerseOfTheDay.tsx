@@ -39,6 +39,7 @@ import { useTranslitShown } from './translit';
 import { dayVerse, sayLine, type DayVerse } from './dayVerse';
 import { LevelPlant, VocabCard, WordRow } from './VocabCard';
 import { wordById, type LearnedWord } from './words';
+import { TAKES, setChoice, useTakeChoice } from './takes';
 
 const copy = (key: string) => protoCopy('verse', key).text.trim();
 
@@ -85,7 +86,9 @@ interface VerseEnd {
 
 export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props) {
   useSpeaker();
-  const { line, whole } = useMemo(() => dayVerse(day), [day]);
+  const takeChoice = useTakeChoice();
+  const part = takeChoice.whole ? 'whole' : day.part;
+  const { line, whole } = useMemo(() => dayVerse({ ...day, part }), [day, part]);
   const owners = useMemo(() => englishOwners(line), [line]);
   const word = wordById(day.word);
   const chosen = word ? line.words.findIndex((w) => nfc(w.item.word) === nfc(word.hebrew)) : -1;
@@ -140,6 +143,17 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
   const [card, setCard] = useState(false);
   /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
   const [ending, setEnding] = useState<'no' | 'put-away' | 'fading' | 'gone'>('no');
+  // Comparing recordings: half verse and whole verse have different words, so start the verse over.
+  const lineShown = useRef(line);
+  useEffect(() => {
+    if (lineShown.current === line) return;
+    lineShown.current = line;
+    speaker.stop();
+    setSaying(null);
+    setHeard(new Set());
+    setDone(false);
+    setLit(false);
+  }, [line]);
   const playing = saying !== null;
   /** Every word heard: the light has broken over the page. */
   const isDay = heard.size === line.words.length;
@@ -280,6 +294,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
       <button type="button" className="votd-close votd-ink" aria-label="Close" title="Close (Esc)" onClick={onClose}>
         ×
       </button>
+      <TakePicker />
       {opening === 'blank' && (
         <div className="votd-start">
           <p className="votd-sound">{copy('sound')}</p>
@@ -425,6 +440,30 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
       {/* Once the screen has faded, so the streak's count ticks up in plain sight. */}
       {ending === 'gone' && <VerseComplete reference={line.ref} word={word} {...end} />}
     </>
+  );
+}
+
+/** Prototype only: which recording of the verse plays, and how much of it (takes.ts). */
+function TakePicker() {
+  const { take, whole } = useTakeChoice();
+  return (
+    <div className="votd-takes" data-testid="votd-takes">
+      <div className="votd-takes-row" role="group" aria-label="Recording">
+        {TAKES.map((t) => (
+          <button key={t.id} type="button" aria-pressed={take === t.id} onClick={() => setChoice({ take: t.id })}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div className="votd-takes-row" role="group" aria-label="How much of the verse">
+        <button type="button" aria-pressed={!whole} onClick={() => setChoice({ whole: false })}>
+          Half verse
+        </button>
+        <button type="button" aria-pressed={whole} onClick={() => setChoice({ whole: true })}>
+          Whole verse
+        </button>
+      </div>
+    </div>
   );
 }
 

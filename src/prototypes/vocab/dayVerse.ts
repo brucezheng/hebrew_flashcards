@@ -14,6 +14,7 @@ import { verseWordAt } from '../../audio/verseTimes';
 import { nfc } from '../../engine/hebrew';
 import { buildCourse, lessonsIn, type Section } from '../../engine/lessons';
 import { verseText, type Phrase, type PhraseVerse } from '../../engine/phraseReading';
+import { currentTake } from './takes';
 
 /** A day's verse: where it is, how much of it, and the word it teaches (a word lesson's ID in words.ts). */
 export interface DayVerse {
@@ -74,6 +75,8 @@ const SILENT_GAP_MS = 700;
  * With no way to say them, the words still go by, so the verse can always be finished.
  */
 export function sayLine(line: Phrase, whole: Phrase, onWord: (index: number | null) => void): void {
+  const take = currentTake();
+  if (take.file && take.starts) return sayTake(take.id, take.starts, line.words.length, onWord);
   const text = verseText(whole);
   const count = line.words.length;
   const stop = stopAt(whole, count);
@@ -92,6 +95,20 @@ export function sayLine(line: Phrase, whole: Phrase, onWord: (index: number | nu
     },
     () => sayWords(line, onWord),
   );
+}
+
+/** The same from one of the takes being compared (takes.ts), with its own word times. */
+function sayTake(key: string, starts: number[], count: number, onWord: (index: number | null) => void): void {
+  const stop = count < starts.length ? Math.max(0, starts[count] - STOP_EARLY) : null;
+  speaker.speakTimed(key, (seconds) => {
+    if (seconds === null) return onWord(null);
+    if (stop !== null && seconds >= stop) {
+      onWord(count - 1);
+      return void speaker.stop();
+    }
+    const at = Math.max(0, starts.filter((start) => start <= seconds + 0.04).length - 1);
+    onWord(Math.min(at, count - 1));
+  });
 }
 
 function sayWords(line: Phrase, onWord: (index: number | null) => void): void {
