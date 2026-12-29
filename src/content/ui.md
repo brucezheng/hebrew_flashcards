@@ -744,6 +744,10 @@ Get farther in the class to unlock more practice sessions.
 
 Nothing to practice yet. Practice opens up as you go through the lessons, so keep going and it'll be waiting for you here.
 
+## practice.recommended
+
+Recommended
+
 ## quiz.word-yod-apostrophe
 
 Doesn't י look a lot like an apostrophe? However, it's Yod (`y`)! The transliterated character `'` is used for Alef (א) and Ayin (ע).

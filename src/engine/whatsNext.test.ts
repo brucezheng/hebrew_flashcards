@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
 import { buildCourse, lessonsIn, lockedBy } from './lessons';
-import { nextVerses, refRange, whatsNext, type VocabCard } from './whatsNext';
+import { nextVerses, practiceVocab, refRange, whatsNext, type VocabCard } from './whatsNext';
 
 const all = lessonsIn(buildCourse(course, courseLetters, vowels));
 const byId = (id: string) => all.find((l) => l.id === id)!;
@@ -89,5 +89,19 @@ describe('the next verses of a reading practice', () => {
     expect(refs('Genesis 1:7', 'Genesis 1:8', 'Genesis 1:9')).toBe('Genesis 1:7–9');
     expect(refs('Genesis 1:31', 'Genesis 2:1')).toBe('Genesis 1:31–2:1');
     expect(refs('Psalm 1:6', 'Psalm 2:1')).toBe('Psalm 1:6–2:1');
+  });
+});
+
+describe('what the Practice tab recommends from Vocab', () => {
+  const verse: VocabCard = { screen: 'verse', label: 'Verse of the day', title: 'Genesis 1:3', go: 'Start' };
+
+  it("has today's verse and the review, in Vocab's order, and not a word's lesson", () => {
+    expect(practiceVocab([verse, review, word])).toEqual([verse, review]);
+    expect(practiceVocab([review, word])).toEqual([review]);
+  });
+
+  it('has nothing without Vocab, or with nothing to do there', () => {
+    expect(practiceVocab()).toEqual([]);
+    expect(practiceVocab([word])).toEqual([]);
   });
 });

@@ -231,6 +231,7 @@ export const UI_KEYS = [
   'practice.progress-complete',
   'practice.more',
   'practice.none',
+  'practice.recommended',
   'streak.days',
   'streak.none',
   'streak.embers',

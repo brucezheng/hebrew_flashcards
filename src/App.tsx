@@ -32,7 +32,7 @@ import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/s
 import { mergeRemote } from './engine/sync';
 import type { SessionDetails } from './components/LessonScreen';
 import { WhatsNext, type RenderWhatsNext } from './components/WhatsNext';
-import { whatsNext, type VocabNext } from './engine/whatsNext';
+import { practiceVocab, whatsNext, type VocabNext } from './engine/whatsNext';
 
 // The Vocab tab (src/vocab/), in `npm run dev` and the PR previews
 // only until it launches. Written out here rather than imported (DEV_TOOLS
@@ -379,6 +379,7 @@ export function App() {
               done={lessons}
               rounds={practice}
               together={together}
+              vocab={practiceVocab(vocabNext?.(lessons))}
             />
           )}
 
