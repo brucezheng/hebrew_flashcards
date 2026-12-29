@@ -12,7 +12,7 @@
 //      play it and pick its transliteration, from the verse's words. Meant to be
 //      easy, since the transliteration is right there on the page. A wrong pick
 //      says which word that was and lets them pick again.
-//   7. The right pick collects the word, and its plus turns into a seed (LevelPlant), which grows as they learn it: it's there to learn on the words page,
+//   7. The right pick collects the word, and its plus turns into seeds (LevelPlant), which grow as they learn it: it's there to learn on the words page,
 //      with its word lesson, but isn't learned or reviewed until then, and its word card (VocabCard.tsx), the
 //      same card it has everywhere else, rises out of the sheet as the sheet goes
 //      down, under "Word collected". The verse itself is no word lesson.
@@ -117,7 +117,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
   const [done, setDone] = useState(false);
   /** Whether Next has marked the day's word in the verse, which turns Next into the button that collects it. */
   const [lit, setLit] = useState(false);
-  /** Whether the day's word has been collected, which turns its plus into a seed. */
+  /** Whether the day's word has been collected, which turns its plus into seeds. */
   const [collected, setCollected] = useState(false);
   /** Whether Look closer has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
@@ -257,10 +257,10 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
   });
 
   const nextLabel = lit ? 'look-closer' : 'next';
-  /** The plus that collects the day's word, once Next has marked it, and the seed it turns into. */
+  /** The plus that collects the day's word, once Next has marked it, and the seeds it turns into. */
   const plus = lit && (
     <button type="button" className="votd-plus" data-testid="votd-plus" data-collected={collected || undefined} aria-label={copy(collected ? 'collected' : 'collect')} disabled={closer} onClick={openSheet}>
-      <span className="votd-plus-icon" key={collected ? 'seed' : 'plus'}>
+      <span className="votd-plus-icon" key={collected ? 'seeds' : 'plus'}>
         {collected ? <LevelPlant level="new" /> : <PlusIcon />}
       </span>
     </button>

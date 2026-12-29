@@ -1202,7 +1202,7 @@
   color: inherit;
 }
 
-/* The plus that collects the day's word, and the seed it turns into, on the word's top corner, where it ends. */
+/* The plus that collects the day's word, and the seeds it turns into, on the word's top corner, where it ends. */
 .votd-spot {
   position: relative;
 }
