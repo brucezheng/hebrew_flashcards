@@ -38,6 +38,10 @@
 // words (it leaves out vocal Shevas and moves the stress). A new word needs a line
 // there before it can be recorded. A word it still gets wrong can be given something
 // else to say, in GIVEN, or have its recording edited, in WHISPERED.
+//
+// A verse a person has read aloud (public/audio/readings/sources.json) plays that
+// reading instead: it's never recorded with Avri, and the manifest keeps pointing
+// at the reading. See "Readings" in docs/AUDIO.md.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -54,6 +58,9 @@ const DIR = 'words';
 const OUT = join(AUDIO, DIR);
 const MANIFEST = join(AUDIO, 'manifest.json');
 const SOURCES = join(OUT, 'sources.json');
+/** Verses read aloud by a person, which are never recorded with the voice. */
+const READINGS_DIR = 'readings';
+const READINGS = join(AUDIO, READINGS_DIR, 'sources.json');
 
 const VOICE = 'he-IL-AvriNeural';
 /** How fast the voice speaks, against its own normal speed: 80%, since 100% is quick for a learner. */
@@ -1398,12 +1405,15 @@ async function main() {
   const givenFor = byWord(GIVEN);
   const whisperedIn = byWord(WHISPERED);
 
+  // The verses that have a person's reading: those play it, and aren't recorded.
+  const readings = new Map(Object.entries(readJson(READINGS)).map(([file, r]) => [nfc(r.text), `${READINGS_DIR}/${file}`]));
+
   // Every word, once each, with its file.
   const words = new Map();
   for (const group of Object.values(WORDS)) {
     for (const { text, name, verse, optional } of await group()) {
       const key = nfc(text);
-      if (words.has(key)) continue;
+      if (words.has(key) || readings.has(key)) continue;
       const file = await fileName(key, name);
       if (verse) {
         const said = verseSounds(verse, soundsOf, givenFor);
@@ -1462,6 +1472,7 @@ async function main() {
       if (existsSync(join(OUT, w.file))) manifest[w.text] = `${DIR}/${w.file}`;
     }
   } finally {
+    for (const [text, file] of readings) manifest[text] = file;
     // Save what was recorded even if a later word failed, so it isn't recorded again.
     const keep = new Set([...words.values()].map((w) => w.file));
     let removed = 0;

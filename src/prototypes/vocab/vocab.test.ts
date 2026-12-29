@@ -255,15 +255,19 @@ describe('vocab prototype: review', () => {
 
 describe('vocab prototype: verse of the day', () => {
   const { line, whole } = dayVerse(DAY_ONE);
+  /** A day can have just the first half of its verse, played from the whole verse's recording. */
+  const half = dayVerse({ ...DAY_ONE, part: 'first-half' }).line;
 
-  it("is day one's verse, as Reading Practice: Genesis 1 reads it", () => {
+  it("is day one's verse, all of it, as Reading Practice: Genesis 1 reads it", () => {
+    expect(line).toBe(whole);
     expect(line.ref).toBe('Genesis 1:3');
-    expect(line.words.map((w) => w.item.word)).toEqual(['וַיֹּאמֶר', 'אֱלֹהִים', 'יְהִי', 'אוֹר'].map(nfc));
+    expect(line.words.map((w) => w.item.word)).toEqual(['וַיֹּאמֶר', 'אֱלֹהִים', 'יְהִי', 'אוֹר', 'וַיְהִי', 'אוֹר'].map(nfc));
     expect(line.words.every((w) => w.item.translit)).toBe(true);
-    expect(line.english.map((e) => e.text).join(' ')).toBe('And God said, “Let there be light,”');
+    expect(half.english.map((e) => e.text).join(' ')).toBe('And God said, “Let there be light,”');
   });
 
-  it('plays from the whole verse, stopping in the pause after its first half', () => {
+  it('can play the first half from the whole verse, stopping in the pause after it', () => {
+    const line = half;
     expect(Object.keys(manifest).map(nfc)).toContain(nfc(textOf(whole)));
     const starts = (verseTimes as Record<string, number[]>)[Object.keys(verseTimes).find((k) => nfc(k) === nfc(textOf(whole)))!];
     const stop = stopAt(whole, line.words.length)!;
@@ -280,7 +284,9 @@ describe('vocab prototype: verse of the day', () => {
     });
     const last = line.words.length - 1;
 
-    it('stops where the line ends, with its last word heard even if time jumped there', () => {
+    it('stops where a half line ends, with its last word heard even if time jumped there', () => {
+      const line = half;
+      const last = line.words.length - 1;
       const heard: (number | null)[] = [];
       vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
       const stop = vi.spyOn(speaker, 'stop').mockReturnValue(true);

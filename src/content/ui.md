@@ -28,7 +28,7 @@ Sorry! Something went wrong with audio playback.
 
 ## settings.recorded-voice
 
-The recorded Hebrew words are a computer voice, not a person: Avri, from Microsoft Azure.
+The recorded Hebrew words are a computer voice, not a person: Avri, from Microsoft Azure. Genesis 1:3 is read by a person, with their voice changed by ElevenLabs.
 
 ## settings.speech-log
 
