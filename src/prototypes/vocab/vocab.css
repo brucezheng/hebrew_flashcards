@@ -1827,12 +1827,12 @@
 
 /* A lesson page's explainers (RoleSteps.tsx): each part of a sentence in its own colors, with what it is under it, in a card. */
 .vocab-phrase {
-  --role-subject: #2f7a4b;
-  --role-subject-bg: #e2f1e6;
-  --role-verb: #7a4fa3;
-  --role-verb-bg: #efe7f7;
-  --role-object: #94650a;
-  --role-object-bg: #fbf1d3;
+  --role-subject: #1f5fae;
+  --role-subject-bg: #e3edf9;
+  --role-verb: #b23a3a;
+  --role-verb-bg: #fbe6e3;
+  --role-object: #2c7a3f;
+  --role-object-bg: #e2f2e5;
   --role-noun: #55524b;
   --role-noun-bg: #ebe8e1;
   margin: 1rem 0 1.25rem;
@@ -1844,12 +1844,12 @@
 
 @media (prefers-color-scheme: dark) {
   .vocab-phrase {
-    --role-subject: #7cc796;
-    --role-subject-bg: #1e3326;
-    --role-verb: #c7a6ec;
-    --role-verb-bg: #2e2540;
-    --role-object: #ffd66b;
-    --role-object-bg: #36301c;
+    --role-subject: #8db8f0;
+    --role-subject-bg: #1c2a3d;
+    --role-verb: #f19a8f;
+    --role-verb-bg: #3d2321;
+    --role-object: #86cf98;
+    --role-object-bg: #1e3326;
     --role-noun: #d6d2c8;
     --role-noun-bg: #34322d;
   }

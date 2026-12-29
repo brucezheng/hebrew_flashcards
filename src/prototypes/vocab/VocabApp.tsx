@@ -114,6 +114,8 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit
     return () => onHeld(false);
   }, [held, onHeld]);
 
+  /** The words whose lesson's video has been watched to the end. Kept here, as a lesson's screen goes when another is shown. */
+  const [watched, setWatched] = useState<readonly string[]>([]);
   const every = useEvery();
   const reading = readingFor(state.stage, lessons);
   /** Goes to the lesson on a word, for a word that has one. */
@@ -133,6 +135,8 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit
         autoPlay={settings.autoPlay}
         onStep={(step) => go(`${BASE}/${inLesson.lesson.word.id}${step && `/${step}`}`)}
         onHome={home}
+        watched={watched.includes(inLesson.lesson.word.id)}
+        onWatched={() => setWatched((ids) => [...ids, inLesson.lesson.word.id])}
       />
     );
   else if (screen === 'review')

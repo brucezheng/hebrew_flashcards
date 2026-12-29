@@ -109,11 +109,13 @@ function AllLessons() {
 /** /review/vocab/:word/:stopId: one screen, in the app's layout. Clicking on moves to the lesson's next screen, in this frame. */
 function Frame({ lesson, stop }: { lesson: WordLesson; stop: Stop }) {
   const [state, setState] = useState<VocabState>(EMPTY);
+  const [watched, setWatched] = useState(false);
   const base = `${VOCAB_REVIEW}/${lesson.word.id}`;
   const stops = vocabStops(lesson);
   const onStep = (step: LessonStep) => {
-    const to = stops.find((s) => s.step === step);
-    if (to) window.location.href = `${base}/${to.id}`;
+    // '' is the lesson's first screen, which for a lesson with no video or page is its card.
+    const to = stops.find((s) => s.step === step) ?? stops[0];
+    window.location.href = `${base}/${to.id}`;
   };
   return (
     <div className="app review-frame">
@@ -134,6 +136,8 @@ function Frame({ lesson, stop }: { lesson: WordLesson; stop: Stop }) {
           reading={null}
           autoPlay={false}
           onStep={onStep}
+          watched={watched}
+          onWatched={() => setWatched(true)}
           onHome={() => (window.location.href = `${base}/${stops[0].id}`)}
         />
       </main>
