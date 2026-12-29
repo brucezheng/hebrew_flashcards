@@ -54,12 +54,10 @@ export interface Learner {
 }
 
 /**
- * What the Practice tab recommends from Vocab, above its practice: today's verse
- * and the words ready for review, in the order Vocab suggests them. Not a word's
- * lesson, which is something new to learn rather than practice. Once the verse
- * is done today, or there are no more days ready, Vocab leaves it out itself.
+ * The words ready for review, as Vocab's card for them, for the top of Home beside
+ * the verse of the day. Home has its own card for the verse, so only the review.
  */
-export const practiceVocab = (vocab: VocabNext = []): VocabCard[] => vocab.filter((c) => c.screen === 'verse' || c.screen === 'review');
+export const reviewCard = (vocab: VocabNext = []): VocabCard | undefined => vocab.find((c) => c.screen === 'review');
 
 /** The verses a reading practice's next round reads, while there are ones it hasn't read yet; none otherwise, or for another practice. */
 export function nextVerses(lesson: Lesson, rounds: number): PhraseVerse[] {

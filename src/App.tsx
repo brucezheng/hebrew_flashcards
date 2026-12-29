@@ -31,8 +31,8 @@ import { dayCounts, MAX_SESSION_MS, newSessionId, type Session, type SessionKind
 import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/streak';
 import { mergeRemote } from './engine/sync';
 import type { SessionDetails } from './components/LessonScreen';
-import { WhatsNext, type RenderWhatsNext } from './components/WhatsNext';
-import { practiceVocab, whatsNext, type VocabNext } from './engine/whatsNext';
+import { VocabNextCard, WhatsNext, type RenderWhatsNext } from './components/WhatsNext';
+import { reviewCard, whatsNext, type VocabNext } from './engine/whatsNext';
 
 // The Vocab tab (src/vocab/), in `npm run dev` and the PR previews
 // only until it launches. Written out here rather than imported (DEV_TOOLS
@@ -279,6 +279,9 @@ export function App() {
     <WhatsNext items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just, vocab })} sections={sections} done={lessons} rounds={practice} {...end} />
   );
 
+  // Vocab's words ready for review, at the top of Home after the verse of the day.
+  const review = route.name === 'home' ? reviewCard(vocabNext?.(lessons)) : undefined;
+
   // The tab's title names the screen, for the history menu and bookmarks.
   const appName = ui('app.name').text.trim();
   const screenTitle =
@@ -353,6 +356,7 @@ export function App() {
                   </Suspense>
                 )
               }
+              review={review && <VocabNextCard card={review} label={ui('title.vocab').text.trim()} testId="home-review" />}
             />
           )}
 
@@ -379,7 +383,6 @@ export function App() {
               done={lessons}
               rounds={practice}
               together={together}
-              vocab={practiceVocab(vocabNext?.(lessons))}
             />
           )}
 
