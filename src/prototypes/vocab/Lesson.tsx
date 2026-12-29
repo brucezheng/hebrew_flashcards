@@ -50,9 +50,11 @@ interface Props {
   /** How finishing changed the streak, if it did. */
   streakUp: StreakChange | null;
   whatsNext: RenderWhatsNext;
+  /** Opens its practice at this question (the lesson review's frames). */
+  question?: number;
 }
 
-export function WordLessonScreen({ lesson, step, state, setState, reading, autoPlay, onStep, onHome, onFinish, streak, streakUp, whatsNext }: Props) {
+export function WordLessonScreen({ lesson, step, state, setState, reading, autoPlay, onStep, onHome, onFinish, streak, streakUp, whatsNext, question }: Props) {
   const { word } = lesson;
   // Doing the lesson again, or coming back to the video, doesn't mean watching it all again.
   const [watched, setWatched] = useState(false);
@@ -113,6 +115,7 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
         // Reading it comes first, as in a review: the answers after it say how it sounds.
         questions={reading ? [{ kind: 'read', word: word.id, how: reading }, ...lesson.questions] : lesson.questions}
         autoPlay={autoPlay}
+        start={question}
         onDone={() => {
           setState((s) => learn(s, [word.id], Date.now()));
           onFinish();

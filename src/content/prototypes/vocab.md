@@ -282,4 +282,4 @@ object
 
 ## role-marker
 
-marks the object
+object marker

@@ -5,6 +5,7 @@
 //   /review                     Every lesson, to pick one
 //   /review/:lessonId           Every screen of that lesson, each in a frame (?wide for desktop width)
 //   /review/:lessonId/:stopId   One screen, as the app shows it: what each frame loads
+//   /review/vocab               Every Vocab word lesson's screens (VocabReview.tsx)
 //
 // Each frame is the real LessonScreen, opened at its stop (see reviewStops in
 // src/engine/review.ts), so it shows what the lesson shows and stays clickable.
@@ -13,7 +14,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { LessonScreen } from '../components/LessonScreen';
-import { WhatsNext } from '../components/WhatsNext';
+import { WhatsNext, type RenderWhatsNext } from '../components/WhatsNext';
 import { courseLetters, vowels } from '../data/alphabet';
 import { LOOK_ALIKES, course } from '../data/course';
 import { buildCourse, lessonsIn, type Lesson, type Section } from '../engine/lessons';
@@ -21,12 +22,18 @@ import { reviewStops } from '../engine/review';
 import { whatsNext } from '../engine/whatsNext';
 import { dayCounts } from '../engine/sessions';
 import { dayKey, deriveStreak } from '../engine/streak';
+import { VOCAB_REVIEW, VocabReview } from './VocabReview';
 import './review.css';
 
 const sections = buildCourse(course, courseLetters, vowels);
 const lessons = lessonsIn(sections);
 
 const noop = () => {};
+
+/** What's next in a word lesson's frames: as for someone who has just started the course. */
+const vocabWhatsNext: RenderWhatsNext = ({ just, vocab, ...end }) => (
+  <WhatsNext {...end} now items={whatsNext({ all: lessons, completed: {}, rounds: () => 0, lockOf: () => undefined, just, vocab })} sections={sections} done={{}} rounds={{}} />
+);
 
 // In a frame, a screen that focuses its answer box would scroll the review page
 // over to that frame (the browser brings focus into view, frames and all). Focus
@@ -42,7 +49,8 @@ if (window.self !== window.top) {
 }
 
 export default function ReviewApp() {
-  const [, , lessonId, stopId] = window.location.pathname.split('/').map(decodeURIComponent);
+  const [, , lessonId, stopId, ...rest] = window.location.pathname.split('/').map(decodeURIComponent);
+  if (lessonId === 'vocab') return <VocabReview rest={[stopId, ...rest].filter(Boolean)} whatsNext={vocabWhatsNext} />;
   const index = lessons.findIndex((l) => l.id === lessonId);
   if (index < 0) return <LessonList />;
   const lesson = lessons[index];
@@ -73,7 +81,14 @@ function LessonList() {
     <div className="review">
       <h1>Lesson review</h1>
       <p className="muted">Every screen of a lesson at once. Pick a lesson:</p>
-      <ul className="review-list">{sections.map(list)}</ul>
+      <ul className="review-list">
+        {sections.map(list)}
+        <li>
+          <strong>
+            <a href={VOCAB_REVIEW}>Vocab: every word lesson</a>
+          </strong>
+        </li>
+      </ul>
     </div>
   );
 }

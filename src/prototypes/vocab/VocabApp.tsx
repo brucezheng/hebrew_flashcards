@@ -37,7 +37,6 @@ import type { StreakChange, StreakState } from '../../engine/streak';
 import { protoCopy } from './copy';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
-import { CollectPanel } from './CollectPanel';
 import { DAY_ONE } from './dayVerse';
 import { vocabNext } from './next';
 import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
@@ -107,11 +106,8 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, record
   const home = () => go(BASE);
   // The verse of the day is full screen, and its last page keeps the top bar back until its last step, What's next.
   const [verseBar, setVerseBar] = useState(false);
-  /** How many times the debug panel has skipped to the verse's word: each starts the verse again from there. */
-  const [skips, setSkips] = useState(0);
   useEffect(() => {
     setVerseBar(false);
-    setSkips(0);
   }, [screen]);
   const held = screen === 'verse' && !verseBar;
   useEffect(() => {
@@ -126,9 +122,7 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, record
   /** Whether the verse's last page comes in a part at a time: until they've done one on an earlier day. */
   const [stepped, setStepped] = useState(true);
   const finishDay = () => {
-    // Skipping to the word is only for trying it out, so it doesn't count.
-    if (skips > 0) setStreakUp(null);
-    else finish('lesson', 'verse-of-the-day');
+    finish('lesson', 'verse-of-the-day');
     const first = state.verses.every((day) => day === verseDay(state, Date.now()));
     setStepped(first);
     if (!first) setVerseBar(true);
@@ -141,7 +135,7 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, record
   const lessonOf = (id: string) => (lessonFor(id) ? () => go(`${BASE}/${id}`) : undefined);
   const inLesson = lessonScreen(screen);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay key={skips} atWord={skips > 0} day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
+  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
   else if (inLesson)
     shown = (
       <WordLessonScreen
@@ -195,17 +189,7 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, record
             {every ? 'Showing every word' : 'Show every word'}
           </button>
         ) : (
-          <>
-            {screen === 'verse' && (
-              <CollectPanel
-                onSkip={() => {
-                  setVerseBar(false);
-                  setSkips((n) => n + 1);
-                }}
-              />
-            )}
-            <StagePicker stage={state.stage} onChange={setStage} className="dev-chip" />
-          </>
+          <StagePicker stage={state.stage} onChange={setStage} className="dev-chip" />
         )}
       </DevChips>
     </>

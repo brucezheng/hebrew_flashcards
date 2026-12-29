@@ -34,16 +34,34 @@ export const stepsOf = (copy: Copy): string[] =>
     .split(/\n(?=\d+\.\s)/)
     .map((item) => item.replace(/^\d+\.\s*/, '').trim());
 
-/** A part of a sentence, in its role's colors once `on`, with what it is under it. */
-function Part({ role, on, children, className = '', slide }: { role?: Role; on: boolean; children: ReactNode; className?: string; /** Its key, for useSlide. */ slide?: string }) {
+/**
+ * A part of a sentence, in its role's colors once `on`, with its gloss and what
+ * it is under it. `stack`: the gloss and the label share a place, the label
+ * taking it once `on`, for a word with no English (אֵת), so its longer label
+ * doesn't make the part any taller or wider.
+ */
+function Part({ role, on, children, gloss, stack = false, className = '', slide }: { role?: Role; on: boolean; children: ReactNode; gloss?: ReactNode; stack?: boolean; className?: string; /** Its key, for useSlide. */ slide?: string }) {
   const shown = !!role && on;
+  // Always laid out, so nothing jumps when it shows.
+  const label = (
+    <span className="role-label" aria-hidden={!shown}>
+      {role ? roleName(role) : ' '}
+    </span>
+  );
   return (
     <span className={`role-part ${className}`} data-role={shown ? role : undefined} data-key={slide}>
       {children}
-      {/* Always laid out, so nothing jumps when it shows. */}
-      <span className="role-label" aria-hidden={!shown}>
-        {role ? roleName(role) : ' '}
-      </span>
+      {stack ? (
+        <span className="role-foot">
+          {gloss}
+          {label}
+        </span>
+      ) : (
+        <>
+          {gloss}
+          {label}
+        </>
+      )}
     </span>
   );
 }
@@ -72,22 +90,34 @@ function Stepped({ label, steps, children }: { label: string; steps: string[]; c
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-/** Slides the children of `row` with a `data-key` from where they were to where they are, when `at` changes. */
-function useSlide(row: RefObject<HTMLElement | null>, at: unknown) {
-  const last = useRef(new Map<string, number>());
+const positions = (el: HTMLElement) => new Map([...el.querySelectorAll<HTMLElement>('[data-key]')].map((child) => [child.dataset.key!, child.getBoundingClientRect().left]));
+
+/**
+ * Slides the children of `row` with a `data-key` from where they were to where
+ * they are, when their `order` changes. Only then: a part that moves because
+ * the words around it got wider eases there by itself (vocab.css).
+ */
+function useSlide(row: RefObject<HTMLElement | null>, order: string) {
+  const drawn = useRef(order);
+  const before = useRef<Map<string, number> | null>(null);
+  // Where they are now, before React moves them: read while rendering, since the page still shows the last order.
+  if (order !== drawn.current && row.current) before.current = positions(row.current);
   useLayoutEffect(() => {
+    if (order === drawn.current) return;
+    drawn.current = order;
     const el = row.current;
-    if (!el) return;
-    const now = new Map<string, number>();
-    for (const child of el.querySelectorAll<HTMLElement>('[data-key]')) now.set(child.dataset.key!, child.getBoundingClientRect().left);
-    if (!reducedMotion() && 'animate' in Element.prototype)
-      for (const child of el.querySelectorAll<HTMLElement>('[data-key]')) {
-        const before = last.current.get(child.dataset.key!);
-        const after = now.get(child.dataset.key!)!;
-        if (before !== undefined && before !== after) child.animate([{ transform: `translateX(${before - after}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
-      }
-    last.current = now;
-  }, [row, at]);
+    const from = before.current;
+    before.current = null;
+    if (!el || !from || reducedMotion() || !('animate' in Element.prototype)) return;
+    const to = positions(el);
+    for (const child of el.querySelectorAll<HTMLElement>('[data-key]')) {
+      const dx = (from.get(child.dataset.key!) ?? 0) - (to.get(child.dataset.key!) ?? 0);
+      if (Math.abs(dx) < 1) continue;
+      // Ones swapping places go round each other, one over the top and one under, rather than through.
+      const lift = Math.abs(dx) > child.offsetWidth / 2 ? Math.sign(dx) * child.offsetHeight * 0.55 : 0;
+      child.animate([{ transform: `translate(${dx}px, 0)` }, { transform: `translate(${dx / 2}px, ${lift}px)` }, { transform: 'none' }], { duration: 700, easing: 'ease-in-out' });
+    }
+  }, [row, order]);
 }
 
 /** "The dog saw the cat": the verb, then the subject, then the object, then the two swapped. */
@@ -107,7 +137,7 @@ export function EnglishOrderSteps({ copy }: { copy: Copy }) {
           { key: 'cat', ...pair(animal('cat', s)) },
         ];
         const order = s ? [parts[2], parts[1], parts[0]] : parts;
-        return <EnglishRow row={row} step={step} order={order} shown={shown} />;
+        return <EnglishRow row={row} order={order} shown={shown} />;
       }}
     </Stepped>
   );
@@ -115,10 +145,13 @@ export function EnglishOrderSteps({ copy }: { copy: Copy }) {
 
 const pair = ([text, role]: [string, Role]) => ({ text, role });
 
-function EnglishRow({ row, step, order, shown }: { row: RefObject<HTMLParagraphElement | null>; step: number; order: { key: string; text: string; role: Role }[]; shown: Set<Role> }) {
-  useSlide(row, step);
+function EnglishRow({ row, order, shown }: { row: RefObject<HTMLParagraphElement | null>; order: { key: string; text: string; role: Role }[]; shown: Set<Role> }) {
+  useSlide(
+    row,
+    order.map((p) => p.key).join(),
+  );
   return (
-    <p ref={row} className="role-english-big" aria-hidden="true">
+    <p ref={row} className="role-english-big" aria-hidden="true" data-lit={shown.size > 0 || undefined}>
       {order.map((p) => (
         <Part key={p.key} slide={p.key} role={p.role} on={shown.has(p.role)} className="role-word">
           <span className="role-text">{p.text}</span>
@@ -149,18 +182,26 @@ function RoleSentence({ phrase, shown }: { phrase: RolePhrase; shown: Set<Role> 
   const on = (role?: Role) => !!role && shown.has(role);
   return (
     <>
-      <p className="role-hebrew" dir="rtl">
+      <p className="role-hebrew" dir="rtl" data-lit={shown.size > 0 || undefined}>
         {phrase.words.map((w, i) => (
-          <Part key={i} role={w.role} on={on(w.role)} className="role-word">
+          <Part
+            key={i}
+            role={w.role}
+            on={on(w.role)}
+            className="role-word"
+            stack={!w.meaning}
+            gloss={
+              <span className="role-gloss" dir="ltr">
+                {w.meaning || NO_ENGLISH}
+              </span>
+            }
+          >
             <He className="role-he">{w.joined ? w.hebrew + MAQAF : w.hebrew}</He>
             {translit && (
               <span className="role-translit" dir="ltr">
                 {w.translit}
               </span>
             )}
-            <span className="role-gloss" dir="ltr">
-              {w.meaning || NO_ENGLISH}
-            </span>
           </Part>
         ))}
       </p>
