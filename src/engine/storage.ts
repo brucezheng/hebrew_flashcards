@@ -127,7 +127,8 @@ export function loadState(): SavedState {
 /** The log as last saved, so an unchanged log isn't written again. */
 let savedSessions: SessionLog | null = null;
 
-export function saveState(state: SavedState): void {
+/** Returns whether it could be saved. */
+export function saveState(state: SavedState): boolean {
   const { sessions, ...rest } = state;
   try {
     localStorage.setItem(KEY, JSON.stringify(rest));
@@ -135,8 +136,10 @@ export function saveState(state: SavedState): void {
       localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
       savedSessions = sessions;
     }
+    return true;
   } catch {
     // not persisted; the session still works in memory
+    return false;
   }
 }
 
@@ -154,8 +157,13 @@ export function saveOwner(uid: string | null): void {
   }
 }
 
+/** What saveSignedOut couldn't store, kept until the page closes. */
+const unstored = new Map<string, SavedState>();
+
 /** The progress an account left unsynced when it signed out on this device, if any. */
 export function loadSignedOut(uid: string): SavedState | null {
+  const held = unstored.get(uid);
+  if (held) return held;
   const raw = getItem(SIGNED_OUT_KEY + uid);
   if (!raw) return null;
   try {
@@ -168,11 +176,12 @@ export function loadSignedOut(uid: string): SavedState | null {
 
 /** Keep an account's progress for when it signs in again, or with null, drop it. */
 export function saveSignedOut(uid: string, state: SavedState | null): void {
+  unstored.delete(uid);
   try {
     if (state) localStorage.setItem(SIGNED_OUT_KEY + uid, JSON.stringify(state));
     else localStorage.removeItem(SIGNED_OUT_KEY + uid);
   } catch {
-    // not persisted
+    if (state) unstored.set(uid, state);
   }
 }
 
