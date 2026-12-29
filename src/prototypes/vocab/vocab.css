@@ -1866,7 +1866,7 @@
   justify-content: center;
   gap: 0.5rem 0.4rem;
   margin: 0;
-  transition: column-gap 0.3s;
+  transition: column-gap 0.3s ease-out;
 }
 
 /* Spaced as ordinary words until a part is picked out, then spread to make room for the colors. */
@@ -1888,10 +1888,11 @@
   align-items: center;
   padding: 0.1rem 0.45rem 0.3rem;
   border-radius: 10px;
+  /* The words make room first, then take their colors. */
   transition:
-    background-color 0.3s,
-    color 0.3s,
-    padding 0.3s;
+    background-color 0.3s 0.15s,
+    color 0.3s 0.15s,
+    padding 0.3s ease-out;
 }
 
 /* A gloss and a label in one place (Part's stack): the label, on two lines, takes over once the part is picked out. */
@@ -1910,8 +1911,12 @@
   text-align: center;
 }
 
+.role-foot > .role-gloss {
+  transition: opacity 0.3s;
+}
+
 [data-role] .role-foot > .role-gloss {
-  visibility: hidden;
+  opacity: 0;
 }
 
 .role-he {
@@ -1943,12 +1948,15 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   line-height: 1.3;
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s 0.15s;
 }
 
 /* Each part in its role's colors, once it's picked out. The marker (אֵת) is in the object's color, without a fill: it isn't the object, it points at it. */
 [data-role] .role-label {
-  visibility: visible;
+  opacity: 1;
+  /* Its own color, not the part's on its way there, so it never shows in the text color first. */
+  color: var(--role);
 }
 
 .role-part[data-role='subject'],
@@ -2049,5 +2057,15 @@
 @media (max-width: 380px) {
   .role-hebrew .role-he {
     font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-hebrew,
+  .role-english-big,
+  .role-part,
+  .role-label,
+  .role-foot > .role-gloss {
+    transition: none;
   }
 }

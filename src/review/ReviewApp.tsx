@@ -5,6 +5,7 @@
 //   /review                     Every lesson, to pick one
 //   /review/:lessonId           Every screen of that lesson, each in a frame (?wide for desktop width)
 //   /review/:lessonId/:stopId   One screen, as the app shows it: what each frame loads
+//   /review/vocab               Every Vocab word lesson's screens (VocabReview.tsx)
 //
 // Each frame is the real LessonScreen, opened at its stop (see reviewStops in
 // src/engine/review.ts), so it shows what the lesson shows and stays clickable.
@@ -19,6 +20,7 @@ import { buildCourse, lessonsIn, type Lesson, type Section } from '../engine/les
 import { reviewStops } from '../engine/review';
 import { dayCounts } from '../engine/sessions';
 import { dayKey, deriveStreak } from '../engine/streak';
+import { VOCAB_REVIEW, VocabReview } from './VocabReview';
 import './review.css';
 
 const sections = buildCourse(course, courseLetters, vowels);
@@ -40,7 +42,8 @@ if (window.self !== window.top) {
 }
 
 export default function ReviewApp() {
-  const [, , lessonId, stopId] = window.location.pathname.split('/').map(decodeURIComponent);
+  const [, , lessonId, stopId, ...rest] = window.location.pathname.split('/').map(decodeURIComponent);
+  if (lessonId === 'vocab') return <VocabReview rest={[stopId, ...rest].filter(Boolean)} />;
   const index = lessons.findIndex((l) => l.id === lessonId);
   if (index < 0) return <LessonList />;
   const lesson = lessons[index];
@@ -71,7 +74,14 @@ function LessonList() {
     <div className="review">
       <h1>Lesson review</h1>
       <p className="muted">Every screen of a lesson at once. Pick a lesson:</p>
-      <ul className="review-list">{sections.map(list)}</ul>
+      <ul className="review-list">
+        {sections.map(list)}
+        <li>
+          <strong>
+            <a href={VOCAB_REVIEW}>Vocab: every word lesson</a>
+          </strong>
+        </li>
+      </ul>
     </div>
   );
 }
