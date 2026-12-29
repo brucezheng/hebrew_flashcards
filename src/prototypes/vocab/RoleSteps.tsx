@@ -2,7 +2,7 @@
 // subject (who did it), the verb (what happened), the object (what it was done
 // to), and in Hebrew, the word that marks the object (אֵת).
 //
-//   EnglishOrderSteps   "The dog saw the cat", a part at a time, then swapped
+//   EnglishOrderSteps   "The dog saw the cat", a part at a time in order, then swapped
 //                       around: in English, the order says who did what.
 //   RolePhraseFigure    A few words of a verse in the same colors, with the
 //                       English under them. Stepped through a part at a time
@@ -22,8 +22,9 @@ import { protoCopy } from './copy';
 import { NO_ENGLISH, useTranslitShown } from './translit';
 import type { Role, RolePhrase } from './words';
 
-/** The order the parts are picked out in, a step each. */
+/** The order the parts are picked out in, a step each: the order they come in, in Genesis 1:4 and in English. */
 const REVEAL: Role[] = ['verb', 'subject', 'object', 'marker'];
+const ENGLISH_REVEAL: Role[] = ['subject', 'verb', 'object'];
 
 const roleName = (role: Role) => protoCopy('vocab', `role-${role}`).text.trim();
 
@@ -45,7 +46,8 @@ function Part({ role, on, children, gloss, stack = false, className = '', slide 
   // Always laid out, so nothing jumps when it shows.
   const label = (
     <span className="role-label" aria-hidden={!shown}>
-      {role ? roleName(role) : ' '}
+      {/* Stacked, a word to a line. */}
+      <span>{!role ? ' ' : stack ? roleName(role).split(' ').flatMap((w, i) => (i ? [<br key={i} />, w] : [w])) : roleName(role)}</span>
     </span>
   );
   return (
@@ -120,7 +122,7 @@ function useSlide(row: RefObject<HTMLElement | null>, order: string) {
   }, [row, order]);
 }
 
-/** "The dog saw the cat": the verb, then the subject, then the object, then the two swapped. */
+/** "The dog saw the cat": the subject, then the verb, then the object, then the two swapped. */
 export function EnglishOrderSteps({ copy }: { copy: Copy }) {
   const steps = stepsOf(copy);
   const row = useRef<HTMLParagraphElement>(null);
@@ -129,7 +131,7 @@ export function EnglishOrderSteps({ copy }: { copy: Copy }) {
     <Stepped label="The dog saw the cat" steps={steps}>
       {(step) => {
         const s = swapped(step);
-        const shown = new Set(REVEAL.slice(0, s ? 3 : step));
+        const shown = new Set(ENGLISH_REVEAL.slice(0, s ? 3 : step));
         const animal = (who: 'dog' | 'cat', first: boolean): [string, Role] => [`${first ? 'The' : 'the'} ${who}`, first ? 'subject' : 'object'];
         const parts: { key: string; text: string; role: Role }[] = [
           { key: 'dog', ...pair(animal('dog', !s)) },
@@ -151,7 +153,7 @@ function EnglishRow({ row, order, shown }: { row: RefObject<HTMLParagraphElement
     order.map((p) => p.key).join(),
   );
   return (
-    <p ref={row} className="role-english-big" aria-hidden="true" data-lit={shown.size > 0 || undefined}>
+    <p ref={row} className="role-english-big" aria-hidden="true">
       {order.map((p) => (
         <Part key={p.key} slide={p.key} role={p.role} on={shown.has(p.role)} className="role-word">
           <span className="role-text">{p.text}</span>
@@ -182,7 +184,7 @@ function RoleSentence({ phrase, shown }: { phrase: RolePhrase; shown: Set<Role> 
   const on = (role?: Role) => !!role && shown.has(role);
   return (
     <>
-      <p className="role-hebrew" dir="rtl" data-lit={shown.size > 0 || undefined}>
+      <p className="role-hebrew" dir="rtl">
         {phrase.words.map((w, i) => (
           <Part
             key={i}
