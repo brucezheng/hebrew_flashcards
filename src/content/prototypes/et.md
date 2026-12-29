@@ -24,7 +24,7 @@ Hebrew, however, works differently:
 2. The verb comes first: וַיַּרְא `vayar` "and he saw". Already different!
 3. Then there are two nouns: אֱלֹהִים `elohim` "God" and הָאוֹר `ha'or` "the light". Order doesn't matter, so which is the object?
 4. There's a word that marks the object: אֶת `et`.
-5. So the object is הָאוֹר `ha'or` "the light".
+5. The word that אֶת points to is the object, so that's הָאוֹר `ha'or` "the light".
 6. And the other noun, אֱלֹהִים `elohim` "God", must be the subject.
 
 ## English has its own ways
