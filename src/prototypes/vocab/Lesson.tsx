@@ -156,12 +156,8 @@ function Intro({ word }: { word: string }) {
   return intro.text ? <Markdown copy={intro} className="prose" /> : null;
 }
 
-/** The gaps between a word's reviews, each wider than the last: how far apart, not how many days. */
-const PATH = [1, 2, 3, 5];
-
 function Done({ lesson, state, onAgain, onHome }: { lesson: WordLesson; state: VocabState; onAgain: () => void; onHome: () => void }) {
   const { word } = lesson;
-  const when = state.words[word.id] ? whenDue(state, word.id, Date.now()) : undefined;
   return (
     <div className="session-done vocab-done" data-testid="vocab-done" data-word={word.id}>
       <Confetti variant="fall" />
@@ -169,21 +165,8 @@ function Done({ lesson, state, onAgain, onHome }: { lesson: WordLesson; state: V
         <CheckIcon />
       </span>
       <h2>Word learned</h2>
-      <VocabCard word={word} level={levelOf(state, word.id)} due={when} size="brief" />
+      <VocabCard word={word} level={levelOf(state, word.id)} size="brief" />
       <Markdown copy={protoCopyIf(word.id, 'Complete') ?? vocab('lesson-complete')} className="prose vocab-done-text" />
-      {when && (
-        <div className="vocab-path">
-          <div className="vocab-path-line" aria-hidden="true">
-            <i className="now" />
-            {PATH.map((gap) => (
-              <span key={gap} style={{ flexGrow: gap }}>
-                <i />
-              </span>
-            ))}
-          </div>
-          <p>{vocab('next-review').text.replace('{when}', when)}</p>
-        </div>
-      )}
       <div className="vocab-done-actions">
         <button type="button" className="primary" onClick={onHome}>
           Your words

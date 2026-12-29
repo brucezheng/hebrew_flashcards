@@ -8,10 +8,6 @@ Your words
 
 Every word and word lesson, whatever you've learned. Only dev tools show this.
 
-## soonest-first
-
-soonest first
-
 ## lesson-next
 
 Next word lesson
@@ -75,10 +71,6 @@ Ready now
 ## back
 
 Back {when}
-
-## next-review
-
-Next review: {when}
 
 ## no-words
 

@@ -436,29 +436,22 @@
   color: var(--muted);
 }
 
-.vocab-tile-foot {
+/* The word, with the plant for how well it's known in the tile's top corner. */
+.vocab-tile-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: auto;
-  padding-top: 0.5rem;
+}
+
+.vocab-tile-top .vocab-meter {
+  flex: none;
+  margin: 0.2rem -0.2rem 0 0;
 }
 
 .vocab-tile .vocab-plant {
   width: 1.35rem;
   height: 1.35rem;
-}
-
-.vocab-tile-due {
-  font-size: 0.78rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.vocab-tile-due.ready {
-  font-weight: 600;
-  color: var(--accent);
 }
 
 /* ---------- Home ---------- */
@@ -911,48 +904,6 @@
     opacity: 0;
     transform: scale(0.2);
   }
-}
-
-/* The word's reviews to come, each further off than the last. */
-.vocab-path {
-  max-width: 22rem;
-  margin: 0 auto 1.5rem;
-}
-
-.vocab-path-line,
-.vocab-path-line span {
-  display: flex;
-  align-items: center;
-}
-
-.vocab-path-line span::before {
-  content: '';
-  flex: 1;
-  height: 2px;
-  background: var(--line);
-}
-
-.vocab-path-line i {
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 2px solid var(--muted);
-  border-radius: 50%;
-}
-
-.vocab-path-line i.now {
-  width: 0.85rem;
-  height: 0.85rem;
-  border: 0;
-  background: var(--accent);
-}
-
-.vocab-path p {
-  margin: 0.5rem 0 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--accent);
-  text-align: start;
 }
 
 .vocab-done-actions {
