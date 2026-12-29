@@ -231,7 +231,7 @@ export const ELOHIM: LearnedWord = {
 const OR: LearnedWord = { id: 'or', hebrew: 'אוֹר', translit: 'or', meaning: 'light', facts: ['noun', times('120')], verse: GENESIS_1_4, form: 'הָאוֹר' };
 const TOV: LearnedWord = { id: 'tov', hebrew: 'טוֹב', translit: 'tov', meaning: 'good', facts: ['adjective', times('560')], verse: GENESIS_1_18 };
 /** It has no English word, so its card and questions say what it does. */
-const ET: LearnedWord = { id: 'et', hebrew: 'אֵת', translit: 'et', meaning: 'points to the object', facts: ['object marker', times('11,000')], verse: GENESIS_1_4, form: 'אֶת' };
+const ET: LearnedWord = { id: 'et', hebrew: 'אֵת', translit: 'et', meaning: 'object marker', facts: ['particle', times('11,000')], verse: GENESIS_1_4, form: 'אֶת' };
 const ERETS: LearnedWord = { id: 'erets', hebrew: 'אֶרֶץ', translit: 'erets', meaning: 'earth', also: 'land, country', facts: ['noun', times('2,500')], verse: GENESIS_1_10 };
 const SHAMAYIM: LearnedWord = { id: 'shamayim', hebrew: 'שָׁמַיִם', translit: 'shamayim', meaning: 'heavens', also: 'sky', facts: ['noun', times('420')], verse: GENESIS_1_1, form: 'הַשָּׁמַיִם' };
 const KARA: LearnedWord = { id: 'kara', hebrew: 'קָרָא', translit: 'kara', meaning: 'he called', also: 'he named, he read aloud', facts: ['verb', times('740')], verse: GENESIS_1_5, alsoIn: ['וַיִּקְרָא'] };
