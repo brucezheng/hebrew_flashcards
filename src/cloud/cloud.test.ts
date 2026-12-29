@@ -35,7 +35,7 @@ const fake = vi.hoisted(() => {
     const queued = state.queued.filter((w) => w.path === path);
     const doc = state.docs.get(path);
     const data = queued.length > 0 ? queued.reduce((d, w) => merge(d, w.data), { ...doc }) : doc;
-    return { data: () => data, metadata: { hasPendingWrites: queued.length > 0 }, forEach: () => {} };
+    return { data: () => data, metadata: { hasPendingWrites: queued.length > 0, fromCache: state.offline }, forEach: () => {} };
   };
   return { state, snapshot, merge };
 });
@@ -69,7 +69,8 @@ vi.mock('firebase/firestore', () => ({
   doc: (_: unknown, ...path: string[]) => path.join('/'),
   collection: (_: unknown, ...path: string[]) => path.join('/'),
   serverTimestamp: () => 'now',
-  onSnapshot: (path: string, next: (snap: unknown) => void) => {
+  onSnapshot: (path: string, ...rest: unknown[]) => {
+    const next = rest.find((r) => typeof r === 'function') as (snap: unknown) => void;
     let listening = !(fake.state.sessionsHeld && path.endsWith('/sessions'));
     queueMicrotask(() => listening && next(fake.snapshot(path)));
     return () => void (listening = false);
@@ -293,6 +294,24 @@ describe('signing out', () => {
     Object.assign(fake.state, { offline: false, queued: [] });
     await signIn(alice);
     expect(fake.state.docs.get('users/alice')).toMatchObject({ lessons: { bet: { completedAt: 1 } } });
+  });
+
+  it("shares progress brought back in one tab with the others, so they don't save over it", async () => {
+    const cloud = await startCloud(alice);
+    const other = await openTab(emptyState());
+    fake.state.offline = true;
+    local = finished('bet');
+    await signOutOffline(cloud);
+    await signIn(alice);
+    expect(other.local.lessons).toEqual({ bet: { completedAt: 1 } });
+  });
+
+  it("doesn't take an account for a new one while the cloud can't be reached", async () => {
+    fake.state.docs.set('users/alice', { lessons: { bet: { completedAt: 1 } } });
+    const cloud = await startCloud(null);
+    fake.state.offline = true;
+    await signIn(alice);
+    expect(cloud.status.state).toBe('connecting');
   });
 
   it("keeps unsynced progress for its account even when the browser can't store it", async () => {

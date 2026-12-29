@@ -221,7 +221,10 @@ export class Cloud {
       this.setStatus({ state: 'signed-out' });
       return;
     }
-    if (loadOwner() !== u.uid) {
+    if (loadOwner() === u.uid) {
+      // Another tab signed in first, and may have brought back what was kept: take what it saved, not this tab's cleared progress.
+      if (!this.user) this.hooks!.replaceLocal(mergeSaved(this.hooks!.getLocal(), loadState()));
+    } else {
       // With no owner, what's here is progress made signed out, and becomes this account's.
       const kept = loadSignedOut(u.uid);
       if (kept && this.replace(mergeSaved(this.hooks!.getLocal(), kept))) saveSignedOut(u.uid, null);
@@ -233,7 +236,11 @@ export class Cloud {
     const { firestore, db } = this.fb!;
     this.unsubscribeDoc = firestore.onSnapshot(
       firestore.doc(db, 'users', user.uid),
+      // So the server's first answer always comes through, even when it's the same as the cache's (no document yet).
+      { includeMetadataChanges: true },
       (snap) => {
+        // With the server out of reach, Firestore answers from its empty cache, which would make a returning learner look new.
+        if (!this.remote && snap.metadata.fromCache) return;
         this.remote = { ...parseRemote(snap.data()), sessions: this.remoteSessions ?? undefined };
         this.hooks!.applyRemote(this.remote);
         if (!snap.metadata.hasPendingWrites && this.inFlight === 0 && !this.failed) this.markSynced();
