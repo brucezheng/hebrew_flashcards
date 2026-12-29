@@ -18,7 +18,7 @@
 
 import { emptyState, loadOwner, loadSignedOut, saveOwner, saveSignedOut, saveState, type SavedState } from '../engine/storage';
 import { isMonth, parseSessions, type SessionLog } from '../engine/sessions';
-import { hasProgress, localChanges, mergeSaved, parseRemote, sessionChanges, type RemoteState } from '../engine/sync';
+import { hasProgress, localChanges, mergeSaved, parseRemote, sessionChanges, withVocab, type RemoteState } from '../engine/sync';
 
 const env = import.meta.env;
 const config = {
@@ -170,6 +170,19 @@ export class Cloud {
       this.onUser(this.fb.authInstance.currentUser);
       if (this.user) this.setStatus({ state: 'error', user: this.user, error: errorMessage(e) });
     }
+  }
+
+  /**
+   * Dev tools' "Start over" in Vocab: take the account's words and verse days
+   * out of the cloud too, as syncing only ever adds them. Clear them on this
+   * device as well. Another device signed in to the account still has its own
+   * and brings them back when it next syncs.
+   */
+  resetVocab(): void {
+    if (!this.user || !this.remote || !this.fb || this.failed) return;
+    const { firestore, db } = this.fb;
+    this.remote.vocab = undefined;
+    this.write(this.user, firestore.doc(db, 'users', this.user.uid), { vocab: firestore.deleteField() });
   }
 
   /** After an error: try writing again. */
@@ -337,6 +350,7 @@ export class Cloud {
       if (changes.practice) this.remote.practice = { ...this.remote.practice, ...changes.practice };
       if (changes.onboarding) this.remote.onboarding = changes.onboarding;
       if (changes.settings) Object.assign(this.remote, { settings: changes.settings, settingsUpdatedAt: changes.settingsUpdatedAt });
+      if (changes.vocab) this.remote.vocab = withVocab(this.remote.vocab ?? {}, changes.vocab);
       // merge: true merges the lessons and practice maps key by key, so other entries are untouched.
       this.write(user, firestore.doc(db, 'users', user.uid), { ...changes, updatedAt: firestore.serverTimestamp() });
     }

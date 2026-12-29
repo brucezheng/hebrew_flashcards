@@ -26,7 +26,7 @@ import { ONBOARDING } from './data/onboarding';
 import { buildCourse, chooseSection, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
 import { addReading, type Reading } from './engine/words';
 import { readingTogether } from './engine/phraseReading';
-import { loadSectionChoices, loadState, saveSectionChoices, saveState, type Settings } from './engine/storage';
+import { loadSectionChoices, loadState, saveSectionChoices, saveState, type Settings, type VocabProgress } from './engine/storage';
 import { dayCounts, MAX_SESSION_MS, newSessionId, type Session, type SessionKind } from './engine/sessions';
 import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/streak';
 import { mergeRemote } from './engine/sync';
@@ -64,7 +64,7 @@ export function App() {
   const exit = useCallback(() => up(), [up]);
   /** To another of Vocab's screens, by its path (/vocab/review). */
   const goVocab = useCallback((to: string) => navigate({ name: 'vocab', screen: to.replace(/^\/vocab\/?/, '') }), [navigate]);
-  const [vocabNext, setVocabNext] = useState<((lessons: Record<string, unknown>) => VocabNext) | null>(null);
+  const [vocabNext, setVocabNext] = useState<((vocab: VocabProgress, lessons: Record<string, unknown>) => VocabNext) | null>(null);
   useEffect(() => void loadVocabNext?.().then((m) => setVocabNext(() => m.savedVocabNext)), []);
   /** Whether Vocab has the top bar held back, for the verse of the day's full screen. */
   const [barHeld, setBarHeld] = useState(false);
@@ -87,6 +87,8 @@ export function App() {
 
   const savedRef = useRef(saved);
   savedRef.current = saved;
+  /** Vocab's words and verse days change with the rest of the saved progress. */
+  const setVocab = useCallback((update: (vocab: VocabProgress) => VocabProgress) => setSaved((s) => ({ ...s, vocab: update(s.vocab) })), []);
 
   // A new screen opens at its top. Back and Forward return to where a screen was
   // scrolled, and so does going home any other way.
@@ -280,7 +282,7 @@ export function App() {
   const recommendedPractice = homePractice ?? practices.at(-1);
 
   /** The end of a lesson, a round, or something in Vocab: what to do next. */
-  const renderWhatsNext: RenderWhatsNext = ({ just, vocab = vocabNext?.(lessons), ...end }) => (
+  const renderWhatsNext: RenderWhatsNext = ({ just, vocab = vocabNext?.(saved.vocab, lessons), ...end }) => (
     <WhatsNext items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just, vocab })} sections={sections} done={lessons} rounds={practice} {...end} />
   );
 
@@ -389,7 +391,7 @@ export function App() {
 
           {route.name === 'vocab' && VocabApp && (
             <Suspense>
-              <VocabApp screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} />
+              <VocabApp vocab={saved.vocab} setVocab={setVocab} screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} />
             </Suspense>
           )}
 

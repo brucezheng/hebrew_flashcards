@@ -2,6 +2,7 @@
 // unavailable (private mode, blocked site data) and the app must still work.
 
 import { legacySessions, mergeSessions, parseSessions, type SessionLog } from './sessions';
+import type { CardState, Progress } from './srs';
 import { parseStreak } from './streak';
 import type { ReadingTotals } from './words';
 
@@ -61,6 +62,32 @@ export interface OnboardingRecord {
   at: number;
 }
 
+/** A word collected (in the verse of the day). Once collected, a word stays collected, even once it's learned. */
+export interface CollectedRecord {
+  /** Epoch ms. */
+  at: number;
+}
+
+/** A verse of the day done. */
+export interface VerseDayRecord {
+  /** Epoch ms. */
+  at: number;
+  /** The calendar day it was done on, by Vocab's clock (dev tools can move it on): YYYY-MM-DD. */
+  on: string;
+}
+
+/** The learner's words and verse days (src/vocab/store.ts). */
+export interface VocabProgress {
+  /** Word ID → its place in review, for the words they've learned. The newer record (`updatedAt`) wins when syncing. */
+  words: Progress;
+  /** Word ID → when it was collected. Still to learn while it isn't in `words` (toLearn in src/vocab/store.ts). */
+  collected: Record<string, CollectedRecord>;
+  /** Verse day ("1" for day 1) → when it was done. */
+  verseDays: Record<string, VerseDayRecord>;
+}
+
+export const EMPTY_VOCAB: VocabProgress = { words: {}, collected: {}, verseDays: {} };
+
 export const DEFAULT_SETTINGS: Settings = { speechRate: 0.8, autoPlay: false };
 
 export interface SavedState {
@@ -75,6 +102,27 @@ export interface SavedState {
   settingsUpdatedAt: number;
   /** Every lesson and round of practice finished (see src/engine/sessions.ts). The streak is computed from it. */
   sessions: SessionLog;
+  vocab: VocabProgress;
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** The entries of `map` that pass `ok`; an empty map when it isn't one. */
+function entriesOf<T>(map: unknown, ok: (v: unknown, key: string) => v is T): Record<string, T> {
+  return isObject(map) ? Object.fromEntries(Object.entries(map).filter((e): e is [string, T] => ok(e[1], e[0]))) : {};
+}
+
+const isCard = (c: unknown): c is CardState => {
+  const card = c as Partial<CardState>;
+  return isObject(c) && [card.box, card.due, card.reps, card.lapses].every(Number.isFinite) && (card.updatedAt === undefined || Number.isFinite(card.updatedAt));
+};
+const isCollected = (c: unknown): c is CollectedRecord => isObject(c) && Number.isFinite(c.at);
+const isVerseDay = (d: unknown, key: string): d is VerseDayRecord => /^[1-9][0-9]*$/.test(key) && isObject(d) && Number.isFinite(d.at) && typeof d.on === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.on);
+
+/** Vocab as saved, here or in the cloud, leaving out anything malformed. */
+export function parseVocabProgress(v: unknown): VocabProgress {
+  const saved = isObject(v) ? v : {};
+  return { words: entriesOf(saved.words, isCard), collected: entriesOf(saved.collected, isCollected), verseDays: entriesOf(saved.verseDays, isVerseDay) };
 }
 
 function parseSessionsRaw(raw: string | null): SessionLog {
@@ -87,7 +135,7 @@ function parseSessionsRaw(raw: string | null): SessionLog {
 
 /** Nothing done yet: a new learner, or this device once an account has signed out. */
 export function emptyState(): SavedState {
-  return { lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: {} };
+  return { lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: {}, vocab: EMPTY_VOCAB };
 }
 
 /** Saved state from its record and its session log, as saved; anything missing is left at its default. */
@@ -104,6 +152,7 @@ function parseState(raw: string | null, sessionsRaw: string | null): SavedState 
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
         // A streak saved before the session log becomes sessions (see legacySessions).
         sessions: mergeSessions(sessions, legacySessions(parseStreak((parsed as { streak?: unknown }).streak))),
+        vocab: parseVocabProgress(parsed.vocab),
       };
     }
   } catch {

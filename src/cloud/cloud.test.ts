@@ -9,6 +9,7 @@ type AuthUser = { uid: string; displayName: string | null; email: string | null 
 
 /** The stand-in Firebase: who's signed in, each account's user document, and writes that can be held back (as when offline). */
 const fake = vi.hoisted(() => {
+  const DELETE = 'delete-field';
   const state = {
     onAuth: null as ((u: AuthUser | null) => void) | null,
     currentUser: null as AuthUser | null,
@@ -23,11 +24,15 @@ const fake = vi.hoisted(() => {
   const merge = (into: Record<string, unknown>, data: Record<string, unknown>) => {
     for (const [k, v] of Object.entries(data)) {
       const old = into[k];
+      if (v === DELETE) {
+        delete into[k];
+        continue;
+      }
       into[k] = v && typeof v === 'object' && old && typeof old === 'object' ? merge({ ...(old as object) } as Record<string, unknown>, v as Record<string, unknown>) : v;
     }
     return into;
   };
-  return { state, snapshot, merge };
+  return { state, snapshot, merge, DELETE };
 });
 
 vi.mock('firebase/app', () => ({ initializeApp: () => ({}) }));
@@ -56,6 +61,7 @@ vi.mock('firebase/firestore', () => ({
   doc: (_: unknown, ...path: string[]) => path.join('/'),
   collection: (_: unknown, ...path: string[]) => path.join('/'),
   serverTimestamp: () => 'now',
+  deleteField: () => fake.DELETE,
   onSnapshot: (path: string, next: (snap: unknown) => void) => {
     if (path.endsWith('/sessions')) {
       next(fake.snapshot(path));
@@ -192,6 +198,28 @@ describe('signing out', () => {
     await cloud.signOut();
     await signIn(alice);
     expect(local.lessons).toEqual({ welcome: { completedAt: 1 } });
+  });
+
+  it("syncs Vocab's words and verse days, and clears them with the rest on signing out", async () => {
+    const card = { box: 1, due: 2, reps: 1, lapses: 0, updatedAt: 1 };
+    const vocab = { words: { or: card }, collected: { elohim: { at: 1 } }, verseDays: { 1: { at: 1, on: '2026-12-01' } } };
+    const cloud = await startCloud(alice, { ...emptyState(), vocab });
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ vocab });
+    await cloud.signOut();
+    expect(local.vocab).toEqual({ words: {}, collected: {}, verseDays: {} });
+    await signIn(alice);
+    expect(local.vocab).toEqual(vocab);
+  });
+
+  it("takes Vocab out of the account for the dev tools' Start over", async () => {
+    const vocab = { words: {}, collected: { elohim: { at: 1 } }, verseDays: {} };
+    const cloud = await startCloud(alice, { ...emptyState(), vocab, lessons: { welcome: { completedAt: 1 } } });
+    cloud.resetVocab();
+    local = { ...local, vocab: emptyState().vocab };
+    cloud.schedulePush();
+    await new Promise((r) => setTimeout(r, 900));
+    expect(fake.state.docs.get('users/alice')?.vocab).toBeUndefined();
+    expect(fake.state.docs.get('users/alice')?.lessons).toEqual({ welcome: { completedAt: 1 } });
   });
 
   it('asks Google which account to use', async () => {

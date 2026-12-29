@@ -11,7 +11,8 @@ import { lessonsIn, buildCourse } from '../engine/lessons';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
 import { vocabNext } from './next';
-import { clock, collect, companyFor, dueWords, EMPTY, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue, type VocabState } from './store';
+import { clock, collect, companyFor, dueWords, EMPTY, EMPTY_DEV, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocabDev, readingFor, READS_AFTER, reviewed, STICKY, toLearn, verseToday, WAIT_DAYS, whenDue, type VocabState } from './store';
+import { parseVocabProgress } from '../engine/storage';
 import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
 import { verseWordAt } from '../audio/verseTimes';
@@ -149,7 +150,7 @@ describe('vocab: transliteration', () => {
     const done = { [READS_AFTER]: { completedAt: NOW } };
     expect([needsTranslit('own', {}), needsTranslit('own', done)]).toEqual([true, false]);
     expect([needsTranslit('learning', done), needsTranslit('reads', {})]).toEqual([true, false]);
-    expect(parseVocab('{"stage":"reads"}').stage).toBe('reads');
+    expect(parseVocabDev('{"stage":"reads"}').stage).toBe('reads');
   });
 });
 
@@ -246,10 +247,19 @@ describe('vocab: review', () => {
   });
 
   it('loads whatever was saved', () => {
-    for (const raw of [null, '', '{', 'null', '[]', '{"words":{"elohim":null,"or":{"box":"x"}},"daysAhead":"2","stage":"x"}']) expect(parseVocab(raw)).toEqual(EMPTY);
+    for (const raw of [null, '', '{', 'null', '[]', '{"daysAhead":"2","stage":"x"}']) expect(parseVocabDev(raw)).toEqual(EMPTY_DEV);
+    for (const saved of [null, 'x', [], { words: { elohim: null, or: { box: 'x' } }, collected: { tov: 3 }, verseDays: { 0: { at: 1, on: '2026-12-01' }, 2: { at: 1 } } }])
+      expect(parseVocabProgress(saved)).toEqual({ words: {}, collected: {}, verseDays: {} });
     const s = later(learn(EMPTY, ['elohim'], NOW), 2);
-    expect(parseVocab(JSON.stringify(s))).toEqual(s);
+    expect(parseVocabDev(JSON.stringify(s))).toEqual({ ...EMPTY_DEV, daysAhead: 2 });
+    expect(parseVocabProgress(JSON.parse(JSON.stringify(s))).words).toEqual(s.words);
     expect(new Date(clock(s, NOW)).getDate()).toBe(29);
+  });
+
+  it("stamps a word's record with the real time, whatever the dev clock says, so syncing goes by it", () => {
+    const s = reviewed(later(learn(EMPTY, ['elohim'], NOW), 3), 'elohim', 0, NOW + 1);
+    expect(s.words.elohim.updatedAt).toBe(NOW + 1);
+    expect(s.words.elohim.due).toBeGreaterThan(NOW + 3 * 86_400_000);
   });
 });
 
@@ -329,24 +339,25 @@ describe('vocab: verse of the day', () => {
 
 describe('vocab: collecting a word', () => {
   it('only collects it: nothing is learned or due until its lesson', () => {
-    const state = collect(EMPTY, 'elohim');
-    expect(state.collected).toEqual(['elohim']);
+    const state = collect(EMPTY, 'elohim', NOW);
+    expect(toLearn(state)).toEqual(['elohim']);
     expect(state.words).toEqual({});
     expect(dueWords(later(state, 30), NOW)).toEqual([]);
     expect(collect(state, 'elohim')).toBe(state);
   });
 
   it('is learned, and no longer just collected, once its lesson is done', () => {
-    const state = learn(collect(EMPTY, 'elohim'), ['elohim'], NOW);
-    expect(state.collected).toEqual([]);
+    const state = learn(collect(EMPTY, 'elohim', NOW), ['elohim'], NOW);
+    expect(toLearn(state)).toEqual([]);
     expect(state.words.elohim).toBeDefined();
     expect(collect(state, 'elohim')).toBe(state);
   });
 
-  it('keeps what was collected, and loads what was saved before collecting', () => {
-    expect(parseVocab(JSON.stringify(collect(EMPTY, 'elohim'))).collected).toEqual(['elohim']);
-    expect(parseVocab(JSON.stringify({ words: {} })).collected).toEqual([]);
-    expect(parseVocab(JSON.stringify({ collected: ['elohim', 3] })).collected).toEqual(['elohim']);
+  it('keeps what was collected, first collected first, and loads what was saved before collecting', () => {
+    const state = collect(collect(EMPTY, 'tov', NOW + 1), 'elohim', NOW);
+    expect(toLearn(state)).toEqual(['elohim', 'tov']);
+    expect(toLearn({ ...EMPTY, ...parseVocabProgress(JSON.parse(JSON.stringify(state))) })).toEqual(['elohim', 'tov']);
+    expect(parseVocabProgress({ words: {} }).collected).toEqual({});
   });
 });
 
@@ -356,14 +367,14 @@ describe("what's next in Vocab", () => {
 
   it('starts with the verse of the day, until it is done today', () => {
     expect(screens(EMPTY)).toEqual(['verse']);
-    const done = finishVerse(EMPTY, now);
-    expect(finishVerse(done, now)).toBe(done);
+    const done = finishVerse(EMPTY, 1, now);
+    expect(finishVerse(done, 1, now)).toBe(done);
     expect(screens(done)).toEqual([]);
     expect(screens({ ...done, daysAhead: 1 })).toEqual(['verse']);
   });
 
   it('then has the words ready for review, then the lesson on a collected word', () => {
-    const state = collect(finishVerse(learn(EMPTY, ['or', 'tov'], now - 2 * 86_400_000), now), 'elohim');
+    const state = collect(finishVerse(learn(EMPTY, ['or', 'tov'], now - 2 * 86_400_000), 1, now), 'elohim', now);
     expect(screens(state)).toEqual(['review', 'elohim']);
     const [review] = vocabNext(state, {}, now);
     expect(review.title).toBe('Review 2 words');
@@ -371,8 +382,34 @@ describe("what's next in Vocab", () => {
   });
 
   it('leaves out transliteration for someone who reads without it', () => {
-    const state = collect(finishVerse(EMPTY, now), 'elohim');
+    const state = collect(finishVerse(EMPTY, 1, now), 'elohim', now);
     expect(vocabNext(state, {}, now)[0].word?.translit).toBe('elohim');
     expect(vocabNext(state, { [READS_AFTER]: true }, now)[0].word?.translit).toBeUndefined();
+  });
+});
+
+describe('vocab: verse days', () => {
+  const day = (d: number) => new Date(2026, 11, d, 10).getTime();
+
+  it('starts at day 1, and moves on a day on each new calendar day after one is done', () => {
+    expect(verseToday(EMPTY, day(1))).toEqual({ day: 1, done: false });
+    const one = finishVerse(EMPTY, 1, day(1));
+    expect(one.verseDays['1']).toEqual({ at: day(1), on: '2026-12-01' });
+    expect(verseToday(one, day(1) + 3_600_000)).toEqual({ day: 1, done: true });
+    expect(verseToday(one, day(2))).toEqual({ day: 2, done: false });
+  });
+
+  it("doesn't skip a day that was missed", () => {
+    const one = finishVerse(EMPTY, 1, day(1));
+    expect(verseToday(one, day(5))).toEqual({ day: 2, done: false });
+    const two = finishVerse(one, 2, day(5));
+    expect(verseToday(two, day(5))).toEqual({ day: 2, done: true });
+    expect(verseToday(two, day(6))).toEqual({ day: 3, done: false });
+  });
+
+  it("goes by the dev tools' clock", () => {
+    const one = finishVerse(EMPTY, 1, day(1));
+    expect(verseToday({ ...one, daysAhead: 1 }, day(1))).toEqual({ day: 2, done: false });
+    expect(finishVerse({ ...one, daysAhead: 1 }, 2, day(1)).verseDays['2'].on).toBe('2026-12-02');
   });
 });
