@@ -694,31 +694,6 @@
   fill: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 
-.reader-next {
-  max-width: var(--done-width, 30rem);
-  margin: 1.5rem auto 0;
-  text-align: start;
-}
-
-.reader-next h3 {
-  margin: 0 0 0.75rem;
-}
-
-.reader-next .home-cards {
-  /* No wider than the page, however long the verse on the card is. */
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.reader-next-verse {
-  align-self: stretch;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 1.35rem;
-  line-height: 1.7;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .reader-quiet {
   color: var(--accent);
   font-weight: 600;

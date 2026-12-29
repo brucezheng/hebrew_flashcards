@@ -6,14 +6,14 @@
 // Genesis 1's (src/data/phrases.ts), so they read the same as they do there.
 // The first few days are fixed rather than rotating; this prototype has day one.
 
-import times from '../../data/verseTimes.json';
-import { courseLetters, vowels } from '../../data/alphabet';
-import { course } from '../../data/course';
-import { speaker } from '../../audio/speaker';
-import { verseWordAt } from '../../audio/verseTimes';
-import { nfc } from '../../engine/hebrew';
-import { buildCourse, lessonsIn, type Lesson, type Section } from '../../engine/lessons';
-import { verseText, type Phrase, type PhraseVerse } from '../../engine/phraseReading';
+import times from '../data/verseTimes.json';
+import { courseLetters, vowels } from '../data/alphabet';
+import { course } from '../data/course';
+import { speaker } from '../audio/speaker';
+import { verseWordAt } from '../audio/verseTimes';
+import { nfc } from '../engine/hebrew';
+import { buildCourse, lessonsIn, type Section } from '../engine/lessons';
+import { verseText, type Phrase, type PhraseVerse } from '../engine/phraseReading';
 
 /** A day's verse: where it is, how much of it, and the word it teaches (a word lesson's ID in words.ts). */
 export interface DayVerse {
@@ -23,8 +23,8 @@ export interface DayVerse {
   word: string;
 }
 
-/** Day one: וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר `vayomer elohim yehi or` "And God said, 'Let there be light'". */
-export const DAY_ONE: DayVerse = { ref: 'Genesis 1:3', part: 'first-half', word: 'elohim' };
+/** Day one: וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר וַיְהִי־אוֹר `vayomer elohim yehi or vayhi-or` "And God said, 'Let there be light,' and there was light". */
+export const DAY_ONE: DayVerse = { ref: 'Genesis 1:3', part: 'whole', word: 'elohim' };
 
 /** The lesson whose verses these are. */
 const READING_LESSON = 'reading-genesis-1';
@@ -36,20 +36,6 @@ let verses: PhraseVerse[] | undefined;
 function readingVerses(): PhraseVerse[] {
   verses ??= lessonsIn(sections()).find((l) => l.id === READING_LESSON)?.rounds?.phrases ?? [];
   return verses;
-}
-
-const sectionOf = (among: Section[], lessonId: string): Section | undefined => {
-  for (const s of among) {
-    const found = sectionOf(s.sections, lessonId) ?? (s.lessons.some((l) => l.id === lessonId) ? s : undefined);
-    if (found) return found;
-  }
-  return undefined;
-};
-
-/** The course's first lesson and the section it's in: what's next once day one's verse is done. */
-export function firstLesson(): { lesson: Lesson; section: Section | undefined } {
-  const lesson = lessonsIn(sections())[0];
-  return { lesson, section: sectionOf(sections(), lesson.id) };
 }
 
 /** A day's verse: the part of it that's heard, and the whole verse, whose recording it's played from. */

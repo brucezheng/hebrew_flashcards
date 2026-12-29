@@ -1,4 +1,4 @@
-The words on the vocab prototype's verse of the day (src/prototypes/vocab/VerseOfTheDay.tsx). Only `npm run dev` and the PR previews have them.
+The words on the vocab prototype's verse of the day (src/vocab/VerseOfTheDay.tsx). Only `npm run dev` and the PR previews have them.
 
 ## sound
 
@@ -64,30 +64,10 @@ Verse of the day complete
 
 You collected a new word
 
-## whats-next
-
-What's next
-
-## lesson-label
-
-First lesson
-
-## lesson-go
-
-Start lesson
-
-## word-label
-
-Today's word
-
-## word-status
-
-Watch a short video about it, then practice it.
-
-## word-go
-
-Learn this word
-
 ## home
 
 Listen to today's verse, then learn a word from it.
+
+## collect
+
+Collect this word

@@ -3,12 +3,12 @@
 // (the word, or a miss next to it).
 
 import { createContext, Fragment, useContext, useEffect, useState } from 'react';
-import { speaker } from '../../audio/speaker';
-import { verseWordAt } from '../../audio/verseTimes';
-import { useSpeaker } from '../../audio/useSpeaker';
-import { He, PlayButton, SpeakerIcon } from '../../components/Hebrew';
-import { MAQAF } from '../../engine/phraseReading';
-import { protoCopy } from './copy';
+import { speaker } from '../audio/speaker';
+import { verseWordAt } from '../audio/verseTimes';
+import { useSpeaker } from '../audio/useSpeaker';
+import { He, PlayButton, SpeakerIcon } from '../components/Hebrew';
+import { MAQAF } from '../engine/phraseReading';
+import { vocabCopy } from './copy';
 import { verseText, type Verse, type VocabWord } from './words';
 
 /** Whether the learner still needs transliteration (needsTranslit in store.ts). */
@@ -28,7 +28,7 @@ export function SayPill({ word }: { word: Pick<VocabWord, 'hebrew' | 'translit'>
   return (
     <button type="button" className="vocab-say" disabled={!playable} aria-label={label} title={playable ? `${label} (S)` : 'No Hebrew voice available'} onClick={() => speaker.speak(word.hebrew)}>
       <SpeakerIcon />
-      {shown ? <span className="vocab-say-translit">{word.translit}</span> : <span>{protoCopy('vocab', 'listen').text.trim()}</span>}
+      {shown ? <span className="vocab-say-translit">{word.translit}</span> : <span>{vocabCopy('vocab', 'listen').text.trim()}</span>}
     </button>
   );
 }
@@ -36,6 +36,7 @@ export function SayPill({ word }: { word: Pick<VocabWord, 'hebrew' | 'translit'>
 /**
  * A Hebrew word with its transliteration right under it, while the learner
  * needs it. `gloss`: what it means, under that, as a word of a card's verse has.
+ * `mark`: the word being learned, in blue.
  */
 export function Glossed({ hebrew, translit, gloss, mark = false, saying = false }: { hebrew: string; translit: string; gloss?: string; mark?: boolean; saying?: boolean }) {
   const shown = useTranslitShown();
@@ -67,7 +68,7 @@ export function joinedRuns(words: Verse['words']): number[][] {
 }
 
 /** Under a word of a verse that has no English word of its own (אֵת). */
-const NO_ENGLISH = '–';
+export const NO_ENGLISH = '–';
 
 /** A piece of the English without the punctuation around it: "light" in "light,'". */
 const PIECE = /^(\W*)(.*?)(\W*)$/;
@@ -75,10 +76,10 @@ const PIECE = /^(\W*)(.*?)(\W*)$/;
 /**
  * A whole verse to read and hear, word by word: each with how it sounds and
  * what it means under it, then the verse in English. The card's own word is in
- * blue in both. A tint only ever means the word being said: it's on the word and
+ * blue in both (`marks`: how the verse spells it). A tint only ever means the word being said: it's on the word and
  * its English, as in Reading Practice (src/audio/verseTimes.ts).
  */
-export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
+export function GlossedVerse({ verse, marks }: { verse: Verse; marks: string[] }) {
   /** The word being said, while the verse plays. */
   const [saying, setSaying] = useState<number | null>(null);
   const playing = saying !== null;
@@ -90,7 +91,7 @@ export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
   return (
     <>
       <div className={`vocab-verse-head ${playing ? 'playing' : ''}`}>
-        <h3 className="vocab-verse-ref">{protoCopy('vocab', 'in-verse').text.trim().replace('{verse}', verse.reference)}</h3>
+        <h3 className="vocab-verse-ref">{vocabCopy('vocab', 'in-verse').text.trim().replace('{verse}', verse.reference)}</h3>
         <PlayButton text={text} label={`${playing ? 'Stop' : 'Play'} ${verse.reference}`} onPlay={play} />
       </div>
       <p className="vocab-verse" dir="rtl">
@@ -98,7 +99,7 @@ export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
           <span key={run[0]} className="vocab-verse-run">
             {run.map((i) => {
               const w = verse.words[i];
-              return <Glossed key={i} hebrew={w.joined ? w.hebrew + MAQAF : w.hebrew} translit={w.translit} gloss={w.meaning || NO_ENGLISH} mark={w.hebrew === mark} saying={saying === i} />;
+              return <Glossed key={i} hebrew={w.joined ? w.hebrew + MAQAF : w.hebrew} translit={w.translit} gloss={w.meaning || NO_ENGLISH} mark={marks.includes(w.hebrew)} saying={saying === i} />;
             })}
           </span>
         ))}
@@ -107,7 +108,7 @@ export function GlossedVerse({ verse, mark }: { verse: Verse; mark: string }) {
         "
         {verse.english.map((piece, i) => {
           const [, before, said, after] = PIECE.exec(piece.text)!;
-          const own = piece.word !== null && verse.words[piece.word].hebrew === mark;
+          const own = piece.word !== null && marks.includes(verse.words[piece.word].hebrew);
           return (
             <Fragment key={i}>
               {i > 0 && ' '}

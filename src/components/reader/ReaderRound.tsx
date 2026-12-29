@@ -86,9 +86,9 @@ export function ReaderRound({ book, section, reader, record, lesson, together, s
   const read = bookRef(book, indices[0], indices.length);
   const finished = before.through + indices.length === section.length;
   return (
-    <div className="session-done round-done reader-done" data-testid="reader-done">
+    <div className="session-done end-screen reader-done" data-testid="reader-done">
       {finished && <Confetti variant="fall" />}
-      <p className="round-lesson">
+      <p className="end-name">
         {say('reader.title')} · {book.name}
       </p>
       <h2>{say(finished ? 'reader.section-done' : 'reader.round-done')}</h2>
@@ -99,19 +99,18 @@ export function ReaderRound({ book, section, reader, record, lesson, together, s
         passage={{ name: sectionTitle(section), verses: section.length }}
         verses={verses}
         read={before.through + indices.length}
-        next={[]}
         share={say('reader.through', { n: before.through + indices.length, total: section.length })}
         map={
           <>
-            <p className="verse-next-label verses-read-label">{say('reader.on-the-map')}</p>
+            <p className="verses-read-label">{say('reader.on-the-map')}</p>
             <Wall book={book} reads={reader.readsOf(book)} mark={section} landed label={say('reader.on-the-map')} />
             {/* Only a first read fills in more of it; reading again deepens it now and then. */}
             {before.reads === 0 && <p className="muted small">{say('reader.filled-in', { book: book.name })}</p>}
           </>
         }
       />
-      <section className="reader-next" aria-label={say('reader.whats-next')}>
-        <h3>{say('reader.whats-next')}</h3>
+      <section className="done-part whats-next" aria-label={say('next.heading')}>
+        <h3>{say('next.heading')}</h3>
         <div className="home-cards">
           {next && nextRoute && (
             <Link
@@ -124,14 +123,14 @@ export function ReaderRound({ book, section, reader, record, lesson, together, s
                 onNext(nextRoute);
               }}
             >
-              <span className="home-card-label">{say('reader.keep-reading')}</span>
+              <span className="home-card-label">{say('next.keep-reading')}</span>
               <span className="home-card-where">{sectionTitle(next.section)}</span>
               <span className="home-card-title">{bookRef(book, next.verses[0], next.verses.length)}</span>
-              <span className="he reader-next-verse" lang="he" dir="rtl">
+              <span className="he next-verse" lang="he" dir="rtl">
                 {verseText(roundVerses(book, next.verses.slice(0, 1), reader.bank)[0].verse)}
               </span>
               <span className="home-card-go">
-                {say('reader.next-round')} <kbd>Enter</kbd>
+                {say('next.go-round')} <kbd>Enter</kbd>
               </span>
             </Link>
           )}

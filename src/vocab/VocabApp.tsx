@@ -1,16 +1,16 @@
 // Vocab, the app's Vocab tab: a word lesson (a video, the word's card, a few
-// questions), then a review that brings the word back later. Still a
-// prototype, so dev tools only (`npm run dev` and the PR previews): App.tsx
+// questions), then a review that brings the word back later. Not launched
+// yet, so dev tools only (`npm run dev` and the PR previews): App.tsx
 // only loads this in those builds, and only shows the tab there, so the live
 // site doesn't have it. It's drawn inside the app, under its top bar, which
 // does its routing (the `vocab` route) and Esc.
 //
 //   /vocab                   The learner's words, and what's up for review
 //   /vocab/verse             The verse of the day, day one, full screen: listen, then a word from it. Opened from the app's Home (VerseCard.tsx)
-//   /vocab/elohim            The lesson: the video
-//   /vocab/elohim/card       The word's card
-//   /vocab/elohim/practice   The questions
-//   /vocab/elohim/done       The end
+//   /vocab/<word>            A word lesson (Lesson.tsx): the video, or for a word with none, its card
+//   /vocab/<word>/card       The word's card
+//   /vocab/<word>/practice   The questions
+//   /vocab/<word>/done       The end
 //   /vocab/review            The review
 //   /vocab/cards             The word card, every size, in every state
 //   /vocab/practice          The same, for words that aren't due: changes nothing
@@ -20,41 +20,34 @@
 // In dev tools, "Show every word" lists every word and every word lesson on
 // the tab, whatever the learner has done, to look over all of them.
 //
-// Its words are saved apart from the learner's real progress (store.ts), which
-// it never writes to.
+// Its words are saved apart from the learner's real progress (store.ts). The
+// only thing it adds to that is a session for each thing finished here, which
+// counts toward the streak.
 
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
-import { speaker } from '../../audio/speaker';
-import { Confetti } from '../../components/Confetti';
-import { DevChips } from '../../components/DevChips';
-import { He } from '../../components/Hebrew';
-import { LessonFooter, LessonProgress } from '../../components/LessonProgress';
-import { Markdown } from '../../copy/Markdown';
-import { shuffle } from '../../engine/srs';
-import type { Settings } from '../../engine/storage';
-import { protoCopy } from './copy';
-import { Questions } from './Practice';
+import { speaker } from '../audio/speaker';
+import { DevChips } from '../components/DevChips';
+import type { RenderWhatsNext } from '../components/WhatsNext';
+import { He } from '../components/Hebrew';
+import { Markdown } from '../copy/Markdown';
+import { shuffle } from '../engine/srs';
+import type { SessionKind } from '../engine/sessions';
+import type { Settings } from '../engine/storage';
+import type { StreakChange, StreakState } from '../engine/streak';
+import { vocabCopy } from './copy';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
 import { DAY_ONE } from './dayVerse';
-import { collect, dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
-import { SayPill, TranslitShown, useTranslitShown } from './translit';
-import { Video } from './Video';
-import { ArrowIcon, CheckIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
-import { ELOHIM, ELOHIM_QUESTIONS, ELOHIM_VIDEO, SAMPLE_WORDS, wordById, WORDS } from './words';
+import { vocabNext } from './next';
+import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
+import { collect, dueWords, EMPTY, finishVerse, learn, LEVELS, levelOf, loadVocab, needsTranslit, readingFor, reviewed, STAGES, STORE_KEY, verseDay, whenDue, type Level, type Stage, type VocabState } from './store';
+import { TranslitShown, useTranslitShown } from './translit';
+import { ArrowIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
+import { ELOHIM, LESSONS, lessonFor, nextLesson, SAMPLE_WORDS, wordById, WORDS, type WordLesson } from './words';
 import './vocab.css';
 
 const BASE = '/vocab';
-const vocab = (key: string) => protoCopy('vocab', key);
-const elohim = (key: string | null) => protoCopy('elohim', key);
-
-function load(): VocabState {
-  try {
-    return parseVocab(localStorage.getItem(STORE_KEY));
-  } catch {
-    return EMPTY;
-  }
-}
+const vocab = (key: string) => vocabCopy('vocab', key);
 
 /** "Show every word", a dev chip on the tab: every word and word lesson listed there. Kept in this browser. */
 const EVERY_KEY = 'hebrew-flashcards:vocab-show-every';
@@ -89,14 +82,20 @@ interface VocabAppProps {
   /** The learner's own settings and lessons done, read only. */
   settings: Settings;
   lessons: Record<string, unknown>;
+  /** Which visit to the screen this is: opening the one that's showing, as a What's next card can, starts it again. */
+  visit: string;
   /** Whether the app's top bar is held back, while the verse of the day has the whole screen. */
   onHeld: (held: boolean) => void;
+  /** Something was finished: today counts toward the learner's own streak. Returns how that changed it. */
+  record: (kind: SessionKind, what: string) => StreakChange;
+  streak: StreakState;
+  whatsNext: RenderWhatsNext;
   /** Leaves the verse of the day, which opens from the app's Home: up a level, as Esc does. */
   onExit: () => void;
 }
 
-export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit }: VocabAppProps) {
-  const [state, setState] = useState(load);
+export default function VocabApp({ screen, visit, go, settings, lessons, onHeld, record, streak, whatsNext, onExit }: VocabAppProps) {
+  const [state, setState] = useState(loadVocab);
   useEffect(() => {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
@@ -104,66 +103,81 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit
       // not remembered across reloads
     }
   }, [state]);
-  useLayoutEffect(() => () => void speaker.stop(), [screen]);
+  useLayoutEffect(() => () => void speaker.stop(), [screen, visit]);
 
   const home = () => go(BASE);
   // The verse of the day is full screen, and its last page keeps the top bar back until its last step, What's next.
   const [verseBar, setVerseBar] = useState(false);
-  useEffect(() => setVerseBar(false), [screen]);
+  useEffect(() => {
+    setVerseBar(false);
+  }, [screen, visit]);
   const held = screen === 'verse' && !verseBar;
   useEffect(() => {
     onHeld(held);
     return () => onHeld(false);
   }, [held, onHeld]);
 
+  /** How the last thing finished changed the streak, for its end screen. */
+  const [streakUp, setStreakUp] = useState<StreakChange | null>(null);
+  const finish = (kind: SessionKind, what: string) => setStreakUp(record(kind, what));
+  const ending = { streak, streakUp, whatsNext: (end: Parameters<RenderWhatsNext>[0]) => whatsNext({ vocab: vocabNext(state, lessons), ...end }) };
+  /** Whether the verse's last page comes in a part at a time: until they've done one on an earlier day. */
+  const [stepped, setStepped] = useState(true);
+  const finishDay = () => {
+    finish('lesson', 'verse-of-the-day');
+    const first = state.verses.every((day) => day === verseDay(state, Date.now()));
+    setStepped(first);
+    if (!first) setVerseBar(true);
+    setState((s) => finishVerse(s, Date.now()));
+  };
+
+  /** The words whose lesson's video has been watched to the end. Kept here, as a lesson's screen goes when another is shown. */
+  const [watched, setWatched] = useState<readonly string[]>([]);
   const every = useEvery();
-  // Doing the lesson again, or coming back to the video, doesn't mean watching it all again.
-  const [watched, setWatched] = useState(false);
-  const lesson = `${BASE}/${ELOHIM.id}`;
   const reading = readingFor(state.stage, lessons);
-  /** When the lesson's word is back, once it's learned. */
-  const back = state.words[ELOHIM.id] ? whenDue(state, ELOHIM.id, Date.now()) : undefined;
-  /** Goes to the lesson on a word. Only elohim has one so far. */
-  const lessonOf = (id: string) => (id === ELOHIM.id ? () => go(lesson) : undefined);
+  /** Goes to the lesson on a word, for a word that has one. */
+  const lessonOf = (id: string) => (lessonFor(id) ? () => go(`${BASE}/${id}`) : undefined);
+  const inLesson = lessonScreen(screen);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={onExit} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onWhatsNext={() => setVerseBar(true)} />;
-  else if (screen === 'elohim') shown = <Watch watched={watched || !!state.words[ELOHIM.id]} onWatched={() => setWatched(true)} onBack={home} onNext={() => go(`${lesson}/card`)} />;
-  else if (screen === 'elohim/card') shown = <WordCard level={levelOf(state, ELOHIM.id)} due={back} autoPlay={settings.autoPlay} onBack={() => go(lesson)} onNext={() => go(`${lesson}/practice`)} />;
-  else if (screen === 'elohim/practice')
+  if (screen === 'verse') shown = <VerseOfTheDay key={visit} day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
+  else if (inLesson)
     shown = (
-      <Questions
-        // Another stage in the controls starts it over, with that stage's questions.
-        key={`practice ${reading}`}
-        label="Elohim · practice"
-        // Reading it comes first, as in a review: the answers after it say how it sounds.
-        questions={reading ? [{ kind: 'read', word: ELOHIM.id, how: reading }, ...ELOHIM_QUESTIONS] : ELOHIM_QUESTIONS}
+      <WordLessonScreen
+        key={inLesson.lesson.word.id}
+        lesson={inLesson.lesson}
+        step={inLesson.step}
+        state={state}
+        setState={setState}
+        reading={reading}
         autoPlay={settings.autoPlay}
-        onDone={() => {
-          setState((s) => learn(s, [ELOHIM.id], Date.now()));
-          go(`${lesson}/done`);
-        }}
+        onStep={(step) => go(`${BASE}/${inLesson.lesson.word.id}${step && `/${step}`}`)}
+        onHome={home}
+        onFinish={() => finish('lesson', `word-${inLesson.lesson.word.id}`)}
+        {...ending}
+        watched={watched.includes(inLesson.lesson.word.id)}
+        onWatched={() => setWatched((ids) => [...ids, inLesson.lesson.word.id])}
       />
     );
-  else if (screen === 'elohim/done') shown = <Done state={state} onAgain={() => go(lesson)} onHome={home} />;
   else if (screen === 'review')
     shown = (
       <Review
-        key={`review ${reading}`}
+        key={`review ${reading} ${visit}`}
         reading={reading}
         state={state}
         queue={dueWords(state, Date.now())}
         autoPlay={settings.autoPlay}
         onReviewed={(id, missed) => setState((s) => reviewed(s, id, missed, Date.now()))}
         lessonOf={lessonOf}
-        onHome={home}
+        onFinish={() => finish('round', 'vocab-review')}
+        {...ending}
       />
     );
   else if (screen === 'practice')
-    shown = <Review key={`practice ${reading}`} practice reading={reading} state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} lessonOf={lessonOf} onHome={home} />;
+    shown = <Review key={`practice ${reading} ${visit}`} practice reading={reading} state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} lessonOf={lessonOf} onFinish={() => finish('round', 'vocab-practice')} {...ending} />;
   else if (screen === 'cards') shown = <Cards onHome={home} />;
   else shown = <Home state={state} setState={setState} lessonOf={lessonOf} go={go} every={every} />;
   // Home has it among its controls; every other screen has it at the bottom right, to compare the two in place.
-  const onHome = !SCREENS.has(screen);
+  const onHome = !SCREENS.has(screen) && !inLesson;
   const setStage = (stage: Stage) => setState((s) => ({ ...s, stage }));
 
   return (
@@ -188,8 +202,16 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit
   );
 }
 
-/** The prototype's screens other than its Home, by their address after BASE. */
-const SCREENS = new Set(['verse', 'elohim', 'elohim/card', 'elohim/practice', 'elohim/done', 'review', 'practice', 'cards']);
+/** The prototype's screens other than its Home and the word lessons, by their address after BASE. */
+const SCREENS = new Set(['verse', 'review', 'practice', 'cards']);
+
+/** The word lesson and its screen an address after BASE is for: "tov/card". */
+function lessonScreen(screen: string): { lesson: WordLesson; step: LessonStep } | undefined {
+  const [id, step = '', ...rest] = screen.split('/');
+  const lesson = lessonFor(id);
+  const known = LESSON_STEPS.find((s) => s === step);
+  return lesson && known !== undefined && rest.length === 0 ? { lesson, step: known } : undefined;
+}
 
 /** How far through the course the learner is, for trying the prototype as someone at another point in it. */
 function StagePicker({ stage, onChange, className = '' }: { stage: Stage; onChange: (stage: Stage) => void; className?: string }) {
@@ -223,7 +245,7 @@ function VocabLink({ to, go, className, children }: { to: string; go: (to: strin
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** The words with a word lesson, in the order they're taught. */
-const LESSON_WORDS = [ELOHIM];
+const LESSON_WORDS = LESSONS.map((l) => l.word);
 
 /** The learner's words, the word lesson and the review. `every`: also every word and word lesson there is (dev tools' "Show every word"). */
 function Home({ state, setState, lessonOf, go, every }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; lessonOf: (id: string) => (() => void) | undefined; go: (to: string) => void; every: boolean }) {
@@ -232,18 +254,19 @@ function Home({ state, setState, lessonOf, go, every }: { state: VocabState; set
   const mine = Object.keys(state.words)
     .filter(wordById)
     .sort((a, b) => state.words[a].due - state.words[b].due);
-  const learned = !!state.words[ELOHIM.id];
+  const next = nextLesson(state);
+  const learned = !!state.words[next.word.id];
   // Collected words, from the verse of the day, aren't learned yet: they come first, as New.
   const yours = [...state.collected.filter(wordById), ...mine];
   const translit = useTranslitShown();
   const lesson = (
-    <VocabLink to={`${BASE}/${ELOHIM.id}`} go={go} className="vocab-lesson-card">
+    <VocabLink to={`${BASE}/${next.word.id}`} go={go} className="vocab-lesson-card">
       <span className="vocab-lesson-card-text">
         <span className="vocab-label">{vocab(learned ? 'lesson-again' : 'lesson-next').text}</span>
-        <span className="vocab-lesson-card-word">
-          <He>{ELOHIM.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{ELOHIM.translit}</span>}
+        <span className="vocab-lesson-card-word" data-testid="next-lesson">
+          <He>{next.word.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{next.word.translit}</span>}
         </span>
-        <span className="vocab-lesson-card-parts">{vocab(!learned && state.collected.includes(ELOHIM.id) ? 'collected-status' : 'lesson-parts').text}</span>
+        <span className="vocab-lesson-card-parts">{vocab(!learned && state.collected.includes(next.word.id) ? 'collected-status' : next.video ? 'lesson-parts' : 'lesson-parts-no-video').text}</span>
       </span>
       <span className="vocab-lesson-card-go" aria-hidden="true">
         <ArrowIcon />
@@ -283,10 +306,7 @@ function Home({ state, setState, lessonOf, go, every }: { state: VocabState; set
         <Markdown copy={vocab('no-words')} className="muted" />
       ) : (
         <>
-          <h3 className="vocab-count">
-            {plural(yours.length, 'word')}
-            {mine.length > 1 && `, ${vocab('soonest-first').text.trim()}`}
-          </h3>
+          <h3 className="vocab-count">{plural(yours.length, 'word')}</h3>
           <WordGrid testId="your-words">
             {yours.map((id) => (
               <WordTile key={id} word={wordById(id)!} level={levelOf(state, id)} due={state.words[id] && whenDue(state, id, now)} onLesson={lessonOf(id)} />
@@ -363,98 +383,6 @@ function Every({ state, lessonOf, go }: { state: VocabState; lessonOf: (id: stri
   );
 }
 
-const STEPS = ['watch', 'meet', 'practice'] as const;
-
-/** The top of a lesson's page: a segment for each of its three parts, and which one this is (as a lesson's pages have in the app). */
-function LessonTop({ step }: { step: number }) {
-  return <LessonProgress at={step} parts={STEPS.length} name={vocab(`step-${STEPS[step - 1]}`).text.trim()} count={`part ${step} of ${STEPS.length}`} lesson={vocab('lesson-name').text.trim()} />;
-}
-
-/** Back and on, pinned to the foot of a lesson's page. `hint`: why the way on is closed. */
-function LessonNav({ onBack, onNext, next, hint }: { onBack: () => void; onNext: () => void; next: string; hint?: ReactNode }) {
-  return (
-    <LessonFooter onBack={onBack}>
-      {hint}
-      <button type="button" className="primary" onClick={onNext} disabled={!!hint}>
-        {next}
-      </button>
-    </LessonFooter>
-  );
-}
-
-/** Step 1: BibleProject's video (Video.tsx). */
-function Watch({ watched, onWatched, onBack, onNext }: { watched: boolean; onWatched: () => void; onBack: () => void; onNext: () => void }) {
-  /** The video can't be played here, so it can't be what the way on waits for. */
-  const [unplayable, setUnplayable] = useState(false);
-  return (
-    <div className="lesson vocab-lesson" data-testid="vocab-watch">
-      <LessonTop step={1} />
-      <div className="vocab-lesson-hero">
-        <h2>
-          <He>{ELOHIM.hebrew}</He>
-        </h2>
-        <SayPill word={ELOHIM} />
-      </div>
-      <Markdown copy={elohim(null)} className="prose" />
-      <Video video={ELOHIM_VIDEO} credit={elohim('Video credit')} about={elohim('Video about')} description={elohim('Video description')} onEnd={onWatched} onUnplayable={() => setUnplayable(true)} />
-      <LessonNav onBack={onBack} onNext={onNext} next="Next: the word" hint={!watched && !unplayable && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
-    </div>
-  );
-}
-
-/** Step 2: the word itself, and where it turns up. */
-function WordCard({ level, due, autoPlay, onBack, onNext }: { level: Level; due?: string; autoPlay: boolean; onBack: () => void; onNext: () => void }) {
-  useEffect(() => {
-    if (autoPlay) speaker.speak(ELOHIM.hebrew);
-  }, [autoPlay]);
-  return (
-    <div className="lesson vocab-lesson" data-testid="vocab-card">
-      <LessonTop step={2} />
-      <VocabCard word={ELOHIM} level={level} due={due} />
-      <LessonNav onBack={onBack} onNext={onNext} next="Next: practice" />
-    </div>
-  );
-}
-
-/** The gaps between a word's reviews, each wider than the last: how far apart, not how many days. */
-const PATH = [1, 2, 3, 5];
-
-function Done({ state, onAgain, onHome }: { state: VocabState; onAgain: () => void; onHome: () => void }) {
-  const when = state.words[ELOHIM.id] ? whenDue(state, ELOHIM.id, Date.now()) : undefined;
-  return (
-    <div className="session-done vocab-done" data-testid="vocab-done">
-      <Confetti variant="fall" />
-      <span className="vocab-done-check" aria-hidden="true">
-        <CheckIcon />
-      </span>
-      <h2>Word learned</h2>
-      <VocabCard word={ELOHIM} level={levelOf(state, ELOHIM.id)} due={when} size="brief" />
-      <Markdown copy={elohim('Complete')} className="prose vocab-done-text" />
-      {when && (
-        <div className="vocab-path">
-          <div className="vocab-path-line" aria-hidden="true">
-            <i className="now" />
-            {PATH.map((gap) => (
-              <span key={gap} style={{ flexGrow: gap }}>
-                <i />
-              </span>
-            ))}
-          </div>
-          <p>{vocab('next-review').text.replace('{when}', when)}</p>
-        </div>
-      )}
-      <div className="vocab-done-actions">
-        <button type="button" className="primary" onClick={onHome}>
-          Your words
-        </button>
-        <button type="button" className="secondary" onClick={onAgain}>
-          Repeat lesson
-        </button>
-      </div>
-    </div>
-  );
-}
-
 /** When a sample word of each level is back, to show on its card. */
 const SAMPLE_DUE: Record<Level, string | undefined> = { new: undefined, learning: 'now', familiar: 'in 5 days', known: 'in 21 days' };
 
@@ -491,8 +419,6 @@ function Cards({ onHome }: { onHome: () => void }) {
         ))}
       </div>
       <VocabCard word={ELOHIM} level={level} due={SAMPLE_DUE[level]} />
-      <h3>{vocab('cards-brief').text}</h3>
-      <VocabCard word={ELOHIM} level={level} due={SAMPLE_DUE[level]} size="brief" />
       <div className="row">
         <button type="button" className="secondary" onClick={onHome}>
           Your words

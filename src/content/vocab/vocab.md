@@ -1,4 +1,4 @@
-The words on the vocab prototype's screens (src/prototypes/vocab/). Only `npm run dev` and the PR previews have them.
+The words on the vocab prototype's screens (src/vocab/). Only `npm run dev` and the PR previews have them.
 
 ## your-words
 
@@ -7,10 +7,6 @@ Your words
 ## every
 
 Every word and word lesson, whatever you've learned. Only dev tools show this.
-
-## soonest-first
-
-soonest first
 
 ## lesson-next
 
@@ -24,6 +20,94 @@ Word lesson
 
 Video, word card, a few questions
 
+## lesson-parts-no-video
+
+Word card, a few questions
+
+## lesson-done
+
+Word learned
+
+## in-your-words
+
+It's in your words now
+
+## review-done-title
+
+Review complete
+
+## practice-done-title
+
+Practice done
+
+## reviewed
+
+You reviewed {n} words
+
+## reviewed-one
+
+You reviewed a word
+
+## practiced
+
+You practiced {n} words
+
+## practiced-one
+
+You practiced a word
+
+## caught-up
+
+All caught up
+
+## next-verse
+
+Verse of the day
+
+## next-verse-go
+
+Start
+
+## next-review-label
+
+Practice
+
+## next-review-title
+
+Review {n} words
+
+## next-review-one
+
+Review a word
+
+## next-review-go
+
+Start review
+
+## next-word
+
+New word
+
+## next-word-today
+
+Today's word
+
+## next-word-collected
+
+You collected this one in the verse of the day.
+
+## next-word-video
+
+Watch a short video about it, then practice it.
+
+## next-word-card
+
+Meet the word, then practice it.
+
+## next-word-go
+
+Learn this word
+
 ## lesson-name
 
 Word lesson
@@ -31,6 +115,10 @@ Word lesson
 ## step-watch
 
 Watch
+
+## step-learn
+
+Learn
 
 ## step-meet
 
@@ -63,10 +151,6 @@ Ready now
 ## back
 
 Back {when}
-
-## next-review
-
-Next review: {when}
 
 ## no-words
 
@@ -111,10 +195,6 @@ Tap the word that means "{meaning}".
 ## ask-letters
 
 Type this word's letters.
-
-## review-done
-
-That's all your words for now. Nice work coming back to them.
 
 ## controls
 
@@ -176,10 +256,26 @@ Medium, without the verse
 
 Long, with everything
 
-## cards-brief
-
-Brief, at the end of a lesson
-
 ## collected-status
 
 Collected in the verse of the day, and ready to learn.
+
+## role-subject
+
+subject
+
+## role-verb
+
+verb
+
+## role-object
+
+object
+
+## role-noun
+
+noun
+
+## role-marker
+
+object marker

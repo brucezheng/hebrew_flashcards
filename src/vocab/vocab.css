@@ -1,4 +1,4 @@
-/* The vocab prototype (VocabApp.tsx). Dev tools only. */
+/* Vocab (VocabApp.tsx). Dev tools only, until it launches. */
 
 /* A small heading over what it names: a card's kind, a count. */
 .vocab-label {
@@ -14,6 +14,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  /* The plants are drawn a little in from their square's edge, so this lines them up with what's above. */
+  margin-left: -0.2rem;
 }
 
 .vocab-plant {
@@ -21,15 +23,11 @@
   width: 1.5rem;
   height: 1.5rem;
   fill: none;
-  stroke: var(--accent);
+  color: var(--accent);
+  stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-/* A seed hasn't grown yet: quieter than the rest. */
-.vocab-plant[data-level='new'] {
-  stroke: var(--muted);
 }
 
 .vocab-meter-name {
@@ -288,23 +286,6 @@
   font-size: 0.95rem;
 }
 
-/* The brief card: the word, what it means, then how well it's known as its foot. */
-.vocab-card.brief .vocab-card-hero {
-  padding-bottom: 0.5rem;
-}
-
-.vocab-card.brief .vocab-card-means {
-  padding-top: 0;
-  border-top: 0;
-  text-align: center;
-}
-
-.vocab-card.brief .vocab-card-status {
-  padding: 0.8rem 1.25rem;
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-}
-
 /* The medium card: smaller, and all of it but the verse. */
 .vocab-card.medium {
   margin: 0;
@@ -440,29 +421,22 @@
   color: var(--muted);
 }
 
-.vocab-tile-foot {
+/* The word, with the plant for how well it's known in the tile's top corner. */
+.vocab-tile-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: auto;
-  padding-top: 0.5rem;
+}
+
+.vocab-tile-top .vocab-meter {
+  flex: none;
+  margin: 0.2rem -0.2rem 0 0;
 }
 
 .vocab-tile .vocab-plant {
   width: 1.35rem;
   height: 1.35rem;
-}
-
-.vocab-tile-due {
-  font-size: 0.78rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.vocab-tile-due.ready {
-  font-weight: 600;
-  color: var(--accent);
 }
 
 /* ---------- Home ---------- */
@@ -872,39 +846,37 @@
 
 /* ---------- Word learned, and the end of a review ---------- */
 
-.vocab-done {
-  max-width: 30rem;
-  margin-inline: auto;
-  padding-top: 1.5rem;
+/* The word a lesson taught, or the verse gave (WordRow). */
+.vocab-word-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: start;
 }
 
-.vocab-done-check {
-  display: inline-grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--good) 14%, var(--surface));
-  color: var(--good);
+.vocab-word-row-he {
+  font-size: 2.75rem;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
-.vocab-done h2 {
-  margin: 0.5rem 0 1rem;
-  font-size: 1.75rem;
+.vocab-word-row-means {
+  flex: 1;
+  min-width: 0;
 }
 
-.vocab-done .vocab-card {
-  margin-top: 0;
-}
-
-.vocab-done-text {
-  text-wrap: balance;
-  margin: 1.25rem auto 1rem;
+.vocab-word-row .vocab-card-meaning {
+  font-size: 1.25rem;
 }
 
 /* The word just learned sprouts. */
 @media (prefers-reduced-motion: no-preference) {
-  .vocab-done .vocab-card .vocab-plant {
+  .vocab-word-row .vocab-plant {
     transform-origin: 50% 90%;
     animation: vocab-sprout 0.5s 0.5s ease-out backwards;
   }
@@ -917,61 +889,18 @@
   }
 }
 
-/* The word's reviews to come, each further off than the last. */
-.vocab-path {
-  max-width: 22rem;
-  margin: 0 auto 1.5rem;
-}
+/* On a phone, the word and its button, with what it means under them. */
+@media (max-width: 39.99rem) {
+  .vocab-word-row {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+  }
 
-.vocab-path-line,
-.vocab-path-line span {
-  display: flex;
-  align-items: center;
-}
-
-.vocab-path-line span::before {
-  content: '';
-  flex: 1;
-  height: 2px;
-  background: var(--line);
-}
-
-.vocab-path-line i {
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 2px solid var(--muted);
-  border-radius: 50%;
-}
-
-.vocab-path-line i.now {
-  width: 0.85rem;
-  height: 0.85rem;
-  border: 0;
-  background: var(--accent);
-}
-
-.vocab-path p {
-  margin: 0.5rem 0 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--accent);
-  text-align: start;
-}
-
-.vocab-done-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin-top: 1.5rem;
-}
-
-.vocab-done-actions button {
-  min-height: 3rem;
-}
-
-.vocab-done .vocab-tiles {
-  margin: 1.5rem 0;
+  .vocab-word-row-means {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 /* ---------- Questions and review (Practice.tsx), on the app's own question pieces ---------- */
@@ -1121,12 +1050,11 @@
    out pale on the night and near black on the paper, so a word stays readable
    while the edge of the light crosses it. The colors below are picked for what
    they come out as: --votd-soft is the muted gray, --votd-dim a letter not heard
-   yet, --votd-lit the word being said, gold at night, and --votd-pick the accent by day. */
+   yet, and --votd-lit the word being said, gold at night. */
 .votd-ink {
   --votd-soft: #b6b2aa;
   --votd-dim: #a2a09a;
   --votd-lit: #ffed85;
-  --votd-pick: #c99967;
   mix-blend-mode: difference;
   color: #fff;
 }
@@ -1232,19 +1160,6 @@
   transition-duration: 0.2s;
 }
 
-.votd-word[data-state='chosen'] {
-  color: var(--votd-pick);
-}
-
-/* The day's word, picked out: a little larger too. */
-.votd-tap {
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.votd-word[data-state='chosen'] .votd-tap {
-  transform: scale(1.1);
-}
-
 .votd-tap {
   padding: 0 0.1rem;
   border: 0;
@@ -1287,8 +1202,70 @@
   color: inherit;
 }
 
-.votd-word[data-state='chosen'] .votd-translit {
-  font-weight: 600;
+/* The plus that collects the day's word, and the seeds it turns into, on the word's top corner, where it ends. */
+.votd-spot {
+  position: relative;
+}
+
+.votd-plus {
+  position: absolute;
+  top: 0;
+  left: -0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  /* The verse comes out inverted on the paper (.votd-ink), so this is inverted first, to come out in its own colors. */
+  filter: invert(1);
+  animation: votd-plus-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+/* It looks the same while the question about the word is up. */
+.votd-plus:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* Easy to press, however small it looks. */
+.votd-plus::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translate(-50%, -50%);
+}
+
+.votd-plus-icon {
+  display: grid;
+  animation: votd-plus-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.votd-plus svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.votd-plus[data-collected] {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+@keyframes votd-plus-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
 }
 
 /* Not heard yet: there, so nothing moves when it is, but not seen. */
@@ -1318,11 +1295,6 @@
 
 .votd-en [data-state='saying'] {
   color: var(--votd-lit);
-}
-
-.votd-en [data-state='chosen'] {
-  color: var(--votd-pick);
-  font-weight: 600;
 }
 
 /* Once the verse has been heard: the verse again, and Next, which brings up the day's word. */
@@ -1625,6 +1597,14 @@
   text-transform: uppercase;
 }
 
+.votd-card-label .vocab-plant {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.2rem;
+  color: inherit;
+  vertical-align: -0.2rem;
+}
+
 .votd-card-box .vocab-card {
   min-height: 0;
   margin: 0;
@@ -1661,11 +1641,8 @@
 }
 
 .votd-part {
-  max-width: var(--done-width, 30rem);
-  margin: 2rem auto 0;
   /* Room under it when it's scrolled into view. */
   scroll-margin-bottom: 2rem;
-  text-align: start;
   animation: votd-part-in 0.8s ease-out backwards;
 }
 
@@ -1676,53 +1653,7 @@
   }
 }
 
-.votd-part h3 {
-  margin: 0 0 0.75rem;
-}
-
 /* The verse's own Next, a beat after the part it's under. */
-/* The word they collected, as wide as the streak's card: the word, what it means, and the button that says it. */
-.votd-got {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem 1.25rem;
-  padding: 0.75rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  text-align: start;
-}
-
-.votd-got-he {
-  font-size: 2.75rem;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.votd-got-means {
-  flex: 1;
-  min-width: 0;
-}
-
-.votd-got .vocab-card-meaning {
-  font-size: 1.25rem;
-}
-
-/* On a phone, the word and its button, with what it means under them. */
-@media (max-width: 39.99rem) {
-  .votd-got {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    padding-bottom: 1rem;
-  }
-
-  .votd-got-means {
-    order: 1;
-    flex-basis: 100%;
-  }
-}
-
 .votd-part-next {
   display: block;
   margin: 1.5rem auto 0;
@@ -1795,6 +1726,8 @@
   .votd-complete,
   .votd-part,
   .votd-next-label,
+  .votd-plus,
+  .votd-plus-icon,
   .votd-part-next {
     animation-duration: 0.01s;
     animation-delay: 0s;
@@ -1820,5 +1753,263 @@
   .vocab .top {
     transition-duration: 0.01s;
     transition-delay: 0s;
+  }
+}
+
+/* A lesson page's explainers (RoleSteps.tsx): each part of a sentence in its own colors, with what it is under it, in a card. */
+.vocab-phrase {
+  --role-subject: #1f5fae;
+  --role-subject-bg: #e3edf9;
+  --role-verb: #b23a3a;
+  --role-verb-bg: #fbe6e3;
+  --role-object: #2c7a3f;
+  --role-object-bg: #e2f2e5;
+  --role-noun: #55524b;
+  --role-noun-bg: #ebe8e1;
+  margin: 1rem 0 1.25rem;
+  padding: 1rem 1rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  .vocab-phrase {
+    --role-subject: #8db8f0;
+    --role-subject-bg: #1c2a3d;
+    --role-verb: #f19a8f;
+    --role-verb-bg: #3d2321;
+    --role-object: #86cf98;
+    --role-object-bg: #1e3326;
+    --role-noun: #d6d2c8;
+    --role-noun-bg: #34322d;
+  }
+}
+
+.role-stage {
+  padding: 0.25rem 0 0.5rem;
+}
+
+.role-steps .card-tour-tip.scroll-tour-under {
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Spaced as ordinary words, each part spreading out as it's picked out, to make room for its colors. */
+.role-hebrew,
+.role-english-big {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0.28em;
+  margin: 0;
+}
+
+.role-hebrew {
+  column-gap: 0.5rem;
+}
+
+.role-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.1rem 0 0.3rem;
+  border-radius: 10px;
+  /* The words make room first, then take their colors. */
+  transition:
+    background-color 0.3s 0.15s,
+    color 0.3s 0.15s,
+    padding 0.3s ease-out;
+}
+
+/* A gloss and a label in one place (Part's stack): the label, on two lines, takes over once the part is picked out. */
+.role-foot {
+  display: grid;
+  justify-items: center;
+}
+
+.role-foot > * {
+  grid-area: 1 / 1;
+}
+
+.role-foot > .role-label {
+  margin-top: 0;
+}
+
+.role-foot > .role-gloss {
+  transition: opacity 0.3s;
+}
+
+[data-role] .role-foot > .role-gloss {
+  opacity: 0;
+}
+
+.role-he {
+  font-size: 1.9rem;
+  line-height: 1.5;
+}
+
+.role-english-big {
+  font-size: clamp(1.4rem, 6vw, 1.9rem);
+  font-weight: 600;
+  padding: 0.5rem 0;
+}
+
+.role-translit,
+.role-gloss {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.role-translit {
+  font-style: italic;
+}
+
+.role-label {
+  margin-top: 0.15rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  /* No wider than its word until it shows (min-width wins over max-width), then as wide as it needs, overflowing evenly either side until then. */
+  display: flex;
+  justify-content: center;
+  min-width: 100%;
+  max-width: 0;
+  transition:
+    opacity 0.3s 0.15s,
+    max-width 0.3s ease-out;
+}
+
+/* Each part in its role's colors, once it's picked out. The marker (אֵת) is in the object's color, without a fill: it isn't the object, it points at it. */
+[data-role] .role-label {
+  max-width: 10rem;
+  opacity: 1;
+  /* Its own color, not the part's on its way there, so it never shows in the text color first. */
+  color: var(--role);
+}
+
+.role-part[data-role='subject'],
+.role-piece[data-role='subject'] {
+  --role: var(--role-subject);
+  --role-bg: var(--role-subject-bg);
+}
+
+.role-part[data-role='verb'],
+.role-piece[data-role='verb'] {
+  --role: var(--role-verb);
+  --role-bg: var(--role-verb-bg);
+}
+
+.role-part[data-role='object'],
+.role-piece[data-role='object'],
+.role-part[data-role='marker'] {
+  --role: var(--role-object);
+  --role-bg: var(--role-object-bg);
+}
+
+/* A noun, before it's clear whether it's the subject or the object. */
+.role-part[data-role='noun'],
+.role-piece[data-role='noun'] {
+  --role: var(--role-noun);
+  --role-bg: var(--role-noun-bg);
+}
+
+.role-part[data-role] {
+  padding-inline: 0.45rem;
+  background: var(--role-bg);
+  color: var(--role);
+}
+
+.role-part[data-role='marker'] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--role);
+}
+
+.role-part[data-role] .role-gloss,
+.role-part[data-role] .role-translit {
+  color: var(--role);
+}
+
+.role-part[data-role] .role-gloss {
+  font-weight: 700;
+}
+
+.role-english {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin: 0.6rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.role-steps .role-english {
+  border-top: none;
+  padding-top: 0;
+}
+
+.role-piece {
+  /* Filled past its edges, without pushing the words around it apart. */
+  padding: 0 0.2rem;
+  margin: 0 -0.2rem;
+  border-radius: 4px;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+/* Drawn over a highlight that runs into it. */
+.role-quote {
+  position: relative;
+}
+
+.role-piece[data-role] {
+  background: var(--role-bg);
+  color: var(--role);
+  font-weight: 700;
+}
+
+.vocab-phrase-ref {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* On a phone, a verse's four words still fit on one line once they're colored. */
+@media (max-width: 420px) {
+  .role-hebrew {
+    column-gap: 0.3rem;
+  }
+
+  .role-hebrew .role-part[data-role] {
+    padding-inline: 0.3rem;
+  }
+
+  .role-hebrew .role-gloss {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .role-hebrew .role-he {
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-hebrew,
+  .role-english-big,
+  .role-part,
+  .role-label,
+  .role-foot > .role-gloss {
+    transition: none;
   }
 }

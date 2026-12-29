@@ -4,8 +4,8 @@
 import type { Copy } from '../engine/types';
 import { parseCopyDoc, type CopyDoc } from './format';
 
-// Not the prototypes' copy: production builds leave prototypes out (src/prototypes/).
-const raw = import.meta.glob<string>(['../content/**/*.md', '!../content/prototypes/**'], { query: '?raw', import: 'default', eager: true });
+// Not Vocab's copy: production builds leave Vocab out until it launches (src/vocab/copy.ts).
+const raw = import.meta.glob<string>(['../content/**/*.md', '!../content/vocab/**'], { query: '?raw', import: 'default', eager: true });
 
 const docs = new Map<string, CopyDoc>(
   Object.entries(raw).map(([path, src]) => [path.replace(/^\.\.\/content\//, ''), parseCopyDoc(src)]),
@@ -139,7 +139,6 @@ export const UI_KEYS = [
   'phrases.verse-play',
   'phrases.done-share',
   'phrases.you-read',
-  'phrases.next-up',
   'phrases.help-tip',
   'phrases.typed',
   'open-closed.prompt',
@@ -198,7 +197,27 @@ export const UI_KEYS = [
   'quiz.true-false-prompt',
   'practice.progress-new',
   'practice.progress-started',
-  'practice.round-one-done',
+  'next.heading',
+  'next.show',
+  'next.first-lesson',
+  'next.lesson',
+  'next.up',
+  'next.round',
+  'next.keep-reading',
+  'next.practice',
+  'next.rounds-left',
+  'next.rounds-left-one',
+  'next.go-lesson',
+  'next.go-first-round',
+  'next.go-practice',
+  'next.go-round',
+  'done.lesson',
+  'done.practice-again',
+  'done.repeat-lesson',
+  'done.learned-letters',
+  'done.learned-letter',
+  'done.learned-vowels',
+  'done.learned-vowel',
   'round.title',
   'round.title-complete',
   'round.rate',
@@ -262,8 +281,6 @@ export const UI_KEYS = [
   'reader.round-read',
   'reader.on-the-map',
   'reader.filled-in',
-  'reader.whats-next',
-  'reader.next-round',
   'reader.pick-another',
   'reader.pick-another-note',
   'reader.open-map',

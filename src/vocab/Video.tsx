@@ -10,9 +10,9 @@
 // lesson like this goes on the live site.
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { Markdown } from '../../copy/Markdown';
-import type { Copy } from '../../engine/types';
-import { protoCopy } from './copy';
+import { Markdown } from '../copy/Markdown';
+import type { Copy } from '../engine/types';
+import { vocabCopy } from './copy';
 
 const MUX_PLAYER = 'https://player.mux.com';
 
@@ -79,7 +79,7 @@ export function Video({ video, credit, about, description, onEnd, onUnplayable }
           <Markdown copy={credit} />
           <About copy={about} />
         </div>
-        <h3>{protoCopy('vocab', 'video-description').text}</h3>
+        <h3>{vocabCopy('vocab', 'video-description').text}</h3>
         <Markdown copy={description} className="vocab-video-description" />
       </div>
     </div>

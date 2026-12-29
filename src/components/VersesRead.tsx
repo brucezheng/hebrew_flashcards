@@ -2,7 +2,7 @@
 // verses are from, how much of it has been read, and the verses this round
 // read, a row each. A row opens to the whole verse, its English and a speaker
 // button that says it, each word lit as it's said along with its English (as
-// the verse's own page does in the practice). Last, the verses the next round reads.
+// the verse's own page does in the practice). The verses the next round reads are in What's next.
 
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
@@ -37,7 +37,6 @@ export function VersesRead({
   passage,
   verses,
   read,
-  next,
   share,
   map,
 }: {
@@ -46,8 +45,6 @@ export function VersesRead({
   verses: PhraseVerse[];
   /** How many of the passage's verses have been read at least once. */
   read: number;
-  /** The verses the next round reads, while it reads ones not read yet; none after that. */
-  next: PhraseVerse[];
   /** How much has been read, in place of the percent. */
   share?: string;
   /** Under the bar, over the verses: the Bible reader shows its book here. */
@@ -82,7 +79,7 @@ export function VersesRead({
         <div style={{ width: `${percent}%` }} />
       </div>
       {map}
-      {verses.length > 0 && <p className="verse-next-label verses-read-label">{text('phrases.you-read')}</p>}
+      {verses.length > 0 && <p className="verses-read-label">{text('phrases.you-read')}</p>}
       <ul className="verses-read-rows">
         {verses.map(({ ref, verse }) => {
           const isOpen = open === ref;
@@ -127,21 +124,6 @@ export function VersesRead({
             </li>
           );
         })}
-        {next.length > 0 && (
-          <li className="verse-next" data-testid="verse-next" data-ref={next[0].ref}>
-            <p className="verse-next-label">{text('phrases.next-up')}</p>
-            {next.map(({ ref, verse }) => (
-              <div key={ref} className="verse-next-row" data-testid="verse-next-row" data-ref={ref}>
-                <span className="verse-row-ref">{shortRef(ref)}</span>
-                <span className="he verse-row-he" lang="he" dir="rtl">
-                  <VerseHebrew verse={verse} />
-                </span>
-                {/* Where a row above has its chevron, so the verses line up. */}
-                <span className="verse-row-chevron" aria-hidden="true" />
-              </div>
-            ))}
-          </li>
-        )}
       </ul>
     </section>
   );

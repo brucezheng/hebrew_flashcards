@@ -1,7 +1,7 @@
 // Home: the lesson to do next and the practice to come back to, so opening the
 // app is one click from carrying on. The whole course is a click away, in Lessons.
 
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import type { Lesson, Section } from '../engine/lessons';
@@ -19,7 +19,7 @@ interface Props {
   done: LessonProgress;
   /** Rounds done in lessons meant to be repeated. */
   rounds: PracticeProgress;
-  /** The verse of the day's card, first (dev tools builds only, for now: src/prototypes/vocab/VerseCard.tsx). */
+  /** The verse of the day's card, first (dev tools builds only, for now: src/vocab/VerseCard.tsx). */
   verse?: ReactNode;
 }
 
@@ -69,6 +69,7 @@ export function HomeCard({
   testId,
   mark,
   children,
+  onOpen,
 }: {
   /** Over the card, like "Next lesson" or "Recommended". */
   label?: string;
@@ -84,6 +85,8 @@ export function HomeCard({
   mark?: ReactNode;
   /** More about the lesson, under its status. */
   children?: ReactNode;
+  /** What a plain click does, instead of opening the lesson. */
+  onOpen?: () => void;
 }) {
   const section = sectionOf(sections, lesson.id);
   const heading = (
@@ -99,7 +102,7 @@ export function HomeCard({
     </>
   );
   return (
-    <Link to={{ name: 'lesson', lessonId: lesson.id, page: 1 }} className="home-card" data-testid={testId} data-lesson={lesson.id}>
+    <Link to={{ name: 'lesson', lessonId: lesson.id, page: 1 }} className="home-card" data-testid={testId} data-lesson={lesson.id} onClick={onOpen && instead(onOpen)}>
       {mark ? (
         <span className="home-card-head">
           <span className="home-card-heading">{heading}</span>
@@ -115,6 +118,13 @@ export function HomeCard({
     </Link>
   );
 }
+
+/** A plain click on a link does this; one that opens it in a new tab still does that. */
+const instead = (act: () => void) => (e: MouseEvent) => {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  act();
+};
 
 /** A practice's rounds, as the course outline counts them. */
 export function roundsStatus(lesson: Lesson, done: boolean, rounds: number): string {

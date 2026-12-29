@@ -6,20 +6,20 @@
 // not just as it is there. What the word means isn't shown: that's asked next.
 
 import { useState } from 'react';
-import { speaker } from '../../audio/speaker';
-import { He } from '../../components/Hebrew';
-import { Question } from '../../components/Question';
-import { WordQuestion } from '../../components/SyllableReading';
-import { TranslitAnswer } from '../../components/TranslitAnswer';
-import { wordFeedback, wordSlip } from '../../components/WordPractice';
-import { Markdown } from '../../copy/Markdown';
-import { courseLetters, vowels } from '../../data/alphabet';
-import { course, LOOK_ALIKES } from '../../data/course';
-import { nfc, stripPoints } from '../../engine/hebrew';
-import { hasHet } from '../../engine/hetShortcut';
-import { buildCourse, lessonsIn, type LessonItem } from '../../engine/lessons';
-import { isRight, specialCharacters, wordVowelsNote, type WordItem, type WordLetter } from '../../engine/words';
-import { protoCopy } from './copy';
+import { speaker } from '../audio/speaker';
+import { He } from '../components/Hebrew';
+import { Question } from '../components/Question';
+import { WordQuestion } from '../components/SyllableReading';
+import { TranslitAnswer } from '../components/TranslitAnswer';
+import { wordFeedback, wordSlip } from '../components/WordPractice';
+import { Markdown } from '../copy/Markdown';
+import { courseLetters, vowels } from '../data/alphabet';
+import { course, LOOK_ALIKES } from '../data/course';
+import { nfc, stripPoints } from '../engine/hebrew';
+import { hasHet } from '../engine/hetShortcut';
+import { buildCourse, lessonsIn, type LessonItem } from '../engine/lessons';
+import { isRight, specialCharacters, wordVowelsNote, type WordItem, type WordLetter } from '../engine/words';
+import { vocabCopy } from './copy';
 import type { Reading } from './store';
 import type { VocabWord } from './words';
 
@@ -46,16 +46,20 @@ function bankOf(how: Reading): Bank {
   return bank;
 }
 
-/** A vocab word as its reading question asks it. */
-export function readingItem(word: VocabWord, how: Reading): WordItem {
-  const text = nfc(how === 'letters' ? stripPoints(word.hebrew) : word.hebrew);
-  const item = bankOf(how).words.find((w) => nfc(w.word) === text);
-  if (!item) throw new Error(`${text} isn't one of the words of ${BANKS[how]}`);
+/**
+ * A vocab word as its reading question asks it. A word the bank doesn't have
+ * just as it is is asked as its verse spells it (`form` in words.ts): Genesis 1
+ * only has שָׁמַיִם as הַשָּׁמַיִם, for one.
+ */
+export function readingItem(word: VocabWord & { form?: string }, how: Reading): WordItem {
+  const texts = [word.hebrew, word.form].filter((t): t is string => !!t).map((t) => nfc(how === 'letters' ? stripPoints(t) : t));
+  const item = texts.map((text) => bankOf(how).words.find((w) => nfc(w.word) === text)).find(Boolean);
+  if (!item) throw new Error(`${texts[0]} isn't one of the words of ${BANKS[how]}`);
   return { ...item, gloss: undefined };
 }
 
 interface Props {
-  word: VocabWord;
+  word: VocabWord & { form?: string };
   how: Reading;
   autoPlay: boolean;
   /** Continue, after an answer. */
@@ -87,7 +91,7 @@ function ReadLetters({ word, item, bank, autoPlay, onDone }: { word: VocabWord; 
   };
 
   return (
-    <Question prompt={<Markdown copy={protoCopy('vocab', 'ask-letters')} className="question-prompt" />} data-answer={item.translit}>
+    <Question prompt={<Markdown copy={vocabCopy('vocab', 'ask-letters')} className="question-prompt" />} data-answer={item.translit}>
       <div className="card-front">
         <He className="quiz-word">{item.word}</He>
       </div>

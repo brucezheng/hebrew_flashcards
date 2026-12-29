@@ -7,40 +7,40 @@
 //      English as it's heard, and the sun rises a step with each new word.
 //   4. At the last word the light breaks over the whole page: day.
 //   5. A beat after the verse ends: where the verse is from, Play again and Next.
-//   6. Next picks the day's word out in the verse, in color and a little larger, and
-//      turns into Look closer. That brings the word up under the verse, with a question about it:
+//   6. Next marks the day's word in the verse with a plus on its corner to collect it, and
+//      turns into Look closer, which does the same as the plus. That brings the word up under the verse, with a question about it:
 //      play it and pick its transliteration, from the verse's words. Meant to be
 //      easy, since the transliteration is right there on the page. A wrong pick
 //      says which word that was and lets them pick again.
-//   7. The right pick collects the word: it's there to learn on the words page,
+//   7. The right pick collects the word, and its plus turns into seeds (LevelPlant), which grow as they learn it: it's there to learn on the words page,
 //      with its word lesson, but isn't learned or reviewed until then, and its word card (VocabCard.tsx), the
 //      same card it has everywhere else, rises out of the sheet as the sheet goes
 //      down, under "Word collected". The verse itself is no word lesson.
 //   8. Continue puts the card away. Then the screen fades into the page under it,
 //      which fills in a part at a time, with Next: "Verse of the day complete"
-//      with the streak starting (the first anyone sees of it), then under it the
-//      word they collected, then What's next, with the prototype's header: the
-//      course's first lesson, and the day's word's own lesson.
+//      with the streak's card, then under it the word they collected, then
+//      What's next, with the app's top bar. After their first day it's all there at once.
 //
 // → (or Enter) does whatever the main button on screen does; S plays the verse, until Look closer.
 
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { speaker } from '../../audio/speaker';
-import { useSpeaker } from '../../audio/useSpeaker';
-import { He, PlayButton, SpeakerIcon } from '../../components/Hebrew';
-import { StreakUp } from '../../components/Streak';
-import { dayKey, deriveStreak } from '../../engine/streak';
-import { nfc, stripPoints } from '../../engine/hebrew';
-import { englishOwners, MAQAF } from '../../engine/phraseReading';
-import { shuffle } from '../../engine/srs';
-import { RichText } from '../../copy/Markdown';
-import { protoCopy } from './copy';
-import { SayPill, useTranslitShown } from './translit';
-import { dayVerse, firstLesson, sayLine, type DayVerse } from './dayVerse';
-import { VocabCard } from './VocabCard';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { speaker } from '../audio/speaker';
+import { useSpeaker } from '../audio/useSpeaker';
+import { He, PlayButton, SpeakerIcon } from '../components/Hebrew';
+import { StreakUp } from '../components/Streak';
+import type { RenderWhatsNext } from '../components/WhatsNext';
+import type { StreakChange, StreakState } from '../engine/streak';
+import { nfc, stripPoints } from '../engine/hebrew';
+import { englishOwners, MAQAF } from '../engine/phraseReading';
+import { shuffle } from '../engine/srs';
+import { RichText } from '../copy/Markdown';
+import { vocabCopy } from './copy';
+import { useTranslitShown } from './translit';
+import { dayVerse, sayLine, type DayVerse } from './dayVerse';
+import { LevelPlant, VocabCard, WordRow } from './VocabCard';
 import { wordById, type LearnedWord } from './words';
 
-const copy = (key: string) => protoCopy('verse', key).text.trim();
+const copy = (key: string) => vocabCopy('verse', key).text.trim();
 
 /** How it opens, in order: nothing, then the verse's letters, then the sun to play it with. */
 type Opening = 'blank' | 'letters' | 'ready';
@@ -66,13 +66,24 @@ interface Props {
   /** The right pick: collect the day's word, to learn later on the words page. */
   onCollect: () => void;
   onClose: () => void;
-  /** To the learner's words. */
-  onLearn: () => void;
+  /** The verse is done: the page that says so is next. */
+  onFinish: () => void;
+  /** That page. */
+  end: VerseEnd;
+}
+
+interface VerseEnd {
+  /** Whether it comes in a part at a time, on their first day, or is all there. */
+  stepped: boolean;
+  streak: StreakState;
+  /** How the verse changed the streak, if it did. */
+  streakUp: StreakChange | null;
+  whatsNext: RenderWhatsNext;
   /** What's next has come up: time for the header that the full screen hid. */
   onWhatsNext: () => void;
 }
 
-export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }: Props) {
+export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props) {
   useSpeaker();
   const { line, whole } = useMemo(() => dayVerse(day), [day]);
   const owners = useMemo(() => englishOwners(line), [line]);
@@ -104,8 +115,10 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
   const [saying, setSaying] = useState<number | null>(null);
   /** Whether the verse has been heard through, and a beat has passed: where it's from shows, with Play again and Next. */
   const [done, setDone] = useState(false);
-  /** Whether Next has picked the day's word out in the verse, which turns Next into Look closer. */
+  /** Whether Next has marked the day's word in the verse, which turns Next into the button that collects it. */
   const [lit, setLit] = useState(false);
+  /** Whether the day's word has been collected, which turns its plus into seeds. */
+  const [collected, setCollected] = useState(false);
   /** Whether Look closer has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
   /** The question on the sheet: the verse's words to pick the day's word's transliteration from, in an order of their own. */
@@ -153,13 +166,14 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
     const timer = window.setTimeout(() => setEnding(ending === 'put-away' ? 'fading' : 'gone'), wait);
     return () => window.clearTimeout(timer);
   }, [ending]);
-  /** Next: the day's word is picked out in the verse, with any replay stopped so it's the only one lit. */
+  /** Next: the day's word gets its plus, with any replay stopped so no other word is lit. */
   const light = () => {
     speaker.stop();
     setLit(true);
   };
-  /** Look closer: the day's word comes up, and is said. */
+  /** The plus on the day's word, and Look closer with it: the word comes up, and is said. */
   const openSheet = () => {
+    if (closer) return;
     setSheet(true);
     if (word) speaker.speak(word.hebrew);
   };
@@ -178,12 +192,15 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
   const collectWord = () => {
     speaker.stop();
     setSheet(false);
+    setCollected(true);
     onCollect();
     setCard(true);
   };
   /** Off the card, to the page that says the verse is complete. */
   const finish = () => {
+    if (ending !== 'no') return;
     speaker.stop();
+    onFinish();
     setCard(false);
     setEnding('put-away');
   };
@@ -211,7 +228,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
     if (opening === 'blank') setOpening('letters');
     else if (!ready) setOpening('ready');
     else if (card) finish();
-    else if (sheet) return;
+    else if (closer) return;
     else if (lit) openSheet();
     else if (done) light();
     // Not in the beat after the verse, before Next is there.
@@ -238,6 +255,16 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+
+  const nextLabel = lit ? 'look-closer' : 'next';
+  /** The plus that collects the day's word, once Next has marked it, and the seeds it turns into. */
+  const plus = lit && (
+    <button type="button" className="votd-plus" data-testid="votd-plus" data-collected={collected || undefined} aria-label={copy(collected ? 'collected' : 'collect')} disabled={closer} onClick={openSheet}>
+      <span className="votd-plus-icon" key={collected ? 'seeds' : 'plus'}>
+        {collected ? <LevelPlant level="new" /> : <PlusIcon />}
+      </span>
+    </button>
+  );
 
   const full = (
     <div
@@ -272,21 +299,24 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
             <ol className="votd-line votd-ink" dir="rtl" data-testid="votd-line">
               {line.words.map((w, i) => {
                 const written = w.item.word + (w.joined ? MAQAF : '');
-                const state = saying === i ? 'saying' : lit && i === chosen ? 'chosen' : undefined;
+                const state = saying === i ? 'saying' : undefined;
                 const isHeard = heard.has(i);
                 return (
                   <li key={i} className="votd-word" data-state={state} data-heard={isHeard || undefined} style={{ '--votd-i': i } as CSSProperties}>
-                    <button type="button" className="votd-tap" onClick={() => tap(i)} tabIndex={ready ? 0 : -1} aria-label={isHeard ? written : stripPoints(written)}>
-                      {/* The letters, then the same word with its vowels over them, so the vowels seem to fade in on their own. */}
-                      <He className="votd-he">
-                        <span className="votd-letters">{stripPoints(written)}</span>
-                        <span className="votd-pointed" data-shown={isHeard || undefined} aria-hidden="true">
-                          {written}
-                        </span>
-                      </He>
-                    </button>
+                    <span className="votd-spot">
+                      <button type="button" className="votd-tap" onClick={() => tap(i)} tabIndex={ready ? 0 : -1} aria-label={isHeard ? written : stripPoints(written)}>
+                        {/* The letters, then the same word with its vowels over them, so the vowels seem to fade in on their own. */}
+                        <He className="votd-he">
+                          <span className="votd-letters">{stripPoints(written)}</span>
+                          <span className="votd-pointed" data-shown={isHeard || undefined} aria-hidden="true">
+                            {written}
+                          </span>
+                        </He>
+                      </button>
+                      {i === chosen && plus}
+                    </span>
                     {translit && (
-                      <span className="votd-translit votd-reveal" dir="ltr" lang="en" data-testid="votd-translit" data-shown={isHeard || undefined}>
+                      <span className="votd-translit votd-reveal" lang="en" dir="ltr" data-testid="votd-translit" data-shown={isHeard || undefined}>
                         {w.item.translit}
                       </span>
                     )}
@@ -297,7 +327,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
             {/* The English, in its own order, each piece fading in with the word it translates. */}
             <p className="votd-en votd-ink" lang="en" data-testid="votd-en">
               {line.english.map((piece, i) => {
-                const state = saying !== null && owners[i] === saying ? 'saying' : lit && owners[i] === chosen ? 'chosen' : undefined;
+                const state = saying !== null && owners[i] === saying ? 'saying' : undefined;
                 return (
                   <Fragment key={i}>
                     {i > 0 && ' '}
@@ -349,10 +379,10 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
               {copy(playing ? 'stop' : 'again')} {!playing && <kbd>S</kbd>}
             </button>
             {/* Gone once it has brought the day's word up: the question about it is the next thing then. */}
-            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || closer} onClick={lit ? openSheet : light}>
+            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || closer || card} onClick={lit ? openSheet : light}>
               {/* Its own key, so the new words fade in. */}
-              <span className="votd-next-label" key={lit ? 'look' : 'next'}>
-                {copy(lit ? 'look-closer' : 'next')} <kbd>→</kbd>
+              <span className="votd-next-label" key={nextLabel}>
+                {copy(nextLabel)} <kbd>→</kbd>
               </span>
             </button>
           </div>
@@ -375,7 +405,9 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
         <div className="votd-card" data-testid="votd-card" data-shown={card || undefined} aria-hidden={!card} role="dialog" aria-modal="true" aria-label={word.translit}>
           <div className="votd-card-scrim" onClick={finish} />
           <div className="votd-card-box">
-            <p className="votd-card-label">{copy('collected')}</p>
+            <p className="votd-card-label">
+              <LevelPlant level="new" /> {copy('collected')}
+            </p>
             {/* Medium: without a verse, as it has just had one. No level: it's only just collected, so there's nothing to say about how well it's known. */}
             <VocabCard word={word} size="medium" />
             <button type="button" className="primary votd-card-go" data-testid="votd-card-go" disabled={!card} onClick={finish}>
@@ -391,49 +423,34 @@ export function VerseOfTheDay({ day, onCollect, onClose, onLearn, onWhatsNext }:
     <>
       {ending !== 'gone' && full}
       {/* Once the screen has faded, so the streak's count ticks up in plain sight. */}
-      {ending === 'gone' && <VerseComplete reference={line.ref} word={word} onLearn={onLearn} onWhatsNext={onWhatsNext} />}
+      {ending === 'gone' && <VerseComplete reference={line.ref} word={word} {...end} />}
     </>
   );
 }
 
-/** The word the verse gave them: a card as wide as the streak's above it, with what the word means and a way to hear it. */
-function CollectedWord({ word }: { word: LearnedWord }) {
-  const facts = word.facts.join(' · ');
-  return (
-    <div className="votd-got" data-testid="votd-got">
-      <He className="votd-got-he">{word.hebrew}</He>
-      <div className="votd-got-means">
-        <p className="vocab-card-meaning">{word.meaning}</p>
-        <p className="vocab-card-facts">{facts[0].toUpperCase() + facts.slice(1)}</p>
-      </div>
-      <SayPill word={word} />
-    </div>
-  );
-}
+const PlusIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+    <path d="M12 5.5v13M5.5 12h13" />
+  </svg>
+);
 
 /** The parts of the page the verse ends on, in the order they come in. The page keeps the ones before. */
 type Step = 'streak' | 'word' | 'next';
 
 /**
- * The page the verse ends on, in the prototype's own page rather than full
- * screen. Each Next adds a part under the ones there: that the verse is complete
- * and the streak it started, the word it gave them, then What's next. Built up
- * this way on day one, the whole page is nothing new to take in the day after.
+ * The page the verse ends on, in the app's own page rather than full screen.
+ * On their first day, each Next adds a part under the ones there: that the
+ * verse is complete and the streak it started, the word it gave them, then
+ * What's next. Built up this way, the whole page is nothing new to take in the
+ * day after, when it's all there.
  */
-function VerseComplete({ reference, word, onLearn, onWhatsNext }: { reference: string; word: LearnedWord | undefined; onLearn: () => void; onWhatsNext: () => void }) {
-  const translit = useTranslitShown();
-  // The streak as one finished session today would start it. Nothing is saved: this shows what day one would.
-  const [streak] = useState(() => {
-    const today = dayKey(Date.now());
-    return { before: deriveStreak({}, today), after: deriveStreak({ [today]: { lessons: 1, rounds: 0 } }, today) };
-  });
-  const { lesson, section } = useMemo(firstLesson, []);
-  const [step, setStep] = useState<Step>('streak');
+function VerseComplete({ reference, word, stepped, streak, streakUp, whatsNext, onWhatsNext }: VerseEnd & { reference: string; word: LearnedWord | undefined }) {
+  const [step, setStep] = useState<Step>(stepped ? 'streak' : 'next');
   /** What came in last, brought into view on a screen too short for it all. */
   const latest = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (step !== 'streak') latest.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });
-  }, [step]);
+    if (stepped && step !== 'streak') latest.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });
+  }, [stepped, step]);
   const forward = () => {
     if (step === 'streak' && word) setStep('word');
     else if (step !== 'next') {
@@ -458,55 +475,28 @@ function VerseComplete({ reference, word, onLearn, onWhatsNext }: { reference: s
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
-  const toLesson = (e: MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    onLearn();
-  };
   const nextButton = (
     <button type="button" className="primary votd-next votd-part-next" data-testid="votd-step-next" onClick={forward}>
       {copy('next')} <kbd>→</kbd>
     </button>
   );
   return (
-    <div className="session-done votd-complete" data-testid="votd-complete" data-step={step} aria-live="polite">
-      <p className="round-lesson">{reference}</p>
+    <div className="session-done end-screen votd-complete" data-testid="votd-complete" data-step={step} aria-live="polite">
+      <p className="end-name">{reference}</p>
       <h2>{copy('complete')}</h2>
-      <StreakUp state={streak.after} change={{ event: 'first', before: streak.before }} />
+      <StreakUp state={streak} change={streakUp} />
       {/* Next is in with the last part, so both are brought into view. */}
       {word && step !== 'streak' && (
-        <div className="votd-part" data-testid="votd-collected" ref={step === 'word' ? latest : undefined}>
+        <div className="done-part votd-part" data-testid="votd-collected" ref={step === 'word' ? latest : undefined}>
           <h3>{copy('collected-head')}</h3>
-          <CollectedWord word={word} />
+          <WordRow word={word} testId="votd-got" />
           {step === 'word' && nextButton}
         </div>
       )}
       {step === 'streak' && nextButton}
       {step === 'next' && (
         <div className="votd-part" data-testid="votd-whats-next" ref={latest}>
-          <h3>{copy('whats-next')}</h3>
-          <div className="home-cards">
-            <a className="home-card" href={`/lessons/${lesson.id}`} data-testid="votd-first-lesson">
-              <span className="home-card-label">{copy('lesson-label')}</span>
-              {section && (
-                <span className="home-card-where">
-                  {section.title} · Lesson {lesson.number}
-                </span>
-              )}
-              <span className="home-card-title">{lesson.title}</span>
-              <span className="home-card-go">{copy('lesson-go')} →</span>
-            </a>
-            {word && (
-              <a className="home-card" href={`/vocab/${word.id}`} onClick={toLesson} data-testid="votd-learn">
-                <span className="home-card-label">{copy('word-label')}</span>
-                <span className="home-card-title">
-                  <He>{word.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{word.translit}</span>}
-                </span>
-                <span className="home-card-status">{copy('word-status')}</span>
-                <span className="home-card-go">{copy('word-go')} →</span>
-              </a>
-            )}
-          </div>
+          {whatsNext({ now: true })}
         </div>
       )}
     </div>

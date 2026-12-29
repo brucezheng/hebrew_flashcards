@@ -50,6 +50,14 @@ Changing a phrase's numbers records its verse again on the next run; changing on
 - **Pauses.** Avri stops for about 450 ms at a comma whatever it's asked, so the script sets each pause itself, by cutting or adding silence (`setPauses`). It stops with an error if the recording doesn't have as many pauses as the verse has phrases to part.
 - **Pitch.** In some verses Avri ignores every pitch it's given. The script compares each verse with a flat reading, and if they're the same it moves all the pitches by a tenth of a semitone or so until it follows them (`synthesizeDirected`).
 
+## Readings
+
+A verse can be read aloud by a person instead. Genesis 1:3 is: it was read aloud, put through ElevenLabs' voice changer (its voice Roee), and the best of four takes was cut out and turned up to the same loudness as Avri's verses (-19.7 LUFS). Settings says so, next to the line about Avri.
+
+Readings live in `public/audio/readings/`, with `sources.json` there saying which verse each one is and when each of its words starts. `npm run audio` never records a verse that has a reading, and points the manifest at the reading. `uv run scripts/syllable-times.py` copies a reading's word times into `src/data/verseTimes.json` rather than working them out, since they were checked by hand; the aligner can be off on a person's reading (it put אֱלֹהִים half a second early in one take). `src/audio/manifest.test.ts` checks that each reading is in the manifest with its times.
+
+To add one: cut the take, match its loudness (`ffmpeg -af loudnorm=print_format=summary` measures it), save it as `public/audio/readings/<verse>.m4a`, and add it to `sources.json` with its word starts. Then run `npm run audio` (it needs no key when nothing else is new) and `uv run scripts/syllable-times.py`, or make the same two changes to `public/audio/manifest.json` and `src/data/verseTimes.json` by hand.
+
 ## Changing the voice
 
 Set `VOICE` and `SPEED` in the script and run it again: every word counts as changed. The app plays whatever `public/audio/manifest.json` names, so nothing else has to change. A word with no recording falls back to the browser's speech synthesis. `src/audio/manifest.test.ts` checks that every file the manifest names is there.

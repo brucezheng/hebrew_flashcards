@@ -28,7 +28,3 @@ A title, not a name. It's the third word of the Bible.
   It's a title, a bit like *king*. God's personal name is YHWH, or יהוה in Hebrew. Most English Bibles write it as "the LORD".
 - True: `elohim` can also mean other gods and spiritual beings.
   The words around it tell you which. When the Ten Commandments say "other gods", the Hebrew is אֱלֹהִים אֲחֵרִים `elohim aẖerim`.
-
-## Complete
-
-It's in your words now, and it'll come back for a quick review, a little further apart each time, so it sticks.
