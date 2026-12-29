@@ -300,10 +300,7 @@ function Home({ state, setState, lessonOf, go, every }: { state: VocabState; set
         <Markdown copy={vocab('no-words')} className="muted" />
       ) : (
         <>
-          <h3 className="vocab-count">
-            {plural(yours.length, 'word')}
-            {mine.length > 1 && `, ${vocab('soonest-first').text.trim()}`}
-          </h3>
+          <h3 className="vocab-count">{plural(yours.length, 'word')}</h3>
           <WordGrid testId="your-words">
             {yours.map((id) => (
               <WordTile key={id} word={wordById(id)!} level={levelOf(state, id)} due={state.words[id] && whenDue(state, id, now)} onLesson={lessonOf(id)} />

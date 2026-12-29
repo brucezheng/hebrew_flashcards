@@ -75,18 +75,15 @@ export function LevelMeter({ level, quiet = false }: { level: Level; quiet?: boo
   );
 }
 
-/** When a word is back (whenDue in store.ts), as a tile says it ("Tomorrow") or as a card does ("Back tomorrow"). */
-export function dueText(when: string, form: 'tile' | 'card'): string {
-  if (when === 'now') return vocab('ready-now');
-  return form === 'card' ? vocab('back').replace('{when}', when) : when[0].toUpperCase() + when.slice(1);
-}
+/** When a word is back (whenDue in store.ts), as its card says it: "Back tomorrow". */
+const dueText = (when: string): string => (when === 'now' ? vocab('ready-now') : vocab('back').replace('{when}', when));
 
 /** How well the word is known, and when it's back, if it's coming back. Over the page, it stays at the top with the way to close the card. */
 function CardStatus({ level, due, onClose }: { level: Level; due?: string; onClose?: () => void }) {
   return (
     <div className="vocab-card-status">
       <LevelMeter level={level} />
-      {due && <span className="vocab-card-due">{dueText(due, 'card')}</span>}
+      {due && <span className="vocab-card-due">{dueText(due)}</span>}
       {onClose && (
         <button type="button" className="vocab-card-close" aria-label="Close" onClick={onClose}>
           <CloseIcon />
@@ -128,17 +125,14 @@ function factsOf(word: LearnedWord): string {
   return facts[0].toUpperCase() + facts.slice(1);
 }
 
-/** The word something ended with, as wide as the streak's card there: the word, what it means, and the button that says it. `note`: instead of its facts, beside the plant for how well it's known (`level`). */
-export function WordRow({ word, note, level, testId }: { word: LearnedWord; note?: string; level?: Level; testId?: string }) {
+/** The word something ended with, as wide as the streak's card there: the word, what it means, and the button that says it. `level`: how well it's known, instead of its facts. */
+export function WordRow({ word, level, testId }: { word: LearnedWord; level?: Level; testId?: string }) {
   return (
     <div className="vocab-word-row" data-testid={testId} data-word={word.id}>
       <He className="vocab-word-row-he">{word.hebrew}</He>
       <div className="vocab-word-row-means">
         <p className="vocab-card-meaning">{word.meaning}</p>
-        <p className="vocab-card-facts">
-          {level && <LevelPlant level={level} />}
-          {note ?? factsOf(word)}
-        </p>
+        {level ? <LevelMeter level={level} /> : <p className="vocab-card-facts">{factsOf(word)}</p>}
       </div>
       <SayPill word={word} />
     </div>
@@ -233,7 +227,7 @@ export const WordGrid = ({ children, testId }: { children: ReactNode; testId?: s
 interface TileProps {
   word: LearnedWord;
   level: Level;
-  /** When it's back (whenDue in store.ts). */
+  /** When it's back (whenDue in store.ts), for the card it opens. The tile doesn't say. */
   due?: string;
   /**
    * Show what the word means, as after a review, when it's just been asked.
@@ -250,13 +244,12 @@ export function WordTile({ word, level, due, meaning = false, onLesson }: TilePr
   return (
     <li data-word={word.id}>
       <button type="button" className="vocab-tile" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <He className="vocab-tile-he">{word.hebrew}</He>
+        <span className="vocab-tile-top">
+          <He className="vocab-tile-he">{word.hebrew}</He>
+          <LevelMeter level={level} quiet />
+        </span>
         {meaning && <strong className="vocab-tile-meaning">{word.meaning}</strong>}
         {translit && <span className="vocab-tile-translit">{word.translit}</span>}
-        <span className="vocab-tile-foot">
-          <LevelMeter level={level} quiet />
-          {due && <span className={`vocab-tile-due ${due === 'now' ? 'ready' : ''}`}>{dueText(due, 'tile')}</span>}
-        </span>
       </button>
       {open && (
         <CardDialog label={word.hebrew} onClose={() => setOpen(false)}>

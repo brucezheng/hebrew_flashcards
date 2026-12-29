@@ -131,7 +131,7 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
       <StreakUp state={streak} change={streakUp} />
       <section className="done-part">
         <h3>{vocab('in-your-words').text}</h3>
-        <WordRow word={word} level={levelOf(state, word.id)} note={due && vocab('next-review').text.trim().replace('{when}', due)} />
+        <WordRow word={word} level={levelOf(state, word.id)} />
       </section>
       {whatsNext({ again: { label: ui('done.repeat-lesson').text.trim(), onAgain: () => onStep('') } })}
     </div>

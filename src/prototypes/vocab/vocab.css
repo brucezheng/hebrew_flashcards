@@ -419,29 +419,22 @@
   color: var(--muted);
 }
 
-.vocab-tile-foot {
+/* The word, with the plant for how well it's known in the tile's top corner. */
+.vocab-tile-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: auto;
-  padding-top: 0.5rem;
+}
+
+.vocab-tile-top .vocab-meter {
+  flex: none;
+  margin: 0.2rem -0.2rem 0 0;
 }
 
 .vocab-tile .vocab-plant {
   width: 1.35rem;
   height: 1.35rem;
-}
-
-.vocab-tile-due {
-  font-size: 0.78rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.vocab-tile-due.ready {
-  font-weight: 600;
-  color: var(--accent);
 }
 
 /* ---------- Home ---------- */
@@ -880,11 +873,6 @@
 }
 
 /* The word just learned sprouts. */
-.vocab-word-row .vocab-plant {
-  margin-right: 0.35rem;
-  vertical-align: -0.4rem;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .vocab-word-row .vocab-plant {
     transform-origin: 50% 90%;
