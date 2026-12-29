@@ -3,21 +3,24 @@
 //
 //   1. Night, and nothing but Start, with a word about turning the sound on.
 //   2. The verse's letters come in a word at a time, with no vowels yet. Then a small sun to press: Listen.
-//   3. The verse is said. Each word gets its vowels, its transliteration and its
-//      English as it's heard, and the sun rises a step with each new word.
-//   4. At the last word the light breaks over the whole page: day.
-//   5. A beat after the verse ends: where the verse is from, Play again and Next.
-//   6. Next marks the day's word in the verse with a plus on its corner to collect it,
+//      The sun is only an outline yet.
+//   3. The verse is said. Each word gets its vowels and its transliteration as
+//      it's heard, and the sun fills in a step with each new word. Then: Listen again.
+//   4. It's said again. This time each word gets its English, and the sun rises a step.
+//   5. At the last word the light breaks over the whole page: day.
+//   (With `plays` 1, a learner who reads already, 3 and 4 are one play.)
+//   6. A beat after the verse ends: where the verse is from, Play again and Next.
+//   7. Next marks the day's word in the verse with a plus on its corner to collect it,
 //      and goes, so the plus is the way on (it takes the focus, and → does what it does).
 //      Left a few seconds, a tip points at it. It brings the word up under the verse, with a question about it:
 //      play it and pick its transliteration, from the verse's words. Meant to be
 //      easy, since the transliteration is right there on the page. A wrong pick
 //      says which word that was and lets them pick again.
-//   7. The right pick collects the word, and its plus turns into seeds (LevelPlant), which grow as they learn it: it's there to learn on the words page,
+//   8. The right pick collects the word, and its plus turns into seeds (LevelPlant), which grow as they learn it: it's there to learn on the words page,
 //      with its word lesson, but isn't learned or reviewed until then, and its word card (VocabCard.tsx), the
 //      same card it has everywhere else, rises out of the sheet as the sheet goes
 //      down, under "Word collected". The verse itself is no word lesson.
-//   8. Continue puts the card away. Then the screen fades into the page under it,
+//   9. Continue puts the card away. Then the screen fades into the page under it,
 //      which fills in a part at a time, with Next: "Verse of the day complete"
 //      with the streak's card, then under it the word they collected, then
 //      What's next, with the app's top bar. After their first day it's all there at once.
@@ -72,6 +75,12 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 
 interface Props {
   day: DayVerse;
+  /**
+   * How many plays the verse takes: 2 for someone who can't read it yet (the
+   * vowels on the first, the English on the second), 1 for someone who can
+   * (everything at once).
+   */
+  plays?: 1 | 2;
   /** Day 1's takeover: no way out until it's done. Once locked, it stays so for this visit, through the fade at the end. */
   locked?: boolean;
   /** Signed in during the takeover: the account, and a way to switch it, under Start. */
@@ -96,7 +105,7 @@ interface VerseEnd {
   onWhatsNext: () => void;
 }
 
-export function VerseOfTheDay({ day, locked = false, account, onCollect, onClose, onFinish, end }: Props) {
+export function VerseOfTheDay({ day, plays = 2, locked = false, account, onCollect, onClose, onFinish, end }: Props) {
   useSpeaker();
   const wasLocked = useRef(locked);
   if (locked) wasLocked.current = true;
@@ -125,8 +134,12 @@ export function VerseOfTheDay({ day, locked = false, account, onCollect, onClose
 
   const [opening, setOpening] = useState<Opening>('blank');
   const ready = opening === 'ready';
-  /** The words heard so far: each has its vowels, transliteration and English, and raised the sun a step. */
+  /** The words heard so far: each has its vowels and transliteration, and filled the sun in a step. */
   const [heard, setHeard] = useState<ReadonlySet<number>>(() => new Set());
+  /** The words heard on the second play (or the only one): each has its English, and raised the sun a step. */
+  const [understood, setUnderstood] = useState<ReadonlySet<number>>(() => new Set());
+  /** Which play the one going is: what the words it gets to fill in. */
+  const pass = useRef<1 | 2>(1);
   /** The word being said, if any. */
   const [saying, setSaying] = useState<number | null>(null);
   /** Whether the verse has been heard through, and a beat has passed: where it's from shows, with Play again and Next. */
@@ -157,8 +170,10 @@ export function VerseOfTheDay({ day, locked = false, account, onCollect, onClose
   /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
   const [ending, setEnding] = useState<'no' | 'put-away' | 'fading' | 'gone'>('no');
   const playing = saying !== null;
-  /** Every word heard: the light has broken over the page. */
-  const isDay = heard.size === line.words.length;
+  /** Every word heard: the sun is filled in, and the next play is the one with the English. */
+  const heardAll = heard.size === line.words.length;
+  /** Every word's English in: the light has broken over the page. */
+  const isDay = understood.size === line.words.length;
 
   // Once the letters have faded in, the sun.
   useEffect(() => {
@@ -233,22 +248,35 @@ export function VerseOfTheDay({ day, locked = false, account, onCollect, onClose
     setEnding('put-away');
   };
 
-  const hear = (words: number[]) => setHeard((h) => (words.every((i) => h.has(i)) ? h : new Set([...h, ...words])));
+  const add = (words: number[]) => (h: ReadonlySet<number>) => (words.every((i) => h.has(i)) ? h : new Set([...h, ...words]));
+  /** Words heard: their vowels in, and on the second play (or the only one) their English too. */
+  const hear = (words: number[], english: boolean) => {
+    setHeard(add(words));
+    if (english) setUnderstood(add(words));
+  };
   /** The verse has got to a word: that one and all before it are heard, as one can go by between two updates. */
   const onWord = (i: number | null) => {
     setSaying(i);
-    if (i !== null) hear(line.words.map((_, k) => k).slice(0, i + 1));
+    if (i !== null) hear(line.words.map((_, k) => k).slice(0, i + 1), pass.current === 2 || plays === 1);
   };
   const play = () => {
     if (!ready || ending !== 'no') return;
     if (playing) return void speaker.stop();
+    // A first play stopped part way goes on being the first.
+    pass.current = heardAll ? 2 : 1;
     sayLine(line, whole, onWord);
   };
-  /** A word on its own: said, and filled in. */
+  /**
+   * Whether a word can be tapped: not until the verse has been played through
+   * once (said, or gone by silently when it couldn't be), so it's heard as a
+   * verse before its words are picked at.
+   */
+  const tappable = ready && heardAll;
+  /** A word on its own: said, and its vowels filled in. Its English waits for the verse's next play, unless it takes only one. */
   const tap = (i: number) => {
-    if (!ready) return;
+    if (!tappable) return;
     speaker.speakEach([line.words[i].item.word], (s) => setSaying(s === null ? null : i));
-    hear([i]);
+    hear([i], plays === 1);
   };
   /** What → does: whatever the main button on screen does. */
   const forward = () => {
@@ -351,8 +379,8 @@ export function VerseOfTheDay({ day, locked = false, account, onCollect, onClose
       data-leaving={ending === 'fading' || undefined}
       data-opening={opening}
       data-time={isDay ? 'day' : 'night'}
-      // How far the sun has risen, from 0 to 1.
-      style={{ '--votd-rise': heard.size / line.words.length } as CSSProperties}
+      // How far the sun has filled in, then risen, each from 0 to 1.
+      style={{ '--votd-fill': heard.size / line.words.length, '--votd-rise': understood.size / line.words.length } as CSSProperties}
     >
       <div className="votd-light" aria-hidden="true" />
       {!noExit && (
@@ -394,7 +422,7 @@ export function VerseOfTheDay({ day, locked = false, account, onCollect, onClose
                 return (
                   <li key={i} className="votd-word" data-state={state} data-heard={isHeard || undefined} style={{ '--votd-i': i } as CSSProperties}>
                     <span className="votd-spot">
-                      <button type="button" className="votd-tap" onClick={() => tap(i)} tabIndex={ready ? 0 : -1} aria-label={isHeard ? written : stripPoints(written)}>
+                      <button type="button" className="votd-tap" onClick={() => tap(i)} disabled={!tappable} tabIndex={tappable ? 0 : -1} aria-label={isHeard ? written : stripPoints(written)}>
                         {/* The letters, then the same word with its vowels over them, so the vowels seem to fade in on their own. */}
                         <He className="votd-he">
                           <span className="votd-letters">{stripPoints(written)}</span>
@@ -421,7 +449,7 @@ export function VerseOfTheDay({ day, locked = false, account, onCollect, onClose
                 return (
                   <Fragment key={i}>
                     {i > 0 && ' '}
-                    <span className="votd-reveal" data-state={state} data-shown={heard.has(owners[i]) || undefined}>
+                    <span className="votd-reveal" data-state={state} data-shown={understood.has(owners[i]) || undefined}>
                       {piece.text}
                     </span>
                   </Fragment>
@@ -479,14 +507,15 @@ export function VerseOfTheDay({ day, locked = false, account, onCollect, onClose
       )}
 
       {/* The sun: the play button, until the light it turns into has filled the page. */}
-      <button type="button" className="votd-sun" data-testid="votd-play" disabled={!ready || isDay} aria-label={copy(playing ? 'stop' : 'play')} aria-pressed={playing} onClick={play}>
+      <button type="button" className="votd-sun" data-testid="votd-play" data-filled={heardAll || undefined} disabled={!ready || isDay} aria-label={copy(playing ? 'stop' : 'play')} aria-pressed={playing} onClick={play}>
         <span className="votd-sun-disc">
           <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
             {playing ? <rect x="5.5" y="5.5" width="13" height="13" rx="2" fill="currentColor" /> : <path d="M8 5.5v13l11-6.5z" fill="currentColor" />}
           </svg>
         </span>
-        <span className="votd-sun-label" data-shown={(heard.size === 0 && !playing) || undefined}>
-          {copy('play')} <kbd>→</kbd>
+        {/* Listen, then once the first play is through, Listen again. */}
+        <span className="votd-sun-label" data-testid="votd-play-label" data-shown={((heard.size === 0 || (heardAll && understood.size === 0)) && !playing) || undefined}>
+          {copy(heardAll ? 'play-again' : 'play')} <kbd>→</kbd>
         </span>
       </button>
 
