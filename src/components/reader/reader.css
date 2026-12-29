@@ -16,6 +16,14 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Until the page is wider than its column, edge to edge like the top bar, past main's padding. */
+@media (max-width: 760px) {
+  .reader-bar {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+}
+
 .reader-back {
   display: inline-flex;
   align-items: center;
@@ -50,6 +58,13 @@
   font-size: 1.1rem;
   font-weight: 500;
   line-height: 1.2;
+}
+
+.reader-where-ref {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .reader-read {
@@ -336,69 +351,39 @@
 
 /* ---------- A book's map ---------- */
 
+/* A book in parts: a card per part, its sections as rectangles. */
+.reader-parts {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reader-parts li + li {
+  margin-top: 0.75rem;
+}
+
 .reader-part {
-  margin-top: 0.9rem;
+  padding: 0.85rem 1rem 0.95rem;
 }
 
-.reader-part h3 {
-  margin: 0;
-  font: inherit;
+.reader-part .reader-book-head {
+  margin-bottom: 0.1rem;
 }
 
-.reader-part-toggle {
+.reader-part .reader-book-head strong {
+  font-size: 1.15rem;
+}
+
+.reader-part .reader-book-read.ready {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.reader-part-ref {
   display: block;
-  width: 100%;
-  padding: 0.8rem 1rem;
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  text-align: start;
-}
-
-.reader-part-toggle:hover {
-  border-color: var(--accent);
-}
-
-.reader-part-toggle[aria-expanded='true'] {
-  padding: 0.6rem 0.2rem;
-  border-color: transparent;
-  background: none;
-  box-shadow: none;
-}
-
-.reader-part-head {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.reader-part-head strong {
-  font-size: 1.05rem;
-}
-
-.reader-part-head span {
+  margin-bottom: 0.65rem;
   color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.reader-part-head svg {
-  flex: none;
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-inline-start: auto;
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 0.15s;
-}
-
-.reader-part-toggle[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-
-.reader-part-toggle .reader-wall {
-  margin-top: 0.6rem;
+  font-size: 0.8rem;
 }
 
 /* Rows from the right, like the text. A tile grows to fill its row by how long its section is. */
@@ -771,7 +756,6 @@ button.reader-verse-number {
     animation: none;
   }
 
-  .reader-part-head svg,
   .reader-text .he span,
   .reader-english span {
     transition: none;

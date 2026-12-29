@@ -16,7 +16,7 @@ import { ReaderNext } from './components/reader/ReaderNext';
 import { ReaderNotOpen, ReaderRound } from './components/reader/ReaderRound';
 import { ReaderSection } from './components/reader/ReaderSection';
 import { ReaderTabNews } from './components/reader/ReaderTab';
-import { sectionTitle } from './components/reader/parts';
+import { say, sectionTitle } from './components/reader/parts';
 import { useReader } from './components/reader/useReader';
 import { SectionNav } from './components/SectionNav';
 import { SettingsMenu } from './components/Settings';
@@ -31,7 +31,7 @@ import { entryState, goBack, Link, RouterProvider, useRouter, whenSettled } from
 import { resolveRoute, routePath, type Known, type Route } from './router/routes';
 import { courseLetters, vowels } from './data/alphabet';
 import { BIBLE_BOOKS } from './data/bibleBooks';
-import { sectionsOf } from './data/bibleSections';
+import { partsOf, sectionsOf } from './data/bibleSections';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { addReads, isPrepared, READER_ID, READER_REQUIRES, readerSessionId, readerVerses, sectionBySlug, sectionSlug, type BibleBook } from './engine/bibleReader';
@@ -60,12 +60,18 @@ const loadVocabNext =
 const VerseCard =
   import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./vocab/VerseCard')) : null;
 
-/** The reader's address for a book, or for the section a verse is in (Known.bibleSection). */
-function bibleSection(bookId: string, verse?: string): string | undefined {
+/** What a book of the reader has at a place in it: a part, or the section a verse is in (Known.bible). */
+function biblePlace(bookId: string, place?: string): { part?: number; section?: string } | undefined {
   const book = BIBLE_BOOKS.find((b) => b.id === bookId && b.open);
-  if (!book || verse === undefined) return book && '';
-  const section = sectionBySlug(book, sectionsOf(book.id), verse);
-  return section && sectionSlug(book, section);
+  if (!book || place === undefined) return book && {};
+  // A book that isn't divided into parts is one part, which has no address.
+  const parts = partsOf(book.id);
+  const part = /^part-(\d+)$/.exec(place);
+  if (part) return parts.length > 1 && parts[Number(part[1]) - 1] ? { part: Number(part[1]) } : undefined;
+  const section = sectionBySlug(book, sectionsOf(book.id), place);
+  if (!section) return undefined;
+  const at = parts.length > 1 ? parts.findIndex((p) => p.sections.includes(section)) + 1 : 0;
+  return { section: sectionSlug(book, section), ...(at > 0 && { part: at }) };
 }
 
 export function App() {
@@ -76,7 +82,7 @@ export function App() {
   useEffect(() => saveSectionChoices(sectionChoices), [sectionChoices]);
   const known = useMemo<Known>(() => {
     const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
-    return { lessonPages: (id) => lessonPages.get(id), vocab: !!VocabApp, bibleSection };
+    return { lessonPages: (id) => lessonPages.get(id), vocab: !!VocabApp, bible: biblePlace };
   }, [allLessons]);
   const router = useRouter(known);
   const { route, navigate, up } = router;
@@ -348,6 +354,8 @@ export function App() {
           : route.name === 'bible'
           ? bibleBook && bibleAt
             ? `${sectionTitle(bibleAt)} · ${bibleBook.name}`
+            : bibleBook && bible?.part
+            ? `${say('reader.part', { n: bible.part })} · ${bibleBook.name}`
             : (bibleBook?.name ?? ui('reader.title').text.trim())
           : route.name === 'vocab'
           ? ui('title.vocab').text.trim()
@@ -446,9 +454,9 @@ export function App() {
 
           {bible && !readerOpen && <ReaderNotOpen />}
           {bible && readerOpen && !bibleBook && <ReaderBooks reader={reader} />}
-          {bible && readerOpen && bibleBook && !bibleAt && <ReaderMap key={bibleBook.id} book={bibleBook} reader={reader} />}
+          {bible && readerOpen && bibleBook && !bibleAt && <ReaderMap key={routePath(bible)} book={bibleBook} part={bible.part} reader={reader} />}
           {bible?.section !== undefined && readerOpen && bibleBook && bibleAt && (!bible.read || !isPrepared(bibleBook, bibleAt, reader.bank)) && (
-            <ReaderSection key={routePath(bible)} book={bibleBook} section={bibleAt} slug={bible.section} reader={reader} />
+            <ReaderSection key={routePath(bible)} book={bibleBook} section={bibleAt} slug={bible.section} part={bible.part} reader={reader} />
           )}
           {bible?.read && readerOpen && bibleBook && bibleAt && isPrepared(bibleBook, bibleAt, reader.bank) && (
             <ReaderRound

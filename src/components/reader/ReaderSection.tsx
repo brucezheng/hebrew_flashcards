@@ -18,7 +18,20 @@ import { bookRef, ReaderAlert, ReaderBar, ReaderFoot, say, sectionTitle, verseCo
 import { useBookText } from './useBookText';
 import type { Reader } from './useReader';
 
-export function ReaderSection({ book, section, slug, reader }: { book: BibleBook; section: BibleSection; slug: string; reader: Reader }) {
+export function ReaderSection({
+  book,
+  section,
+  slug,
+  part,
+  reader,
+}: {
+  book: BibleBook;
+  section: BibleSection;
+  slug: string;
+  /** The part of the book it's in, from 1, when the book is in parts: the way back. */
+  part?: number;
+  reader: Reader;
+}) {
   useSpeaker();
   const { verses: text, failed } = useBookText(book);
   const ready = isPrepared(book, section, reader.bank);
@@ -41,7 +54,7 @@ export function ReaderSection({ book, section, slug, reader }: { book: BibleBook
   };
   return (
     <div className="reader reader-section" data-testid="reader-section" data-section={slug}>
-      <ReaderBar back={book.name} backTo={{ name: 'bible', book: book.id }} />
+      <ReaderBar back={part ? say('reader.part', { n: part }) : book.name} backTo={{ name: 'bible', book: book.id, part }} />
       <ReaderAlert copy="reader.new-section" />
       <h2 className="reader-title">{sectionTitle(section)}</h2>
       <p className="muted small reader-title-ref">
@@ -120,7 +133,7 @@ export function ReaderSection({ book, section, slug, reader }: { book: BibleBook
       )}
       {!ready && (
         <ReaderFoot>
-          <Link to={{ name: 'bible', book: book.id }} up className="reader-go">
+          <Link to={{ name: 'bible', book: book.id, part }} up className="reader-go">
             {say('reader.back-to-map')}
           </Link>
         </ReaderFoot>

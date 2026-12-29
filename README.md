@@ -50,7 +50,7 @@ Over a lesson's pages is a bar with a segment for each part of it (its introduct
 
 **The Bible reader** (`/practice/bible`) reads the Hebrew Bible a section at a time, in rounds of a few verses. It opens once *Reading Practice: Psalms 1 and 2* is complete. From then on Practice starts with its card (the book being read, *Next up*, *All 24 books*) in place of the recommended practice, and the two reading practices aren't listed there. Finishing Psalms 1 and 2 says so, the Practice tab has a dot until Practice or the reader is opened (with a tooltip on one page in five), and Practice and a section each have an alert until *Got it* is tapped on either (`src/engine/readerNews.ts`). Its rounds end like everything else, but its What's next has its own two cards: the next verses, and the book's map.
 
-- **Sections:** `src/data/bibleSections.ts` is the only place that knows how a book is divided. Genesis has 57 units in four parts, Psalms goes by psalm, and the rest go by the text's paragraphs until they're divided by hand.
+- **Sections:** `src/data/bibleSections.ts` is the only place that knows how a book is divided. Genesis has 57 units in four parts, each a card on its map that opens a page of its own, Psalms goes by psalm, and the rest go by the text's paragraphs until they're divided by hand.
 - **Progress:** reads are saved by verse (`SavedState.reader`), so dividing a book another way loses nothing. A section has been read as often as its least-read verse. Reads from the two reading practices count too. How often a section has been read (1, 3, 7, 14 times) shows only as more of the app's blue: in its rectangle, or on its tile's border.
 - **A section's page** starts with how far through it someone is, then *Read* with the next round's verses, *Play* and *Show English*. In the text, the numbers of the verses read this time through are blue, and *Next up* marks where the next round starts. Tapping a verse plays from there, and tapping it again stops.
 - **What can be read in rounds:** a section whose every verse is in a reading practice, since a round needs each word's recording, transliteration and English. For now that's Genesis 1:1–2:3 and Psalms 1 and 2. Any other section of Genesis or Psalms shows its Hebrew, with a note that it's coming, and the other books say "Soon". Adding verses to a reading practice makes their section readable.
@@ -85,7 +85,8 @@ Every screen has its own address, so the browser's Back and Forward, reloading, 
 | `/vocab`, `/vocab/<screen>` | Vocab: the learner's words, a word lesson's parts, a review. In `npm run dev` and the PR previews only |
 | `/practice` | Practice: the practices unlocked so far. In the top bar once there's one |
 | `/practice/bible` | The Bible reader: all 24 books |
-| `/practice/bible/genesis` | A book's map |
+| `/practice/bible/genesis` | A book's map: its sections, or its parts when it's in parts |
+| `/practice/bible/genesis/part-1` | One of its parts: that part's sections |
 | `/practice/bible/genesis/2-4` | A section, by any verse in it (the address becomes its first verse) |
 | `/practice/bible/genesis/1-1/read` | A round of its next verses |
 | `/streak` | The streak: today's fire, the longest streak, recent weeks. From the streak flame |

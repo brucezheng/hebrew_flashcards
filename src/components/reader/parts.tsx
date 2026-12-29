@@ -54,6 +54,7 @@ export function ReaderBar({ back, backTo, children, read }: { back: string; back
 const LOOKS = {
   card: { unit: 0.9, min: 5, height: 10, gap: 5 },
   fine: { unit: 0.32, min: 3, height: 6, gap: 3.5 },
+  part: { unit: 1.1, min: 10, height: 16, gap: 3 },
 };
 
 /** A book as its sections, or some of them: each a rectangle as wide as it is long, filled by its stage, the one to read next outlined. */
@@ -89,7 +90,9 @@ export function Wall({
     return () => sized.disconnect();
   }, []);
   const { height } = LOOKS[look];
-  const wall = wallOf(sections, reads, { ...LOOKS[look], width, mark });
+  // A part has few sections, so on a wide screen they're wider, to fill as many rows as on a phone.
+  const unit = look === 'part' ? LOOKS.part.unit * Math.max(1, width / 320) : LOOKS[look].unit;
+  const wall = wallOf(sections, reads, { ...LOOKS[look], unit, width, mark });
   return (
     <div ref={box} className="reader-wall" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
       <svg width={width} height={wall.height} viewBox={`0 0 ${width} ${wall.height}`}>

@@ -1,73 +1,68 @@
 // A book's map: a tile per section, each as wide as the section is long, in rows
 // from the right like the text. A tile has the section's title and its first
 // line of Hebrew, and its border gains colour as it's read more; that's all that
-// says its stage. A book in parts shows each part small first, and tapping one
-// opens its tiles.
+// says its stage. A book in parts (Genesis) has a card per part instead, with
+// its sections as rectangles, and each part's page has its tiles.
 
-import { useState } from 'react';
 import { partsOf } from '../../data/bibleSections';
-import { bookPercent, isPrepared, rangeRef, sectionProgress, sectionSlug, type BibleBook, type BibleSection } from '../../engine/bibleReader';
+import { bookPercent, isPrepared, rangeRef, sectionProgress, sectionSlug, type BibleBook, type BiblePart, type BibleSection } from '../../engine/bibleReader';
 import { Link } from '../../router/router';
 import { ReaderBar, ReaderFoot, readsText, say, sectionTitle, verseCount, Wall } from './parts';
 import { useBookText } from './useBookText';
 import type { Reader } from './useReader';
 
-/** The parts opened by hand, until the app is reloaded, so coming back from a section finds them as they were. */
-const opened = new Map<string, ReadonlySet<number>>();
+/** Where a part starts in its book, and how many verses it has. */
+const extent = ({ sections }: BiblePart) => ({ from: sections[0].from, length: sections.reduce((n, s) => n + s.length, 0) });
 
-export function ReaderMap({ book, reader }: { book: BibleBook; reader: Reader }) {
+/** `part`: the one that's open, from 1, of a book in parts. */
+export function ReaderMap({ book, part, reader }: { book: BibleBook; part?: number; reader: Reader }) {
   const parts = partsOf(book.id);
   const reads = reader.readsOf(book);
   const next = reader.nextIn(book);
-  const { verses: text } = useBookText(book);
-  const [open, setOpen] = useState<ReadonlySet<number>>(() => opened.get(book.id) ?? new Set());
-  const toggle = (part: number) => {
-    const now = new Set(open);
-    if (!now.delete(part)) now.add(part);
-    opened.set(book.id, now);
-    setOpen(now);
+  /** How much of a part has been read. */
+  const share = (p: BiblePart) => {
+    const { from, length } = extent(p);
+    return say('reader.read-share', { percent: bookPercent(reads.slice(from, from + length)) });
   };
-  const tiles = (sections: BibleSection[]) => (
-    <ol className="reader-tiles">
-      {sections.map((s) => (
-        <Tile key={s.from} book={book} section={s} reads={reads} first={text?.[s.from]} soon={!isPrepared(book, s, reader.bank)} />
-      ))}
-    </ol>
-  );
+  const partRef = (p: BiblePart) => rangeRef(book, extent(p).from, extent(p).length);
+  const open = parts.length === 1 ? parts[0] : part ? parts[part - 1] : undefined;
   return (
-    <div className="reader" data-testid="reader-map" data-book={book.id}>
-      <ReaderBar back={say('nav.practice')} backTo={{ name: 'practice' }} read={say('reader.read-share', { percent: bookPercent(reads) })}>
-        {book.name}{' '}
-        <span className="he" lang="he" dir="rtl">
-          {book.hebrew}
-        </span>
-      </ReaderBar>
-      {parts.length === 1
-        ? tiles(parts[0].sections)
-        : parts.map(({ sections }, i) => {
-            const from = sections[0].from;
-            const length = sections.reduce((n, s) => n + s.length, 0);
-            const isOpen = open.has(i);
+    <div className="reader" data-testid="reader-map" data-book={book.id} data-part={part}>
+      {part && open ? (
+        <ReaderBar back={book.name} backTo={{ name: 'bible', book: book.id }} read={share(open)}>
+          {say('reader.part', { n: part })} <span className="reader-where-ref">{partRef(open)}</span>
+        </ReaderBar>
+      ) : (
+        <ReaderBar back={say('nav.practice')} backTo={{ name: 'practice' }} read={say('reader.read-share', { percent: bookPercent(reads) })}>
+          {book.name}{' '}
+          <span className="he" lang="he" dir="rtl">
+            {book.hebrew}
+          </span>
+        </ReaderBar>
+      )}
+      {open ? (
+        <Tiles book={book} sections={open.sections} reads={reads} reader={reader} />
+      ) : (
+        <ol className="reader-parts">
+          {parts.map((p, i) => {
+            const ready = p.sections.some((s) => isPrepared(book, s, reader.bank));
             return (
-              <section key={i} className="reader-part" data-testid="reader-part">
-                <h3>
-                  <button type="button" className="reader-part-toggle" aria-expanded={isOpen} aria-controls={`reader-part-${i}`} onClick={() => toggle(i)}>
-                    <span className="reader-part-head">
-                      <strong>{say('reader.part', { n: i + 1 })}</strong>
-                      <span>
-                        {rangeRef(book, from, length)} · {say('reader.section-count', { n: sections.length })}
-                      </span>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M6 9l6 6 6-6" />
-                      </svg>
-                    </span>
-                    {!isOpen && <Wall book={book} sections={sections} reads={reads} mark={next?.section} />}
-                  </button>
-                </h3>
-                <div id={`reader-part-${i}`}>{isOpen && tiles(sections)}</div>
-              </section>
+              <li key={i}>
+                <Link to={{ name: 'bible', book: book.id, part: i + 1 }} className="reader-book reader-part" data-testid="reader-part">
+                  <span className="reader-book-head">
+                    <strong>{say('reader.part', { n: i + 1 })}</strong>
+                    <span className={`reader-book-read${ready ? ' ready' : ''}`}>{ready ? share(p) : say('reader.soon')}</span>
+                  </span>
+                  <span className="reader-part-ref">
+                    {partRef(p)} · {say('reader.section-count', { n: p.sections.length })}
+                  </span>
+                  <Wall book={book} sections={p.sections} reads={reads} mark={next?.section} look="part" />
+                </Link>
+              </li>
             );
           })}
+        </ol>
+      )}
       {next && (
         <ReaderFoot clear>
           <Link to={{ name: 'bible', book: book.id, section: sectionSlug(book, next.section) }} className="reader-fab" data-testid="reader-next">
@@ -76,6 +71,17 @@ export function ReaderMap({ book, reader }: { book: BibleBook; reader: Reader })
         </ReaderFoot>
       )}
     </div>
+  );
+}
+
+function Tiles({ book, sections, reads, reader }: { book: BibleBook; sections: BibleSection[]; reads: number[]; reader: Reader }) {
+  const { verses: text } = useBookText(book);
+  return (
+    <ol className="reader-tiles">
+      {sections.map((s) => (
+        <Tile key={s.from} book={book} section={s} reads={reads} first={text?.[s.from]} soon={!isPrepared(book, s, reader.bank)} />
+      ))}
+    </ol>
   );
 }
 
