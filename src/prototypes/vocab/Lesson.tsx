@@ -96,7 +96,7 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
           ) : 'englishSteps' in block ? (
             <EnglishOrderSteps key={i} copy={copy(block.englishSteps)} />
           ) : (
-            <RolePhraseFigure key={i} phrase={block.phrase} steps={block.steps ? copy(block.steps) : undefined} />
+            <RolePhraseFigure key={i} phrase={block.phrase} steps={block.steps ? copy(block.steps) : undefined} reveal={block.reveal} />
           ),
         )}
         <LessonNav onBack={onHome} onNext={() => onStep('card')} next="Next: the word" />

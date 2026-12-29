@@ -136,7 +136,9 @@ describe('vocab prototype: lesson pages', () => {
       // The marker is אֵת, however it's spelled there.
       for (const w of words.filter((w) => w.role === 'marker')) expect(stripPoints(w.hebrew).endsWith('את')).toBe(true);
       // Stepped through: plain, then a step for each part.
-      if (block.steps) expect(stepsOf(protoCopy(id, block.steps))).toHaveLength(new Set(words.map((w) => w.role).filter(Boolean)).size + 1);
+      // A step for each role, after one with none picked out, unless it says what each step picks out; then that ends with them all.
+      if (block.steps) expect(stepsOf(protoCopy(id, block.steps))).toHaveLength(block.reveal?.length ?? new Set(words.map((w) => w.role).filter(Boolean)).size + 1);
+      if (block.reveal) expect(new Set(block.reveal.at(-1))).toEqual(new Set(words.map((w) => w.role).filter(Boolean)));
     }
   });
 });

@@ -21,16 +21,11 @@
   width: 1.5rem;
   height: 1.5rem;
   fill: none;
-  stroke: var(--accent);
+  color: var(--accent);
+  stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-/* A seed hasn't grown yet: quieter than the rest. */
-.vocab-plant[data-level='new'] {
-  color: var(--muted);
-  stroke: currentColor;
 }
 
 .vocab-meter-name {
@@ -1271,10 +1266,6 @@
   height: 1rem;
 }
 
-.votd-plus .vocab-plant {
-  color: var(--accent);
-}
-
 .votd-plus[data-collected] {
   border-color: var(--line);
   background: var(--surface);
@@ -1783,6 +1774,8 @@
   --role-verb-bg: #efe7f7;
   --role-object: #94650a;
   --role-object-bg: #fbf1d3;
+  --role-noun: #55524b;
+  --role-noun-bg: #ebe8e1;
   margin: 1rem 0 1.25rem;
   padding: 1rem 1rem 0.85rem;
   border: 1px solid var(--line);
@@ -1798,6 +1791,8 @@
     --role-verb-bg: #2e2540;
     --role-object: #ffd66b;
     --role-object-bg: #36301c;
+    --role-noun: #d6d2c8;
+    --role-noun-bg: #34322d;
   }
 }
 
@@ -1927,6 +1922,13 @@
 .role-part[data-role='marker'] {
   --role: var(--role-object);
   --role-bg: var(--role-object-bg);
+}
+
+/* A noun, before it's clear whether it's the subject or the object. */
+.role-part[data-role='noun'],
+.role-piece[data-role='noun'] {
+  --role: var(--role-noun);
+  --role-bg: var(--role-noun-bg);
 }
 
 .role-part[data-role] {

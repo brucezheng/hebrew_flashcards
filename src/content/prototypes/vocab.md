@@ -280,6 +280,10 @@ verb
 
 object
 
+## role-noun
+
+noun
+
 ## role-marker
 
 object marker

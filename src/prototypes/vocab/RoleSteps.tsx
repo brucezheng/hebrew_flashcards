@@ -20,13 +20,13 @@ import type { Copy } from '../../engine/types';
 import { MAQAF } from '../../engine/phraseReading';
 import { protoCopy } from './copy';
 import { NO_ENGLISH, useTranslitShown } from './translit';
-import type { Role, RolePhrase } from './words';
+import type { Role, RolePhrase, Shown } from './words';
 
 /** The order the parts are picked out in, a step each: the order they come in, in Genesis 1:4 and in English. */
 const REVEAL: Role[] = ['verb', 'subject', 'object', 'marker'];
 const ENGLISH_REVEAL: Role[] = ['subject', 'verb', 'object'];
 
-const roleName = (role: Role) => protoCopy('vocab', `role-${role}`).text.trim();
+const roleName = (role: Shown) => protoCopy('vocab', `role-${role}`).text.trim();
 
 /** A numbered list's items. */
 export const stepsOf = (copy: Copy): string[] =>
@@ -41,7 +41,7 @@ export const stepsOf = (copy: Copy): string[] =>
  * taking it once `on`, for a word with no English (אֵת), so its longer label
  * doesn't make the part any taller or wider.
  */
-function Part({ role, on, children, gloss, stack = false, className = '', slide }: { role?: Role; on: boolean; children: ReactNode; gloss?: ReactNode; stack?: boolean; className?: string; /** Its key, for useSlide. */ slide?: string }) {
+function Part({ role, on, children, gloss, stack = false, className = '', slide }: { role?: Shown; on: boolean; children: ReactNode; gloss?: ReactNode; stack?: boolean; className?: string; /** Its key, for useSlide. */ slide?: string }) {
   const shown = !!role && on;
   // Always laid out, so nothing jumps when it shows.
   const label = (
@@ -163,8 +163,8 @@ function EnglishRow({ row, order, shown }: { row: RefObject<HTMLParagraphElement
   );
 }
 
-/** A verse's words in their roles' colors, a part at a time with `steps`, or all at once. */
-export function RolePhraseFigure({ phrase, steps }: { phrase: RolePhrase; steps?: Copy }) {
+/** A verse's words in their roles' colors, a part at a time with `steps` (what each picks out: `reveal`, or a role more each), or all at once. */
+export function RolePhraseFigure({ phrase, steps, reveal }: { phrase: RolePhrase; steps?: Copy; reveal?: Shown[][] }) {
   const items = steps ? stepsOf(steps) : [];
   if (!items.length)
     return (
@@ -174,22 +174,23 @@ export function RolePhraseFigure({ phrase, steps }: { phrase: RolePhrase; steps?
     );
   return (
     <Stepped label={phrase.reference} steps={items}>
-      {(step) => <RoleSentence phrase={phrase} shown={new Set(REVEAL.slice(0, step))} />}
+      {(step) => <RoleSentence phrase={phrase} shown={new Set(reveal ? reveal[step] : REVEAL.slice(0, step))} />}
     </Stepped>
   );
 }
 
-function RoleSentence({ phrase, shown }: { phrase: RolePhrase; shown: Set<Role> }) {
+function RoleSentence({ phrase, shown }: { phrase: RolePhrase; shown: Set<Shown> }) {
   const translit = useTranslitShown();
-  const on = (role?: Role) => !!role && shown.has(role);
+  /** How a part shows: in its role, or as a noun while that's all that's known of it, or not yet. */
+  const as = (role?: Role): Shown | undefined => (!role ? undefined : shown.has(role) ? role : (role === 'subject' || role === 'object') && shown.has('noun') ? 'noun' : undefined);
   return (
     <>
       <p className="role-hebrew" dir="rtl">
         {phrase.words.map((w, i) => (
           <Part
             key={i}
-            role={w.role}
-            on={on(w.role)}
+            role={as(w.role) ?? w.role}
+            on={!!as(w.role)}
             className="role-word"
             stack={!w.meaning}
             gloss={
@@ -213,7 +214,7 @@ function RoleSentence({ phrase, shown }: { phrase: RolePhrase; shown: Set<Role> 
           {phrase.english.map((piece, i) => (
             <span key={i}>
               {i > 0 && ' '}
-              <span className="role-piece" data-role={on(piece.role) ? piece.role : undefined}>
+              <span className="role-piece" data-role={as(piece.role)}>
                 {piece.text}
               </span>
             </span>
