@@ -12,6 +12,7 @@ import { PracticeScreen } from './components/PracticeScreen';
 import { ReaderBooks } from './components/reader/ReaderBooks';
 import { ReaderCard } from './components/reader/ReaderCard';
 import { ReaderMap } from './components/reader/ReaderMap';
+import { ReaderNext } from './components/reader/ReaderNext';
 import { ReaderNotOpen, ReaderRound } from './components/reader/ReaderRound';
 import { ReaderSection } from './components/reader/ReaderSection';
 import { ReaderTabNews } from './components/reader/ReaderTab';
@@ -325,7 +326,14 @@ export function App() {
 
   /** The end of a lesson, a round, or something in Vocab: what to do next. */
   const renderWhatsNext: RenderWhatsNext = ({ just, vocab = vocabNext?.(lessons), ...end }) => (
-    <WhatsNext items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just, vocab })} sections={sections} done={lessons} rounds={practice} {...end} />
+    <WhatsNext
+      items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just, vocab, reader: readerOpen && !!reader.nextIn(reader.current) })}
+      sections={sections}
+      done={lessons}
+      rounds={practice}
+      reader={<ReaderNext reader={reader} book={reader.current} label={ui('reader.title').text.trim()} go={`${ui('reader.read-this').text.trim()} →`} testId="next-reader" />}
+      {...end}
+    />
   );
 
   // The tab's title names the screen, for the history menu and bookmarks.

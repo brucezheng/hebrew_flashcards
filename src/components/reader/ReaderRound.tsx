@@ -6,9 +6,9 @@ import { useEffect, useState } from 'react';
 import { ui } from '../../copy/content';
 import { Markdown } from '../../copy/Markdown';
 import { LOOK_ALIKES } from '../../data/course';
-import { nextRound, roundVerses, sectionProgress, sectionSlug, type BibleBook, type BibleSection } from '../../engine/bibleReader';
+import { nextRound, roundVerses, sectionProgress, type BibleBook, type BibleSection } from '../../engine/bibleReader';
 import type { Lesson } from '../../engine/lessons';
-import { startPhrasePractice, verseText, type ReadTogether } from '../../engine/phraseReading';
+import { startPhrasePractice, type ReadTogether } from '../../engine/phraseReading';
 import type { PracticeRecord } from '../../engine/storage';
 import type { StreakChange, StreakState } from '../../engine/streak';
 import { readingRank, type Reading } from '../../engine/words';
@@ -22,6 +22,7 @@ import { StreakUp } from '../Streak';
 import { useScrollTop } from '../useScrollTop';
 import { VersesRead } from '../VersesRead';
 import { bookRef, say, sectionTitle, Wall } from './parts';
+import { nextRoundRoute, ReaderNext } from './ReaderNext';
 import type { Reader } from './useReader';
 
 interface Props {
@@ -52,7 +53,7 @@ export function ReaderRound({ book, section, reader, record, lesson, together, s
   useScrollTop(done ? 'done' : 'reading');
 
   const next = reader.nextIn(book);
-  const nextRoute: Route | null = next && { name: 'bible', book: book.id, section: sectionSlug(book, next.section), read: true };
+  const nextRoute = next && nextRoundRoute(book, next);
   // Enter reads on, as at the end of every round.
   useEffect(() => {
     if (!done || !nextRoute) return;
@@ -112,28 +113,18 @@ export function ReaderRound({ book, section, reader, record, lesson, together, s
       <section className="done-part whats-next" aria-label={say('next.heading')}>
         <h3>{say('next.heading')}</h3>
         <div className="home-cards">
-          {next && nextRoute && (
-            <Link
-              to={nextRoute}
-              className="home-card"
-              data-testid="reader-next-round"
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                onNext(nextRoute);
-              }}
-            >
-              <span className="home-card-label">{say('next.keep-reading')}</span>
-              <span className="home-card-where">{sectionTitle(next.section)}</span>
-              <span className="home-card-title">{bookRef(book, next.verses[0], next.verses.length)}</span>
-              <span className="he next-verse" lang="he" dir="rtl">
-                {verseText(roundVerses(book, next.verses.slice(0, 1), reader.bank)[0].verse)}
-              </span>
-              <span className="home-card-go">
+          <ReaderNext
+            reader={reader}
+            book={book}
+            label={say('next.keep-reading')}
+            go={
+              <>
                 {say('next.go-round')} <kbd>Enter</kbd>
-              </span>
-            </Link>
-          )}
+              </>
+            }
+            testId="reader-next-round"
+            onOpen={onNext}
+          />
           <Link to={{ name: 'bible', book: book.id }} up className="home-card">
             <span className="home-card-label">{say('reader.title')}</span>
             <span className="home-card-title">{say('reader.pick-another')}</span>

@@ -15,9 +15,9 @@ const review: VocabCard = { screen: 'review', label: 'Practice', title: 'Review 
 const word: VocabCard = { screen: 'elohim', label: 'New word', go: 'Learn this word' };
 
 /** The cards, as "kind id". */
-const cards = (completed: Done, { just, rounds = {}, vocab }: { just?: string; rounds?: Record<string, number>; vocab?: VocabCard[] } = {}) =>
-  whatsNext({ all, completed, rounds: (l) => rounds[l.id] ?? 0, lockOf: (l) => lockedBy(l, completed, all), just, vocab }).map((n) =>
-    n.kind === 'vocab' ? `vocab ${n.card.screen}` : `${n.kind} ${n.lesson.id}`,
+const cards = (completed: Done, { just, rounds = {}, vocab, reader }: { just?: string; rounds?: Record<string, number>; vocab?: VocabCard[]; reader?: boolean } = {}) =>
+  whatsNext({ all, completed, rounds: (l) => rounds[l.id] ?? 0, lockOf: (l) => lockedBy(l, completed, all), just, vocab, reader }).map((n) =>
+    n.kind === 'reader' ? 'reader' : n.kind === 'vocab' ? `vocab ${n.card.screen}` : `${n.kind} ${n.lesson.id}`,
   );
 
 describe('whatsNext', () => {
@@ -66,10 +66,24 @@ describe('whatsNext', () => {
     expect(cards(everything, { rounds, vocab: [review] })).toEqual(['vocab review', 'practice reading-psalms-1-2']);
   });
 
+  it('gives the Bible reader first once every lesson is finished, in place of the reading practices', () => {
+    const everything = done(...all.map((l) => l.id));
+    const rounds = Object.fromEntries(all.filter((l) => l.kind === 'words').map((l) => [l.id, 99]));
+    expect(cards(everything, { rounds, reader: true, just: 'reading-psalms-1-2' })).toEqual(['reader', 'practice full-sight-reading']);
+    expect(cards(everything, { rounds, reader: true, vocab: [review, word] })).toEqual(['reader', 'vocab review']);
+  });
+
+  it('puts the Bible reader beside the next lesson when there is one, after what Vocab has', () => {
+    const completed = done(...all.map((l) => l.id).filter((id) => id !== all[1].id));
+    const rounds = { 'full-sight-reading': 9 };
+    expect(cards(completed, { rounds, reader: true })).toEqual([`lesson ${all[1].id}`, 'reader']);
+    expect(cards(completed, { rounds, reader: true, vocab: [review] })).toEqual([`lesson ${all[1].id}`, 'vocab review']);
+  });
+
   it('never suggests anything locked', () => {
     for (const lesson of all) {
       const completed = upTo(lesson.id);
-      for (const n of whatsNext({ all, completed, rounds: () => 1, lockOf: (l) => lockedBy(l, completed, all), just: lesson.id })) if (n.kind !== 'vocab') expect(lockedBy(n.lesson, completed, all)).toBeUndefined();
+      for (const n of whatsNext({ all, completed, rounds: () => 1, lockOf: (l) => lockedBy(l, completed, all), just: lesson.id })) if ('lesson' in n) expect(lockedBy(n.lesson, completed, all)).toBeUndefined();
     }
   });
 });

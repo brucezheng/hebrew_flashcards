@@ -8,7 +8,7 @@
 //
 // Enter takes the first card, R goes again, and Esc goes home (App handles Esc).
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ui, type UiKey } from '../copy/content';
 import { targetStage, type Section } from '../engine/lessons';
 import type { LessonProgress, PracticeProgress } from '../engine/storage';
@@ -46,6 +46,8 @@ export interface WhatsNextProps {
   done: LessonProgress;
   /** Rounds done in practices. */
   rounds: PracticeProgress;
+  /** The Bible reader's card, for when it's one of the items. */
+  reader?: ReactNode;
   /** Another round of the practice just done, right away. */
   onRound?: () => void;
   /** Going again. Left out when the next round is a card. */
@@ -68,7 +70,7 @@ export type RenderWhatsNext = (
   },
 ) => ReactNode;
 
-export function WhatsNext({ items, sections, done, rounds, onRound, again, now = false }: WhatsNextProps) {
+export function WhatsNext({ items, sections, done, rounds, reader, onRound, again, now = false }: WhatsNextProps) {
   const [shown, setShown] = useState(() => now || wasSeen());
   /** Whether Next brought it in just now, so it's scrolled to. */
   const [came, setCame] = useState(false);
@@ -124,6 +126,8 @@ export function WhatsNext({ items, sections, done, rounds, onRound, again, now =
             {items.map((item) =>
               item.kind === 'vocab' ? (
                 <VocabNextCard key={item.card.screen} card={item.card} />
+              ) : item.kind === 'reader' ? (
+                <Fragment key="reader">{reader}</Fragment>
               ) : (
                 <LessonNextCard key={item.lesson.id} item={item} sections={sections} done={done} rounds={rounds} onRound={onRound} />
               ),
@@ -148,7 +152,7 @@ function LessonNextCard({
   done,
   rounds,
   onRound,
-}: Pick<WhatsNextProps, 'sections' | 'done' | 'rounds' | 'onRound'> & { item: Exclude<NextUp, { kind: 'vocab' }> }) {
+}: Pick<WhatsNextProps, 'sections' | 'done' | 'rounds' | 'onRound'> & { item: Extract<NextUp, { lesson: unknown }> }) {
   const { kind, lesson } = item;
   const testId = `next-${kind}`;
   if (lesson.kind !== 'words') {
