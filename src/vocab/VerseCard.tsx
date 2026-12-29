@@ -7,12 +7,14 @@ import { Link } from '../router/router';
 import { vocabCopy } from './copy';
 import { dayVerse } from './dayVerse';
 import { todaysVerse } from './days';
-import { loadVocab } from './store';
+import type { VocabProgress } from '../engine/storage';
+import { loadVocabDev } from './store';
 
 const copy = (name: string, key: string) => vocabCopy(name, key).text.trim();
 
-export default function VerseCard() {
-  const today = todaysVerse(loadVocab(), Date.now());
+/** `vocab`: the learner's saved words and verse days, read by the dev tools' clock on this device. */
+export default function VerseCard({ vocab }: { vocab: VocabProgress }) {
+  const today = todaysVerse({ ...vocab, ...loadVocabDev() }, Date.now());
   if (!today) return null;
   return (
     <Link to={{ name: 'vocab', screen: 'verse' }} className="home-card" data-testid="home-verse" data-done={today.done || undefined}>

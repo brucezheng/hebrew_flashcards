@@ -8,6 +8,14 @@ Turn on sound if you can
 
 Start
 
+## signed-in-as
+
+Signed in as {email}
+
+## not-you
+
+Not you?
+
 ## day
 
 Day {n}
@@ -28,9 +36,9 @@ Play again
 
 Next
 
-## look-closer
+## hint
 
-Look closer
+Press + to collect this word
 
 ## todays-word
 

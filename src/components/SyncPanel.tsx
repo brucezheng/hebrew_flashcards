@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { cloud } from '../cloud/cloud';
 import { useCloudStatus } from '../cloud/useCloud';
 import { ui } from '../copy/content';
@@ -9,6 +10,12 @@ function time(ms: number): string {
 
 export function SyncPanel() {
   const status = useCloudStatus();
+  // Signing out first waits a moment for the last changes to save.
+  const [leaving, setLeaving] = useState(false);
+  const signOut = () => {
+    setLeaving(true);
+    void cloud.signOut().finally(() => setLeaving(false));
+  };
   if (status.state === 'off') return null;
 
   if (status.state === 'loading') return <p className="muted small">Loading sync…</p>;
@@ -55,8 +62,8 @@ export function SyncPanel() {
             Retry
           </button>
         )}
-        <button type="button" className="secondary" onClick={() => void cloud.signOut()}>
-          Sign out
+        <button type="button" className="secondary" disabled={leaving} onClick={signOut}>
+          {leaving ? 'Signing out…' : 'Sign out'}
         </button>
       </div>
     </div>

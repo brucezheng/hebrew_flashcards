@@ -7,7 +7,8 @@ import type { VocabCard, VocabNext } from '../engine/whatsNext';
 import { vocabCopy } from './copy';
 import { dayVerse } from './dayVerse';
 import { todaysVerse } from './days';
-import { dueWords, loadVocab, needsTranslit, type VocabState } from './store';
+import type { VocabProgress } from '../engine/storage';
+import { dueWords, loadVocabDev, needsTranslit, toLearn, type VocabState } from './store';
 import { lessonFor, wordById } from './words';
 
 const vocab = (key: string) => vocabCopy('vocab', key).text.trim();
@@ -31,7 +32,7 @@ export function vocabNext(state: VocabState, lessons: Record<string, unknown>, n
       words: due.slice(0, WORDS_SHOWN).map((w) => w.hebrew),
       go: vocab('next-review-go'),
     });
-  const collected = state.collected.map(lessonFor).find((l) => l !== undefined);
+  const collected = toLearn(state).map(lessonFor).find((l) => l !== undefined);
   if (collected) {
     const { word, video } = collected;
     // Right after today's verse they know where the word is from, so the card says what its lesson is.
@@ -47,5 +48,5 @@ export function vocabNext(state: VocabState, lessons: Record<string, unknown>, n
   return cards;
 }
 
-/** The same, from what's saved. */
-export const savedVocabNext = (lessons: Record<string, unknown>): VocabNext => vocabNext(loadVocab(), lessons);
+/** The same, from their saved words and verse days, read by the dev tools' clock on this device. */
+export const savedVocabNext = (vocab: VocabProgress, lessons: Record<string, unknown>): VocabNext => vocabNext({ ...vocab, ...loadVocabDev() }, lessons);

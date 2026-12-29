@@ -11,13 +11,14 @@ import { lessonsIn, buildCourse } from '../engine/lessons';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
 import { vocabNext } from './next';
-import { clock, collect, companyFor, dueWords, EMPTY, finishVerse, verseToday, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue, type VocabState } from './store';
+import { clock, collect, companyFor, dueWords, EMPTY, EMPTY_DEV, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocabDev, readingFor, READS_AFTER, reviewed, STICKY, toLearn, verseToday, WAIT_DAYS, whenDue, type VocabState } from './store';
+import { parseVocabProgress } from '../engine/storage';
 import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
 import { verseWordAt } from '../audio/verseTimes';
 import { choiceById, formsInVerse, LESSONS, lessonFor, nextLesson, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { VOCAB_WORDS } from '../data/vocabWords';
-import { dayVerse, DAY_ONE, sayLine, stopAt } from './dayVerse';
+import { dayVerse, DAY_ONE, RECORDING_START_MS, sayLine, stopAt } from './dayVerse';
 import { DAYS, READY_DAYS, todaysVerse } from './days';
 import { speaker } from '../audio/speaker';
 import verseTimes from '../data/verseTimes.json';
@@ -150,7 +151,7 @@ describe('vocab: transliteration', () => {
     const done = { [READS_AFTER]: { completedAt: NOW } };
     expect([needsTranslit('own', {}), needsTranslit('own', done)]).toEqual([true, false]);
     expect([needsTranslit('learning', done), needsTranslit('reads', {})]).toEqual([true, false]);
-    expect(parseVocab('{"stage":"reads"}').stage).toBe('reads');
+    expect(parseVocabDev('{"stage":"reads"}').stage).toBe('reads');
   });
 });
 
@@ -247,10 +248,19 @@ describe('vocab: review', () => {
   });
 
   it('loads whatever was saved', () => {
-    for (const raw of [null, '', '{', 'null', '[]', '{"words":{"elohim":null,"or":{"box":"x"}},"daysAhead":"2","stage":"x"}']) expect(parseVocab(raw)).toEqual(EMPTY);
+    for (const raw of [null, '', '{', 'null', '[]', '{"daysAhead":"2","stage":"x"}']) expect(parseVocabDev(raw)).toEqual(EMPTY_DEV);
+    for (const saved of [null, 'x', [], { words: { elohim: null, or: { box: 'x' } }, collected: { tov: 3 }, verseDays: { 0: { at: 1, on: '2026-12-01' }, 2: { at: 1 } } }])
+      expect(parseVocabProgress(saved)).toEqual({ words: {}, collected: {}, verseDays: {} });
     const s = later(learn(EMPTY, ['elohim'], NOW), 2);
-    expect(parseVocab(JSON.stringify(s))).toEqual(s);
+    expect(parseVocabDev(JSON.stringify(s))).toEqual({ ...EMPTY_DEV, daysAhead: 2 });
+    expect(parseVocabProgress(JSON.parse(JSON.stringify(s))).words).toEqual(s.words);
     expect(new Date(clock(s, NOW)).getDate()).toBe(29);
+  });
+
+  it("stamps a word's record with the real time, whatever the dev clock says, so syncing goes by it", () => {
+    const s = reviewed(later(learn(EMPTY, ['elohim'], NOW), 3), 'elohim', 0, NOW + 1);
+    expect(s.words.elohim.updatedAt).toBe(NOW + 1);
+    expect(s.words.elohim.due).toBeGreaterThan(NOW + 3 * 86_400_000);
   });
 });
 
@@ -309,6 +319,35 @@ describe('vocab: verse of the day', () => {
       expect(heard).toEqual([...line.words.keys(), null]);
     });
 
+    it("says the words without the recording when it sits loading and never starts (offline, say)", async () => {
+      const heard: (number | null)[] = [];
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
+      // Its words' own recordings would load as slowly, so they go by with no sound.
+      const each = vi.spyOn(speaker, 'speakEach');
+      // Loading for good: its time stays at 0, and it neither fails nor ends.
+      vi.spyOn(speaker, 'speakTimed').mockImplementation((_, onTime) => onTime(0));
+      const stop = vi.spyOn(speaker, 'stop');
+      sayLine(line, whole, (i) => heard.push(i));
+      await vi.advanceTimersByTimeAsync(RECORDING_START_MS - 1);
+      expect(heard).not.toContain(last);
+      await vi.runAllTimersAsync();
+      expect(stop).toHaveBeenCalled();
+      expect(each).not.toHaveBeenCalled();
+      expect(heard.at(-2)).toBe(last);
+      expect(heard.at(-1)).toBeNull();
+    });
+
+    it('leaves a recording that has started to play on', async () => {
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
+      vi.spyOn(speaker, 'speakTimed').mockImplementation((_, onTime) => onTime(0.2));
+      const stop = vi.spyOn(speaker, 'stop');
+      const each = vi.spyOn(speaker, 'speakEach');
+      sayLine(line, whole, () => {});
+      await vi.runAllTimersAsync();
+      expect(stop).not.toHaveBeenCalled();
+      expect(each).not.toHaveBeenCalled();
+    });
+
     it('gets to the last word when the voice breaks part way', () => {
       const heard: (number | null)[] = [];
       vi.spyOn(speaker, 'hasFile').mockReturnValue(false);
@@ -330,24 +369,25 @@ describe('vocab: verse of the day', () => {
 
 describe('vocab: collecting a word', () => {
   it('only collects it: nothing is learned or due until its lesson', () => {
-    const state = collect(EMPTY, 'elohim');
-    expect(state.collected).toEqual(['elohim']);
+    const state = collect(EMPTY, 'elohim', NOW);
+    expect(toLearn(state)).toEqual(['elohim']);
     expect(state.words).toEqual({});
     expect(dueWords(later(state, 30), NOW)).toEqual([]);
     expect(collect(state, 'elohim')).toBe(state);
   });
 
   it('is learned, and no longer just collected, once its lesson is done', () => {
-    const state = learn(collect(EMPTY, 'elohim'), ['elohim'], NOW);
-    expect(state.collected).toEqual([]);
+    const state = learn(collect(EMPTY, 'elohim', NOW), ['elohim'], NOW);
+    expect(toLearn(state)).toEqual([]);
     expect(state.words.elohim).toBeDefined();
     expect(collect(state, 'elohim')).toBe(state);
   });
 
-  it('keeps what was collected, and loads what was saved before collecting', () => {
-    expect(parseVocab(JSON.stringify(collect(EMPTY, 'elohim'))).collected).toEqual(['elohim']);
-    expect(parseVocab(JSON.stringify({ words: {} })).collected).toEqual([]);
-    expect(parseVocab(JSON.stringify({ collected: ['elohim', 3] })).collected).toEqual(['elohim']);
+  it('keeps what was collected, first collected first, and loads what was saved before collecting', () => {
+    const state = collect(collect(EMPTY, 'tov', NOW + 1), 'elohim', NOW);
+    expect(toLearn(state)).toEqual(['elohim', 'tov']);
+    expect(toLearn({ ...EMPTY, ...parseVocabProgress(JSON.parse(JSON.stringify(state))) })).toEqual(['elohim', 'tov']);
+    expect(parseVocabProgress({ words: {} }).collected).toEqual({});
   });
 });
 
@@ -364,7 +404,7 @@ describe("what's next in Vocab", () => {
   });
 
   it('then has the words ready for review, then the lesson on a collected word', () => {
-    const state = collect(finishVerse(learn(EMPTY, ['or', 'tov'], now - 2 * 86_400_000), 1, now), 'elohim');
+    const state = collect(finishVerse(learn(EMPTY, ['or', 'tov'], now - 2 * 86_400_000), 1, now), 'elohim', now);
     expect(screens(state)).toEqual(['review', 'elohim']);
     const [review] = vocabNext(state, {}, now);
     expect(review.title).toBe('Review 2 words');
@@ -372,7 +412,7 @@ describe("what's next in Vocab", () => {
   });
 
   it('leaves out transliteration for someone who reads without it', () => {
-    const state = collect(finishVerse(EMPTY, 1, now), 'elohim');
+    const state = collect(finishVerse(EMPTY, 1, now), 'elohim', now);
     expect(vocabNext(state, {}, now)[0].word?.translit).toBe('elohim');
     expect(vocabNext(state, { [READS_AFTER]: true }, now)[0].word?.translit).toBeUndefined();
   });
@@ -404,11 +444,6 @@ describe('verse of the day: the days', () => {
     expect(dayAfter(all, READY_DAYS)).toBeNull();
   });
 
-  it("only counts today's day as done, not another opened to check it", () => {
-    expect(finishVerse(EMPTY, 5, now)).toBe(EMPTY);
-    expect(finishVerse(EMPTY, 1, now).verses).toHaveLength(1);
-  });
-
   it('has its days in order, each with a word lesson', () => {
     expect(DAYS.map((d) => d.day)).toEqual(DAYS.map((_, i) => i + 1));
     expect(DAY_ONE).toBe(DAYS[0]);
@@ -433,5 +468,31 @@ describe('verse of the day: the days', () => {
     expect(translits('Psalm 19:2')).toBe("hashamayim mesaperim kevod el uma'ase yadav magid harakia");
     expect(translits('Psalm 34:9')).toBe("ta'amu ure'u ki tov adonay ashre hagever yeẖese bo");
     expect(translits('Deuteronomy 6:5')).toBe("ve'ahavta et adonay elohekha bekhol levavekha uvekhol nafshekha uvekhol me'odekha");
+  });
+});
+
+describe('vocab: verse days', () => {
+  const day = (d: number) => new Date(2026, 11, d, 10).getTime();
+
+  it('starts at day 1, and moves on a day on each new calendar day after one is done', () => {
+    expect(verseToday(EMPTY, day(1))).toEqual({ day: 1, done: false });
+    const one = finishVerse(EMPTY, 1, day(1));
+    expect(one.verseDays['1']).toEqual({ at: day(1), on: '2026-12-01' });
+    expect(verseToday(one, day(1) + 3_600_000)).toEqual({ day: 1, done: true });
+    expect(verseToday(one, day(2))).toEqual({ day: 2, done: false });
+  });
+
+  it("doesn't skip a day that was missed", () => {
+    const one = finishVerse(EMPTY, 1, day(1));
+    expect(verseToday(one, day(5))).toEqual({ day: 2, done: false });
+    const two = finishVerse(one, 2, day(5));
+    expect(verseToday(two, day(5))).toEqual({ day: 2, done: true });
+    expect(verseToday(two, day(6))).toEqual({ day: 3, done: false });
+  });
+
+  it("goes by the dev tools' clock", () => {
+    const one = finishVerse(EMPTY, 1, day(1));
+    expect(verseToday({ ...one, daysAhead: 1 }, day(1))).toEqual({ day: 2, done: false });
+    expect(finishVerse({ ...one, daysAhead: 1 }, 2, day(1)).verseDays['2'].on).toBe('2026-12-02');
   });
 });

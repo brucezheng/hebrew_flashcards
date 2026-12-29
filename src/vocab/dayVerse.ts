@@ -84,6 +84,13 @@ const WORD_GAP_MS = 150;
 const SILENT_GAP_MS = 700;
 
 /**
+ * How long the recording gets to start moving before the words are said without
+ * it. Offline, or on a slow connection, it can sit loading without ever failing,
+ * which would leave day 1, which can't be left, with nothing to go on.
+ */
+export const RECORDING_START_MS = 4000;
+
+/**
  * Say the line, `onWord` getting the index of the word being said, then null once
  * it's over: from the whole verse's recording, stopped where the line ends, if it
  * has one with its word times that plays, or else its words one after another.
@@ -95,10 +102,35 @@ export function sayLine(line: Phrase, whole: Phrase, onWord: (index: number | nu
   const stop = stopAt(whole, count);
   const timed = STARTS.has(nfc(text)) && (count === whole.words.length || stop !== null);
   if (!speaker.hasFile(text) || !timed) return sayWords(line, onWord);
+  /** Whether the recording has got going, and whether this run of it is over (ended, stopped, or given up on). */
+  let moving = false;
+  let over = false;
+  const instead = () => {
+    if (over) return;
+    over = true;
+    clearTimeout(waiting);
+    // Offline, each word's own recording fails as the verse's did, at once: with no voice to say them instead, they'd flash by.
+    if (speaker.hasVoice) sayWords(line, onWord);
+    else sayQuietly(line, onWord);
+  };
+  const waiting = setTimeout(() => {
+    if (moving || over) return;
+    // Over first, so the end that stopping it brings isn't taken for the verse ending.
+    over = true;
+    speaker.stop();
+    // Not each word's own recording, which a connection this slow would leave loading too.
+    sayQuietly(line, onWord);
+  }, RECORDING_START_MS);
   speaker.speakTimed(
     text,
     (seconds) => {
-      if (seconds === null) return onWord(null);
+      if (over) return;
+      if (seconds === null) {
+        over = true;
+        clearTimeout(waiting);
+        return onWord(null);
+      }
+      if (seconds > 0) moving = true;
       if (stop !== null && seconds >= stop) {
         onWord(count - 1);
         return void speaker.stop();
@@ -106,8 +138,17 @@ export function sayLine(line: Phrase, whole: Phrase, onWord: (index: number | nu
       const at = verseWordAt(text, seconds);
       onWord(at === null ? null : Math.min(at, count - 1));
     },
-    () => sayWords(line, onWord),
+    instead,
   );
+}
+
+/** The words go by on their own, with no sound, a word every SILENT_GAP_MS. */
+function sayQuietly(line: Phrase, onWord: (index: number | null) => void): void {
+  const step = (i: number) => {
+    onWord(i < line.words.length ? i : null);
+    if (i < line.words.length) setTimeout(() => step(i + 1), SILENT_GAP_MS);
+  };
+  step(0);
 }
 
 function sayWords(line: Phrase, onWord: (index: number | null) => void): void {
