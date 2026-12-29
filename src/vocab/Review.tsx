@@ -93,7 +93,7 @@ export function Review({ state, queue, practice = false, reading, autoPlay, onRe
         <h3>{words.length === 1 ? text(`${did}-one`) : text(did).replace('{n}', countWord(words.length))}</h3>
         <WordGrid>
           {words.map((w) => (
-            <WordTile key={w} word={wordById(w)!} level={levelOf(state, w)} due={whenDue(state, w, Date.now())} meaning onLesson={lessonOf(w)} />
+            <WordTile key={w} word={wordById(w)!} level={levelOf(state, w)} due={state.words[w] && whenDue(state, w, Date.now())} meaning onLesson={lessonOf(w)} />
           ))}
         </WordGrid>
       </section>
