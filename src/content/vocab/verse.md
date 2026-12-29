@@ -36,9 +36,9 @@ Play again
 
 Next
 
-## look-closer
+## hint
 
-Look closer
+Press + to collect this word
 
 ## todays-word
 
