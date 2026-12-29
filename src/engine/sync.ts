@@ -3,8 +3,10 @@
 // newer side wins; so does each practice record (with its reading totals: the
 // newer record has every round the older one has).
 // A lesson finished on either side counts as finished, the higher onboarding
-// version wins, and the session logs merge into one (see mergeSessions).
+// version wins, and the session logs merge into one (see mergeSessions). The
+// Bible reader keeps each verse's higher count of reads (mergeReads).
 
+import { mergeReads, missingReads, parseReads, type ReaderReads } from './bibleReader';
 import {
   DEFAULT_SETTINGS,
   type LessonProgress,
@@ -28,6 +30,8 @@ export interface RemoteState {
   lessons?: LessonProgress;
   /** Absent until a practice round has been synced. */
   practice?: PracticeProgress;
+  /** Absent until a round of the Bible reader has been synced. */
+  reader?: ReaderReads;
   /** Absent until onboarding has been synced. */
   onboarding?: OnboardingRecord;
   settings?: Settings;
@@ -59,15 +63,17 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
       practice[id] = r;
     }
   }
+  const reader = mergeReads(local.reader, remote.reader ?? {});
   const remoteOnboardingNewer = !!remote.onboarding && remote.onboarding.version > (local.onboarding?.version ?? 0);
   const remoteSettingsNewer = !!remote.settings && (remote.settingsUpdatedAt ?? 0) > local.settingsUpdatedAt;
   const sessions = mergeSessions(mergeSessions(local.sessions, remote.sessions ?? {}), legacySessions(remote.streak ?? null));
   const sessionsChanged = sessions !== local.sessions;
-  if (!lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer && !sessionsChanged) return local;
+  if (!lessons && !practice && reader === local.reader && !remoteOnboardingNewer && !remoteSettingsNewer && !sessionsChanged) return local;
   return {
     onboarding: remoteOnboardingNewer ? remote.onboarding! : local.onboarding,
     lessons: lessons ?? local.lessons,
     practice: practice ?? local.practice,
+    reader,
     settings: remoteSettingsNewer ? { ...DEFAULT_SETTINGS, ...remote.settings } : local.settings,
     settingsUpdatedAt: remoteSettingsNewer ? remote.settingsUpdatedAt! : local.settingsUpdatedAt,
     sessions,
@@ -92,12 +98,14 @@ export function localChanges(local: SavedState, remote: RemoteState): RemoteStat
       anyPractice = true;
     }
   }
+  const reader = missingReads(local.reader, remote.reader ?? {});
   const onboardingNewer = !!local.onboarding && local.onboarding.version > (remote.onboarding?.version ?? 0);
   const settingsNewer = local.settingsUpdatedAt > (remote.settingsUpdatedAt ?? 0);
-  if (!anyLessons && !anyPractice && !onboardingNewer && !settingsNewer) return null;
+  if (!anyLessons && !anyPractice && !reader && !onboardingNewer && !settingsNewer) return null;
   const changes: RemoteState = {};
   if (anyLessons) changes.lessons = lessons;
   if (anyPractice) changes.practice = practice;
+  if (reader) changes.reader = reader;
   if (onboardingNewer) changes.onboarding = local.onboarding!;
   if (settingsNewer) Object.assign(changes, { settings: local.settings, settingsUpdatedAt: local.settingsUpdatedAt });
   return changes;
@@ -145,6 +153,7 @@ export function parseRemote(data: unknown): RemoteState {
     }
     out.practice = practice;
   }
+  if (typeof d.reader === 'object' && d.reader !== null) out.reader = parseReads(d.reader);
   const o = d.onboarding as Partial<OnboardingRecord> | undefined;
   if (typeof o?.version === 'number' && typeof o.at === 'number') out.onboarding = { version: o.version, at: o.at };
   if (typeof d.settings === 'object' && d.settings !== null && typeof d.settingsUpdatedAt === 'number') {

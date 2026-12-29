@@ -9,6 +9,14 @@ import { Home } from './components/Home';
 import { LessonScreen } from './components/LessonScreen';
 import { LockedLesson } from './components/LockedLesson';
 import { PracticeScreen } from './components/PracticeScreen';
+import { ReaderBooks } from './components/reader/ReaderBooks';
+import { ReaderCard } from './components/reader/ReaderCard';
+import { ReaderMap } from './components/reader/ReaderMap';
+import { ReaderNotOpen, ReaderRound } from './components/reader/ReaderRound';
+import { ReaderSection } from './components/reader/ReaderSection';
+import { ReaderTabNews } from './components/reader/ReaderTab';
+import { sectionTitle } from './components/reader/parts';
+import { useReader } from './components/reader/useReader';
 import { SectionNav } from './components/SectionNav';
 import { SettingsMenu } from './components/Settings';
 import { SignInScreen } from './components/SignInScreen';
@@ -21,8 +29,12 @@ import { StreakPage } from './components/StreakPage';
 import { entryState, goBack, Link, RouterProvider, useRouter, whenSettled } from './router/router';
 import { resolveRoute, routePath, type Known, type Route } from './router/routes';
 import { courseLetters, vowels } from './data/alphabet';
+import { BIBLE_BOOKS } from './data/bibleBooks';
+import { sectionsOf } from './data/bibleSections';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
+import { addReads, isPrepared, READER_ID, READER_REQUIRES, readerSessionId, readerVerses, sectionBySlug, sectionSlug, type BibleBook } from './engine/bibleReader';
+import { isReaderDotOff, turnOffReaderDot } from './engine/readerNews';
 import { buildCourse, chooseSection, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
 import { addReading, type Reading } from './engine/words';
 import { readingTogether } from './engine/phraseReading';
@@ -42,6 +54,14 @@ const VocabApp =
 const VerseCard =
   import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./prototypes/vocab/VerseCard')) : null;
 
+/** The reader's address for a book, or for the section a verse is in (Known.bibleSection). */
+function bibleSection(bookId: string, verse?: string): string | undefined {
+  const book = BIBLE_BOOKS.find((b) => b.id === bookId && b.open);
+  if (!book || verse === undefined) return book && '';
+  const section = sectionBySlug(book, sectionsOf(book.id), verse);
+  return section && sectionSlug(book, section);
+}
+
 export function App() {
   const sections = useMemo(() => buildCourse(course, courseLetters, vowels), []);
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
@@ -50,7 +70,7 @@ export function App() {
   useEffect(() => saveSectionChoices(sectionChoices), [sectionChoices]);
   const known = useMemo<Known>(() => {
     const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
-    return { lessonPages: (id) => lessonPages.get(id), vocab: !!VocabApp };
+    return { lessonPages: (id) => lessonPages.get(id), vocab: !!VocabApp, bibleSection };
   }, [allLessons]);
   const router = useRouter(known);
   const { route, navigate, up } = router;
@@ -75,8 +95,13 @@ export function App() {
   const today = dayKey(now);
   const days = useMemo(() => dayCounts(saved.sessions), [saved.sessions]);
   const streak = useMemo(() => deriveStreak(days, today), [days, today]);
-  // What the reading practices have read between them: their verses, words and letters read are shared.
-  const together = useMemo(() => readingTogether(allLessons, practice), [allLessons, practice]);
+  // What the reading practices and the Bible reader have read between them: their verses, words and letters read are shared.
+  const together = useMemo(() => {
+    const read = readingTogether(allLessons, practice);
+    const own = practice[READER_ID]?.reading;
+    return { verses: read.verses + readerVerses(saved.reader), words: read.words + (own?.words ?? 0), letters: read.letters + (own?.letters ?? 0) };
+  }, [allLessons, practice, saved.reader]);
+  const reader = useReader(allLessons, saved);
 
   const savedRef = useRef(saved);
   savedRef.current = saved;
@@ -224,6 +249,16 @@ export function App() {
     return { event, before: was };
   };
 
+  /** A round of the Bible reader is over: count a read of each of its verses, and its reading, and log it. Returns how it changed the streak. */
+  const finishReaderRound = (book: BibleBook, verses: number[], reading: Reading): StreakChange => {
+    setSaved((s) => {
+      const before = s.practice[READER_ID];
+      const record = { rounds: (before?.rounds ?? 0) + 1, missed: [], updatedAt: Date.now(), reading: addReading(before?.reading, reading) };
+      return { ...s, reader: addReads(s.reader, book, verses), practice: { ...s.practice, [READER_ID]: record } };
+    });
+    return recordSession(readerSessionId(book), 'round', { durationMs: reading.ms, words: reading.words });
+  };
+
   /** Open a lesson. Opening the one that's showing starts it again from its intro. */
   const openLesson = (lessonId: string) => {
     const again = route.name === 'lesson' && route.lessonId === lessonId;
@@ -267,6 +302,20 @@ export function App() {
   // Home's practice, at the top of Practice; when Home has none, the furthest one unlocked.
   const recommendedPractice = homePractice ?? practices.at(-1);
 
+  // The Bible reader opens once the last reading practice is complete.
+  const readerOpen = unlockAll || !!lessons[READER_REQUIRES];
+  const bible = route.name === 'bible' ? route : null;
+  const bibleBook = bible?.book === undefined ? undefined : BIBLE_BOOKS.find((b) => b.id === bible.book);
+  const bibleAt = bibleBook && bible?.section !== undefined ? sectionBySlug(bibleBook, sectionsOf(bibleBook.id), bible.section) : undefined;
+  // Practice wears a dot while the reader is new, until Practice, or the reader itself, is opened.
+  const inPractice = route.name === 'practice' || route.name === 'bible';
+  const [dotOff, setDotOff] = useState(isReaderDotOff);
+  useEffect(() => {
+    if (dotOff || !readerOpen || !inPractice) return;
+    turnOffReaderDot();
+    setDotOff(true);
+  }, [dotOff, readerOpen, inPractice]);
+
   // The tab's title names the screen, for the history menu and bookmarks.
   const appName = ui('app.name').text.trim();
   const screenTitle =
@@ -276,6 +325,10 @@ export function App() {
         ? ui('nav.lessons').text.trim()
         : route.name === 'practice'
           ? ui('title.practice').text.trim()
+          : route.name === 'bible'
+          ? bibleBook && bibleAt
+            ? `${sectionTitle(bibleAt)} · ${bibleBook.name}`
+            : (bibleBook?.name ?? ui('reader.title').text.trim())
           : route.name === 'vocab'
           ? ui('title.vocab').text.trim()
           : route.name === 'streak'
@@ -308,7 +361,7 @@ export function App() {
             </span>{' '}
             <span className="brand-text">{appName}</span>
           </Link>
-          <SectionNav route={route} vocab={!!VocabApp} practice={practices.length > 0} />
+          <SectionNav route={route} vocab={!!VocabApp} practice={practices.length > 0} practiceNews={readerOpen && !dotOff && !inPractice ? <ReaderTabNews page={routePath(route)} /> : undefined} />
           <div className="top-actions">
             <StreakBadge state={streak} flares={flares} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
@@ -367,6 +420,30 @@ export function App() {
               done={lessons}
               rounds={practice}
               together={together}
+              reader={readerOpen ? <ReaderCard reader={reader} /> : undefined}
+            />
+          )}
+
+          {bible && !readerOpen && <ReaderNotOpen />}
+          {bible && readerOpen && !bibleBook && <ReaderBooks reader={reader} />}
+          {bible && readerOpen && bibleBook && !bibleAt && <ReaderMap key={bibleBook.id} book={bibleBook} reader={reader} />}
+          {bible?.section !== undefined && readerOpen && bibleBook && bibleAt && (!bible.read || !isPrepared(bibleBook, bibleAt, reader.bank)) && (
+            <ReaderSection key={routePath(bible)} book={bibleBook} section={bibleAt} slug={bible.section} reader={reader} />
+          )}
+          {bible?.read && readerOpen && bibleBook && bibleAt && isPrepared(bibleBook, bibleAt, reader.bank) && (
+            <ReaderRound
+              key={`${routePath(bible)}#${run}`}
+              book={bibleBook}
+              section={bibleAt}
+              reader={reader}
+              record={practice[READER_ID]}
+              lesson={allLessons.find((l) => l.id === READER_REQUIRES)!}
+              together={together}
+              streak={streak}
+              onRound={finishReaderRound}
+              // In place of the round just read, so Back goes to where reading started.
+              onNext={(to) => navigate(to, { replace: true, state: { run: run + 1 } })}
+              onExit={exit}
             />
           )}
 

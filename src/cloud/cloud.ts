@@ -11,6 +11,7 @@
 // Firebase is only loaded (as a separate chunk) when VITE_FIREBASE_* is set.
 
 import type { SavedState } from '../engine/storage';
+import { mergeReads } from '../engine/bibleReader';
 import { isMonth, parseSessions, type SessionLog } from '../engine/sessions';
 import { localChanges, parseRemote, sessionChanges, type RemoteState } from '../engine/sync';
 
@@ -222,9 +223,10 @@ export class Cloud {
       // Count these as written so a second push before the echo doesn't resend them.
       if (changes.lessons) this.remote.lessons = { ...this.remote.lessons, ...changes.lessons };
       if (changes.practice) this.remote.practice = { ...this.remote.practice, ...changes.practice };
+      if (changes.reader) this.remote.reader = mergeReads(this.remote.reader ?? {}, changes.reader);
       if (changes.onboarding) this.remote.onboarding = changes.onboarding;
       if (changes.settings) Object.assign(this.remote, { settings: changes.settings, settingsUpdatedAt: changes.settingsUpdatedAt });
-      // merge: true merges the lessons and practice maps key by key, so other entries are untouched.
+      // merge: true merges the lessons, practice and reader maps key by key, so other entries are untouched.
       this.write(user, firestore.doc(db, 'users', user.uid), { ...changes, updatedAt: firestore.serverTimestamp() });
     }
     for (const [month, added] of Object.entries(sessions ?? {})) {

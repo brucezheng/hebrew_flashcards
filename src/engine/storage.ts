@@ -1,6 +1,7 @@
 // Progress and settings in localStorage. All access is guarded: storage can be
 // unavailable (private mode, blocked site data) and the app must still work.
 
+import { parseReads, type ReaderReads } from './bibleReader';
 import { legacySessions, mergeSessions, parseSessions, type SessionLog } from './sessions';
 import { parseStreak } from './streak';
 import type { ReadingTotals } from './words';
@@ -60,6 +61,8 @@ export interface SavedState {
   lessons: LessonProgress;
   /** Lesson ID → rounds of practice done, for lessons meant to be repeated. */
   practice: PracticeProgress;
+  /** The Bible reader: how many times each verse has been read in it. */
+  reader: ReaderReads;
   /** Null until they've been through onboarding. */
   onboarding: OnboardingRecord | null;
   settings: Settings;
@@ -86,6 +89,7 @@ export function loadState(): SavedState {
       return {
         lessons: parsed.lessons ?? {},
         practice: parsed.practice ?? {},
+        reader: parseReads(parsed.reader),
         onboarding: parsed.onboarding ?? null,
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
@@ -96,7 +100,7 @@ export function loadState(): SavedState {
   } catch {
     // fall through to defaults
   }
-  return { lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: loadSessions() };
+  return { lessons: {}, practice: {}, reader: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: loadSessions() };
 }
 
 /** The log as last saved, so an unchanged log isn't written again. */

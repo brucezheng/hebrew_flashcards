@@ -664,6 +664,230 @@ You can repeat this as much as you want. My recommendation is to keep practicing
 
 Get farther in the class to unlock more practice sessions.
 
+## reader.title
+
+Bible reader
+
+## reader.unlocked
+
+You know how to read Hebrew now! Not necessarily understand it, but know what sounds the words make. That means you can now explore **the Bible reader**, in the practice tab!
+
+## reader.not-open
+
+The Bible reader opens once you've finished **Reading Practice: Psalms 1 and 2**. It'll be waiting for you here.
+
+## reader.new-title
+
+New: the Bible reader
+
+## reader.new-practice
+
+Now you're ready to tackle the entire Bible! A big milestone!
+
+You won't graduate from this practice. As you continue to learn more words and grammar, the practice will evolve.
+
+## reader.new-section
+
+Now you have the ability to read any part of the Bible! A big milestone!
+
+You won't graduate from this practice. As you continue to learn more words and grammar, the practice will evolve.
+
+## reader.got-it
+
+Got it
+
+## reader.section-count
+
+{n} sections
+
+## reader.read-share
+
+{percent}% read
+
+## reader.next
+
+Next up: {ref}
+
+## reader.all-books
+
+All 24 books
+
+## reader.books-intro
+
+The Hebrew Bible, in its Hebrew order. Each rectangle is a section, as wide as it is long. Genesis and Psalms are open, and the rest are on their way.
+
+## reader.torah
+
+Torah
+
+## reader.torah-note
+
+Law
+
+## reader.neviim
+
+Nevi'im
+
+## reader.neviim-note
+
+Prophets
+
+## reader.ketuvim
+
+Ketuvim
+
+## reader.ketuvim-note
+
+Writings
+
+## reader.soon
+
+Soon
+
+## reader.verses-read
+
+{n} verses read
+
+## reader.verses-read-one
+
+1 verse read
+
+## reader.part
+
+Part {n}
+
+## reader.piece
+
+{title} · {n} of {of}
+
+## reader.verse-count
+
+{n} verses
+
+## reader.verse-count-one
+
+1 verse
+
+## reader.unread
+
+Not read yet
+
+## reader.read-once
+
+Read once
+
+## reader.read-times
+
+Read {n} times
+
+## reader.through
+
+{n} / {total} verses
+
+## reader.play
+
+Play
+
+## reader.show-english
+
+Show English
+
+## reader.hide-english
+
+Hide English
+
+## reader.loading
+
+Opening the text…
+
+## reader.load-failed
+
+The text didn't load. Check your connection, then reload the page to try again.
+
+## reader.foot-unread
+
+**Not read yet.** {rounds}
+
+## reader.foot-once
+
+**Read once.** {rounds}
+
+## reader.foot-times
+
+**Read {n} times.** {rounds}
+
+## reader.foot-through
+
+**{n} / {total} verses so far.** {rounds}
+
+## reader.rounds
+
+About {n} rounds. Stop anytime.
+
+## reader.rounds-one
+
+About one round.
+
+## reader.read-this
+
+Read this
+
+## reader.keep-reading
+
+Keep reading
+
+## reader.read-again
+
+Read it again
+
+## reader.coming-soon
+
+**Coming soon for reading practice.** We're still recording this one and writing its English, a word at a time. The Hebrew's all here, though, so have a look around.
+
+## reader.back-to-map
+
+Back to the map
+
+## reader.round-done
+
+Round done
+
+## reader.section-done
+
+You read the whole section!
+
+## reader.round-read
+
+You read {ref}.
+
+## reader.on-the-map
+
+On the map
+
+## reader.filled-in
+
+{book} just filled in a little more.
+
+## reader.whats-next
+
+What's next
+
+## reader.next-round
+
+Next round
+
+## reader.pick-another
+
+Pick another section
+
+## reader.pick-another-note
+
+Have a look at what else is on the map.
+
+## reader.open-map
+
+Open the map
+
 ## practice.none
 
 Nothing to practice yet. Practice opens up as you go through the lessons, so keep going and it'll be waiting for you here.
