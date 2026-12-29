@@ -1,4 +1,4 @@
-The words on the vocab prototype's screens (src/prototypes/vocab/). Only `npm run dev` and the PR previews have them.
+The words on the vocab prototype's screens (src/vocab/). Only `npm run dev` and the PR previews have them.
 
 ## your-words
 

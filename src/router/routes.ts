@@ -4,7 +4,7 @@
 //   /                               Home: the next lesson and practice (sign-in, when signed out)
 //   /lessons                        The course: every lesson, by section
 //   /vocab                          Vocab: the learner's words, and their word lessons and reviews (dev tools only, for now)
-//   /vocab/:screen…                 One of its screens: a word lesson's parts, a review (src/prototypes/vocab/VocabApp.tsx)
+//   /vocab/:screen…                 One of its screens: a word lesson's parts, a review (src/vocab/VocabApp.tsx)
 //   /practice                       Practice: the practices the learner has unlocked
 //   /streak                         The streak: today's fire, the longest streak, recent weeks. From the streak flame.
 //   /lessons/:lessonId              A lesson's intro (page 1)

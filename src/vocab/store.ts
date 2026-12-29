@@ -2,8 +2,8 @@
 // their real progress, so nothing here touches it (finishing something does count toward their streak: VocabApp.tsx). `daysAhead` is the prototype's clock: how many
 // days "Skip ahead a day" has moved it on, to try a review without waiting.
 
-import type { CardState, Progress } from '../../engine/srs';
-import { dayKey } from '../../engine/streak';
+import type { CardState, Progress } from '../engine/srs';
+import { dayKey } from '../engine/streak';
 
 export const STORE_KEY = 'hebrew-flashcards:prototype-vocab';
 

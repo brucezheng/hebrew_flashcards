@@ -34,18 +34,18 @@ import type { SessionDetails } from './components/LessonScreen';
 import { WhatsNext, type RenderWhatsNext } from './components/WhatsNext';
 import { whatsNext, type VocabNext } from './engine/whatsNext';
 
-// The Vocab tab (src/prototypes/vocab/), in `npm run dev` and the PR previews
-// only while it's a prototype. Written out here rather than imported (DEV_TOOLS
+// The Vocab tab (src/vocab/), in `npm run dev` and the PR previews
+// only until it launches. Written out here rather than imported (DEV_TOOLS
 // in DevChips.tsx), so the build can see it's false in production and leave
 // Vocab out of the bundle altogether, as main.tsx does for the lesson review.
 const VocabApp =
-  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./prototypes/vocab/VocabApp')) : null;
+  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./vocab/VocabApp')) : null;
 /** What there is to do in Vocab, for What's next at the end of a lesson or practice. */
 const loadVocabNext =
-  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? () => import('./prototypes/vocab/next') : null;
+  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? () => import('./vocab/next') : null;
 /** The verse of the day's card on Home, which opens it (at /vocab/verse). In the same builds only. */
 const VerseCard =
-  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./prototypes/vocab/VerseCard')) : null;
+  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./vocab/VerseCard')) : null;
 
 export function App() {
   const sections = useMemo(() => buildCourse(course, courseLetters, vowels), []);

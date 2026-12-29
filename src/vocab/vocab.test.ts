@@ -1,30 +1,30 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import manifest from '../../../public/audio/manifest.json';
-import { PHRASE_VERSES } from '../../data/phrases';
-import { nfc, stripPoints } from '../../engine/hebrew';
-import { asInText, verseText as textOf } from '../../engine/phraseReading';
-import { parseTrueFalse } from '../../engine/quiz';
-import { isRight } from '../../engine/words';
-import { protoCopy, protoCopyIf } from './copy';
+import manifest from '../../public/audio/manifest.json';
+import { PHRASE_VERSES } from '../data/phrases';
+import { nfc, stripPoints } from '../engine/hebrew';
+import { asInText, verseText as textOf } from '../engine/phraseReading';
+import { parseTrueFalse } from '../engine/quiz';
+import { isRight } from '../engine/words';
+import { vocabCopy, vocabCopyIf } from './copy';
 import { stepsOf } from './RoleSteps';
-import { lessonsIn, buildCourse } from '../../engine/lessons';
-import { courseLetters, vowels } from '../../data/alphabet';
-import { course } from '../../data/course';
+import { lessonsIn, buildCourse } from '../engine/lessons';
+import { courseLetters, vowels } from '../data/alphabet';
+import { course } from '../data/course';
 import { vocabNext } from './next';
 import { clock, collect, companyFor, dueWords, EMPTY, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue, type VocabState } from './store';
 import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
-import { verseWordAt } from '../../audio/verseTimes';
+import { verseWordAt } from '../audio/verseTimes';
 import { choiceById, formsInVerse, LESSONS, lessonFor, nextLesson, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
-import { VOCAB_WORDS } from '../../data/vocabWords';
+import { VOCAB_WORDS } from '../data/vocabWords';
 import { dayVerse, DAY_ONE, sayLine, stopAt } from './dayVerse';
-import { speaker } from '../../audio/speaker';
-import verseTimes from '../../data/verseTimes.json';
+import { speaker } from '../audio/speaker';
+import verseTimes from '../data/verseTimes.json';
 
 const NOW = new Date(2026, 11, 27, 11).getTime();
 const later = (state: typeof EMPTY, days: number) => ({ ...state, daysAhead: state.daysAhead + days });
 
-describe('vocab prototype: words', () => {
+describe('vocab: words', () => {
   it('has a recording for everything it plays', () => {
     const recorded = new Set(Object.keys(manifest).map(nfc));
     for (const text of [...WORDS, ...OTHER_WORDS].map((w) => w.hebrew).concat(WORDS.map((w) => verseText(w.verse)))) expect(recorded.has(nfc(text)), text).toBe(true);
@@ -40,7 +40,7 @@ describe('vocab prototype: words', () => {
   });
 
   it.each(LESSONS.map((l) => [l.word.id, l] as const))('asks only questions with one answer in the %s lesson', (id, lesson) => {
-    const quiz = parseTrueFalse(protoCopy(id, 'Quiz').text);
+    const quiz = parseTrueFalse(vocabCopy(id, 'Quiz').text);
     expect(quiz.length).toBeGreaterThanOrEqual(2);
     for (const q of lesson.questions) {
       expect(q.word).toBe(id);
@@ -68,11 +68,11 @@ describe('vocab prototype: words', () => {
   });
 
   it.each(LESSONS.map((l) => [l.word.id, l] as const))('has the copy the %s lesson shows', (id, lesson) => {
-    for (const section of ['Card note', 'Memory hook']) expect(protoCopy(id, section).text.trim()).toBeTruthy();
-    for (const section of ['Video description', 'Video credit', 'Video about']) expect(!!protoCopyIf(id, section), section).toBe(!!lesson.video);
+    for (const section of ['Card note', 'Memory hook']) expect(vocabCopy(id, section).text.trim()).toBeTruthy();
+    for (const section of ['Video description', 'Video credit', 'Video about']) expect(!!vocabCopyIf(id, section), section).toBe(!!lesson.video);
     // A word with no English of its own can't be asked for by its meaning.
     const own = lesson.word.verse.words.filter((w) => formsInVerse(lesson.word).includes(w.hebrew));
-    if (own.every((w) => !w.meaning)) expect(protoCopyIf(id, 'Find it')).toBeDefined();
+    if (own.every((w) => !w.meaning)) expect(vocabCopyIf(id, 'Find it')).toBeDefined();
   });
 
   it('offers the lesson on a word just collected, then the first one not learned', () => {
@@ -84,7 +84,7 @@ describe('vocab prototype: words', () => {
   });
 });
 
-describe('vocab prototype: verses', () => {
+describe('vocab: verses', () => {
   const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-genesis-1')!;
   const translitOf = new Map((lesson as { words: { word: string; translit: string }[] }).words.map((w) => [asInText(w.word), w.translit]));
 
@@ -104,7 +104,7 @@ describe('vocab prototype: verses', () => {
   });
 });
 
-describe('vocab prototype: lesson pages', () => {
+describe('vocab: lesson pages', () => {
   const lesson = lessonsIn(buildCourse(course, courseLetters, vowels)).find((l) => l.id === 'reading-genesis-1')!;
   const translitOf = new Map((lesson as { words: { word: string; translit: string }[] }).words.map((w) => [asInText(w.word), w.translit]));
   const paged = LESSONS.filter((l) => l.page);
@@ -117,12 +117,12 @@ describe('vocab prototype: lesson pages', () => {
   it.each(paged.map((l) => [l.word.id, l] as const))('shows %s in phrases as their verses have them, and has the copy it asks for', (id, l) => {
     for (const block of l.page!) {
       if ('copy' in block) {
-        expect(protoCopy(id, block.copy).text.trim(), block.copy).toBeTruthy();
+        expect(vocabCopy(id, block.copy).text.trim(), block.copy).toBeTruthy();
         continue;
       }
       if ('englishSteps' in block) {
         // Plain, then the verb, the subject and the object, then swapped round.
-        expect(stepsOf(protoCopy(id, block.englishSteps))).toHaveLength(5);
+        expect(stepsOf(vocabCopy(id, block.englishSteps))).toHaveLength(5);
         continue;
       }
       const { reference, words, english } = block.phrase;
@@ -137,13 +137,13 @@ describe('vocab prototype: lesson pages', () => {
       for (const w of words.filter((w) => w.role === 'marker')) expect(stripPoints(w.hebrew).endsWith('את')).toBe(true);
       // Stepped through: plain, then a step for each part.
       // A step for each role, after one with none picked out, unless it says what each step picks out; then that ends with them all.
-      if (block.steps) expect(stepsOf(protoCopy(id, block.steps))).toHaveLength(block.reveal?.length ?? new Set(words.map((w) => w.role).filter(Boolean)).size + 1);
+      if (block.steps) expect(stepsOf(vocabCopy(id, block.steps))).toHaveLength(block.reveal?.length ?? new Set(words.map((w) => w.role).filter(Boolean)).size + 1);
       if (block.reveal) expect(new Set(block.reveal.at(-1))).toEqual(new Set(words.map((w) => w.role).filter(Boolean)));
     }
   });
 });
 
-describe('vocab prototype: transliteration', () => {
+describe('vocab: transliteration', () => {
   it('shows until Full Sight Reading is done, by their own progress or the stage chosen', () => {
     expect(lessonsIn(buildCourse(course, courseLetters, vowels)).map((l) => l.id)).toContain(READS_AFTER);
     const done = { [READS_AFTER]: { completedAt: NOW } };
@@ -153,7 +153,7 @@ describe('vocab prototype: transliteration', () => {
   });
 });
 
-describe('vocab prototype: reading', () => {
+describe('vocab: reading', () => {
   it('asks for letters once Sight Reading Letters is done, and the whole word after Full Sight Reading', () => {
     expect(lessonsIn(buildCourse(course, courseLetters, vowels)).map((l) => l.id)).toContain(LETTERS_AFTER);
     const letters = { [LETTERS_AFTER]: { completedAt: NOW } };
@@ -175,7 +175,7 @@ describe('vocab prototype: reading', () => {
   });
 });
 
-describe('vocab prototype: levels', () => {
+describe('vocab: levels', () => {
   it('go from new to learning, familiar at a 7-day wait and known at a 30-day one', () => {
     expect(levelOf(EMPTY, 'elohim')).toBe('new');
     let s = learn(EMPTY, ['elohim'], NOW);
@@ -184,11 +184,11 @@ describe('vocab prototype: levels', () => {
     expect(seen).toEqual(['learning', 'learning', 'familiar', 'familiar', 'known', 'known', 'known']);
     // A sticky word is still being learned.
     expect(levelOf(reviewed(learn(EMPTY, ['elohim'], NOW), 'elohim', 2, NOW), 'elohim')).toBe('learning');
-    for (const l of LEVELS) expect(protoCopy('vocab', `level-${l}`).text).toBeTruthy();
+    for (const l of LEVELS) expect(vocabCopy('vocab', `level-${l}`).text).toBeTruthy();
   });
 });
 
-describe('vocab prototype: review', () => {
+describe('vocab: review', () => {
   it('brings a learned word back tomorrow, then further apart', () => {
     let s = learn(EMPTY, ['elohim'], NOW);
     expect(dueWords(s, NOW)).toEqual([]);
@@ -253,7 +253,7 @@ describe('vocab prototype: review', () => {
   });
 });
 
-describe('vocab prototype: verse of the day', () => {
+describe('vocab: verse of the day', () => {
   const { line, whole } = dayVerse(DAY_ONE);
   /** A day can have just the first half of its verse, played from the whole verse's recording. */
   const half = dayVerse({ ...DAY_ONE, part: 'first-half' }).line;
@@ -327,7 +327,7 @@ describe('vocab prototype: verse of the day', () => {
   });
 });
 
-describe('vocab prototype: collecting a word', () => {
+describe('vocab: collecting a word', () => {
   it('only collects it: nothing is learned or due until its lesson', () => {
     const state = collect(EMPTY, 'elohim');
     expect(state.collected).toEqual(['elohim']);

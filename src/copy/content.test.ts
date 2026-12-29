@@ -23,8 +23,8 @@ import { renderMarkdown } from './render';
 import { letterTable, readingsOf } from '../engine/words';
 
 const nfc = (s: string) => s.normalize('NFC');
-// The app's copy: the prototypes load their own (src/prototypes/vocab/copy.ts).
-const contentFiles = Object.keys(import.meta.glob(['../content/**/*.md', '!../content/prototypes/**'])).map((p) => p.replace('../content/', ''));
+// The app's copy: Vocab loads its own (src/vocab/copy.ts).
+const contentFiles = Object.keys(import.meta.glob(['../content/**/*.md', '!../content/vocab/**'])).map((p) => p.replace('../content/', ''));
 
 describe('content files', () => {
   it('have every sentence the interface asks for', () => {

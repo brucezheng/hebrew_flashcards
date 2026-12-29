@@ -1,6 +1,6 @@
 // Vocab, the app's Vocab tab: a word lesson (a video, the word's card, a few
-// questions), then a review that brings the word back later. Still a
-// prototype, so dev tools only (`npm run dev` and the PR previews): App.tsx
+// questions), then a review that brings the word back later. Not launched
+// yet, so dev tools only (`npm run dev` and the PR previews): App.tsx
 // only loads this in those builds, and only shows the tab there, so the live
 // site doesn't have it. It's drawn inside the app, under its top bar, which
 // does its routing (the `vocab` route) and Esc.
@@ -25,16 +25,16 @@
 // counts toward the streak.
 
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
-import { speaker } from '../../audio/speaker';
-import { DevChips } from '../../components/DevChips';
-import type { RenderWhatsNext } from '../../components/WhatsNext';
-import { He } from '../../components/Hebrew';
-import { Markdown } from '../../copy/Markdown';
-import { shuffle } from '../../engine/srs';
-import type { SessionKind } from '../../engine/sessions';
-import type { Settings } from '../../engine/storage';
-import type { StreakChange, StreakState } from '../../engine/streak';
-import { protoCopy } from './copy';
+import { speaker } from '../audio/speaker';
+import { DevChips } from '../components/DevChips';
+import type { RenderWhatsNext } from '../components/WhatsNext';
+import { He } from '../components/Hebrew';
+import { Markdown } from '../copy/Markdown';
+import { shuffle } from '../engine/srs';
+import type { SessionKind } from '../engine/sessions';
+import type { Settings } from '../engine/storage';
+import type { StreakChange, StreakState } from '../engine/streak';
+import { vocabCopy } from './copy';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
 import { DAY_ONE } from './dayVerse';
@@ -47,7 +47,7 @@ import { ELOHIM, LESSONS, lessonFor, nextLesson, SAMPLE_WORDS, wordById, WORDS, 
 import './vocab.css';
 
 const BASE = '/vocab';
-const vocab = (key: string) => protoCopy('vocab', key);
+const vocab = (key: string) => vocabCopy('vocab', key);
 
 /** "Show every word", a dev chip on the tab: every word and word lesson listed there. Kept in this browser. */
 const EVERY_KEY = 'hebrew-flashcards:vocab-show-every';

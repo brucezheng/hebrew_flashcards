@@ -1,4 +1,4 @@
-The words on the vocab prototype's verse of the day (src/prototypes/vocab/VerseOfTheDay.tsx). Only `npm run dev` and the PR previews have them.
+The words on the vocab prototype's verse of the day (src/vocab/VerseOfTheDay.tsx). Only `npm run dev` and the PR previews have them.
 
 ## sound
 

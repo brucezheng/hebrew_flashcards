@@ -3,13 +3,13 @@
 // today, then the words ready for review, then the lesson on a word they've
 // collected. App.tsx loads this on its own, for the ends outside Vocab.
 
-import type { VocabCard, VocabNext } from '../../engine/whatsNext';
-import { protoCopy } from './copy';
+import type { VocabCard, VocabNext } from '../engine/whatsNext';
+import { vocabCopy } from './copy';
 import { DAY_ONE, dayVerse } from './dayVerse';
 import { dueWords, loadVocab, needsTranslit, verseDay, type VocabState } from './store';
 import { lessonFor, wordById } from './words';
 
-const vocab = (key: string) => protoCopy('vocab', key).text.trim();
+const vocab = (key: string) => vocabCopy('vocab', key).text.trim();
 
 /** The words of a review a card shows; a longer one is cut there. */
 const WORDS_SHOWN = 5;
@@ -18,7 +18,7 @@ const WORDS_SHOWN = 5;
 export function vocabNext(state: VocabState, lessons: Record<string, unknown>, now = Date.now()): VocabNext {
   const cards: VocabCard[] = [];
   const verseDone = state.verses.includes(verseDay(state, now));
-  if (!verseDone) cards.push({ screen: 'verse', label: vocab('next-verse'), title: dayVerse(DAY_ONE).line.ref, status: protoCopy('verse', 'home').text.trim(), go: vocab('next-verse-go') });
+  if (!verseDone) cards.push({ screen: 'verse', label: vocab('next-verse'), title: dayVerse(DAY_ONE).line.ref, status: vocabCopy('verse', 'home').text.trim(), go: vocab('next-verse-go') });
   const due = dueWords(state, now).flatMap((id) => wordById(id) ?? []);
   if (due.length > 0)
     cards.push({

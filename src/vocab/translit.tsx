@@ -3,12 +3,12 @@
 // (the word, or a miss next to it).
 
 import { createContext, Fragment, useContext, useEffect, useState } from 'react';
-import { speaker } from '../../audio/speaker';
-import { verseWordAt } from '../../audio/verseTimes';
-import { useSpeaker } from '../../audio/useSpeaker';
-import { He, PlayButton, SpeakerIcon } from '../../components/Hebrew';
-import { MAQAF } from '../../engine/phraseReading';
-import { protoCopy } from './copy';
+import { speaker } from '../audio/speaker';
+import { verseWordAt } from '../audio/verseTimes';
+import { useSpeaker } from '../audio/useSpeaker';
+import { He, PlayButton, SpeakerIcon } from '../components/Hebrew';
+import { MAQAF } from '../engine/phraseReading';
+import { vocabCopy } from './copy';
 import { verseText, type Verse, type VocabWord } from './words';
 
 /** Whether the learner still needs transliteration (needsTranslit in store.ts). */
@@ -28,7 +28,7 @@ export function SayPill({ word }: { word: Pick<VocabWord, 'hebrew' | 'translit'>
   return (
     <button type="button" className="vocab-say" disabled={!playable} aria-label={label} title={playable ? `${label} (S)` : 'No Hebrew voice available'} onClick={() => speaker.speak(word.hebrew)}>
       <SpeakerIcon />
-      {shown ? <span className="vocab-say-translit">{word.translit}</span> : <span>{protoCopy('vocab', 'listen').text.trim()}</span>}
+      {shown ? <span className="vocab-say-translit">{word.translit}</span> : <span>{vocabCopy('vocab', 'listen').text.trim()}</span>}
     </button>
   );
 }
@@ -91,7 +91,7 @@ export function GlossedVerse({ verse, marks }: { verse: Verse; marks: string[] }
   return (
     <>
       <div className={`vocab-verse-head ${playing ? 'playing' : ''}`}>
-        <h3 className="vocab-verse-ref">{protoCopy('vocab', 'in-verse').text.trim().replace('{verse}', verse.reference)}</h3>
+        <h3 className="vocab-verse-ref">{vocabCopy('vocab', 'in-verse').text.trim().replace('{verse}', verse.reference)}</h3>
         <PlayButton text={text} label={`${playing ? 'Stop' : 'Play'} ${verse.reference}`} onPlay={play} />
       </div>
       <p className="vocab-verse" dir="rtl">

@@ -1,4 +1,4 @@
-// The lesson review for Vocab's word lessons (src/prototypes/vocab/): every
+// The lesson review for Vocab's word lessons (src/vocab/): every
 // screen of every word lesson at once, a row for each, as the course's lessons
 // have in ReviewApp.tsx.
 //
@@ -12,11 +12,11 @@
 import { useEffect, useState } from 'react';
 import type { RenderWhatsNext } from '../components/WhatsNext';
 import { dayKey, deriveStreak } from '../engine/streak';
-import { vocabNext } from '../prototypes/vocab/next';
-import { EMPTY, type VocabState } from '../prototypes/vocab/store';
-import { WordLessonScreen, type LessonStep } from '../prototypes/vocab/Lesson';
-import { LESSONS, lessonFor, type VocabQuestion, type WordLesson } from '../prototypes/vocab/words';
-import '../prototypes/vocab/vocab.css';
+import { vocabNext } from '../vocab/next';
+import { EMPTY, type VocabState } from '../vocab/store';
+import { WordLessonScreen, type LessonStep } from '../vocab/Lesson';
+import { LESSONS, lessonFor, type VocabQuestion, type WordLesson } from '../vocab/words';
+import '../vocab/vocab.css';
 
 export const VOCAB_REVIEW = '/review/vocab';
 

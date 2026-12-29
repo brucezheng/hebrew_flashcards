@@ -9,14 +9,14 @@
 // Every state of them is at /vocab/cards.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { He } from '../../components/Hebrew';
-import { Markdown } from '../../copy/Markdown';
-import { protoCopy, protoCopyIf } from './copy';
+import { He } from '../components/Hebrew';
+import { Markdown } from '../copy/Markdown';
+import { vocabCopy, vocabCopyIf } from './copy';
 import type { Level } from './store';
 import { GlossedVerse, SayPill, useTranslitShown } from './translit';
 import { formsInVerse, type LearnedWord } from './words';
 
-const vocab = (key: string) => protoCopy('vocab', key).text.trim();
+const vocab = (key: string) => vocabCopy('vocab', key).text.trim();
 
 /** One of New's three seeds, in the middle of 0 0, with its thinner line down the middle. */
 const seed = (place: string) => (
@@ -164,7 +164,7 @@ interface CardProps {
 }
 
 export function VocabCard({ word, level, due, size = 'long', note = true, onLesson, onClose }: CardProps) {
-  const cardNote = note ? protoCopyIf(word.id, 'Card note') : undefined;
+  const cardNote = note ? vocabCopyIf(word.id, 'Card note') : undefined;
   return (
     <article className={`vocab-card ${size}`} data-testid={`vocab-${size}-card`}>
       {level && <CardStatus level={level} due={due} onClose={onClose} />}

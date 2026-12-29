@@ -24,23 +24,23 @@
 // → (or Enter) does whatever the main button on screen does; S plays the verse, until Look closer.
 
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { speaker } from '../../audio/speaker';
-import { useSpeaker } from '../../audio/useSpeaker';
-import { He, PlayButton, SpeakerIcon } from '../../components/Hebrew';
-import { StreakUp } from '../../components/Streak';
-import type { RenderWhatsNext } from '../../components/WhatsNext';
-import type { StreakChange, StreakState } from '../../engine/streak';
-import { nfc, stripPoints } from '../../engine/hebrew';
-import { englishOwners, MAQAF } from '../../engine/phraseReading';
-import { shuffle } from '../../engine/srs';
-import { RichText } from '../../copy/Markdown';
-import { protoCopy } from './copy';
+import { speaker } from '../audio/speaker';
+import { useSpeaker } from '../audio/useSpeaker';
+import { He, PlayButton, SpeakerIcon } from '../components/Hebrew';
+import { StreakUp } from '../components/Streak';
+import type { RenderWhatsNext } from '../components/WhatsNext';
+import type { StreakChange, StreakState } from '../engine/streak';
+import { nfc, stripPoints } from '../engine/hebrew';
+import { englishOwners, MAQAF } from '../engine/phraseReading';
+import { shuffle } from '../engine/srs';
+import { RichText } from '../copy/Markdown';
+import { vocabCopy } from './copy';
 import { useTranslitShown } from './translit';
 import { dayVerse, sayLine, type DayVerse } from './dayVerse';
 import { LevelPlant, VocabCard, WordRow } from './VocabCard';
 import { wordById, type LearnedWord } from './words';
 
-const copy = (key: string) => protoCopy('verse', key).text.trim();
+const copy = (key: string) => vocabCopy('verse', key).text.trim();
 
 /** How it opens, in order: nothing, then the verse's letters, then the sun to play it with. */
 type Opening = 'blank' | 'letters' | 'ready';
