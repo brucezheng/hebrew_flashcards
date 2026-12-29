@@ -4,7 +4,6 @@
 //   VocabCard        the whole card: the word large, then everything about it,
 //                    like a lexicon entry
 //          medium   the same without its verse
-//          brief    only the word and what it means, at the end of its lesson
 //   WordTile         a tile in a grid (WordGrid). Tapping it opens the whole
 //                    card over the page.
 // Every state of them is at /vocab/cards.
@@ -128,14 +127,34 @@ export const ArrowIcon = () => (
   </svg>
 );
 
+/** "Noun · about 2,600 times in the Hebrew Bible". */
+function factsOf(word: LearnedWord): string {
+  const facts = word.facts.join(' · ');
+  return facts[0].toUpperCase() + facts.slice(1);
+}
+
+/** The word something ended with, as wide as the streak's card there: the word, what it means, and the button that says it. `level`: how well it's known, instead of its facts. */
+export function WordRow({ word, level, testId }: { word: LearnedWord; level?: Level; testId?: string }) {
+  return (
+    <div className="vocab-word-row" data-testid={testId} data-word={word.id}>
+      <He className="vocab-word-row-he">{word.hebrew}</He>
+      <div className="vocab-word-row-means">
+        <p className="vocab-card-meaning">{word.meaning}</p>
+        {level ? <LevelMeter level={level} /> : <p className="vocab-card-facts">{factsOf(word)}</p>}
+      </div>
+      <SayPill word={word} />
+    </div>
+  );
+}
+
 interface CardProps {
   word: LearnedWord;
   /** How well it's known. Without it, as when it's just been collected, the card doesn't say. */
   level?: Level;
   /** When it's back (whenDue in store.ts), for a word that's learned. */
   due?: string;
-  /** 'long' has everything, 'medium' all but the verse, and 'brief' only the word and what it means. */
-  size?: 'long' | 'medium' | 'brief';
+  /** 'long' has everything, 'medium' all but the verse. */
+  size?: 'long' | 'medium';
   /** Whether to show the note on the word, if it has one. */
   note?: boolean;
   /** Goes to the word's lesson: a button beside the one that says it, for a word that has one. */
@@ -145,12 +164,10 @@ interface CardProps {
 }
 
 export function VocabCard({ word, level, due, size = 'long', note = true, onLesson, onClose }: CardProps) {
-  const facts = word.facts.join(' · ');
-  const brief = size === 'brief';
   const cardNote = note ? protoCopyIf(word.id, 'Card note') : undefined;
   return (
     <article className={`vocab-card ${size}`} data-testid={`vocab-${size}-card`}>
-      {level && !brief && <CardStatus level={level} due={due} onClose={onClose} />}
+      {level && <CardStatus level={level} due={due} onClose={onClose} />}
       <div className="vocab-card-hero">
         <He className="vocab-card-he">{word.hebrew}</He>
         <div className="vocab-card-buttons">
@@ -166,7 +183,7 @@ export function VocabCard({ word, level, due, size = 'long', note = true, onLess
       <div className="vocab-card-means">
         <p className="vocab-card-meaning">{word.meaning}</p>
         {word.also && <p className="vocab-card-also">also {word.also}</p>}
-        {!brief && <p className="vocab-card-facts">{facts[0].toUpperCase() + facts.slice(1)}</p>}
+        <p className="vocab-card-facts">{factsOf(word)}</p>
       </div>
       {size === 'long' && (
         <div className="vocab-card-verse">
@@ -179,7 +196,6 @@ export function VocabCard({ word, level, due, size = 'long', note = true, onLess
           )}
         </div>
       )}
-      {level && brief && <CardStatus level={level} due={due} />}
     </article>
   );
 }

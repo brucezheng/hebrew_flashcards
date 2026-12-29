@@ -286,23 +286,6 @@
   font-size: 0.95rem;
 }
 
-/* The brief card: the word, what it means, then how well it's known as its foot. */
-.vocab-card.brief .vocab-card-hero {
-  padding-bottom: 0.5rem;
-}
-
-.vocab-card.brief .vocab-card-means {
-  padding-top: 0;
-  border-top: 0;
-  text-align: center;
-}
-
-.vocab-card.brief .vocab-card-status {
-  padding: 0.8rem 1.25rem;
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-}
-
 /* The medium card: smaller, and all of it but the verse. */
 .vocab-card.medium {
   margin: 0;
@@ -863,39 +846,37 @@
 
 /* ---------- Word learned, and the end of a review ---------- */
 
-.vocab-done {
-  max-width: 30rem;
-  margin-inline: auto;
-  padding-top: 1.5rem;
+/* The word a lesson taught, or the verse gave (WordRow). */
+.vocab-word-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: start;
 }
 
-.vocab-done-check {
-  display: inline-grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--good) 14%, var(--surface));
-  color: var(--good);
+.vocab-word-row-he {
+  font-size: 2.75rem;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
-.vocab-done h2 {
-  margin: 0.5rem 0 1rem;
-  font-size: 1.75rem;
+.vocab-word-row-means {
+  flex: 1;
+  min-width: 0;
 }
 
-.vocab-done .vocab-card {
-  margin-top: 0;
-}
-
-.vocab-done-text {
-  text-wrap: balance;
-  margin: 1.25rem auto 1rem;
+.vocab-word-row .vocab-card-meaning {
+  font-size: 1.25rem;
 }
 
 /* The word just learned sprouts. */
 @media (prefers-reduced-motion: no-preference) {
-  .vocab-done .vocab-card .vocab-plant {
+  .vocab-word-row .vocab-plant {
     transform-origin: 50% 90%;
     animation: vocab-sprout 0.5s 0.5s ease-out backwards;
   }
@@ -908,19 +889,18 @@
   }
 }
 
-.vocab-done-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin-top: 1.5rem;
-}
+/* On a phone, the word and its button, with what it means under them. */
+@media (max-width: 39.99rem) {
+  .vocab-word-row {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+  }
 
-.vocab-done-actions button {
-  min-height: 3rem;
-}
-
-.vocab-done .vocab-tiles {
-  margin: 1.5rem 0;
+  .vocab-word-row-means {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 /* ---------- Questions and review (Practice.tsx), on the app's own question pieces ---------- */
@@ -1661,11 +1641,8 @@
 }
 
 .votd-part {
-  max-width: var(--done-width, 30rem);
-  margin: 2rem auto 0;
   /* Room under it when it's scrolled into view. */
   scroll-margin-bottom: 2rem;
-  text-align: start;
   animation: votd-part-in 0.8s ease-out backwards;
 }
 
@@ -1676,53 +1653,7 @@
   }
 }
 
-.votd-part h3 {
-  margin: 0 0 0.75rem;
-}
-
 /* The verse's own Next, a beat after the part it's under. */
-/* The word they collected, as wide as the streak's card: the word, what it means, and the button that says it. */
-.votd-got {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem 1.25rem;
-  padding: 0.75rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  text-align: start;
-}
-
-.votd-got-he {
-  font-size: 2.75rem;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.votd-got-means {
-  flex: 1;
-  min-width: 0;
-}
-
-.votd-got .vocab-card-meaning {
-  font-size: 1.25rem;
-}
-
-/* On a phone, the word and its button, with what it means under them. */
-@media (max-width: 39.99rem) {
-  .votd-got {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    padding-bottom: 1rem;
-  }
-
-  .votd-got-means {
-    order: 1;
-    flex-basis: 100%;
-  }
-}
-
 .votd-part-next {
   display: block;
   margin: 1.5rem auto 0;

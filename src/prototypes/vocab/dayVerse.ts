@@ -12,7 +12,7 @@ import { course } from '../../data/course';
 import { speaker } from '../../audio/speaker';
 import { verseWordAt } from '../../audio/verseTimes';
 import { nfc } from '../../engine/hebrew';
-import { buildCourse, lessonsIn, type Lesson, type Section } from '../../engine/lessons';
+import { buildCourse, lessonsIn, type Section } from '../../engine/lessons';
 import { verseText, type Phrase, type PhraseVerse } from '../../engine/phraseReading';
 
 /** A day's verse: where it is, how much of it, and the word it teaches (a word lesson's ID in words.ts). */
@@ -36,20 +36,6 @@ let verses: PhraseVerse[] | undefined;
 function readingVerses(): PhraseVerse[] {
   verses ??= lessonsIn(sections()).find((l) => l.id === READING_LESSON)?.rounds?.phrases ?? [];
   return verses;
-}
-
-const sectionOf = (among: Section[], lessonId: string): Section | undefined => {
-  for (const s of among) {
-    const found = sectionOf(s.sections, lessonId) ?? (s.lessons.some((l) => l.id === lessonId) ? s : undefined);
-    if (found) return found;
-  }
-  return undefined;
-};
-
-/** The course's first lesson and the section it's in: what's next once day one's verse is done. */
-export function firstLesson(): { lesson: Lesson; section: Section | undefined } {
-  const lesson = lessonsIn(sections())[0];
-  return { lesson, section: sectionOf(sections(), lesson.id) };
 }
 
 /** A day's verse: the part of it that's heard, and the whole verse, whose recording it's played from. */

@@ -20,22 +20,27 @@
 // In dev tools, "Show every word" lists every word and every word lesson on
 // the tab, whatever the learner has done, to look over all of them.
 //
-// Its words are saved apart from the learner's real progress (store.ts), which
-// it never writes to.
+// Its words are saved apart from the learner's real progress (store.ts). The
+// only thing it adds to that is a session for each thing finished here, which
+// counts toward the streak.
 
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { speaker } from '../../audio/speaker';
 import { DevChips } from '../../components/DevChips';
+import type { RenderWhatsNext } from '../../components/WhatsNext';
 import { He } from '../../components/Hebrew';
 import { Markdown } from '../../copy/Markdown';
 import { shuffle } from '../../engine/srs';
+import type { SessionKind } from '../../engine/sessions';
 import type { Settings } from '../../engine/storage';
+import type { StreakChange, StreakState } from '../../engine/streak';
 import { protoCopy } from './copy';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
 import { DAY_ONE } from './dayVerse';
+import { vocabNext } from './next';
 import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
-import { collect, dueWords, EMPTY, learn, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, reviewed, STAGES, STORE_KEY, whenDue, type Level, type Stage, type VocabState } from './store';
+import { collect, dueWords, EMPTY, finishVerse, learn, LEVELS, levelOf, loadVocab, needsTranslit, readingFor, reviewed, STAGES, STORE_KEY, verseDay, whenDue, type Level, type Stage, type VocabState } from './store';
 import { TranslitShown, useTranslitShown } from './translit';
 import { ArrowIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
 import { ELOHIM, LESSONS, lessonFor, nextLesson, SAMPLE_WORDS, wordById, WORDS, type WordLesson } from './words';
@@ -43,14 +48,6 @@ import './vocab.css';
 
 const BASE = '/vocab';
 const vocab = (key: string) => protoCopy('vocab', key);
-
-function load(): VocabState {
-  try {
-    return parseVocab(localStorage.getItem(STORE_KEY));
-  } catch {
-    return EMPTY;
-  }
-}
 
 /** "Show every word", a dev chip on the tab: every word and word lesson listed there. Kept in this browser. */
 const EVERY_KEY = 'hebrew-flashcards:vocab-show-every';
@@ -85,14 +82,20 @@ interface VocabAppProps {
   /** The learner's own settings and lessons done, read only. */
   settings: Settings;
   lessons: Record<string, unknown>;
+  /** Which visit to the screen this is: opening the one that's showing, as a What's next card can, starts it again. */
+  visit: string;
   /** Whether the app's top bar is held back, while the verse of the day has the whole screen. */
   onHeld: (held: boolean) => void;
+  /** Something was finished: today counts toward the learner's own streak. Returns how that changed it. */
+  record: (kind: SessionKind, what: string) => StreakChange;
+  streak: StreakState;
+  whatsNext: RenderWhatsNext;
   /** Leaves the verse of the day, which opens from the app's Home: up a level, as Esc does. */
   onExit: () => void;
 }
 
-export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit }: VocabAppProps) {
-  const [state, setState] = useState(load);
+export default function VocabApp({ screen, visit, go, settings, lessons, onHeld, record, streak, whatsNext, onExit }: VocabAppProps) {
+  const [state, setState] = useState(loadVocab);
   useEffect(() => {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
@@ -100,19 +103,33 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit
       // not remembered across reloads
     }
   }, [state]);
-  useLayoutEffect(() => () => void speaker.stop(), [screen]);
+  useLayoutEffect(() => () => void speaker.stop(), [screen, visit]);
 
   const home = () => go(BASE);
   // The verse of the day is full screen, and its last page keeps the top bar back until its last step, What's next.
   const [verseBar, setVerseBar] = useState(false);
   useEffect(() => {
     setVerseBar(false);
-  }, [screen]);
+  }, [screen, visit]);
   const held = screen === 'verse' && !verseBar;
   useEffect(() => {
     onHeld(held);
     return () => onHeld(false);
   }, [held, onHeld]);
+
+  /** How the last thing finished changed the streak, for its end screen. */
+  const [streakUp, setStreakUp] = useState<StreakChange | null>(null);
+  const finish = (kind: SessionKind, what: string) => setStreakUp(record(kind, what));
+  const ending = { streak, streakUp, whatsNext: (end: Parameters<RenderWhatsNext>[0]) => whatsNext({ vocab: vocabNext(state, lessons), ...end }) };
+  /** Whether the verse's last page comes in a part at a time: until they've done one on an earlier day. */
+  const [stepped, setStepped] = useState(true);
+  const finishDay = () => {
+    finish('lesson', 'verse-of-the-day');
+    const first = state.verses.every((day) => day === verseDay(state, Date.now()));
+    setStepped(first);
+    if (!first) setVerseBar(true);
+    setState((s) => finishVerse(s, Date.now()));
+  };
 
   /** The words whose lesson's video has been watched to the end. Kept here, as a lesson's screen goes when another is shown. */
   const [watched, setWatched] = useState<readonly string[]>([]);
@@ -122,7 +139,7 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit
   const lessonOf = (id: string) => (lessonFor(id) ? () => go(`${BASE}/${id}`) : undefined);
   const inLesson = lessonScreen(screen);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={onExit} onLearn={() => go(`${BASE}/${DAY_ONE.word}`)} onWhatsNext={() => setVerseBar(true)} />;
+  if (screen === 'verse') shown = <VerseOfTheDay key={visit} day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
   else if (inLesson)
     shown = (
       <WordLessonScreen
@@ -135,6 +152,8 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit
         autoPlay={settings.autoPlay}
         onStep={(step) => go(`${BASE}/${inLesson.lesson.word.id}${step && `/${step}`}`)}
         onHome={home}
+        onFinish={() => finish('lesson', `word-${inLesson.lesson.word.id}`)}
+        {...ending}
         watched={watched.includes(inLesson.lesson.word.id)}
         onWatched={() => setWatched((ids) => [...ids, inLesson.lesson.word.id])}
       />
@@ -142,18 +161,19 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit
   else if (screen === 'review')
     shown = (
       <Review
-        key={`review ${reading}`}
+        key={`review ${reading} ${visit}`}
         reading={reading}
         state={state}
         queue={dueWords(state, Date.now())}
         autoPlay={settings.autoPlay}
         onReviewed={(id, missed) => setState((s) => reviewed(s, id, missed, Date.now()))}
         lessonOf={lessonOf}
-        onHome={home}
+        onFinish={() => finish('round', 'vocab-review')}
+        {...ending}
       />
     );
   else if (screen === 'practice')
-    shown = <Review key={`practice ${reading}`} practice reading={reading} state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} lessonOf={lessonOf} onHome={home} />;
+    shown = <Review key={`practice ${reading} ${visit}`} practice reading={reading} state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} lessonOf={lessonOf} onFinish={() => finish('round', 'vocab-practice')} {...ending} />;
   else if (screen === 'cards') shown = <Cards onHome={home} />;
   else shown = <Home state={state} setState={setState} lessonOf={lessonOf} go={go} every={every} />;
   // Home has it among its controls; every other screen has it at the bottom right, to compare the two in place.
@@ -399,8 +419,6 @@ function Cards({ onHome }: { onHome: () => void }) {
         ))}
       </div>
       <VocabCard word={ELOHIM} level={level} due={SAMPLE_DUE[level]} />
-      <h3>{vocab('cards-brief').text}</h3>
-      <VocabCard word={ELOHIM} level={level} due={SAMPLE_DUE[level]} size="brief" />
       <div className="row">
         <button type="button" className="secondary" onClick={onHome}>
           Your words

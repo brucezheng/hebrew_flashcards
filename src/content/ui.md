@@ -398,10 +398,6 @@ Play verse
 
 You read
 
-## phrases.next-up
-
-Next up
-
 ## phrases.help-tip
 
 Tap here to learn more
@@ -610,9 +606,89 @@ Remember that practice is more important than taking lessons. It's just like spo
 You need to finish a few rounds to move on, but you can repeat it as much as you want.
 My recommendation is to move on once it feels easy.
 
-## practice.round-one-done
+## next.heading
 
-Nice work! Do one more round to complete the lesson.
+What's next
+
+## next.show
+
+Next
+
+## next.first-lesson
+
+First lesson
+
+## next.lesson
+
+Next lesson
+
+## next.up
+
+Next up
+
+## next.round
+
+Next round
+
+## next.keep-reading
+
+Keep reading
+
+## next.practice
+
+Practice
+
+## next.rounds-left
+
+{n} more rounds complete it.
+
+## next.rounds-left-one
+
+One more round completes it.
+
+## next.go-lesson
+
+Start lesson
+
+## next.go-first-round
+
+Start practice
+
+## next.go-practice
+
+Practice
+
+## next.go-round
+
+Next round
+
+## done.lesson
+
+Lesson complete
+
+## done.practice-again
+
+Practice again
+
+## done.repeat-lesson
+
+Repeat lesson
+
+## done.learned-letters
+
+You learned {n} letters
+
+## done.learned-letter
+
+You learned a letter
+
+## done.learned-vowels
+
+You learned {n} vowels
+
+## done.learned-vowel
+
+You learned a vowel
 
 ## round.title
 

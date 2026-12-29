@@ -10,7 +10,8 @@ import { stepsOf } from './RoleSteps';
 import { lessonsIn, buildCourse } from '../../engine/lessons';
 import { courseLetters, vowels } from '../../data/alphabet';
 import { course } from '../../data/course';
-import { clock, collect, companyFor, dueWords, EMPTY, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue } from './store';
+import { vocabNext } from './next';
+import { clock, collect, companyFor, dueWords, EMPTY, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue, type VocabState } from './store';
 import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
 import { verseWordAt } from '../../audio/verseTimes';
@@ -340,5 +341,32 @@ describe('vocab prototype: collecting a word', () => {
     expect(parseVocab(JSON.stringify(collect(EMPTY, 'elohim'))).collected).toEqual(['elohim']);
     expect(parseVocab(JSON.stringify({ words: {} })).collected).toEqual([]);
     expect(parseVocab(JSON.stringify({ collected: ['elohim', 3] })).collected).toEqual(['elohim']);
+  });
+});
+
+describe("what's next in Vocab", () => {
+  const now = new Date(2026, 11, 3, 10).getTime();
+  const screens = (state: VocabState) => vocabNext(state, {}, now).map((c) => c.screen);
+
+  it('starts with the verse of the day, until it is done today', () => {
+    expect(screens(EMPTY)).toEqual(['verse']);
+    const done = finishVerse(EMPTY, now);
+    expect(finishVerse(done, now)).toBe(done);
+    expect(screens(done)).toEqual([]);
+    expect(screens({ ...done, daysAhead: 1 })).toEqual(['verse']);
+  });
+
+  it('then has the words ready for review, then the lesson on a collected word', () => {
+    const state = collect(finishVerse(learn(EMPTY, ['or', 'tov'], now - 2 * 86_400_000), now), 'elohim');
+    expect(screens(state)).toEqual(['review', 'elohim']);
+    const [review] = vocabNext(state, {}, now);
+    expect(review.title).toBe('Review 2 words');
+    expect(review.words).toHaveLength(2);
+  });
+
+  it('leaves out transliteration for someone who reads without it', () => {
+    const state = collect(finishVerse(EMPTY, now), 'elohim');
+    expect(vocabNext(state, {}, now)[0].word?.translit).toBe('elohim');
+    expect(vocabNext(state, { [READS_AFTER]: true }, now)[0].word?.translit).toBeUndefined();
   });
 });

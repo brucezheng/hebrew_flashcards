@@ -1,8 +1,9 @@
 // Which words the learner has, and when each comes back, saved apart from
-// their real progress, so nothing here touches it. `daysAhead` is the prototype's clock: how many
+// their real progress, so nothing here touches it (finishing something does count toward their streak: VocabApp.tsx). `daysAhead` is the prototype's clock: how many
 // days "Skip ahead a day" has moved it on, to try a review without waiting.
 
 import type { CardState, Progress } from '../../engine/srs';
+import { dayKey } from '../../engine/streak';
 
 export const STORE_KEY = 'hebrew-flashcards:prototype-vocab';
 
@@ -53,9 +54,11 @@ export interface VocabState {
    * learn, with their word lesson, but not reviewed until they are (`words`).
    */
   collected: string[];
+  /** The days they've done the verse of the day, by the prototype's clock (verseDay). */
+  verses: string[];
 }
 
-export const EMPTY: VocabState = { words: {}, daysAhead: 0, hoursAhead: 0, stage: 'own', collected: [] };
+export const EMPTY: VocabState = { words: {}, daysAhead: 0, hoursAhead: 0, stage: 'own', collected: [], verses: [] };
 
 /** Whether Hebrew shows with its transliteration: until Full Sight Reading is done. `lessons`: the lessons they've really completed. */
 export const needsTranslit = (stage: Stage, lessons: Record<string, unknown>): boolean => (stage === 'own' ? !lessons[READS_AFTER] : stage !== 'reads');
@@ -76,6 +79,8 @@ const isCard = (c: unknown): c is CardState => {
 
 const ahead = (n: unknown): number => (Number.isInteger(n) ? Math.max(0, n as number) : 0);
 
+const strings = (list: unknown): string[] => (Array.isArray(list) ? list.filter((s): s is string => typeof s === 'string') : []);
+
 /** What was saved, leaving out anything that isn't a word's record. */
 export function parseVocab(raw: string | null): VocabState {
   try {
@@ -85,8 +90,18 @@ export function parseVocab(raw: string | null): VocabState {
       daysAhead: ahead(saved?.daysAhead),
       hoursAhead: ahead(saved?.hoursAhead),
       stage: STAGES.find((s) => s === saved?.stage) ?? 'own',
-      collected: Array.isArray(saved?.collected) ? saved.collected.filter((id): id is string => typeof id === 'string') : [],
+      collected: strings(saved?.collected),
+      verses: strings(saved?.verses),
     };
+  } catch {
+    return EMPTY;
+  }
+}
+
+/** What's saved in this browser. */
+export function loadVocab(): VocabState {
+  try {
+    return parseVocab(localStorage.getItem(STORE_KEY));
   } catch {
     return EMPTY;
   }
@@ -97,6 +112,15 @@ export function clock(state: VocabState, now: number): number {
   const d = new Date(now);
   d.setDate(d.getDate() + state.daysAhead);
   return d.getTime() + state.hoursAhead * 3_600_000;
+}
+
+/** Today, by the prototype's clock. */
+export const verseDay = (state: VocabState, now: number): string => dayKey(clock(state, now));
+
+/** Today's verse of the day is done. */
+export function finishVerse(state: VocabState, now: number): VocabState {
+  const day = verseDay(state, now);
+  return state.verses.includes(day) ? state : { ...state, verses: [...state.verses, day] };
 }
 
 /** On a step: due at the start of the day, that many days on. By the calendar, like the clock. A sticky word is due the same day. */

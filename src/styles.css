@@ -5856,24 +5856,94 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
   }
 }
 
-/* The end of a round (RoundDone): one column as wide as the streak's card, with
-   the practice's name over a bigger heading. */
-.round-lesson {
+/* The end of a lesson, a round, or something in Vocab: one column as wide as
+   the streak's card, with its name over a bigger heading. */
+.end-name {
   margin: 0;
   color: var(--muted);
   font-size: 0.95rem;
 }
 
-.round-done h2 {
+.end-screen h2 {
   margin: 0;
   font-size: 1.75rem;
   line-height: 1.25;
 }
 
-.round-done .lesson-complete-text {
+.end-screen .lesson-complete-text {
   max-width: var(--done-width, 30rem);
   text-align: center;
   text-wrap: pretty;
+}
+
+/* A part of the end screen with a heading: what was learned, then What's next. */
+.done-part {
+  max-width: var(--done-width, 30rem);
+  margin: 1.5rem auto 0;
+  text-align: start;
+}
+
+.done-part h3 {
+  margin: 0 0 0.75rem;
+}
+
+/* What was learned fills the column: four letters in a row, on a phone too. */
+.done-part .letter-chart {
+  margin: 0;
+}
+
+.done-part .letter-chart-grid {
+  grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr));
+}
+
+/* One card is as wide as the column; two share it, or stack on a phone. */
+.whats-next .home-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.whats-next + .row,
+.end-screen > .row {
+  margin-top: 1.5rem;
+}
+
+/* After Next, the first time. */
+.whats-next.came {
+  scroll-margin-bottom: 2rem;
+  animation: whats-next-in 0.6s ease-out backwards;
+}
+
+@keyframes whats-next-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whats-next.came {
+    animation: none;
+  }
+}
+
+.next-translit {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.next-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  font-size: 1.3rem;
+}
+
+/* The start of a verse, cut off where the card ends. */
+.next-verse {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.25rem;
 }
 
 /* The round's card, laid out like the streak's (.streak-up) so the two read as a
@@ -5975,11 +6045,11 @@ button.streak-badge:is(.level-hot, .level-superhot, .level-supersuperhot) {
     grid-column: 1 / -1;
   }
 
-  .round-done .row button {
+  .end-screen .row button {
     flex: 1 1 0;
   }
 
-  .round-done .row button.primary {
+  .end-screen .row button.primary {
     flex-basis: 100%;
   }
 }
@@ -9063,35 +9133,13 @@ button.phrase-piece.lit:hover {
   text-wrap: wrap;
 }
 
-.verse-next {
-  padding: 0.6rem 0 0.4rem;
-}
-
-/* Over the verses the round read, like "Next up" over the ones it reads next. */
-.verse-next-label.verses-read-label {
-  margin-top: 0.75rem;
-}
-
-.verse-next-label {
-  margin: 0;
+.verses-read-label {
+  margin: 0.75rem 0 0;
   color: var(--accent);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.verse-next .verse-row-he {
-  color: var(--muted);
-}
-
-.verse-next-row {
-  padding: 0.15rem 0;
-}
-
-/* Empty, the width of a row's chevron above. */
-.verse-next-row .verse-row-chevron {
-  width: 16px;
 }
 
 /* Under the round's card, the passage's card sits as close as the round's card does under the streak's. */

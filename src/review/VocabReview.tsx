@@ -10,6 +10,9 @@
 // saved.
 
 import { useEffect, useState } from 'react';
+import type { RenderWhatsNext } from '../components/WhatsNext';
+import { dayKey, deriveStreak } from '../engine/streak';
+import { vocabNext } from '../prototypes/vocab/next';
 import { EMPTY, type VocabState } from '../prototypes/vocab/store';
 import { WordLessonScreen, type LessonStep } from '../prototypes/vocab/Lesson';
 import { LESSONS, lessonFor, type VocabQuestion, type WordLesson } from '../prototypes/vocab/words';
@@ -42,12 +45,12 @@ export function vocabStops(lesson: WordLesson): Stop[] {
   ];
 }
 
-/** /review/vocab and below. `rest`: the path after /review/vocab, split. */
-export function VocabReview({ rest }: { rest: string[] }) {
+/** /review/vocab and below. `rest`: the path after /review/vocab, split. `whatsNext`: What's next, for a lesson's end. */
+export function VocabReview({ rest, whatsNext }: { rest: string[]; whatsNext: RenderWhatsNext }) {
   const [word, stopId] = rest;
   const lesson = word ? lessonFor(word) : undefined;
   const stop = lesson && vocabStops(lesson).find((s) => s.id === stopId);
-  if (lesson && stop) return <Frame lesson={lesson} stop={stop} />;
+  if (lesson && stop) return <Frame lesson={lesson} stop={stop} whatsNext={whatsNext} />;
   return <AllLessons />;
 }
 
@@ -106,8 +109,15 @@ function AllLessons() {
   );
 }
 
+/** Where a word lesson's review starts, in a frame: its first screen. */
+export function vocabFrame(id: string): string | undefined {
+  const lesson = lessonFor(id);
+  return lesson && `${VOCAB_REVIEW}/${id}/${vocabStops(lesson)[0].id}`;
+}
+
 /** /review/vocab/:word/:stopId: one screen, in the app's layout. Clicking on moves to the lesson's next screen, in this frame. */
-function Frame({ lesson, stop }: { lesson: WordLesson; stop: Stop }) {
+function Frame({ lesson, stop, whatsNext }: { lesson: WordLesson; stop: Stop; whatsNext: RenderWhatsNext }) {
+  const [streak] = useState(() => deriveStreak({}, dayKey(Date.now())));
   const [state, setState] = useState<VocabState>(EMPTY);
   const [watched, setWatched] = useState(false);
   const base = `${VOCAB_REVIEW}/${lesson.word.id}`;
@@ -139,6 +149,10 @@ function Frame({ lesson, stop }: { lesson: WordLesson; stop: Stop }) {
           watched={watched}
           onWatched={() => setWatched(true)}
           onHome={() => (window.location.href = `${base}/${stops[0].id}`)}
+          onFinish={() => {}}
+          streak={streak}
+          streakUp={null}
+          whatsNext={(end) => whatsNext({ vocab: vocabNext(state, {}), ...end })}
         />
       </main>
     </div>

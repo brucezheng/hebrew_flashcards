@@ -24,9 +24,89 @@ Video, word card, a few questions
 
 Word card, a few questions
 
-## lesson-complete
+## lesson-done
 
-It's in your words now, and it'll come back for a quick review, a little further apart each time, so it sticks.
+Word learned
+
+## in-your-words
+
+It's in your words now
+
+## review-done-title
+
+Review complete
+
+## practice-done-title
+
+Practice done
+
+## reviewed
+
+You reviewed {n} words
+
+## reviewed-one
+
+You reviewed a word
+
+## practiced
+
+You practiced {n} words
+
+## practiced-one
+
+You practiced a word
+
+## caught-up
+
+All caught up
+
+## next-verse
+
+Verse of the day
+
+## next-verse-go
+
+Start
+
+## next-review-label
+
+Practice
+
+## next-review-title
+
+Review {n} words
+
+## next-review-one
+
+Review a word
+
+## next-review-go
+
+Start review
+
+## next-word
+
+New word
+
+## next-word-today
+
+Today's word
+
+## next-word-collected
+
+You collected this one in the verse of the day.
+
+## next-word-video
+
+Watch a short video about it, then practice it.
+
+## next-word-card
+
+Meet the word, then practice it.
+
+## next-word-go
+
+Learn this word
 
 ## lesson-name
 
@@ -116,10 +196,6 @@ Tap the word that means "{meaning}".
 
 Type this word's letters.
 
-## review-done
-
-That's all your words for now. Nice work coming back to them.
-
 ## controls
 
 Prototype controls. Only this prototype's words change, and only in this browser.
@@ -179,10 +255,6 @@ Medium, without the verse
 ## cards-long
 
 Long, with everything
-
-## cards-brief
-
-Brief, at the end of a lesson
 
 ## collected-status
 

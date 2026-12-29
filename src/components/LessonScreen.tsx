@@ -72,6 +72,7 @@ import type { StreakChange, StreakState } from '../engine/streak';
 import { hasHet } from '../engine/hetShortcut';
 import { useGoingBack } from '../router/router';
 import { findCopy, ui, type UiKey } from '../copy/content';
+import { countWord } from '../copy/numbers';
 import { EditOnly } from '../copy/editor';
 import { CopyHeading, Markdown, RichText } from '../copy/Markdown';
 import { pageHeadingProblem } from '../data/course';
@@ -83,6 +84,7 @@ import { PracticeStats } from './PracticeStats';
 import { VersesRead } from './VersesRead';
 import { PracticeTarget } from './PracticeTarget';
 import { Confetti } from './Confetti';
+import type { RenderWhatsNext } from './WhatsNext';
 import { useUnlockAll } from './DevChips';
 import { StreakUp } from './Streak';
 import { PhraseReadingSession } from './PhraseReading';
@@ -153,6 +155,8 @@ interface Props {
   review?: ReviewAt;
   /** A reading practice: what all the reading practices have read between them, this round included once it's counted. */
   together?: ReadTogether;
+  /** What's next, at the end. */
+  whatsNext: RenderWhatsNext;
 }
 
 /** What's known about a finished lesson or round, beyond what it was. */
@@ -161,7 +165,7 @@ export interface SessionDetails {
   words?: number;
 }
 
-export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage, review, together }: Props) {
+export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, practice: record, completed, onRound, onPractice, streak, onOpen, onExit, page, onPage, review, together, whatsNext }: Props) {
   const [phase, setPhase] = useState<Phase>(() => placeAt(lesson, page));
   // The page on screen and the address agree. Back or Forward to another page's
   // address shows that page, leaving a quiz, quick check or practice in
@@ -506,7 +510,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     /** A page with no question up: a button reached with Tab takes Enter and Space itself. */
     const onPage = !tfQuestion && !question && !soundCheck;
     const swallowSpaceUp = (e: KeyboardEvent) => {
-      // The done screen leaves Space to whichever button has focus (see DoneActions).
+      // The done screen leaves Space to whichever button has focus (see WhatsNext).
       if (e.key !== ' ' || isTypingTarget(e.target) || isChartButton(e.target) || phase.name === 'done') return;
       if (onPage && isTabbedButton(e.target)) return;
       e.preventDefault();
@@ -885,7 +889,7 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         {progress(ui('lesson.part-practice').text.trim())}
         <h2>Your {noun}s</h2>
         <Markdown copy={ui(lesson.kind === 'vowels' ? 'lesson.vowels-hint' : 'lesson.letters-hint')} className="muted" />
-        <LetterChart items={lesson.items} glyph={lesson.kind === 'vowels' ? (item) => <ItemGlyph item={lesson.items.find((i) => i.id === item.id)!} /> : undefined} />
+        <LessonChart lesson={lesson} />
         <Markdown copy={ui(lesson.kind === 'vowels' ? 'lesson.vowels-practice-intro' : 'lesson.practice-intro')} className="prose" />
         <LessonFooter onBack={back}>
           <button type="button" className="primary" onClick={() => beginPractice()}>
@@ -900,7 +904,6 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
     return (
       <RoundDone
         lesson={lesson}
-        next={next}
         record={record}
         reading={phase.reading}
         rank={phase.rank ?? null}
@@ -908,28 +911,34 @@ export function LessonScreen({ lesson, next, lookAlikes, autoPlay, onComplete, p
         streakUp={streakUp}
         streak={streak}
         together={together}
-        onAgain={() => beginPractice()}
-        onOpen={onOpen}
-        onExit={onExit}
+        whatsNext={(left) => whatsNext({ just: lesson.id, onRound: () => beginPractice(), again: left > 0 ? undefined : { label: ui('done.practice-again').text.trim(), onAgain: () => beginPractice() } })}
       />
     );
   }
 
   if (phase.name === 'done') {
     const reading = lesson.kind === 'reading';
+    const text = (key: UiKey) => ui(key).text.trim();
+    /** What the lesson taught, as tiles that say their names. A review taught nothing new. */
+    const taught = lesson.review || reading ? [] : lesson.items;
+    const learned = lesson.kind === 'vowels' ? ('done.learned-vowel' as const) : ('done.learned-letter' as const);
     return (
-      <div className="session-done" data-testid="lesson-done">
+      <div className="session-done end-screen" data-testid="lesson-done">
         <Confetti variant="fall" />
-        <h2>Lesson complete</h2>
+        <p className="end-name">{lesson.title}</p>
+        <h2>{text('done.lesson')}</h2>
         <StreakUp state={streak} change={streakUp} />
+        {taught.length > 0 && (
+          <section className="done-part" data-testid="lesson-learned">
+            <h3>{taught.length === 1 ? text(learned) : text(`${learned}s`).replace('{n}', countWord(taught.length))}</h3>
+            <LessonChart lesson={lesson} playAll={false} />
+          </section>
+        )}
         <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
-        <DoneActions
-          next={next}
-          again={reading ? 'Repeat lesson' : 'Practice again'}
-          onAgain={reading ? () => setPhase({ name: 'intro' }) : () => beginPractice()}
-          onOpen={onOpen}
-          onExit={onExit}
-        />
+        {whatsNext({
+          just: lesson.id,
+          again: { label: text(reading ? 'done.repeat-lesson' : 'done.practice-again'), onAgain: reading ? () => setPhase({ name: 'intro' }) : () => beginPractice() },
+        })}
       </div>
     );
   }
@@ -1004,6 +1013,11 @@ const isChartButton = (target: EventTarget | null) =>
   target instanceof Element &&
   target.closest('.letter-chart button, .family button, .letter-trees button, .shin-sin button, .dagesh-alphabet button, .sheet button') !== null &&
   target.matches(':focus-visible');
+
+/** The letters or vowel marks a lesson teaches, as tiles that say their names. */
+function LessonChart({ lesson, playAll }: { lesson: Lesson; playAll?: boolean }) {
+  return <LetterChart items={lesson.items} glyph={lesson.kind === 'vowels' ? (item) => <ItemGlyph item={lesson.items.find((i) => i.id === item.id)!} /> : undefined} playAll={playAll} />;
+}
 
 /**
  * A lesson's letters as a list, left to right in alphabetical order. Each letter
@@ -1508,7 +1522,6 @@ export function SoundCheckCard({
  */
 function RoundDone({
   lesson,
-  next,
   record,
   reading,
   rank,
@@ -1516,12 +1529,9 @@ function RoundDone({
   streakUp,
   streak,
   together,
-  onAgain,
-  onOpen,
-  onExit,
+  whatsNext,
 }: {
   lesson: Lesson;
-  next?: Lesson;
   /** The practice's record, this round included: the rounds done and all the reading in them. */
   record?: PracticeRecord;
   /** The round's reading, for how fast it went. */
@@ -1535,9 +1545,8 @@ function RoundDone({
   streak: StreakState;
   /** A reading practice: what all the reading practices have read between them, this round included. */
   together?: ReadTogether;
-  onAgain: () => void;
-  onOpen: (lessonId: string) => void;
-  onExit: () => void;
+  /** What's next, with this many rounds left to complete the practice. */
+  whatsNext: (left: number) => ReactNode;
 }) {
   const rounds = record?.rounds ?? 0;
   const toComplete = lesson.rounds!.toComplete;
@@ -1556,10 +1565,10 @@ function RoundDone({
   const passage = lesson.rounds?.passage;
   const verses = bank && passage ? { ...versesRead(bank, rounds, passage.ramp), round: rounds > 0 ? phraseRound(bank, rounds - 1, passage.ramp) : [] } : null;
   return (
-    <div className="session-done round-done" data-testid="lesson-done" data-rounds={rounds}>
+    <div className="session-done end-screen" data-testid="lesson-done" data-rounds={rounds}>
       {left <= 0 && <Confetti variant="fall" />}
       {/* "Practice: Sight Reading Words" → Sight Reading Words, over the heading */}
-      <p className="round-lesson">{lesson.title.replace(/^Practice:\s*/, '')}</p>
+      <p className="end-name">{lesson.title.replace(/^Practice:\s*/, '')}</p>
       <h2>{text(justCompleted ? 'round.title-complete' : 'round.title')}</h2>
       <StreakUp state={streak} change={streakUp} />
       {/* Laid out like the streak's card: the practice's target where the lamp is, filled as far as the rounds done. */}
@@ -1588,23 +1597,9 @@ function RoundDone({
         {/* Rounds done and how much has been read, as the practice's intro shows them. */}
         <PracticeStats lesson={lesson} record={record} completed={left <= 0} best={false} verses={verses ? (together?.verses ?? verses.times) : undefined} together={together} />
       </div>
-      {verses && passage && <VersesRead passage={passage} verses={verses.round} read={verses.verses.length} next={verses.next ? phraseRound(bank!, rounds, passage.ramp) : []} />}
-      {/* How much of the passage is read says how far along a phrase practice is, so it has no count of rounds left. */}
-      {verses && left > 0 ? null : left === 1 ? (
-        <Markdown copy={ui('practice.round-one-done')} className="prose lesson-complete-text" />
-      ) : left > 1 ? (
-        <p className="lesson-complete-text">{left} more rounds to complete the lesson.</p>
-      ) : (
-        <Markdown copy={lesson.complete} className="prose lesson-complete-text" />
-      )}
-      <DoneActions
-        next={left <= 0 ? next : undefined}
-        again={left > 0 ? 'Next round' : 'Practice again'}
-        onAgain={onAgain}
-        onOpen={onOpen}
-        onExit={onExit}
-        hint={false}
-      />
+      {verses && passage && <VersesRead passage={passage} verses={verses.round} read={verses.verses.length} />}
+      {left <= 0 && <Markdown copy={lesson.complete} className="prose lesson-complete-text" />}
+      {whatsNext(left)}
     </div>
   );
 }
@@ -1620,76 +1615,6 @@ function duration(ms: number): string {
   const [minutes, seconds] = [Math.floor(total / 60), total % 60];
   if (minutes === 0) return plural(seconds, 'second');
   return seconds === 0 ? plural(minutes, 'minute') : `${plural(minutes, 'minute')} ${plural(seconds, 'second')}`;
-}
-
-/**
- * The buttons at the end of a lesson or round, with keys: Enter takes the first
- * (the next lesson if there is one, otherwise going again), R goes again, and
- * Esc goes home (App handles Esc). Tab moves between the buttons as usual, and
- * Enter or Space on a focused button presses that button.
- */
-function DoneActions({
-  next,
-  again,
-  onAgain,
-  onOpen,
-  onExit,
-  hint = true,
-}: {
-  /** The lesson to offer next; none, and going again is the main button. */
-  next?: Lesson;
-  again: string;
-  onAgain: () => void;
-  onOpen: (lessonId: string) => void;
-  onExit: () => void;
-  /** Whether to list the keys again under the buttons. The end of a round doesn't: each button already shows its key. */
-  hint?: boolean;
-}) {
-  const primary = next ? () => onOpen(next.id) : onAgain;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      // A held-down Enter from the last answer shouldn't skip past this screen.
-      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
-      if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
-        e.preventDefault();
-        primary();
-      } else if (e.key === 'r' || e.key === 'R') {
-        e.preventDefault();
-        onAgain();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
-  return (
-    <>
-      <div className="row">
-        {next && (
-          <button type="button" className="primary" onClick={primary}>
-            Next: {next.title} <kbd>Enter</kbd>
-          </button>
-        )}
-        <button type="button" className={next ? 'secondary' : 'primary'} onClick={onAgain}>
-          {again} <kbd>{next ? 'R' : 'Enter'}</kbd>
-        </button>
-        <button type="button" className="secondary" onClick={() => onExit()}>
-          Home <kbd>Esc</kbd>
-        </button>
-      </div>
-      {hint && (
-        <p className="keys-hint">
-          <kbd>Enter</kbd> {next ? 'next lesson' : again.toLowerCase()}
-          {next && (
-            <>
-              {' '}
-              · <kbd>R</kbd> {again.toLowerCase()}
-            </>
-          )}{' '}
-          · <kbd>Esc</kbd> home
-        </p>
-      )}
-    </>
-  );
 }
 
 /**
