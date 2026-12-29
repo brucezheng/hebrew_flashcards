@@ -1,4 +1,4 @@
-The words on the verse of the day (src/vocab/VerseOfTheDay.tsx). Only `npm run dev` and the PR previews have them.
+The words on the verse of the day (src/vocab/VerseOfTheDay.tsx). Only `npm run dev` and the PR previews have them. `day`, the label in the corner, stays in those builds even after launch, for checking which day is showing.
 
 ## sound
 

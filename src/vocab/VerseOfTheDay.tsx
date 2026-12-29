@@ -35,6 +35,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
+import { DEV_TOOLS } from '../components/DevChips';
 import { He, PlayButton, SpeakerIcon } from '../components/Hebrew';
 import { StreakUp } from '../components/Streak';
 import type { RenderWhatsNext } from '../components/WhatsNext';
@@ -397,7 +398,8 @@ export function VerseOfTheDay({ day, locked = false, account, onCollect, onClose
 
       {opening !== 'blank' && (
         <>
-          <p className="votd-day votd-ink">{copy('day').replace('{n}', String(day.day))}</p>
+          {/* Which day it is: for checking the days, so dev tools only (npm run dev and the PR previews). */}
+          {DEV_TOOLS && <p className="votd-day votd-ink">{copy('day').replace('{n}', String(day.day))}</p>}
           <div className="votd-stage">
             <p ref={refBox} className="votd-ref votd-ink" data-testid="votd-ref" data-shown={(done && !hintOverRef) || undefined}>
               {line.ref}
