@@ -864,6 +864,18 @@ Read {n} times
 
 Play
 
+## reader.stop
+
+Stop
+
+## reader.play-from
+
+Play from {ref}
+
+## reader.play-hint
+
+Tap any verse to play from there.
+
 ## reader.show-english
 
 Show English
@@ -880,21 +892,25 @@ Opening the text…
 
 The text didn't load. Check your connection, then reload the page to try again.
 
-## reader.foot-unread
+## reader.progress-unread
 
 **Not read yet.** {rounds}
 
-## reader.foot-once
+## reader.progress-once
 
 **Read once.** {rounds}
 
-## reader.foot-times
+## reader.progress-times
 
 **Read {n} times.** {rounds}
 
-## reader.foot-through
+## reader.progress-through
 
 **{n} / {total} verses so far.** {rounds}
+
+## reader.progress-through-again
+
+**{n} / {total} verses so far, this time through.** {rounds}
 
 ## reader.rounds
 
@@ -908,13 +924,9 @@ About one round.
 
 Read this
 
-## reader.keep-reading
+## reader.read-verses
 
-Keep reading
-
-## reader.read-again
-
-Read it again
+Read {ref}
 
 ## reader.coming-soon
 

@@ -525,6 +525,59 @@
   min-height: 2.75rem;
 }
 
+/* The one filled in, the same shape as the buttons beside it. It's a link, so it can be opened in a tab of its own. */
+.reader-read-next {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.45rem 1.2rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* All three in a row on a phone. */
+@media (max-width: 520px) {
+  .reader-tools .play-verse,
+  .reader-read-next {
+    padding-inline: 0.7rem;
+    font-size: 0.92rem;
+  }
+
+  .reader-tools {
+    gap: 0.4rem;
+  }
+}
+
+.reader-progress .progress {
+  height: 6px;
+  margin: 0.85rem 0 0.4rem;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.reader-progress-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.reader-progress-line p {
+  margin: 0;
+}
+
+.reader-progress-line strong {
+  color: var(--ink);
+}
+
+.reader-play-hint {
+  margin: 0 0 0.6rem;
+}
+
 .reader-soon {
   margin: 0.85rem 0;
   padding: 0.8rem 0.9rem;
@@ -578,6 +631,46 @@
   unicode-bidi: isolate;
 }
 
+/* The verse's number plays from it, and is as small as it is in any Bible: a tap on the verse does the same. */
+button.reader-verse-number {
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1;
+}
+
+/* Read this time through. */
+.reader-verse-number.read {
+  color: var(--accent);
+}
+
+.reader-text .can-play {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .reader-text .can-play:hover .reader-verse-number {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+}
+
+/* On the first verse of the next round, once some of the section has been read. */
+.reader-text .he .reader-next-up {
+  margin-inline: 0.15em 0.3em;
+  padding: 0.2em 0.65em;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: 0.45em;
+  unicode-bidi: isolate;
+}
+
 .reader-text.with-english .he {
   display: block;
 }
@@ -609,51 +702,25 @@
   margin-inline: auto;
 }
 
-.reader-foot-line {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.reader-foot-line p {
-  margin: 0;
-}
-
-.reader-foot-line strong {
-  color: var(--ink);
-}
-
-/* Looks like a primary button. It's a link, so it can be opened in a tab of its own. */
+/* Looks like a button. It's a link, so it can be opened in a tab of its own. */
 .reader-go {
   display: flex;
-  flex: 1 1 16rem;
+  flex: 0 1 var(--main-button);
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   min-height: 3rem;
+  margin-inline: auto;
   padding: 0.55rem 1rem;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
+  color: inherit;
   text-decoration: none;
 }
 
-.reader-go.quiet {
-  border-color: var(--line);
-  background: transparent;
-  color: inherit;
-  font-weight: inherit;
-}
-
-@media (min-width: 521px) {
+@media (max-width: 520px) {
   .reader-go {
-    flex: 0 1 var(--main-button);
-  }
-
-  .reader-go.quiet {
-    margin-inline: auto;
+    flex-grow: 1;
   }
 }
 
