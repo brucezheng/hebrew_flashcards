@@ -185,6 +185,20 @@ export class Cloud {
     this.write(this.user, firestore.doc(db, 'users', this.user.uid), { vocab: firestore.deleteField() });
   }
 
+  /**
+   * The account signed out by "Not you?" (on day 1's Start screen), for the
+   * sign-in screen to name. Cleared once someone signs in.
+   */
+  switchedFrom: string | null = null;
+
+  /** "Not you?": sign out of this account, then open Google's account picker. Closing the picker leaves the sign-in screen. */
+  async switchAccount(): Promise<void> {
+    if (!this.fb || !this.user) return;
+    this.switchedFrom = this.user.email ?? this.user.name ?? '';
+    await this.signOut();
+    await this.signIn();
+  }
+
   /** After an error: try writing again. */
   retry(): void {
     this.failed = false;
@@ -246,6 +260,7 @@ export class Cloud {
     }
     const user = { uid: u.uid, name: u.displayName, email: u.email };
     this.user = user;
+    this.switchedFrom = null;
     this.setStatus({ state: 'connecting', user });
     const { firestore, db } = this.fb!;
     this.unsubscribeDoc = firestore.onSnapshot(

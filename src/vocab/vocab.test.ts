@@ -18,7 +18,7 @@ import { joinedRuns } from './translit';
 import { verseWordAt } from '../audio/verseTimes';
 import { choiceById, formsInVerse, LESSONS, lessonFor, nextLesson, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { VOCAB_WORDS } from '../data/vocabWords';
-import { dayVerse, DAY_ONE, sayLine, stopAt } from './dayVerse';
+import { dayVerse, DAY_ONE, RECORDING_START_MS, sayLine, stopAt } from './dayVerse';
 import { speaker } from '../audio/speaker';
 import verseTimes from '../data/verseTimes.json';
 
@@ -316,6 +316,35 @@ describe('vocab: verse of the day', () => {
       sayLine(line, whole, (i) => heard.push(i));
       await vi.runAllTimersAsync();
       expect(heard).toEqual([...line.words.keys(), null]);
+    });
+
+    it("says the words without the recording when it sits loading and never starts (offline, say)", async () => {
+      const heard: (number | null)[] = [];
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
+      // Its words' own recordings would load as slowly, so they go by with no sound.
+      const each = vi.spyOn(speaker, 'speakEach');
+      // Loading for good: its time stays at 0, and it neither fails nor ends.
+      vi.spyOn(speaker, 'speakTimed').mockImplementation((_, onTime) => onTime(0));
+      const stop = vi.spyOn(speaker, 'stop');
+      sayLine(line, whole, (i) => heard.push(i));
+      await vi.advanceTimersByTimeAsync(RECORDING_START_MS - 1);
+      expect(heard).not.toContain(last);
+      await vi.runAllTimersAsync();
+      expect(stop).toHaveBeenCalled();
+      expect(each).not.toHaveBeenCalled();
+      expect(heard.at(-2)).toBe(last);
+      expect(heard.at(-1)).toBeNull();
+    });
+
+    it('leaves a recording that has started to play on', async () => {
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
+      vi.spyOn(speaker, 'speakTimed').mockImplementation((_, onTime) => onTime(0.2));
+      const stop = vi.spyOn(speaker, 'stop');
+      const each = vi.spyOn(speaker, 'speakEach');
+      sayLine(line, whole, () => {});
+      await vi.runAllTimersAsync();
+      expect(stop).not.toHaveBeenCalled();
+      expect(each).not.toHaveBeenCalled();
     });
 
     it('gets to the last word when the voice breaks part way', () => {

@@ -1372,6 +1372,42 @@
   border-color: #ebe8e2;
 }
 
+/* Day 1's takeover, signed in: which account this is, with a way out of it, at the foot of the Start screen. Gone once Start is pressed. */
+.votd-account {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(1.75rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.1rem 0.4rem;
+  margin: 0;
+  padding: 0 1.5rem;
+  color: #a19b90;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  /* With Start, so it's read after the word about sound. */
+  animation: votd-fade 0.9s 1.6s ease-out backwards;
+}
+
+.votd-not-you {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: #ebe8e2;
+  font-size: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.votd-not-you:hover {
+  color: #fff;
+}
+
 /* The sun is the play button. The light's first circle is its face. */
 .votd-sun {
   position: fixed;
@@ -1721,6 +1757,7 @@
 @media (prefers-reduced-motion: reduce) {
   .votd-sound,
   .votd-start-button,
+  .votd-account,
   .votd-day,
   .votd-word,
   .votd-complete,

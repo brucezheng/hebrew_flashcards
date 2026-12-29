@@ -22,6 +22,10 @@
 //      What's next, with the app's top bar. After their first day it's all there at once.
 //
 // → (or Enter) does whatever the main button on screen does; S plays the verse, until Look closer.
+//
+// Until day 1 is done, it takes over the app (App.tsx): `locked`, it has no ×,
+// and App leaves Esc alone. Signed in, the Start screen says which account this
+// is, with "Not you?" to switch (`account`), which goes once Start is pressed.
 
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { speaker } from '../audio/speaker';
@@ -63,6 +67,10 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 
 interface Props {
   day: DayVerse;
+  /** Day 1's takeover: no way out until it's done. Once locked, it stays so for this visit, through the fade at the end. */
+  locked?: boolean;
+  /** Signed in during the takeover: the account, and a way to switch it, under Start. */
+  account?: { email: string; onSwitch: () => void };
   /** The right pick: collect the day's word, to learn later on the words page. */
   onCollect: () => void;
   onClose: () => void;
@@ -83,8 +91,11 @@ interface VerseEnd {
   onWhatsNext: () => void;
 }
 
-export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props) {
+export function VerseOfTheDay({ day, locked = false, account, onCollect, onClose, onFinish, end }: Props) {
   useSpeaker();
+  const wasLocked = useRef(locked);
+  if (locked) wasLocked.current = true;
+  const noExit = wasLocked.current;
   const { line, whole } = useMemo(() => dayVerse(day), [day]);
   const owners = useMemo(() => englishOwners(line), [line]);
   const word = wordById(day.word);
@@ -277,9 +288,11 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
       style={{ '--votd-rise': heard.size / line.words.length } as CSSProperties}
     >
       <div className="votd-light" aria-hidden="true" />
-      <button type="button" className="votd-close votd-ink" aria-label="Close" title="Close (Esc)" onClick={onClose}>
-        ×
-      </button>
+      {!noExit && (
+        <button type="button" className="votd-close votd-ink" aria-label="Close" title="Close (Esc)" data-testid="votd-close" onClick={onClose}>
+          ×
+        </button>
+      )}
       {opening === 'blank' && (
         <div className="votd-start">
           <p className="votd-sound">{copy('sound')}</p>
@@ -287,6 +300,15 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
             {copy('start')} <kbd>→</kbd>
           </button>
         </div>
+      )}
+      {opening === 'blank' && account && (
+        <p className="votd-account" data-testid="votd-account">
+          <span>{copy('signed-in-as').replaceAll('{email}', account.email)}</span>
+          <span aria-hidden="true">·</span>
+          <button type="button" className="votd-not-you" data-testid="votd-not-you" onClick={account.onSwitch}>
+            {copy('not-you')}
+          </button>
+        </p>
       )}
 
       {opening !== 'blank' && (

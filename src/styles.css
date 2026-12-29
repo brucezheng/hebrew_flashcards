@@ -568,6 +568,17 @@ button.settings-button {
   margin-top: 0.25rem;
 }
 
+/* After "Not you?" on day 1's Start screen: the account they signed out of. */
+.signin-switched {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
 /* Dev tools builds only (SignInScreen.tsx). */
 .signin-skip {
   margin-top: 2rem;

@@ -99,9 +99,11 @@ interface VocabAppProps {
   whatsNext: RenderWhatsNext;
   /** Leaves the verse of the day, which opens from the app's Home: up a level, as Esc does. */
   onExit: () => void;
+  /** Day 1's takeover is on (App.tsx): the verse has no way out, and says which account this is when signed in. */
+  takeover?: { account?: { email: string; onSwitch: () => void } };
 }
 
-export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, settings, lessons, onHeld, record, streak, whatsNext, onExit }: VocabAppProps) {
+export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, settings, lessons, onHeld, record, streak, whatsNext, onExit, takeover }: VocabAppProps) {
   const [dev, setDev] = useState(loadVocabDev);
   useEffect(() => saveVocabDev(dev), [dev]);
   const devRef = useRef(dev);
@@ -146,7 +148,7 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, se
   const lessonOf = (id: string) => (lessonFor(id) ? () => go(`${BASE}/${id}`) : undefined);
   const inLesson = lessonScreen(screen);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay key={visit} day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word, Date.now()))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
+  if (screen === 'verse') shown = <VerseOfTheDay key={visit} day={DAY_ONE} locked={!!takeover} account={takeover?.account} onCollect={() => setState((s) => collect(s, DAY_ONE.word, Date.now()))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
   else if (inLesson)
     shown = (
       <WordLessonScreen

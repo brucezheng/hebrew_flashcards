@@ -8,6 +8,14 @@ Turn on sound if you can
 
 Start
 
+## signed-in-as
+
+Signed in as {email}
+
+## not-you
+
+Not you?
+
 ## day
 
 Day 1
