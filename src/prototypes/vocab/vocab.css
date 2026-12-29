@@ -1880,6 +1880,8 @@
   --role-verb-bg: #efe7f7;
   --role-object: #94650a;
   --role-object-bg: #fbf1d3;
+  --role-noun: #55524b;
+  --role-noun-bg: #ebe8e1;
   margin: 1rem 0 1.25rem;
   padding: 1rem 1rem 0.85rem;
   border: 1px solid var(--line);
@@ -1895,6 +1897,8 @@
     --role-verb-bg: #2e2540;
     --role-object: #ffd66b;
     --role-object-bg: #36301c;
+    --role-noun: #d6d2c8;
+    --role-noun-bg: #34322d;
   }
 }
 
@@ -2024,6 +2028,13 @@
 .role-part[data-role='marker'] {
   --role: var(--role-object);
   --role-bg: var(--role-object-bg);
+}
+
+/* A noun, before it's clear whether it's the subject or the object. */
+.role-part[data-role='noun'],
+.role-piece[data-role='noun'] {
+  --role: var(--role-noun);
+  --role-bg: var(--role-noun-bg);
 }
 
 .role-part[data-role] {
