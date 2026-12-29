@@ -35,7 +35,7 @@ For example, English has the passive voice: *The food was eaten by the dog.* How
 
 There's another artifact in English: some pronouns change form depending on whether they're the subject or the object. *I* went to the fair. You gave the corn dog to *me*. It's also why there's a word *whom*, which I could never figure out how to use until I learned a language other than English. *Whom* is probably on its way out, though, since these days we just give something to *whoever* we want.
 
-All of this is to say that English has its own ways of marking who did what, and אֵת is Hebrew's.
+All of this is to say that English has its own weirdness around subject and object, so we should be able to accept that Hebrew uses אֵת.
 
 ## It's not always used
 
