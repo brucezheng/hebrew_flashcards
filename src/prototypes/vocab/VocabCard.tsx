@@ -30,15 +30,17 @@ const PLANTS: Record<Level, ReactNode> = {
       fill="currentColor"
       fillRule="evenodd"
       stroke="none"
-      d="M12 2C15.6 5 18.4 9.7 18.4 14.2C18.4 18.9 15.7 22 12 22S5.6 18.9 5.6 14.2C5.6 9.7 8.4 5 12 2ZM13.3 6.5Q17.8 14 13.3 19.5Q14.6 14 13.3 6.5ZM10.7 6.5Q6.2 14 10.7 19.5Q9.4 14 10.7 6.5Z"
+      transform="rotate(20 12 12)"
+      d="M12 3.4C15.1 5.98 17.5 10.02 17.5 13.89C17.5 17.93 15.18 20.6 12 20.6S6.5 17.93 6.5 13.89C6.5 10.02 8.9 5.98 12 3.4ZM13.12 7.27Q16.82 13.72 13.12 18.45Q14.92 13.72 13.12 7.27ZM10.88 7.27Q7.18 13.72 10.88 18.45Q9.08 13.72 10.88 7.27Z"
     />
   ),
+  // In the middle of its square, as the taller plants are, so it lines up with the text beside it.
   learning: (
-    <>
+    <g transform="translate(0 -3.75)">
       <path d="M4 21h16M12 21v-6" />
       <path d="M12 15c0-3-2.5-4.5-5.5-4.5 0 3 2.5 4.5 5.5 4.5Z" />
       <path d="M12 15c0-3 2.5-4.5 5.5-4.5 0 3-2.5 4.5-5.5 4.5Z" />
-    </>
+    </g>
   ),
   familiar: (
     <>

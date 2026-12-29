@@ -6,7 +6,7 @@ So in English, a sentence typically has a **subject**, a **verb** and an **objec
 
 ## English order
 
-1. In English, the order of the words tells you who did what. Here's how.
+1. The order of the words tells you who did what. Here's how.
 2. First comes the **subject**: who did it. The dog did the eating.
 3. Then the **verb**: what happened. The dog *ate*.
 4. Then the **object**: what it was done to. The food is what got eaten.
@@ -14,7 +14,7 @@ So in English, a sentence typically has a **subject**, a **verb** and an **objec
 
 ## Order matters
 
-So the order matters. We understand the difference between *The dog ate the food* and *The food ate the dog* purely from word order.
+In summary: the order matters. We understand the difference between *The dog ate the food* and *The food ate the dog* purely from word order.
 
 Hebrew, however, works differently:
 

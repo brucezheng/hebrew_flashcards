@@ -14,6 +14,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  /* The plants are drawn a little in from their square's edge, so this lines them up with what's above. */
+  margin-left: -0.2rem;
 }
 
 .vocab-plant {
