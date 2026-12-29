@@ -43,7 +43,7 @@ import { VerseOfTheDay } from './VerseOfTheDay';
 import { DAYS, dayOf, READY_DAYS, todaysVerse } from './days';
 import { vocabNext } from './next';
 import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
-import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseDay, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
+import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
 import { EMPTY_VOCAB } from '../engine/storage';
 import { TranslitShown, useTranslitShown } from './translit';
 import { ArrowIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
@@ -131,14 +131,14 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, se
   const [streakUp, setStreakUp] = useState<StreakChange | null>(null);
   const finish = (kind: SessionKind, what: string) => setStreakUp(record(kind, what));
   const ending = { streak, streakUp, whatsNext: (end: Parameters<RenderWhatsNext>[0]) => whatsNext({ vocab: vocabNext(state, lessons), ...end }) };
-  /** Whether the verse's last page comes in a part at a time: until they've done one on an earlier day. */
+  /** Whether the verse's last page comes in a part at a time: on day 1 only. */
   const [stepped, setStepped] = useState(true);
   /** The day the verse screen shows: the one its address names, or today's, or once they've run out, the last. */
   const day = (verseScreen && dayOf(verseScreen)) || todaysVerse(state, Date.now())?.verse || DAYS[READY_DAYS - 1];
   const finishDay = () => {
     finish('lesson', 'verse-of-the-day');
-    const today = verseDay(state, Date.now());
-    const first = Object.values(state.verseDays).every((done) => done.on === today);
+    // Day 1's page comes in a part at a time, as everything on it is new; from day 2 on it's all there at once.
+    const first = day.day === 1;
     setStepped(first);
     if (!first) setVerseBar(true);
     // Only today's day counts as done: another day, opened to check it, doesn't move the learner on.

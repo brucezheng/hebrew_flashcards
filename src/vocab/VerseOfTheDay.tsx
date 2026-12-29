@@ -20,7 +20,7 @@
 //   8. Continue puts the card away. Then the screen fades into the page under it,
 //      which fills in a part at a time, with Next: "Verse of the day complete"
 //      with the streak's card, then under it the word they collected, then
-//      What's next, with the app's top bar. After their first day it's all there at once.
+//      What's next, with the app's top bar. From day 2 on it's all there at once.
 //
 // Days 2 and up are the same, full screen with a way out, without the daybreak:
 // no Start (they know to turn the sound on by now), and daylight from the start,
@@ -90,7 +90,7 @@ interface Props {
 }
 
 interface VerseEnd {
-  /** Whether it comes in a part at a time, on their first day, or is all there. */
+  /** Whether it comes in a part at a time, on day 1, or is all there (day 2 on). */
   stepped: boolean;
   streak: StreakState;
   /** How the verse changed the streak, if it did. */
@@ -552,7 +552,7 @@ type Step = 'streak' | 'word' | 'next';
 
 /**
  * The page the verse ends on, in the app's own page rather than full screen.
- * On their first day, each Next adds a part under the ones there: that the
+ * On day 1, each Next adds a part under the ones there: that the
  * verse is complete and the streak it started, the word it gave them, then
  * What's next. Built up this way, the whole page is nothing new to take in the
  * day after, when it's all there.
