@@ -13,12 +13,12 @@
 // focus), as the Doubling Dagesh lesson's demos are (DoublingSteps.tsx).
 
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
-import { He } from '../../components/Hebrew';
-import { TourNav, useTourSteps } from '../../components/tour';
-import { RichText } from '../../copy/Markdown';
-import type { Copy } from '../../engine/types';
-import { MAQAF } from '../../engine/phraseReading';
-import { protoCopy } from './copy';
+import { He } from '../components/Hebrew';
+import { TourNav, useTourSteps } from '../components/tour';
+import { RichText } from '../copy/Markdown';
+import type { Copy } from '../engine/types';
+import { MAQAF } from '../engine/phraseReading';
+import { vocabCopy } from './copy';
 import { NO_ENGLISH, useTranslitShown } from './translit';
 import type { Role, RolePhrase, Shown } from './words';
 
@@ -26,7 +26,7 @@ import type { Role, RolePhrase, Shown } from './words';
 const REVEAL: Role[] = ['verb', 'subject', 'object', 'marker'];
 const ENGLISH_REVEAL: Role[] = ['subject', 'verb', 'object'];
 
-const roleName = (role: Shown) => protoCopy('vocab', `role-${role}`).text.trim();
+const roleName = (role: Shown) => vocabCopy('vocab', `role-${role}`).text.trim();
 
 /** A numbered list's items. */
 export const stepsOf = (copy: Copy): string[] =>

@@ -6,20 +6,20 @@
 // not just as it is there. What the word means isn't shown: that's asked next.
 
 import { useState } from 'react';
-import { speaker } from '../../audio/speaker';
-import { He } from '../../components/Hebrew';
-import { Question } from '../../components/Question';
-import { WordQuestion } from '../../components/SyllableReading';
-import { TranslitAnswer } from '../../components/TranslitAnswer';
-import { wordFeedback, wordSlip } from '../../components/WordPractice';
-import { Markdown } from '../../copy/Markdown';
-import { courseLetters, vowels } from '../../data/alphabet';
-import { course, LOOK_ALIKES } from '../../data/course';
-import { nfc, stripPoints } from '../../engine/hebrew';
-import { hasHet } from '../../engine/hetShortcut';
-import { buildCourse, lessonsIn, type LessonItem } from '../../engine/lessons';
-import { isRight, specialCharacters, wordVowelsNote, type WordItem, type WordLetter } from '../../engine/words';
-import { protoCopy } from './copy';
+import { speaker } from '../audio/speaker';
+import { He } from '../components/Hebrew';
+import { Question } from '../components/Question';
+import { WordQuestion } from '../components/SyllableReading';
+import { TranslitAnswer } from '../components/TranslitAnswer';
+import { wordFeedback, wordSlip } from '../components/WordPractice';
+import { Markdown } from '../copy/Markdown';
+import { courseLetters, vowels } from '../data/alphabet';
+import { course, LOOK_ALIKES } from '../data/course';
+import { nfc, stripPoints } from '../engine/hebrew';
+import { hasHet } from '../engine/hetShortcut';
+import { buildCourse, lessonsIn, type LessonItem } from '../engine/lessons';
+import { isRight, specialCharacters, wordVowelsNote, type WordItem, type WordLetter } from '../engine/words';
+import { vocabCopy } from './copy';
 import type { Reading } from './store';
 import type { VocabWord } from './words';
 
@@ -91,7 +91,7 @@ function ReadLetters({ word, item, bank, autoPlay, onDone }: { word: VocabWord; 
   };
 
   return (
-    <Question prompt={<Markdown copy={protoCopy('vocab', 'ask-letters')} className="question-prompt" />} data-answer={item.translit}>
+    <Question prompt={<Markdown copy={vocabCopy('vocab', 'ask-letters')} className="question-prompt" />} data-answer={item.translit}>
       <div className="card-front">
         <He className="quiz-word">{item.word}</He>
       </div>

@@ -2,19 +2,19 @@
 // there's one on the word, or a page that teaches it (`page`), then the word's
 // card, then a few questions, then the end. A lesson with neither starts at its
 // card, with its intro over it, if it has one: most don't, as the card says it
-// all. Each lesson's copy is src/content/prototypes/<word id>.md.
+// all. Each lesson's copy is src/content/vocab/<word id>.md.
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { speaker } from '../../audio/speaker';
-import { Confetti } from '../../components/Confetti';
-import { He } from '../../components/Hebrew';
-import { LessonFooter, LessonProgress } from '../../components/LessonProgress';
-import { StreakUp } from '../../components/Streak';
-import type { RenderWhatsNext } from '../../components/WhatsNext';
-import { ui } from '../../copy/content';
-import { Markdown } from '../../copy/Markdown';
-import type { StreakChange, StreakState } from '../../engine/streak';
-import { protoCopy } from './copy';
+import { speaker } from '../audio/speaker';
+import { Confetti } from '../components/Confetti';
+import { He } from '../components/Hebrew';
+import { LessonFooter, LessonProgress } from '../components/LessonProgress';
+import { StreakUp } from '../components/Streak';
+import type { RenderWhatsNext } from '../components/WhatsNext';
+import { ui } from '../copy/content';
+import { Markdown } from '../copy/Markdown';
+import type { StreakChange, StreakState } from '../engine/streak';
+import { vocabCopy } from './copy';
 import { Questions } from './Practice';
 import { learn, levelOf, whenDue, type Reading, type VocabState } from './store';
 import { EnglishOrderSteps, RolePhraseFigure } from './RoleSteps';
@@ -23,7 +23,7 @@ import { Video } from './Video';
 import { VocabCard, WordRow } from './VocabCard';
 import type { WordLesson } from './words';
 
-const vocab = (key: string) => protoCopy('vocab', key);
+const vocab = (key: string) => vocabCopy('vocab', key);
 
 /** A lesson's screens, by their address after the word's: '' is its first. */
 export const LESSON_STEPS = ['', 'card', 'practice', 'done'] as const;
@@ -63,7 +63,7 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
   const [unplayable, setUnplayable] = useState(false);
   const learned = !!state.words[word.id];
   const due = learned ? whenDue(state, word.id, Date.now()) : undefined;
-  const copy = (section: string | null) => protoCopy(word.id, section);
+  const copy = (section: string | null) => vocabCopy(word.id, section);
 
   if (step === '' && lesson.video)
     return (
@@ -177,6 +177,6 @@ function MeetWord({ lesson, level, due, autoPlay, onBack, onNext }: { lesson: Wo
 
 /** A few words about the word before the lesson starts, for a lesson whose copy has something worth saying there (its intro). */
 function Intro({ word }: { word: string }) {
-  const intro = protoCopy(word, null);
+  const intro = vocabCopy(word, null);
   return intro.text ? <Markdown copy={intro} className="prose" /> : null;
 }

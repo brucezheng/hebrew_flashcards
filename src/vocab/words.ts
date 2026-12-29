@@ -1,13 +1,13 @@
-// The vocab prototype's words. Most have a word lesson (LESSONS), in the order the
+// Vocab's words. Most have a word lesson (LESSONS), in the order the
 // verse of the day brings them in (the launch list in src/data/vocabWords.ts);
 // the rest are samples, so a review has more than one word in it. Each has a
 // verse to be found in, and everything here has a recording
 // (public/audio/manifest.json). Checked in vocab.test.ts.
 
-import { PHRASE_VERSES } from '../../data/phrases';
-import { buildPhrases, MAQAF, type EnglishPart } from '../../engine/phraseReading';
-import { shuffle } from '../../engine/srs';
-import type { WordItem } from '../../engine/words';
+import { PHRASE_VERSES } from '../data/phrases';
+import { buildPhrases, MAQAF, type EnglishPart } from '../engine/phraseReading';
+import { shuffle } from '../engine/srs';
+import type { WordItem } from '../engine/words';
 import type { Reading, VocabState } from './store';
 
 export interface VerseWord {
@@ -285,7 +285,7 @@ export type PageBlock = { copy: string } | { englishSteps: string } | { phrase: 
 
 /**
  * A word lesson: a video, if there's one on the word, or a page that teaches it,
- * then its card, then a few questions. Its copy is src/content/prototypes/<word id>.md.
+ * then its card, then a few questions. Its copy is src/content/vocab/<word id>.md.
  */
 export interface WordLesson {
   word: LearnedWord;

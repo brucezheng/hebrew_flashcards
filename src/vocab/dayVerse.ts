@@ -6,14 +6,14 @@
 // Genesis 1's (src/data/phrases.ts), so they read the same as they do there.
 // The first few days are fixed rather than rotating; this prototype has day one.
 
-import times from '../../data/verseTimes.json';
-import { courseLetters, vowels } from '../../data/alphabet';
-import { course } from '../../data/course';
-import { speaker } from '../../audio/speaker';
-import { verseWordAt } from '../../audio/verseTimes';
-import { nfc } from '../../engine/hebrew';
-import { buildCourse, lessonsIn, type Section } from '../../engine/lessons';
-import { verseText, type Phrase, type PhraseVerse } from '../../engine/phraseReading';
+import times from '../data/verseTimes.json';
+import { courseLetters, vowels } from '../data/alphabet';
+import { course } from '../data/course';
+import { speaker } from '../audio/speaker';
+import { verseWordAt } from '../audio/verseTimes';
+import { nfc } from '../engine/hebrew';
+import { buildCourse, lessonsIn, type Section } from '../engine/lessons';
+import { verseText, type Phrase, type PhraseVerse } from '../engine/phraseReading';
 
 /** A day's verse: where it is, how much of it, and the word it teaches (a word lesson's ID in words.ts). */
 export interface DayVerse {

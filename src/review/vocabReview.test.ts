@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LESSONS } from '../prototypes/vocab/words';
+import { LESSONS } from '../vocab/words';
 import { vocabStops } from './VocabReview';
 
 describe('the word lessons review', () => {

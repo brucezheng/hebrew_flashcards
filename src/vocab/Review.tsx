@@ -6,19 +6,19 @@
 // A sticky word is asked among a few others (companyFor).
 
 import { useRef, useState } from 'react';
-import { StreakUp } from '../../components/Streak';
-import type { RenderWhatsNext } from '../../components/WhatsNext';
-import { Markdown } from '../../copy/Markdown';
-import { countWord } from '../../copy/numbers';
-import { shuffle } from '../../engine/srs';
-import type { StreakChange, StreakState } from '../../engine/streak';
-import { protoCopy } from './copy';
+import { StreakUp } from '../components/Streak';
+import type { RenderWhatsNext } from '../components/WhatsNext';
+import { Markdown } from '../copy/Markdown';
+import { countWord } from '../copy/numbers';
+import { shuffle } from '../engine/srs';
+import type { StreakChange, StreakState } from '../engine/streak';
+import { vocabCopy } from './copy';
 import { Questions } from './Practice';
 import { companyFor, levelOf, whenDue, type Reading, type VocabState } from './store';
 import { WordGrid, WordTile } from './VocabCard';
 import { reviewQuestions, wordById, type VocabQuestion } from './words';
 
-const vocab = (key: string) => protoCopy('vocab', key);
+const vocab = (key: string) => vocabCopy('vocab', key);
 const text = (key: string) => vocab(key).text.trim();
 
 interface Props {

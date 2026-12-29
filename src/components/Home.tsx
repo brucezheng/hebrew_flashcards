@@ -19,7 +19,7 @@ interface Props {
   done: LessonProgress;
   /** Rounds done in lessons meant to be repeated. */
   rounds: PracticeProgress;
-  /** The verse of the day's card, first (dev tools builds only, for now: src/prototypes/vocab/VerseCard.tsx). */
+  /** The verse of the day's card, first (dev tools builds only, for now: src/vocab/VerseCard.tsx). */
   verse?: ReactNode;
 }
 

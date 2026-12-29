@@ -7,22 +7,22 @@
 // app's own question pieces (src/components/Question.tsx).
 
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import { speaker } from '../../audio/speaker';
-import { He, PlayButton } from '../../components/Hebrew';
-import { AnswerOption, CompareTiles, FeedbackSheet, Question, QuestionRun, type OptionState } from '../../components/Question';
-import { isTabbedButton, isTypingTarget } from '../../components/keys';
-import { feedbackHead } from '../../components/TranslitAnswer';
-import { Markdown, RichText } from '../../copy/Markdown';
-import { progressThrough } from '../../engine/lessons';
-import { MAQAF } from '../../engine/phraseReading';
-import { answerQuiz, parseTrueFalse, startQuiz, type TrueFalse } from '../../engine/quiz';
-import { shuffle } from '../../engine/srs';
-import { protoCopy, protoCopyIf } from './copy';
+import { speaker } from '../audio/speaker';
+import { He, PlayButton } from '../components/Hebrew';
+import { AnswerOption, CompareTiles, FeedbackSheet, Question, QuestionRun, type OptionState } from '../components/Question';
+import { isTabbedButton, isTypingTarget } from '../components/keys';
+import { feedbackHead } from '../components/TranslitAnswer';
+import { Markdown, RichText } from '../copy/Markdown';
+import { progressThrough } from '../engine/lessons';
+import { MAQAF } from '../engine/phraseReading';
+import { answerQuiz, parseTrueFalse, startQuiz, type TrueFalse } from '../engine/quiz';
+import { shuffle } from '../engine/srs';
+import { vocabCopy, vocabCopyIf } from './copy';
 import { ReadWord } from './ReadWord';
 import { Glossed, SayPill } from './translit';
 import { choiceById, englishText, formsInVerse, verseText, wordById, type LearnedWord, type VocabQuestion } from './words';
 
-const vocab = (key: string) => protoCopy('vocab', key);
+const vocab = (key: string) => vocabCopy('vocab', key);
 
 interface Props {
   /** What this is, for screen readers. */
@@ -48,7 +48,7 @@ export function Questions({ label, questions: asked, autoPlay, onAnswer, onDone,
   const answered = quiz.correct + quiz.missed;
   const question = questions[quiz.queue[0]];
   const word = wordById(question.word)!;
-  const trueFalse = useMemo(() => (question.kind === 'true-false' ? parseTrueFalse(protoCopy(question.word, 'Quiz').text)[question.index] : null), [question]);
+  const trueFalse = useMemo(() => (question.kind === 'true-false' ? parseTrueFalse(vocabCopy(question.word, 'Quiz').text)[question.index] : null), [question]);
   // A question's options are in a new order each time it's asked.
   const options = useMemo(() => optionsOf(question, word, trueFalse), [question, word, trueFalse, answered]);
   const right = chosen !== null && options[chosen].right;
@@ -119,7 +119,7 @@ export function Questions({ label, questions: asked, autoPlay, onAnswer, onDone,
           prompt={
             question.kind === 'verse' ? (
               // A word with no English of its own (אֵת) says how to find it instead, in its copy.
-              <RichText text={(protoCopyIf(word.id, 'Find it') ?? vocab('ask-verse')).text.replace('{meaning}', word.meaning)} className="question-prompt" />
+              <RichText text={(vocabCopyIf(word.id, 'Find it') ?? vocab('ask-verse')).text.replace('{meaning}', word.meaning)} className="question-prompt" />
             ) : (
               <Markdown copy={vocab(`ask-${question.kind}`)} className="question-prompt" />
             )
@@ -203,7 +203,7 @@ function Explain({ word, picked, verse }: { word: LearnedWord; picked?: Picked; 
 
 /** A line to help a word stick, after a miss, for a word whose lesson has one. */
 function MemoryHook({ word }: { word: LearnedWord }) {
-  const hook = protoCopyIf(word.id, 'Memory hook');
+  const hook = vocabCopyIf(word.id, 'Memory hook');
   return hook ? <Markdown copy={hook} /> : null;
 }
 
