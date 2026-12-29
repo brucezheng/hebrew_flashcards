@@ -19,18 +19,27 @@ import { formsInVerse, type LearnedWord } from './words';
 
 const vocab = (key: string) => protoCopy('vocab', key).text.trim();
 
+/** One of New's three seeds, in the middle of 0 0, with its thinner line down the middle. */
+const seed = (place: string) => (
+  <g transform={`${place} scale(0.64)`}>
+    <path strokeWidth="2" d="M0-7.7C2.8-5.2 4.9-1.6 4.9 1.9C4.9 5.5 2.8 7.9 0 7.9S-4.9 5.5-4.9 1.9C-4.9-1.6-2.8-5.2 0-7.7Z" />
+    <path strokeWidth="1.6" d="M0-1.8V3.6" />
+  </g>
+);
+
 /**
- * How well a word is known, as a plant growing: a seed (New), a sprout
+ * How well a word is known, as a plant growing: three seeds (New), a sprout
  * (Learning), a young plant (Familiar), a tree (Known). The Vocab tab's own
- * icon is the sprout. Drawn like the app's other icons: lines, no fill.
- * The seed is a sunflower's, its lines a little thinner, as there are more of them close together.
+ * icon is the sprout. Drawn like the app's other icons: lines, no fill. The
+ * seeds' lines are a little thinner, as there are more of them close together.
  */
 const PLANTS: Record<Level, ReactNode> = {
   new: (
-    <g transform="rotate(20 12 12)">
-      <path strokeWidth="1.4" d="M12 4.3C14.8 6.8 16.9 10.4 16.9 13.9C16.9 17.5 14.8 19.9 12 19.9S7.1 17.5 7.1 13.9C7.1 10.4 9.2 6.8 12 4.3Z" />
-      <path strokeWidth="1.1" d="M11 8.5Q9.2 12.5 10.7 16.8M13 8.5Q14.8 12.5 13.3 16.8" />
-    </g>
+    <>
+      {seed('translate(12 7) rotate(8)')}
+      {seed('translate(7.3 16.3) rotate(-22)')}
+      {seed('translate(16.9 16.5) rotate(30)')}
+    </>
   ),
   // In the middle of its square, as the taller plants are, so it lines up with the text beside it.
   learning: (
