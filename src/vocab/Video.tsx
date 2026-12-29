@@ -13,6 +13,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown } from '../copy/Markdown';
 import type { Copy } from '../engine/types';
 import { vocabCopy } from './copy';
+import type { LessonVideo } from './words';
 
 const MUX_PLAYER = 'https://player.mux.com';
 
@@ -20,15 +21,17 @@ const MUX_PLAYER = 'https://player.mux.com';
 const LOAD_MS = 12_000;
 
 /**
- * Calls back when the video in Mux's hosted player ends, or can't be played. The
+ * Calls back when the video in Mux's hosted player ends, or can't be played, and
+ * says whether it's in its closing credits (from `credits` seconds in). The
  * player follows the Player.js spec (github.com/embedly/player.js): it posts
  * "ready", is asked for the events to send, then posts those.
  */
-function useVideoEnd(onEnd: () => void, onUnplayable: () => void) {
+function useVideoEnd(credits: number | undefined, onEnd: () => void, onUnplayable: () => void) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const calls = useRef({ onEnd, onUnplayable });
+  const [inCredits, setInCredits] = useState(false);
+  const calls = useRef({ credits, onEnd, onUnplayable });
   useEffect(() => {
-    calls.current = { onEnd, onUnplayable };
+    calls.current = { credits, onEnd, onUnplayable };
   });
   useEffect(() => {
     const loading = setTimeout(() => calls.current.onUnplayable(), LOAD_MS);
@@ -37,7 +40,11 @@ function useVideoEnd(onEnd: () => void, onUnplayable: () => void) {
       if (!player || e.source !== player || e.origin !== MUX_PLAYER || typeof e.data !== 'string') return;
       if (e.data.includes('"event":"ready"')) {
         clearTimeout(loading);
-        for (const value of ['ended', 'error']) player.postMessage(JSON.stringify({ context: 'player.js', version: '0.0.11', method: 'addEventListener', value }), MUX_PLAYER);
+        for (const value of ['ended', 'error', 'timeupdate']) player.postMessage(JSON.stringify({ context: 'player.js', version: '0.0.11', method: 'addEventListener', value }), MUX_PLAYER);
+      }
+      if (e.data.includes('"event":"timeupdate"')) {
+        const at = creditsAt(e.data, calls.current.credits);
+        if (at !== undefined) setInCredits(at);
       }
       if (e.data.includes('"event":"ended"')) calls.current.onEnd();
       if (e.data.includes('"event":"error"')) calls.current.onUnplayable();
@@ -48,11 +55,26 @@ function useVideoEnd(onEnd: () => void, onUnplayable: () => void) {
       window.removeEventListener('message', onMessage);
     };
   }, []);
-  return frame;
+  // The credits count as the end: what's worth watching is over.
+  useEffect(() => {
+    if (inCredits) calls.current.onEnd();
+  }, [inCredits]);
+  return { frame, inCredits };
+}
+
+/** From a Player.js "timeupdate" message, whether the video is past `credits` seconds in (undefined when it has no credits, or the message has no time). */
+export function creditsAt(message: string, credits: number | undefined): boolean | undefined {
+  if (credits === undefined) return undefined;
+  try {
+    const seconds: unknown = JSON.parse(message)?.value?.seconds;
+    return typeof seconds === 'number' ? seconds >= credits : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 interface Props {
-  video: { playbackId: string; title: string };
+  video: LessonVideo;
   /** Who made and owns it, with a link. Always shown. */
   credit: Copy;
   /** The full disclaimer, behind the ?. */
@@ -61,10 +83,12 @@ interface Props {
   onEnd: () => void;
   /** The player didn't load, or couldn't play it. */
   onUnplayable: () => void;
+  /** "Skip credits", shown while its closing credits play: on to the lesson's next part. */
+  onSkipCredits: () => void;
 }
 
-export function Video({ video, credit, about, description, onEnd, onUnplayable }: Props) {
-  const frame = useVideoEnd(onEnd, onUnplayable);
+export function Video({ video, credit, about, description, onEnd, onUnplayable, onSkipCredits }: Props) {
+  const { frame, inCredits } = useVideoEnd(video.credits, onEnd, onUnplayable);
   return (
     <div className="vocab-video" data-testid="vocab-video">
       <iframe
@@ -78,6 +102,12 @@ export function Video({ video, credit, about, description, onEnd, onUnplayable }
         <div className="vocab-video-credit">
           <Markdown copy={credit} />
           <About copy={about} />
+          {/* Under the picture, not over it: BibleProject's terms don't allow changing their videos, so nothing covers them. */}
+          {inCredits && (
+            <button type="button" className="primary vocab-video-skip" onClick={onSkipCredits}>
+              {vocabCopy('vocab', 'skip-credits').text.trim()}
+            </button>
+          )}
         </div>
         <h3>{vocabCopy('vocab', 'video-description').text}</h3>
         <Markdown copy={description} className="vocab-video-description" />

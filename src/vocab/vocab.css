@@ -753,9 +753,17 @@
 .vocab-video-credit {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
+}
+
+/* Right under the picture's corner, where a player's own would be. */
+.vocab-video-credit > .vocab-video-skip {
+  margin-left: auto;
+  padding: 0.4rem 0.9rem;
+  white-space: nowrap;
 }
 
 .vocab-video-text .markdown,

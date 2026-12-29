@@ -251,6 +251,12 @@ export const SAMPLE_WORDS: LearnedWord[] = [ERETS, OR, TOV, YOM, EREV, BARA];
 export interface LessonVideo {
   playbackId: string;
   title: string;
+  /**
+   * Seconds in where its closing credits start, for a video that has them (the
+   * one-minute word videos end on a verse instead): from there it counts as
+   * watched, and a "Skip credits" button under it goes on to the word.
+   */
+  credits?: number;
 }
 
 /** A question about a word (its ID). `options` are the IDs of the words to pick from. */
@@ -363,7 +369,7 @@ const ET_PAGE: PageBlock[] = [
 
 /** The word lessons, in the order the verse of the day brings their words in. Their videos are BibleProject's (bibleproject.com/videos/…). */
 export const LESSONS: WordLesson[] = [
-  { word: ELOHIM, video: { playbackId: 'N3AnsNCz1OIXI700w5rGO00JX01LmfzoRntluIj9NTH2HI', title: 'Elohim' }, questions: practice(ELOHIM, ['melekh', 'erets', 'or'], ['melekh', 'erets', 'nefesh']) },
+  { word: ELOHIM, video: { playbackId: 'N3AnsNCz1OIXI700w5rGO00JX01LmfzoRntluIj9NTH2HI', title: 'Elohim', credits: 149.5 }, questions: practice(ELOHIM, ['melekh', 'erets', 'or'], ['melekh', 'erets', 'nefesh']) },
   { word: OR, questions: practice(OR, ['yom', 'mayim', 'melekh'], ['erets', 'tov', 'elohim']) },
   { word: TOV, video: { playbackId: 'cVSEMJhzuhINDaf006Y25VsQXKS0102wghdSs1s5LPO1KA', title: 'Tov / Good' }, questions: practice(TOV, ['or', 'erets', 'melekh'], ['elohim', 'mayim', 'or']) },
   {

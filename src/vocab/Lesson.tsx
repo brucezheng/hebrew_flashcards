@@ -76,7 +76,7 @@ export function WordLessonScreen({ lesson, step, state, setState, reading, autoP
           <SayPill word={word} />
         </div>
         <Intro word={word.id} />
-        <Video video={lesson.video} credit={copy('Video credit')} about={copy('Video about')} description={copy('Video description')} onEnd={onWatched} onUnplayable={() => setUnplayable(true)} />
+        <Video video={lesson.video} credit={copy('Video credit')} about={copy('Video about')} description={copy('Video description')} onEnd={onWatched} onUnplayable={() => setUnplayable(true)} onSkipCredits={() => onStep('card')} />
         <LessonNav onBack={onHome} onNext={() => onStep('card')} next="Next: the word" hint={!watched && !learned && !unplayable && <Markdown copy={vocab('watch-first')} className="vocab-foot-hint" />} />
       </div>
     );

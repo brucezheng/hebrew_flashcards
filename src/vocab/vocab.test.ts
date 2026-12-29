@@ -14,6 +14,7 @@ import { vocabNext } from './next';
 import { clock, collect, companyFor, dueWords, EMPTY, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue, type VocabState } from './store';
 import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
+import { creditsAt } from './Video';
 import { verseWordAt } from '../audio/verseTimes';
 import { choiceById, formsInVerse, LESSONS, lessonFor, nextLesson, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { VOCAB_WORDS } from '../data/vocabWords';
@@ -73,6 +74,20 @@ describe('vocab: words', () => {
     // A word with no English of its own can't be asked for by its meaning.
     const own = lesson.word.verse.words.filter((w) => formsInVerse(lesson.word).includes(w.hebrew));
     if (own.every((w) => !w.meaning)) expect(vocabCopyIf(id, 'Find it')).toBeDefined();
+  });
+
+  it("knows when a video is in its closing credits, from the player's time", () => {
+    const at = (seconds: number) => JSON.stringify({ context: 'player.js', event: 'timeupdate', value: { seconds, duration: 187.8 } });
+    expect(creditsAt(at(149), 149.5)).toBe(false);
+    expect(creditsAt(at(149.5), 149.5)).toBe(true);
+    expect(creditsAt(at(180), 149.5)).toBe(true);
+    // Seeking back out of them takes the button away again.
+    expect(creditsAt(at(20), 149.5)).toBe(false);
+    expect(creditsAt(at(180), undefined)).toBeUndefined();
+    expect(creditsAt('{"event":"timeupdate"}', 149.5)).toBeUndefined();
+    expect(creditsAt('not json', 149.5)).toBeUndefined();
+    // Credits start inside the video.
+    for (const { video } of LESSONS) if (video?.credits !== undefined) expect(video.credits).toBeGreaterThan(0);
   });
 
   it('offers the lesson on a word just collected, then the first one not learned', () => {
