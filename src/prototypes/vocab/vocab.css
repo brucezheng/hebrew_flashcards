@@ -29,7 +29,8 @@
 
 /* A seed hasn't grown yet: quieter than the rest. */
 .vocab-plant[data-level='new'] {
-  stroke: var(--muted);
+  color: var(--muted);
+  stroke: currentColor;
 }
 
 .vocab-meter-name {
@@ -1216,7 +1217,7 @@
   color: inherit;
 }
 
-/* The plus that collects the day's word, and the check it turns into, on the word's top corner, where it ends. */
+/* The plus that collects the day's word, and the seed it turns into, on the word's top corner, where it ends. */
 .votd-spot {
   position: relative;
 }
@@ -1270,10 +1271,13 @@
   height: 1rem;
 }
 
+.votd-plus .vocab-plant {
+  color: var(--accent);
+}
+
 .votd-plus[data-collected] {
   border-color: var(--line);
   background: var(--surface);
-  color: var(--good);
 }
 
 @keyframes votd-plus-in {
@@ -1612,6 +1616,14 @@
   text-transform: uppercase;
 }
 
+.votd-card-label .vocab-plant {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.2rem;
+  color: inherit;
+  vertical-align: -0.2rem;
+}
+
 .votd-card-box .vocab-card {
   min-height: 0;
   margin: 0;
@@ -1799,34 +1811,25 @@
   border-top: 1px solid var(--line);
 }
 
+/* Spaced as ordinary words, each part spreading out as it's picked out, to make room for its colors. */
 .role-hebrew,
 .role-english-big {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem 0.4rem;
+  gap: 0.5rem 0.28em;
   margin: 0;
-  transition: column-gap 0.3s ease-out;
 }
 
-/* Spaced as ordinary words until a part is picked out, then spread to make room for the colors. */
-.role-english-big:not([data-lit]) {
-  column-gap: 0.28em;
-}
-
-.role-hebrew:not([data-lit]) {
-  column-gap: 0.6rem;
-}
-
-:is(.role-hebrew, .role-english-big):not([data-lit]) .role-part {
-  padding-inline: 0;
+.role-hebrew {
+  column-gap: 0.5rem;
 }
 
 .role-part {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.1rem 0.45rem 0.3rem;
+  padding: 0.1rem 0 0.3rem;
   border-radius: 10px;
   /* The words make room first, then take their colors. */
   transition:
@@ -1846,9 +1849,7 @@
 }
 
 .role-foot > .role-label {
-  width: min-content;
   margin-top: 0;
-  text-align: center;
 }
 
 .role-foot > .role-gloss {
@@ -1888,12 +1889,22 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.3s 0.15s;
+  /* No wider than its word until it shows (min-width wins over max-width), then as wide as it needs, overflowing evenly either side until then. */
+  display: flex;
+  justify-content: center;
+  min-width: 100%;
+  max-width: 0;
+  transition:
+    opacity 0.3s 0.15s,
+    max-width 0.3s ease-out;
 }
 
 /* Each part in its role's colors, once it's picked out. The marker (אֵת) is in the object's color, without a fill: it isn't the object, it points at it. */
 [data-role] .role-label {
+  max-width: 10rem;
   opacity: 1;
   /* Its own color, not the part's on its way there, so it never shows in the text color first. */
   color: var(--role);
@@ -1919,6 +1930,7 @@
 }
 
 .role-part[data-role] {
+  padding-inline: 0.45rem;
   background: var(--role-bg);
   color: var(--role);
 }
@@ -1981,11 +1993,11 @@
 
 /* On a phone, a verse's four words still fit on one line once they're colored. */
 @media (max-width: 420px) {
-  .role-hebrew[data-lit] {
-    column-gap: 0.25rem;
+  .role-hebrew {
+    column-gap: 0.3rem;
   }
 
-  .role-hebrew[data-lit] .role-part {
+  .role-hebrew .role-part[data-role] {
     padding-inline: 0.3rem;
   }
 

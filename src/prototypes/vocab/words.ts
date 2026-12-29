@@ -275,7 +275,7 @@ export interface RolePhrase {
 }
 
 /**
- * A part of a lesson page: a section of the word's copy; "The dog saw the cat",
+ * A part of a lesson page: a section of the word's copy; "The dog ate the food",
  * stepped through with the numbered list in a section of its copy; or a phrase,
  * stepped through the same way, or all at once without `steps`.
  */

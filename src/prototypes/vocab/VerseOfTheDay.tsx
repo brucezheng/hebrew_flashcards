@@ -12,7 +12,7 @@
 //      play it and pick its transliteration, from the verse's words. Meant to be
 //      easy, since the transliteration is right there on the page. A wrong pick
 //      says which word that was and lets them pick again.
-//   7. The right pick collects the word, and its plus turns into a check: it's there to learn on the words page,
+//   7. The right pick collects the word, and its plus turns into a seed (LevelPlant), which grows as they learn it: it's there to learn on the words page,
 //      with its word lesson, but isn't learned or reviewed until then, and its word card (VocabCard.tsx), the
 //      same card it has everywhere else, rises out of the sheet as the sheet goes
 //      down, under "Word collected". The verse itself is no word lesson.
@@ -37,7 +37,7 @@ import { RichText } from '../../copy/Markdown';
 import { protoCopy } from './copy';
 import { useTranslitShown } from './translit';
 import { dayVerse, sayLine, type DayVerse } from './dayVerse';
-import { CheckIcon, VocabCard, WordRow } from './VocabCard';
+import { LevelPlant, VocabCard, WordRow } from './VocabCard';
 import { wordById, type LearnedWord } from './words';
 
 const copy = (key: string) => protoCopy('verse', key).text.trim();
@@ -117,7 +117,7 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
   const [done, setDone] = useState(false);
   /** Whether Next has marked the day's word in the verse, which turns Next into the button that collects it. */
   const [lit, setLit] = useState(false);
-  /** Whether the day's word has been collected, which turns its plus into a check. */
+  /** Whether the day's word has been collected, which turns its plus into a seed. */
   const [collected, setCollected] = useState(false);
   /** Whether Look closer has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
@@ -257,11 +257,11 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
   });
 
   const nextLabel = lit ? 'look-closer' : 'next';
-  /** The plus that collects the day's word, once Next has marked it, and the check it turns into. */
+  /** The plus that collects the day's word, once Next has marked it, and the seed it turns into. */
   const plus = lit && (
     <button type="button" className="votd-plus" data-testid="votd-plus" data-collected={collected || undefined} aria-label={copy(collected ? 'collected' : 'collect')} disabled={closer} onClick={openSheet}>
-      <span className="votd-plus-icon" key={collected ? 'check' : 'plus'}>
-        {collected ? <CheckIcon /> : <PlusIcon />}
+      <span className="votd-plus-icon" key={collected ? 'seed' : 'plus'}>
+        {collected ? <LevelPlant level="new" /> : <PlusIcon />}
       </span>
     </button>
   );
@@ -405,7 +405,9 @@ export function VerseOfTheDay({ day, onCollect, onClose, onFinish, end }: Props)
         <div className="votd-card" data-testid="votd-card" data-shown={card || undefined} aria-hidden={!card} role="dialog" aria-modal="true" aria-label={word.translit}>
           <div className="votd-card-scrim" onClick={finish} />
           <div className="votd-card-box">
-            <p className="votd-card-label">{copy('collected')}</p>
+            <p className="votd-card-label">
+              <LevelPlant level="new" /> {copy('collected')}
+            </p>
             {/* Medium: without a verse, as it has just had one. No level: it's only just collected, so there's nothing to say about how well it's known. */}
             <VocabCard word={word} size="medium" />
             <button type="button" className="primary votd-card-go" data-testid="votd-card-go" disabled={!card} onClick={finish}>
