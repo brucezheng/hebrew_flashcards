@@ -21,18 +21,15 @@ const vocab = (key: string) => protoCopy('vocab', key).text.trim();
 /**
  * How well a word is known, as a plant growing: a seed (New), a sprout
  * (Learning), a young plant (Familiar), a tree (Known). The Vocab tab's own
- * icon is the sprout. Drawn like the app's other icons, in lines,
- * but for the seed: a sunflower's, solid with two pale stripes, which still reads as a seed when it's tiny.
+ * icon is the sprout. Drawn like the app's other icons: lines, no fill.
+ * The seed is a sunflower's, its lines a little thinner, as there are more of them close together.
  */
 const PLANTS: Record<Level, ReactNode> = {
   new: (
-    <path
-      fill="currentColor"
-      fillRule="evenodd"
-      stroke="none"
-      transform="rotate(20 12 12)"
-      d="M12 3.4C15.1 5.98 17.5 10.02 17.5 13.89C17.5 17.93 15.18 20.6 12 20.6S6.5 17.93 6.5 13.89C6.5 10.02 8.9 5.98 12 3.4ZM13.12 7.27Q16.82 13.72 13.12 18.45Q14.92 13.72 13.12 7.27ZM10.88 7.27Q7.18 13.72 10.88 18.45Q9.08 13.72 10.88 7.27Z"
-    />
+    <g transform="rotate(20 12 12)">
+      <path strokeWidth="1.4" d="M12 4.3C14.8 6.8 16.9 10.4 16.9 13.9C16.9 17.5 14.8 19.9 12 19.9S7.1 17.5 7.1 13.9C7.1 10.4 9.2 6.8 12 4.3Z" />
+      <path strokeWidth="1.1" d="M11 8.5Q9.2 12.5 10.7 16.8M13 8.5Q14.8 12.5 13.3 16.8" />
+    </g>
   ),
   // In the middle of its square, as the taller plants are, so it lines up with the text beside it.
   learning: (
