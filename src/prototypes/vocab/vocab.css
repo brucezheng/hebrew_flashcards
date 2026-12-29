@@ -14,6 +14,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  /* The plants are drawn a little in from their square's edge, so this lines them up with what's above. */
+  margin-left: -0.2rem;
 }
 
 .vocab-plant {
@@ -21,15 +23,11 @@
   width: 1.5rem;
   height: 1.5rem;
   fill: none;
-  stroke: var(--accent);
+  color: var(--accent);
+  stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-/* A seed hasn't grown yet: quieter than the rest. */
-.vocab-plant[data-level='new'] {
-  stroke: var(--muted);
 }
 
 .vocab-meter-name {
@@ -440,29 +438,22 @@
   color: var(--muted);
 }
 
-.vocab-tile-foot {
+/* The word, with the plant for how well it's known in the tile's top corner. */
+.vocab-tile-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: auto;
-  padding-top: 0.5rem;
+}
+
+.vocab-tile-top .vocab-meter {
+  flex: none;
+  margin: 0.2rem -0.2rem 0 0;
 }
 
 .vocab-tile .vocab-plant {
   width: 1.35rem;
   height: 1.35rem;
-}
-
-.vocab-tile-due {
-  font-size: 0.78rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.vocab-tile-due.ready {
-  font-weight: 600;
-  color: var(--accent);
 }
 
 /* ---------- Home ---------- */
@@ -917,48 +908,6 @@
   }
 }
 
-/* The word's reviews to come, each further off than the last. */
-.vocab-path {
-  max-width: 22rem;
-  margin: 0 auto 1.5rem;
-}
-
-.vocab-path-line,
-.vocab-path-line span {
-  display: flex;
-  align-items: center;
-}
-
-.vocab-path-line span::before {
-  content: '';
-  flex: 1;
-  height: 2px;
-  background: var(--line);
-}
-
-.vocab-path-line i {
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 2px solid var(--muted);
-  border-radius: 50%;
-}
-
-.vocab-path-line i.now {
-  width: 0.85rem;
-  height: 0.85rem;
-  border: 0;
-  background: var(--accent);
-}
-
-.vocab-path p {
-  margin: 0.5rem 0 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--accent);
-  text-align: start;
-}
-
 .vocab-done-actions {
   display: flex;
   flex-direction: column;
@@ -1121,12 +1070,11 @@
    out pale on the night and near black on the paper, so a word stays readable
    while the edge of the light crosses it. The colors below are picked for what
    they come out as: --votd-soft is the muted gray, --votd-dim a letter not heard
-   yet, --votd-lit the word being said, gold at night, and --votd-pick the accent by day. */
+   yet, and --votd-lit the word being said, gold at night. */
 .votd-ink {
   --votd-soft: #b6b2aa;
   --votd-dim: #a2a09a;
   --votd-lit: #ffed85;
-  --votd-pick: #c99967;
   mix-blend-mode: difference;
   color: #fff;
 }
@@ -1232,19 +1180,6 @@
   transition-duration: 0.2s;
 }
 
-.votd-word[data-state='chosen'] {
-  color: var(--votd-pick);
-}
-
-/* The day's word, picked out: a little larger too. */
-.votd-tap {
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.votd-word[data-state='chosen'] .votd-tap {
-  transform: scale(1.1);
-}
-
 .votd-tap {
   padding: 0 0.1rem;
   border: 0;
@@ -1287,8 +1222,70 @@
   color: inherit;
 }
 
-.votd-word[data-state='chosen'] .votd-translit {
-  font-weight: 600;
+/* The plus that collects the day's word, and the seeds it turns into, on the word's top corner, where it ends. */
+.votd-spot {
+  position: relative;
+}
+
+.votd-plus {
+  position: absolute;
+  top: 0;
+  left: -0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  /* The verse comes out inverted on the paper (.votd-ink), so this is inverted first, to come out in its own colors. */
+  filter: invert(1);
+  animation: votd-plus-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+/* It looks the same while the question about the word is up. */
+.votd-plus:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* Easy to press, however small it looks. */
+.votd-plus::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translate(-50%, -50%);
+}
+
+.votd-plus-icon {
+  display: grid;
+  animation: votd-plus-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.votd-plus svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.votd-plus[data-collected] {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+@keyframes votd-plus-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
 }
 
 /* Not heard yet: there, so nothing moves when it is, but not seen. */
@@ -1318,11 +1315,6 @@
 
 .votd-en [data-state='saying'] {
   color: var(--votd-lit);
-}
-
-.votd-en [data-state='chosen'] {
-  color: var(--votd-pick);
-  font-weight: 600;
 }
 
 /* Once the verse has been heard: the verse again, and Next, which brings up the day's word. */
@@ -1625,6 +1617,14 @@
   text-transform: uppercase;
 }
 
+.votd-card-label .vocab-plant {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.2rem;
+  color: inherit;
+  vertical-align: -0.2rem;
+}
+
 .votd-card-box .vocab-card {
   min-height: 0;
   margin: 0;
@@ -1795,6 +1795,8 @@
   .votd-complete,
   .votd-part,
   .votd-next-label,
+  .votd-plus,
+  .votd-plus-icon,
   .votd-part-next {
     animation-duration: 0.01s;
     animation-delay: 0s;

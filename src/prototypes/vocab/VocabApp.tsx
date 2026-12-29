@@ -105,7 +105,9 @@ export default function VocabApp({ screen, go, settings, lessons, onHeld, onExit
   const home = () => go(BASE);
   // The verse of the day is full screen, and its last page keeps the top bar back until its last step, What's next.
   const [verseBar, setVerseBar] = useState(false);
-  useEffect(() => setVerseBar(false), [screen]);
+  useEffect(() => {
+    setVerseBar(false);
+  }, [screen]);
   const held = screen === 'verse' && !verseBar;
   useEffect(() => {
     onHeld(held);
@@ -190,7 +192,6 @@ function lessonScreen(screen: string): { lesson: WordLesson; step: LessonStep } 
   const known = LESSON_STEPS.find((s) => s === step);
   return lesson && known !== undefined && rest.length === 0 ? { lesson, step: known } : undefined;
 }
-
 
 /** How far through the course the learner is, for trying the prototype as someone at another point in it. */
 function StagePicker({ stage, onChange, className = '' }: { stage: Stage; onChange: (stage: Stage) => void; className?: string }) {
@@ -285,10 +286,7 @@ function Home({ state, setState, lessonOf, go, every }: { state: VocabState; set
         <Markdown copy={vocab('no-words')} className="muted" />
       ) : (
         <>
-          <h3 className="vocab-count">
-            {plural(yours.length, 'word')}
-            {mine.length > 1 && `, ${vocab('soonest-first').text.trim()}`}
-          </h3>
+          <h3 className="vocab-count">{plural(yours.length, 'word')}</h3>
           <WordGrid testId="your-words">
             {yours.map((id) => (
               <WordTile key={id} word={wordById(id)!} level={levelOf(state, id)} due={state.words[id] && whenDue(state, id, now)} onLesson={lessonOf(id)} />

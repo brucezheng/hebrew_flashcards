@@ -91,3 +91,7 @@ Learn this word
 ## home
 
 Listen to today's verse, then learn a word from it.
+
+## collect
+
+Collect this word
