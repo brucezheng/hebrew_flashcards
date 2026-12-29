@@ -16,7 +16,7 @@
 // screen: signed out, progress stays on this device, and if the check finds
 // this browser already signed in, sync carries on as usual.
 
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { CopyEditToggle } from '../copy/editor';
 
 /** True in `npm run dev` and in builds made with VITE_DEV_TOOLS=true (the PR previews). */
@@ -120,21 +120,12 @@ function ReviewLink() {
   );
 }
 
-/** On Home: the vocab prototype (src/prototypes/vocab/), which nothing else links to. */
-function PrototypeLink() {
-  if (window.location.pathname !== '/') return null;
-  return (
-    <a className="dev-chip dev-link" href="/prototype/vocab" title="Dev only: a prototype of word lessons and vocab review. Your progress isn't changed.">
-      Vocab prototype
-    </a>
-  );
-}
-
-export function DevChips() {
+/** `children`: chips of a screen's own, first (the Vocab section's). */
+export function DevChips({ children }: { children?: ReactNode }) {
   if (!DEV_TOOLS) return null;
   return (
     <div className="dev-chips">
-      <PrototypeLink />
+      {children}
       <ReviewLink />
       <UnlockToggle />
       {import.meta.env.DEV && <CopyEditToggle />}

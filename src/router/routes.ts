@@ -3,6 +3,8 @@
 //
 //   /                               Home: the next lesson and practice (sign-in, when signed out)
 //   /lessons                        The course: every lesson, by section
+//   /vocab                          Vocab: the learner's words, and their word lessons and reviews (dev tools only, for now)
+//   /vocab/:screen…                 One of its screens: a word lesson's parts, a review (src/prototypes/vocab/VocabApp.tsx)
 //   /practice                       Practice: the practices the learner has unlocked
 //   /streak                         The streak: today's fire, the longest streak, recent weeks. From the streak flame.
 //   /lessons/:lessonId              A lesson's intro (page 1)
@@ -15,6 +17,8 @@ export type Route =
   | { name: 'home' }
   | { name: 'lessons' }
   | { name: 'practice' }
+  /** `screen`: the path after /vocab/, which the Vocab section reads itself; '' for the tab. */
+  | { name: 'vocab'; screen: string }
   | { name: 'streak' }
   /** `page` counts from 1, the intro, as the lesson shows it ("Page 2 of 4"). See lessonPageCount. */
   | { name: 'lesson'; lessonId: string; page: number };
@@ -23,11 +27,14 @@ export type Route =
 export interface Known {
   /** How many pages a lesson has, or undefined if there's no such lesson. */
   lessonPages(id: string): number | undefined;
+  /** Whether there's a Vocab section: in `npm run dev` and the PR previews only, for now. */
+  vocab?: boolean;
 }
 
 const HOME: Route = { name: 'home' };
 const LESSONS: Route = { name: 'lessons' };
 const PRACTICE: Route = { name: 'practice' };
+const VOCAB: Route = { name: 'vocab', screen: '' };
 
 /** The address of a screen: path and query, as it shows in the address bar. */
 export function routePath(route: Route): string {
@@ -38,6 +45,8 @@ export function routePath(route: Route): string {
       return '/lessons';
     case 'practice':
       return '/practice';
+    case 'vocab':
+      return route.screen ? `/vocab/${route.screen.split('/').map(encodeURIComponent).join('/')}` : '/vocab';
     case 'streak':
       return '/streak';
     case 'lesson':
@@ -68,6 +77,8 @@ export function resolveRoute(pathname: string, known: Known): Route {
 
   if (first === 'practice') return PRACTICE;
 
+  if (first === 'vocab') return known.vocab ? { name: 'vocab', screen: [second, third, ...rest].filter((s) => s !== undefined).join('/') } : HOME;
+
   if (first === 'streak') return { name: 'streak' };
 
   if (first === 'lessons') {
@@ -97,6 +108,9 @@ export function upTargets(route: Route): Route[] {
     case 'practice':
     case 'streak':
       return [HOME];
+    case 'vocab':
+      // The verse of the day opens from Home, and the rest from Vocab.
+      return route.screen === 'verse' ? [HOME, VOCAB] : route.screen ? [VOCAB, HOME] : [HOME];
     case 'lesson':
       return [LESSONS, HOME, PRACTICE];
   }

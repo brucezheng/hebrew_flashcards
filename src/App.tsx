@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { speaker } from './audio/speaker';
 import { useSpeaker } from './audio/useSpeaker';
 import { cloud } from './cloud/cloud';
@@ -32,6 +32,16 @@ import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/s
 import { mergeRemote } from './engine/sync';
 import type { SessionDetails } from './components/LessonScreen';
 
+// The Vocab tab (src/prototypes/vocab/), in `npm run dev` and the PR previews
+// only while it's a prototype. Written out here rather than imported (DEV_TOOLS
+// in DevChips.tsx), so the build can see it's false in production and leave
+// Vocab out of the bundle altogether, as main.tsx does for the lesson review.
+const VocabApp =
+  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./prototypes/vocab/VocabApp')) : null;
+/** The verse of the day's card on Home, which opens it (at /vocab/verse). In the same builds only. */
+const VerseCard =
+  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./prototypes/vocab/VerseCard')) : null;
+
 export function App() {
   const sections = useMemo(() => buildCourse(course, courseLetters, vowels), []);
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
@@ -40,13 +50,17 @@ export function App() {
   useEffect(() => saveSectionChoices(sectionChoices), [sectionChoices]);
   const known = useMemo<Known>(() => {
     const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
-    return { lessonPages: (id) => lessonPages.get(id) };
+    return { lessonPages: (id) => lessonPages.get(id), vocab: !!VocabApp };
   }, [allLessons]);
   const router = useRouter(known);
   const { route, navigate, up } = router;
   // Up a level from a screen's own Home button. Not `up` itself: a click handler
   // would pass it the click event, which it would take for the screen to go to.
   const exit = useCallback(() => up(), [up]);
+  /** To another of Vocab's screens, by its path (/vocab/review). */
+  const goVocab = useCallback((to: string) => navigate({ name: 'vocab', screen: to.replace(/^\/vocab\/?/, '') }), [navigate]);
+  /** Whether Vocab has the top bar held back, for the verse of the day's full screen. */
+  const [barHeld, setBarHeld] = useState(false);
   const run = router.state.run ?? 0;
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
@@ -149,7 +163,8 @@ export function App() {
   useEffect(() => {
     if (showSignIn) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isTypingTarget(e.target)) up();
+      // With a dialog open (a word's card, in Vocab), Esc only closes it, which the dialog does itself.
+      if (e.key === 'Escape' && !isTypingTarget(e.target) && !document.querySelector('dialog[open]')) up();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -261,6 +276,8 @@ export function App() {
         ? ui('nav.lessons').text.trim()
         : route.name === 'practice'
           ? ui('title.practice').text.trim()
+          : route.name === 'vocab'
+          ? ui('title.vocab').text.trim()
           : route.name === 'streak'
           ? ui('title.streak').text.trim()
           : undefined;
@@ -280,18 +297,18 @@ export function App() {
     );
   }
 
-  const home = route.name === 'home' || route.name === 'lessons' || route.name === 'practice';
+  const home = route.name === 'home' || route.name === 'lessons' || route.name === 'vocab' || route.name === 'practice';
   return (
     <RouterProvider router={router}>
-      <div className="app">
-        <header className="top">
+      <div className={`app${route.name === 'vocab' ? ' vocab' : ''}`}>
+        <header className="top" data-held={(route.name === 'vocab' && barHeld) || undefined}>
           <Link to={{ name: 'home' }} up className="brand" aria-label={appName}>
             <span lang="he" dir="rtl" className="he">
               עִבְרִית
             </span>{' '}
             <span className="brand-text">{appName}</span>
           </Link>
-          <SectionNav route={route} practice={practices.length > 0} />
+          <SectionNav route={route} vocab={!!VocabApp} practice={practices.length > 0} />
           <div className="top-actions">
             <StreakBadge state={streak} flares={flares} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
@@ -317,6 +334,13 @@ export function App() {
               practice={homePractice}
               done={lessons}
               rounds={practice}
+              verse={
+                VerseCard && (
+                  <Suspense>
+                    <VerseCard />
+                  </Suspense>
+                )
+              }
             />
           )}
 
@@ -344,6 +368,12 @@ export function App() {
               rounds={practice}
               together={together}
             />
+          )}
+
+          {route.name === 'vocab' && VocabApp && (
+            <Suspense>
+              <VocabApp screen={route.screen} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} />
+            </Suspense>
           )}
 
           {route.name === 'streak' && <StreakPage days={days} today={today} />}
@@ -379,7 +409,8 @@ export function App() {
           )}
 
         </main>
-        <DevChips />
+        {/* Vocab has its own, with its own chips first. */}
+        {route.name !== 'vocab' && <DevChips />}
       </div>
     </RouterProvider>
   );
