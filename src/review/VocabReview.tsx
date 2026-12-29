@@ -109,6 +109,12 @@ function AllLessons() {
   );
 }
 
+/** Where a word lesson's review starts, in a frame: its first screen. */
+export function vocabFrame(id: string): string | undefined {
+  const lesson = lessonFor(id);
+  return lesson && `${VOCAB_REVIEW}/${id}/${vocabStops(lesson)[0].id}`;
+}
+
 /** /review/vocab/:word/:stopId: one screen, in the app's layout. Clicking on moves to the lesson's next screen, in this frame. */
 function Frame({ lesson, stop, whatsNext }: { lesson: WordLesson; stop: Stop; whatsNext: RenderWhatsNext }) {
   const [streak] = useState(() => deriveStreak({}, dayKey(Date.now())));

@@ -12,7 +12,7 @@
 // Frames keep each screen's keys, scroll and audio to itself. Nothing is saved:
 // the frames start with no progress and record nothing.
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { LessonScreen } from '../components/LessonScreen';
 import { WhatsNext, type RenderWhatsNext } from '../components/WhatsNext';
 import { courseLetters, vowels } from '../data/alphabet';
@@ -22,7 +22,9 @@ import { reviewStops } from '../engine/review';
 import { whatsNext } from '../engine/whatsNext';
 import { dayCounts } from '../engine/sessions';
 import { dayKey, deriveStreak } from '../engine/streak';
-import { VOCAB_REVIEW, VocabReview } from './VocabReview';
+import { RouterProvider, type Router } from '../router/router';
+import { routePath, type Route } from '../router/routes';
+import { VOCAB_REVIEW, VocabReview, vocabFrame } from './VocabReview';
 import './review.css';
 
 const sections = buildCourse(course, courseLetters, vowels);
@@ -38,8 +40,7 @@ const vocabWhatsNext: RenderWhatsNext = ({ just, vocab, ...end }) => (
 // In a frame, a screen that focuses its answer box would scroll the review page
 // over to that frame (the browser brings focus into view, frames and all). Focus
 // in a frame never scrolls, so the review stays put while frames load.
-// And a link in a screen opens in the review's window, not inside the frame,
-// where an address outside /review would load the real app.
+// And a link out of the review opens in the review's window, not inside the frame.
 if (window.self !== window.top) {
   document.head.append(Object.assign(document.createElement('base'), { target: '_top' }));
   const focus = HTMLElement.prototype.focus;
@@ -48,16 +49,35 @@ if (window.self !== window.top) {
   };
 }
 
+/** Where a link in a frame's screen goes: to that lesson's own frames, if it has them, rather than the real app and its saved progress. */
+function openInReview(to: Route) {
+  const frame = to.name === 'lesson' ? lessonFrame(to.lessonId) : to.name === 'vocab' ? vocabFrame(to.screen) : undefined;
+  if (frame) window.location.href = frame;
+  else (window.top ?? window).location.href = routePath(to);
+}
+const router: Router = { route: { name: 'home' }, state: {}, savedScroll: undefined, navigate: openInReview, up: (to) => to && openInReview(to) };
+const lessonFrame = (id: string) => `/review/${encodeURIComponent(id)}/intro`;
+const InReview = ({ children }: { children: ReactNode }) => <RouterProvider router={router}>{children}</RouterProvider>;
+
 export default function ReviewApp() {
   const [, , lessonId, stopId, ...rest] = window.location.pathname.split('/').map(decodeURIComponent);
-  if (lessonId === 'vocab') return <VocabReview rest={[stopId, ...rest].filter(Boolean)} whatsNext={vocabWhatsNext} />;
+  if (lessonId === 'vocab')
+    return (
+      <InReview>
+        <VocabReview rest={[stopId, ...rest].filter(Boolean)} whatsNext={vocabWhatsNext} />
+      </InReview>
+    );
   const index = lessons.findIndex((l) => l.id === lessonId);
   if (index < 0) return <LessonList />;
   const lesson = lessons[index];
   if (stopId === undefined) return <LessonReview lesson={lesson} />;
   const stop = reviewStops(lesson).find((s) => s.id === stopId);
   if (!stop) return <LessonReview lesson={lesson} />;
-  return <Frame lesson={lesson} next={lessons[index + 1]} at={stop.at} />;
+  return (
+    <InReview>
+      <Frame lesson={lesson} next={lessons[index + 1]} at={stop.at} />
+    </InReview>
+  );
 }
 
 /** /review: every lesson, by section. */
@@ -184,8 +204,8 @@ function Frame({ lesson, next, at }: { lesson: Lesson; next?: Lesson; at: Parame
           onRound={noop}
           onPractice={() => ({ event: null, before: streak })}
           streak={streak}
-          onOpen={(id) => (window.location.href = `/review/${encodeURIComponent(id)}/intro`)}
-          onExit={() => (window.location.href = `/review/${encodeURIComponent(lesson.id)}/intro`)}
+          onOpen={(id) => (window.location.href = lessonFrame(id))}
+          onExit={() => (window.location.href = lessonFrame(lesson.id))}
           page={1}
           onPage={noop}
           review={at}

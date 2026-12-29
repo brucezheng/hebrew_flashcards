@@ -384,7 +384,7 @@ export function App() {
 
           {route.name === 'vocab' && VocabApp && (
             <Suspense>
-              <VocabApp screen={route.screen} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} />
+              <VocabApp screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} />
             </Suspense>
           )}
 
