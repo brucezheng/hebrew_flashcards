@@ -113,11 +113,13 @@ function AllLessons() {
 function Frame({ lesson, stop, whatsNext }: { lesson: WordLesson; stop: Stop; whatsNext: RenderWhatsNext }) {
   const [streak] = useState(() => deriveStreak({}, dayKey(Date.now())));
   const [state, setState] = useState<VocabState>(EMPTY);
+  const [watched, setWatched] = useState(false);
   const base = `${VOCAB_REVIEW}/${lesson.word.id}`;
   const stops = vocabStops(lesson);
   const onStep = (step: LessonStep) => {
-    const to = stops.find((s) => s.step === step);
-    if (to) window.location.href = `${base}/${to.id}`;
+    // '' is the lesson's first screen, which for a lesson with no video or page is its card.
+    const to = stops.find((s) => s.step === step) ?? stops[0];
+    window.location.href = `${base}/${to.id}`;
   };
   return (
     <div className="app review-frame">
@@ -138,6 +140,8 @@ function Frame({ lesson, stop, whatsNext }: { lesson: WordLesson; stop: Stop; wh
           reading={null}
           autoPlay={false}
           onStep={onStep}
+          watched={watched}
+          onWatched={() => setWatched(true)}
           onHome={() => (window.location.href = `${base}/${stops[0].id}`)}
           onFinish={() => {}}
           streak={streak}
