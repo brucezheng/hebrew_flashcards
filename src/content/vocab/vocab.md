@@ -198,7 +198,7 @@ Type this word's letters.
 
 ## controls
 
-Prototype controls. Only this prototype's words change, and only in this browser.
+Dev controls. The learner's progress and the clock change in this browser only. Sample words and Start over change your account's words and verse days too, when you're signed in.
 
 ## stage
 

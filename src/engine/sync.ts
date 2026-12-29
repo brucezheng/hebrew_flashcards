@@ -6,7 +6,7 @@
 // version wins, and the session logs merge into one (see mergeSessions).
 // Vocab (`vocab`): each word's review record goes by its updatedAt like a
 // practice record; a word collected or a verse day done on either side counts
-// on both.
+// on both, from the first time.
 
 import {
   DEFAULT_SETTINGS,
@@ -46,28 +46,30 @@ export interface RemoteState {
   vocab?: Partial<VocabProgress>;
 }
 
-const cardStamp = (c: CardState | undefined) => c?.updatedAt ?? 0;
+const cardStamp = (c: CardState) => c.updatedAt ?? 0;
 
 /**
- * The entries of `from` that `into` lacks, or (with `newer`) has an older
- * version of; null when there are none.
+ * The entries of `from` that `into` lacks, or (with `better`) has one to
+ * replace; null when there are none.
  */
-function missing<T>(from: Record<string, T> | undefined, into: Record<string, T> | undefined, newer?: (a: T, b: T | undefined) => boolean): Record<string, T> | null {
+function missing<T>(from: Record<string, T> | undefined, into: Record<string, T> | undefined, better?: (a: T, b: T) => boolean): Record<string, T> | null {
   let out: Record<string, T> | null = null;
   for (const [id, v] of Object.entries(from ?? {})) {
     const have = into?.[id];
-    if (have === undefined || newer?.(v, have)) (out ??= {})[id] = v;
+    if (have === undefined || better?.(v, have)) (out ??= {})[id] = v;
   }
   return out;
 }
 
-const newerCard = (a: CardState, b: CardState | undefined) => cardStamp(a) > cardStamp(b);
+const newerCard = (a: CardState, b: CardState) => cardStamp(a) > cardStamp(b);
+const earlier = (a: { at: number }, b: { at: number }) => a.at < b.at;
 
-/** The parts of vocab `from` has that `into` lacks or has older: only those entries, or null if there are none. */
+/** The parts of vocab `from` has that belong in `into`: only those entries, or null if there are none. */
 function vocabChanges(from: Partial<VocabProgress> | undefined, into: Partial<VocabProgress> | undefined): Partial<VocabProgress> | null {
   const words = missing(from?.words, into?.words, newerCard);
-  const collected = missing(from?.collected, into?.collected);
-  const verseDays = missing(from?.verseDays, into?.verseDays);
+  // The first time on any device is kept, so they all agree on when it was.
+  const collected = missing(from?.collected, into?.collected, earlier);
+  const verseDays = missing(from?.verseDays, into?.verseDays, earlier);
   if (!words && !collected && !verseDays) return null;
   return { ...(words && { words }), ...(collected && { collected }), ...(verseDays && { verseDays }) };
 }

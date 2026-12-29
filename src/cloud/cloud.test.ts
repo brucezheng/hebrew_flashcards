@@ -11,15 +11,18 @@ type AuthUser = { uid: string; displayName: string | null; email: string | null 
 const fake = vi.hoisted(() => {
   const DELETE = 'delete-field';
   const state = {
-    onAuth: null as ((u: AuthUser | null) => void) | null,
+    /** Each tab's. */
+    onAuth: [] as ((u: AuthUser | null) => void)[],
     currentUser: null as AuthUser | null,
     docs: new Map<string, Record<string, unknown>>(),
-    docListeners: new Map<string, (snap: unknown) => void>(),
-    /** While set, writes never finish. */
+    /** While set, writes are queued and never finish. */
     offline: false,
-    writes: [] as { path: string; data: Record<string, unknown> }[],
+    queued: [] as { path: string; data: Record<string, unknown> }[],
+    /** While set, the session log never loads. */
+    sessionsHeld: false,
+    /** While set, Firebase can't sign out. */
+    stuck: false,
   };
-  const snapshot = (path: string) => ({ data: () => state.docs.get(path), metadata: { hasPendingWrites: false }, forEach: () => {} });
   /** Deep merge, as setDoc with merge: true does. */
   const merge = (into: Record<string, unknown>, data: Record<string, unknown>) => {
     for (const [k, v] of Object.entries(data)) {
@@ -31,6 +34,13 @@ const fake = vi.hoisted(() => {
       into[k] = v && typeof v === 'object' && old && typeof old === 'object' ? merge({ ...(old as object) } as Record<string, unknown>, v as Record<string, unknown>) : v;
     }
     return into;
+  };
+  /** A document as Firestore shows it: with this page's queued writes, as if they had landed. */
+  const snapshot = (path: string) => {
+    const queued = state.queued.filter((w) => w.path === path);
+    const doc = state.docs.get(path);
+    const data = queued.length > 0 ? queued.reduce((d, w) => merge(d, w.data), { ...doc }) : doc;
+    return { data: () => data, metadata: { hasPendingWrites: queued.length > 0 }, forEach: () => {} };
   };
   return { state, snapshot, merge, DELETE };
 });
@@ -45,12 +55,15 @@ vi.mock('firebase/auth', () => ({
   getRedirectResult: () => Promise.resolve(null),
   signInWithPopup: () => Promise.resolve(),
   onAuthStateChanged: (_: unknown, cb: (u: AuthUser | null) => void) => {
-    fake.state.onAuth = cb;
+    fake.state.onAuth.push(cb);
     cb(fake.state.currentUser);
   },
   signOut: async () => {
+    // Not at once: Firebase clears its own storage first.
+    await new Promise((r) => setTimeout(r, 5));
+    if (fake.state.stuck) throw Object.assign(new Error(), { code: 'auth/internal-error' });
     fake.state.currentUser = null;
-    fake.state.onAuth?.(null);
+    for (const cb of fake.state.onAuth) cb(null);
   },
   GoogleAuthProvider: class {
     setCustomParameters() {}
@@ -63,20 +76,19 @@ vi.mock('firebase/firestore', () => ({
   serverTimestamp: () => 'now',
   deleteField: () => fake.DELETE,
   onSnapshot: (path: string, next: (snap: unknown) => void) => {
-    if (path.endsWith('/sessions')) {
-      next(fake.snapshot(path));
-      return () => {};
-    }
-    fake.state.docListeners.set(path, next);
-    queueMicrotask(() => fake.state.docListeners.get(path) === next && next(fake.snapshot(path)));
-    return () => fake.state.docListeners.delete(path);
+    let listening = !(fake.state.sessionsHeld && path.endsWith('/sessions'));
+    queueMicrotask(() => listening && next(fake.snapshot(path)));
+    return () => void (listening = false);
   },
   setDoc: (path: string, data: Record<string, unknown>) => {
-    if (fake.state.offline) return new Promise(() => {});
-    fake.state.writes.push({ path, data });
+    if (fake.state.offline) {
+      fake.state.queued.push({ path, data });
+      return new Promise(() => {});
+    }
     if (!path.includes('/sessions/')) fake.state.docs.set(path, fake.merge({ ...(fake.state.docs.get(path) ?? {}) }, data));
     return Promise.resolve();
   },
+  waitForPendingWrites: () => (fake.state.queued.length > 0 ? new Promise(() => {}) : Promise.resolve()),
 }));
 
 function fakeStorage() {
@@ -99,6 +111,22 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 let storage: ReturnType<typeof fakeStorage>;
 let local: SavedState;
 
+/** Opens the app in a tab of its own, with `start` as its state. */
+async function openTab(start: SavedState) {
+  vi.resetModules();
+  const { Cloud } = await import('./cloud');
+  const cloud = new Cloud();
+  const tab = { cloud, local: start };
+  await cloud.start({
+    getLocal: () => tab.local,
+    applyRemote: (remote) => (tab.local = mergeRemote(tab.local, remote)),
+    replaceLocal: (state) => (tab.local = state),
+  });
+  await settle();
+  return tab;
+}
+
+/** The app in one tab, whose state is `local`. */
 async function startCloud(signedIn: AuthUser | null, start: SavedState = emptyState()) {
   fake.state.currentUser = signedIn;
   local = start;
@@ -113,10 +141,21 @@ async function startCloud(signedIn: AuthUser | null, start: SavedState = emptySt
   return cloud;
 }
 
+/** Signs out while the last writes can't land, without waiting for real. */
+async function signOutOffline(cloud: { signOut: () => Promise<void> }) {
+  vi.useFakeTimers();
+  const out = cloud.signOut();
+  await vi.advanceTimersByTimeAsync(10_000);
+  await out;
+  vi.useRealTimers();
+}
+
+const keptCopies = () => [...storage.items.keys()].filter((k) => k.includes('signed-out'));
+
 /** As when someone picks an account in Google's sign-in. */
 async function signIn(user: AuthUser) {
   fake.state.currentUser = user;
-  fake.state.onAuth?.(user);
+  for (const cb of fake.state.onAuth) cb(user);
   await settle();
 }
 
@@ -129,7 +168,7 @@ describe('signing out', () => {
     vi.stubEnv('VITE_FIREBASE_APP_ID', 'a');
     storage = fakeStorage();
     Object.assign(globalThis, { localStorage: storage, document: { addEventListener: () => {}, visibilityState: 'visible' } });
-    Object.assign(fake.state, { onAuth: null, currentUser: null, offline: false, writes: [], docs: new Map(), docListeners: new Map() });
+    Object.assign(fake.state, { onAuth: [], currentUser: null, offline: false, queued: [], sessionsHeld: false, stuck: false, docs: new Map() });
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -147,7 +186,7 @@ describe('signing out', () => {
     expect(local.lessons).toEqual({});
     expect(fake.state.docs.get('users/bob')?.lessons).toBeUndefined();
     // Nothing of Alice's was kept on the device, since it had all synced.
-    expect([...storage.items.keys()].some((k) => k.includes('signed-out'))).toBe(false);
+    expect(keptCopies()).toEqual([]);
   });
 
   it('brings the account its own progress when it signs in again', async () => {
@@ -162,13 +201,10 @@ describe('signing out', () => {
     fake.state.offline = true;
     local = finished('bet');
     cloud.schedulePush();
-    vi.useFakeTimers();
-    const out = cloud.signOut();
-    await vi.advanceTimersByTimeAsync(10_000);
-    await out;
-    vi.useRealTimers();
+    await signOutOffline(cloud);
     expect(local.lessons).toEqual({});
-    fake.state.offline = false;
+    // Back online, on a page opened since: what Firestore had queued is gone.
+    Object.assign(fake.state, { offline: false, queued: [] });
 
     await signIn(bob);
     expect(local.lessons).toEqual({});
@@ -178,7 +214,7 @@ describe('signing out', () => {
     await signIn(alice);
     expect(local.lessons).toEqual({ bet: { completedAt: 1 } });
     expect(fake.state.docs.get('users/alice')).toMatchObject({ lessons: { bet: { completedAt: 1 } } });
-    expect([...storage.items.keys()].some((k) => k.includes('signed-out'))).toBe(false);
+    expect(keptCopies()).toEqual([]);
   });
 
   it('gives progress made before ever signing in to the account that signs in', async () => {
@@ -214,12 +250,103 @@ describe('signing out', () => {
   it("takes Vocab out of the account for the dev tools' Start over", async () => {
     const vocab = { words: {}, collected: { elohim: { at: 1 } }, verseDays: {} };
     const cloud = await startCloud(alice, { ...emptyState(), vocab, lessons: { welcome: { completedAt: 1 } } });
-    cloud.resetVocab();
+    expect(cloud.resetVocab()).toBe(true);
     local = { ...local, vocab: emptyState().vocab };
     cloud.schedulePush();
     await new Promise((r) => setTimeout(r, 900));
     expect(fake.state.docs.get('users/alice')?.vocab).toBeUndefined();
     expect(fake.state.docs.get('users/alice')?.lessons).toEqual({ welcome: { completedAt: 1 } });
+  });
+
+  it("doesn't start Vocab over before the account has loaded, as it would only come back", async () => {
+    const cloud = await startCloud(null);
+    expect(cloud.resetVocab()).toBe(true); // nobody signed in: only this device's to clear
+    fake.state.currentUser = alice;
+    fake.state.onAuth[0](alice);
+    expect(cloud.resetVocab()).toBe(false);
+    await settle();
+    expect(cloud.resetVocab()).toBe(true);
+  });
+
+  it("clears the account's progress from every open tab, whichever tab the next account signs in from", async () => {
+    const cloud = await startCloud(alice, finished('welcome'));
+    const other = await openTab(finished('welcome'));
+    await cloud.signOut();
+    expect(other.local.lessons).toEqual({});
+    await signIn(bob);
+    expect([local.lessons, other.local.lessons]).toEqual([{}, {}]);
+    expect(fake.state.docs.get('users/bob')?.lessons).toBeUndefined();
+  });
+
+  it("clears a tab that only hears of the change once the next account has signed in", async () => {
+    const cloud = await startCloud(alice, finished('welcome'));
+    const other = await openTab(finished('welcome'));
+    const late = fake.state.onAuth.pop()!;
+    await cloud.signOut();
+    await signIn(bob);
+    late(bob);
+    await settle();
+    expect(other.local.lessons).toEqual({});
+    expect(fake.state.docs.get('users/bob')?.lessons).toBeUndefined();
+    expect(storage.getItem('hebrew-flashcards:owner')).toBe('bob');
+  });
+
+  it('never shows the cleared progress as a signed-in account, which the app would take for a new learner', async () => {
+    const cloud = await startCloud(alice, finished('welcome'));
+    const seen: boolean[] = [];
+    const timer = setInterval(() => seen.push('user' in cloud.status && Object.keys(local.lessons).length === 0), 0);
+    await cloud.signOut();
+    clearInterval(timer);
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen).not.toContain(true);
+  });
+
+  it('changes nothing when Firebase fails to sign out, and says so', async () => {
+    const cloud = await startCloud(alice, finished('welcome'));
+    fake.state.stuck = true;
+    await cloud.signOut();
+    expect(local.lessons).toEqual({ welcome: { completedAt: 1 } });
+    expect(cloud.status).toMatchObject({ state: 'error', user: { uid: 'alice' } });
+  });
+
+  it("keeps sessions when it's signed out before the session log has loaded", async () => {
+    fake.state.sessionsHeld = true;
+    const sessions = { a: { id: 'a', day: '2026-12-01', at: 1, kind: 'round' as const, lessonId: 'bet' } };
+    const cloud = await startCloud(alice, { ...emptyState(), sessions });
+    await cloud.signOut();
+    expect(local.sessions).toEqual({});
+    await signIn(alice);
+    expect(local.sessions).toEqual(sessions);
+  });
+
+  it('keeps progress still queued from an earlier sign-in on the page', async () => {
+    const cloud = await startCloud(alice);
+    fake.state.offline = true;
+    local = finished('bet');
+    await signOutOffline(cloud);
+    await signIn(alice);
+    expect(local.lessons).toEqual({ bet: { completedAt: 1 } });
+    await signOutOffline(cloud);
+    // The page is closed before the write ever lands.
+    Object.assign(fake.state, { offline: false, queued: [] });
+    await signIn(alice);
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ lessons: { bet: { completedAt: 1 } } });
+  });
+
+  it("keeps unsynced progress for its account even when the browser can't store it", async () => {
+    const cloud = await startCloud(alice);
+    fake.state.offline = true;
+    local = finished('bet');
+    storage.setItem = () => {
+      throw new Error('QuotaExceededError');
+    };
+    await signOutOffline(cloud);
+    Object.assign(fake.state, { offline: false, queued: [] });
+    await signIn(bob);
+    expect(local.lessons).toEqual({});
+    await cloud.signOut();
+    await signIn(alice);
+    expect(local.lessons).toEqual({ bet: { completedAt: 1 } });
   });
 
   it('asks Google which account to use', async () => {

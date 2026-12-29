@@ -186,7 +186,9 @@ describe('vocab', () => {
     expect(merged.vocab.collected).toEqual({ elohim: { at: 1 }, tov: { at: 2 } });
     // The first finish of a day is kept.
     expect(merged.vocab.verseDays).toEqual({ 1: { at: 1, on: '2026-12-01' }, 2: { at: 6, on: '2026-12-04' } });
-    expect(localChanges(local, remote)).toEqual({ vocab: { collected: { elohim: { at: 1 } } } });
+    expect(localChanges(local, remote)).toEqual({ vocab: { collected: { elohim: { at: 1 } }, verseDays: { 1: { at: 1, on: '2026-12-01' } } } });
+    // The other way round, the device with the later finish takes the first.
+    expect(mergeRemote(withVocab(remote.vocab), { vocab: local.vocab }).vocab).toEqual(merged.vocab);
     expect(localChanges(merged, { vocab: { ...merged.vocab } })).toBeNull();
     expect(mergeRemote(merged, remote)).toBe(merged);
   });
