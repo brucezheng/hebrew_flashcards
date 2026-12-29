@@ -92,3 +92,13 @@
 .review.wide .review-frames iframe {
   width: 1024px;
 }
+
+/* The word lessons' review (VocabReview.tsx): a row for each lesson, each scrolling sideways on its own. */
+.review-vocab-lesson {
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.review-vocab-lesson h2 .he {
+  font-size: 1.2rem;
+}

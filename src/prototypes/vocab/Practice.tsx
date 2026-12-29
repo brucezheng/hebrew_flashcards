@@ -33,11 +33,16 @@ interface Props {
   /** Each answer, as soon as it's given. */
   onAnswer?: (question: VocabQuestion, right: boolean) => void;
   onDone: () => void;
+  /** Opens at this question, as if the ones before it were done (the lesson review's frames). */
+  start?: number;
 }
 
-export function Questions({ label, questions: asked, autoPlay, onAnswer, onDone }: Props) {
+export function Questions({ label, questions: asked, autoPlay, onAnswer, onDone, start = 0 }: Props) {
   const [questions] = useState(asked);
-  const [quiz, setQuiz] = useState(() => startQuiz(questions.length));
+  const [quiz, setQuiz] = useState(() => {
+    const quiz = startQuiz(questions.length);
+    return { ...quiz, queue: quiz.queue.slice(start), correct: start };
+  });
   /** What was picked, by its place among the options; null while asking. */
   const [chosen, setChosen] = useState<number | null>(null);
   const answered = quiz.correct + quiz.missed;
