@@ -29,6 +29,8 @@ import onnxruntime
 
 ROOT = Path(__file__).resolve().parent.parent
 WORDS = ROOT / "public/audio/words"
+# Verses a person has read aloud, with when each word starts already in them (checked by ear, not worked out here).
+READINGS = ROOT / "public/audio/readings/sources.json"
 OUT = ROOT / "src/data/syllableTimes.json"
 VERSE_OUT = ROOT / "src/data/verseTimes.json"
 MODEL = "https://huggingface.co/onnx-community/mms-300m-1130-forced-aligner-ONNX/resolve/2100fb247d8e43962eef24491597fbeb8b469531"
@@ -160,6 +162,8 @@ def main():
             groups[-1].append(syllable)
         times[source["text"]] = starts_of(model, vocab, file, groups)
         print(source["text"], source["sounds"], times[source["text"]])
+    for reading in json.loads(READINGS.read_text("utf8")).values():
+        verse_times[reading["text"]] = reading["starts"]
     for word in sorted(wanted - times.keys()):
         print(f"{word}: no recording yet (npm run audio)")
     write(OUT, times)

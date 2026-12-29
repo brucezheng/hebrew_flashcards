@@ -23,8 +23,8 @@ export interface DayVerse {
   word: string;
 }
 
-/** Day one: וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר `vayomer elohim yehi or` "And God said, 'Let there be light'". */
-export const DAY_ONE: DayVerse = { ref: 'Genesis 1:3', part: 'first-half', word: 'elohim' };
+/** Day one: וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר וַיְהִי־אוֹר `vayomer elohim yehi or vayhi-or` "And God said, 'Let there be light,' and there was light". */
+export const DAY_ONE: DayVerse = { ref: 'Genesis 1:3', part: 'whole', word: 'elohim' };
 
 /** The lesson whose verses these are. */
 const READING_LESSON = 'reading-genesis-1';
