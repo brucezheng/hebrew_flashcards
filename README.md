@@ -52,7 +52,9 @@ Over a lesson's pages is a bar with a segment for each part of it (its introduct
 
 - **Sections:** `src/data/bibleSections.ts` is the only place that knows how a book is divided. Genesis has 57 units in four parts, each a card on its map that opens a page of its own, Psalms goes by psalm, and the rest go by the text's paragraphs until they're divided by hand.
 - **Progress:** reads are saved by verse (`SavedState.reader`), so dividing a book another way loses nothing. A section has been read as often as its least-read verse. Reads from the two reading practices count too. How often a section has been read (1, 3, 7, 14 times) shows only as more of the app's blue: in its rectangle, or on its tile's border.
-- **A section's page** starts with how far through it someone is, then *Read* with the next round's verses, *Play* and *Show English*. In the text, the numbers of the verses read this time through are blue, and *Next up* marks where the next round starts. Tapping a verse plays from there, and tapping it again stops.
+- **A section's page** says how many of its verses have been read, then has the way into the next round (*Continue at 1:6*) and *Play*. Its text is one paragraph on a white page. Down its right side, where the lines start, is a bar in one piece a verse, like the gutter of a diff: the more times a verse has been read, the deeper its blue, at the same 1, 3, 7 and 14 reads as on the map (`src/engine/verseGutter.ts` works out the pieces from where the verses are, `VerseGutter.tsx` draws them). *Up next* marks the verse the next round starts at.
+- **Hearing it:** a line over the text says verses can be tapped, until one has been. Tapping one opens a small sheet that says how often it's been read: play from here, play just this verse, or show its English. While verses play, the player is there instead, with the verse's English (which can be turned off), and a tap on a verse jumps to it. The Hebrew word being said and its English light up together, from the recordings' word times (`src/data/verseTimes.json`) and the English pieces in `src/data/phrases.ts`. The player can be hidden to a pill. Pausing, or getting to the end, goes back to the verse's sheet (`VersePlayer.tsx`).
+- **On a wide screen** the bar under the top bar is the page's heading instead, with *Next up* beside it (`ReaderBar`).
 - **What can be read in rounds:** a section whose every verse is in a reading practice, since a round needs each word's recording, transliteration and English. For now that's Genesis 1:1–2:3 and Psalms 1 and 2. Any other section of Genesis or Psalms shows its Hebrew, with a note that it's coming, and the other books say "Soon". Adding verses to a reading practice makes their section readable.
 - **Text:** `src/data/bible/` is written by `scripts/bible-text.mjs` from the [Open Scriptures Hebrew Bible](https://github.com/openscriptures/morphhb) (the Westminster Leningrad Codex, public domain; the project's own files are CC BY 4.0), with vowel points and without cantillation. A book's text loads when it's opened. Verses are numbered as in Hebrew Bibles.
 
@@ -175,6 +177,7 @@ src/engine/          ← engine: no content in here
   srs.ts               shuffling, and Vocab's card state
   bibleReader.ts       the Bible reader: reads by verse, stages, what's next, drawing a book
   readerNews.ts        what says the Bible reader is new, and when it stops
+  verseGutter.ts       where each verse's piece of the bar beside a section's text goes
   storage.ts           localStorage
 src/engine/sync.ts     merge rules for cloud sync (finished lessons, practice rounds, settings)
 src/cloud/cloud.ts     Firebase sign-in + Firestore sync (loaded only if configured)

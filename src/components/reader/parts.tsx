@@ -10,7 +10,7 @@ import { rangeRef, wallOf, type BibleBook, type BibleSection, type SectionProgre
 import { isReaderAlertOff, turnOffReaderAlert } from '../../engine/readerNews';
 import { Link } from '../../router/router';
 import type { Route } from '../../router/routes';
-import { usePinned } from '../usePinned';
+import { useMatches, usePinned } from '../usePinned';
 
 /** Interface text, with its {placeholders} filled in. */
 export function say(key: UiKey, values: Record<string, string | number> = {}): string {
@@ -35,19 +35,69 @@ export function readsText({ reads, through }: SectionProgress, total: number): s
   return reads === 0 ? say('reader.unread') : reads === 1 ? say('reader.read-once') : say('reader.read-times', { n: reads });
 }
 
-/** Under the top bar: the way back, where this is, and how much of it has been read. */
-export function ReaderBar({ back, backTo, children, read }: { back: string; backTo: Route; children?: ReactNode; read?: string }) {
+/** Whether the page is wider than its column. A bar under the top bar would stop short of the window's edges, so there it's the page's heading. */
+export const useWide = (): boolean => useMatches('(min-width: 761px)');
+
+/**
+ * Under the top bar: the way back, where this is, and how much of it has been read. On a wide screen it's a
+ * heading instead (useWide), with room for `detail` after what's been read, and `action`, a button, beside it.
+ */
+export function ReaderBar({
+  back,
+  backTo,
+  children,
+  read,
+  detail,
+  action,
+}: {
+  back: string;
+  backTo: Route;
+  children?: ReactNode;
+  read?: string;
+  detail?: string;
+  action?: ReactNode;
+}) {
+  const wide = useWide();
+  const way = (
+    <Link to={backTo} up className="reader-back">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+      {back}
+    </Link>
+  );
+  const where = children && <h2 className="reader-where">{children}</h2>;
+  if (!wide) {
+    return (
+      <div className="reader-bar">
+        {way}
+        {where}
+        {read && <span className="reader-read">{read}</span>}
+      </div>
+    );
+  }
   return (
-    <div className="reader-bar">
-      <Link to={backTo} up className="reader-back">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 6l-6 6 6 6" />
-        </svg>
-        {back}
-      </Link>
-      {children && <h2 className="reader-where">{children}</h2>}
-      {read && <span className="reader-read">{read}</span>}
+    <div className="reader-head">
+      {way}
+      {where && (
+        <div className="reader-head-row">
+          <div>
+            {where}
+            <p className="muted small">{[read, detail].filter(Boolean).join(' · ')}</p>
+          </div>
+          {action}
+        </div>
+      )}
     </div>
+  );
+}
+
+/** The way to the next verses: beside the heading on a wide screen (ReaderBar's `action`), or else over the foot of the page (ReaderFoot). */
+export function ReaderNextLink({ to, label, wide }: { to: Route; label: string; wide: boolean }) {
+  return (
+    <Link to={to} className={wide ? 'reader-head-go' : 'reader-fab'} data-testid="reader-next">
+      {label} →
+    </Link>
   );
 }
 

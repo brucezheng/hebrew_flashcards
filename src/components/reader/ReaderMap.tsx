@@ -4,10 +4,10 @@
 // says its stage. A book in parts (Genesis) has a card per part instead, with
 // its sections as rectangles, and each part's page has its tiles.
 
-import { partsOf } from '../../data/bibleSections';
+import { partsOf, sectionsOf } from '../../data/bibleSections';
 import { bookPercent, isPrepared, rangeRef, sectionProgress, sectionSlug, type BibleBook, type BiblePart, type BibleSection } from '../../engine/bibleReader';
 import { Link } from '../../router/router';
-import { ReaderBar, ReaderFoot, readsText, say, sectionTitle, verseCount, Wall } from './parts';
+import { ReaderBar, ReaderFoot, ReaderNextLink, readsText, say, sectionTitle, useWide, verseCount, Wall } from './parts';
 import { useBookText } from './useBookText';
 import type { Reader } from './useReader';
 
@@ -26,14 +26,29 @@ export function ReaderMap({ book, part, reader }: { book: BibleBook; part?: numb
   };
   const partRef = (p: BiblePart) => rangeRef(book, extent(p).from, extent(p).length);
   const open = parts.length === 1 ? parts[0] : part ? parts[part - 1] : undefined;
+  const wide = useWide();
+  const go = next && (
+    <ReaderNextLink
+      to={{ name: 'bible', book: book.id, section: sectionSlug(book, next.section) }}
+      label={say('reader.next', { ref: rangeRef(book, next.verses[0], next.verses.length) })}
+      wide={wide}
+    />
+  );
+  const count = (sections: BibleSection[]) => say('reader.section-count', { n: sections.length });
   return (
     <div className="reader" data-testid="reader-map" data-book={book.id} data-part={part}>
       {part && open ? (
-        <ReaderBar back={book.name} backTo={{ name: 'bible', book: book.id }} read={share(open)}>
+        <ReaderBar back={book.name} backTo={{ name: 'bible', book: book.id }} read={share(open)} detail={count(open.sections)} action={go}>
           {say('reader.part', { n: part })} <span className="reader-where-ref">{partRef(open)}</span>
         </ReaderBar>
       ) : (
-        <ReaderBar back={say('nav.practice')} backTo={{ name: 'practice' }} read={say('reader.read-share', { percent: bookPercent(reads) })}>
+        <ReaderBar
+          back={say('nav.practice')}
+          backTo={{ name: 'practice' }}
+          read={say('reader.read-share', { percent: bookPercent(reads) })}
+          detail={[...(parts.length > 1 ? [say('reader.part-count', { n: parts.length })] : []), count(sectionsOf(book.id))].join(' · ')}
+          action={go}
+        >
           {book.name}{' '}
           <span className="he" lang="he" dir="rtl">
             {book.hebrew}
@@ -54,7 +69,7 @@ export function ReaderMap({ book, part, reader }: { book: BibleBook; part?: numb
                     <span className={`reader-book-read${ready ? ' ready' : ''}`}>{ready ? share(p) : say('reader.soon')}</span>
                   </span>
                   <span className="reader-part-ref">
-                    {partRef(p)} · {say('reader.section-count', { n: p.sections.length })}
+                    {partRef(p)} · {count(p.sections)}
                   </span>
                   <Wall book={book} sections={p.sections} reads={reads} mark={next?.section} look="part" />
                 </Link>
@@ -63,13 +78,7 @@ export function ReaderMap({ book, part, reader }: { book: BibleBook; part?: numb
           })}
         </ol>
       )}
-      {next && (
-        <ReaderFoot clear>
-          <Link to={{ name: 'bible', book: book.id, section: sectionSlug(book, next.section) }} className="reader-fab" data-testid="reader-next">
-            {say('reader.next', { ref: rangeRef(book, next.verses[0], next.verses.length) })} →
-          </Link>
-        </ReaderFoot>
-      )}
+      {go && !wide && <ReaderFoot clear>{go}</ReaderFoot>}
     </div>
   );
 }

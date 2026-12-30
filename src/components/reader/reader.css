@@ -16,12 +16,48 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* Until the page is wider than its column, edge to edge like the top bar, past main's padding. */
+/* Edge to edge like the top bar, past main's padding. A page wider than its column has a heading in its place. */
 @media (max-width: 760px) {
   .reader-bar {
     margin-inline: -16px;
     padding-inline: 16px;
   }
+}
+
+.reader-head {
+  margin-top: -0.75rem;
+}
+
+.reader-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0.1rem 0 1.25rem;
+}
+
+.reader-head-row p {
+  margin: 0.15rem 0 0;
+}
+
+.reader-head .reader-where {
+  font-size: 1.7rem;
+  line-height: 1.25;
+  text-align: start;
+}
+
+.reader-head .reader-where .he {
+  font-size: 1.6rem;
+}
+
+.reader-head-go {
+  flex: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .reader-back {
@@ -85,23 +121,28 @@
   overflow: visible;
 }
 
-.reader-wall .stage-0 {
+.reader-wall .stage-0,
+.reader-gutter .stage-0 {
   fill: color-mix(in srgb, var(--line) 75%, var(--surface));
 }
 
-.reader-wall .stage-1 {
+.reader-wall .stage-1,
+.reader-gutter .stage-1 {
   fill: color-mix(in srgb, var(--accent) 34%, var(--surface));
 }
 
-.reader-wall .stage-2 {
+.reader-wall .stage-2,
+.reader-gutter .stage-2 {
   fill: color-mix(in srgb, var(--accent) 56%, var(--surface));
 }
 
-.reader-wall .stage-3 {
+.reader-wall .stage-3,
+.reader-gutter .stage-3 {
   fill: color-mix(in srgb, var(--accent) 78%, var(--surface));
 }
 
-.reader-wall .stage-4 {
+.reader-wall .stage-4,
+.reader-gutter .stage-4 {
   fill: var(--accent);
 }
 
@@ -362,6 +403,18 @@
   margin-top: 0.75rem;
 }
 
+@media (min-width: 761px) {
+  .reader-parts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .reader-parts li + li {
+    margin-top: 0;
+  }
+}
+
 .reader-part {
   padding: 0.85rem 1rem 0.95rem;
 }
@@ -525,7 +578,6 @@
   text-decoration: none;
 }
 
-/* All three in a row on a phone. */
 @media (max-width: 520px) {
   .reader-tools .play-verse,
   .reader-read-next {
@@ -538,31 +590,6 @@
   }
 }
 
-.reader-progress .progress {
-  height: 6px;
-  margin: 0.85rem 0 0.4rem;
-  border-radius: 3px;
-  background: var(--line);
-}
-
-.reader-progress-line {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.reader-progress-line p {
-  margin: 0;
-}
-
-.reader-progress-line strong {
-  color: var(--ink);
-}
-
-.reader-play-hint {
-  margin: 0 0 0.6rem;
-}
-
 .reader-soon {
   margin: 0.85rem 0;
   padding: 0.8rem 0.9rem;
@@ -571,20 +598,56 @@
   font-size: 0.95rem;
 }
 
+.reader-soon .markdown,
 .reader-soon p {
   margin: 0;
 }
 
-/* One page of running text, from the right, until its English is shown; then a verse at a time. */
-.reader-text {
-  direction: rtl;
-  font-size: 1.45rem;
-  line-height: 2;
+/* That verses can be tapped, until one has been. Then its room is kept until the page is next opened, so the text doesn't move under the finger. */
+.reader-tap-hint {
+  margin: 0;
 }
 
-.reader-text .he {
-  font-size: inherit;
-  line-height: inherit;
+.reader-tap-hint.done {
+  visibility: hidden;
+}
+
+/* A white page behind the whole passage. */
+.reader-page {
+  margin: 1.1rem -4px 0;
+  padding: 0.3rem 12px 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.reader-tap-hint + .reader-page {
+  margin-top: 0.5rem;
+}
+
+/* The gutter's 6px, 9px from the text and 11px from the edge. */
+.reader-page.has-gutter {
+  padding-right: 26px;
+}
+
+/* One paragraph of running text, from the right. */
+.reader-text.he {
+  position: relative;
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 2;
+  text-align: justify;
+}
+
+/* How often each verse has been read, down the side its lines start from (VerseGutter). */
+.reader-gutter {
+  position: absolute;
+  top: 0;
+  right: -15px;
+  width: 6px;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
 .reader-text [data-verse] {
@@ -592,22 +655,36 @@
   scroll-margin: 1rem 0 calc(var(--pinned, 0px) + 1rem);
 }
 
-.reader-text .he span,
-.reader-english span {
-  border-radius: 3px;
-  transition:
-    background 0.15s,
-    box-shadow 0.15s;
-}
-
-.reader-text .saying {
-  --lit: color-mix(in srgb, var(--accent) 16%, transparent);
+/* The verse being said, or whose sheet is open. */
+.reader-verse.on {
+  --lit: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  border-radius: 6px;
   background: var(--lit);
   box-shadow: 0 0 0 3px var(--lit);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.reader-verse.picked {
+  box-shadow:
+    0 0 0 3px var(--lit),
+    0 0 0 4.5px var(--accent);
+}
+
+/* The word being said, in the text and in its English. */
+.reader-verse span,
+.reader-caption span {
+  border-radius: 4px;
+  transition: background 0.1s;
+}
+
+.reader-verse .saying,
+.reader-caption .saying {
+  background: color-mix(in srgb, var(--accent) 38%, var(--surface));
 }
 
 .reader-verse-number {
-  margin-inline: 0.15em 0.35em;
+  margin-inline: 0.15em 0.5em;
   color: var(--muted);
   font-family: var(--font-ui);
   font-size: 0.6em;
@@ -616,57 +693,224 @@
   unicode-bidi: isolate;
 }
 
-/* The verse's number plays from it, and is as small as it is in any Bible: a tap on the verse does the same. */
-button.reader-verse-number {
-  padding: 0;
-  border: 0;
-  background: none;
-  line-height: 1;
+/* The button at it is out of sight, so the number shows when that has the focus. */
+.reader-verse-number:has(:focus-visible) {
+  border-radius: 3px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
-/* Read this time through. */
-.reader-verse-number.read {
-  color: var(--accent);
-}
-
-.reader-text .can-play {
+.reader-text .can-pick {
   cursor: pointer;
 }
 
 @media (hover: hover) {
-  .reader-text .can-play:hover .reader-verse-number {
+  .reader-text .can-pick:hover .reader-verse-number {
     color: var(--ink);
     text-decoration: underline;
   }
 }
 
-/* On the first verse of the next round, once some of the section has been read. */
-.reader-text .he .reader-next-up {
-  margin-inline: 0.15em 0.3em;
-  padding: 0.2em 0.65em;
+/* Where the next round starts. Part of the line, so it stays with its verse's number. */
+.reader-up-next {
+  margin-inline: 0.15em 0.5em;
+  padding: 0.25em 0.7em;
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
   font-family: var(--font-ui);
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
   vertical-align: 0.45em;
   unicode-bidi: isolate;
 }
 
-.reader-text.with-english .he {
-  display: block;
+/* ---------- Up from the foot of a section: a verse's sheet, the player ---------- */
+
+.reader-sheet {
+  box-sizing: border-box;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 0.6rem 16px calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--line);
+  border-width: 1px 0 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -8px 26px rgb(0 0 0 / 0.18);
 }
 
-.reader-english {
+.reader-sheet:focus {
+  outline: none;
+}
+
+@media (min-width: 561px) {
+  .reader-sheet {
+    border-width: 1px 1px 0;
+  }
+}
+
+/* Pulled down to hide what it's on. Taller than it looks, to be easy to take hold of. */
+.reader-sheet-handle {
+  height: 1.4rem;
+  margin: -0.6rem -16px 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.reader-sheet-handle::before {
+  content: '';
   display: block;
-  margin: 0.1rem 0 1rem;
+  position: relative;
+  top: 0.6rem;
+  width: 2.25rem;
+  height: 4px;
+  margin-inline: auto;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.reader-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.2rem;
+}
+
+.reader-sheet-head .reader-icon {
+  margin-inline-start: auto;
+}
+
+.reader-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--accent);
+}
+
+.reader-icon.quiet {
   color: var(--muted);
-  font-size: 1rem;
+}
+
+.reader-icon.big {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.reader-icon.toggle[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.reader-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.reader-icon svg,
+.reader-sheet-row svg,
+.reader-pill svg,
+.reader-tools svg {
+  fill: currentColor;
+}
+
+.reader-icon svg.line,
+.reader-sheet-row svg.line,
+.reader-pill svg.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reader-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.2rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: start;
+}
+
+.reader-sheet-row svg,
+.reader-pill svg,
+.reader-tools svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.reader-sheet-english {
+  margin: 0;
+  padding: 0.2rem 0.2rem 0.4rem 1.9rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.reader-caption {
+  margin: 0.2rem 0.3rem 0.5rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--line);
   line-height: 1.5;
-  text-align: left;
+}
+
+.reader-player {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-inline: -0.4rem;
+}
+
+.reader-player-where {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding-inline-start: 0.4rem;
+  line-height: 1.3;
+}
+
+.reader-player-where strong {
+  font-size: 0.95rem;
+}
+
+.reader-player-where span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In the player's place while it's hidden. */
+.reader-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: auto;
 }
 
 /* ---------- Pinned to the foot ---------- */
@@ -756,8 +1000,8 @@ button.reader-verse-number {
     animation: none;
   }
 
-  .reader-text .he span,
-  .reader-english span {
+  .reader-verse span,
+  .reader-caption span {
     transition: none;
   }
 }

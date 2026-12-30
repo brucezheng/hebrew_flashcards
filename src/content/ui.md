@@ -772,6 +772,10 @@ You won't graduate from this practice. As you continue to learn more words and g
 
 Got it
 
+## reader.part-count
+
+{n} parts
+
 ## reader.section-count
 
 {n} sections
@@ -872,17 +876,65 @@ Stop
 
 Play from {ref}
 
-## reader.play-hint
+## reader.verse
 
-Tap any verse to play from there.
+Verse {ref}
 
-## reader.show-english
+## reader.tap-hint
 
-Show English
+Tap a verse to hear it
 
-## reader.hide-english
+## reader.play-here
 
-Hide English
+Play from here
+
+## reader.play-verse
+
+Play just this verse
+
+## reader.show-verse-english
+
+Show its English
+
+## reader.hide-verse-english
+
+Hide its English
+
+## reader.close
+
+Close
+
+## reader.playing
+
+Playing {ref}
+
+## reader.jump-hint
+
+Tap a verse to jump
+
+## reader.pause
+
+Pause
+
+## reader.verse-back
+
+Back a verse
+
+## reader.verse-on
+
+On a verse
+
+## reader.caption
+
+English as it plays
+
+## reader.hide-player
+
+Hide the player
+
+## reader.show-player
+
+Show the player
 
 ## reader.loading
 
@@ -892,33 +944,17 @@ Opening the text…
 
 The text didn't load. Check your connection, then reload the page to try again.
 
-## reader.progress-unread
+## reader.so-far
 
-**Not read yet.** {rounds}
+{n} of {total} verses read
 
-## reader.progress-once
+## reader.up-next
 
-**Read once.** {rounds}
+Up next
 
-## reader.progress-times
+## reader.continue-at
 
-**Read {n} times.** {rounds}
-
-## reader.progress-through
-
-**{n} / {total} verses so far.** {rounds}
-
-## reader.progress-through-again
-
-**{n} / {total} verses so far, this time through.** {rounds}
-
-## reader.rounds
-
-About {n} rounds. Stop anytime.
-
-## reader.rounds-one
-
-About one round.
+Continue at {ref}
 
 ## reader.read-this
 

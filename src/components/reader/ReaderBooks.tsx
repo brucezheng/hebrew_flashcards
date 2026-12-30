@@ -5,7 +5,7 @@
 import { BIBLE_BOOKS } from '../../data/bibleBooks';
 import { bookPercent, sectionSlug } from '../../engine/bibleReader';
 import { Link } from '../../router/router';
-import { bookRef, ReaderBar, ReaderFoot, say, Wall } from './parts';
+import { bookRef, ReaderBar, ReaderFoot, ReaderNextLink, say, useWide, Wall } from './parts';
 import type { Reader } from './useReader';
 
 const GROUPS = ['torah', 'neviim', 'ketuvim'] as const;
@@ -14,9 +14,22 @@ export function ReaderBooks({ reader }: { reader: Reader }) {
   const book = reader.current;
   const next = reader.nextIn(book);
   const verses = BIBLE_BOOKS.filter((b) => b.open).reduce((n, b) => n + reader.readsOf(b).filter((r) => r > 0).length, 0);
+  const wide = useWide();
+  const go = next && (
+    <ReaderNextLink
+      to={{ name: 'bible', book: book.id, section: sectionSlug(book, next.section) }}
+      label={say('reader.next', { ref: bookRef(book, next.verses[0], next.verses.length) })}
+      wide={wide}
+    />
+  );
   return (
     <div className="reader" data-testid="reader-books">
-      <ReaderBar back={say('nav.practice')} backTo={{ name: 'practice' }} read={verses === 1 ? say('reader.verses-read-one') : say('reader.verses-read', { n: verses })}>
+      <ReaderBar
+        back={say('nav.practice')}
+        backTo={{ name: 'practice' }}
+        read={verses === 1 ? say('reader.verses-read-one') : say('reader.verses-read', { n: verses })}
+        action={go}
+      >
         {say('reader.all-books')}
       </ReaderBar>
       <p className="muted small reader-books-intro">{say('reader.books-intro')}</p>
@@ -57,13 +70,7 @@ export function ReaderBooks({ reader }: { reader: Reader }) {
           </ol>
         </section>
       ))}
-      {next && (
-        <ReaderFoot clear>
-          <Link to={{ name: 'bible', book: book.id, section: sectionSlug(book, next.section) }} className="reader-fab">
-            {say('reader.next', { ref: bookRef(book, next.verses[0], next.verses.length) })} →
-          </Link>
-        </ReaderFoot>
-      )}
+      {go && !wide && <ReaderFoot clear>{go}</ReaderFoot>}
     </div>
   );
 }

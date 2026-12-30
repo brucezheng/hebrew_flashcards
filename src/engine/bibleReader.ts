@@ -208,10 +208,6 @@ export function nextRound(section: BibleSection, bookReads: number[]): number[] 
   return run.slice(0, roundSizes(run.length, [])[0]);
 }
 
-/** How many rounds finish reading the section this time through. */
-export const roundsLeft = (section: BibleSection, bookReads: number[]): number =>
-  leftToRead(section, bookReads).reduce((n, run) => n + roundSizes(run.length, []).length, 0);
-
 /** Whether a section can be read in rounds: every one of its verses is ready. */
 export function isPrepared(book: BibleBook, section: BibleSection, bank: ReaderBank): boolean {
   for (let i = section.from; i < section.from + section.length; i++) if (!bank.verses.has(verseRef(book, i))) return false;
