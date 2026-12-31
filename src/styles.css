@@ -4088,8 +4088,20 @@ button.link.give-up {
   gap: 0.6rem;
 }
 
-/* Past a phone's width, two choices (True and False) go side by side, and four two by two, as letters do. */
+/* Past a phone's width, the answers keep to the answer column, as everything after them does (.sheet.in-page), so one
+   edge runs down the page from the answers to the way on. What's asked, over them, still has the whole width.
+   Two choices (True and False) go side by side, and four two by two, as letters do. */
 @media (min-width: 521px) {
+  .options {
+    width: min(100%, var(--answer-column));
+    margin-inline: auto;
+  }
+
+  /* Check, under answers picked before they're checked (a letter's two sounds), is as wide as they are, as the way on is after it. */
+  .options + button.wide {
+    width: min(100%, var(--answer-column));
+  }
+
   .options:has(> .option:nth-child(2):last-child),
   .options:has(> .option:nth-child(4):last-child) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4097,11 +4109,21 @@ button.link.give-up {
   }
 }
 
-/* Three (Long, Short, Extra-short) go in a row once "Extra-short" has room for "Your answer" beside it. */
+/* Three (Long, Short, Extra-short) go in a row on a wide screen. A third of the answer column has no room for "Your
+   answer" beside "Extra-short", so it goes under it, in a box no taller than the others. */
 @media (min-width: 700px) {
   .options:has(> .option:nth-child(3):last-child) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.6rem;
+  }
+
+  .options:has(> .option:nth-child(3):last-child) .option.yours {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding-block: 0.3rem;
+    line-height: 1.2;
   }
 }
 
@@ -4309,6 +4331,16 @@ button.link.give-up {
 .sheet.in-page.right .sheet-head {
   border-color: var(--good);
   background: color-mix(in srgb, var(--good) 12%, var(--surface));
+}
+
+/* After answers to pick from (a verse's own words too, in Vocab), there's no answer box for it to stand in for, and the
+   answer picked is marked right over it: a second box, as wide as the answers, would say it twice. So it's a line of
+   its own between them and the way on. */
+:is(.options, .vocab-verse-options) ~ .sheet.in-page .sheet-head {
+  min-height: 0;
+  padding: 0 0 0.15rem;
+  border: none;
+  background: none;
 }
 
 .sheet.in-page > .wide {
