@@ -74,6 +74,17 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
   };
 }
 
+/** Two saved states as one, by the same rules: progress kept for an account that signed out, merged back when it signs in again. */
+export function mergeSaved(local: SavedState, other: SavedState): SavedState {
+  const { onboarding, ...rest } = other;
+  return mergeRemote(local, onboarding ? { ...rest, onboarding } : rest);
+}
+
+/** Whether there's any progress here at all (settings left alone count as none). */
+export function hasProgress(state: SavedState): boolean {
+  return [state.lessons, state.practice, state.sessions].some((m) => Object.keys(m).length > 0) || !!state.onboarding || state.settingsUpdatedAt > 0;
+}
+
 /** The local changes the remote user document doesn't have yet, or null if there are none. Sessions go elsewhere: see sessionChanges. */
 export function localChanges(local: SavedState, remote: RemoteState): RemoteState | null {
   const lessons: LessonProgress = {};

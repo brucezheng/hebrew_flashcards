@@ -14,6 +14,14 @@ const SESSIONS_KEY = 'hebrew-flashcards:sessions';
  * undo a speech rate set on another device.
  */
 const SECTIONS_KEY = 'hebrew-flashcards:sections';
+/**
+ * The account whose progress is saved on this device (its Firebase uid), or
+ * nothing for progress made before signing in, which becomes the account's
+ * that signs in next. See src/cloud/cloud.ts.
+ */
+const OWNER_KEY = 'hebrew-flashcards:owner';
+/** An account's progress that hadn't reached the cloud when it signed out, by its uid, kept to sync when it signs in again. */
+const SIGNED_OUT_KEY = 'hebrew-flashcards:signed-out:';
 
 export interface Settings {
   /** Speech rate for synthesized audio. */
@@ -69,18 +77,23 @@ export interface SavedState {
   sessions: SessionLog;
 }
 
-function loadSessions(): SessionLog {
+function parseSessionsRaw(raw: string | null): SessionLog {
   try {
-    const raw = localStorage.getItem(SESSIONS_KEY);
     return raw ? parseSessions(JSON.parse(raw)) : {};
   } catch {
     return {};
   }
 }
 
-export function loadState(): SavedState {
+/** Nothing done yet: a new learner, or this device once an account has signed out. */
+export function emptyState(): SavedState {
+  return { lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: {} };
+}
+
+/** Saved state from its record and its session log, as saved; anything missing is left at its default. */
+function parseState(raw: string | null, sessionsRaw: string | null): SavedState {
+  const sessions = parseSessionsRaw(sessionsRaw);
   try {
-    const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<SavedState>;
       return {
@@ -90,19 +103,32 @@ export function loadState(): SavedState {
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
         // A streak saved before the session log becomes sessions (see legacySessions).
-        sessions: mergeSessions(loadSessions(), legacySessions(parseStreak((parsed as { streak?: unknown }).streak))),
+        sessions: mergeSessions(sessions, legacySessions(parseStreak((parsed as { streak?: unknown }).streak))),
       };
     }
   } catch {
     // fall through to defaults
   }
-  return { lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: loadSessions() };
+  return { ...emptyState(), sessions };
+}
+
+function getItem(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function loadState(): SavedState {
+  return parseState(getItem(KEY), getItem(SESSIONS_KEY));
 }
 
 /** The log as last saved, so an unchanged log isn't written again. */
 let savedSessions: SessionLog | null = null;
 
-export function saveState(state: SavedState): void {
+/** Returns whether it could be saved. */
+export function saveState(state: SavedState): boolean {
   const { sessions, ...rest } = state;
   try {
     localStorage.setItem(KEY, JSON.stringify(rest));
@@ -110,8 +136,52 @@ export function saveState(state: SavedState): void {
       localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
       savedSessions = sessions;
     }
+    return true;
   } catch {
     // not persisted; the session still works in memory
+    return false;
+  }
+}
+
+/** The account this device's progress belongs to, if any (see OWNER_KEY). */
+export function loadOwner(): string | null {
+  return getItem(OWNER_KEY);
+}
+
+export function saveOwner(uid: string | null): void {
+  try {
+    if (uid) localStorage.setItem(OWNER_KEY, uid);
+    else localStorage.removeItem(OWNER_KEY);
+  } catch {
+    // not persisted: the next sign-in treats this device's progress as made signed out
+  }
+}
+
+/** What saveSignedOut couldn't store, kept until the page closes. */
+const unstored = new Map<string, SavedState>();
+
+/** The progress an account left unsynced when it signed out on this device, if any. */
+export function loadSignedOut(uid: string): SavedState | null {
+  const held = unstored.get(uid);
+  if (held) return held;
+  const raw = getItem(SIGNED_OUT_KEY + uid);
+  if (!raw) return null;
+  try {
+    const { sessions, ...rest } = JSON.parse(raw) as Partial<SavedState>;
+    return parseState(JSON.stringify(rest), JSON.stringify(sessions ?? {}));
+  } catch {
+    return null;
+  }
+}
+
+/** Keep an account's progress for when it signs in again, or with null, drop it. */
+export function saveSignedOut(uid: string, state: SavedState | null): void {
+  unstored.delete(uid);
+  try {
+    if (state) localStorage.setItem(SIGNED_OUT_KEY + uid, JSON.stringify(state));
+    else localStorage.removeItem(SIGNED_OUT_KEY + uid);
+  } catch {
+    if (state) unstored.set(uid, state);
   }
 }
 

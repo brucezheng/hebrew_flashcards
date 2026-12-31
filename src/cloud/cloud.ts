@@ -8,11 +8,17 @@
 // Anything not yet written is still in localStorage and is pushed on the next
 // snapshot, so closing the tab while offline loses nothing.
 //
+// The progress on a device belongs to one account at a time (see loadOwner).
+// Signing out clears it, so the next account to sign in on the device starts
+// from its own progress, not the last one's. Anything that hadn't reached the
+// cloud yet is kept apart for that account and synced when it signs in again.
+// Progress made before ever signing in becomes the account's that signs in.
+//
 // Firebase is only loaded (as a separate chunk) when VITE_FIREBASE_* is set.
 
-import type { SavedState } from '../engine/storage';
+import { emptyState, loadOwner, loadSignedOut, loadState, saveOwner, saveSignedOut, saveState, type SavedState } from '../engine/storage';
 import { isMonth, parseSessions, type SessionLog } from '../engine/sessions';
-import { localChanges, parseRemote, sessionChanges, type RemoteState } from '../engine/sync';
+import { hasProgress, localChanges, mergeSaved, parseRemote, sessionChanges, type RemoteState } from '../engine/sync';
 
 const env = import.meta.env;
 const config = {
@@ -25,6 +31,8 @@ const config = {
 export const cloudConfigured = Object.values(config).every(Boolean);
 
 const PUSH_DEBOUNCE_MS = 800;
+/** How long signing out waits for the last changes to reach the cloud. Whatever hasn't by then is kept on the device for the account. */
+const SIGN_OUT_WAIT_MS = 5000;
 
 export interface CloudUser {
   uid: string;
@@ -37,6 +45,8 @@ export type CloudStatus =
   | { state: 'loading' }
   | { state: 'signed-out'; error?: string }
   | { state: 'connecting'; user: CloudUser }
+  /** Signed in, but the account's progress hasn't loaded, so it isn't known whether they're new. */
+  | { state: 'unreachable'; user: CloudUser; error: string }
   | { state: 'pending'; user: CloudUser; lastSynced?: number }
   | { state: 'synced'; user: CloudUser; lastSynced: number }
   | { state: 'error'; user: CloudUser; error: string };
@@ -46,6 +56,8 @@ interface Hooks {
   getLocal: () => SavedState;
   /** Called with each remote snapshot; merge it into local state. */
   applyRemote: (remote: RemoteState) => void;
+  /** Called to replace local state outright, as when an account signs out. What getLocal returns must change at once. */
+  replaceLocal: (state: SavedState) => void;
 }
 
 type Firebase = Awaited<ReturnType<typeof loadFirebase>>;
@@ -78,6 +90,12 @@ export class Cloud {
   private fb: Firebase | null = null;
   private hooks: Hooks | null = null;
   private user: CloudUser | null = null;
+  /**
+   * Whose progress this tab has, or null for progress made signed out. Read as
+   * the page opens, with the progress itself: another tab may change what's
+   * saved before this one hears of it.
+   */
+  private holder = loadOwner();
   private remote: RemoteState | null = null;
   /** The remote session log, from the month documents; null until they've loaded. */
   private remoteSessions: SessionLog | null = null;
@@ -86,6 +104,8 @@ export class Cloud {
   private unsubscribeSessions: (() => void) | null = null;
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
   private inFlight = 0;
+  /** Counts sign-ins (and outs), so a write that finishes after its account has gone is ignored. */
+  private turn = 0;
   /** Set after a failed write; pushing stops until retry() or a new sign-in. */
   private failed = false;
   /**
@@ -94,6 +114,8 @@ export class Cloud {
    * streak still works from this device's own log.
    */
   private sessionsFailed = false;
+  /** Set while signing out, once every write Firestore still had queued has landed. */
+  private flushed = false;
   private listeners = new Set<() => void>();
 
   async start(hooks: Hooks): Promise<void> {
@@ -119,6 +141,8 @@ export class Cloud {
     if (!this.fb) return;
     const { auth, authInstance } = this.fb;
     const provider = new auth.GoogleAuthProvider();
+    // Always ask which account, so someone who signed out can pick another.
+    provider.setCustomParameters({ prompt: 'select_account' });
     try {
       await auth.signInWithPopup(authInstance, provider);
     } catch (e) {
@@ -131,16 +155,43 @@ export class Cloud {
     }
   }
 
+  /**
+   * Write what's left, then sign out. onUser then clears this device's
+   * progress, once nobody is signed in: cleared any sooner, the app would take
+   * the account for a new learner. If signing out fails, nothing has changed.
+   */
   async signOut(): Promise<void> {
     if (!this.fb) return;
-    this.pushNow();
-    await this.fb.auth.signOut(this.fb.authInstance);
+    const { auth, authInstance } = this.fb;
+    const user = this.user;
+    if (user) {
+      this.pushNow();
+      const flushed = await this.queueWritten(SIGN_OUT_WAIT_MS);
+      if (this.user?.uid !== user.uid) return; // signed out (or in as someone else) meanwhile, which handled it
+      this.flushed = flushed;
+    }
+    try {
+      await auth.signOut(authInstance);
+    } catch (e) {
+      this.flushed = false;
+      if (this.user) this.setStatus({ state: this.remote ? 'error' : 'unreachable', user: this.user, error: errorMessage(e) });
+    }
   }
 
-  /** After an error: try writing again. */
+  /** After an error: try loading the account again, or writing to it. */
   retry(): void {
     this.failed = false;
-    this.pushNow();
+    if (this.user && !this.remote) this.listen(this.user);
+    else this.pushNow();
+  }
+
+  /**
+   * Whether what this device has saved is this tab's to save over. Not once
+   * another tab has signed out, or in to another account, and this one hasn't
+   * heard yet.
+   */
+  ownsDevice(): boolean {
+    return loadOwner() === this.holder;
   }
 
   /** Local state changed: write the difference to the cloud shortly. */
@@ -157,34 +208,64 @@ export class Cloud {
 
   getStatus = (): CloudStatus => this.status;
 
-  private onUser(u: { uid: string; displayName: string | null; email: string | null } | null): void {
+  private stopListening(): void {
+    if (this.pushTimer) clearTimeout(this.pushTimer);
+    this.pushTimer = null;
     this.unsubscribeDoc?.();
     this.unsubscribeDoc = null;
     this.unsubscribeSessions?.();
     this.unsubscribeSessions = null;
     this.remote = null;
     this.remoteSessions = null;
-    this.sessionsFailed = false;
+  }
+
+  private onUser(u: { uid: string; displayName: string | null; email: string | null } | null): void {
+    // Kept unless it's certain that it all reached the cloud.
+    const keep = !this.flushed || this.unsynced();
+    this.stopListening();
+    // Writes still on their way are the last account's: they no longer count here.
+    this.turn++;
+    this.inFlight = 0;
+    this.flushed = false;
     this.lastSynced = undefined;
     this.failed = false;
+    if (this.holder && this.holder !== u?.uid) this.putAway(this.holder, keep);
     if (!u) {
       this.user = null;
       this.setStatus({ state: 'signed-out' });
       return;
     }
+    // Another tab signed in first, and may have brought back what was kept: take what it saved, not this tab's cleared progress.
+    if (loadOwner() === u.uid && !this.user) this.hooks!.replaceLocal(mergeSaved(this.hooks!.getLocal(), loadState()));
+    // With no owner, what's here is progress made signed out, and becomes this account's.
+    const kept = loadSignedOut(u.uid);
+    if (kept && this.replace(mergeSaved(this.hooks!.getLocal(), kept))) saveSignedOut(u.uid, null);
+    saveOwner(u.uid);
+    this.holder = u.uid;
     const user = { uid: u.uid, name: u.displayName, email: u.email };
     this.user = user;
+    this.listen(user);
+  }
+
+  /** Load the account's progress, and everything that changes in it from here on. */
+  private listen(user: CloudUser): void {
+    this.stopListening();
+    this.sessionsFailed = false;
     this.setStatus({ state: 'connecting', user });
     const { firestore, db } = this.fb!;
     this.unsubscribeDoc = firestore.onSnapshot(
       firestore.doc(db, 'users', user.uid),
+      // So the server's first answer always comes through, even when it's the same as the cache's (no document yet).
+      { includeMetadataChanges: true },
       (snap) => {
+        // With the server out of reach, Firestore answers from its empty cache, which would make a returning learner look new.
+        if (!this.remote && snap.metadata.fromCache) return this.setStatus({ state: 'unreachable', user, error: 'unavailable' });
         this.remote = { ...parseRemote(snap.data()), sessions: this.remoteSessions ?? undefined };
         this.hooks!.applyRemote(this.remote);
         if (!snap.metadata.hasPendingWrites && this.inFlight === 0 && !this.failed) this.markSynced();
         this.pushNow();
       },
-      (e) => this.setStatus({ state: 'error', user, error: errorMessage(e) }),
+      (e) => this.setStatus({ state: this.remote ? 'error' : 'unreachable', user, error: errorMessage(e) }),
     );
     this.unsubscribeSessions = firestore.onSnapshot(
       firestore.collection(db, 'users', user.uid, 'sessions'),
@@ -201,6 +282,65 @@ export class Cloud {
       },
       (e) => this.sessionsUnavailable(e),
     );
+  }
+
+  /** Whether this device has progress the cloud may not have: a write that failed or is still on its way, or changes not yet written. */
+  private unsynced(): boolean {
+    if (!this.remote || !this.hooks || this.failed || this.inFlight > 0) return true;
+    const local = this.hooks.getLocal();
+    if (localChanges(local, this.remote)) return true;
+    // With the remote log not loaded, or not syncing at all (sessionsUnavailable), these sessions may only be here.
+    if (this.sessionsFailed || !this.remote.sessions) return Object.keys(local.sessions).length > 0;
+    return sessionChanges(local, this.remote) !== null;
+  }
+
+  /**
+   * Clear this device's progress, the account `uid`'s, so whoever signs in next
+   * starts from their own. With `keep`, it's kept apart for that account first
+   * (added to anything already kept), and merged back when it signs in here again.
+   */
+  private putAway(uid: string, keep: boolean): void {
+    const local = this.hooks!.getLocal();
+    const owner = loadOwner();
+    this.holder = null;
+    if (owner && owner !== uid) {
+      // Another tab has already signed out and in to another account: what's saved is that account's.
+      this.hooks!.replaceLocal(loadState());
+    } else {
+      this.replace(emptyState());
+      saveOwner(null);
+    }
+    // After clearing, which makes room for it.
+    if (keep && hasProgress(local)) {
+      const kept = loadSignedOut(uid);
+      saveSignedOut(uid, kept ? mergeSaved(kept, local) : local);
+    }
+  }
+
+  /** Returns whether it could be saved on the device. */
+  private replace(state: SavedState): boolean {
+    this.hooks!.replaceLocal(state);
+    return saveState(state);
+  }
+
+  /**
+   * Whether everything Firestore has queued for this account reaches the cloud
+   * within `ms`. That includes writes from an earlier sign-in on this page,
+   * which its snapshots already show as if they had landed.
+   */
+  private queueWritten(ms: number): Promise<boolean> {
+    const { firestore, db } = this.fb!;
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(false), ms);
+      const done = (written: boolean) => {
+        clearTimeout(timer);
+        resolve(written);
+      };
+      firestore.waitForPendingWrites(db).then(
+        () => done(true),
+        () => done(false),
+      );
+    });
   }
 
   private sessionsUnavailable(e: unknown): void {
@@ -237,15 +377,18 @@ export class Cloud {
   /** Write with merge: true. A failure stops pushing (see `failed`), unless `onError` handles it. */
   private write(user: CloudUser, ref: Parameters<Firebase['firestore']['setDoc']>[0], data: Record<string, unknown>, onError?: (e: unknown) => void): void {
     const { firestore } = this.fb!;
+    const turn = this.turn;
     this.inFlight++;
     this.setStatus({ state: 'pending', user, lastSynced: this.lastSynced });
     firestore
       .setDoc(ref, data, { merge: true })
       .then(() => {
+        if (turn !== this.turn) return;
         this.inFlight--;
         if (this.user?.uid === user.uid && this.inFlight === 0 && !this.failed) this.markSynced();
       })
       .catch((e) => {
+        if (turn !== this.turn) return;
         this.inFlight--;
         if (onError) {
           onError(e);
