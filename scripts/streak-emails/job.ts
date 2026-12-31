@@ -7,6 +7,8 @@ import { reminderEmail } from './template.ts';
 /** The latest a reminder still goes out after it's due (6 PM), as the job can start late or miss an hour. By 11 PM the day is nearly over. */
 export const LATEST_MS = 5 * 60 * 60 * 1000;
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export interface JobOptions {
   store: Store;
   send: Send;
@@ -15,6 +17,8 @@ export interface JobOptions {
   /** The app's address, for the email's button. */
   url: string;
   now: number;
+  /** Only log what would be sent: send nothing, and mark nothing as sent. */
+  dryRun?: boolean;
   log: (line: string) => void;
 }
 
@@ -25,9 +29,10 @@ export const parseTesters = (list: string | undefined): Set<string> =>
 /**
  * Returns how many couldn't be sent. Each is marked as sent before it's sent,
  * so one that fails isn't tried again: a missed reminder matters less than the
- * same one twice. Logs only counts and errors, never who: the logs are public.
+ * same one twice. Logs only counts and errors, never who (a dry run gives each
+ * address's first letter): the logs are public.
  */
-export async function sendDueReminders({ store, send, testers, url, now, log }: JobOptions): Promise<number> {
+export async function sendDueReminders({ store, send, testers, url, now, dryRun = false, log }: JobOptions): Promise<number> {
   const due = await store.due(now - LATEST_MS, now);
   let sent = 0;
   let notTesters = 0;
@@ -40,21 +45,27 @@ export async function sendDueReminders({ store, send, testers, url, now, log }: 
         notTesters++;
         continue;
       }
-      const days = await store.claim(uid);
+      const days = await (dryRun ? store.atRisk(uid) : store.claim(uid));
       if (days === null) {
         notNeeded++;
         continue;
       }
-      await send(email, reminderEmail({ days, url }));
+      if (dryRun) log(`Would email ${masked(email)} about a ${days} day streak.`);
+      else await send(email, reminderEmail({ days, url }));
       sent++;
     } catch (e) {
       failed++;
       log(`Couldn't send one: ${describe(e)}`);
     }
   }
-  log(`${due.length} due: ${sent} sent, ${notNeeded} practiced since or already sent, ${notTesters} not on the testers list, ${failed} failed.`);
+  log(`${due.length} due: ${sent} ${dryRun ? 'would be sent' : 'sent'}, ${notNeeded} practiced since or already sent, ${notTesters} not on the testers list, ${failed} failed.`);
+  // Everyone's, not only testers'. Most hours nothing is due, so this shows whether reminders are being saved at all.
+  if (dryRun) log(`${(await store.due(now, now + DAY_MS)).length} more come due in the next 24 hours, if they don't practice first.`);
   return failed;
 }
+
+/** Enough of an address for the person whose it is to know it. */
+const masked = (email: string) => `${email[0]}***@***`;
 
 /** An error without its message when that could name someone: Firebase's can quote a path with the account's id. */
 function describe(e: unknown): string {

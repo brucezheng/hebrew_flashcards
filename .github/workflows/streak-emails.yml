@@ -1,13 +1,19 @@
 name: Streak emails
 
 # Emails people whose streak goes out tonight. See docs/STREAK_EMAILS.md.
-# Does nothing until the repository variable STREAK_EMAILS is "on".
+# Sends nothing until the repository variable STREAK_EMAILS is "on". A dry run
+# (Run workflow, below) works without it.
 
 on:
   schedule:
     # Every hour, a little past it: GitHub is busiest, and latest, on the hour.
     - cron: "7 * * * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only log what would be sent
+        type: boolean
+        default: true
 
 concurrency:
   group: streak-emails
@@ -17,7 +23,7 @@ permissions:
 
 jobs:
   send:
-    if: vars.STREAK_EMAILS == 'on'
+    if: vars.STREAK_EMAILS == 'on' || inputs.dry_run
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -32,7 +38,7 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
-      - run: npm run streak-emails
+      - run: npm run streak-emails -- ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STREAK_EMAILS }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

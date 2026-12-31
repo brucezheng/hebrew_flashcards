@@ -1,7 +1,7 @@
 // What the streak reminder job reads and writes in Firebase, with admin access.
 
 import type { Auth } from 'firebase-admin/auth';
-import type { Firestore } from 'firebase-admin/firestore';
+import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore';
 import { parseReminder, streakAtRisk } from '../../src/engine/reminder.ts';
 import { dayCounts, isMonth, parseSessions, type SessionLog } from '../../src/engine/sessions.ts';
 
@@ -10,6 +10,8 @@ export interface Store {
   due(from: number, to: number): Promise<string[]>;
   /** The account's email address, if it has one. */
   emailOf(uid: string): Promise<string | null>;
+  /** The length of the streak at risk, or null if they don't need the reminder: what claim returns, with nothing marked as sent. */
+  atRisk(uid: string): Promise<number | null>;
   /**
    * Look again at whether the account still needs its reminder, right before
    * it's sent, and mark it as sent if so. Returns the length of the streak at
@@ -20,6 +22,17 @@ export interface Store {
 
 export function firebaseStore(db: Firestore, auth: Auth): Store {
   const users = db.collection('users');
+  /** Reads what a reminder depends on, and returns the day it's for and the streak at risk; null if there's nothing to send. */
+  const check = async (t: Transaction, ref: DocumentReference): Promise<{ day: string; streak: number } | null> => {
+    const [user, months] = await Promise.all([t.get(ref), t.get(ref.collection('sessions'))]);
+    const reminder = parseReminder(user.get('streakReminder'));
+    // By day, not time: someone who has travelled can have a new time for a day already sent.
+    if (!reminder || user.get('streakReminderSent') === reminder.day) return null;
+    const log: SessionLog = {};
+    for (const month of months.docs) if (isMonth(month.id)) Object.assign(log, parseSessions(month.data()));
+    const streak = streakAtRisk(dayCounts(log), reminder.day);
+    return streak === null ? null : { day: reminder.day, streak };
+  };
   return {
     async due(from, to) {
       const found = await users.where('streakReminder.at', '>', from).where('streakReminder.at', '<=', to).select().get();
@@ -35,19 +48,14 @@ export function firebaseStore(db: Firestore, auth: Auth): Store {
         throw e;
       }
     },
+    atRisk: (uid) => db.runTransaction(async (t) => (await check(t, users.doc(uid)))?.streak ?? null, { readOnly: true }),
     claim(uid) {
       const ref = users.doc(uid);
       // A transaction, so two runs at once can't both send it.
       return db.runTransaction(async (t) => {
-        const [user, months] = await Promise.all([t.get(ref), t.get(ref.collection('sessions'))]);
-        const reminder = parseReminder(user.get('streakReminder'));
-        // By day, not time: someone who has travelled can have a new time for a day already sent.
-        if (!reminder || user.get('streakReminderSent') === reminder.day) return null;
-        const log: SessionLog = {};
-        for (const month of months.docs) if (isMonth(month.id)) Object.assign(log, parseSessions(month.data()));
-        const streak = streakAtRisk(dayCounts(log), reminder.day);
-        if (streak !== null) t.update(ref, { streakReminderSent: reminder.day });
-        return streak;
+        const found = await check(t, ref);
+        if (found) t.update(ref, { streakReminderSent: found.day });
+        return found?.streak ?? null;
       });
     },
   };
