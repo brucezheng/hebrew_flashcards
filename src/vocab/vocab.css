@@ -1837,6 +1837,11 @@
   animation: votd-part-in 0.8s ease-out backwards;
 }
 
+/* What's next takes the focus as it comes in, so Tab goes on to its cards: nothing to show for that, as it's no control. */
+.votd-part:focus {
+  outline: none;
+}
+
 @keyframes votd-part-in {
   from {
     opacity: 0;

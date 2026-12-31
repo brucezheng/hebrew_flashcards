@@ -477,7 +477,8 @@ export function App() {
   return (
     <RouterProvider router={router}>
       <div className={`app${route.name === 'vocab' ? ' vocab' : ''}`}>
-        <header className="top" data-held={(route.name === 'vocab' && barHeld) || undefined}>
+        {/* Held back, it's out of sight, so out of Tab's way and a screen reader's too. */}
+        <header className="top" data-held={(route.name === 'vocab' && barHeld) || undefined} inert={route.name === 'vocab' && barHeld}>
           <Link to={{ name: 'home' }} up className="brand" aria-label={appName}>
             <span lang="he" dir="rtl" className="he">
               עִבְרִית
