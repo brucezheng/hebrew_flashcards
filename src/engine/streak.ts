@@ -138,8 +138,9 @@ export function streakDays(days: Record<string, DayCounts>, today: string, rules
     const day = shiftDay(first, i);
     const sessions = sessionsOn(days[day], rules);
     const carried = carriedLevel(level, rules);
-    // A day that opens with no fire has no streak left to add to, whatever was finished the day before: embers yesterday mean the fire went out overnight.
-    if (carried === OUT) length = 0;
+    // The fire went out overnight, so the streak is over, whatever gets finished this day. Not for a day after today:
+    // that's a clock that ran ahead, and its sessions count as today's, while there's still a fire to keep.
+    if (carried === OUT && day <= today) length = 0;
     level = Math.max(carried, earned(sessions, rules)) as StreakLevel;
     // Any fire starts a streak at day 1; after that only steady and up add a day.
     const started = length === 0 && level >= WEAK;

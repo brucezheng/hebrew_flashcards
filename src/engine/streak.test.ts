@@ -66,6 +66,12 @@ describe('deriveStreak', () => {
     expect(deriveStreak({ ...run, ...rounds({ '2026-12-05': 1 }) }, '2026-12-05')).toMatchObject({ length: 3, level: WEAK, startedToday: false });
   });
 
+  it('keeps the streak on an embers day when a clock that ran ahead logged a session for tomorrow', () => {
+    const days = { ...run, ...rounds({ '2026-12-06': 1 }) };
+    expect(deriveStreak(days, '2026-12-05')).toMatchObject({ length: 3, level: WEAK, practicedToday: true, startedToday: false });
+    expect(streakStart(streakDays(days, '2026-12-05'))).toBe('2026-12-01');
+  });
+
   it('is 0 with nothing practiced', () => {
     expect(deriveStreak({}, '2026-12-05')).toMatchObject({ length: 0, level: OUT, practicedToday: false, sessionsToday: 0 });
     expect(deriveStreak({ '2026-12-04': { lessons: 0, rounds: 0 } }, '2026-12-04').length).toBe(0);
