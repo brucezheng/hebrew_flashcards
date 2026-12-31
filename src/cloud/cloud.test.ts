@@ -259,6 +259,14 @@ describe('signing out', () => {
     expect(fake.state.docs.get('users/alice')?.lessons).toEqual({ welcome: { completedAt: 1 } });
   });
 
+  it('deletes the streak stored before the session log from the account, and leaves the rest', async () => {
+    fake.state.docs.set('users/alice', { lessons: { welcome: { completedAt: 1 } }, streak: { start: '2026-12-01', last: '2026-12-02' } });
+    await startCloud(alice);
+    expect(fake.state.docs.get('users/alice')).toEqual({ lessons: { welcome: { completedAt: 1 } } });
+    expect(local.lessons).toEqual({ welcome: { completedAt: 1 } });
+    expect(local.sessions).toEqual({});
+  });
+
   it("doesn't start Vocab over before the account has loaded, as it would only come back", async () => {
     const cloud = await startCloud(null);
     expect(cloud.resetVocab()).toBe(true); // nobody signed in: only this device's to clear

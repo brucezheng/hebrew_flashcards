@@ -22,8 +22,7 @@ import {
   type VocabProgress,
 } from './storage';
 import type { CardState } from './srs';
-import { legacySessions, mergeSessions, missingSessions, type SessionLog } from './sessions';
-import { parseStreak, type StreakRecord } from './streak';
+import { mergeSessions, missingSessions, type SessionLog } from './sessions';
 import { parseReadingTotals } from './words';
 
 /**
@@ -42,8 +41,6 @@ export interface RemoteState {
   onboarding?: OnboardingRecord;
   settings?: Settings;
   settingsUpdatedAt?: number;
-  /** The streak as stored before the session log; read only, to convert it into sessions. */
-  streak?: StreakRecord;
   /** The session log, from users/{uid}/sessions (not the user document). Absent until it has loaded. */
   sessions?: SessionLog;
   /** Absent until something in Vocab has been synced. In changes to write, only the entries that changed. */
@@ -113,7 +110,7 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
   const reader = mergeReads(local.reader, remote.reader ?? {});
   const remoteOnboardingNewer = !!remote.onboarding && remote.onboarding.version > (local.onboarding?.version ?? 0);
   const remoteSettingsNewer = !!remote.settings && (remote.settingsUpdatedAt ?? 0) > local.settingsUpdatedAt;
-  const sessions = mergeSessions(mergeSessions(local.sessions, remote.sessions ?? {}), legacySessions(remote.streak ?? null));
+  const sessions = mergeSessions(local.sessions, remote.sessions ?? {});
   const sessionsChanged = sessions !== local.sessions;
   const vocab = vocabChanges(remote.vocab, local.vocab);
   if (!lessons && !practice && reader === local.reader && !remoteOnboardingNewer && !remoteSettingsNewer && !sessionsChanged && !vocab) return local;
@@ -223,8 +220,6 @@ export function parseRemote(data: unknown): RemoteState {
     out.settings = d.settings as Settings;
     out.settingsUpdatedAt = d.settingsUpdatedAt;
   }
-  const streak = parseStreak(d.streak);
-  if (streak) out.streak = streak;
   if (d.vocab !== undefined) out.vocab = parseVocabProgress(d.vocab);
   return out;
 }
