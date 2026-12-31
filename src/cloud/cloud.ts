@@ -206,6 +206,11 @@ export class Cloud {
     if (!this.fb || !this.user) return;
     this.switchedFrom = this.user.email ?? this.user.name ?? '';
     await this.signOut();
+    // Still signed in (Firebase couldn't sign out): the account stays, and so does day 1's Start screen.
+    if (this.fb.authInstance.currentUser) {
+      this.switchedFrom = null;
+      return;
+    }
     await this.signIn();
   }
 
