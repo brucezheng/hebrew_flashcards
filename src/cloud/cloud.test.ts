@@ -332,6 +332,10 @@ describe('signing out', () => {
     fake.state.offline = true;
     await signIn(alice);
     expect(cloud.status.state).toBe('unreachable');
+    // Nor when signing out of it fails.
+    fake.state.stuck = true;
+    await signOutOffline(cloud);
+    expect(cloud.status.state).toBe('unreachable');
     fake.state.offline = false;
     cloud.retry();
     await settle();
@@ -353,6 +357,14 @@ describe('signing out', () => {
     await cloud.signOut();
     await signIn(alice);
     expect(local.lessons).toEqual({ bet: { completedAt: 1 } });
+  });
+
+  it("brings back kept progress on a later visit when it couldn't be stored on signing in", async () => {
+    storage.setItem('hebrew-flashcards:signed-out:alice', JSON.stringify(finished('bet')));
+    storage.setItem('hebrew-flashcards:owner', 'alice');
+    await startCloud(alice);
+    expect(local.lessons).toEqual({ bet: { completedAt: 1 } });
+    expect(keptCopies()).toEqual([]);
   });
 
   it('asks Google which account to use', async () => {
