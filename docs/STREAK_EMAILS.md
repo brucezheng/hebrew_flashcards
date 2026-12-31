@@ -50,3 +50,11 @@ It logs a line for each email, with only the first letter of the address (`b***@
 - GitHub can start a scheduled job late, or skip an hour when it's busy. The 5 hours allow for that.
 - GitHub turns off scheduled jobs in a public repository after 60 days with no commits. It emails first, and the job can be turned back on from the Actions tab.
 - Resend's free plan sends at most 100 emails a day.
+
+## Sending a test email
+
+To see the email in a real inbox: on GitHub, **Actions → Test streak email → Run workflow**, then give an address. It sends the email in `template.ts` with a made-up streak, 12 days unless you change it. It needs only `RESEND_API_KEY` and `STREAK_EMAIL_FROM`; it doesn't use Firebase or the testers list, so check the address.
+
+To try a change to the email before it's merged, pick its branch under "Use workflow from". Its images come from the live app, so new ones show only once they're deployed. The address isn't logged.
+
+From a terminal, with those two and `APP_URL` set: `npm run streak-emails:test -- you@example.com`.
