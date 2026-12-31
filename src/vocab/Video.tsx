@@ -102,9 +102,10 @@ export function Video({ video, credit, about, description, onEnd, onUnplayable, 
         <div className="vocab-video-credit">
           <Markdown copy={credit} />
           <About copy={about} />
-          {/* Under the picture, not over it: BibleProject's terms don't allow changing their videos, so nothing covers them. */}
-          {inCredits && (
-            <button type="button" className="primary vocab-video-skip" onClick={onSkipCredits}>
+          {/* Under the picture, not over it: BibleProject's terms don't allow changing their videos, so nothing covers them.
+              It's there, unseen, from the start, so nothing moves when it shows. */}
+          {video.credits !== undefined && (
+            <button type="button" className="primary vocab-video-skip" data-shown={inCredits} onClick={onSkipCredits}>
               {vocabCopy('vocab', 'skip-credits').text.trim()}
             </button>
           )}
