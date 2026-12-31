@@ -16,7 +16,7 @@ BibleProject is an organization that makes educational resources about the Bible
 
 ## Card note
 
-Words that end in ים `im` are usually plural, and `elohim` can mean "gods". But when it means the God of Israel, the verb with it is singular, like בָּרָא `bara` "he created" here.
+Words that end in ים `im` are usually plural, and `elohim` can mean "gods". But when it means the God of Israel, it's treated like a singular noun. An anomaly! Here the verb is בָּרָא `bara` "he created". If it were plural, it would be בָּרְאוּ `bare'u` "they created".
 
 ## Memory hook
 
