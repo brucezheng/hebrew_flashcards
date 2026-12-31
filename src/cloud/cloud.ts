@@ -45,6 +45,8 @@ export type CloudStatus =
   | { state: 'loading' }
   | { state: 'signed-out'; error?: string }
   | { state: 'connecting'; user: CloudUser }
+  /** Signed in, but the account's progress hasn't loaded, so it isn't known whether they're new. */
+  | { state: 'unreachable'; user: CloudUser; error: string }
   | { state: 'pending'; user: CloudUser; lastSynced?: number }
   | { state: 'synced'; user: CloudUser; lastSynced: number }
   | { state: 'error'; user: CloudUser; error: string };
@@ -88,6 +90,12 @@ export class Cloud {
   private fb: Firebase | null = null;
   private hooks: Hooks | null = null;
   private user: CloudUser | null = null;
+  /**
+   * Whose progress this tab has, or null for progress made signed out. Read as
+   * the page opens, with the progress itself: another tab may change what's
+   * saved before this one hears of it.
+   */
+  private holder = loadOwner();
   private remote: RemoteState | null = null;
   /** The remote session log, from the month documents; null until they've loaded. */
   private remoteSessions: SessionLog | null = null;
@@ -166,7 +174,7 @@ export class Cloud {
       await auth.signOut(authInstance);
     } catch (e) {
       this.flushed = false;
-      if (this.user) this.setStatus({ state: 'error', user: this.user, error: errorMessage(e) });
+      if (this.user) this.setStatus({ state: this.remote ? 'error' : 'unreachable', user: this.user, error: errorMessage(e) });
     }
   }
 
@@ -174,13 +182,13 @@ export class Cloud {
    * Dev tools' "Start over" in Vocab: take the account's words and verse days
    * out of the cloud too, as syncing only ever adds them. Returns whether to
    * clear them on this device as well: not while the account hasn't loaded or
-   * can't be written to, as it would only bring them back. Another device
+   * can't be reached, as it would only bring them back. Another device
    * signed in to the account still has its own and brings them back when it
    * next syncs.
    */
   resetVocab(): boolean {
-    if (!this.user) return true;
-    if (!this.remote || !this.fb || this.failed) return false;
+    if (!this.user) return !this.holder; // an account's, still signing in
+    if (!this.remote || !this.fb || this.failed || navigator.onLine === false) return false;
     const { firestore, db } = this.fb;
     this.remote.vocab = undefined;
     this.write(this.user, firestore.doc(db, 'users', this.user.uid), { vocab: firestore.deleteField() });
@@ -198,13 +206,28 @@ export class Cloud {
     if (!this.fb || !this.user) return;
     this.switchedFrom = this.user.email ?? this.user.name ?? '';
     await this.signOut();
+    // Still signed in (Firebase couldn't sign out): the account stays, and so does day 1's Start screen.
+    if (this.fb.authInstance.currentUser) {
+      this.switchedFrom = null;
+      return;
+    }
     await this.signIn();
   }
 
-  /** After an error: try writing again. */
+  /** After an error: try loading the account again, or writing to it. */
   retry(): void {
     this.failed = false;
-    this.pushNow();
+    if (this.user && !this.remote) this.listen(this.user);
+    else this.pushNow();
+  }
+
+  /**
+   * Whether what this device has saved is this tab's to save over. Not once
+   * another tab has signed out, or in to another account, and this one hasn't
+   * heard yet.
+   */
+  ownsDevice(): boolean {
+    return loadOwner() === this.holder;
   }
 
   /** Local state changed: write the difference to the cloud shortly. */
@@ -233,9 +256,6 @@ export class Cloud {
   }
 
   private onUser(u: { uid: string; displayName: string | null; email: string | null } | null): void {
-    // Whose progress this tab has: the account it was signed in to, or on opening the page, the one saved as its owner.
-    // Another tab may have signed out first and cleared the owner, so what this tab knows comes first.
-    const holder = this.user?.uid ?? loadOwner();
     // Kept unless it's certain that it all reached the cloud.
     const keep = !this.flushed || this.unsynced();
     this.stopListening();
@@ -243,27 +263,31 @@ export class Cloud {
     this.turn++;
     this.inFlight = 0;
     this.flushed = false;
-    this.sessionsFailed = false;
     this.lastSynced = undefined;
     this.failed = false;
-    if (holder && holder !== u?.uid) this.putAway(holder, keep);
+    if (this.holder && this.holder !== u?.uid) this.putAway(this.holder, keep);
     if (!u) {
       this.user = null;
       this.setStatus({ state: 'signed-out' });
       return;
     }
-    if (loadOwner() === u.uid) {
-      // Another tab signed in first, and may have brought back what was kept: take what it saved, not this tab's cleared progress.
-      if (!this.user) this.hooks!.replaceLocal(mergeSaved(this.hooks!.getLocal(), loadState()));
-    } else {
-      // With no owner, what's here is progress made signed out, and becomes this account's.
-      const kept = loadSignedOut(u.uid);
-      if (kept && this.replace(mergeSaved(this.hooks!.getLocal(), kept))) saveSignedOut(u.uid, null);
-      saveOwner(u.uid);
-    }
+    // Another tab signed in first, and may have brought back what was kept: take what it saved, not this tab's cleared progress.
+    if (loadOwner() === u.uid && !this.user) this.hooks!.replaceLocal(mergeSaved(this.hooks!.getLocal(), loadState()));
+    // With no owner, what's here is progress made signed out, and becomes this account's.
+    const kept = loadSignedOut(u.uid);
+    if (kept && this.replace(mergeSaved(this.hooks!.getLocal(), kept))) saveSignedOut(u.uid, null);
+    saveOwner(u.uid);
+    this.holder = u.uid;
     const user = { uid: u.uid, name: u.displayName, email: u.email };
     this.user = user;
     this.switchedFrom = null;
+    this.listen(user);
+  }
+
+  /** Load the account's progress, and everything that changes in it from here on. */
+  private listen(user: CloudUser): void {
+    this.stopListening();
+    this.sessionsFailed = false;
     this.setStatus({ state: 'connecting', user });
     const { firestore, db } = this.fb!;
     this.unsubscribeDoc = firestore.onSnapshot(
@@ -272,13 +296,13 @@ export class Cloud {
       { includeMetadataChanges: true },
       (snap) => {
         // With the server out of reach, Firestore answers from its empty cache, which would make a returning learner look new.
-        if (!this.remote && snap.metadata.fromCache) return;
+        if (!this.remote && snap.metadata.fromCache) return this.setStatus({ state: 'unreachable', user, error: 'unavailable' });
         this.remote = { ...parseRemote(snap.data()), sessions: this.remoteSessions ?? undefined };
         this.hooks!.applyRemote(this.remote);
         if (!snap.metadata.hasPendingWrites && this.inFlight === 0 && !this.failed) this.markSynced();
         this.pushNow();
       },
-      (e) => this.setStatus({ state: 'error', user, error: errorMessage(e) }),
+      (e) => this.setStatus({ state: this.remote ? 'error' : 'unreachable', user, error: errorMessage(e) }),
     );
     this.unsubscribeSessions = firestore.onSnapshot(
       firestore.collection(db, 'users', user.uid, 'sessions'),
@@ -315,6 +339,7 @@ export class Cloud {
   private putAway(uid: string, keep: boolean): void {
     const local = this.hooks!.getLocal();
     const owner = loadOwner();
+    this.holder = null;
     if (owner && owner !== uid) {
       // Another tab has already signed out and in to another account: what's saved is that account's.
       this.hooks!.replaceLocal(loadState());

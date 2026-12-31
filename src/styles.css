@@ -579,6 +579,10 @@ button.settings-button {
   overflow-wrap: anywhere;
 }
 
+.signin-unreachable {
+  justify-content: center;
+}
+
 /* Dev tools builds only (SignInScreen.tsx). */
 .signin-skip {
   margin-top: 2rem;

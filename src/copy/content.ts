@@ -46,6 +46,7 @@ export const UI_KEYS = [
   'sign-in.body',
   'sign-in.switched',
   'sign-in.picker',
+  'sign-in.unreachable',
   'sync.signed-out',
   'speech.no-voice',
   'vocab.failed',

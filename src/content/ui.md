@@ -22,6 +22,10 @@ You're signed out of {email}. Pick the account you use.
 
 Google will ask which account to use.
 
+## sign-in.unreachable
+
+We can't load your progress right now, but it's safe in your account. Check your connection, then try again.
+
 ## sync.signed-out
 
 Sign in to sync your progress between devices. Without signing in, progress stays on this device.
