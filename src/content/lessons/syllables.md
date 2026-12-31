@@ -34,7 +34,7 @@ Note that although only a single vowel sound is allowed, that vowel can be a vow
 
 ![רָקִיעַ rakia split into its two syllables: רָ ra, open, and קִיעַ kia, closed](demo:syllables?word=רָקִיעַ)
 
-In these cases, the Yod and Ayin count as closing the syllable, despite not really providing a consonant at the end. An ending He or Alef doesn't count though, so בָּרָא `bara` "he created" and הָיָה `haya` "he was" still end with open syllables.
+In these cases, the Yod and Ayin count as closing the syllable, despite not really providing a consonant at the end. A silent He or Alef at the end doesn't count though, so בָּרָא `bara` "he created" and הָיָה `haya` "he was" still end with open syllables.
 
 ![בָּרָא bara split into its two syllables: בָּ ba, open, and רָא ra, also open, as its Alef is silent](demo:syllables?word=בָּרָא)
 

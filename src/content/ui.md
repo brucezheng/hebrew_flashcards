@@ -604,7 +604,7 @@ That Patah at the end is a furtive one, so it's said before the {letter}: `{answ
 
 ## quiz.word-divine-name
 
-These four letters are God's name, and they're read as another word: `adonay` "my Lord". Type that, and try again.
+The letters יהוה are God's name, so {word} is read as another word: `{answer}` {meaning}. Type that, and try again.
 
 ## quiz.word-divine-name-miss
 
