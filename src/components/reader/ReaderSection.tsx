@@ -223,7 +223,7 @@ interface Saying {
   only: boolean;
 }
 
-/** Plays the verses one after another from any of them, or just the one, each word lit as it's said. `onEnd` gets the last verse said, once it's over by itself. */
+/** Plays the verses one after another from any of them, or just the one, each word lit as it's said. `onEnd` gets the last verse said, once it's over by itself or something outside the app stops it. */
 function usePlay(verses: PhraseVerse[], onEnd: (verse: number) => void) {
   const [saying, setSaying] = useState<Saying | null>(null);
   /** The run that's playing; another number, and the last one is over. */
@@ -238,12 +238,17 @@ function usePlay(verses: PhraseVerse[], onEnd: (verse: number) => void) {
   // Leaving stops whatever is being said.
   useEffect(() => () => void (run.current++, speaker.stop()), []);
   const sayFrom = (verse: number, only: boolean, mine: number) => {
+    let heard = 0;
     setSaying({ verse, word: 0, only });
     sayVerse(verses[verse].verse, (word) => {
       if (run.current !== mine) return;
       // It says so every frame: only a new word is news.
-      if (word !== null) setSaying((now) => (now?.verse === verse && now.word === word ? now : { verse, word, only }));
-      else if (!only && verse + 1 < verses.length) sayFrom(verse + 1, only, mine);
+      if (word !== null) {
+        heard = word;
+        setSaying((now) => (now?.verse === verse && now.word === word ? now : { verse, word, only }));
+      }
+      // Cut short (a phone call, a media key, a recording that won't play), it stops there rather than going on to the next.
+      else if (!only && verse + 1 < verses.length && heard === verses[verse].verse.words.length - 1) sayFrom(verse + 1, only, mine);
       else {
         setSaying(null);
         ended.current(verse);
