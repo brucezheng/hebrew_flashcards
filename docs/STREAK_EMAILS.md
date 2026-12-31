@@ -6,7 +6,7 @@ When a learner's fire is down to embers, practicing that day is the last chance 
 
 ## How it works
 
-1. **The app saves when the reminder is due.** As it saves a finished lesson or round, it also writes `streakReminder: { day, at }` to `users/{uid}`: the day the fire will be down to embers if nothing more is finished, and 6 PM that day. Practicing again moves it later. The learner's own device works it out, so nothing has to know their time zone. The rules are in [`src/engine/reminder.ts`](../src/engine/reminder.ts).
+1. **The app saves when the reminder is due.** As it saves a finished lesson or round, it also writes `streakReminder: { day, at }` to `users/{uid}`: the day the fire will be down to embers if nothing more is finished, and 6 PM that day. Practicing again moves it later. If a device that was offline puts back an older one, the next device to sync corrects it. The learner's own device works it out, so nothing has to know their time zone. The rules are in [`src/engine/reminder.ts`](../src/engine/reminder.ts).
 2. **A GitHub Actions job looks for reminders that are due**, every hour ([`streak-emails.yml`](../.github/workflows/streak-emails.yml), running [`scripts/streak-emails/`](../scripts/streak-emails)). It asks Firestore only for reminders from the last 5 hours, so it never reads every account. An older one was missed, and its day is nearly over.
 3. **It checks again right before sending.** It works out the streak from the account's session log, with the app's own code. If they've practiced since, nothing is sent.
 4. **It marks the reminder as sent, then sends it** with [Resend](https://resend.com). `streakReminderSent` in `users/{uid}` is the day it was for, so running the job twice can't send it twice. An email that fails isn't tried again: a missed reminder matters less than a repeated one.
@@ -43,7 +43,7 @@ The repository's logs are public, so the job logs how many emails it sent and ne
 
 To see what the job would send, without sending anything or marking anything as sent: on GitHub, **Actions → Streak emails → Run workflow**, with "Only log what would be sent" ticked, as it is to begin with. It needs only `FIREBASE_SERVICE_ACCOUNT_STREAK_EMAILS` and `STREAK_EMAIL_TESTERS`, so it works before Resend is set up and before `STREAK_EMAILS` is `on`.
 
-It logs a line for each email, with only the first letter of the address (`b***@*** about a fire that has burned for 12 days`), then how many more reminders, everyone's, come due in the next 24 hours. The testers list applies to the emails, as it does for real. Unticked, Run workflow sends what's due right away, if `STREAK_EMAILS` is `on`.
+It logs a line for each email, with only the first letter of the address (`b***@*** about a fire that has burned for 12 days`), then how many more reminders, everyone's, come due in the next 4 days. The testers list applies to the emails, as it does for real. Unticked, Run workflow sends what's due right away, if `STREAK_EMAILS` is `on`.
 
 ## Good to know
 

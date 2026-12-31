@@ -92,8 +92,8 @@ export const optionState = <T,>(option: T, answer: T, chosen: T | null): OptionS
 
 /**
  * One answer to pick, inside `<div className="options">`: a column of them
- * (past a phone's width, two or three go in a row and four two by two), or with `options-letters` a grid of
- * Hebrew letters. `n` is its number key, hinted at until it's answered.
+ * (past a phone's width, two or three go in a row and four two by two, in the answer column, as wide as what's said
+ * after), or with `options-letters` a grid of Hebrew letters. `n` is its number key, hinted at until it's answered.
  */
 export function AnswerOption({ state, n, className = '', children, ...rest }: { state: OptionState; n?: number } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const asking = state === '' || state === 'picked';
@@ -122,6 +122,8 @@ export interface Feedback {
  * of it (IN_PAGE), as wide as the answer box: the head in a box of its own, in
  * the answer box's place, the way on under it, where Check was, and the rest in
  * a card under that (`.sheet.in-page` in styles.css puts them in that order).
+ * After answers to pick from, which are as wide as it is, the head has no box:
+ * it's a line between them and the way on.
  * On a phone it's pinned to the foot of the screen, ending with the way on,
  * as tall as what it says up to about two thirds of the screen: past that it
  * scrolls, with the way on still at its foot. The page moves up, if it can, so

@@ -58,11 +58,11 @@ def timed_words():
     found = set(json.loads((ROOT / "src/data/syllableReadingWords.json").read_text("utf8")))
     for file in (ROOT / "src/content").rglob("*.md"):
         found |= set(re.findall(r"demo:syllables\?word=([^)&\s]+)", file.read_text("utf8")))
-    for bank in ("vowelWords.ts", "exceptionWords.ts", "creationWords.ts", "psalmPhrases.ts"):
+    for bank in ("vowelWords.ts", "exceptionWords.ts", "creationWords.ts", "psalmPhrases.ts", "genesisPhrases.ts"):
         code = (ROOT / "src/data" / bank).read_text("utf8")
         found |= {w.replace("\u05C7", "\u05B8") for pair in re.findall(r"word: '([\u0590-\u05FF]+)'|\['([\u0590-\u05FF]+)'", code) for w in pair if w}
     # God's name isn't read by its letters, so the app shows no syllables for it to light up.
-    return {unicodedata.normalize("NFC", w) for w in found} - {unicodedata.normalize("NFC", "יְהוָה")}
+    return {unicodedata.normalize("NFC", w) for w in found} - {unicodedata.normalize("NFC", w) for w in ("יְהוָה", "יְהֹוָה", "לַיהוָה")}
 
 
 def samples(file):

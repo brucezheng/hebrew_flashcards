@@ -25,7 +25,8 @@ const needed = (name) => {
 
 // Anything else (a misspelled --dry-run, say) would send for real.
 const args = process.argv.slice(2);
-const dryRun = args.includes('--dry-run');
+// npm keeps the flag for itself when the -- before it is left out, and says so here.
+const dryRun = args.includes('--dry-run') || process.env.npm_config_dry_run === 'true';
 if (args.some((a) => a !== '--dry-run')) {
   console.error(`Unknown option in: ${args.join(' ')}`);
   process.exit(1);

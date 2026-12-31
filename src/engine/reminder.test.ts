@@ -20,6 +20,10 @@ describe('nextReminder', () => {
     expect(nextReminder(days, dec(12, 20))).toEqual({ day: '2026-12-12', at: dec(12, 18) });
   });
 
+  it('counts from a day practiced ahead of today, after flying west', () => {
+    expect(nextReminder(rounds({ '2026-12-10': 1, '2026-12-11': 3 }), dec(10, 9))).toEqual({ day: '2026-12-13', at: dec(13, 18) });
+  });
+
   it("isn't set with no streak to lose", () => {
     expect(nextReminder({}, dec(10, 9))).toBeNull();
     expect(nextReminder(rounds({ '2026-12-10': 1 }), dec(12, 9))).toBeNull();

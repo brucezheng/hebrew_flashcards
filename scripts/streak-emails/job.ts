@@ -7,7 +7,8 @@ import { reminderEmail } from './template.ts';
 /** The latest a reminder still goes out after it's due (6 PM), as the job can start late or miss an hour. By 11 PM the day is nearly over. */
 export const LATEST_MS = 5 * 60 * 60 * 1000;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** How far ahead a dry run counts: the hottest fire is down to embers 3 days on, and its reminder is that evening. */
+const AHEAD_DAYS = 4;
 
 export interface JobOptions {
   store: Store;
@@ -45,7 +46,7 @@ export async function sendDueReminders({ store, send, testers, url, now, dryRun 
         notTesters++;
         continue;
       }
-      const days = await (dryRun ? store.atRisk(uid) : store.claim(uid));
+      const days = await (dryRun ? store.atRisk(uid, now) : store.claim(uid, now));
       if (days === null) {
         notNeeded++;
         continue;
@@ -60,7 +61,7 @@ export async function sendDueReminders({ store, send, testers, url, now, dryRun 
   }
   log(`${due.length} due: ${sent} ${dryRun ? 'would be sent' : 'sent'}, ${notNeeded} practiced since or already sent, ${notTesters} not on the testers list, ${failed} failed.`);
   // Everyone's, not only testers'. Most hours nothing is due, so this shows whether reminders are being saved at all.
-  if (dryRun) log(`${(await store.due(now, now + DAY_MS)).length} more come due in the next 24 hours, if they don't practice first.`);
+  if (dryRun) log(`${(await store.due(now, now + AHEAD_DAYS * 24 * 60 * 60 * 1000)).length} more come due in the next ${AHEAD_DAYS} days, if they don't practice first.`);
   return failed;
 }
 

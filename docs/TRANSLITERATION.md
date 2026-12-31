@@ -48,6 +48,8 @@ Source: the "2006" column of the comparison table in Wikipedia's [Romanization o
 - **Vocal sheva is always e** (בְּרִית berit), even where everyday speech drops it.
 - **Doubled letters** (dagesh forte) are written twice: בָּתִּים battim. Two-letter spellings aren't doubled: אִשָּׁה isha.
 - **Furtive patah** is written where it's said, before the final letter: רוּחַ ruaẖ.
+- **The ending ָיו** is written av, without its silent י: פָּנָיו panav.
+- **הִוא**, how the Torah often writes הִיא, is hi.
 - **Letter names** use the same spelling: Vav, Samekh, Kof. Het keeps its usual English name; its Hebrew name is transliterated ẖet.
 - **Vowel names** do too, with ẖ written h as in Het: Kamats, Patah, Seggol, Hirik, Holam, Kubbuts, Sheva, Hataf patah (Hebrew names kamats, pataẖ, seggol, ẖirik, ẖolam, kubbuts, sheva, ẖataf pataẖ).
 

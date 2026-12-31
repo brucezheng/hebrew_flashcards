@@ -18,8 +18,8 @@
 
 import { emptyState, loadOwner, loadSignedOut, loadState, saveOwner, saveSignedOut, saveState, type SavedState } from '../engine/storage';
 import { mergeReads } from '../engine/bibleReader';
-import { nextReminder } from '../engine/reminder';
-import { dayCounts, isMonth, parseSessions, type SessionLog } from '../engine/sessions';
+import { nextReminder, type StreakReminder } from '../engine/reminder';
+import { dayCounts, isMonth, mergeSessions, parseSessions, type SessionLog } from '../engine/sessions';
 import { hasProgress, localChanges, mergeSaved, parseRemote, sessionChanges, withVocab, type RemoteState } from '../engine/sync';
 
 const env = import.meta.env;
@@ -404,10 +404,8 @@ export class Cloud {
     const local = this.hooks.getLocal();
     const changes = localChanges(local, this.remote);
     const sessions = this.sessionsFailed ? null : sessionChanges(local, this.remote);
-    if (!changes && !sessions) return;
-    // Only along with sessions this device adds, not whenever it differs from what's saved:
-    // two open devices in different time zones would keep overwriting each other's.
-    const streakReminder = sessions && nextReminder(dayCounts(local.sessions), Date.now());
+    const streakReminder = this.reminderToSave(local, sessions !== null);
+    if (!changes && !sessions && !streakReminder) return;
     const { firestore, db } = this.fb;
     if (changes) {
       // Count these as written so a second push before the echo doesn't resend them.
@@ -418,6 +416,7 @@ export class Cloud {
       if (changes.settings) Object.assign(this.remote, { settings: changes.settings, settingsUpdatedAt: changes.settingsUpdatedAt });
       if (changes.vocab) this.remote.vocab = withVocab(this.remote.vocab ?? {}, changes.vocab);
     }
+    if (streakReminder) this.remote.streakReminder = streakReminder;
     if (changes || streakReminder) {
       // merge: true merges the lessons, practice and reader maps key by key, so other entries are untouched.
       this.write(user, firestore.doc(db, 'users', user.uid), { ...changes, ...(streakReminder && { streakReminder }), updatedAt: firestore.serverTimestamp() });
@@ -427,6 +426,21 @@ export class Cloud {
       // merge: true adds these sessions to the month's document and leaves the rest of it alone.
       this.write(user, firestore.doc(db, 'users', user.uid, 'sessions', month), added, (e) => this.sessionsUnavailable(e));
     }
+  }
+
+  /**
+   * The streak reminder to write, or null to leave what's saved. It's written
+   * along with sessions this device adds, and otherwise only when it's for a
+   * later day than the one saved: another device, back online, can replace a
+   * newer reminder with the one it had queued. Not whenever it differs, or two
+   * open devices in different time zones would keep overwriting each other's.
+   */
+  private reminderToSave(local: SavedState, adding: boolean): StreakReminder | null {
+    const { sessions, streakReminder: saved } = this.remote!;
+    if (!sessions || this.sessionsFailed) return null;
+    // With the remote's own: sessions that just arrived aren't in the app's state until it next renders.
+    const next = nextReminder(dayCounts(mergeSessions(local.sessions, sessions)), Date.now());
+    return next && (adding || !saved || next.day > saved.day) ? next : null;
   }
 
   /** Write with merge: true. A failure stops pushing (see `failed`), unless `onError` handles it. */

@@ -21,12 +21,12 @@ export interface StreakReminder {
 
 /** When to remind them, if they finish nothing more before then. Null with no streak to lose. */
 export function nextReminder(days: Record<string, DayCounts>, now: number): StreakReminder | null {
-  const today = dayKey(now);
-  const { level } = deriveStreak(days, today);
-  if (level === OUT) return null;
+  // Today, or tomorrow when that's already been practiced: they've flown west, or a clock ran ahead.
+  const last = streakDays(days, dayKey(now)).at(-1);
+  if (!last || last.level === OUT) return null;
   let n = 0;
-  while (levelAfter(level, n) !== EMBERS) n++;
-  const day = shiftDay(today, n);
+  while (levelAfter(last.level, n) !== EMBERS) n++;
+  const day = shiftDay(last.day, n);
   const [y, m, d] = day.split('-').map(Number);
   return { day, at: new Date(y, m - 1, d, REMINDER_HOUR).getTime() };
 }
