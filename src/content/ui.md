@@ -936,6 +936,10 @@ Playing {ref}
 
 Tap a verse to jump
 
+## reader.jump-hint-click
+
+Click a verse to jump to it
+
 ## reader.pause
 
 Pause

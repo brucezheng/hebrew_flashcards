@@ -896,6 +896,81 @@
   white-space: nowrap;
 }
 
+/* Past a phone's width the player is a card of its own, bigger, floating over the page. A verse's sheet stays at the foot. */
+@media (min-width: 761px) {
+  .app:has(.reader-player) {
+    --lift: 64px;
+  }
+
+  .reader-sheet:has(.reader-player) {
+    bottom: calc(var(--covered, 0px) + var(--lift));
+    max-width: min(720px, calc(100% - 32px));
+    padding: 1.15rem 1.4rem 1rem;
+    border-width: 1px;
+    border-radius: 22px;
+    box-shadow:
+      0 18px 50px rgb(0 0 0 / 0.22),
+      0 2px 8px rgb(0 0 0 / 0.08);
+  }
+
+  /* --pinned is only the player's height: the page makes room for the gap under it too. */
+  :root[data-pinned] .app:has(.reader-player) {
+    padding-bottom: calc(var(--pinned, 0px) + var(--lift) + 1rem);
+  }
+
+  .app:has(.reader-player) .reader-text [data-verse] {
+    scroll-margin-bottom: calc(var(--pinned, 0px) + var(--lift) + 1rem);
+  }
+
+  .reader-sheet:has(.reader-player) .reader-sheet-handle {
+    display: none;
+  }
+
+  .reader-caption {
+    margin: 0 0 0.9rem;
+    padding-bottom: 0.9rem;
+    font-size: 1.35rem;
+    line-height: 1.45;
+  }
+
+  .reader-player {
+    gap: 0.5rem;
+    margin-inline: 0;
+  }
+
+  .reader-player .reader-icon {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .reader-player .reader-icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .reader-player .reader-icon.big {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .reader-player .reader-icon.big svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .reader-player-where {
+    padding-inline-start: 0.75rem;
+  }
+
+  .reader-player-where strong {
+    font-size: 1.1rem;
+  }
+
+  .reader-player-where span {
+    font-size: 0.9rem;
+  }
+}
+
 /* In the player's place while it's hidden. */
 .reader-pill {
   display: inline-flex;

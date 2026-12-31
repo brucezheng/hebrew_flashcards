@@ -279,6 +279,7 @@ export const UI_KEYS = [
   'reader.close',
   'reader.playing',
   'reader.jump-hint',
+  'reader.jump-hint-click',
   'reader.pause',
   'reader.verse-back',
   'reader.verse-on',

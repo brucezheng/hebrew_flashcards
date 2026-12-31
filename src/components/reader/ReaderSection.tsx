@@ -91,8 +91,10 @@ export function ReaderSection({
   const up = saying ? (hidden ? 'pill' : 'player') : 'sheet';
   useEffect(() => {
     if (at === null) return;
-    // A frame later, once the page has made room for it (usePinned).
-    const frame = requestAnimationFrame(() => document.querySelector(`.reader-text [data-verse="${at}"]`)?.scrollIntoView({ block: 'nearest' }));
+    // Two frames later, once the page has made room for it (usePinned), which it does at the end of the first when a longer caption makes the player taller.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => document.querySelector(`.reader-text [data-verse="${at}"]`)?.scrollIntoView({ block: 'nearest' }));
+    });
     return () => cancelAnimationFrame(frame);
   }, [at, up]);
 
