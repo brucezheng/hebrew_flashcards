@@ -6,6 +6,14 @@ Sentences shown around the app. The code looks each one up by its `##` heading, 
 
 Learn Biblical Hebrew
 
+## app.alpha
+
+Alpha
+
+## sign-in.alpha
+
+This is an early version of Learn Biblical Hebrew. Some features may change.
+
 ## sign-in.lede
 
 Read the Hebrew Bible for yourself, starting with the alphabet.
