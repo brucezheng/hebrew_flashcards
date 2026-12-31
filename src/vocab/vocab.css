@@ -1057,8 +1057,9 @@
   --votd-soft: #b6b2aa;
   --votd-dim: #a2a09a;
   --votd-lit: #ffed85;
+  --votd-full: #fff;
   mix-blend-mode: difference;
-  color: #fff;
+  color: var(--votd-full);
 }
 
 /* The gold comes out nearly black on the paper, so by day the word being said has a
@@ -1083,7 +1084,7 @@
 }
 
 .votd-close:hover {
-  color: #fff;
+  color: var(--votd-full);
 }
 
 .votd-day {
@@ -1154,7 +1155,7 @@
 }
 
 .votd-word[data-heard] {
-  color: #fff;
+  color: var(--votd-full);
 }
 
 .votd-word[data-state='saying'] {
@@ -1517,6 +1518,21 @@
 
 .votd:not([data-daybreak]) .votd-light {
   display: none;
+}
+
+/* So nothing needs to blend: the verse is in the colors that day one's comes out
+   as on the paper. Written out, since where a browser drops the blend, white
+   ink on the paper can't be read. */
+.votd:not([data-daybreak]) .votd-ink {
+  --votd-soft: #424447;
+  --votd-dim: #565657;
+  --votd-lit: #1f6cd2;
+  --votd-full: #07090e;
+  mix-blend-mode: normal;
+}
+
+.votd:not([data-daybreak]) .votd-plus {
+  filter: none;
 }
 
 /* An outline in the accent color until the verse has been heard through once, then filled. No blend: there's no night under it. */

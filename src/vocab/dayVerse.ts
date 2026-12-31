@@ -16,15 +16,21 @@ import { EXCEPTION_WORDS, KAMATS_KATAN_AFTER_SYLLABLES } from '../data/exception
 import { PSALM_WORDS } from '../data/psalmPhrases';
 import { VOWEL_WORDS } from '../data/vowelWords';
 import { speaker } from '../audio/speaker';
+import { DEV_TOOLS } from '../components/DevChips';
 import { verseWordAt } from '../audio/verseTimes';
 import { nfc } from '../engine/hebrew';
 import { buildCourse, lessonsIn, type Section } from '../engine/lessons';
 import { asInText, buildPhrases, verseText, type Phrase, type PhraseVerse } from '../engine/phraseReading';
 import { pointedWordItem } from '../engine/pointedWords';
 import { letterTable } from '../engine/words';
+import { vocabCopy } from './copy';
 import type { DayVerse } from './days';
 
 export { DAY_ONE, type DayVerse } from './days';
+
+/** What a card calls the verse. Which day it is, is for checking the days, so it's only there with dev tools (npm run dev and the PR previews). */
+export const verseLabel = (day: number, devTools = DEV_TOOLS): string =>
+  vocabCopy('vocab', devTools ? 'next-verse-day' : 'next-verse').text.trim().replace('{n}', String(day));
 
 /** The lesson whose verses Genesis 1's days are. */
 const READING_LESSON = 'reading-genesis-1';

@@ -5,7 +5,7 @@
 
 import type { VocabCard, VocabNext } from '../engine/whatsNext';
 import { vocabCopy } from './copy';
-import { dayVerse } from './dayVerse';
+import { dayVerse, verseLabel } from './dayVerse';
 import { todaysVerse } from './days';
 import type { VocabProgress } from '../engine/storage';
 import { dueWords, loadVocabDev, needsTranslit, toLearn, type VocabState } from './store';
@@ -22,7 +22,7 @@ export function vocabNext(state: VocabState, lessons: Record<string, unknown>, n
   const today = todaysVerse(state, now);
   const verseDone = !!today?.done;
   if (today && !today.done)
-    cards.push({ screen: 'verse', label: vocab('next-verse').replace('{n}', String(today.day)), title: dayVerse(today.verse).line.ref, status: vocabCopy('verse', 'home').text.trim(), go: vocab('next-verse-go') });
+    cards.push({ screen: 'verse', label: verseLabel(today.day), title: dayVerse(today.verse).line.ref, status: vocabCopy('verse', 'home').text.trim(), go: vocab('next-verse-go') });
   const due = dueWords(state, now).flatMap((id) => wordById(id) ?? []);
   if (due.length > 0)
     cards.push({

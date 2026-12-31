@@ -18,7 +18,7 @@ import { joinedRuns } from './translit';
 import { verseWordAt } from '../audio/verseTimes';
 import { choiceById, formsInVerse, LESSONS, lessonFor, nextLesson, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { VOCAB_WORDS } from '../data/vocabWords';
-import { dayVerse, DAY_ONE, RECORDING_START_MS, sayLine, stopAt } from './dayVerse';
+import { dayVerse, DAY_ONE, RECORDING_START_MS, sayLine, stopAt, verseLabel } from './dayVerse';
 import { DAYS, READY_DAYS, todaysVerse } from './days';
 import { speaker } from '../audio/speaker';
 import verseTimes from '../data/verseTimes.json';
@@ -419,6 +419,11 @@ describe("what's next in Vocab", () => {
 });
 
 describe('verse of the day: the days', () => {
+  it('says which day it is with dev tools only', () => {
+    expect(verseLabel(3, true)).toBe('Verse of the day · Day 3');
+    expect(verseLabel(3, false)).toBe('Verse of the day');
+  });
+
   const now = new Date(2026, 11, 3, 10).getTime();
   /** Today's day, after doing the verse on each of these days from now (0 today, 1 tomorrow…), looked at `on` days from now. */
   const dayAfter = (done: number[], on: number) => {

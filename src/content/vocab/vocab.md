@@ -62,6 +62,10 @@ All caught up
 
 ## next-verse
 
+Verse of the day
+
+## next-verse-day
+
 Verse of the day · Day {n}
 
 ## next-verse-go

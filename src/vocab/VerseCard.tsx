@@ -5,7 +5,7 @@
 
 import { Link } from '../router/router';
 import { vocabCopy } from './copy';
-import { dayVerse } from './dayVerse';
+import { dayVerse, verseLabel } from './dayVerse';
 import { todaysVerse } from './days';
 import type { VocabProgress } from '../engine/storage';
 import { loadVocabDev } from './store';
@@ -18,7 +18,7 @@ export default function VerseCard({ vocab }: { vocab: VocabProgress }) {
   if (!today) return null;
   return (
     <Link to={{ name: 'vocab', screen: 'verse' }} className="home-card" data-testid="home-verse" data-done={today.done || undefined}>
-      <span className="home-card-label">{copy('vocab', 'next-verse').replace('{n}', String(today.day))}</span>
+      <span className="home-card-label">{verseLabel(today.day)}</span>
       <span className="home-card-title">{dayVerse(today.verse).line.ref}</span>
       <span className="home-card-status">{copy('verse', today.done ? 'home-done' : 'home')}</span>
       <span className="home-card-go">{today.done ? copy('verse', 'home-again') : copy('vocab', 'next-verse-go')} →</span>
