@@ -1561,6 +1561,37 @@
   mix-blend-mode: normal;
 }
 
+/* Lower on a phone, to leave the verse more room. */
+@media (max-width: 39.99rem) {
+  .votd:not([data-daybreak]) {
+    --votd-sun-at: 6.5rem;
+  }
+}
+
+/* A longer verse can run under the button on a phone: the paper it sits on goes over the verse, and fades out above it. */
+.votd:not([data-daybreak]) .votd-sun::before {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  height: calc(var(--votd-sun-at) + 4.5rem);
+  background: linear-gradient(transparent, var(--votd-paper) 2rem);
+  pointer-events: none;
+}
+
+/* The word being said is brought up clear of that. */
+.votd:not([data-daybreak]) .votd-word {
+  scroll-margin: 4rem 0 calc(var(--votd-sun-at) + 3.5rem);
+}
+
+.votd:not([data-daybreak]) .votd-next {
+  scroll-margin-bottom: 2rem;
+}
+
+.votd[data-long] .votd-he {
+  font-size: clamp(2.1rem, min(10.5vw, 7vh), 4rem);
+}
+
 .votd:not([data-daybreak]) .votd-sun-disc {
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--accent);

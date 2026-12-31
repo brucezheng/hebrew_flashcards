@@ -22,6 +22,7 @@ import { nfc } from '../engine/hebrew';
 import { buildCourse, lessonsIn, type Section } from '../engine/lessons';
 import { asInText, buildPhrases, verseText, type Phrase, type PhraseVerse } from '../engine/phraseReading';
 import { pointedWordItem } from '../engine/pointedWords';
+import { shuffle } from '../engine/srs';
 import { letterTable } from '../engine/words';
 import { vocabCopy } from './copy';
 import type { DayVerse } from './days';
@@ -31,6 +32,22 @@ export { DAY_ONE, type DayVerse } from './days';
 /** What a card calls the verse. Which day it is, is for checking the days, so it's only there with dev tools (npm run dev and the PR previews). */
 export const verseLabel = (day: number, devTools = DEV_TOOLS): string =>
   vocabCopy('vocab', devTools ? 'next-verse-day' : 'next-verse').text.trim().replace('{n}', String(day));
+
+/** How many answers the question about the day's word has, at most. */
+const ANSWERS = 6;
+
+/**
+ * The question about the day's word: its transliteration, among some of the verse's other words' (`i` is each one's
+ * place in the verse). The day's word is there as itself (`or`), not as the verse spells it (`ve'or`).
+ */
+export function answers(translits: string[], chosen: number, translit: string): { i: number; translit: string }[] {
+  const others = new Map<string, number>();
+  translits.forEach((t, i) => {
+    if (i !== chosen && t !== translit && !others.has(t)) others.set(t, i);
+  });
+  const picked = shuffle([...others]).slice(0, ANSWERS - 1);
+  return shuffle([{ i: chosen, translit }, ...picked.map(([t, i]) => ({ i, translit: t }))]);
+}
 
 /** The lesson whose verses Genesis 1's days are. */
 const READING_LESSON = 'reading-genesis-1';

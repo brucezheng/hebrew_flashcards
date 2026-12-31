@@ -40,7 +40,7 @@ import type { StreakChange, StreakState } from '../engine/streak';
 import { vocabCopy } from './copy';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
-import { DAYS, dayOf, READY_DAYS, todaysVerse } from './days';
+import { DAYS, dayOf, READY_DAYS, todaysVerse, type DayVerse } from './days';
 import { vocabNext } from './next';
 import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
 import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
@@ -133,9 +133,16 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, se
   const ending = { streak, streakUp, whatsNext: (end: Parameters<RenderWhatsNext>[0]) => whatsNext({ vocab: vocabNext(state, lessons), ...end }) };
   /** Whether the verse's last page comes in a part at a time: on day 1 only. */
   const [stepped, setStepped] = useState(true);
+  /**
+   * This visit to the screen: when it was opened, and the day finished on it. The verse is the one for when it was
+   * opened, and stays it once it's finished, so one left open past midnight doesn't turn into the next day's.
+   */
+  const opened = useRef<{ visit: string; at: number; finished?: DayVerse }>({ visit: '', at: 0 });
+  if (opened.current.visit !== `${visit} ${screen}`) opened.current = { visit: `${visit} ${screen}`, at: Date.now() };
   /** The day the verse screen shows: the one its address names, or today's, or once they've run out, the last. */
-  const day = (verseScreen && dayOf(verseScreen)) || todaysVerse(state, Date.now())?.verse || DAYS[READY_DAYS - 1];
+  const day = (verseScreen && dayOf(verseScreen)) || opened.current.finished || todaysVerse(state, opened.current.at)?.verse || DAYS[READY_DAYS - 1];
   const finishDay = () => {
+    opened.current.finished = day;
     finish('lesson', 'verse-of-the-day');
     // Day 1's page comes in a part at a time, as everything on it is new; from day 2 on it's all there at once.
     const first = day.day === 1;

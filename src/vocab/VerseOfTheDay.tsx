@@ -45,11 +45,10 @@ import type { RenderWhatsNext } from '../components/WhatsNext';
 import type { StreakChange, StreakState } from '../engine/streak';
 import { nfc, stripPoints } from '../engine/hebrew';
 import { englishOwners, MAQAF } from '../engine/phraseReading';
-import { shuffle } from '../engine/srs';
 import { RichText } from '../copy/Markdown';
 import { vocabCopy } from './copy';
 import { useTranslitShown } from './translit';
-import { dayVerse, sayLine, type DayVerse } from './dayVerse';
+import { answers, dayVerse, sayLine, type DayVerse } from './dayVerse';
 import { LevelPlant, VocabCard, WordRow } from './VocabCard';
 import { wordById, type LearnedWord } from './words';
 
@@ -65,6 +64,9 @@ const WORD_IN_MS = 900;
 const LETTERS_REST_MS = 500;
 /** The beat between the verse ending and what comes after it: where it's from, Play again and Next. */
 const BEAT_MS = 900;
+
+/** A verse of more words than this is written smaller. */
+const LONG_VERSE = 8;
 
 /** How long the plus waits to be pressed before a tip points at it. */
 const HINT_MS = 3000;
@@ -162,13 +164,9 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   /** Whether the plus has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
   /**
-   * The question on the sheet: the verse's words to pick the day's word's transliteration from, in an order of their
-   * own. The day's word is there as itself (`or`), not as the verse spells it (`ve'or`), as that's the word on the sheet.
+   * The question on the sheet: the verse's words to pick the day's word's transliteration from, in an order of their own.
    */
-  const options = useMemo(
-    () => shuffle(line.words.map((w, i) => ({ i, translit: i === chosen && word ? word.translit : w.item.translit })).filter((o, k, all) => all.findIndex((x) => x.translit === o.translit) === k)),
-    [line, chosen, word],
-  );
+  const options = useMemo(() => (word ? answers(line.words.map((w) => w.item.translit), chosen, word.translit) : []), [line, chosen, word]);
   /** The words picked that weren't it, and whether it has been picked. */
   const [misses, setMisses] = useState<ReadonlySet<number>>(() => new Set());
   const [right, setRight] = useState(false);
@@ -224,6 +222,22 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   useEffect(() => {
     if (lit) plusButton.current?.focus({ preventScroll: true });
   }, [lit]);
+  /**
+   * A verse taller than the screen (a long one, on a phone): each word is brought into view as it's said, clear of
+   * the play button, then Next, then the plus. Nothing moves for what's on screen already.
+   */
+  const lineBox = useRef<HTMLOListElement>(null);
+  const nextButton = useRef<HTMLButtonElement>(null);
+  const bringUp = (el: Element | null | undefined) => el?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });
+  useEffect(() => {
+    if (!daybreak && saying !== null) bringUp(lineBox.current?.children[saying]);
+  }, [daybreak, saying]);
+  useEffect(() => {
+    if (!daybreak && done) bringUp(nextButton.current);
+  }, [daybreak, done]);
+  useEffect(() => {
+    if (!daybreak && lit) bringUp(plusButton.current?.closest('.votd-word'));
+  }, [daybreak, lit]);
   /** Whether the tip pointing at the plus is up: once it has waited a few seconds, until it's pressed. */
   const [hint, setHint] = useState(false);
   useEffect(() => {
@@ -397,6 +411,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
       data-opening={opening}
       data-time={isDay || !daybreak ? 'day' : 'night'}
       data-daybreak={daybreak || undefined}
+      data-long={line.words.length > LONG_VERSE || undefined}
       // How far the sun has filled in, then risen, each from 0 to 1.
       style={{ '--votd-fill': heard.size / line.words.length, '--votd-rise': understood.size / line.words.length } as CSSProperties}
     >
@@ -432,7 +447,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
             <p ref={refBox} className="votd-ref votd-ink" data-testid="votd-ref" data-shown={(done && !hintOverRef) || undefined}>
               {line.ref}
             </p>
-            <ol className="votd-line votd-ink" dir="rtl" data-testid="votd-line">
+            <ol ref={lineBox} className="votd-line votd-ink" dir="rtl" data-testid="votd-line">
               {line.words.map((w, i) => {
                 const written = w.item.word + (w.joined ? MAQAF : '');
                 const state = saying === i ? 'saying' : undefined;
@@ -515,7 +530,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
               {copy(playing ? 'stop' : 'again')} {!playing && <kbd>S</kbd>}
             </button>
             {/* Gone once it has put the plus on the day's word, which is the way on from there. */}
-            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || lit} onClick={light}>
+            <button ref={nextButton} type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || lit} onClick={light}>
               <span className="votd-next-label">
                 {copy('next')} <kbd>→</kbd>
               </span>
