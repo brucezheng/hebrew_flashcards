@@ -175,6 +175,7 @@ scripts/sync-check.mjs     two-device sync check against the Firebase emulators
 scripts/vite-copy-editor.ts  dev-server endpoint the copy editor saves through
 tsconfig.node.json         type-checks the Vite config and that endpoint
 docs/FIREBASE_SETUP.md     cloud sync setup
+docs/STREAK_EMAILS.md      the reminder email before a streak goes out
 docs/TERMINOLOGY.md       letters and diacritics: the names this app uses
 docs/TRANSLITERATION.md    the transliteration standard (Academy 2006)
 firebase.json, firestore.rules  Firebase Hosting + security rules

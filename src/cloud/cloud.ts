@@ -17,7 +17,8 @@
 // Firebase is only loaded (as a separate chunk) when VITE_FIREBASE_* is set.
 
 import { emptyState, loadOwner, loadSignedOut, loadState, saveOwner, saveSignedOut, saveState, type SavedState } from '../engine/storage';
-import { isMonth, parseSessions, type SessionLog } from '../engine/sessions';
+import { nextReminder } from '../engine/reminder';
+import { dayCounts, isMonth, parseSessions, type SessionLog } from '../engine/sessions';
 import { hasProgress, localChanges, mergeSaved, parseRemote, sessionChanges, withVocab, type RemoteState } from '../engine/sync';
 
 const env = import.meta.env;
@@ -403,6 +404,9 @@ export class Cloud {
     const changes = localChanges(local, this.remote);
     const sessions = this.sessionsFailed ? null : sessionChanges(local, this.remote);
     if (!changes && !sessions) return;
+    // Only along with sessions this device adds, not whenever it differs from what's saved:
+    // two open devices in different time zones would keep overwriting each other's.
+    const streakReminder = sessions && nextReminder(dayCounts(local.sessions), Date.now());
     const { firestore, db } = this.fb;
     if (changes) {
       // Count these as written so a second push before the echo doesn't resend them.
@@ -411,8 +415,10 @@ export class Cloud {
       if (changes.onboarding) this.remote.onboarding = changes.onboarding;
       if (changes.settings) Object.assign(this.remote, { settings: changes.settings, settingsUpdatedAt: changes.settingsUpdatedAt });
       if (changes.vocab) this.remote.vocab = withVocab(this.remote.vocab ?? {}, changes.vocab);
+    }
+    if (changes || streakReminder) {
       // merge: true merges the lessons and practice maps key by key, so other entries are untouched.
-      this.write(user, firestore.doc(db, 'users', user.uid), { ...changes, updatedAt: firestore.serverTimestamp() });
+      this.write(user, firestore.doc(db, 'users', user.uid), { ...changes, ...(streakReminder && { streakReminder }), updatedAt: firestore.serverTimestamp() });
     }
     for (const [month, added] of Object.entries(sessions ?? {})) {
       Object.assign(this.remote.sessions!, added);

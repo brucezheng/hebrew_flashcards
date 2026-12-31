@@ -1,0 +1,44 @@
+// The streak reminder: one email in the evening of the day a streak's fire is
+// down to embers, the last day practice can keep it going. The app works out
+// when it's due as it saves a finished session (src/cloud/cloud.ts), on the
+// learner's own clock, so nothing else needs their time zone. The job that
+// sends the emails (scripts/streak-emails/) only looks up the ones that are due.
+// See docs/STREAK_EMAILS.md. Pure functions.
+
+import type { DayCounts } from './sessions';
+import { dayKey, deriveStreak, EMBERS, isDay, levelAfter, OUT, shiftDay } from './streak';
+
+/** The learner's local hour the email is due: 6 PM. */
+export const REMINDER_HOUR = 18;
+
+/** Saved as `streakReminder` in users/{uid}. */
+export interface StreakReminder {
+  /** The learner's local day the fire is down to embers, YYYY-MM-DD. */
+  day: string;
+  /** Epoch ms of REMINDER_HOUR that day, where the learner is. */
+  at: number;
+}
+
+/** When to remind them, if they finish nothing more before then. Null with no streak to lose. */
+export function nextReminder(days: Record<string, DayCounts>, now: number): StreakReminder | null {
+  const today = dayKey(now);
+  const { level } = deriveStreak(days, today);
+  if (level === OUT) return null;
+  let n = 0;
+  while (levelAfter(level, n) !== EMBERS) n++;
+  const day = shiftDay(today, n);
+  const [y, m, d] = day.split('-').map(Number);
+  return { day, at: new Date(y, m - 1, d, REMINDER_HOUR).getTime() };
+}
+
+/** A stored reminder, or null if it's missing or malformed. */
+export function parseReminder(v: unknown): StreakReminder | null {
+  const r = v as Partial<StreakReminder> | null | undefined;
+  return isDay(r?.day) && typeof r.at === 'number' && Number.isFinite(r.at) ? { day: r.day, at: r.at } : null;
+}
+
+/** The length of the streak that goes out after `day`, or null if there's nothing to remind them of: they've practiced since, or it's already out. */
+export function streakAtRisk(days: Record<string, DayCounts>, day: string): number | null {
+  const { level, length } = deriveStreak(days, day);
+  return level === EMBERS ? length : null;
+}

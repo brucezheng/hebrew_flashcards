@@ -3,6 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyState, type SavedState } from '../engine/storage';
+import { dayKey, shiftDay } from '../engine/streak';
 import { mergeRemote } from '../engine/sync';
 
 type AuthUser = { uid: string; displayName: string | null; email: string | null };
@@ -246,6 +247,18 @@ describe('signing out', () => {
     expect(local.vocab).toEqual({ words: {}, collected: {}, verseDays: {} });
     await signIn(alice);
     expect(local.vocab).toEqual(vocab);
+  });
+
+  it('saves when the streak reminder is due along with a finished session, and only then', async () => {
+    const at = Date.now();
+    const day = dayKey(at);
+    const cloud = await startCloud(alice, finished('welcome'));
+    expect(fake.state.docs.get('users/alice')).not.toHaveProperty('streakReminder');
+    local = { ...local, sessions: { s1: { id: 's1', day, at, kind: 'lesson', lessonId: 'welcome' } } };
+    cloud.retry();
+    await settle();
+    // One lesson is a weak fire, so it's down to embers tomorrow.
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ lessons: { welcome: { completedAt: 1 } }, streakReminder: { day: shiftDay(day, 1) } });
   });
 
   it("takes Vocab out of the account for the dev tools' Start over", async () => {
