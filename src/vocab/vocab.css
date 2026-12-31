@@ -758,6 +758,25 @@
   font-size: 0.9rem;
 }
 
+/* Beside "Skip credits", on a phone, the credit wraps onto two lines rather than pushing it onto one of its own. */
+.vocab-video-credit > .markdown {
+  min-width: 0;
+}
+
+/* Right under the picture's corner, where a player's own would be. Its room
+   is kept while it's hidden (visibility takes it out of focus and screen
+   readers too), so the text under it doesn't jump when the credits start. */
+.vocab-video-credit > .vocab-video-skip {
+  flex: none;
+  margin-left: auto;
+  padding: 0.3rem 0.85rem;
+  white-space: nowrap;
+}
+
+.vocab-video-credit > .vocab-video-skip[data-shown='false'] {
+  visibility: hidden;
+}
+
 .vocab-video-text .markdown,
 .vocab-video-text .markdown p {
   margin: 0;

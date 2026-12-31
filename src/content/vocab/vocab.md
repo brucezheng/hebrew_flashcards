@@ -176,6 +176,10 @@ Description
 
 Watch the video to the end, then you can go on.
 
+## skip-credits
+
+Skip credits
+
 ## ask-meaning
 
 What does this word mean?
