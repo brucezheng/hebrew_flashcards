@@ -180,7 +180,7 @@ Sign-in on iPhone is more fragile on other hosts (see below).
   onboarding: { version, at }
   settings: { speechRate, autoPlay }
   settingsUpdatedAt, updatedAt
-  streakReminder: { day, at }, streakReminderSent
+  streakReminder: { day, at }, streakReminderSent, streakEmails
   ```
   The last line is for the [streak emails](STREAK_EMAILS.md).
   Documents from before the flashcard decks were removed also have `progress`, each card's schedule, which the app no longer reads or writes.

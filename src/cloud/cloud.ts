@@ -18,7 +18,7 @@
 
 import { emptyState, loadOwner, loadSignedOut, loadState, saveOwner, saveSignedOut, saveState, type SavedState } from '../engine/storage';
 import { mergeReads } from '../engine/bibleReader';
-import { nextReminder, type StreakReminder } from '../engine/reminder';
+import { nextReminder, wantsStreakEmails, type StreakReminder } from '../engine/reminder';
 import { dayCounts, isMonth, mergeSessions, parseSessions, type SessionLog } from '../engine/sessions';
 import { hasProgress, localChanges, mergeSaved, parseRemote, sessionChanges, withVocab, type RemoteState } from '../engine/sync';
 
@@ -224,6 +224,17 @@ export class Cloud {
     await this.signIn({ redirect: false });
   }
   private switching = false;
+
+  /** Whether the account gets streak emails, or null while it isn't known: signed out, or not loaded yet. */
+  getStreakEmails = (): boolean | null => (this.remote ? wantsStreakEmails(this.remote.streakEmails) : null);
+
+  /** Turn the account's streak emails on or off. */
+  setStreakEmails(on: boolean): void {
+    if (!this.user || !this.remote || !this.fb || this.failed) return;
+    const { firestore, db } = this.fb;
+    this.remote.streakEmails = on;
+    this.write(this.user, firestore.doc(db, 'users', this.user.uid), { streakEmails: on });
+  }
 
   /** After an error: try loading the account again, or writing to it. */
   retry(): void {

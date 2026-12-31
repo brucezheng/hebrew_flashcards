@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextReminder, parseReminder, streakAtRisk } from './reminder';
+import { nextReminder, parseReminder, STREAK_EMAILS_DEFAULT, streakAtRisk, wantsStreakEmails } from './reminder';
 import { deriveStreak } from './streak';
 
 /** Rounds finished each day. */
@@ -56,6 +56,18 @@ describe('streakAtRisk', () => {
   it('is null when practice since moved the reminder to a later day, or the streak is out', () => {
     expect(streakAtRisk({ ...days, ...rounds({ '2026-12-11': 3 }) }, '2026-12-12')).toBeNull();
     expect(streakAtRisk(days, '2026-12-13')).toBeNull();
+  });
+});
+
+describe('wantsStreakEmails', () => {
+  it('is what they chose, and the default until they do', () => {
+    expect(wantsStreakEmails(true)).toBe(true);
+    expect(wantsStreakEmails(false)).toBe(false);
+    expect(wantsStreakEmails(undefined)).toBe(STREAK_EMAILS_DEFAULT);
+  });
+
+  it('is off for anything else saved, rather than email someone who may have said no', () => {
+    for (const odd of [null, 'true', 1, {}]) expect(wantsStreakEmails(odd)).toBe(false);
   });
 });
 

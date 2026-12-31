@@ -296,6 +296,28 @@ describe('signing out', () => {
     expect(fake.state.docs.get('users/alice')).toMatchObject({ streakReminder: theirs });
   });
 
+  it('has streak emails on until they turn them off, on every device', async () => {
+    const cloud = await startCloud(null);
+    expect(cloud.getStreakEmails()).toBeNull();
+    await signIn(alice);
+    expect(cloud.getStreakEmails()).toBe(true);
+    cloud.setStreakEmails(false);
+    expect(cloud.getStreakEmails()).toBe(false);
+    await settle();
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ streakEmails: false });
+    await cloud.signOut();
+    expect(cloud.getStreakEmails()).toBeNull();
+    // Someone else on the device has their own.
+    await signIn(bob);
+    expect(cloud.getStreakEmails()).toBe(true);
+    await cloud.signOut();
+    await signIn(alice);
+    expect(cloud.getStreakEmails()).toBe(false);
+    cloud.setStreakEmails(true);
+    await settle();
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ streakEmails: true });
+  });
+
   it("takes Vocab out of the account for the dev tools' Start over", async () => {
     const vocab = { words: {}, collected: { elohim: { at: 1 } }, verseDays: {} };
     const cloud = await startCloud(alice, { ...emptyState(), vocab, lessons: { welcome: { completedAt: 1 } } });

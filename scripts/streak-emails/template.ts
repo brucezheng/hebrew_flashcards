@@ -15,6 +15,9 @@ export interface ReminderDetails {
   settings?: string;
 }
 
+/** Where the app's settings open by themselves (openSettingsLink in src/router/router.tsx). */
+export const settingsLink = (url: string) => new URL('/settings', url).href;
+
 export interface Email {
   subject: string;
   html: string;

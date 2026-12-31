@@ -53,6 +53,7 @@ export const UI_KEYS = [
   'speech.no-voice',
   'vocab.failed',
   'speech.failed',
+  'settings.streak-emails',
   'settings.recorded-voice',
   'settings.speech-log',
   'settings.speech-log-empty',

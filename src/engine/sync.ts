@@ -51,6 +51,8 @@ export interface RemoteState {
   vocab?: Partial<VocabProgress>;
   /** When the learner's streak reminder is due. Written by pushNow in src/cloud/cloud.ts, and never merged into local state. */
   streakReminder?: StreakReminder;
+  /** Whether they chose to get streak emails; absent until they choose. Only in the cloud, as the job that sends them reads it there (see wantsStreakEmails). */
+  streakEmails?: boolean;
 }
 
 const cardStamp = (c: CardState) => c.updatedAt ?? 0;
@@ -231,5 +233,6 @@ export function parseRemote(data: unknown): RemoteState {
   if (d.vocab !== undefined) out.vocab = parseVocabProgress(d.vocab);
   const reminder = parseReminder(d.streakReminder);
   if (reminder) out.streakReminder = reminder;
+  if (d.streakEmails !== undefined) out.streakEmails = d.streakEmails === true;
   return out;
 }

@@ -27,8 +27,9 @@ const days = Number(process.argv[3] ?? inputs?.days ?? 12);
 if (!/^[^\s@,<>]+@[^\s@,<>]+$/.test(to)) fail('Give one email address to send to.');
 if (!Number.isInteger(days) || days < 1) fail('The streak is a whole number of days, 1 or more.');
 
-const { reminderEmail } = await load('./template.ts');
+const { reminderEmail, settingsLink } = await load('./template.ts');
 const { resendSender } = await load('./resend.ts');
 const send = resendSender(needed('RESEND_API_KEY'), needed('STREAK_EMAIL_FROM'));
-await send(to, reminderEmail({ days, url: needed('APP_URL') })).catch((e) => fail(`Couldn't send it: ${e.message}`));
+const url = needed('APP_URL');
+await send(to, reminderEmail({ days, url, settings: settingsLink(url) })).catch((e) => fail(`Couldn't send it: ${e.message}`));
 console.log(`Sent, with a ${days} day streak.`);

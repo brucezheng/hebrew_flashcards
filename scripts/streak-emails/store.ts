@@ -2,7 +2,7 @@
 
 import type { Auth } from 'firebase-admin/auth';
 import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore';
-import { parseReminder, streakAtRisk } from '../../src/engine/reminder.ts';
+import { parseReminder, streakAtRisk, wantsStreakEmails } from '../../src/engine/reminder.ts';
 import { dayCounts, isMonth, parseSessions, type SessionLog } from '../../src/engine/sessions.ts';
 
 export interface Store {
@@ -15,8 +15,8 @@ export interface Store {
   /**
    * Look again at whether the account still needs its reminder, right before
    * it's sent, and mark it as sent if so. Returns how many days their fire has
-   * burned; null if they've practiced since, or it was already sent, or it's
-   * no longer due by `now`.
+   * burned; null if they've practiced since, it was already sent, they've
+   * turned the emails off, or it's no longer due by `now`.
    */
   claim(uid: string, now: number): Promise<number | null>;
 }
@@ -26,6 +26,7 @@ export function firebaseStore(db: Firestore, auth: Auth): Store {
   /** Reads what a reminder depends on, and returns the day it's for and the streak at risk; null if there's nothing to send. */
   const check = async (t: Transaction, ref: DocumentReference, now: number): Promise<{ day: string; streak: number } | null> => {
     const [user, months] = await Promise.all([t.get(ref), t.get(ref.collection('sessions'))]);
+    if (!wantsStreakEmails(user.get('streakEmails'))) return null;
     const reminder = parseReminder(user.get('streakReminder'));
     // By day, not time: someone who has travelled can have a new time for a day already sent.
     if (!reminder || user.get('streakReminderSent') === reminder.day) return null;

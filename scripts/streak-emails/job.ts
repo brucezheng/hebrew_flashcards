@@ -2,7 +2,7 @@
 
 import type { Send } from './resend.ts';
 import type { Store } from './store.ts';
-import { reminderEmail } from './template.ts';
+import { reminderEmail, settingsLink } from './template.ts';
 
 /** The latest a reminder still goes out after it's due (6 PM), as the job can start late or miss an hour. By 11 PM the day is nearly over. */
 export const LATEST_MS = 5 * 60 * 60 * 1000;
@@ -13,7 +13,7 @@ const AHEAD_DAYS = 4;
 export interface JobOptions {
   store: Store;
   send: Send;
-  /** The only addresses that get email, until learners can opt in and unsubscribe. */
+  /** The only addresses that get email, until it's opened up to everyone. */
   testers: ReadonlySet<string>;
   /** The app's address, for the email's button. */
   url: string;
@@ -52,14 +52,14 @@ export async function sendDueReminders({ store, send, testers, url, now, dryRun 
         continue;
       }
       if (dryRun) log(`Would email ${masked(email)} about a fire that has burned for ${days} ${days === 1 ? 'day' : 'days'}.`);
-      else await send(email, reminderEmail({ days, url }));
+      else await send(email, reminderEmail({ days, url, settings: settingsLink(url) }));
       sent++;
     } catch (e) {
       failed++;
       log(`Couldn't send one: ${describe(e)}`);
     }
   }
-  log(`${due.length} due: ${sent} ${dryRun ? 'would be sent' : 'sent'}, ${notNeeded} practiced since or already sent, ${notTesters} not on the testers list, ${failed} failed.`);
+  log(`${due.length} due: ${sent} ${dryRun ? 'would be sent' : 'sent'}, ${notNeeded} not needed (practiced since, already sent, or turned off), ${notTesters} not on the testers list, ${failed} failed.`);
   // Everyone's, not only testers'. Most hours nothing is due, so this shows whether reminders are being saved at all.
   if (dryRun) log(`${(await store.due(now, now + AHEAD_DAYS * 24 * 60 * 60 * 1000)).length} more come due in the next ${AHEAD_DAYS} days, if they don't practice first.`);
   return failed;
