@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { cloud } from '../cloud/cloud';
 import { useCloudStatus } from '../cloud/useCloud';
 import { ui } from '../copy/content';
@@ -9,6 +10,12 @@ function time(ms: number): string {
 
 export function SyncPanel() {
   const status = useCloudStatus();
+  // Signing out first waits a moment for the last changes to save.
+  const [leaving, setLeaving] = useState(false);
+  const signOut = () => {
+    setLeaving(true);
+    void cloud.signOut().finally(() => setLeaving(false));
+  };
   if (status.state === 'off') return null;
 
   if (status.state === 'loading') return <p className="muted small">Loading sync…</p>;
@@ -26,15 +33,17 @@ export function SyncPanel() {
   }
 
   const who = status.user.email ?? status.user.name ?? 'your account';
+  const offline = 'Offline: progress is saved on this device and will sync when you are back online.';
   let line: string;
   switch (status.state) {
     case 'connecting':
-      line = 'Connecting…';
+      line = navigator.onLine ? 'Connecting…' : offline;
+      break;
+    case 'unreachable':
+      line = navigator.onLine ? `Couldn't reach your account: ${status.error}. Progress is still saved on this device.` : offline;
       break;
     case 'pending':
-      line = navigator.onLine
-        ? 'Saving…'
-        : 'Offline: progress is saved on this device and will sync when you are back online.';
+      line = navigator.onLine ? 'Saving…' : offline;
       break;
     case 'synced':
       line = `Synced at ${time(status.lastSynced)}`;
@@ -50,13 +59,13 @@ export function SyncPanel() {
         {line} <span className="muted">· {who}</span>
       </p>
       <div className="row">
-        {status.state === 'error' && (
+        {(status.state === 'error' || status.state === 'unreachable') && (
           <button type="button" onClick={() => cloud.retry()}>
             Retry
           </button>
         )}
-        <button type="button" className="secondary" onClick={() => void cloud.signOut()}>
-          Sign out
+        <button type="button" className="secondary" disabled={leaving} onClick={signOut}>
+          {leaving ? 'Signing out…' : 'Sign out'}
         </button>
       </div>
     </div>

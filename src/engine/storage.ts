@@ -2,6 +2,7 @@
 // unavailable (private mode, blocked site data) and the app must still work.
 
 import { legacySessions, mergeSessions, parseSessions, type SessionLog } from './sessions';
+import type { CardState, Progress } from './srs';
 import { parseStreak } from './streak';
 import type { ReadingTotals } from './words';
 
@@ -14,6 +15,14 @@ const SESSIONS_KEY = 'hebrew-flashcards:sessions';
  * undo a speech rate set on another device.
  */
 const SECTIONS_KEY = 'hebrew-flashcards:sections';
+/**
+ * The account whose progress is saved on this device (its Firebase uid), or
+ * nothing for progress made before signing in, which becomes the account's
+ * that signs in next. See src/cloud/cloud.ts.
+ */
+const OWNER_KEY = 'hebrew-flashcards:owner';
+/** An account's progress that hadn't reached the cloud when it signed out, by its uid, kept to sync when it signs in again. */
+const SIGNED_OUT_KEY = 'hebrew-flashcards:signed-out:';
 
 export interface Settings {
   /** Speech rate for synthesized audio. */
@@ -53,6 +62,32 @@ export interface OnboardingRecord {
   at: number;
 }
 
+/** A word collected (in the verse of the day). Once collected, a word stays collected, even once it's learned. */
+export interface CollectedRecord {
+  /** Epoch ms. */
+  at: number;
+}
+
+/** A verse of the day done. */
+export interface VerseDayRecord {
+  /** Epoch ms. */
+  at: number;
+  /** The calendar day it was done on, by Vocab's clock (dev tools can move it on): YYYY-MM-DD. */
+  on: string;
+}
+
+/** The learner's words and verse days (src/vocab/store.ts). */
+export interface VocabProgress {
+  /** Word ID → its place in review, for the words they've learned. The one reviewed more wins when syncing, then the newer (`updatedAt`). */
+  words: Progress;
+  /** Word ID → when it was collected. Still to learn while it isn't in `words` (toLearn in src/vocab/store.ts). */
+  collected: Record<string, CollectedRecord>;
+  /** Verse day ("1" for day 1) → when it was done. */
+  verseDays: Record<string, VerseDayRecord>;
+}
+
+export const EMPTY_VOCAB: VocabProgress = { words: {}, collected: {}, verseDays: {} };
+
 export const DEFAULT_SETTINGS: Settings = { speechRate: 0.8, autoPlay: false };
 
 export interface SavedState {
@@ -67,20 +102,46 @@ export interface SavedState {
   settingsUpdatedAt: number;
   /** Every lesson and round of practice finished (see src/engine/sessions.ts). The streak is computed from it. */
   sessions: SessionLog;
+  vocab: VocabProgress;
 }
 
-function loadSessions(): SessionLog {
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** The entries of `map` that pass `ok`; an empty map when it isn't one. */
+function entriesOf<T>(map: unknown, ok: (v: unknown, key: string) => v is T): Record<string, T> {
+  return isObject(map) ? Object.fromEntries(Object.entries(map).filter((e): e is [string, T] => ok(e[1], e[0]))) : {};
+}
+
+const isCard = (c: unknown): c is CardState => {
+  const card = c as Partial<CardState>;
+  return isObject(c) && [card.box, card.due, card.reps, card.lapses].every(Number.isFinite) && (card.updatedAt === undefined || Number.isFinite(card.updatedAt));
+};
+const isCollected = (c: unknown): c is CollectedRecord => isObject(c) && Number.isFinite(c.at);
+const isVerseDay = (d: unknown, key: string): d is VerseDayRecord => /^[1-9][0-9]*$/.test(key) && isObject(d) && Number.isFinite(d.at) && typeof d.on === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.on);
+
+/** Vocab as saved, here or in the cloud, leaving out anything malformed. */
+export function parseVocabProgress(v: unknown): VocabProgress {
+  const saved = isObject(v) ? v : {};
+  return { words: entriesOf(saved.words, isCard), collected: entriesOf(saved.collected, isCollected), verseDays: entriesOf(saved.verseDays, isVerseDay) };
+}
+
+function parseSessionsRaw(raw: string | null): SessionLog {
   try {
-    const raw = localStorage.getItem(SESSIONS_KEY);
     return raw ? parseSessions(JSON.parse(raw)) : {};
   } catch {
     return {};
   }
 }
 
-export function loadState(): SavedState {
+/** Nothing done yet: a new learner, or this device once an account has signed out. */
+export function emptyState(): SavedState {
+  return { lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: {}, vocab: EMPTY_VOCAB };
+}
+
+/** Saved state from its record and its session log, as saved; anything missing is left at its default. */
+function parseState(raw: string | null, sessionsRaw: string | null): SavedState {
+  const sessions = parseSessionsRaw(sessionsRaw);
   try {
-    const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<SavedState>;
       return {
@@ -90,19 +151,33 @@ export function loadState(): SavedState {
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
         // A streak saved before the session log becomes sessions (see legacySessions).
-        sessions: mergeSessions(loadSessions(), legacySessions(parseStreak((parsed as { streak?: unknown }).streak))),
+        sessions: mergeSessions(sessions, legacySessions(parseStreak((parsed as { streak?: unknown }).streak))),
+        vocab: parseVocabProgress(parsed.vocab),
       };
     }
   } catch {
     // fall through to defaults
   }
-  return { lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: loadSessions() };
+  return { ...emptyState(), sessions };
+}
+
+function getItem(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function loadState(): SavedState {
+  return parseState(getItem(KEY), getItem(SESSIONS_KEY));
 }
 
 /** The log as last saved, so an unchanged log isn't written again. */
 let savedSessions: SessionLog | null = null;
 
-export function saveState(state: SavedState): void {
+/** Returns whether it could be saved. */
+export function saveState(state: SavedState): boolean {
   const { sessions, ...rest } = state;
   try {
     localStorage.setItem(KEY, JSON.stringify(rest));
@@ -110,8 +185,52 @@ export function saveState(state: SavedState): void {
       localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
       savedSessions = sessions;
     }
+    return true;
   } catch {
     // not persisted; the session still works in memory
+    return false;
+  }
+}
+
+/** The account this device's progress belongs to, if any (see OWNER_KEY). */
+export function loadOwner(): string | null {
+  return getItem(OWNER_KEY);
+}
+
+export function saveOwner(uid: string | null): void {
+  try {
+    if (uid) localStorage.setItem(OWNER_KEY, uid);
+    else localStorage.removeItem(OWNER_KEY);
+  } catch {
+    // not persisted: the next sign-in treats this device's progress as made signed out
+  }
+}
+
+/** What saveSignedOut couldn't store, kept until the page closes. */
+const unstored = new Map<string, SavedState>();
+
+/** The progress an account left unsynced when it signed out on this device, if any. */
+export function loadSignedOut(uid: string): SavedState | null {
+  const held = unstored.get(uid);
+  if (held) return held;
+  const raw = getItem(SIGNED_OUT_KEY + uid);
+  if (!raw) return null;
+  try {
+    const { sessions, ...rest } = JSON.parse(raw) as Partial<SavedState>;
+    return parseState(JSON.stringify(rest), JSON.stringify(sessions ?? {}));
+  } catch {
+    return null;
+  }
+}
+
+/** Keep an account's progress for when it signs in again, or with null, drop it. */
+export function saveSignedOut(uid: string, state: SavedState | null): void {
+  unstored.delete(uid);
+  try {
+    if (state) localStorage.setItem(SIGNED_OUT_KEY + uid, JSON.stringify(state));
+    else localStorage.removeItem(SIGNED_OUT_KEY + uid);
+  } catch {
+    if (state) unstored.set(uid, state);
   }
 }
 

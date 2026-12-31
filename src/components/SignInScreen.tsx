@@ -10,6 +10,8 @@ const SPLASH_MS = 2000;
 interface Props {
   /** Still finding out whether this device is already signed in. */
   checking: boolean;
+  /** Signed in, but the account's progress can't be loaded: try again, or sign out. */
+  unreachable: boolean;
   error?: string;
 }
 
@@ -26,7 +28,7 @@ interface Props {
  * after the splash even if the check is still running, for testing without an
  * account or a working sign-in.
  */
-export function SignInScreen({ checking, error }: Props) {
+export function SignInScreen({ checking, unreachable, error }: Props) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!checking) return;
@@ -44,8 +46,17 @@ export function SignInScreen({ checking, error }: Props) {
         {(!checking || slow) && (
           <>
             <Markdown copy={ui('sign-in.lede')} className="signin-lede" />
-            <Markdown copy={ui('sign-in.body')} />
-            {checking ? (
+            <Markdown copy={ui(unreachable ? 'sign-in.unreachable' : 'sign-in.body')} />
+            {unreachable ? (
+              <div className="row signin-unreachable">
+                <button type="button" className="primary" onClick={() => cloud.retry()}>
+                  Try again
+                </button>
+                <button type="button" onClick={() => void cloud.signOut()}>
+                  Sign out
+                </button>
+              </div>
+            ) : checking ? (
               <p className="muted" role="status">
                 Checking sign-in…
               </p>

@@ -26,7 +26,7 @@ import { ONBOARDING } from './data/onboarding';
 import { buildCourse, chooseSection, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
 import { addReading, type Reading } from './engine/words';
 import { readingTogether } from './engine/phraseReading';
-import { loadSectionChoices, loadState, saveSectionChoices, saveState, type Settings } from './engine/storage';
+import { loadSectionChoices, loadState, saveSectionChoices, saveState, type Settings, type VocabProgress } from './engine/storage';
 import { dayCounts, MAX_SESSION_MS, newSessionId, type Session, type SessionKind } from './engine/sessions';
 import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/streak';
 import { mergeRemote } from './engine/sync';
@@ -64,7 +64,7 @@ export function App() {
   const exit = useCallback(() => up(), [up]);
   /** To another of Vocab's screens, by its path (/vocab/review). */
   const goVocab = useCallback((to: string) => navigate({ name: 'vocab', screen: to.replace(/^\/vocab\/?/, '') }), [navigate]);
-  const [vocabNext, setVocabNext] = useState<((lessons: Record<string, unknown>) => VocabNext) | null>(null);
+  const [vocabNext, setVocabNext] = useState<((vocab: VocabProgress, lessons: Record<string, unknown>) => VocabNext) | null>(null);
   useEffect(() => void loadVocabNext?.().then((m) => setVocabNext(() => m.savedVocabNext)), []);
   /** Whether Vocab has the top bar held back, for the verse of the day's full screen. */
   const [barHeld, setBarHeld] = useState(false);
@@ -87,6 +87,8 @@ export function App() {
 
   const savedRef = useRef(saved);
   savedRef.current = saved;
+  /** Vocab's words and verse days change with the rest of the saved progress. */
+  const setVocab = useCallback((update: (vocab: VocabProgress) => VocabProgress) => setSaved((s) => ({ ...s, vocab: update(s.vocab) })), []);
 
   // A new screen opens at its top. Back and Forward return to where a screen was
   // scrolled, and so does going home any other way.
@@ -104,13 +106,18 @@ export function App() {
   useScrollTop(`${window.location.pathname}#${run}`, () => router.savedScroll ?? (route.name === 'lessons' ? homeScroll.current : 0));
 
   useEffect(() => {
-    saveState(saved);
+    if (cloud.ownsDevice()) saveState(saved);
     cloud.schedulePush();
   }, [saved]);
   useEffect(() => {
     void cloud.start({
       getLocal: () => savedRef.current,
       applyRemote: (remote) => setSaved((s) => mergeRemote(s, remote)),
+      replaceLocal: (state) => {
+        // At once, as the cloud reads it straight after (and before the next render).
+        savedRef.current = state;
+        setSaved(state);
+      },
     });
   }, []);
   useEffect(() => {
@@ -145,7 +152,9 @@ export function App() {
   // Skipped sign-in (dev tools only): as with no cloud sync, once the check finds
   // nobody signed in. If it finds someone, wait for their synced state as usual.
   const skippedSignedOut = signInSkipped && cloudStatus.state === 'signed-out';
-  const readyToOnboard = cloudStatus.state === 'off' || skippedSignedOut || (signedIn && cloudStatus.state !== 'connecting');
+  // Nor if it can't be loaded: that's no sign they're new.
+  const accountLoading = cloudStatus.state === 'connecting' || cloudStatus.state === 'unreachable';
+  const readyToOnboard = cloudStatus.state === 'off' || skippedSignedOut || (signedIn && !accountLoading);
   useEffect(() => {
     if (!onboardingPending || !readyToOnboard) return;
     // A tick later, so state merged from the cloud in the same update has landed.
@@ -161,9 +170,9 @@ export function App() {
   // shows the screen that was asked for. While the existing
   // sign-in is checked, it shows only the brand. While a new sign-in is loading
   // its synced state during onboarding, it stays up (as a splash) so the home
-  // screen doesn't flash past.
+  // screen doesn't flash past, and says so if the state can't be loaded.
   // In dev tools builds (npm run dev, PR previews) it can be skipped; see DevChips.tsx.
-  const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
+  const loadingSignIn = onboardingPending && accountLoading;
   const showSignIn = !signInSkipped && (cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out' || loadingSignIn);
 
   // Esc = up a level, from anywhere but the sign-in screen, which covers the screen it would leave.
@@ -275,7 +284,7 @@ export function App() {
   const recommendedPractice = homePractice ?? practices.at(-1);
 
   /** The end of a lesson, a round, or something in Vocab: what to do next. */
-  const renderWhatsNext: RenderWhatsNext = ({ just, vocab = vocabNext?.(lessons), ...end }) => (
+  const renderWhatsNext: RenderWhatsNext = ({ just, vocab = vocabNext?.(saved.vocab, lessons), ...end }) => (
     <WhatsNext items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just, vocab })} sections={sections} done={lessons} rounds={practice} {...end} />
   );
 
@@ -304,7 +313,8 @@ export function App() {
     return (
       <>
         <SignInScreen
-          checking={cloudStatus.state === 'loading' || loadingSignIn}
+          checking={cloudStatus.state === 'loading' || cloudStatus.state === 'connecting'}
+          unreachable={cloudStatus.state === 'unreachable'}
           error={cloudStatus.state === 'signed-out' ? cloudStatus.error : undefined}
         />
         <DevChips />
@@ -388,7 +398,7 @@ export function App() {
 
           {route.name === 'vocab' && VocabApp && (
             <Suspense>
-              <VocabApp screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} />
+              <VocabApp vocab={saved.vocab} setVocab={setVocab} screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} />
             </Suspense>
           )}
 
