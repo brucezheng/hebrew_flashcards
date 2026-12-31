@@ -23,14 +23,14 @@ import { dayCounts, isMonth, mergeSessions, parseSessions, type SessionLog } fro
 import { hasProgress, localChanges, mergeSaved, parseRemote, sessionChanges, withVocab, type RemoteState } from '../engine/sync';
 
 const env = import.meta.env;
-const config = {
+export const firebaseConfig = {
   apiKey: env.VITE_FIREBASE_API_KEY as string | undefined,
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
   projectId: env.VITE_FIREBASE_PROJECT_ID as string | undefined,
   appId: env.VITE_FIREBASE_APP_ID as string | undefined,
 };
 
-export const cloudConfigured = Object.values(config).every(Boolean);
+export const cloudConfigured = Object.values(firebaseConfig).every(Boolean);
 
 const PUSH_DEBOUNCE_MS = 800;
 /** How long signing out waits for the last changes to reach the cloud. Whatever hasn't by then is kept on the device for the account. */
@@ -70,7 +70,7 @@ async function loadFirebase() {
     import('firebase/auth'),
     import('firebase/firestore'),
   ]);
-  const fbApp = app.initializeApp(config as Required<typeof config>);
+  const fbApp = app.initializeApp(firebaseConfig as Required<typeof firebaseConfig>);
   const authInstance = auth.getAuth(fbApp);
   const db = firestore.getFirestore(fbApp);
   if (env.VITE_FIREBASE_EMULATORS === 'true') {

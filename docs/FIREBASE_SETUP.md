@@ -85,7 +85,7 @@ npm run build                                   # reads .env.local
 npx firebase-tools deploy --only firestore:rules,hosting
 ```
 
-- `firestore:rules` uploads [`firestore.rules`](../firestore.rules), which lets each signed-in user read and write only their own document and session log. Until this is deployed, sync fails with `permission-denied`.
+- `firestore:rules` uploads [`firestore.rules`](../firestore.rules), which lets each signed-in user read and write only their own document and session log (and lets the [streak emails'](STREAK_EMAILS.md#unsubscribing) unsubscribe link turn those off without signing in). Until this is deployed, sync fails with `permission-denied`.
 - `hosting` uploads `dist/` and prints your URL, e.g. `https://hebrew-flashcards-1a2b3.web.app`.
 
 You can test before deploying hosting: with the rules deployed, `npm run dev`, open <http://localhost:5173>, and click **Sign in with Google** on the sign-in screen. You should land on the home screen, and Settings (the gear in the top bar) should show "Synced at …".
@@ -180,7 +180,7 @@ Sign-in on iPhone is more fragile on other hosts (see below).
   onboarding: { version, at }
   settings: { speechRate, autoPlay }
   settingsUpdatedAt, updatedAt
-  streakReminder: { day, at }, streakReminderSent, streakEmails
+  streakReminder: { day, at }, streakReminderSent, streakEmails, unsubscribeKey
   ```
   The last line is for the [streak emails](STREAK_EMAILS.md).
   Documents from before the flashcard decks were removed also have `progress`, each card's schedule, which the app no longer reads or writes.

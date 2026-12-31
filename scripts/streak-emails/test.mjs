@@ -31,5 +31,7 @@ const { reminderEmail, settingsLink } = await load('./template.ts');
 const { resendSender } = await load('./resend.ts');
 const send = resendSender(needed('RESEND_API_KEY'), needed('STREAK_EMAIL_FROM'));
 const url = needed('APP_URL');
-await send(to, reminderEmail({ days, url, settings: settingsLink(url) })).catch((e) => fail(`Couldn't send it: ${e.message}`));
+// It isn't for an account, so its Unsubscribe link opens the page but has nothing to unsubscribe.
+const unsubscribe = new URL('/unsubscribe', url).href;
+await send(to, reminderEmail({ days, url, unsubscribe, settings: settingsLink(url) })).catch((e) => fail(`Couldn't send it: ${e.message}`));
 console.log(`Sent, with a ${days} day streak.`);

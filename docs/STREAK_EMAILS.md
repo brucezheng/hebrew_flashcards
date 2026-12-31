@@ -2,7 +2,7 @@
 
 When a learner's fire is down to embers, practicing that day is the last chance to keep their streak. That evening they get one email about it, unless they've already practiced.
 
-**For now only the testers get email** (`STREAK_EMAIL_TESTERS`, below). Learners need an unsubscribe link before anyone else can.
+**For now only the testers get email** (`STREAK_EMAIL_TESTERS`, below). Before anyone else can, the Firestore rules have to be deployed, or the Unsubscribe link won't work (see [Unsubscribing](#unsubscribing)).
 
 ## How it works
 
@@ -19,13 +19,21 @@ The email itself is [`template.ts`](../scripts/streak-emails/template.ts), and R
 
 The email's Hebrew and its lamp are images in `public/images/email/`, since email apps can't load the app's Hebrew font and Gmail doesn't show SVG. The email loads them from the live app, so a new image has to be deployed before an email can show it, and one that's been sent shouldn't be renamed or deleted. To redraw them, run `node scripts/streak-emails/images.mjs`.
 
-The email's Unsubscribe link shows only when `reminderEmail` is given somewhere to send it. Nothing passes it yet.
-
 ## Turning them off
 
 A signed-in learner turns the emails on or off in Settings, with "Email me when my streak is about to go out". It's saved as `streakEmails`, true or false, in `users/{uid}`, for all their devices. The email's Reminder settings link goes to `/settings`, which opens the app with Settings showing.
 
 Someone who hasn't chosen gets the emails. To send them only to people who turn them on, set `STREAK_EMAILS_DEFAULT` to `false` in [`src/engine/reminder.ts`](../src/engine/reminder.ts).
+
+### Unsubscribing
+
+The email's Unsubscribe link works without signing in. It opens `/unsubscribe`, which asks first, since mail scanners open every link in an email, then turns the emails off.
+
+There's no server behind it, so it needs no paid Firebase plan. The link carries a random key, which the job makes the first time it emails someone and saves as `unsubscribeKey` in their document. Only they and the job can read it. The page writes that key as their `streakEmails`, which counts as off, and [`firestore.rules`](../firestore.rules) lets someone signed out make that one change and no other, only with the right key. They can turn the emails back on in Settings.
+
+**The rules are deployed by hand**, once, after a change to them: `npx firebase-tools deploy --only firestore:rules`. Until then the page says the link isn't working.
+
+The email also has a `List-Unsubscribe` header with the same link, so an inbox can show its own unsubscribe button. That opens the page too. Unsubscribing straight from the inbox in one click (`List-Unsubscribe-Post`) would need a server that takes a POST. Gmail [requires it](https://support.google.com/a/answer/81126) only from senders of more than 5,000 emails a day.
 
 ## Turning it on
 
@@ -59,7 +67,7 @@ It logs a line for each email, with only the first letter of the address (`b***@
 
 ## Sending a test email
 
-To see the email in a real inbox: on GitHub, **Actions → Test streak email → Run workflow**, then give an address. It sends the email in `template.ts` with a made-up streak, 12 days unless you change it. It needs only `RESEND_API_KEY` and `STREAK_EMAIL_FROM`; it doesn't use Firebase or the testers list, so check the address.
+To see the email in a real inbox: on GitHub, **Actions → Test streak email → Run workflow**, then give an address. It sends the email in `template.ts` with a made-up streak, 12 days unless you change it. It needs only `RESEND_API_KEY` and `STREAK_EMAIL_FROM`; it doesn't use Firebase or the testers list, so check the address. As it isn't for an account, its Unsubscribe link opens the page but says it isn't working.
 
 To try a change to the email before it's merged, pick its branch under "Use workflow from". Its images come from the live app, so new ones show only once they're deployed. The address isn't logged.
 

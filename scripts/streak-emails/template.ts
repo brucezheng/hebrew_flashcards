@@ -22,6 +22,8 @@ export interface Email {
   subject: string;
   html: string;
   text: string;
+  /** Extra email headers. */
+  headers?: Record<string, string>;
 }
 
 /** The images are drawn on this color too (images.mjs). */
@@ -78,7 +80,7 @@ export function reminderEmail({ days, url, unsubscribe, settings }: ReminderDeta
             row(8, 'font-size: 14px; line-height: 21px; color: #b3a698;', `<img src="${image('lamp-embers.png')}" width="270" height="248" alt="An oil lamp, down to its embers" style="display: block; width: 100%; max-width: 270px; height: auto; margin: 0 auto; border: 0;">`),
             row(10, 'font-size: 18px; line-height: 27px; color: #f1e9de;', `<div style="max-width: 400px;"><strong>${burned}</strong><br>${tonight}</div>`),
             row(24, '', `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#f47a35" style="border-radius: 8px;"><a href="${url}" style="display: block; padding: 14px 56px; font-family: ${FONT}; font-size: 17px; line-height: 24px; font-weight: 700; color: #1c110a; text-decoration: none;">${BUTTON}</a></td></tr></table>`),
-            row(44, 'font-size: 13px; line-height: 21px; color: #b3a698;', [WHY, links.map((l) => `<a href="${l.href}" style="color: #cfc3b4;">${l.label}</a>`).join(' &nbsp;·&nbsp; ')].filter(Boolean).join('<br>')),
+            row(44, 'font-size: 13px; line-height: 21px; color: #b3a698;', [WHY, links.map((l) => `<a href="${l.href.replaceAll('&', '&amp;')}" style="color: #cfc3b4;">${l.label}</a>`).join(' &nbsp;·&nbsp; ')].filter(Boolean).join('<br>')),
           ].join('')}
           </table>
         </td>
@@ -89,5 +91,7 @@ export function reminderEmail({ days, url, unsubscribe, settings }: ReminderDeta
 `;
 
   const text = [HEADER, `${HEBREW}\n${TRANSLIT} ${TRANSLATION}\n${SOURCE}`, `${burned}\n${tonight}`, `${BUTTON}: ${url}`, [WHY, ...links.map((l) => `${l.label}: ${l.href}`)].join('\n')].join('\n\n') + '\n';
-  return { subject: SUBJECT, html, text };
+  // Lets an inbox show its own unsubscribe button, which opens the same page.
+  const headers = unsubscribe ? { 'List-Unsubscribe': `<${unsubscribe}>` } : undefined;
+  return { subject: SUBJECT, html, text, ...(headers && { headers }) };
 }
