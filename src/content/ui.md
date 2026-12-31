@@ -878,11 +878,7 @@ Not read yet
 
 ## reader.read-once
 
-Read once
-
-## reader.read-twice
-
-Read twice
+Read 1 time
 
 ## reader.read-times
 
@@ -979,10 +975,6 @@ The text didn't load. Check your connection, then reload the page to try again.
 ## reader.so-far
 
 {n} of {total} verses read
-
-## reader.again
-
-{n} of {total} again
 
 ## reader.continue-at
 

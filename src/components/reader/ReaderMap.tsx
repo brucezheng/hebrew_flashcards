@@ -8,7 +8,7 @@
 import { partsOf, sectionsOf } from '../../data/bibleSections';
 import { bookPercent, isPrepared, rangeRef, sectionBar, sectionProgress, sectionSlug, type BibleBook, type BiblePart, type BibleSection } from '../../engine/bibleReader';
 import { Link } from '../../router/router';
-import { ReaderBar, ReaderFoot, ReaderNextLink, say, sectionReadsText, sectionTitle, useWide, verseCount, Wall } from './parts';
+import { ReaderBar, ReaderFoot, ReaderNextLink, readsText, say, sectionTitle, useWide, verseCount, Wall } from './parts';
 import { useBookText } from './useBookText';
 import type { Reader } from './useReader';
 
@@ -118,7 +118,7 @@ function Tile({ book, section, reads, first, soon }: { book: BibleBook; section:
         <span className="reader-tile-ref">
           {rangeRef(book, section.from, length)} · {verseCount(length)}
         </span>
-        <span className="visually-hidden">{sectionReadsText(progress, length)}</span>
+        <span className="visually-hidden">{readsText(progress, length)}</span>
         {bar && (
           <span className="reader-tile-bar" aria-hidden="true">
             <span className={`reader-tile-track read-${bar.before}`}>

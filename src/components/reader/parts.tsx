@@ -35,14 +35,6 @@ export function readsText({ reads, through }: SectionProgress, total: number): s
   return reads === 0 ? say('reader.unread') : reads === 1 ? say('reader.read-once') : say('reader.read-times', { n: reads });
 }
 
-/** The same for a section read through before, with how far through it is again: "Read once · 4 of 34 again". */
-export function sectionReadsText(progress: SectionProgress, total: number): string {
-  const { reads, through } = progress;
-  if (reads === 0) return readsText(progress, total);
-  const times = reads === 2 ? say('reader.read-twice') : readsText(progress, total);
-  return through > 0 ? `${times} · ${say('reader.again', { n: through, total })}` : times;
-}
-
 /** Whether the page is wider than its column. A bar under the top bar would stop short of the window's edges, so there it's the page's heading. */
 export const useWide = (): boolean => useMatches('(min-width: 761px)');
 

@@ -17,7 +17,7 @@ import { isPrepared, nextRound, rangeRef, roundVerses, sectionProgress, verseAt,
 import { MAQAF, type PhraseVerse } from '../../engine/phraseReading';
 import { isTapHintOff, turnOffTapHint } from '../../engine/readerNews';
 import { Link } from '../../router/router';
-import { bookRef, ReaderAlert, ReaderBar, ReaderFoot, readsText, say, sectionReadsText, sectionTitle, verseCount } from './parts';
+import { bookRef, ReaderAlert, ReaderBar, ReaderFoot, readsText, say, sectionTitle, verseCount } from './parts';
 import { useBookText } from './useBookText';
 import type { Reader } from './useReader';
 import { VerseGutter } from './VerseGutter';
@@ -103,7 +103,7 @@ export function ReaderSection({
   const place = (i: number) => rangeRef(book, section.from + i, 1);
   const soFar =
     progress.reads > 0
-      ? sectionReadsText(progress, section.length)
+      ? readsText(progress, section.length)
       : read > 0
         ? say('reader.so-far', { n: read, total: section.length })
         : verseCount(section.length);
