@@ -174,7 +174,7 @@ export class Cloud {
       await auth.signOut(authInstance);
     } catch (e) {
       this.flushed = false;
-      if (this.user) this.setStatus({ state: 'error', user: this.user, error: errorMessage(e) });
+      if (this.user) this.setStatus({ state: this.remote ? 'error' : 'unreachable', user: this.user, error: errorMessage(e) });
     }
   }
 
@@ -182,13 +182,13 @@ export class Cloud {
    * Dev tools' "Start over" in Vocab: take the account's words and verse days
    * out of the cloud too, as syncing only ever adds them. Returns whether to
    * clear them on this device as well: not while the account hasn't loaded or
-   * can't be written to, as it would only bring them back. Another device
+   * can't be reached, as it would only bring them back. Another device
    * signed in to the account still has its own and brings them back when it
    * next syncs.
    */
   resetVocab(): boolean {
-    if (!this.user) return true;
-    if (!this.remote || !this.fb || this.failed) return false;
+    if (!this.user) return !this.holder; // an account's, still signing in
+    if (!this.remote || !this.fb || this.failed || navigator.onLine === false) return false;
     const { firestore, db } = this.fb;
     this.remote.vocab = undefined;
     this.write(this.user, firestore.doc(db, 'users', this.user.uid), { vocab: firestore.deleteField() });
@@ -258,7 +258,6 @@ export class Cloud {
     this.turn++;
     this.inFlight = 0;
     this.flushed = false;
-    this.sessionsFailed = false;
     this.lastSynced = undefined;
     this.failed = false;
     if (this.holder && this.holder !== u?.uid) this.putAway(this.holder, keep);
@@ -267,15 +266,12 @@ export class Cloud {
       this.setStatus({ state: 'signed-out' });
       return;
     }
-    if (loadOwner() === u.uid) {
-      // Another tab signed in first, and may have brought back what was kept: take what it saved, not this tab's cleared progress.
-      if (!this.user) this.hooks!.replaceLocal(mergeSaved(this.hooks!.getLocal(), loadState()));
-    } else {
-      // With no owner, what's here is progress made signed out, and becomes this account's.
-      const kept = loadSignedOut(u.uid);
-      if (kept && this.replace(mergeSaved(this.hooks!.getLocal(), kept))) saveSignedOut(u.uid, null);
-      saveOwner(u.uid);
-    }
+    // Another tab signed in first, and may have brought back what was kept: take what it saved, not this tab's cleared progress.
+    if (loadOwner() === u.uid && !this.user) this.hooks!.replaceLocal(mergeSaved(this.hooks!.getLocal(), loadState()));
+    // With no owner, what's here is progress made signed out, and becomes this account's.
+    const kept = loadSignedOut(u.uid);
+    if (kept && this.replace(mergeSaved(this.hooks!.getLocal(), kept))) saveSignedOut(u.uid, null);
+    saveOwner(u.uid);
     this.holder = u.uid;
     const user = { uid: u.uid, name: u.displayName, email: u.email };
     this.user = user;
@@ -286,6 +282,7 @@ export class Cloud {
   /** Load the account's progress, and everything that changes in it from here on. */
   private listen(user: CloudUser): void {
     this.stopListening();
+    this.sessionsFailed = false;
     this.setStatus({ state: 'connecting', user });
     const { firestore, db } = this.fb!;
     this.unsubscribeDoc = firestore.onSnapshot(
