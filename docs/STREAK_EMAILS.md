@@ -39,6 +39,12 @@ To stop the emails, delete `STREAK_EMAILS` or set it to anything else.
 
 The repository's logs are public, so the job logs how many emails it sent and never to whom.
 
+## Dry run
+
+To see what the job would send, without sending anything or marking anything as sent: on GitHub, **Actions → Streak emails → Run workflow**, with "Only log what would be sent" ticked, as it is to begin with. It needs only `FIREBASE_SERVICE_ACCOUNT_STREAK_EMAILS` and `STREAK_EMAIL_TESTERS`, so it works before Resend is set up and before `STREAK_EMAILS` is `on`.
+
+It logs a line for each email, with only the first letter of the address (`b***@*** about a fire that has burned for 12 days`), then how many more reminders, everyone's, come due in the next 4 days. The testers list applies to the emails, as it does for real. Unticked, Run workflow sends what's due right away, if `STREAK_EMAILS` is `on`.
+
 ## Good to know
 
 - GitHub can start a scheduled job late, or skip an hour when it's busy. The 5 hours allow for that.
