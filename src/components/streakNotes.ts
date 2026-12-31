@@ -57,7 +57,7 @@ export function dayNote(walk: ReturnType<typeof streakDays>, day: string, when: 
   if (d.level === OUT) return before > 0 ? fill('streak.past-out', { day: when }) : null;
   const rested = d.sessions === 0;
   const did = rested ? fill('streak.past-rest', { day: when }) : fill(d.sessions === 1 ? 'streak.past-finished-one' : 'streak.past-finished', { day: when, n: d.sessions });
-  if (before === 0) return `${did} ${line('streak.past-started')}`;
+  if (d.started) return `${did} ${line('streak.past-started')}`;
   if (d.length > before) return `${did} ${fill(rested ? 'streak.past-rest-grew' : 'streak.past-grew', { level, n: d.length })}`;
   return `${did} ${d.level === EMBERS ? line('streak.past-held-embers') : fill('streak.past-held', { level })}`;
 }

@@ -53,6 +53,12 @@ export interface Learner {
   vocab?: VocabNext;
 }
 
+/**
+ * The words ready for review, as Vocab's card for them, for the top of Home beside
+ * the verse of the day. Home has its own card for the verse, so only the review.
+ */
+export const reviewCard = (vocab: VocabNext = []): VocabCard | undefined => vocab.find((c) => c.screen === 'review');
+
 /** The verses a reading practice's next round reads, while there are ones it hasn't read yet; none otherwise, or for another practice. */
 export function nextVerses(lesson: Lesson, rounds: number): PhraseVerse[] {
   const bank = lesson.rounds?.phrases;

@@ -109,26 +109,43 @@ export function levelAfter(level: StreakLevel, n: number, rules: LevelRules = LE
 
 const walkable = (day: string, today: string) => isDay(day) && day >= EARLIEST_DAY && day <= shiftDay(today, 1);
 
+/** One day of the walk streakDays takes. */
+export interface StreakDay {
+  day: string;
+  /** The level the day ended at. */
+  level: StreakLevel;
+  /** The streak's length at the day's end. */
+  length: number;
+  /** The sessions the day counts as. */
+  sessions: number;
+  /** Whether a streak began this day: the day opened with no fire (the first day, or one after the fire went out) and ended with one. */
+  started: boolean;
+}
+
 /**
  * Each day from the first one practiced to today, in order: the level it
  * ended at and the streak's length at its end.
  */
-export function streakDays(days: Record<string, DayCounts>, today: string, rules: LevelRules = LEVEL_RULES): { day: string; level: StreakLevel; length: number; sessions: number }[] {
+export function streakDays(days: Record<string, DayCounts>, today: string, rules: LevelRules = LEVEL_RULES): StreakDay[] {
   const done = Object.keys(days).filter((d) => walkable(d, today) && sessionsOn(days[d], rules) > 0);
   if (done.length === 0) return [];
   const first = done.reduce((a, b) => (b < a ? b : a));
   const last = done.reduce((a, b) => (b > a ? b : a), today);
-  const out: { day: string; level: StreakLevel; length: number; sessions: number }[] = [];
+  const out: StreakDay[] = [];
   let level: StreakLevel = OUT;
   let length = 0;
   for (let i = 0, n = daysBetween(first, last); i <= n; i++) {
     const day = shiftDay(first, i);
     const sessions = sessionsOn(days[day], rules);
-    level = Math.max(carriedLevel(level, rules), earned(sessions, rules)) as StreakLevel;
+    const carried = carriedLevel(level, rules);
+    // The fire went out overnight, so the streak is over, whatever gets finished this day. Not for a day after today:
+    // that's a clock that ran ahead, and its sessions count as today's, while there's still a fire to keep.
+    if (carried === OUT && day <= today) length = 0;
+    level = Math.max(carried, earned(sessions, rules)) as StreakLevel;
     // Any fire starts a streak at day 1; after that only steady and up add a day.
-    if (level >= rules.grows || (length === 0 && level >= WEAK)) length++;
-    else if (level === OUT) length = 0;
-    out.push({ day, level, length, sessions });
+    const started = length === 0 && level >= WEAK;
+    if (level >= rules.grows || started) length++;
+    out.push({ day, level, length, sessions, started });
   }
   return out;
 }
@@ -146,7 +163,7 @@ export function deriveStreak(days: Record<string, DayCounts>, today: string, rul
   const sessionsToday = end.day >= today ? end.sessions : 0;
   const needed = rules.thresholds[Math.max(end.level, 0)];
   const toNext = end.level >= rules.announced || needed === undefined ? null : { done: Math.min(sessionsToday, needed), needed };
-  const startedToday = sessionsToday > 0 && end.length > 0 && (walk.at(-2)?.length ?? 0) === 0;
+  const startedToday = sessionsToday > 0 && end.started;
   return { length: end.length, level: end.level, practicedToday, sessionsToday, toNext, startedToday };
 }
 
@@ -155,11 +172,11 @@ export const longestStreak = (walk: { length: number }[]) => walk.reduce((most, 
 
 /**
  * The day the streak running now began, from the days streakDays walks through:
- * the last day its length rose from nothing. None while there's no streak.
+ * the last day one started. None while there's no streak.
  */
-export function streakStart(walk: { day: string; length: number }[]): string | undefined {
+export function streakStart(walk: { day: string; length: number; started: boolean }[]): string | undefined {
   if (!walk.at(-1)?.length) return undefined;
-  for (let i = walk.length - 1; i >= 0; i--) if (!walk[i - 1]?.length) return walk[i].day;
+  for (let i = walk.length - 1; i >= 0; i--) if (walk[i].started) return walk[i].day;
   return undefined;
 }
 

@@ -184,10 +184,11 @@ function VerseStart({ words }: { words: PhraseWord[] }) {
   return <He className="next-verse">{words.map((w, i) => w.item.word + (w.joined ? MAQAF : i < words.length - 1 ? ' ' : '')).join('')}</He>;
 }
 
-function VocabNextCard({ card }: { card: VocabCard }) {
+/** Something to do in Vocab, as a card like Home's: here and on Home, which gives it its own `label` and `testId`. */
+export function VocabNextCard({ card, label = card.label, testId = 'next-vocab' }: { card: VocabCard; label?: string; testId?: string }) {
   return (
-    <Link to={{ name: 'vocab', screen: card.screen }} className="home-card" data-testid="next-vocab" data-screen={card.screen}>
-      <span className="home-card-label">{card.label}</span>
+    <Link to={{ name: 'vocab', screen: card.screen }} className="home-card" data-testid={testId} data-screen={card.screen}>
+      <span className="home-card-label">{label}</span>
       <span className="home-card-title">
         {card.word ? (
           <>

@@ -15,6 +15,7 @@ import { clock, collect, companyFor, dueWords, EMPTY, EMPTY_DEV, finishVerse, le
 import { parseVocabProgress } from '../engine/storage';
 import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
+import { placeAt, timeIn } from './Video';
 import { verseWordAt } from '../audio/verseTimes';
 import { choiceById, formsInVerse, LESSONS, lessonFor, nextLesson, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { VOCAB_WORDS } from '../data/vocabWords';
@@ -75,6 +76,20 @@ describe('vocab: words', () => {
     // A word with no English of its own can't be asked for by its meaning.
     const own = lesson.word.verse.words.filter((w) => formsInVerse(lesson.word).includes(w.hebrew));
     if (own.every((w) => !w.meaning)) expect(vocabCopyIf(id, 'Find it')).toBeDefined();
+  });
+
+  it("knows when a video is in its closing credits, from the player's time", () => {
+    const message = (seconds: number) => JSON.stringify({ context: 'player.js', event: 'timeupdate', value: { seconds, duration: 187.8 } });
+    const at = (seconds: number, credits?: number) => placeAt(timeIn(message(seconds))!, credits);
+    expect(at(149, 149.5)).toBe('video');
+    expect(at(149.5, 149.5)).toBe('credits');
+    expect(at(180, 149.5)).toBe('credits');
+    // Nothing's left to skip at the end, which is where skipping them goes.
+    expect(at(187.8, 149.5)).toBe('end');
+    // Only its "ended" event ends a video with no credits.
+    expect(at(187.8)).toBe('video');
+    expect(timeIn('{"event":"timeupdate"}')).toBeUndefined();
+    expect(timeIn('not json')).toBeUndefined();
   });
 
   it('offers the lesson on a word just collected, then the first one not learned', () => {

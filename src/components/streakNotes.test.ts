@@ -27,6 +27,10 @@ describe('dayNote', () => {
     expect(note(rounds, '2026-12-15')).toBeNull();
   });
 
+  it('says a streak started on a day finished right after the fire went out overnight', () => {
+    expect(note({ '2026-12-15': 3, '2026-12-18': 1 }, '2026-12-18')).toBe('Friday, you finished 1. You started your streak.');
+  });
+
 });
 
 describe('todayNote', () => {
