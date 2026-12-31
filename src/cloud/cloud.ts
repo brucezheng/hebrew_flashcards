@@ -182,13 +182,13 @@ export class Cloud {
    * Dev tools' "Start over" in Vocab: take the account's words and verse days
    * out of the cloud too, as syncing only ever adds them. Returns whether to
    * clear them on this device as well: not while the account hasn't loaded or
-   * can't be written to, as it would only bring them back. Another device
+   * can't be reached, as it would only bring them back. Another device
    * signed in to the account still has its own and brings them back when it
    * next syncs.
    */
   resetVocab(): boolean {
-    if (!this.user) return true;
-    if (!this.remote || !this.fb || this.failed) return false;
+    if (!this.user) return !this.holder; // an account's, still signing in
+    if (!this.remote || !this.fb || this.failed || navigator.onLine === false) return false;
     const { firestore, db } = this.fb;
     this.remote.vocab = undefined;
     this.write(this.user, firestore.doc(db, 'users', this.user.uid), { vocab: firestore.deleteField() });
