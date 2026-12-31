@@ -1076,8 +1076,9 @@
   --votd-soft: #b6b2aa;
   --votd-dim: #a2a09a;
   --votd-lit: #ffed85;
+  --votd-full: #fff;
   mix-blend-mode: difference;
-  color: #fff;
+  color: var(--votd-full);
 }
 
 /* The gold comes out nearly black on the paper, so by day the word being said has a
@@ -1102,7 +1103,7 @@
 }
 
 .votd-close:hover {
-  color: #fff;
+  color: var(--votd-full);
 }
 
 .votd-day {
@@ -1173,7 +1174,7 @@
 }
 
 .votd-word[data-heard] {
-  color: #fff;
+  color: var(--votd-full);
 }
 
 .votd-word[data-state='saying'] {
@@ -1526,6 +1527,87 @@
 
 .votd-sun-label[data-shown] {
   opacity: 1;
+}
+
+/* Days 2 and up: no daybreak. Daylight from the start, so the paper is the page,
+   and the sun is just a round button to play the verse with. */
+.votd:not([data-daybreak]) {
+  background: var(--votd-paper);
+}
+
+.votd:not([data-daybreak]) .votd-light {
+  display: none;
+}
+
+/* So nothing needs to blend: the verse is in the colors that day one's comes out
+   as on the paper. Written out, since where a browser drops the blend, white
+   ink on the paper can't be read. */
+.votd:not([data-daybreak]) .votd-ink {
+  --votd-soft: #424447;
+  --votd-dim: #565657;
+  --votd-lit: #1f6cd2;
+  --votd-full: #07090e;
+  mix-blend-mode: normal;
+}
+
+.votd:not([data-daybreak]) .votd-plus {
+  filter: none;
+}
+
+/* An outline in the accent color until the verse has been heard through once, then filled. No blend: there's no night under it. */
+.votd:not([data-daybreak]) .votd-sun {
+  --votd-sun-size: 4.5rem;
+  color: var(--accent);
+  mix-blend-mode: normal;
+}
+
+/* Lower on a phone, to leave the verse more room. */
+@media (max-width: 39.99rem) {
+  .votd:not([data-daybreak]) {
+    --votd-sun-at: 6.5rem;
+  }
+}
+
+/* A longer verse can run under the button on a phone: the paper it sits on goes over the verse, and fades out above it. */
+.votd:not([data-daybreak]) .votd-sun::before {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  height: calc(var(--votd-sun-at) + 4.5rem);
+  background: linear-gradient(transparent, var(--votd-paper) 2rem);
+  pointer-events: none;
+}
+
+/* The word being said is brought up clear of that. */
+.votd:not([data-daybreak]) .votd-word {
+  scroll-margin: 4rem 0 calc(var(--votd-sun-at) + 3.5rem);
+}
+
+.votd:not([data-daybreak]) .votd-next {
+  scroll-margin-bottom: 2rem;
+}
+
+.votd[data-long] .votd-he {
+  font-size: clamp(2.1rem, min(10.5vw, 7vh), 4rem);
+}
+
+.votd:not([data-daybreak]) .votd-sun-disc {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  transition:
+    background-color 0.6s,
+    color 0.6s;
+}
+
+.votd:not([data-daybreak]) .votd-sun[data-filled] .votd-sun-disc {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow);
+}
+
+.votd:not([data-daybreak]) .votd-sun-label {
+  color: var(--muted);
 }
 
 /* The day's word, up from the bottom. */

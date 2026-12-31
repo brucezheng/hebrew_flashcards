@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource/noto-serif-hebrew/hebrew-400.css';
 import '@fontsource/noto-serif-hebrew/hebrew-600.css';
 import './styles.css';
+import './components/reader/reader.css';
 import { App } from './App';
 import { speaker } from './audio/speaker';
 import { ui } from './copy/content';

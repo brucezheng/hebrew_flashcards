@@ -28,7 +28,7 @@ const SECTIONS: { id: Section; route: Route; label: () => string; icon: ReactNod
  */
 function sectionOf(route: Route): Section | null {
   if (route.name === 'lessons') return 'lessons';
-  if (route.name === 'practice') return 'practice';
+  if (route.name === 'practice' || route.name === 'bible') return 'practice';
   // Its own tab only, as with Lessons: a word lesson or a review is a screen of its own.
   if (route.name === 'vocab' && !route.screen) return 'vocab';
   return null;
@@ -37,8 +37,9 @@ function sectionOf(route: Route): Section | null {
 /**
  * `vocab`: whether to show Vocab, which is in dev tools builds only for now.
  * `practice`: whether to show Practice, which is there once a practice is unlocked.
+ * `practiceNews`: what Practice wears while something in it is new (ReaderTabNews).
  */
-export function SectionNav({ route, vocab, practice }: { route: Route; vocab: boolean; practice: boolean }) {
+export function SectionNav({ route, vocab, practice, practiceNews }: { route: Route; vocab: boolean; practice: boolean; practiceNews?: ReactNode }) {
   const here = sectionOf(route);
   const shown = { lessons: true, vocab, practice };
   return (
@@ -49,6 +50,7 @@ export function SectionNav({ route, vocab, practice }: { route: Route; vocab: bo
           <Link key={s.id} to={s.route} up className={`section-link${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>
             {s.icon}
             <span className="section-label">{s.label()}</span>
+            {s.id === 'practice' && practiceNews}
           </Link>
         );
       })}

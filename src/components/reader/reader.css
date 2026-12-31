@@ -1,0 +1,1007 @@
+/* The Bible reader (src/components/reader/): its card on Practice, all the
+   books, a book's map, a section, and what the end of a round adds.
+
+   How often something has been read is only ever the app's blue: in a
+   rectangle's fill, or a tile's border. The Hebrew is always full ink. */
+
+/* ---------- Under the top bar ---------- */
+
+.reader-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  /* Closes the space under the top bar, so the two read as one. */
+  margin-top: -1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Edge to edge like the top bar, past main's padding. A page wider than its column has a heading in its place. */
+@media (max-width: 760px) {
+  .reader-bar {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+}
+
+.reader-head {
+  margin-top: -0.75rem;
+}
+
+.reader-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0.1rem 0 1.25rem;
+}
+
+.reader-head-row p {
+  margin: 0.15rem 0 0;
+}
+
+.reader-head .reader-where {
+  font-size: 1.7rem;
+  line-height: 1.25;
+  text-align: start;
+}
+
+.reader-head .reader-where .he {
+  font-size: 1.6rem;
+}
+
+.reader-head-go {
+  flex: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reader-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reader-back svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reader-where {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+.reader-where .he {
+  margin-inline-start: 0.3rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.reader-where-ref {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.reader-read {
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* ---------- A book as rectangles, one a section ---------- */
+
+.reader-wall {
+  /* Room for the outline around one at the edge. */
+  padding: 2px 0;
+}
+
+.reader-wall svg {
+  display: block;
+  overflow: visible;
+}
+
+.reader-wall .stage-0,
+.reader-gutter .stage-0 {
+  fill: color-mix(in srgb, var(--line) 75%, var(--surface));
+}
+
+.reader-wall .stage-1,
+.reader-gutter .stage-1 {
+  fill: color-mix(in srgb, var(--accent) 34%, var(--surface));
+}
+
+.reader-wall .stage-2,
+.reader-gutter .stage-2 {
+  fill: color-mix(in srgb, var(--accent) 56%, var(--surface));
+}
+
+.reader-wall .stage-3,
+.reader-gutter .stage-3 {
+  fill: color-mix(in srgb, var(--accent) 78%, var(--surface));
+}
+
+.reader-wall .stage-4,
+.reader-gutter .stage-4 {
+  fill: var(--accent);
+}
+
+.reader-wall .now {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* The section just read, at the end of a round. */
+.reader-wall .now.landed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: reader-land 0.7s ease-out backwards;
+}
+
+@keyframes reader-land {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* ---------- On Practice ---------- */
+
+.practice-others.reader-heading {
+  margin-top: 0;
+}
+
+.reader-book {
+  display: block;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-decoration: none;
+}
+
+.reader-book:hover {
+  border-color: var(--accent);
+}
+
+.reader-book-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  margin-bottom: 0.7rem;
+}
+
+.reader-book-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.reader-book-name strong {
+  font-size: 1.15rem;
+}
+
+.reader-book-name .he {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.reader-book-read {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.reader-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+
+.reader-actions .home-card-go {
+  margin-top: 0;
+  padding: 0.7rem 1.1rem;
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+
+.reader-actions .home-all {
+  margin-top: 0;
+}
+
+/* ---------- New: the alert, and the Practice tab's dot and tooltip ---------- */
+
+.reader-new {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+
+.reader-section .reader-new {
+  margin-top: 1rem;
+}
+
+.reader-new strong {
+  font-size: 1.05rem;
+}
+
+.reader-new .markdown {
+  margin: 0 0 0.7rem;
+}
+
+.reader-new p {
+  margin: 0 0 0.7rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.reader-new button {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  font-weight: 600;
+}
+
+.section-link:has(.tab-dot) {
+  position: relative;
+}
+
+/* Ringed in the page's colour, so it's clear of the icon. */
+.tab-dot {
+  position: absolute;
+  top: calc(50% - 0.95rem);
+  right: 0.3rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.tab-tip {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  left: 50%;
+  z-index: 5;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  background: var(--ink);
+  box-shadow: var(--shadow);
+  color: var(--bg);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.tab-tip::before {
+  content: '';
+  position: absolute;
+  top: -0.28rem;
+  left: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* ---------- All 24 books ---------- */
+
+.reader-books-intro {
+  margin: 0.8rem 0 0;
+}
+
+.reader-group {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.reader-group h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.reader-group span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.reader-books {
+  margin: 0;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+
+.reader-books li + li {
+  border-top: 1px solid var(--line);
+}
+
+.reader-books-row {
+  display: block;
+  padding: 0.65rem 0 0.8rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.reader-books-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.reader-books-name .he {
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.reader-books-row.open:hover strong {
+  text-decoration: underline;
+}
+
+.reader-books-status {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.reader-books-row.open .reader-books-status {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- A book's map ---------- */
+
+/* A book in parts: a card per part, its sections as rectangles. */
+.reader-parts {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reader-parts li + li {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 761px) {
+  .reader-parts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .reader-parts li + li {
+    margin-top: 0;
+  }
+}
+
+.reader-part {
+  padding: 0.85rem 1rem 0.95rem;
+}
+
+.reader-part .reader-book-head {
+  margin-bottom: 0.1rem;
+}
+
+.reader-part .reader-book-head strong {
+  font-size: 1.15rem;
+}
+
+.reader-part .reader-book-read.ready {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.reader-part-ref {
+  display: block;
+  margin-bottom: 0.65rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Rows from the right, like the text. A tile grows to fill its row by how long its section is. */
+.reader-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  direction: rtl;
+  list-style: none;
+}
+
+.reader-bar + .reader-tiles {
+  margin-top: 0.9rem;
+}
+
+.reader-tiles li {
+  min-width: 0;
+  max-width: 100%;
+  direction: ltr;
+}
+
+.reader-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0.5rem 0.65rem;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-decoration: none;
+}
+
+.reader-tile:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+/* Not ready to read in rounds yet: flat on the page, as clear to read as any other. */
+.reader-tile.soon {
+  background: transparent;
+  box-shadow: none;
+}
+
+.reader-tile.stage-1 {
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+}
+
+.reader-tile.stage-2 {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.reader-tile.stage-3 {
+  border-color: color-mix(in srgb, var(--accent) 78%, var(--line));
+}
+
+.reader-tile.stage-4 {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--shadow);
+}
+
+.reader-tile strong {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.reader-tile .he {
+  overflow: hidden;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reader-tile-ref {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.reader-tile-bar {
+  height: 3px;
+  margin-top: 0.3rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.reader-tile-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* ---------- A section ---------- */
+
+.reader-title {
+  margin: 1rem 0 0.15rem;
+  font-size: 1.45rem;
+  line-height: 1.25;
+}
+
+.reader-title-ref {
+  margin: 0;
+}
+
+.reader-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.85rem 0;
+}
+
+.reader-tools .play-verse {
+  min-height: 2.75rem;
+}
+
+/* The one filled in, the same shape as the buttons beside it. It's a link, so it can be opened in a tab of its own. */
+.reader-read-next {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.45rem 1.2rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 520px) {
+  .reader-tools .play-verse,
+  .reader-read-next {
+    padding-inline: 0.7rem;
+    font-size: 0.92rem;
+  }
+
+  .reader-tools {
+    gap: 0.4rem;
+  }
+}
+
+.reader-soon {
+  margin: 0.85rem 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+.reader-soon .markdown,
+.reader-soon p {
+  margin: 0;
+}
+
+/* That verses can be tapped, until one has been. Then its room is kept until the page is next opened, so the text doesn't move under the finger. */
+.reader-tap-hint {
+  margin: 0;
+}
+
+.reader-tap-hint.done {
+  visibility: hidden;
+}
+
+/* A white page behind the whole passage. */
+.reader-page {
+  margin: 1.1rem -4px 0;
+  padding: 0.3rem 12px 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.reader-tap-hint + .reader-page {
+  margin-top: 0.5rem;
+}
+
+/* The gutter's 6px, 9px from the text and 11px from the edge. */
+.reader-page.has-gutter {
+  padding-right: 26px;
+}
+
+/* One paragraph of running text, from the right. */
+.reader-text.he {
+  position: relative;
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 2;
+  text-align: justify;
+}
+
+/* How often each verse has been read, down the side its lines start from (VerseGutter). */
+.reader-gutter {
+  position: absolute;
+  top: 0;
+  right: -15px;
+  width: 6px;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.reader-text [data-verse] {
+  /* Clear of what's pinned to the foot, when the verse being said is scrolled to. */
+  scroll-margin: 1rem 0 calc(var(--pinned, 0px) + 1rem);
+}
+
+/* The verse being said, or whose sheet is open. */
+.reader-verse.on {
+  --lit: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  border-radius: 6px;
+  background: var(--lit);
+  box-shadow: 0 0 0 3px var(--lit);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.reader-verse.picked {
+  box-shadow:
+    0 0 0 3px var(--lit),
+    0 0 0 4.5px var(--accent);
+}
+
+/* The word being said, in the text and in its English. */
+.reader-verse span,
+.reader-caption span {
+  border-radius: 4px;
+  transition: background 0.1s;
+}
+
+.reader-verse .saying,
+.reader-caption .saying {
+  background: color-mix(in srgb, var(--accent) 38%, var(--surface));
+}
+
+.reader-verse-number {
+  margin-inline: 0.15em 0.5em;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.6em;
+  font-weight: 600;
+  vertical-align: 0.5em;
+  unicode-bidi: isolate;
+}
+
+/* The button at it is out of sight, so the number shows when that has the focus. */
+.reader-verse-number:has(:focus-visible) {
+  border-radius: 3px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.reader-text .can-pick {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .reader-text .can-pick:hover .reader-verse-number {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+}
+
+/* Where the next round starts. Part of the line, so it stays with its verse's number. */
+.reader-up-next {
+  margin-inline: 0.15em 0.5em;
+  padding: 0.25em 0.7em;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: 0.45em;
+  unicode-bidi: isolate;
+}
+
+/* ---------- Up from the foot of a section: a verse's sheet, the player ---------- */
+
+.reader-sheet {
+  box-sizing: border-box;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 0.6rem 16px calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--line);
+  border-width: 1px 0 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -8px 26px rgb(0 0 0 / 0.18);
+}
+
+.reader-sheet:focus {
+  outline: none;
+}
+
+@media (min-width: 561px) {
+  .reader-sheet {
+    border-width: 1px 1px 0;
+  }
+}
+
+/* Pulled down to hide what it's on. Taller than it looks, to be easy to take hold of. */
+.reader-sheet-handle {
+  height: 1.4rem;
+  margin: -0.6rem -16px 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.reader-sheet-handle::before {
+  content: '';
+  display: block;
+  position: relative;
+  top: 0.6rem;
+  width: 2.25rem;
+  height: 4px;
+  margin-inline: auto;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.reader-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.2rem;
+}
+
+.reader-sheet-head .reader-icon {
+  margin-inline-start: auto;
+}
+
+.reader-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--accent);
+}
+
+.reader-icon.quiet {
+  color: var(--muted);
+}
+
+.reader-icon.big {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.reader-icon.toggle[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.reader-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.reader-icon svg,
+.reader-sheet-row svg,
+.reader-pill svg,
+.reader-tools svg {
+  fill: currentColor;
+}
+
+.reader-icon svg.line,
+.reader-sheet-row svg.line,
+.reader-pill svg.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reader-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.2rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: start;
+}
+
+.reader-sheet-row svg,
+.reader-pill svg,
+.reader-tools svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.reader-sheet-english {
+  margin: 0;
+  padding: 0.2rem 0.2rem 0.4rem 1.9rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.reader-caption {
+  margin: 0.2rem 0.3rem 0.5rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.5;
+}
+
+.reader-player {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-inline: -0.4rem;
+}
+
+.reader-player-where {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding-inline-start: 0.4rem;
+  line-height: 1.3;
+}
+
+.reader-player-where strong {
+  font-size: 0.95rem;
+}
+
+.reader-player-where span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In the player's place while it's hidden. */
+.reader-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+/* ---------- Pinned to the foot ---------- */
+
+.reader-foot {
+  padding: 0.75rem 16px calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.reader-foot-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  max-width: calc(760px - 32px);
+  margin-inline: auto;
+}
+
+/* Looks like a button. It's a link, so it can be opened in a tab of its own. */
+.reader-go {
+  display: flex;
+  flex: 0 1 var(--main-button);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 3rem;
+  margin-inline: auto;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (max-width: 520px) {
+  .reader-go {
+    flex-grow: 1;
+  }
+}
+
+/* Only a button: the page shows, and can be tapped, around it. */
+.reader-foot.clear {
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.reader-foot.clear .reader-foot-in {
+  justify-content: center;
+}
+
+.reader-fab {
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.22);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+/* ---------- The end of a round ---------- */
+
+.reader-done .reader-wall {
+  margin: 0.5rem 0 0.4rem;
+}
+
+/* On the card's own colour, unread and just-read ones need to be a little darker to show. */
+.reader-done .reader-wall .stage-0 {
+  fill: var(--line);
+}
+
+.reader-done .reader-wall .stage-1 {
+  fill: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.reader-quiet {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-wall .now.landed {
+    animation: none;
+  }
+
+  .reader-verse span,
+  .reader-caption span {
+    transition: none;
+  }
+}
