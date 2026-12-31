@@ -17,6 +17,10 @@ Practice that hasn't synced (finished offline, say) isn't seen, so that learner 
 
 The email itself is [`template.ts`](../scripts/streak-emails/template.ts), and Resend is only in [`resend.ts`](../scripts/streak-emails/resend.ts).
 
+The email's Hebrew and its lamp are images in `public/images/email/`, since email apps can't load the app's Hebrew font and Gmail doesn't show SVG. The email loads them from the live app, so a new image has to be deployed before an email can show it, and one that's been sent shouldn't be renamed or deleted. To redraw them, run `node scripts/streak-emails/images.mjs`.
+
+The email's Unsubscribe and Reminder settings links show only when `reminderEmail` is given somewhere to send them. Nothing passes them yet.
+
 ## Turning it on
 
 In the GitHub repository, under **Settings → Secrets and variables → Actions**:

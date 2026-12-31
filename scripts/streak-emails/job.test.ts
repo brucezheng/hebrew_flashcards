@@ -37,7 +37,7 @@ describe('sendDueReminders', () => {
     expect(failed).toBe(0);
     expect(sent).toHaveLength(1);
     expect(sent[0].to).toBe('a@example.com');
-    expect(sent[0].email.subject).toContain('12 day');
+    expect(sent[0].email.text).toContain('12 day');
     expect(sent[0].email.html).toContain('https://app.example');
     expect(sent[0].email.text).toContain('https://app.example');
   });

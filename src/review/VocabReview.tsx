@@ -2,7 +2,8 @@
 // screen of every word lesson at once, a row for each, as the course's lessons
 // have in ReviewApp.tsx.
 //
-//   /review/vocab                    Every word lesson, a row of frames each (?wide for desktop width)
+//   /review/vocab                    The verse of the day's days, then every word lesson, a row of frames each (?wide for desktop width)
+//   /review/vocab/verse/:day         One day's verse of the day, from its start
 //   /review/vocab/:word/:stopId      One screen of one, as the Vocab tab shows it: what each frame loads
 //
 // Each frame is the real WordLessonScreen, opened at that screen with nothing
@@ -13,8 +14,11 @@ import { useEffect, useState } from 'react';
 import type { RenderWhatsNext } from '../components/WhatsNext';
 import { dayKey, deriveStreak } from '../engine/streak';
 import { vocabNext } from '../vocab/next';
-import { EMPTY, type VocabState } from '../vocab/store';
+import { collect, EMPTY, type VocabState } from '../vocab/store';
 import { WordLessonScreen, type LessonStep } from '../vocab/Lesson';
+import { dayVerse } from '../vocab/dayVerse';
+import { DAYS, dayOf, type DayVerse } from '../vocab/days';
+import { VerseOfTheDay } from '../vocab/VerseOfTheDay';
 import { LESSONS, lessonFor, type VocabQuestion, type WordLesson } from '../vocab/words';
 import '../vocab/vocab.css';
 
@@ -48,6 +52,8 @@ export function vocabStops(lesson: WordLesson): Stop[] {
 /** /review/vocab and below. `rest`: the path after /review/vocab, split. `whatsNext`: What's next, for a lesson's end. */
 export function VocabReview({ rest, whatsNext }: { rest: string[]; whatsNext: RenderWhatsNext }) {
   const [word, stopId] = rest;
+  const day = word === 'verse' ? dayOf(Number(stopId)) : undefined;
+  if (day) return <VerseFrame day={day} whatsNext={whatsNext} />;
   const lesson = word ? lessonFor(word) : undefined;
   const stop = lesson && vocabStops(lesson).find((s) => s.id === stopId);
   if (lesson && stop) return <Frame lesson={lesson} stop={stop} whatsNext={whatsNext} />;
@@ -78,6 +84,22 @@ function AllLessons() {
         Every word lesson in Vocab, a row each, its screens left to right in lesson order. Each frame is the real lesson, opened at that screen, and
         still works: click through to see what comes next. A frame's title opens it on its own.
       </p>
+      <section className="review-group review-vocab-lesson" id="verse-of-the-day">
+        <h2>Verse of the day</h2>
+        <p className="muted small">Each day's verse from its start: day 1 with its daybreak, the days after it in daylight. Press Start or Listen to go through it.</p>
+        <div className="review-frames">
+          {DAYS.map((d) => (
+            <figure key={d.day}>
+              <figcaption>
+                <a href={`${VOCAB_REVIEW}/verse/${d.day}`} target="_blank" rel="noreferrer">
+                  Day {d.day}: {dayVerse(d).line.ref}
+                </a>
+              </figcaption>
+              <iframe src={`${VOCAB_REVIEW}/verse/${d.day}`} title={`Verse of the day, day ${d.day}`} loading="lazy" />
+            </figure>
+          ))}
+        </div>
+      </section>
       {LESSONS.map((lesson) => {
         const base = `${VOCAB_REVIEW}/${lesson.word.id}`;
         return (
@@ -113,6 +135,25 @@ function AllLessons() {
 export function vocabFrame(id: string): string | undefined {
   const lesson = lessonFor(id);
   return lesson && `${VOCAB_REVIEW}/${id}/${vocabStops(lesson)[0].id}`;
+}
+
+/** /review/vocab/verse/:day: a day's verse of the day, full screen as it is in the app, from its start. Nothing is saved. */
+function VerseFrame({ day, whatsNext }: { day: DayVerse; whatsNext: RenderWhatsNext }) {
+  const [streak] = useState(() => deriveStreak({}, dayKey(Date.now())));
+  const [state, setState] = useState<VocabState>(EMPTY);
+  return (
+    <div className="app review-frame">
+      <main>
+        <VerseOfTheDay
+          day={day}
+          onCollect={() => setState((s) => collect(s, day.word))}
+          onClose={() => (window.location.href = `${VOCAB_REVIEW}/verse/${day.day}`)}
+          onFinish={() => {}}
+          end={{ stepped: day.day === 1, streak, streakUp: null, whatsNext: (end) => whatsNext({ vocab: vocabNext(state, {}), ...end }), onWhatsNext: () => {} }}
+        />
+      </main>
+    </div>
+  );
 }
 
 /** /review/vocab/:word/:stopId: one screen, in the app's layout. Clicking on moves to the lesson's next screen, in this frame. */

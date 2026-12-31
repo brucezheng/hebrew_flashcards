@@ -44,7 +44,9 @@ export function SignInScreen({ checking, unreachable, error }: Props) {
         <p lang="he" dir="rtl" className="he signin-brand">
           עִבְרִית
         </p>
-        <h1>{ui('app.name').text.trim()}</h1>
+        <h1>
+          {ui('app.name').text.trim()} <span className="alpha-label">{ui('app.alpha').text.trim()}</span>
+        </h1>
         {(!checking || slow) && (
           <>
             {/* After "Not you?" on day 1's Start screen: which account they left. Plain text, so the address isn't a link. */}
@@ -83,6 +85,7 @@ export function SignInScreen({ checking, unreachable, error }: Props) {
                 <p className="small muted">Previews and local dev only.</p>
               </div>
             )}
+            {!checking && !unreachable && <p className="small muted">{ui('sign-in.alpha').text.trim()}</p>}
           </>
         )}
       </div>

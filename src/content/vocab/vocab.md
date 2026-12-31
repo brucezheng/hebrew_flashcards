@@ -64,6 +64,10 @@ All caught up
 
 Verse of the day
 
+## next-verse-day
+
+Verse of the day · Day {n}
+
 ## next-verse-go
 
 Start
@@ -207,6 +211,10 @@ Dev controls. The learner's progress and the clock change in this browser only. 
 ## stage
 
 Learner's progress
+
+## verse-day
+
+Verse day
 
 ## stage-own
 

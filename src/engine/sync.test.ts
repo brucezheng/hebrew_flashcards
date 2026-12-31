@@ -5,6 +5,7 @@ import { localChanges, mergeRemote, parseRemote, sessionChanges } from './sync';
 const state = (settingsUpdatedAt = 0, lessons: SavedState['lessons'] = {}): SavedState => ({
   lessons,
   practice: {},
+  reader: {},
   onboarding: null,
   settings: { ...DEFAULT_SETTINGS },
   settingsUpdatedAt,

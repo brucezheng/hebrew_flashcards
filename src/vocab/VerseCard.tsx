@@ -1,21 +1,27 @@
 // The verse of the day's card on the app's Home, first, as the verse would
-// open the app each day. Dev tools only, like the rest of src/vocab/:
-// App.tsx loads it in those builds only. It opens the verse at /vocab/verse.
-// Which day it is only matters for testing, so only dev tools show it, and
-// learners won't once this launches.
+// open the app each day: today's day (days.ts), or nothing once the ready days
+// have run out. Dev tools only, like the rest of src/vocab/: App.tsx loads it in
+// those builds only. It opens the verse at /vocab/verse.
 
-import { DEV_TOOLS } from '../components/DevChips';
 import { Link } from '../router/router';
 import { vocabCopy } from './copy';
-import { DAY_ONE, dayVerse } from './dayVerse';
+import { dayVerse, verseLabel } from './dayVerse';
+import { todaysVerse } from './days';
+import type { VocabProgress } from '../engine/storage';
+import { loadVocabDev } from './store';
 
-export default function VerseCard() {
+const copy = (name: string, key: string) => vocabCopy(name, key).text.trim();
+
+/** `vocab`: the learner's saved words and verse days, read by the dev tools' clock on this device. */
+export default function VerseCard({ vocab }: { vocab: VocabProgress }) {
+  const today = todaysVerse({ ...vocab, ...loadVocabDev() }, Date.now());
+  if (!today) return null;
   return (
-    <Link to={{ name: 'vocab', screen: 'verse' }} className="home-card" data-testid="home-verse">
-      <span className="home-card-label">Verse of the day{DEV_TOOLS && ' · Day 1'}</span>
-      <span className="home-card-title">{dayVerse(DAY_ONE).line.ref}</span>
-      <span className="home-card-status">{vocabCopy('verse', 'home').text.trim()}</span>
-      <span className="home-card-go">Start →</span>
+    <Link to={{ name: 'vocab', screen: 'verse' }} className="home-card" data-testid="home-verse" data-done={today.done || undefined}>
+      <span className="home-card-label">{verseLabel(today.day)}</span>
+      <span className="home-card-title">{dayVerse(today.verse).line.ref}</span>
+      <span className="home-card-status">{copy('verse', today.done ? 'home-done' : 'home')}</span>
+      <span className="home-card-go">{today.done ? copy('verse', 'home-again') : copy('vocab', 'next-verse-go')} →</span>
     </Link>
   );
 }

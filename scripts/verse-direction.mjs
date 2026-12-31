@@ -784,6 +784,35 @@ export const VERSE_DIRECTION = {
     { say: 'הַכָּבוֹד', how: 'Slow and full: glory', speed: -29, pitch: [0.3, 0.4, -1.2], volume: 8, pause: 420 },
     { say: 'סֶלָה', how: 'Soft: a pause to think', speed: -28, pitch: [0, -0.2, -1.2], volume: -4, pause: 0 },
   ],
+  // The verse of the day's (src/data/dayVerses.ts).
+  'Psalm 119:105': [
+    { say: 'נֵר־לְרַגְלִי דְבָרֶךָ', how: 'Warm and sure, then a wait', speed: -26, pitch: [0.2, 0.3, -1.2], volume: 5, pause: 560 },
+    { say: 'וְאוֹר לִנְתִיבָתִי', how: 'Gentle, and settles', speed: -28, pitch: [0, -0.2, -1.6], volume: 0, pause: 0 },
+  ],
+  'Psalm 34:9': [
+    { say: 'טַעֲמוּ וּרְאוּ', how: 'Inviting: come and try it', speed: -26, pitch: [0.3, 0.4, -0.8], volume: 6, pause: 260 },
+    { say: 'כִּי־טוֹב יְהוָה', how: 'Warm and glad, then a long wait', speed: -29, pitch: [0.2, 0.4, -1.3], volume: 7, pause: 620 },
+    { say: 'אַשְׁרֵי הַגֶּבֶר', how: 'Warm: a blessing', speed: -26, pitch: [0.2, 0.3, -1], volume: 4, pause: 220 },
+    { say: 'יֶחֱסֶה־בּוֹ', how: 'Soft and safe, and comes to rest', speed: -29, pitch: [-0.1, -0.4, -1.9], volume: -3, pause: 0 },
+  ],
+  'Deuteronomy 6:5': [
+    { say: 'וְאָהַבְתָּ', how: 'Tender but firm: a command', speed: -27, pitch: [0.2, 0.3, -0.9], volume: 6, pause: 300 },
+    { say: 'אֵת יְהוָה אֱלֹהֶיךָ', how: 'Full, for the LORD your God, then a long wait', speed: -28, pitch: [0.3, 0.4, -1.3], volume: 8, pause: 620 },
+    { say: 'בְּכָל־לְבָבְךָ וּבְכָל־נַפְשְׁךָ', how: 'Building, each "with all" a little more', speed: -25, pitch: [0, 0.1, -0.9], volume: 3, pause: 240 },
+    { say: 'וּבְכָל־מְאֹדֶךָ', how: 'Slow and whole-hearted, and comes down', speed: -29, pitch: [0.1, -0.2, -1.9], volume: 6, pause: 0 },
+  ],
+  'Psalm 24:1': [
+    { say: 'לְדָוִד מִזְמוֹר', how: 'Plain: a title', speed: -22, pitch: [0, -0.1, -1.2], volume: -3, pause: 380 },
+    { say: 'לַיהוָה הָאָרֶץ וּמְלוֹאָהּ', how: 'Broad and sure: all of it is his, then a long wait', speed: -27, pitch: [0.3, 0.4, -1.2], volume: 8, pause: 600 },
+    { say: 'תֵּבֵל', how: 'Wide: the whole world', speed: -27, pitch: [0.1, 0.2, -0.8], volume: 4, pause: 200 },
+    { say: 'וְיֹשְׁבֵי בָהּ', how: 'Warmer, for the people in it, and settles', speed: -28, pitch: [0, -0.3, -1.9], volume: 0, pause: 0 },
+  ],
+  'Psalm 19:2': [
+    { say: 'הַשָּׁמַיִם', how: 'Open and high: the heavens', speed: -27, pitch: [0.3, 0.4, -0.7], volume: 6, pause: 260 },
+    { say: 'מְסַפְּרִים כְּבוֹד־אֵל', how: 'Full and glad: God\'s glory, then a long wait', speed: -27, pitch: [0.2, 0.4, -1.3], volume: 7, pause: 600 },
+    { say: 'וּמַעֲשֵׂה יָדָיו', how: 'Warm: what his hands made', speed: -26, pitch: [0.1, 0.2, -1], volume: 3, pause: 220 },
+    { say: 'מַגִּיד הָרָקִיעַ', how: 'Wide, and comes down', speed: -28, pitch: [0, -0.2, -1.9], volume: 2, pause: 0 },
+  ],
   'Psalm 51:12': [
     { say: 'לֵב טָהוֹר', how: 'Soft: a prayer', speed: -28, pitch: [0, -0.2, -1.2], volume: -4, pause: 200 },
     { say: 'בְּרָא־לִי אֱלֹהִים', how: 'Pleading, gently', speed: -27, pitch: [0, 0, -1.4], volume: -2, pause: 540 },
