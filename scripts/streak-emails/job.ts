@@ -40,7 +40,7 @@ export async function sendDueReminders({ store, send, testers, url, now, log }: 
         notTesters++;
         continue;
       }
-      const days = await store.claim(uid);
+      const days = await store.claim(uid, now);
       if (days === null) {
         notNeeded++;
         continue;
