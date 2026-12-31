@@ -32,10 +32,12 @@ export interface Store {
 
 export function firebaseStore(db: Firestore, auth: Auth): Store {
   const users = db.collection('users');
+  /** Whether they get the emails, and their unsubscribe key. */
+  const emailsOf = (user: DocumentReference) => user.collection('emails').doc('streak');
   /** Reads what a reminder depends on, and returns the day it's for and the streak at risk; null if there's nothing to send. */
   const check = async (t: Transaction, ref: DocumentReference, now: number): Promise<{ day: string; streak: number; key: unknown } | null> => {
-    const [user, months] = await Promise.all([t.get(ref), t.get(ref.collection('sessions'))]);
-    if (!wantsStreakEmails(user.get('streakEmails'))) return null;
+    const [user, emails, months] = await Promise.all([t.get(ref), t.get(emailsOf(ref)), t.get(ref.collection('sessions'))]);
+    if (!wantsStreakEmails(emails.get('on'))) return null;
     const reminder = parseReminder(user.get('streakReminder'));
     // By day, not time: someone who has travelled can have a new time for a day already sent.
     if (!reminder || user.get('streakReminderSent') === reminder.day) return null;
@@ -44,7 +46,7 @@ export function firebaseStore(db: Firestore, auth: Auth): Store {
     const log: SessionLog = {};
     for (const month of months.docs) if (isMonth(month.id)) Object.assign(log, parseSessions(month.data()));
     const streak = streakAtRisk(dayCounts(log), reminder.day);
-    return streak === null ? null : { day: reminder.day, streak, key: user.get('unsubscribeKey') };
+    return streak === null ? null : { day: reminder.day, streak, key: emails.get('unsubscribeKey') };
   };
   return {
     async due(from, to) {
@@ -70,7 +72,8 @@ export function firebaseStore(db: Firestore, auth: Auth): Store {
         if (!found) return null;
         // The same key every time, so the link in an old email still works.
         const unsubscribeKey = isUnsubscribeKey(found.key) ? found.key : randomBytes(24).toString('base64url');
-        t.update(ref, { streakReminderSent: found.day, unsubscribeKey });
+        t.update(ref, { streakReminderSent: found.day });
+        t.set(emailsOf(ref), { unsubscribeKey }, { merge: true });
         return { days: found.streak, unsubscribeKey };
       });
     },

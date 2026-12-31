@@ -304,7 +304,7 @@ describe('signing out', () => {
     cloud.setStreakEmails(false);
     expect(cloud.getStreakEmails()).toBe(false);
     await settle();
-    expect(fake.state.docs.get('users/alice')).toMatchObject({ streakEmails: false });
+    expect(fake.state.docs.get('users/alice/emails/streak')).toMatchObject({ on: false });
     await cloud.signOut();
     expect(cloud.getStreakEmails()).toBeNull();
     // Someone else on the device has their own.
@@ -315,7 +315,7 @@ describe('signing out', () => {
     expect(cloud.getStreakEmails()).toBe(false);
     cloud.setStreakEmails(true);
     await settle();
-    expect(fake.state.docs.get('users/alice')).toMatchObject({ streakEmails: true });
+    expect(fake.state.docs.get('users/alice/emails/streak')).toMatchObject({ on: true });
   });
 
   it("takes Vocab out of the account for the dev tools' Start over", async () => {

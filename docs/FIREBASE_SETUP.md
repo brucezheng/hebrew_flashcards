@@ -180,9 +180,9 @@ Sign-in on iPhone is more fragile on other hosts (see below).
   onboarding: { version, at }
   settings: { speechRate, autoPlay }
   settingsUpdatedAt, updatedAt
-  streakReminder: { day, at }, streakReminderSent, streakEmails, unsubscribeKey
+  streakReminder: { day, at }, streakReminderSent
   ```
-  The last line is for the [streak emails](STREAK_EMAILS.md).
+  The last line is for the [streak emails](STREAK_EMAILS.md). Whether someone gets them, and the key in their unsubscribe link, are in `users/{uid}/emails/streak`: `{ on, unsubscribeKey }`.
   Documents from before the flashcard decks were removed also have `progress`, each card's schedule, which the app no longer reads or writes.
 - **Session log:** every finished lesson and round of practice is a session, kept in one document per month at `users/{uid}/sessions/{YYYY-MM}` (session id → `{ id, day, at, kind, lessonId, durationMs?, words? }`), about 150 bytes each. The streak is computed from it. Sessions are only ever added, so two devices' logs merge by putting both together, and the rules refuse any write that changes or removes one. If the session rules aren't deployed, the rest still syncs and the streak counts this device's sessions only (the console says `Session log not synced`).
 - **Merging:** a lesson finished on either device counts as finished. Each practice record and the settings carry an `updatedAt` timestamp, and the newer side wins, judged by each device's clock. The higher onboarding version wins.

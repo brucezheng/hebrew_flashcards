@@ -18,13 +18,13 @@ export const REMINDER_HOUR = 18;
 export const STREAK_EMAILS_DEFAULT = true;
 
 /**
- * Whether an account gets the email, from what's saved as `streakEmails` in
- * users/{uid}: true or false, the key from an unsubscribe link once one was used
- * (off), or nothing until they choose.
+ * Whether an account gets the email, from what's saved as `on` in
+ * users/{uid}/emails/streak: true or false, the key from an unsubscribe link
+ * once one was used (off), or nothing until they choose.
  */
 export const wantsStreakEmails = (saved: unknown): boolean => (saved === undefined ? STREAK_EMAILS_DEFAULT : saved === true);
 
-/** What the email's unsubscribe link carries: whose it is, and the key that proves it came from their email (`unsubscribeKey` in users/{uid}). */
+/** What the email's unsubscribe link carries: whose it is, and the key that proves it came from their email (`unsubscribeKey` in users/{uid}/emails/streak). */
 export interface UnsubscribeLink {
   uid: string;
   key: string;

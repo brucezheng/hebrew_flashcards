@@ -1,26 +1,33 @@
 rules_version = '2';
 
-// Each signed-in user can read and write only their own data (but for
-// unsubscribing, below): the document
-// users/{uid}, and their session log in users/{uid}/sessions/{YYYY-MM}.
+// Each signed-in user can read and write only their own data: the document
+// users/{uid}, their session log in users/{uid}/sessions/{YYYY-MM}, and which
+// emails they get in users/{uid}/emails/{which}. The one exception is
+// unsubscribing from an email, below.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // The streak email's unsubscribe link works without signing in. It has the
-    // account's unsubscribeKey, which only its owner and the job that sends the
-    // emails can read. With it, anyone can make one change: set streakEmails
-    // to that key, which turns the emails off (src/cloud/unsubscribe.ts).
+    // An email's unsubscribe link works without signing in. It has the
+    // unsubscribeKey saved with that email's setting, which only the account's
+    // owner and the job that sends the emails can read. With it, anyone can make
+    // one change: set `on` to that key, which turns the email off
+    // (src/cloud/unsubscribe.ts).
     function unsubscribing() {
       return resource.data.unsubscribeKey is string
              && resource.data.unsubscribeKey.size() == 32
-             && request.resource.data.streakEmails == resource.data.unsubscribeKey
-             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['streakEmails']);
+             && request.resource.data.on == resource.data.unsubscribeKey
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['on']);
     }
 
     match /users/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // Whether they get an email, saved as `on`: users/{uid}/emails/streak.
+    match /users/{uid}/emails/{which} {
       allow read, write: if isOwner(uid);
       allow update: if unsubscribing();
     }

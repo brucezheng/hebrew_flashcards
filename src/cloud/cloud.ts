@@ -101,9 +101,12 @@ export class Cloud {
   private remote: RemoteState | null = null;
   /** The remote session log, from the month documents; null until they've loaded. */
   private remoteSessions: SessionLog | null = null;
+  /** Whether the account gets streak emails; null until that has loaded. Only in the cloud, as the job that sends them reads it there. */
+  private streakEmails: boolean | null = null;
   private lastSynced: number | undefined;
   private unsubscribeDoc: (() => void) | null = null;
   private unsubscribeSessions: (() => void) | null = null;
+  private unsubscribeEmails: (() => void) | null = null;
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
   private inFlight = 0;
   /** Counts sign-ins (and outs), so a write that finishes after its account has gone is ignored. */
@@ -226,14 +229,15 @@ export class Cloud {
   private switching = false;
 
   /** Whether the account gets streak emails, or null while it isn't known: signed out, or not loaded yet. */
-  getStreakEmails = (): boolean | null => (this.remote ? wantsStreakEmails(this.remote.streakEmails) : null);
+  getStreakEmails = (): boolean | null => this.streakEmails;
 
   /** Turn the account's streak emails on or off. */
   setStreakEmails(on: boolean): void {
-    if (!this.user || !this.remote || !this.fb || this.failed) return;
+    if (!this.user || !this.fb || this.streakEmails === null) return;
     const { firestore, db } = this.fb;
-    this.remote.streakEmails = on;
-    this.write(this.user, firestore.doc(db, 'users', this.user.uid), { streakEmails: on });
+    this.streakEmails = on;
+    // If it's refused, the snapshot that takes it back puts the switch right.
+    this.write(this.user, firestore.doc(db, 'users', this.user.uid, 'emails', 'streak'), { on }, (e) => console.warn(`Streak emails not changed: ${errorMessage(e)}`));
   }
 
   /** After an error: try loading the account again, or writing to it. */
@@ -273,6 +277,9 @@ export class Cloud {
     this.unsubscribeDoc = null;
     this.unsubscribeSessions?.();
     this.unsubscribeSessions = null;
+    this.unsubscribeEmails?.();
+    this.unsubscribeEmails = null;
+    this.streakEmails = null;
     this.remote = null;
     this.remoteSessions = null;
   }
@@ -340,6 +347,24 @@ export class Cloud {
         this.pushNow();
       },
       (e) => this.sessionsUnavailable(e),
+    );
+    // In a document of its own, so that the rules can treat it apart from their progress.
+    this.unsubscribeEmails = firestore.onSnapshot(
+      firestore.doc(db, 'users', user.uid, 'emails', 'streak'),
+      { includeMetadataChanges: true },
+      (snap) => {
+        const saved = snap.data();
+        // Nothing there, but only as far as the empty cache knows.
+        if (!saved && snap.metadata.fromCache) return;
+        this.streakEmails = wantsStreakEmails(saved?.on);
+        this.notify();
+      },
+      (e) => {
+        // Most likely the Firestore rules for it aren't deployed yet. Settings leaves the switch out.
+        console.warn(`Streak emails setting not loaded: ${errorMessage(e)}`);
+        this.streakEmails = null;
+        this.notify();
+      },
     );
   }
 
@@ -489,6 +514,10 @@ export class Cloud {
 
   private setStatus(status: CloudStatus): void {
     this.status = status;
+    this.notify();
+  }
+
+  private notify(): void {
     for (const l of this.listeners) l();
   }
 }

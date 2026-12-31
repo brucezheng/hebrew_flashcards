@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { Settings as SettingsValues } from '../engine/storage';
 import { speaker, type SpeechLogEntry } from '../audio/speaker';
 import { cloud } from '../cloud/cloud';
-import { useCloudStatus, useStreakEmails } from '../cloud/useCloud';
+import { useStreakEmails } from '../cloud/useCloud';
 import { ui, type UiKey } from '../copy/content';
 import { entryState, goBack, whenSettled, type EntryState } from '../router/router';
 import { SyncPanel } from './SyncPanel';
@@ -198,11 +198,10 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
 /** Whether they get an email when their streak is about to go out. It's the account's, so there's nothing to show until that's loaded. */
 function StreakEmails() {
   const on = useStreakEmails();
-  const status = useCloudStatus();
   if (on === null) return null;
   return (
     <label className="check">
-      <input type="checkbox" checked={on} disabled={status.state === 'error'} onChange={(e) => cloud.setStreakEmails(e.target.checked)} data-testid="streak-emails" />
+      <input type="checkbox" checked={on} onChange={(e) => cloud.setStreakEmails(e.target.checked)} data-testid="streak-emails" />
       {ui('settings.streak-emails').text.trim()}
     </label>
   );

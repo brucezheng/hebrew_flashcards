@@ -21,7 +21,7 @@ The email's Hebrew and its lamp are images in `public/images/email/`, since emai
 
 ## Turning them off
 
-A signed-in learner turns the emails on or off in Settings, with "Email me when my streak is about to go out". It's saved as `streakEmails`, true or false, in `users/{uid}`, for all their devices. The email's Reminder settings link goes to `/settings`, which opens the app with Settings showing.
+A signed-in learner turns the emails on or off in Settings, with "Email me when my streak is about to go out". It's saved as `on`, true or false, in `users/{uid}/emails/streak`, for all their devices. The switch shows once the Firestore rules for that document are deployed, by hand: `npx firebase-tools deploy --only firestore:rules`. The email's Reminder settings link goes to `/settings`, which opens the app with Settings showing.
 
 Someone who hasn't chosen gets the emails. To send them only to people who turn them on, set `STREAK_EMAILS_DEFAULT` to `false` in [`src/engine/reminder.ts`](../src/engine/reminder.ts).
 
@@ -29,7 +29,7 @@ Someone who hasn't chosen gets the emails. To send them only to people who turn 
 
 The email's Unsubscribe link works without signing in. It opens `/unsubscribe`, which asks first, since mail scanners open every link in an email, then turns the emails off.
 
-There's no server behind it, so it needs no paid Firebase plan. The link carries a random key, which the job makes the first time it emails someone and saves as `unsubscribeKey` in their document. Only they and the job can read it. The page writes that key as their `streakEmails`, which counts as off, and [`firestore.rules`](../firestore.rules) lets someone signed out make that one change and no other, only with the right key. They can turn the emails back on in Settings.
+There's no server behind it, so it needs no paid Firebase plan. The link carries a random key, which the job makes the first time it emails someone and saves as `unsubscribeKey` in `users/{uid}/emails/streak`. Only they and the job can read it. The page writes that key as `on` there, in place of true or false, which counts as off, and [`firestore.rules`](../firestore.rules) lets someone signed out make that one change and no other, only with the right key. They can turn the emails back on in Settings.
 
 **The rules are deployed by hand**, once, after a change to them: `npx firebase-tools deploy --only firestore:rules`. Until then the page says the link isn't working.
 
