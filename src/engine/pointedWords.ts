@@ -154,6 +154,8 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
     if (!consonant) throw new Error(`Word ${word}: no letter ${c.letter} in the alphabet data`);
     // A dagesh doubles its letter after a vowel; at the start of a word or a syllable, in ב ג ד כ פ ת, it doesn't.
     const doubled = dagesh && vowelBefore && !(c.letter === 'ה' && last);
+    // Not at the end of a word with no vowel of its own, though: it has no syllable to start (וְנָהָרּ `venahar`).
+    const endsWord = doubled && last && !point;
     // Any letter can have one at the start of a word that's said together with the word before it (מַה־זֹּאת).
     if (dagesh && i > 0 && !doubled && !BEGADKEFAT.has(c.letter) && !(c.letter === 'ה' && last)) {
       throw new Error(`Word ${word}: a dagesh in ${c.letter} with no vowel before it`);
@@ -222,7 +224,7 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
       ...(furtive ? { furtive } : {}),
       ...(point === SHEWA ? { sheva: vocalSheva ? 'vocal' : 'silent' } as const : {}),
       // A final He's dot (mappiq) isn't a dagesh.
-      ...(dagesh && !(c.letter === 'ה' && last) ? { dagesh: doubled ? 'doubles' : 'single' } : {}),
+      ...(dagesh && !(c.letter === 'ה' && last) && !endsWord ? { dagesh: doubled ? 'doubles' : 'single' } : {}),
     });
   });
 
@@ -358,8 +360,8 @@ export function findFurtiveSwap(item: WordItem, answer: string): PointedPart | n
   return new RegExp(`^${before}${anyOf(readingsOf(letter))}${anyOf(sounds)}$`).test(typed) ? parts[i] : null;
 }
 
-/** What else the Divine Name page says people call God's name. */
-const OTHER_NAMES = new Set(['hashem', 'lord', 'thelord']);
+/** What else the Divine Name page says people call God's name, and the same after לַ "to". */
+const OTHER_NAMES = new Set(['hashem', 'lord', 'thelord', 'lahashem', 'lehashem', 'lhashem', "l'hashem", 'tohashem', 'tothelord']);
 
 /**
  * The divine name read by its letters and vowel marks (`yehvah`, `yhvh`),

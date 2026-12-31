@@ -13548,6 +13548,10 @@
   "vayihyu-c3edfa.m4a": {
     "text": "וַיִּהְיוּ",
     "sounds": "va.jih.ˈju",
+    "whispered": {
+      "from": 0.54,
+      "to": 0.635
+    },
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },

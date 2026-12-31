@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { nfc } from '../engine/hebrew';
 import { asInText, checkPhrase, phraseBankWords, verseText, type Phrase } from '../engine/phraseReading';
 import { isDivineNameSpelledOut } from '../engine/pointedWords';
+import { splitWord, syllablesIn } from '../engine/syllables';
 import { isRight, type WordItem } from '../engine/words';
 import { CREATION_WORDS } from './creationWords';
 import { EXCEPTION_WORDS, KAMATS_KATAN_AFTER_SYLLABLES } from './exceptionWords';
@@ -72,8 +73,15 @@ describe('spellings the reading practices don’t have', () => {
     for (const answer of [translit, ...also]) expect(isRight(word(w), answer), answer).toBe(true);
   });
 
+  it('writes a dagesh at the end of a word once, since no syllable starts there', () => {
+    const split = splitWord(word('וְנָהָרּ'));
+    expect(split.translit).toBe('venahar');
+    expect(syllablesIn(split).map((s) => s.translit)).toEqual(['ve', 'na', 'har']);
+    for (const answer of ['venahar', 'venaharr']) expect(isRight(word('וְנָהָרּ'), answer), answer).toBe(true);
+  });
+
   it('sends back the divine name read by its letters, without counting it', () => {
-    for (const typed of ['layhvah', 'lyhwh', 'yehvah']) expect(isDivineNameSpelledOut(word('לַיהוָה'), typed), typed).toBe(true);
+    for (const typed of ['layhvah', 'lyhwh', 'yehvah', 'lahashem', "l'hashem", 'to the LORD']) expect(isDivineNameSpelledOut(word('לַיהוָה'), typed), typed).toBe(true);
     expect(isDivineNameSpelledOut(word('לַיהוָה'), 'ladonay')).toBe(false);
   });
 });

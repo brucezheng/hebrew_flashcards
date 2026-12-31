@@ -1457,6 +1457,8 @@ const WHISPERED = {
   'יֶהְגֶּה': { from: 0.455, to: 0.575 },
   'יֶהְגּוּ': { from: 0.465, to: 0.595 },
   'יִהְיֶה': { from: 0.405, to: 0.5 },
+  // From its spectrogram, not by ear: as long a hum as the one in יִהְיֶה.
+  'וַיִּהְיוּ': { from: 0.54, to: 0.635 },
 };
 /** How long a whispered ה is, in seconds. */
 const WHISPER = 0.06;
