@@ -334,6 +334,26 @@ describe('Speaker.speakTimed', () => {
     expect(times).toEqual([0, 0.2, null]);
   });
 
+  it('starts part-way through, once the recording is ready to', () => {
+    const times: (number | null)[] = [];
+    withRecording().speakTimed('א', (t) => times.push(t), undefined, 1.5);
+    vi.advanceTimersByTime(16);
+    FakeAudio.last.emit('loadedmetadata');
+    expect(FakeAudio.last.currentTime).toBe(1.5);
+    FakeAudio.last.currentTime = 1.7;
+    vi.advanceTimersByTime(16);
+    FakeAudio.last.emit('ended');
+    expect(times).toEqual([1.5, 1.5, 1.7, null]);
+  });
+
+  it('gives its very end, even when no frame came that late', () => {
+    const times: (number | null)[] = [];
+    withRecording().speakTimed('א', (t) => times.push(t));
+    Object.assign(FakeAudio.last, { currentTime: 3, ended: true });
+    FakeAudio.last.emit('ended');
+    expect(times).toEqual([0, 3, null]);
+  });
+
   it('gives null when something else is played, and nothing after', () => {
     const sp = withRecording();
     const times: (number | null)[] = [];

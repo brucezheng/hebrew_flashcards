@@ -121,29 +121,49 @@
   overflow: visible;
 }
 
-.reader-wall .stage-0,
-.reader-gutter .stage-0 {
+.reader-wall .stage-0 {
   fill: color-mix(in srgb, var(--line) 75%, var(--surface));
 }
 
-.reader-wall .stage-1,
-.reader-gutter .stage-1 {
+.reader-wall .stage-1 {
   fill: color-mix(in srgb, var(--accent) 34%, var(--surface));
 }
 
-.reader-wall .stage-2,
-.reader-gutter .stage-2 {
+.reader-wall .stage-2 {
   fill: color-mix(in srgb, var(--accent) 56%, var(--surface));
 }
 
-.reader-wall .stage-3,
-.reader-gutter .stage-3 {
+.reader-wall .stage-3 {
   fill: color-mix(in srgb, var(--accent) 78%, var(--surface));
 }
 
-.reader-wall .stage-4,
-.reader-gutter .stage-4 {
+.reader-wall .stage-4 {
   fill: var(--accent);
+}
+
+/* In a section's gutter and on its tile's bar, a step at 1, 2, 3, 7 and 14 reads (readStep). Evenly apart, to tell each from the next in so thin a bar. */
+.read-0 {
+  --read: color-mix(in srgb, var(--line) 75%, var(--surface));
+}
+
+.read-1 {
+  --read: color-mix(in srgb, var(--accent) 32%, var(--surface));
+}
+
+.read-2 {
+  --read: color-mix(in srgb, var(--accent) 49%, var(--surface));
+}
+
+.read-3 {
+  --read: color-mix(in srgb, var(--accent) 66%, var(--surface));
+}
+
+.read-4 {
+  --read: color-mix(in srgb, var(--accent) 83%, var(--surface));
+}
+
+.read-5 {
+  --read: var(--accent);
 }
 
 .reader-wall .now {
@@ -470,14 +490,15 @@
   overflow: hidden;
   border: 1.5px solid var(--line);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--tile);
   box-shadow: var(--shadow);
   color: inherit;
   text-decoration: none;
+  --tile: var(--surface);
 }
 
 .reader-tile:hover {
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  --tile: color-mix(in srgb, var(--accent) 5%, var(--surface));
 }
 
 /* Not ready to read in rounds yet: flat on the page, as clear to read as any other. */
@@ -526,18 +547,37 @@
   font-size: 0.75rem;
 }
 
+/* The gutter on its side, from left to right (sectionBar), in the same blues. */
 .reader-tile-bar {
-  height: 3px;
-  margin-top: 0.3rem;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--line);
+  position: relative;
+  height: 4px;
+  margin: 0.45rem 0 0.2rem;
 }
 
-.reader-tile-bar span {
+.reader-tile-track {
   display: block;
   height: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--read);
+}
+
+.reader-tile-track span {
+  display: block;
+  height: 100%;
+  background: var(--read);
+}
+
+/* Where this read has got to: taller than the bar, and ringed in the tile's colour to stand off it. */
+.reader-tile-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 1.5px;
   background: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--tile);
 }
 
 /* ---------- A section ---------- */
@@ -636,7 +676,7 @@
   margin: 0;
   font-size: 1.45rem;
   line-height: 2;
-  text-align: justify;
+  text-align: start;
 }
 
 /* How often each verse has been read, down the side its lines start from (VerseGutter). */
@@ -648,6 +688,15 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
+}
+
+.reader-gutter rect {
+  fill: var(--read);
+}
+
+/* Beside the piece of the verse to read next, on its outer side. */
+.reader-gutter .next {
+  fill: var(--accent);
 }
 
 .reader-text [data-verse] {
@@ -711,20 +760,13 @@
   }
 }
 
-/* Where the next round starts. Part of the line, so it stays with its verse's number. */
-.reader-up-next {
-  margin-inline: 0.15em 0.5em;
-  padding: 0.25em 0.7em;
+/* The verse the next round starts at. The gutter has a line beside it too. */
+.reader-verse-number.next,
+.reader-text .can-pick:hover .reader-verse-number.next {
+  padding: 0.15em 0.5em;
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-family: var(--font-ui);
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  vertical-align: 0.45em;
-  unicode-bidi: isolate;
 }
 
 /* ---------- Up from the foot of a section: a verse's sheet, the player ---------- */

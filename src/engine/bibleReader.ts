@@ -62,6 +62,12 @@ export const STAGE_READS = [1, 3, 7, 14];
 /** A section's stage: 0 (not read yet) to 4, from how many times all of it has been read. */
 export const stageOf = (reads: number): number => STAGE_READS.filter((r) => reads >= r).length;
 
+/** Where the blue deepens in a section's gutter and on its tile's bar: at the stages, and at a second read too, so each of the first few shows. */
+const READ_STEPS = [1, 2, 3, 7, 14];
+
+/** 0 to 5: how deep the blue is for something read that many times (READ_STEPS). */
+export const readStep = (reads: number): number => READ_STEPS.filter((r) => reads >= r).length;
+
 const count = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 
 /** Saved reads (on this device or from the cloud), with anything that isn't a count dropped. */
@@ -188,6 +194,17 @@ export function sectionProgress(section: BibleSection, bookReads: number[]): Sec
   const own = bookReads.slice(section.from, section.from + section.length);
   const reads = Math.min(...own);
   return { reads, stage: stageOf(reads), through: own.filter((n) => n > reads).length };
+}
+
+/**
+ * The bar on a section's tile, part-way through a read; null otherwise. `before`
+ * is the blue of the whole bar, for how many times it's been read through, and
+ * `now` the one over the verses read again, for one more (readStep, as in the
+ * section's gutter). They're the same between steps, as on a fifth read.
+ */
+export function sectionBar({ reads, through }: SectionProgress, length: number): { before: number; now: number; percent: number } | null {
+  if (through === 0) return null;
+  return { before: readStep(reads), now: readStep(reads + 1), percent: (100 * through) / length };
 }
 
 /** The runs of verses still to read to have read all of a section once more, as indices in the book. */

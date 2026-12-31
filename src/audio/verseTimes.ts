@@ -26,13 +26,17 @@ const WORD_GAP_MS = 150;
 /**
  * Say a verse start to end, `onWord` getting the index of the word being said, then null once it's over: its
  * own recording, read as one, if it has one and its word times are known, or else its words one after another.
+ * `from`: the word to start at, to carry on after a pause.
  */
-export function sayVerse(verse: Phrase, onWord: (index: number | null) => void): void {
+export function sayVerse(verse: Phrase, onWord: (index: number | null) => void, from = 0): void {
   const text = verseText(verse);
-  if (speaker.hasFile(text) && VERSE_TIMES.has(nfc(text))) {
-    return speaker.speakTimed(text, (seconds) => onWord(seconds === null ? null : verseWordAt(text, seconds)));
+  const starts = VERSE_TIMES.get(nfc(text));
+  if (speaker.hasFile(text) && starts) {
+    // From its first word there may be a moment before it, which is part of the recording.
+    const at = from === 0 ? 0 : starts[from];
+    return speaker.speakTimed(text, (seconds) => onWord(seconds === null ? null : verseWordAt(text, seconds)), undefined, at);
   }
-  const playable = verse.words.map((w, i) => ({ i, text: w.item.word })).filter((w) => speaker.canPlay(w.text));
+  const playable = verse.words.map((w, i) => ({ i, text: w.item.word })).filter((w) => w.i >= from && speaker.canPlay(w.text));
   if (playable.length === 0) return;
   speaker.speakEach(
     playable.map((w) => w.text),
