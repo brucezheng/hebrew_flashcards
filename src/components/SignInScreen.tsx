@@ -23,7 +23,9 @@ function Brand() {
       <p lang="he" dir="rtl" className="he signin-brand">
         עִבְרִית
       </p>
-      <h1>{ui('app.name').text.trim()}</h1>
+      <h1>
+        {ui('app.name').text.trim()} <span className="alpha-label">{ui('app.alpha').text.trim()}</span>
+      </h1>
     </>
   );
 }
@@ -104,6 +106,7 @@ export function SignInScreen({ checking, opening = false, unreachable, error }: 
                 <p className="small muted">Previews and local dev only.</p>
               </div>
             )}
+            {!checking && !unreachable && <p className="small muted">{ui('sign-in.alpha').text.trim()}</p>}
           </>
         )}
       </div>

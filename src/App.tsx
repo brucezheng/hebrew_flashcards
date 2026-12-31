@@ -442,6 +442,7 @@ export function App() {
 
   // The tab's title names the screen, for the history menu and bookmarks.
   const appName = ui('app.name').text.trim();
+  const alpha = ui('app.alpha').text.trim();
   const screenTitle =
     route.name === 'lesson'
       ? allLessons[lessonIndex]?.title
@@ -488,11 +489,12 @@ export function App() {
     <RouterProvider router={router}>
       <div className={`app${route.name === 'vocab' ? ' vocab' : ''}`}>
         <header className="top" data-held={(route.name === 'vocab' && barHeld) || undefined}>
-          <Link to={{ name: 'home' }} up className="brand" aria-label={appName}>
+          <Link to={{ name: 'home' }} up className="brand" aria-label={`${appName} ${alpha}`}>
             <span lang="he" dir="rtl" className="he">
               עִבְרִית
             </span>{' '}
             <span className="brand-text">{appName}</span>
+            <span className="alpha-label">{alpha}</span>
           </Link>
           <SectionNav route={route} practice={practices.length > 0} practiceNews={readerOpen && !dotOff && !inPractice ? <ReaderTabNews page={routePath(route)} /> : undefined} />
           <div className="top-actions">
