@@ -289,7 +289,7 @@ export function App() {
   );
 
   // Vocab's words ready for review, at the top of Home after the verse of the day.
-  const review = route.name === 'home' ? reviewCard(vocabNext?.(lessons)) : undefined;
+  const review = route.name === 'home' ? reviewCard(vocabNext?.(saved.vocab, lessons)) : undefined;
 
   // The tab's title names the screen, for the history menu and bookmarks.
   const appName = ui('app.name').text.trim();
