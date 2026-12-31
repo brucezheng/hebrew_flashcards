@@ -153,7 +153,9 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, se
   const lessonOf = (id: string) => (lessonFor(id) ? () => go(`${BASE}/${id}`) : undefined);
   const inLesson = lessonScreen(screen);
   let shown: ReactNode;
-  if (verseScreen !== undefined) shown = <VerseOfTheDay key={`${visit} ${day.day}`} day={day} locked={!!takeover && day.day === 1} account={takeover?.account} onCollect={() => setState((s) => collect(s, day.word, Date.now()))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
+  // Day 1 takes two plays for everyone. Days 2 and up take two until Full Sight Reading, then one.
+  const plays = day.day === 1 || needsTranslit(state.stage, lessons) ? 2 : 1;
+  if (verseScreen !== undefined) shown = <VerseOfTheDay key={`${visit} ${day.day} ${plays}`} day={day} plays={plays} locked={!!takeover && day.day === 1} account={takeover?.account} onCollect={() => setState((s) => collect(s, day.word, Date.now()))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
   else if (inLesson)
     shown = (
       <WordLessonScreen
