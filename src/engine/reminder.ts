@@ -17,7 +17,7 @@ export const REMINDER_HOUR = 18;
  */
 export const STREAK_EMAILS_DEFAULT = true;
 
-/** Whether an account gets the email, from what's saved as `streakEmails` in users/{uid}: true or false, or nothing until they choose. */
+/** Whether an account gets the email, from what's saved as `on` in users/{uid}/emails/streak: true or false, or nothing until they choose. */
 export const wantsStreakEmails = (saved: unknown): boolean => (saved === undefined ? STREAK_EMAILS_DEFAULT : saved === true);
 
 /** Saved as `streakReminder` in users/{uid}. */

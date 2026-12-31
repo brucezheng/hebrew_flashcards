@@ -25,8 +25,8 @@ export function firebaseStore(db: Firestore, auth: Auth): Store {
   const users = db.collection('users');
   /** Reads what a reminder depends on, and returns the day it's for and the streak at risk; null if there's nothing to send. */
   const check = async (t: Transaction, ref: DocumentReference, now: number): Promise<{ day: string; streak: number } | null> => {
-    const [user, months] = await Promise.all([t.get(ref), t.get(ref.collection('sessions'))]);
-    if (!wantsStreakEmails(user.get('streakEmails'))) return null;
+    const [user, emails, months] = await Promise.all([t.get(ref), t.get(ref.collection('emails').doc('streak')), t.get(ref.collection('sessions'))]);
+    if (!wantsStreakEmails(emails.get('on'))) return null;
     const reminder = parseReminder(user.get('streakReminder'));
     // By day, not time: someone who has travelled can have a new time for a day already sent.
     if (!reminder || user.get('streakReminderSent') === reminder.day) return null;

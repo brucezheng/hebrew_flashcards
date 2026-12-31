@@ -23,7 +23,7 @@ The email's Unsubscribe link shows only when `reminderEmail` is given somewhere 
 
 ## Turning them off
 
-A signed-in learner turns the emails on or off in Settings, with "Email me when my streak is about to go out". It's saved as `streakEmails`, true or false, in `users/{uid}`, for all their devices. The email's Reminder settings link goes to `/settings`, which opens the app with Settings showing.
+A signed-in learner turns the emails on or off in Settings, with "Email me when my streak is about to go out". It's saved as `on`, true or false, in `users/{uid}/emails/streak`, for all their devices. The switch shows once the Firestore rules for that document are deployed, by hand: `npx firebase-tools deploy --only firestore:rules`. The email's Reminder settings link goes to `/settings`, which opens the app with Settings showing.
 
 Someone who hasn't chosen gets the emails. To send them only to people who turn them on, set `STREAK_EMAILS_DEFAULT` to `false` in [`src/engine/reminder.ts`](../src/engine/reminder.ts).
 
