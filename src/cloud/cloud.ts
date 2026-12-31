@@ -16,7 +16,7 @@
 //
 // Firebase is only loaded (as a separate chunk) when VITE_FIREBASE_* is set.
 
-import { emptyState, loadOwner, loadSignedOut, loadState, saveOwner, saveSignedOut, saveState, type SavedState } from '../engine/storage';
+import { emptyState, loadOwner, loadSignedOut, loadState, loadStreakEmailsChoice, saveOwner, saveSignedOut, saveState, saveStreakEmailsChoice, type SavedState } from '../engine/storage';
 import { mergeReads } from '../engine/bibleReader';
 import { nextReminder, wantsStreakEmails, type StreakReminder } from '../engine/reminder';
 import { dayCounts, isMonth, mergeSessions, parseSessions, type SessionLog } from '../engine/sessions';
@@ -234,10 +234,29 @@ export class Cloud {
   /** Turn the account's streak emails on or off. */
   setStreakEmails(on: boolean): void {
     if (!this.user || !this.fb || this.streakEmails === null) return;
-    const { firestore, db } = this.fb;
     this.streakEmails = on;
-    // If it's refused, the snapshot that takes it back puts the switch right.
-    this.write(this.user, firestore.doc(db, 'users', this.user.uid, 'emails', 'streak'), { on }, (e) => console.warn(`Streak emails not changed: ${errorMessage(e)}`));
+    this.notify();
+    this.writeStreakEmails(this.user.uid, on);
+  }
+
+  /**
+   * Kept on this device until the account has it: Firestore's own queue is lost
+   * if the page closes offline, and they'd get emails they had turned off. Apart
+   * from `write`, as it isn't progress: syncing that may have stopped after an
+   * error, which has to stay on show.
+   */
+  private writeStreakEmails(uid: string, on: boolean): void {
+    const { firestore, db } = this.fb!;
+    saveStreakEmailsChoice(uid, on);
+    const settled = () => {
+      // Not if they've changed their mind since.
+      if (loadStreakEmailsChoice(uid) === on) saveStreakEmailsChoice(uid, null);
+    };
+    firestore.setDoc(firestore.doc(db, 'users', uid, 'emails', 'streak'), { on }, { merge: true }).then(settled, (e) => {
+      // Refused. The snapshot that takes it back puts the switch right.
+      console.warn(`Streak emails not changed: ${errorMessage(e)}`);
+      settled();
+    });
   }
 
   /** After an error: try loading the account again, or writing to it. */
@@ -348,6 +367,9 @@ export class Cloud {
       },
       (e) => this.sessionsUnavailable(e),
     );
+    // One made here that didn't reach the account before the page closed.
+    const choice = loadStreakEmailsChoice(user.uid);
+    if (choice !== null) this.writeStreakEmails(user.uid, choice);
     // In a document of its own, so that the rules can treat it apart from their progress.
     this.unsubscribeEmails = firestore.onSnapshot(
       firestore.doc(db, 'users', user.uid, 'emails', 'streak'),
