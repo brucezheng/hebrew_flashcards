@@ -1,24 +1,22 @@
 // Vocab, the app's Vocab tab: a word lesson (a video, the word's card, a few
-// questions), then a review that brings the word back later. Not launched
-// yet, so dev tools only (`npm run dev` and the PR previews): App.tsx
-// only loads this in those builds, and only shows the tab there, so the live
-// site doesn't have it. It's drawn inside the app, under its top bar, which
-// does its routing (the `vocab` route) and Esc.
+// questions), then a review that brings the word back later. It's drawn inside
+// the app, under its top bar, which does its routing (the `vocab` route) and Esc.
 //
 //   /vocab                   The learner's words, and what's up for review
 //   /vocab/verse             The verse of the day, today's day (days.ts), full screen: listen, then a word from it. Opened from the app's Home (VerseCard.tsx)
-//   /vocab/verse/<n>         Day n's, to check any day without waiting for it (dev tools' "Verse day"). Only today's day counts as done
+//   /vocab/verse/<n>         Day n's, to check any day without waiting for it (dev tools only, from "Verse day"). Only today's day counts as done
 //   /vocab/<word>            A word lesson (Lesson.tsx): the video, or for a word with none, its card
 //   /vocab/<word>/card       The word's card
 //   /vocab/<word>/practice   The questions
 //   /vocab/<word>/done       The end
 //   /vocab/review            The review
-//   /vocab/cards             The word card, every size, in every state
+//   /vocab/cards             The word card, every size, in every state (dev tools only)
 //   /vocab/practice          The same, for words that aren't due: changes nothing
 //
 // The old /prototype/vocab addresses lead here (main.tsx).
 //
-// In dev tools, "Show every word" lists every word and every word lesson on
+// In dev tools (`npm run dev` and the PR previews), the tab has controls to try it
+// at any point (DevControls), and "Show every word" lists every word and every word lesson on
 // the tab, whatever the learner has done, to look over all of them.
 //
 // Its words and verse days are part of the learner's progress, saved and synced
@@ -28,7 +26,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
-import { DevChips } from '../components/DevChips';
+import { DEV_TOOLS, DevChips } from '../components/DevChips';
 import type { RenderWhatsNext } from '../components/WhatsNext';
 import { He } from '../components/Hebrew';
 import { Markdown } from '../copy/Markdown';
@@ -72,10 +70,11 @@ function setEvery(on: boolean): void {
   for (const l of everyListeners) l();
 }
 function useEvery(): boolean {
-  return useSyncExternalStore((l) => {
+  const on = useSyncExternalStore((l) => {
     everyListeners.add(l);
     return () => void everyListeners.delete(l);
   }, getEvery);
+  return DEV_TOOLS && on;
 }
 
 interface VocabAppProps {
@@ -197,7 +196,7 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, se
     );
   else if (screen === 'practice')
     shown = <Review key={`practice ${reading} ${visit}`} practice reading={reading} state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} lessonOf={lessonOf} onFinish={() => finish('round', 'vocab-practice')} {...ending} />;
-  else if (screen === 'cards') shown = <Cards onHome={home} />;
+  else if (DEV_TOOLS && screen === 'cards') shown = <Cards onHome={home} />;
   else shown = <Home state={state} setState={setState} setDev={setDev} lessonOf={lessonOf} go={go} every={every} />;
   // Home has it among its controls; every other screen has it at the bottom right, to compare the two in place.
   const onHome = !SCREENS.has(screen) && !inLesson && verseScreen === undefined;
@@ -228,17 +227,17 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, se
   );
 }
 
-/** The prototype's screens other than its Home, the verse of the day and the word lessons, by their address after BASE. */
+/** Vocab's screens other than its Home, the verse of the day and the word lessons, by their address after BASE. */
 const SCREENS = new Set(['review', 'practice', 'cards']);
 
 /**
  * Whether an address after BASE is the verse of the day's, and which day it names: 0 for "verse", today's,
- * and n for "verse/<n>". A day that isn't ready is today's too.
+ * and n for "verse/<n>", in dev tools only: elsewhere it's today's, and so is a day that isn't ready.
  */
 function verseScreenDay(screen: string): number | undefined {
   if (screen === 'verse') return 0;
   const n = screen.match(/^verse\/(\d+)$/)?.[1];
-  return n === undefined ? undefined : dayOf(Number(n)) ? Number(n) : 0;
+  return n === undefined ? undefined : DEV_TOOLS && dayOf(Number(n)) ? Number(n) : 0;
 }
 
 /** Dev tools' "Verse day": opens any day's verse, to check it without waiting for it. */
@@ -265,7 +264,7 @@ function lessonScreen(screen: string): { lesson: WordLesson; step: LessonStep } 
   return lesson && known !== undefined && rest.length === 0 ? { lesson, step: known } : undefined;
 }
 
-/** How far through the course the learner is, for trying the prototype as someone at another point in it. */
+/** How far through the course the learner is, for trying Vocab as someone at another point in it. */
 function StagePicker({ stage, onChange, className = '' }: { stage: Stage; onChange: (stage: Stage) => void; className?: string }) {
   return (
     <label className={`vocab-stage ${className}`}>
@@ -312,12 +311,6 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
   const collected = toLearn(state);
   const yours = [...collected.filter(wordById), ...mine];
   const translit = useTranslitShown();
-  /** Their words and verse days gone, here and in their account, and the clock back to now. Does nothing while the account can't be reached. */
-  const startOver = () => {
-    if (!cloud.resetVocab()) return;
-    setState(() => ({ ...EMPTY_VOCAB, ...EMPTY_DEV }));
-    setDev((d) => ({ ...EMPTY_DEV, stage: d.stage }));
-  };
   const lesson = (
     <VocabLink to={`${BASE}/${next.word.id}`} go={go} className="vocab-lesson-card">
       <span className="vocab-lesson-card-text">
@@ -376,36 +369,49 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
 
       {every && <Every state={state} lessonOf={lessonOf} go={go} />}
 
-      <section className="vocab-controls" aria-label="Prototype controls">
-        <Markdown copy={vocab('controls')} className="small muted" />
-        <StagePicker stage={state.stage} onChange={(stage) => setDev((d) => ({ ...d, stage }))} />
-        <div className="row">
-          <button type="button" onClick={() => setDev((d) => ({ ...d, daysAhead: d.daysAhead + 1 }))}>
-            Skip ahead a day
-          </button>
-          <button type="button" onClick={() => setDev((d) => ({ ...d, hoursAhead: d.hoursAhead + 1 }))}>
-            Skip ahead an hour
-          </button>
-          <button type="button" onClick={() => setState((s) => learn(s, SAMPLE_WORDS.map((w) => w.id), Date.now()))}>
-            Add {SAMPLE_WORDS.length} sample words
-          </button>
-          <button type="button" onClick={() => go(`${BASE}/cards`)}>
-            Every word card
-          </button>
-        </div>
-        <VerseDays state={state} go={go} />
-        <div className="row">
-          <button type="button" onClick={startOver}>
-            Start over
-          </button>
-        </div>
-        {state.daysAhead + state.hoursAhead > 0 && (
-          <p className="small muted" data-testid="days-ahead">
-            It's {[state.daysAhead > 0 && plural(state.daysAhead, 'day'), state.hoursAhead > 0 && plural(state.hoursAhead, 'hour')].filter(Boolean).join(' and ')} from now in here.
-          </p>
-        )}
-      </section>
+      {DEV_TOOLS && <DevControls state={state} setState={setState} setDev={setDev} go={go} />}
     </div>
+  );
+}
+
+/** Dev tools' controls, under the learner's words: how far through the course to treat them as being, the clock, sample words, every day's verse, and Start over. */
+function DevControls({ state, setState, setDev, go }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; setDev: (update: (d: VocabDev) => VocabDev) => void; go: (to: string) => void }) {
+  /** Their words and verse days gone, here and in their account, and the clock back to now. Does nothing while the account can't be reached. */
+  const startOver = () => {
+    if (!cloud.resetVocab()) return;
+    setState(() => ({ ...EMPTY_VOCAB, ...EMPTY_DEV }));
+    setDev((d) => ({ ...EMPTY_DEV, stage: d.stage }));
+  };
+  return (
+    <section className="vocab-controls" aria-label="Dev controls">
+      <Markdown copy={vocab('controls')} className="small muted" />
+      <StagePicker stage={state.stage} onChange={(stage) => setDev((d) => ({ ...d, stage }))} />
+      <div className="row">
+        <button type="button" onClick={() => setDev((d) => ({ ...d, daysAhead: d.daysAhead + 1 }))}>
+          Skip ahead a day
+        </button>
+        <button type="button" onClick={() => setDev((d) => ({ ...d, hoursAhead: d.hoursAhead + 1 }))}>
+          Skip ahead an hour
+        </button>
+        <button type="button" onClick={() => setState((s) => learn(s, SAMPLE_WORDS.map((w) => w.id), Date.now()))}>
+          Add {SAMPLE_WORDS.length} sample words
+        </button>
+        <button type="button" onClick={() => go(`${BASE}/cards`)}>
+          Every word card
+        </button>
+      </div>
+      <VerseDays state={state} go={go} />
+      <div className="row">
+        <button type="button" onClick={startOver}>
+          Start over
+        </button>
+      </div>
+      {state.daysAhead + state.hoursAhead > 0 && (
+        <p className="small muted" data-testid="days-ahead">
+          It's {[state.daysAhead > 0 && plural(state.daysAhead, 'day'), state.hoursAhead > 0 && plural(state.hoursAhead, 'hour')].filter(Boolean).join(' and ')} from now in here.
+        </p>
+      )}
+    </section>
   );
 }
 

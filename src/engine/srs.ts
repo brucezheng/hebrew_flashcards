@@ -1,4 +1,4 @@
-// A word's place in spaced repetition (the vocab prototype keeps one per word),
+// A word's place in spaced repetition (Vocab keeps one per word),
 // and shuffling.
 
 export interface CardState {

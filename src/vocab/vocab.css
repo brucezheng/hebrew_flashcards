@@ -1,4 +1,4 @@
-/* Vocab (VocabApp.tsx). Dev tools only, until it launches. */
+/* Vocab (VocabApp.tsx). */
 
 /* A small heading over what it names: a card's kind, a count. */
 .vocab-label {
@@ -793,6 +793,13 @@
   color: var(--muted);
 }
 
+/* The note BibleProject's terms ask for, plain to see but quieter than what the video's about. */
+.vocab-video-text .vocab-video-ai-note {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 .vocab-video-about > button {
   display: grid;
   place-items: center;
@@ -1001,7 +1008,7 @@
 
 /* ---------- Verse of the day (VerseOfTheDay.tsx) ---------- */
 
-/* Full screen, over the prototype's header, and a daybreak: night until the
+/* Full screen, over the app's header, and a daybreak: night until the
    verse has been heard, then day. Its colors are its own, the same in the dark,
    since the light coming is the point. */
 .votd {
