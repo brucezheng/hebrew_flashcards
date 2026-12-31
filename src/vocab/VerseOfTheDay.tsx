@@ -1,5 +1,5 @@
-// Day one's verse of the day (dayVerse.ts), the first thing a learner does
-// in the app, so it doubles as its intro. Full screen, and a daybreak:
+// The verse of the day (dayVerse.ts, days.ts). Day one's is the first thing a
+// learner does in the app, so it doubles as its intro. Full screen, and a daybreak:
 //
 //   1. Night, and nothing but Start, with a word about turning the sound on.
 //   2. The verse's letters come in a word at a time, with no vowels yet. Then a small sun to press: Listen.
@@ -23,7 +23,11 @@
 //   9. Continue puts the card away. Then the screen fades into the page under it,
 //      which fills in a part at a time, with Next: "Verse of the day complete"
 //      with the streak's card, then under it the word they collected, then
-//      What's next, with the app's top bar. After their first day it's all there at once.
+//      What's next, with the app's top bar. From day 2 on it's all there at once.
+//
+// Days 2 and up are the same, full screen with a way out, without the daybreak:
+// no Start (they know to turn the sound on by now), and daylight from the start,
+// with the sun just a button to play the verse.
 //
 // → (or Enter) does whatever the main button on screen does, the plus included; S plays the verse, until the plus is pressed.
 //
@@ -60,6 +64,9 @@ const WORD_IN_MS = 900;
 const LETTERS_REST_MS = 500;
 /** The beat between the verse ending and what comes after it: where it's from, Play again and Next. */
 const BEAT_MS = 900;
+
+/** A verse of more words than this is written smaller. */
+const LONG_VERSE = 8;
 
 /** How long the plus waits to be pressed before a tip points at it. */
 const HINT_MS = 3000;
@@ -98,7 +105,7 @@ interface Props {
 }
 
 interface VerseEnd {
-  /** Whether it comes in a part at a time, on their first day, or is all there. */
+  /** Whether it comes in a part at a time, on day 1, or is all there (day 2 on). */
   stepped: boolean;
   streak: StreakState;
   /** How the verse changed the streak, if it did. */
@@ -115,15 +122,22 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   const { line, whole } = useMemo(() => dayVerse(day), [day]);
   const owners = useMemo(() => englishOwners(line), [line]);
   const word = wordById(day.word);
-  const chosen = word ? line.words.findIndex((w) => nfc(w.item.word) === nfc(word.hebrew)) : -1;
-  /** What the day's word means in this verse ("God"), which is shorter than all it can mean. */
+  /** Day one is a daybreak, the app's intro; the days after it are in daylight from the start. */
+  const daybreak = day.day === 1;
+  const chosen = word ? line.words.findIndex((w) => nfc(w.item.word) === nfc(day.form ?? word.hebrew)) : -1;
+  /**
+   * What the day's word means in this verse ("God"), which is shorter than all it can mean. Where the verse has
+   * something on its front (וְאוֹר "and a light"), what the word itself means.
+   */
   const meaning =
-    line.english
-      .filter((_, i) => owners[i] === chosen)
-      .map((piece) => piece.text)
-      .join(' ')
-      // Without the verse's own punctuation around it.
-      .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '') || word?.meaning;
+    (day.form
+      ? ''
+      : line.english
+          .filter((_, i) => owners[i] === chosen)
+          .map((piece) => piece.text)
+          .join(' ')
+          // Without the verse's own punctuation around it.
+          .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')) || word?.meaning;
   const translit = useTranslitShown();
   /** A word of the verse's English on its own, for saying which word a wrong pick was: "And … said" where its pieces are apart. */
   const englishOf = (i: number) =>
@@ -134,7 +148,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
       .join(' ')
       .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
 
-  const [opening, setOpening] = useState<Opening>('blank');
+  const [opening, setOpening] = useState<Opening>(daybreak ? 'blank' : 'letters');
   const ready = opening === 'ready';
   /** The words heard so far: each has its vowels and transliteration, and filled the sun in a step. */
   const [heard, setHeard] = useState<ReadonlySet<number>>(() => new Set());
@@ -152,8 +166,11 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   const [collected, setCollected] = useState(false);
   /** Whether the plus has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
-  /** The question on the sheet: four of the verse's words to pick the day's word's transliteration from, in an order of their own. */
-  const options = useMemo(() => (chosen < 0 ? [] : verseChoices(line.words.map((w) => w.item.translit), chosen)), [line, chosen]);
+  /**
+   * The question on the sheet: four of the verse's words to pick the day's word's transliteration from, in an order of
+   * their own. The day's word is there as itself (`or`), not as the verse spells it (`ve'or`), as that's the word on the sheet.
+   */
+  const options = useMemo(() => (chosen < 0 || !word ? [] : verseChoices(line.words.map((w, i) => (i === chosen ? word.translit : w.item.translit)), chosen)), [line, chosen, word]);
   /** The words picked that weren't it, and whether it has been picked. */
   const [misses, setMisses] = useState<ReadonlySet<number>>(() => new Set());
   const [right, setRight] = useState(false);
@@ -216,6 +233,22 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   useEffect(() => {
     if (lit) plusButton.current?.focus({ preventScroll: true });
   }, [lit]);
+  /**
+   * A verse taller than the screen (a long one, on a phone): each word is brought into view as it's said, clear of
+   * the play button, then Next, then the plus. Nothing moves for what's on screen already.
+   */
+  const lineBox = useRef<HTMLOListElement>(null);
+  const nextButton = useRef<HTMLButtonElement>(null);
+  const bringUp = (el: Element | null | undefined) => el?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });
+  useEffect(() => {
+    if (!daybreak && saying !== null) bringUp(lineBox.current?.children[saying]);
+  }, [daybreak, saying]);
+  useEffect(() => {
+    if (!daybreak && done) bringUp(nextButton.current);
+  }, [daybreak, done]);
+  useEffect(() => {
+    if (!daybreak && lit) bringUp(plusButton.current?.closest('.votd-word'));
+  }, [daybreak, lit]);
   /** Whether the tip pointing at the plus is up: once it has waited a few seconds, until it's pressed. */
   const [hint, setHint] = useState(false);
   useEffect(() => {
@@ -235,7 +268,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
    */
   const pick = (i: number) => {
     if (!sheet || right || misses.has(i)) return;
-    speaker.speak(line.words[i].item.word);
+    speaker.speak(i === chosen && word ? word.hebrew : line.words[i].item.word);
     if (i !== chosen) return void setMisses((m) => new Set(m).add(i));
     setRight(true);
     window.setTimeout(collectWord, reducedMotion() ? 200 : RIGHT_MS);
@@ -387,7 +420,9 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
       data-testid="votd"
       data-leaving={ending === 'fading' || undefined}
       data-opening={opening}
-      data-time={isDay ? 'day' : 'night'}
+      data-time={isDay || !daybreak ? 'day' : 'night'}
+      data-daybreak={daybreak || undefined}
+      data-long={line.words.length > LONG_VERSE || undefined}
       // How far the sun has filled in, then risen, each from 0 to 1.
       style={{ '--votd-fill': heard.size / line.words.length, '--votd-rise': understood.size / line.words.length } as CSSProperties}
     >
@@ -418,12 +453,12 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
       {opening !== 'blank' && (
         <>
           {/* Which day it is: for checking the days, so dev tools only (npm run dev and the PR previews). */}
-          {DEV_TOOLS && <p className="votd-day votd-ink">{copy('day')}</p>}
+          {DEV_TOOLS && <p className="votd-day votd-ink">{copy('day').replace('{n}', String(day.day))}</p>}
           <div className="votd-stage">
             <p ref={refBox} className="votd-ref votd-ink" data-testid="votd-ref" data-shown={(done && !hintOverRef) || undefined}>
               {line.ref}
             </p>
-            <ol className="votd-line votd-ink" dir="rtl" data-testid="votd-line">
+            <ol ref={lineBox} className="votd-line votd-ink" dir="rtl" data-testid="votd-line">
               {line.words.map((w, i) => {
                 const written = w.item.word + (w.joined ? MAQAF : '');
                 const state = saying === i ? 'saying' : undefined;
@@ -506,7 +541,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
               {copy(playing ? 'stop' : 'again')} {!playing && <kbd>S</kbd>}
             </button>
             {/* Gone once it has put the plus on the day's word, which is the way on from there. */}
-            <button type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || lit} onClick={light}>
+            <button ref={nextButton} type="button" className="primary votd-next" data-testid="votd-next" disabled={!done || lit} onClick={light}>
               <span className="votd-next-label">
                 {copy('next')} <kbd>→</kbd>
               </span>
@@ -572,7 +607,7 @@ type Step = 'streak' | 'word' | 'next';
 
 /**
  * The page the verse ends on, in the app's own page rather than full screen.
- * On their first day, each Next adds a part under the ones there: that the
+ * On day 1, each Next adds a part under the ones there: that the
  * verse is complete and the streak it started, the word it gave them, then
  * What's next. Built up this way, the whole page is nothing new to take in the
  * day after, when it's all there.

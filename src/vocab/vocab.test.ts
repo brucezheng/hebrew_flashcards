@@ -19,7 +19,8 @@ import { placeAt, timeIn } from './Video';
 import { verseWordAt } from '../audio/verseTimes';
 import { choiceById, formsInVerse, LESSONS, lessonFor, nextLesson, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { VOCAB_WORDS } from '../data/vocabWords';
-import { dayVerse, DAY_ONE, RECORDING_START_MS, sayLine, stopAt, VERSE_CHOICES, verseChoices } from './dayVerse';
+import { dayVerse, DAY_ONE, RECORDING_START_MS, sayLine, stopAt, VERSE_CHOICES, verseChoices, verseLabel } from './dayVerse';
+import { DAYS, READY_DAYS, todaysVerse } from './days';
 import { speaker } from '../audio/speaker';
 import verseTimes from '../data/verseTimes.json';
 
@@ -452,6 +453,64 @@ describe("what's next in Vocab", () => {
     const state = collect(finishVerse(EMPTY, 1, now), 'elohim', now);
     expect(vocabNext(state, {}, now)[0].word?.translit).toBe('elohim');
     expect(vocabNext(state, { [READS_AFTER]: true }, now)[0].word?.translit).toBeUndefined();
+  });
+});
+
+describe('verse of the day: the days', () => {
+  it('says which day it is with dev tools only', () => {
+    expect(verseLabel(3, true)).toBe('Verse of the day · Day 3');
+    expect(verseLabel(3, false)).toBe('Verse of the day');
+  });
+
+  const now = new Date(2026, 11, 3, 10).getTime();
+  /** Today's day, after doing the verse on each of these days from now (0 today, 1 tomorrow…), looked at `on` days from now. */
+  const dayAfter = (done: number[], on: number) => {
+    const state = done.reduce((s, d) => ({ ...finishVerse({ ...s, daysAhead: d }, verseToday({ ...s, daysAhead: d }, now).day, now), daysAhead: 0 }), EMPTY);
+    return todaysVerse({ ...state, daysAhead: on }, now);
+  };
+
+  it('starts at day 1, and moves on a day with each new day the verse is done', () => {
+    expect(dayAfter([], 0)).toMatchObject({ day: 1, done: false });
+    expect(dayAfter([0], 0)).toMatchObject({ day: 1, done: true });
+    expect(dayAfter([0], 1)).toMatchObject({ day: 2, done: false });
+    expect(dayAfter([0, 1], 1)?.verse.ref).toBe('Psalm 119:105');
+  });
+
+  it("doesn't skip a verse for a day missed", () => {
+    expect(dayAfter([0], 5)).toMatchObject({ day: 2, done: false });
+    expect(dayAfter([0, 3], 9)).toMatchObject({ day: 3, done: false });
+  });
+
+  it('steps aside once every ready day is done, and not on the day the last one is', () => {
+    const all = DAYS.map((_, i) => i);
+    expect(dayAfter(all, READY_DAYS - 1)).toMatchObject({ day: READY_DAYS, done: true });
+    expect(dayAfter(all, READY_DAYS)).toBeNull();
+  });
+
+  it('has its days in order, each with a word lesson', () => {
+    expect(DAYS.map((d) => d.day)).toEqual(DAYS.map((_, i) => i + 1));
+    expect(DAY_ONE).toBe(DAYS[0]);
+    for (const d of DAYS) expect(lessonFor(d.word), d.ref).toBeDefined();
+  });
+
+  it.each(DAYS)("day $day, $ref: its word is in it, and it has a recording with a time for each word", (d) => {
+    const { line, whole } = dayVerse(d);
+    const word = wordById(d.word)!;
+    expect(line.words.some((w) => nfc(w.item.word) === nfc(d.form ?? word.hebrew)), word.hebrew).toBe(true);
+    expect(line.english.some((piece) => piece.word !== null)).toBe(true);
+    const text = textOf(whole);
+    expect(Object.keys(manifest).map(nfc)).toContain(text);
+    const starts = (verseTimes as Record<string, number[]>)[text];
+    expect(starts, text).toHaveLength(whole.words.length);
+  });
+
+  it('reads the new verses by the course rules', () => {
+    const translits = (ref: string) => dayVerse({ day: 0, ref, part: 'whole', word: '' }).line.words.map((w) => w.item.translit).join(' ');
+    expect(translits('Psalm 119:105')).toBe("ner leragli devarekha ve'or lintivati");
+    expect(translits('Psalm 24:1')).toBe("ledavid mizmor ladonay ha'arets umelo'ah tevel veyoshve vah");
+    expect(translits('Psalm 19:2')).toBe("hashamayim mesaperim kevod el uma'ase yadav magid harakia");
+    expect(translits('Psalm 34:9')).toBe("ta'amu ure'u ki tov adonay ashre hagever yeẖese bo");
+    expect(translits('Deuteronomy 6:5')).toBe("ve'ahavta et adonay elohekha bekhol levavekha uvekhol nafshekha uvekhol me'odekha");
   });
 });
 

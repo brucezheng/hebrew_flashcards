@@ -235,11 +235,13 @@ export function App() {
   // Not before the account's synced state is in, as above (or has taken too long).
   const takeover = dayOnePending && !showSignIn && (readyToOnboard || (signedIn && syncWaitOver));
   const onDayOne = route.name === 'vocab' && route.screen === 'verse';
+  /** In dev tools, a day of the verse opened by its number (/vocab/verse/2), to check it, gets past the takeover. */
+  const checkingDay = !!VocabApp && route.name === 'vocab' && /^verse\/\d+$/.test(route.screen);
   // Not while a Back is on its way, which would drop it: once that has landed, from there.
   const goingBack = useGoingBack();
   useEffect(() => {
-    if (takeover && !onDayOne && !goingBack) navigate({ name: 'vocab', screen: 'verse' }, { replace: true });
-  }, [takeover, onDayOne, goingBack]);
+    if (takeover && !onDayOne && !checkingDay && !goingBack) navigate({ name: 'vocab', screen: 'verse' }, { replace: true });
+  }, [takeover, onDayOne, checkingDay, goingBack]);
   /** "Not you?" under day 1's Start: the account it's signed in to, and a way to switch. */
   const email = signedIn ? (cloudStatus.user.email ?? cloudStatus.user.name) : null;
   const takeoverProps = useMemo(
@@ -400,7 +402,7 @@ export function App() {
   }
 
   // On its way to day 1: nothing of the screen it's leaving shows.
-  if (takeover && !onDayOne) return <DevChips />;
+  if (takeover && !onDayOne && !checkingDay) return <DevChips />;
 
   const home = route.name === 'home' || route.name === 'lessons' || route.name === 'vocab' || route.name === 'practice';
   return (
@@ -443,7 +445,7 @@ export function App() {
                 VerseCard && (
                   <VocabFailed quiet>
                     <Suspense>
-                      <VerseCard />
+                      <VerseCard vocab={saved.vocab} />
                     </Suspense>
                   </VocabFailed>
                 )

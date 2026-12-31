@@ -453,6 +453,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "bh-dc6457.m4a": {
+    "text": "בָהּ",
+    "sounds": "ˈvah",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "bidgat-85c29d.m4a": {
     "text": "בִּדְגַת",
     "sounds": "bid.ˈgat",
@@ -468,6 +474,12 @@
   "birkia-47286c.m4a": {
     "text": "בִּרְקִיעַ",
     "sounds": "biʁ.ˈki.a",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "bkl-29bb11.m4a": {
+    "text": "בְּכָל",
+    "sounds": "be.ˈxol",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -504,6 +516,12 @@
   "davar-a656d5.m4a": {
     "text": "דָּבָר",
     "sounds": "da.ˈvaʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "dbrkh-d07855.m4a": {
+    "text": "דְבָרֶךָ",
+    "sounds": "de.va.ˈʁe.xa",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -604,6 +622,60 @@
           -1.9
         ],
         "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "deuteronomy-6-5-7ef6e0.m4a": {
+    "text": "וְאָהַבְתָּ אֵת יְהוָה אֱלֹהֶיךָ בְּכָל־לְבָבְךָ וּבְכָל־נַפְשְׁךָ וּבְכָל־מְאֹדֶךָ",
+    "sounds": "ve.ʔa.hav.ˈta ˈʔet ʔa.do.ˈnaj ʔe.lo.ˈhe.xa | be.ˈxol le.va.ve.ˈxa u.ve.ˈxol naf.ʃe.ˈxa u.ve.ˈxol me.ʔo.ˈde.xa",
+    "given": "ve.ʔa.hav.ˈta ˈʔet ʔa.do.ˈnaj ʔe.lo.ˈhe.xa | be.xol le.va.ve.ˈxa u.ve.xol naf.ʃe.ˈxa u.ve.xol me.ʔo.ˈde.xa",
+    "verse": "Deuteronomy 6:5",
+    "direction": [
+      {
+        "say": "וְאָהַבְתָּ",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.3,
+          -0.9
+        ],
+        "volume": 6,
+        "pause": 300
+      },
+      {
+        "say": "אֵת יְהוָה אֱלֹהֶיךָ",
+        "speed": -28,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.3
+        ],
+        "volume": 8,
+        "pause": 620
+      },
+      {
+        "say": "בְּכָל־לְבָבְךָ וּבְכָל־נַפְשְׁךָ",
+        "speed": -25,
+        "pitch": [
+          0,
+          0.1,
+          -0.9
+        ],
+        "volume": 3,
+        "pause": 240
+      },
+      {
+        "say": "וּבְכָל־מְאֹדֶךָ",
+        "speed": -29,
+        "pitch": [
+          0.1,
+          -0.2,
+          -1.9
+        ],
+        "volume": 6,
         "pause": 0
       }
     ],
@@ -3050,8 +3122,8 @@
   },
   "genesis-1-5-2f9830.m4a": {
     "text": "וַיִּקְרָא אֱלֹהִים לָאוֹר יוֹם וְלַחֹשֶׁךְ קָרָא לָיְלָה וַיְהִי־עֶרֶב וַיְהִי־בֹקֶר יוֹם אֶחָד",
-    "sounds": "va.jik.ˈʁa ʔe.lo.ˈhim la.ˈʔoʁ ˈjom ve.la.ˈxo.ʃex ka.ˈʁa ˈlaj.la | vaj.ˈhi ˈʔe.ʁev vaj.ˈhi ˈvo.keʁ ˈjom ʔe.ˈxad",
-    "given": "va.jik.ˈʁa ʔe.lo.ˈhim la.ˈʔoʁ ˈjom ve.la.ˈxo.ʃex ka.ˈʁa ˈlaj.la | vaj.hi ˈʔe.ʁev vaj.hi ˈvo.keʁ ˈjom ʔe.ˈxad",
+    "sounds": "va.jik.ˈʁa ʔe.lo.ˈhim la.ˈʔoʁ ˈjom ve.la.ˈxo.ʃex ˈka.ʁa ˈlaj.la | vaj.ˈhi ˈʔe.ʁev vaj.ˈhi ˈvo.keʁ ˈjom ʔe.ˈxad",
+    "given": "va.jik.ˈʁa ʔe.lo.ˈhim la.ˈʔoʁ ˈjom ve.la.ˈxo.ʃex ˈka.ʁa ˈlaj.la | vaj.hi ˈʔe.ʁev vaj.hi ˈvo.keʁ ˈjom ʔe.ˈxad",
     "verse": "Genesis 1:5",
     "direction": [
       {
@@ -6424,6 +6496,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "hgbr-00f48b.m4a": {
+    "text": "הַגֶּבֶר",
+    "sounds": "ha.ˈge.veʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "hi-1fa389.m4a": {
     "text": "הִיא",
     "sounds": "ˈhi",
@@ -6878,6 +6956,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "kbvd-c6ef02.m4a": {
+    "text": "כְּבוֹד",
+    "sounds": "ke.ˈvod",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "ke-ets-0445f4.m4a": {
     "text": "כְּעֵץ",
     "sounds": "ke.ˈʔet͡s",
@@ -6986,6 +7070,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "l-cb46bc.m4a": {
+    "text": "אֵל",
+    "sounds": "ˈʔel",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "la-asot-e8f0c9.m4a": {
     "text": "לַעֲשׂוֹת",
     "sounds": "la.ʔa.ˈsot",
@@ -7061,6 +7151,18 @@
   "layyabbasha-3a8cdb.m4a": {
     "text": "לַיַּבָּשָׁה",
     "sounds": "la.ja.ba.ˈʃa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "lbbkh-911385.m4a": {
+    "text": "לְבָבְךָ",
+    "sounds": "le.va.ve.ˈxa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "ldvd-0f6d10.m4a": {
+    "text": "לְדָוִד",
+    "sounds": "le.da.ˈvid",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -7142,6 +7244,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "lhykh-f420ab.m4a": {
+    "text": "אֱלֹהֶיךָ",
+    "sounds": "ʔe.lo.ˈhe.xa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "lifne-5b05a8.m4a": {
     "text": "לִפְנֵי",
     "sounds": "lif.ˈne",
@@ -7154,9 +7262,27 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "lntybty-dd729a.m4a": {
+    "text": "לִנְתִיבָתִי",
+    "sounds": "lin.ti.va.ˈti",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "lo-32f976.m4a": {
     "text": "לֹא",
     "sounds": "ˈlo",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "lrgly-6fe1f2.m4a": {
+    "text": "לְרַגְלִי",
+    "sounds": "le.ʁag.ˈli",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "lyhvh-e71999.m4a": {
+    "text": "לַיהוָה",
+    "sounds": "la.do.ˈnaj",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -7205,6 +7331,12 @@
   "mazria-e634fb.m4a": {
     "text": "מַזְרִיעַ",
     "sounds": "maz.ˈʁi.a",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "mdkh-dae36a.m4a": {
+    "text": "מְאֹדֶךָ",
+    "sounds": "me.ʔo.ˈde.xa",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -7268,6 +7400,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "mgyd-b86534.m4a": {
+    "text": "מַגִּיד",
+    "sounds": "ma.ˈgid",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "mi-7b7c13.m4a": {
     "text": "מִי",
     "sounds": "ˈmi",
@@ -7325,6 +7463,18 @@
   "moserotemo-1fc2d7.m4a": {
     "text": "מוֹסְרוֹתֵימוֹ",
     "sounds": "mo.se.ʁo.ˈte.mo",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "msprym-557c3d.m4a": {
+    "text": "מְסַפְּרִים",
+    "sounds": "me.sa.pe.ˈʁim",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "mzmvr-0fa3ab.m4a": {
+    "text": "מִזְמוֹר",
+    "sounds": "miz.ˈmoʁ",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -7386,6 +7536,18 @@
   "nosedu-ec8b31.m4a": {
     "text": "נוֹסְדוּ",
     "sounds": "no.se.ˈdu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "npshkh-07c277.m4a": {
+    "text": "נַפְשְׁךָ",
+    "sounds": "naf.ʃe.ˈxa",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "nr-19cee9.m4a": {
+    "text": "נֵר",
+    "sounds": "ˈneʁ",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -8544,6 +8706,38 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "psalm-119-105-44e74a.m4a": {
+    "text": "נֵר־לְרַגְלִי דְבָרֶךָ וְאוֹר לִנְתִיבָתִי",
+    "sounds": "ˈneʁ le.ʁag.ˈli de.va.ˈʁe.xa | ve.ˈʔoʁ lin.ti.va.ˈti",
+    "given": "neʁ le.ʁag.ˈli de.va.ˈʁe.xa | ve.ˈʔoʁ lin.ti.va.ˈti",
+    "verse": "Psalm 119:105",
+    "direction": [
+      {
+        "say": "נֵר־לְרַגְלִי דְבָרֶךָ",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.3,
+          -1.2
+        ],
+        "volume": 5,
+        "pause": 560
+      },
+      {
+        "say": "וְאוֹר לִנְתִיבָתִי",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.6
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "psalm-130-7-5410c2.m4a": {
     "text": "יַחֵל יִשְׂרָאֵל אֶל־יְהוָה כִּי־עִם־יְהוָה הַחֶסֶד וְהַרְבֵּה עִמּוֹ פְדוּת",
     "sounds": "ja.ˈxel jis.ʁa.ˈʔel ˈʔel ʔa.do.ˈnaj | ˈki ˈʔim ʔa.do.ˈnaj ha.ˈxe.sed ve.haʁ.ˈbe ʔi.ˈmo fe.ˈdut",
@@ -8646,6 +8840,60 @@
           -1.2
         ],
         "volume": 8,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-19-2-83ef58.m4a": {
+    "text": "הַשָּׁמַיִם מְסַפְּרִים כְּבוֹד־אֵל וּמַעֲשֵׂה יָדָיו מַגִּיד הָרָקִיעַ",
+    "sounds": "ha.ʃa.ˈma.jim me.sa.pe.ˈʁim ke.ˈvod ˈʔel | u.ma.ʔa.ˈse ja.ˈdav ma.ˈgid ha.ʁa.ˈki.a",
+    "given": "ha.ʃa.ˈma.jim me.sa.pe.ˈʁim ke.vod ˈʔel | u.ma.ʔa.ˈse ja.ˈdav ma.ˈgid ha.ʁa.ˈki.a",
+    "verse": "Psalm 19:2",
+    "direction": [
+      {
+        "say": "הַשָּׁמַיִם",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -0.7
+        ],
+        "volume": 6,
+        "pause": 260
+      },
+      {
+        "say": "מְסַפְּרִים כְּבוֹד־אֵל",
+        "speed": -27,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.3
+        ],
+        "volume": 7,
+        "pause": 600
+      },
+      {
+        "say": "וּמַעֲשֵׂה יָדָיו",
+        "speed": -26,
+        "pitch": [
+          0.1,
+          0.2,
+          -1
+        ],
+        "volume": 3,
+        "pause": 220
+      },
+      {
+        "say": "מַגִּיד הָרָקִיעַ",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.2,
+          -1.9
+        ],
+        "volume": 2,
         "pause": 0
       }
     ],
@@ -9197,6 +9445,59 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "psalm-24-1-f2a81d.m4a": {
+    "text": "לְדָוִד מִזְמוֹר לַיהוָה הָאָרֶץ וּמְלוֹאָהּ תֵּבֵל וְיֹשְׁבֵי בָהּ",
+    "sounds": "le.da.ˈvid miz.ˈmoʁ la.do.ˈnaj ha.ˈʔa.ʁet͡s u.me.lo.ˈʔah | te.ˈvel ve.ˈjoʃ.ve ˈvah",
+    "verse": "Psalm 24:1",
+    "direction": [
+      {
+        "say": "לְדָוִד מִזְמוֹר",
+        "speed": -22,
+        "pitch": [
+          0,
+          -0.1,
+          -1.2
+        ],
+        "volume": -3,
+        "pause": 380
+      },
+      {
+        "say": "לַיהוָה הָאָרֶץ וּמְלוֹאָהּ",
+        "speed": -27,
+        "pitch": [
+          0.3,
+          0.4,
+          -1.2
+        ],
+        "volume": 8,
+        "pause": 600
+      },
+      {
+        "say": "תֵּבֵל",
+        "speed": -27,
+        "pitch": [
+          0.1,
+          0.2,
+          -0.8
+        ],
+        "volume": 4,
+        "pause": 200
+      },
+      {
+        "say": "וְיֹשְׁבֵי בָהּ",
+        "speed": -28,
+        "pitch": [
+          0,
+          -0.3,
+          -1.9
+        ],
+        "volume": 0,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "psalm-24-10-357a75.m4a": {
     "text": "מִי הוּא זֶה מֶלֶךְ הַכָּבוֹד יְהוָה צְבָאוֹת הוּא מֶלֶךְ הַכָּבוֹד סֶלָה",
     "sounds": "ˈmi ˈhu ˈze ˈme.lex ha.ka.ˈvod | ʔa.do.ˈnaj t͡se.va.ˈʔot ˈhu ˈme.lex ha.ka.ˈvod ˈse.la",
@@ -9267,6 +9568,60 @@
           -1.2
         ],
         "volume": -4,
+        "pause": 0
+      }
+    ],
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "psalm-34-9-d37a95.m4a": {
+    "text": "טַעֲמוּ וּרְאוּ כִּי־טוֹב יְהוָה אַשְׁרֵי הַגֶּבֶר יֶחֱסֶה־בּוֹ",
+    "sounds": "ta.ʔa.ˈmu u.ʁe.ˈʔu ˈki ˈtov ʔa.do.ˈnaj | ʔaʃ.ˈʁe ha.ˈge.veʁ je.xe.ˈse ˈbo",
+    "given": "ta.ʔa.ˈmu u.ʁe.ˈʔu ki ˈtov ʔa.do.ˈnaj | ʔaʃ.ˈʁe ha.ˈge.veʁ je.xe.se ˈbo",
+    "verse": "Psalm 34:9",
+    "direction": [
+      {
+        "say": "טַעֲמוּ וּרְאוּ",
+        "speed": -26,
+        "pitch": [
+          0.3,
+          0.4,
+          -0.8
+        ],
+        "volume": 6,
+        "pause": 260
+      },
+      {
+        "say": "כִּי־טוֹב יְהוָה",
+        "speed": -29,
+        "pitch": [
+          0.2,
+          0.4,
+          -1.3
+        ],
+        "volume": 7,
+        "pause": 620
+      },
+      {
+        "say": "אַשְׁרֵי הַגֶּבֶר",
+        "speed": -26,
+        "pitch": [
+          0.2,
+          0.3,
+          -1
+        ],
+        "volume": 4,
+        "pause": 220
+      },
+      {
+        "say": "יֶחֱסֶה־בּוֹ",
+        "speed": -29,
+        "pitch": [
+          -0.1,
+          -0.4,
+          -1.9
+        ],
+        "volume": -3,
         "pause": 0
       }
     ],
@@ -9795,6 +10150,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "tbl-3148f6.m4a": {
+    "text": "תֵּבֵל",
+    "sounds": "te.ˈvel",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "tehom-1e6a4e.m4a": {
     "text": "תְהוֹם",
     "sounds": "te.ˈhom",
@@ -9822,6 +10183,12 @@
   "tiddefennu-79525b.m4a": {
     "text": "תִּדְּפֶנּוּ",
     "sounds": "ti.de.ˈfe.nu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "tmv-e42047.m4a": {
+    "text": "טַעֲמוּ",
+    "sounds": "ta.ʔa.ˈmu",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -10342,6 +10709,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "vhbt-3a4933.m4a": {
+    "text": "וְאָהַבְתָּ",
+    "sounds": "ve.ʔa.hav.ˈta",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "vidgat-ab13a6.m4a": {
     "text": "בִדְגַת",
     "sounds": "vid.ˈgat",
@@ -10354,6 +10727,18 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "vmlvh-1a37a5.m4a": {
+    "text": "וּמְלוֹאָהּ",
+    "sounds": "u.me.lo.ˈʔah",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "vmshh-e75207.m4a": {
+    "text": "וּמַעֲשֵׂה",
+    "sounds": "u.ma.ʔa.ˈse",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "vo-51aeee.m4a": {
     "text": "בוֹ",
     "sounds": "ˈvo",
@@ -10363,6 +10748,24 @@
   "voker-6149cd.m4a": {
     "text": "בֹקֶר",
     "sounds": "ˈvo.keʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "vrv-67b164.m4a": {
+    "text": "וּרְאוּ",
+    "sounds": "u.ʁe.ˈʔu",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "vvr-cce080.m4a": {
+    "text": "וְאוֹר",
+    "sounds": "ve.ˈʔoʁ",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "vyshby-264fa5.m4a": {
+    "text": "וְיֹשְׁבֵי",
+    "sounds": "ve.ˈjoʃ.ve",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
@@ -10438,6 +10841,12 @@
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
+  "ydyv-b9d8ed.m4a": {
+    "text": "יָדָיו",
+    "sounds": "ja.ˈdav",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
   "ye-enaf-23f3bc.m4a": {
     "text": "יֶאֱנַף",
     "sounds": "je.ʔe.ˈnaf",
@@ -10497,6 +10906,12 @@
   "yevahalemo-8483fd.m4a": {
     "text": "יְבַהֲלֵמוֹ",
     "sounds": "je.va.ha.ˈle.mo",
+    "voice": "he-IL-AvriNeural",
+    "speed": "-20%"
+  },
+  "yhsh-ef0ee2.m4a": {
+    "text": "יֶחֱסֶה",
+    "sounds": "je.xe.ˈse",
     "voice": "he-IL-AvriNeural",
     "speed": "-20%"
   },
