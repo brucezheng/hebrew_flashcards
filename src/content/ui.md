@@ -14,6 +14,10 @@ Read the Hebrew Bible for yourself, starting with the alphabet.
 
 Sign in to save your progress to your account and pick up where you left off on any device.
 
+## sign-in.unreachable
+
+We can't load your progress right now, but it's safe in your account. Check your connection, then try again.
+
 ## sync.signed-out
 
 Sign in to sync your progress between devices. Without signing in, progress stays on this device.

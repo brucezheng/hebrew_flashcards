@@ -104,7 +104,7 @@ export function App() {
   useScrollTop(`${window.location.pathname}#${run}`, () => router.savedScroll ?? (route.name === 'lessons' ? homeScroll.current : 0));
 
   useEffect(() => {
-    saveState(saved);
+    if (cloud.ownsDevice()) saveState(saved);
     cloud.schedulePush();
   }, [saved]);
   useEffect(() => {
@@ -150,7 +150,9 @@ export function App() {
   // Skipped sign-in (dev tools only): as with no cloud sync, once the check finds
   // nobody signed in. If it finds someone, wait for their synced state as usual.
   const skippedSignedOut = signInSkipped && cloudStatus.state === 'signed-out';
-  const readyToOnboard = cloudStatus.state === 'off' || skippedSignedOut || (signedIn && cloudStatus.state !== 'connecting');
+  // Nor if it can't be loaded: that's no sign they're new.
+  const accountLoading = cloudStatus.state === 'connecting' || cloudStatus.state === 'unreachable';
+  const readyToOnboard = cloudStatus.state === 'off' || skippedSignedOut || (signedIn && !accountLoading);
   useEffect(() => {
     if (!onboardingPending || !readyToOnboard) return;
     // A tick later, so state merged from the cloud in the same update has landed.
@@ -166,9 +168,9 @@ export function App() {
   // shows the screen that was asked for. While the existing
   // sign-in is checked, it shows only the brand. While a new sign-in is loading
   // its synced state during onboarding, it stays up (as a splash) so the home
-  // screen doesn't flash past.
+  // screen doesn't flash past, and says so if the state can't be loaded.
   // In dev tools builds (npm run dev, PR previews) it can be skipped; see DevChips.tsx.
-  const loadingSignIn = onboardingPending && cloudStatus.state === 'connecting';
+  const loadingSignIn = onboardingPending && accountLoading;
   const showSignIn = !signInSkipped && (cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out' || loadingSignIn);
 
   // Esc = up a level, from anywhere but the sign-in screen, which covers the screen it would leave.
@@ -306,7 +308,8 @@ export function App() {
     return (
       <>
         <SignInScreen
-          checking={cloudStatus.state === 'loading' || loadingSignIn}
+          checking={cloudStatus.state === 'loading' || cloudStatus.state === 'connecting'}
+          unreachable={cloudStatus.state === 'unreachable'}
           error={cloudStatus.state === 'signed-out' ? cloudStatus.error : undefined}
         />
         <DevChips />

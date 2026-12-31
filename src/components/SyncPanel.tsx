@@ -39,6 +39,9 @@ export function SyncPanel() {
     case 'connecting':
       line = navigator.onLine ? 'Connecting…' : offline;
       break;
+    case 'unreachable':
+      line = navigator.onLine ? `Couldn't reach your account: ${status.error}. Progress is still saved on this device.` : offline;
+      break;
     case 'pending':
       line = navigator.onLine ? 'Saving…' : offline;
       break;
@@ -56,7 +59,7 @@ export function SyncPanel() {
         {line} <span className="muted">· {who}</span>
       </p>
       <div className="row">
-        {status.state === 'error' && (
+        {(status.state === 'error' || status.state === 'unreachable') && (
           <button type="button" onClick={() => cloud.retry()}>
             Retry
           </button>
