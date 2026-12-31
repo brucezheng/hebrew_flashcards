@@ -39,4 +39,4 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           STREAK_EMAIL_FROM: ${{ vars.STREAK_EMAIL_FROM }}
-          APP_URL: https://hebrew-flashcards-a49f6.web.app
+          APP_URL: https://learnbiblicalhebrew.app
