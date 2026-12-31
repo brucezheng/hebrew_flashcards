@@ -137,7 +137,8 @@ export class Cloud {
     });
   }
 
-  async signIn(): Promise<void> {
+  /** With `redirect` false, a popup the browser blocks is left at that, for the learner to try again. */
+  async signIn({ redirect = true } = {}): Promise<void> {
     if (!this.fb) return;
     const { auth, authInstance } = this.fb;
     const provider = new auth.GoogleAuthProvider();
@@ -148,7 +149,7 @@ export class Cloud {
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-environment') {
-        await auth.signInWithRedirect(authInstance, provider);
+        if (redirect) await auth.signInWithRedirect(authInstance, provider);
       } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
         this.setStatus({ state: 'signed-out', error: errorMessage(e) });
       }
@@ -194,6 +195,33 @@ export class Cloud {
     this.write(this.user, firestore.doc(db, 'users', this.user.uid), { vocab: firestore.deleteField() });
     return true;
   }
+
+  /**
+   * The account signed out by "Not you?" (on day 1's Start screen), for the
+   * sign-in screen to name. Cleared once someone signs in.
+   */
+  switchedFrom: string | null = null;
+
+  /** "Not you?": sign out of this account, then open Google's account picker. Closing the picker leaves the sign-in screen. */
+  async switchAccount(): Promise<void> {
+    if (!this.fb || !this.user || this.switching) return;
+    this.switching = true;
+    this.switchedFrom = this.user.email ?? this.user.name ?? '';
+    try {
+      await this.signOut();
+    } finally {
+      this.switching = false;
+    }
+    // Still signed in (Firebase couldn't sign out): the account stays, and so does day 1's Start screen.
+    if (this.fb.authInstance.currentUser) {
+      this.switchedFrom = null;
+      return;
+    }
+    // Signing out can take long enough that the browser no longer lets the click open a popup.
+    // Then the sign-in screen, which is up by now, has its own button for it, rather than a redirect away from it.
+    await this.signIn({ redirect: false });
+  }
+  private switching = false;
 
   /** After an error: try loading the account again, or writing to it. */
   retry(): void {
@@ -261,6 +289,7 @@ export class Cloud {
     this.holder = u.uid;
     const user = { uid: u.uid, name: u.displayName, email: u.email };
     this.user = user;
+    this.switchedFrom = null;
     this.listen(user);
   }
 

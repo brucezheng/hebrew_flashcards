@@ -47,6 +47,14 @@ const FAKE_SPEECH = () => {
     }
   };
 };
+/**
+ * Day 1's verse already done, on a device with nothing saved. Until it is, it takes
+ * over the app, which has a check of its own at the end.
+ */
+const DAY_ONE_DONE = () => {
+  const key = 'hebrew-flashcards:v1';
+  if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ vocab: { words: {}, collected: {}, verseDays: { 1: { at: 1, on: '2026-01-01' } } } }));
+};
 const SHOTS = fileURLToPath(new URL('./screenshots/', import.meta.url));
 mkdirSync(SHOTS, { recursive: true });
 
@@ -59,6 +67,7 @@ const check = (ok, msg) => {
 const browser = await chromium.launch({ channel: 'chrome', headless: false });
 const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
 if (!AUDIO) await context.addInitScript(FAKE_SPEECH);
+await context.addInitScript(DAY_ONE_DONE);
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
@@ -546,6 +555,7 @@ await context.close();
 // ---------- Phone width + dark mode ----------
 const phone = await browser.newContext({ viewport: { width: 375, height: 760 }, colorScheme: 'dark', isMobile: true, hasTouch: true });
 if (!AUDIO) await phone.addInitScript(FAKE_SPEECH);
+await phone.addInitScript(DAY_ONE_DONE);
 const p2 = await phone.newPage();
 await p2.goto(APP);
 const overflow = async () => p2.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -590,11 +600,43 @@ await phone.close();
 
 const light = await browser.newContext({ viewport: { width: 375, height: 760 }, colorScheme: 'light' });
 if (!AUDIO) await light.addInitScript(FAKE_SPEECH);
+await light.addInitScript(DAY_ONE_DONE);
 const p3 = await light.newPage();
 await p3.goto(APP);
 await enterApp(p3);
 await p3.screenshot({ path: SHOTS + '09-phone-light-lessons.png' });
 await light.close();
+
+// ---------- Day 1's takeover: the only screen until it's done (dev tools builds only) ----------
+{
+  const fresh = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  if (!AUDIO) await fresh.addInitScript(FAKE_SPEECH);
+  const p4 = await fresh.newPage();
+  await p4.goto(new URL('/lessons', APP).href);
+  await p4.getByTestId('votd-start').or(p4.locator('.course')).first().waitFor();
+  check(new URL(p4.url()).pathname === '/vocab/verse', "day 1 not done: any address opens day 1's verse");
+  await p4.keyboard.press('Escape');
+  await p4.waitForTimeout(300);
+  check((await p4.getByTestId('votd-start').isVisible()) && !(await p4.getByTestId('votd-close').count()), "day 1's verse has no way out: no ×, and Esc does nothing");
+  await p4.getByTestId('votd-start').click();
+  // Two plays, each until its words are all in.
+  const word = p4.getByTestId('votd-plus');
+  for (let i = 0; i < 80 && !(await word.count()); i++) {
+    await p4.keyboard.press('ArrowRight');
+    await p4.waitForTimeout(500);
+  }
+  await word.click();
+  const choices = p4.getByTestId('votd-options').getByRole('button');
+  check((await choices.count()) === 4, "day 1's question has four words to pick from");
+  await p4.locator('[data-testid=votd-options] [data-answer=true]').click();
+  await p4.waitForTimeout(1500);
+  await p4.keyboard.press('Enter');
+  await p4.waitForFunction(() => JSON.parse(localStorage.getItem('hebrew-flashcards:v1') ?? '{}').vocab?.verseDays?.['1']);
+  await p4.goto(new URL('/lessons', APP).href);
+  await p4.locator('.course').waitFor();
+  check(true, 'once day 1 is done, the app opens where it was asked to');
+  await fresh.close();
+}
 
 await browser.close();
 const failed = results.filter((r) => !r.ok);

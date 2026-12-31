@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { speaker } from './audio/speaker';
 import { useSpeaker } from './audio/useSpeaker';
 import { cloud } from './cloud/cloud';
@@ -18,7 +18,7 @@ import { Markdown } from './copy/Markdown';
 import { isTypingTarget } from './components/keys';
 import { StreakBadge } from './components/Streak';
 import { StreakPage } from './components/StreakPage';
-import { entryState, goBack, Link, RouterProvider, useRouter, whenSettled } from './router/router';
+import { entryState, goBack, Link, RouterProvider, useGoingBack, useRouter, whenSettled } from './router/router';
 import { resolveRoute, routePath, type Known, type Route } from './router/routes';
 import { courseLetters, vowels } from './data/alphabet';
 import { LOOK_ALIKES, course } from './data/course';
@@ -46,6 +46,40 @@ const loadVocabNext =
 /** The verse of the day's card on Home, which opens it (at /vocab/verse). In the same builds only. */
 const VerseCard =
   import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./vocab/VerseCard')) : null;
+/** Day 1's verse takes over the app for anyone who hasn't done it, new or not: it's the onboarding. In the same builds only, until Vocab launches. */
+const DAY_ONE_TAKEOVER = import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true';
+/**
+ * How long a signed-in account gets to load its synced state before day 1 is
+ * decided from this device's alone. Long enough that an account that did day 1
+ * elsewhere doesn't see it flash up; short enough that a slow or dropped
+ * connection doesn't hold the splash for good.
+ */
+const DAY_ONE_SYNC_WAIT_MS = 5000;
+
+/**
+ * Vocab's code failed to load (offline, say, before it was ever cached). Without
+ * this the whole app would go blank, which day 1's takeover, with nowhere else to
+ * go, would make for good: so it says so, and the takeover gives up for this visit.
+ * `quiet` shows nothing instead, for a part of a screen that can do without it.
+ */
+class VocabFailed extends Component<{ onError?: () => void; quiet?: boolean; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError?.();
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    if (this.props.quiet) return null;
+    return (
+      <div className="notice" role="status" data-testid="vocab-failed">
+        <Markdown copy={ui('vocab.failed')} />
+      </div>
+    );
+  }
+}
 
 export function App() {
   const sections = useMemo(() => buildCourse(course, courseLetters, vowels), []);
@@ -68,6 +102,11 @@ export function App() {
   useEffect(() => void loadVocabNext?.().then((m) => setVocabNext(() => m.savedVocabNext)), []);
   /** Whether Vocab has the top bar held back, for the verse of the day's full screen. */
   const [barHeld, setBarHeld] = useState(false);
+  /** Whether this learner has done day 1's verse, here or on another device; until then it takes over (below). */
+  const dayOneDone = saved.vocab.verseDays['1'] !== undefined;
+  /** Vocab's code wouldn't load, so the takeover is off until the next visit rather than leave a blank screen. */
+  const [vocabBroken, setVocabBroken] = useState(false);
+  const dayOnePending = DAY_ONE_TAKEOVER && !!VocabApp && !dayOneDone && !vocabBroken;
   const run = router.state.run ?? 0;
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
@@ -144,6 +183,8 @@ export function App() {
   const [openedAtHome] = useState(() => route.name === 'home');
   const startOnboarding = () => {
     setSaved((s) => ({ ...s, onboarding: { version: ONBOARDING.version, at: Date.now() } }));
+    // Day 1's verse comes first where it takes over, and its What's next leads into this lesson instead.
+    if (dayOnePending) return;
     // In place of the address it opened on, so Back doesn't land somewhere that sends it here again.
     if (openedAtHome) navigate({ name: 'lesson', lessonId: ONBOARDING.lessonId, page: 1 }, { replace: true });
   };
@@ -172,19 +213,55 @@ export function App() {
   // its synced state during onboarding, it stays up (as a splash) so the home
   // screen doesn't flash past, and says so if the state can't be loaded.
   // In dev tools builds (npm run dev, PR previews) it can be skipped; see DevChips.tsx.
-  const loadingSignIn = onboardingPending && accountLoading;
+  // Day 1 not done on this device holds it too, for a while: the account may have done it elsewhere.
+  // Not past the account turning out unreachable, though: then day 1 is decided from this device, and can be done offline.
+  const uid = signedIn ? cloudStatus.user.uid : null;
+  /** The account the wait ended for, until it signs out: the next to sign in gets a wait of its own. */
+  const [waitedFor, setWaitedFor] = useState<string | null>(null);
+  const syncWaitOver = uid !== null && waitedFor === uid;
+  useEffect(() => {
+    if (uid === null) return setWaitedFor(null);
+    if (!dayOnePending || !accountLoading) return;
+    if (cloudStatus.state === 'unreachable') return setWaitedFor(uid);
+    const timer = setTimeout(() => setWaitedFor(uid), DAY_ONE_SYNC_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [uid, dayOnePending, accountLoading, cloudStatus.state]);
+  const loadingSignIn = (onboardingPending || (dayOnePending && !syncWaitOver)) && accountLoading;
   const showSignIn = !signInSkipped && (cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out' || loadingSignIn);
 
-  // Esc = up a level, from anywhere but the sign-in screen, which covers the screen it would leave.
+  // ---------- Day 1's takeover ----------
+  // Until day 1's verse is done, it's the only screen: whatever address was
+  // opened, or is opened after, goes to it, and it has no ×, and Esc does nothing.
+  // Not before the account's synced state is in, as above (or has taken too long).
+  const takeover = dayOnePending && !showSignIn && (readyToOnboard || (signedIn && syncWaitOver));
+  const onDayOne = route.name === 'vocab' && route.screen === 'verse';
+  // Not while a Back is on its way, which would drop it: once that has landed, from there.
+  const goingBack = useGoingBack();
   useEffect(() => {
-    if (showSignIn) return;
+    if (takeover && !onDayOne && !goingBack) navigate({ name: 'vocab', screen: 'verse' }, { replace: true });
+  }, [takeover, onDayOne, goingBack]);
+  /** "Not you?" under day 1's Start: the account it's signed in to, and a way to switch. */
+  const email = signedIn ? (cloudStatus.user.email ?? cloudStatus.user.name) : null;
+  const takeoverProps = useMemo(
+    () => (takeover ? { account: email ? { email, onSwitch: () => cloud.switchAccount() } : undefined } : undefined),
+    [takeover, email],
+  );
+  const vocabFailed = useCallback(() => {
+    setVocabBroken(true);
+    // Off the screen that wouldn't load, if the takeover brought them there.
+    if (dayOnePending) navigate({ name: 'home' }, { replace: true });
+  }, [dayOnePending, navigate]);
+
+  // Esc = up a level, from anywhere but the sign-in screen, which covers the screen it would leave, and day 1's takeover.
+  useEffect(() => {
+    if (showSignIn || takeover) return;
     const onKey = (e: KeyboardEvent) => {
       // With a dialog open (a word's card, in Vocab), Esc only closes it, which the dialog does itself.
       if (e.key === 'Escape' && !isTypingTarget(e.target) && !document.querySelector('dialog[open]')) up();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [up, showSignIn]);
+  }, [up, showSignIn, takeover]);
 
   const updateSettings = (patch: Partial<Settings>) =>
     setSaved((s) => ({ ...s, settings: { ...s.settings, ...patch }, settingsUpdatedAt: Date.now() }));
@@ -322,6 +399,9 @@ export function App() {
     );
   }
 
+  // On its way to day 1: nothing of the screen it's leaving shows.
+  if (takeover && !onDayOne) return <DevChips />;
+
   const home = route.name === 'home' || route.name === 'lessons' || route.name === 'vocab' || route.name === 'practice';
   return (
     <RouterProvider router={router}>
@@ -361,9 +441,11 @@ export function App() {
               rounds={practice}
               verse={
                 VerseCard && (
-                  <Suspense>
-                    <VerseCard />
-                  </Suspense>
+                  <VocabFailed quiet>
+                    <Suspense>
+                      <VerseCard />
+                    </Suspense>
+                  </VocabFailed>
                 )
               }
               review={review && <VocabNextCard card={review} label={ui('title.vocab').text.trim()} testId="home-review" />}
@@ -397,9 +479,11 @@ export function App() {
           )}
 
           {route.name === 'vocab' && VocabApp && (
-            <Suspense>
-              <VocabApp vocab={saved.vocab} setVocab={setVocab} screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} />
-            </Suspense>
+            <VocabFailed onError={vocabFailed}>
+              <Suspense>
+                <VocabApp vocab={saved.vocab} setVocab={setVocab} screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} takeover={onDayOne ? takeoverProps : undefined} />
+              </Suspense>
+            </VocabFailed>
           )}
 
           {route.name === 'streak' && <StreakPage days={days} today={today} />}

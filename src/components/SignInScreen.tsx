@@ -29,6 +29,8 @@ interface Props {
  * account or a working sign-in.
  */
 export function SignInScreen({ checking, unreachable, error }: Props) {
+  // Read as it renders: it's set before the sign-out that brings this screen up.
+  const switchedFrom = cloud.switchedFrom;
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!checking) return;
@@ -45,6 +47,12 @@ export function SignInScreen({ checking, unreachable, error }: Props) {
         <h1>{ui('app.name').text.trim()}</h1>
         {(!checking || slow) && (
           <>
+            {/* After "Not you?" on day 1's Start screen: which account they left. Plain text, so the address isn't a link. */}
+            {switchedFrom !== null && (
+              <p className="signin-switched" data-testid="signed-out-of">
+                {ui('sign-in.switched').text.trim().replaceAll('{email}', switchedFrom)}
+              </p>
+            )}
             <Markdown copy={ui('sign-in.lede')} className="signin-lede" />
             <Markdown copy={ui(unreachable ? 'sign-in.unreachable' : 'sign-in.body')} />
             {unreachable ? (
@@ -65,6 +73,7 @@ export function SignInScreen({ checking, unreachable, error }: Props) {
                 Sign in with Google
               </button>
             )}
+            {switchedFrom !== null && !checking && <p className="small muted signin-picker">{ui('sign-in.picker').text.trim()}</p>}
             {error && <p className="small error">Sign-in failed: {error}</p>}
             {DEV_TOOLS && (
               <div className="signin-skip">
