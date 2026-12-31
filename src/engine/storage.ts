@@ -238,6 +238,24 @@ export function saveSignedOut(uid: string, state: SavedState | null): void {
   }
 }
 
+/** An account's choice about streak emails that may not have reached it yet (see Cloud.setStreakEmails). By account, like SIGNED_OUT_KEY. */
+const STREAK_EMAILS_KEY = 'hebrew.streakEmails:';
+
+/** The choice about streak emails this device still has to save to an account, or null. */
+export function loadStreakEmailsChoice(uid: string): boolean | null {
+  const saved = getItem(STREAK_EMAILS_KEY + uid);
+  return saved === null ? null : saved === 'on';
+}
+
+export function saveStreakEmailsChoice(uid: string, on: boolean | null): void {
+  try {
+    if (on === null) localStorage.removeItem(STREAK_EMAILS_KEY + uid);
+    else localStorage.setItem(STREAK_EMAILS_KEY + uid, on ? 'on' : 'off');
+  } catch {
+    // Storage unavailable; it still saves unless the page closes first.
+  }
+}
+
 /**
  * Section ID → shown (true) or hidden (false), for the sections the learner
  * set by hand against what the outline would do on its own (sectionShown in

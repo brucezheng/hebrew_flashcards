@@ -19,6 +19,8 @@ const fake = vi.hoisted(() => {
     /** While set, writes are queued and never finish. */
     offline: false,
     queued: [] as { path: string; data: Record<string, unknown> }[],
+    /** A document whose writes are refused. */
+    refused: null as string | null,
     /** While set, the session log never loads. */
     sessionsHeld: false,
     /** While set, Firebase can't sign out. */
@@ -91,6 +93,7 @@ vi.mock('firebase/firestore', () => ({
       fake.state.queued.push({ path, data });
       return new Promise(() => {});
     }
+    if (path === fake.state.refused) return Promise.reject(Object.assign(new Error(), { code: 'permission-denied' }));
     if (!path.includes('/sessions/')) fake.state.docs.set(path, fake.merge({ ...(fake.state.docs.get(path) ?? {}) }, data));
     return Promise.resolve();
   },
@@ -174,7 +177,7 @@ describe('signing out', () => {
     vi.stubEnv('VITE_FIREBASE_APP_ID', 'a');
     storage = fakeStorage();
     Object.assign(globalThis, { localStorage: storage, document: { addEventListener: () => {}, visibilityState: 'visible' } });
-    Object.assign(fake.state, { onAuth: [], currentUser: null, offline: false, queued: [], sessionsHeld: false, stuck: false, docs: new Map() });
+    Object.assign(fake.state, { onAuth: [], currentUser: null, offline: false, queued: [], refused: null, sessionsHeld: false, stuck: false, docs: new Map() });
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -316,6 +319,37 @@ describe('signing out', () => {
     cloud.setStreakEmails(true);
     await settle();
     expect(fake.state.docs.get('users/alice/emails/streak')).toMatchObject({ on: true });
+  });
+
+  it('keeps a choice about streak emails made offline until the account has it', async () => {
+    const cloud = await startCloud(alice);
+    fake.state.offline = true;
+    cloud.setStreakEmails(false);
+    await settle();
+    // The page closes, and Firestore's queue goes with it.
+    fake.state.queued = [];
+    fake.state.offline = false;
+    fake.state.onAuth = [];
+    const reopened = await startCloud(alice);
+    expect(reopened.getStreakEmails()).toBe(false);
+    expect(fake.state.docs.get('users/alice/emails/streak')).toMatchObject({ on: false });
+    // Saved, so a later choice on another device isn't undone here.
+    fake.state.docs.set('users/alice/emails/streak', { on: true });
+    fake.state.onAuth = [];
+    expect((await startCloud(alice)).getStreakEmails()).toBe(true);
+  });
+
+  it('leaves a sync error on show when streak emails are turned off', async () => {
+    const cloud = await startCloud(alice);
+    fake.state.refused = 'users/alice';
+    local = { ...local, lessons: { welcome: { completedAt: 1 } } };
+    cloud.schedulePush();
+    await new Promise((r) => setTimeout(r, 900));
+    expect(cloud.status.state).toBe('error');
+    cloud.setStreakEmails(false);
+    await settle();
+    expect(fake.state.docs.get('users/alice/emails/streak')).toMatchObject({ on: false });
+    expect(cloud.status.state).toBe('error');
   });
 
   it("takes Vocab out of the account for the dev tools' Start over", async () => {
