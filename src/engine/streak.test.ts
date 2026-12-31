@@ -52,6 +52,20 @@ describe('deriveStreak', () => {
     expect(deriveStreak(rounds({ '2026-11-01': 3, '2026-12-01': 3 }), '2026-12-01')).toMatchObject({ length: 1, level: STEADY });
   });
 
+  it('starts over at day 1 when the first thing finished comes the day after embers', () => {
+    // Steady for three days, then two rest days (weak, embers): the fire goes out overnight, so finishing one on the third day starts a new streak.
+    const back = { ...run, ...rounds({ '2026-12-06': 1 }) };
+    expect(deriveStreak(back, '2026-12-06')).toMatchObject({ length: 1, level: WEAK, startedToday: true });
+    expect(deriveStreak({ ...run, ...rounds({ '2026-12-06': 3 }) }, '2026-12-06')).toMatchObject({ length: 1, level: STEADY, startedToday: true });
+    expect(deriveStreak(back, '2026-12-07')).toMatchObject({ length: 1, level: EMBERS });
+    expect(streakStart(streakDays(back, '2026-12-06'))).toBe('2026-12-06');
+    expect(longestStreak(streakDays(back, '2026-12-06'))).toBe(3);
+  });
+
+  it('keeps the streak when something is finished on the embers day itself', () => {
+    expect(deriveStreak({ ...run, ...rounds({ '2026-12-05': 1 }) }, '2026-12-05')).toMatchObject({ length: 3, level: WEAK, startedToday: false });
+  });
+
   it('is 0 with nothing practiced', () => {
     expect(deriveStreak({}, '2026-12-05')).toMatchObject({ length: 0, level: OUT, practicedToday: false, sessionsToday: 0 });
     expect(deriveStreak({ '2026-12-04': { lessons: 0, rounds: 0 } }, '2026-12-04').length).toBe(0);
