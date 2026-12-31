@@ -292,6 +292,26 @@ describe('signing out', () => {
     expect(storage.getItem('hebrew-flashcards:owner')).toBe('bob');
   });
 
+  it('clears a tab opened just before the account changed in another', async () => {
+    const cloud = await startCloud(alice, finished('welcome'));
+    vi.resetModules();
+    const { Cloud } = await import('./cloud');
+    const late = new Cloud(); // it has Alice's progress, but Firebase is still loading
+    const tab = { local: finished('welcome') };
+    await cloud.signOut();
+    await signIn(bob);
+    expect(late.ownsDevice()).toBe(false);
+    await late.start({
+      getLocal: () => tab.local,
+      applyRemote: (remote) => (tab.local = mergeRemote(tab.local, remote)),
+      replaceLocal: (state) => (tab.local = state),
+    });
+    await settle();
+    expect(tab.local.lessons).toEqual({});
+    expect(late.ownsDevice()).toBe(true);
+    expect(fake.state.docs.get('users/bob')?.lessons).toBeUndefined();
+  });
+
   it('never shows the cleared progress as a signed-in account, which the app would take for a new learner', async () => {
     const cloud = await startCloud(alice, finished('welcome'));
     const seen: boolean[] = [];
@@ -349,7 +369,12 @@ describe('signing out', () => {
     const cloud = await startCloud(null);
     fake.state.offline = true;
     await signIn(alice);
-    expect(cloud.status.state).toBe('connecting');
+    expect(cloud.status.state).toBe('unreachable');
+    fake.state.offline = false;
+    cloud.retry();
+    await settle();
+    expect(cloud.status.state).toBe('synced');
+    expect(local.lessons).toEqual({ bet: { completedAt: 1 } });
   });
 
   it("keeps unsynced progress for its account even when the browser can't store it", async () => {
