@@ -14,7 +14,7 @@ import { vocabNext } from './next';
 import { clock, collect, companyFor, dueWords, EMPTY, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocab, readingFor, READS_AFTER, reviewed, STICKY, WAIT_DAYS, whenDue, type VocabState } from './store';
 import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
-import { creditsAt } from './Video';
+import { placeAt, timeIn } from './Video';
 import { verseWordAt } from '../audio/verseTimes';
 import { choiceById, formsInVerse, LESSONS, lessonFor, nextLesson, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { VOCAB_WORDS } from '../data/vocabWords';
@@ -77,17 +77,17 @@ describe('vocab: words', () => {
   });
 
   it("knows when a video is in its closing credits, from the player's time", () => {
-    const at = (seconds: number) => JSON.stringify({ context: 'player.js', event: 'timeupdate', value: { seconds, duration: 187.8 } });
-    expect(creditsAt(at(149), 149.5)).toBe(false);
-    expect(creditsAt(at(149.5), 149.5)).toBe(true);
-    expect(creditsAt(at(180), 149.5)).toBe(true);
-    // Seeking back out of them takes the button away again.
-    expect(creditsAt(at(20), 149.5)).toBe(false);
-    expect(creditsAt(at(180), undefined)).toBeUndefined();
-    expect(creditsAt('{"event":"timeupdate"}', 149.5)).toBeUndefined();
-    expect(creditsAt('not json', 149.5)).toBeUndefined();
-    // Credits start inside the video.
-    for (const { video } of LESSONS) if (video?.credits !== undefined) expect(video.credits).toBeGreaterThan(0);
+    const message = (seconds: number) => JSON.stringify({ context: 'player.js', event: 'timeupdate', value: { seconds, duration: 187.8 } });
+    const at = (seconds: number, credits?: number) => placeAt(timeIn(message(seconds))!, credits);
+    expect(at(149, 149.5)).toBe('video');
+    expect(at(149.5, 149.5)).toBe('credits');
+    expect(at(180, 149.5)).toBe('credits');
+    // Nothing's left to skip at the end, which is where skipping them goes.
+    expect(at(187.8, 149.5)).toBe('end');
+    // Only its "ended" event ends a video with no credits.
+    expect(at(187.8)).toBe('video');
+    expect(timeIn('{"event":"timeupdate"}')).toBeUndefined();
+    expect(timeIn('not json')).toBeUndefined();
   });
 
   it('offers the lesson on a word just collected, then the first one not learned', () => {

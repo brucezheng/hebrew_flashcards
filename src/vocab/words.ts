@@ -254,7 +254,7 @@ export interface LessonVideo {
   /**
    * Seconds in where its closing credits start, for a video that has them (the
    * one-minute word videos end on a verse instead): from there it counts as
-   * watched, and a "Skip credits" button under it goes on to the word.
+   * watched, and a "Skip credits" button under it jumps to its last frame.
    */
   credits?: number;
 }
