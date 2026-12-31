@@ -60,7 +60,7 @@ describe('sendDueReminders', () => {
     const { sent, claimed, log } = await run({ a: { email: 'a@example.com', streak: 12 }, b: { email: 'b@example.com', streak: null }, x: { email: 'x@example.com', streak: 3 } }, { dryRun: true });
     expect(sent).toEqual([]);
     expect(claimed).toEqual([]);
-    expect(log).toContain('Would email a***@*** about a 12 day streak.');
+    expect(log).toContain('Would email a***@*** about a fire that has burned for 12 days.');
     expect(log).toContain('3 due: 1 would be sent, 1 practiced since or already sent, 1 not on the testers list');
     expect(log).not.toContain('example.com');
   });

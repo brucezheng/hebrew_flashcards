@@ -50,7 +50,7 @@ export async function sendDueReminders({ store, send, testers, url, now, dryRun 
         notNeeded++;
         continue;
       }
-      if (dryRun) log(`Would email ${masked(email)} about a ${days} day streak.`);
+      if (dryRun) log(`Would email ${masked(email)} about a fire that has burned for ${days} ${days === 1 ? 'day' : 'days'}.`);
       else await send(email, reminderEmail({ days, url }));
       sent++;
     } catch (e) {

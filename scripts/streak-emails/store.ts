@@ -10,7 +10,7 @@ export interface Store {
   due(from: number, to: number): Promise<string[]>;
   /** The account's email address, if it has one. */
   emailOf(uid: string): Promise<string | null>;
-  /** The length of the streak at risk, or null if they don't need the reminder: what claim returns, with nothing marked as sent. */
+  /** How many days their fire has burned, or null if they don't need the reminder: what claim returns, with nothing marked as sent. */
   atRisk(uid: string): Promise<number | null>;
   /**
    * Look again at whether the account still needs its reminder, right before
