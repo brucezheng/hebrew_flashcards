@@ -6,7 +6,7 @@ const url = 'https://app.example';
 
 describe('reminderEmail', () => {
   it('says how long the fire has burned, in both versions', () => {
-    for (const [days, said] of [[1, 'for 1 day,'], [12, 'for 12 days,']] as const) {
+    for (const [days, said] of [[1, 'for 1 day.'], [12, 'for 12 days.']] as const) {
       const { html, text } = reminderEmail({ days, url });
       expect(html).toContain(said);
       expect(text).toContain(said);

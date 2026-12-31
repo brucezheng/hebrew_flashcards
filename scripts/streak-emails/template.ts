@@ -1,5 +1,6 @@
-// The streak reminder email: two words of Hebrew about the altar's fire, which
-// "shall not go out", over the learner's own fire, down to embers.
+// The streak reminder email: that the streak is about to end, two words of Hebrew
+// about the altar's fire, which "shall not go out", and the learner's own fire,
+// down to embers.
 //
 // Email apps read far less HTML than browsers do, so this keeps to what they all
 // show: tables, styles on each element, and PNG images (drawn by images.mjs).
@@ -26,18 +27,20 @@ const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 
 const SUBJECT = '“It shall not go out”';
 /** What inboxes show after the subject. */
-const PREVIEW = 'Two words of Hebrew for today, and a fire that’s down to embers.';
+const PREVIEW = 'Your streak is about to end! Do a lesson or practice tonight to keep your fire going.';
+const HEADER = 'Your streak is about to end!';
 const HEBREW = 'לֹא תִכְבֶּה';
 const TRANSLIT = 'lo tikhbe';
 const TRANSLATION = '“it shall not go out”';
-// The Hebrew is from 6:5, as Hebrew Bibles number it. The next verse says it again, but without the dagesh.
-const SOURCE = 'The altar’s fire, Leviticus 6:12 (6:5 in Hebrew)';
+// 6:5 in Hebrew Bibles. The next verse says it again, but without the dagesh.
+const SOURCE = 'Leviticus 6:12';
 const BUTTON = 'Keep your fire going';
-const WHY = 'Learn Biblical Hebrew sends this when your streak is about to go out.';
+const WHY = 'Learn Biblical Hebrew sends this when your streak is about to end.';
 
 export function reminderEmail({ days, url, unsubscribe, settings }: ReminderDetails): Email {
   const image = (file: string) => new URL(`/images/email/${file}`, url).href;
-  const body = `Your own fire has burned for ${days} ${days === 1 ? 'day' : 'days'}, and it’s down to embers. Any lesson or practice today keeps it going.`;
+  const burned = `Your fire has burned for ${days} ${days === 1 ? 'day' : 'days'}.`;
+  const tonight = 'Tonight it will extinguish unless you do a lesson or practice.';
   const links = [
     { label: 'Unsubscribe', href: unsubscribe },
     { label: 'Reminder settings', href: settings },
@@ -65,11 +68,12 @@ export function reminderEmail({ days, url, unsubscribe, settings }: ReminderDeta
         <td align="center" style="padding: 28px 24px 36px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 520px;">${[
             row(0, 'font-size: 16px; line-height: 24px; font-weight: 600; color: #cfc3b4;', `<span lang="he" dir="rtl" style="font-family: 'Noto Serif Hebrew', 'Times New Roman', serif; font-size: 19px; font-weight: 400; color: #e3a47e;">עִבְרִית</span>&nbsp; Learn Biblical Hebrew`),
-            row(36, 'font-size: 48px; line-height: 1.3; color: #ffd9a8;', `<h1 lang="he" dir="rtl" style="margin: 0; font-size: 48px; line-height: 1.3; font-weight: 400;"><img src="${image('lo-tikhbe.png')}" width="300" height="110" alt="${HEBREW}" style="display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; border: 0;"></h1>`),
-            row(6, 'font-size: 20px; line-height: 28px; color: #f1e9de;', `<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 18px; color: #e3a47e;">${TRANSLIT}</span>&nbsp; ${TRANSLATION}`),
-            row(8, 'font-size: 14px; line-height: 21px; color: #b3a698;', SOURCE),
+            row(32, 'color: #ffffff;', `<h1 style="margin: 0; font-size: 38px; line-height: 44px; font-weight: 700;">${HEADER}</h1>`),
+            row(22, 'font-size: 40px; line-height: 1.3; color: #ffd9a8;', `<div lang="he" dir="rtl"><img src="${image('lo-tikhbe.png')}" width="220" height="81" alt="${HEBREW}" style="display: block; width: 100%; max-width: 220px; height: auto; margin: 0 auto; border: 0;"></div>`),
+            row(4, 'font-size: 18px; line-height: 26px; color: #f1e9de;', `<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; color: #e3a47e;">${TRANSLIT}</span>&nbsp; ${TRANSLATION}`),
+            row(4, 'font-size: 14px; line-height: 21px; color: #b3a698;', SOURCE),
             row(8, 'font-size: 14px; line-height: 21px; color: #b3a698;', `<img src="${image('lamp-embers.png')}" width="270" height="248" alt="An oil lamp, down to its embers" style="display: block; width: 100%; max-width: 270px; height: auto; margin: 0 auto; border: 0;">`),
-            row(10, 'font-size: 18px; line-height: 27px; color: #f1e9de;', `<div style="max-width: 400px;">${body}</div>`),
+            row(10, 'font-size: 18px; line-height: 27px; color: #f1e9de;', `<div style="max-width: 400px;"><strong>${burned}</strong><br>${tonight}</div>`),
             row(24, '', `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#f47a35" style="border-radius: 8px;"><a href="${url}" style="display: block; padding: 14px 56px; font-family: ${FONT}; font-size: 17px; line-height: 24px; font-weight: 700; color: #1c110a; text-decoration: none;">${BUTTON}</a></td></tr></table>`),
             row(44, 'font-size: 13px; line-height: 21px; color: #b3a698;', [WHY, links.map((l) => `<a href="${l.href}" style="color: #cfc3b4;">${l.label}</a>`).join(' &nbsp;·&nbsp; ')].filter(Boolean).join('<br>')),
           ].join('')}
@@ -81,6 +85,6 @@ export function reminderEmail({ days, url, unsubscribe, settings }: ReminderDeta
 </html>
 `;
 
-  const text = [`${HEBREW}\n${TRANSLIT} ${TRANSLATION}\n${SOURCE}`, body, `${BUTTON}: ${url}`, [WHY, ...links.map((l) => `${l.label}: ${l.href}`)].join('\n')].join('\n\n') + '\n';
+  const text = [HEADER, `${HEBREW}\n${TRANSLIT} ${TRANSLATION}\n${SOURCE}`, `${burned}\n${tonight}`, `${BUTTON}: ${url}`, [WHY, ...links.map((l) => `${l.label}: ${l.href}`)].join('\n')].join('\n\n') + '\n';
   return { subject: SUBJECT, html, text };
 }
