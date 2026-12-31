@@ -4,16 +4,22 @@
 // newer record has every round the older one has).
 // A lesson finished on either side counts as finished, the higher onboarding
 // version wins, and the session logs merge into one (see mergeSessions).
+// Vocab (`vocab`): a word's record with more reviews wins, or the newer
+// of two with as many; a word collected or a verse day done on either side counts
+// on both, from the first time.
 
 import {
   DEFAULT_SETTINGS,
+  parseVocabProgress,
   type LessonProgress,
   type OnboardingRecord,
   type PracticeProgress,
   type PracticeRecord,
   type SavedState,
   type Settings,
+  type VocabProgress,
 } from './storage';
+import type { CardState } from './srs';
 import { legacySessions, mergeSessions, missingSessions, type SessionLog } from './sessions';
 import { parseStreak, type StreakRecord } from './streak';
 import { parseReadingTotals } from './words';
@@ -36,6 +42,47 @@ export interface RemoteState {
   streak?: StreakRecord;
   /** The session log, from users/{uid}/sessions (not the user document). Absent until it has loaded. */
   sessions?: SessionLog;
+  /** Absent until something in Vocab has been synced. In changes to write, only the entries that changed. */
+  vocab?: Partial<VocabProgress>;
+}
+
+const cardStamp = (c: CardState) => c.updatedAt ?? 0;
+
+/**
+ * The entries of `from` that `into` lacks, or (with `better`) has one to
+ * replace; null when there are none.
+ */
+function missing<T>(from: Record<string, T> | undefined, into: Record<string, T> | undefined, better?: (a: T, b: T) => boolean): Record<string, T> | null {
+  let out: Record<string, T> | null = null;
+  for (const [id, v] of Object.entries(from ?? {})) {
+    const have = into?.[id];
+    if (have === undefined || better?.(v, have)) (out ??= {})[id] = v;
+  }
+  return out;
+}
+
+/** The record reviewed more, or the newer of two reviewed as often: a word learned again on a device that hadn't synced doesn't undo its reviews. */
+const furtherCard = (a: CardState, b: CardState) => (a.reps === b.reps ? cardStamp(a) > cardStamp(b) : a.reps > b.reps);
+const earlier = (a: { at: number }, b: { at: number }) => a.at < b.at;
+
+/** The parts of vocab `from` has that belong in `into`: only those entries, or null if there are none. */
+function vocabChanges(from: Partial<VocabProgress> | undefined, into: Partial<VocabProgress> | undefined): Partial<VocabProgress> | null {
+  const words = missing(from?.words, into?.words, furtherCard);
+  // The first time on any device is kept, so they all agree on when it was.
+  const collected = missing(from?.collected, into?.collected, earlier);
+  const verseDays = missing(from?.verseDays, into?.verseDays, earlier);
+  if (!words && !collected && !verseDays) return null;
+  return { ...(words && { words }), ...(collected && { collected }), ...(verseDays && { verseDays }) };
+}
+
+/** `into` with `changes` (from vocabChanges) added. */
+export function withVocab<T extends Partial<VocabProgress>>(into: T, changes: Partial<VocabProgress>): T {
+  return {
+    ...into,
+    words: { ...into.words, ...changes.words },
+    collected: { ...into.collected, ...changes.collected },
+    verseDays: { ...into.verseDays, ...changes.verseDays },
+  };
 }
 
 const stamp = (s: PracticeRecord | undefined) => s?.updatedAt ?? 0;
@@ -63,8 +110,10 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
   const remoteSettingsNewer = !!remote.settings && (remote.settingsUpdatedAt ?? 0) > local.settingsUpdatedAt;
   const sessions = mergeSessions(mergeSessions(local.sessions, remote.sessions ?? {}), legacySessions(remote.streak ?? null));
   const sessionsChanged = sessions !== local.sessions;
-  if (!lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer && !sessionsChanged) return local;
+  const vocab = vocabChanges(remote.vocab, local.vocab);
+  if (!lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer && !sessionsChanged && !vocab) return local;
   return {
+    vocab: vocab ? withVocab(local.vocab, vocab) : local.vocab,
     onboarding: remoteOnboardingNewer ? remote.onboarding! : local.onboarding,
     lessons: lessons ?? local.lessons,
     practice: practice ?? local.practice,
@@ -82,7 +131,8 @@ export function mergeSaved(local: SavedState, other: SavedState): SavedState {
 
 /** Whether there's any progress here at all (settings left alone count as none). */
 export function hasProgress(state: SavedState): boolean {
-  return [state.lessons, state.practice, state.sessions].some((m) => Object.keys(m).length > 0) || !!state.onboarding || state.settingsUpdatedAt > 0;
+  const maps = [state.lessons, state.practice, state.sessions, state.vocab.words, state.vocab.collected, state.vocab.verseDays];
+  return maps.some((m) => Object.keys(m).length > 0) || !!state.onboarding || state.settingsUpdatedAt > 0;
 }
 
 /** The local changes the remote user document doesn't have yet, or null if there are none. Sessions go elsewhere: see sessionChanges. */
@@ -105,8 +155,10 @@ export function localChanges(local: SavedState, remote: RemoteState): RemoteStat
   }
   const onboardingNewer = !!local.onboarding && local.onboarding.version > (remote.onboarding?.version ?? 0);
   const settingsNewer = local.settingsUpdatedAt > (remote.settingsUpdatedAt ?? 0);
-  if (!anyLessons && !anyPractice && !onboardingNewer && !settingsNewer) return null;
+  const vocab = vocabChanges(local.vocab, remote.vocab);
+  if (!anyLessons && !anyPractice && !onboardingNewer && !settingsNewer && !vocab) return null;
   const changes: RemoteState = {};
+  if (vocab) changes.vocab = vocab;
   if (anyLessons) changes.lessons = lessons;
   if (anyPractice) changes.practice = practice;
   if (onboardingNewer) changes.onboarding = local.onboarding!;
@@ -164,5 +216,6 @@ export function parseRemote(data: unknown): RemoteState {
   }
   const streak = parseStreak(d.streak);
   if (streak) out.streak = streak;
+  if (d.vocab !== undefined) out.vocab = parseVocabProgress(d.vocab);
   return out;
 }

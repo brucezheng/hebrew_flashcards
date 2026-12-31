@@ -9,6 +9,7 @@ type AuthUser = { uid: string; displayName: string | null; email: string | null 
 
 /** The stand-in Firebase: who's signed in, each account's user document, and writes that can be held back (as when offline). */
 const fake = vi.hoisted(() => {
+  const DELETE = 'delete-field';
   const state = {
     /** Each tab's. */
     onAuth: [] as ((u: AuthUser | null) => void)[],
@@ -26,6 +27,10 @@ const fake = vi.hoisted(() => {
   const merge = (into: Record<string, unknown>, data: Record<string, unknown>) => {
     for (const [k, v] of Object.entries(data)) {
       const old = into[k];
+      if (v === DELETE) {
+        delete into[k];
+        continue;
+      }
       into[k] = v && typeof v === 'object' && old && typeof old === 'object' ? merge({ ...(old as object) } as Record<string, unknown>, v as Record<string, unknown>) : v;
     }
     return into;
@@ -37,7 +42,7 @@ const fake = vi.hoisted(() => {
     const data = queued.length > 0 ? queued.reduce((d, w) => merge(d, w.data), { ...doc }) : doc;
     return { data: () => data, metadata: { hasPendingWrites: queued.length > 0, fromCache: state.offline }, forEach: () => {} };
   };
-  return { state, snapshot, merge };
+  return { state, snapshot, merge, DELETE };
 });
 
 vi.mock('firebase/app', () => ({ initializeApp: () => ({}) }));
@@ -69,6 +74,7 @@ vi.mock('firebase/firestore', () => ({
   doc: (_: unknown, ...path: string[]) => path.join('/'),
   collection: (_: unknown, ...path: string[]) => path.join('/'),
   serverTimestamp: () => 'now',
+  deleteField: () => fake.DELETE,
   onSnapshot: (path: string, ...rest: unknown[]) => {
     const next = rest.find((r) => typeof r === 'function') as (snap: unknown) => void;
     let listening = !(fake.state.sessionsHeld && path.endsWith('/sessions'));
@@ -229,6 +235,38 @@ describe('signing out', () => {
     await cloud.signOut();
     await signIn(alice);
     expect(local.lessons).toEqual({ welcome: { completedAt: 1 } });
+  });
+
+  it("syncs Vocab's words and verse days, and clears them with the rest on signing out", async () => {
+    const card = { box: 1, due: 2, reps: 1, lapses: 0, updatedAt: 1 };
+    const vocab = { words: { or: card }, collected: { elohim: { at: 1 } }, verseDays: { 1: { at: 1, on: '2026-12-01' } } };
+    const cloud = await startCloud(alice, { ...emptyState(), vocab });
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ vocab });
+    await cloud.signOut();
+    expect(local.vocab).toEqual({ words: {}, collected: {}, verseDays: {} });
+    await signIn(alice);
+    expect(local.vocab).toEqual(vocab);
+  });
+
+  it("takes Vocab out of the account for the dev tools' Start over", async () => {
+    const vocab = { words: {}, collected: { elohim: { at: 1 } }, verseDays: {} };
+    const cloud = await startCloud(alice, { ...emptyState(), vocab, lessons: { welcome: { completedAt: 1 } } });
+    expect(cloud.resetVocab()).toBe(true);
+    local = { ...local, vocab: emptyState().vocab };
+    cloud.schedulePush();
+    await new Promise((r) => setTimeout(r, 900));
+    expect(fake.state.docs.get('users/alice')?.vocab).toBeUndefined();
+    expect(fake.state.docs.get('users/alice')?.lessons).toEqual({ welcome: { completedAt: 1 } });
+  });
+
+  it("doesn't start Vocab over before the account has loaded, as it would only come back", async () => {
+    const cloud = await startCloud(null);
+    expect(cloud.resetVocab()).toBe(true); // nobody signed in: only this device's to clear
+    fake.state.currentUser = alice;
+    fake.state.onAuth[0](alice);
+    expect(cloud.resetVocab()).toBe(false);
+    await settle();
+    expect(cloud.resetVocab()).toBe(true);
   });
 
   it("clears the account's progress from every open tab, whichever tab the next account signs in from", async () => {

@@ -8,7 +8,7 @@ import { PHRASE_VERSES } from '../data/phrases';
 import { buildPhrases, MAQAF, type EnglishPart } from '../engine/phraseReading';
 import { shuffle } from '../engine/srs';
 import type { WordItem } from '../engine/words';
-import type { Reading, VocabState } from './store';
+import { toLearn, type Reading, type VocabState } from './store';
 
 export interface VerseWord {
   hebrew: string;
@@ -388,7 +388,8 @@ export const lessonFor = (id: string): WordLesson | undefined => LESSONS.find((l
  * learned, the first again.
  */
 export function nextLesson(state: VocabState): WordLesson {
-  return LESSONS.find((l) => state.collected.includes(l.word.id)) ?? LESSONS.find((l) => !state.words[l.word.id]) ?? LESSONS[0];
+  const collected = toLearn(state);
+  return LESSONS.find((l) => collected.includes(l.word.id)) ?? LESSONS.find((l) => !state.words[l.word.id]) ?? LESSONS[0];
 }
 
 /** The words that can be learned and reviewed. */
