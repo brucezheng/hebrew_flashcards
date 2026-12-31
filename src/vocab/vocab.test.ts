@@ -19,7 +19,7 @@ import { placeAt, timeIn } from './Video';
 import { verseWordAt } from '../audio/verseTimes';
 import { choiceById, formsInVerse, LESSONS, lessonFor, nextLesson, OTHER_WORDS, REVIEW_CHOICES, reviewQuestions, verseText, wordById, WORDS } from './words';
 import { VOCAB_WORDS } from '../data/vocabWords';
-import { dayVerse, DAY_ONE, RECORDING_START_MS, sayLine, stopAt, verseLabel, answers } from './dayVerse';
+import { dayVerse, DAY_ONE, RECORDING_START_MS, sayLine, stopAt, VERSE_CHOICES, verseChoices, verseLabel } from './dayVerse';
 import { DAYS, READY_DAYS, todaysVerse } from './days';
 import { speaker } from '../audio/speaker';
 import verseTimes from '../data/verseTimes.json';
@@ -352,6 +352,17 @@ describe('vocab: verse of the day', () => {
       expect(heard.at(-1)).toBeNull();
     });
 
+    it('stops when asked to while the words go by with no sound', async () => {
+      const heard: (number | null)[] = [];
+      vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
+      vi.spyOn(speaker, 'speakTimed').mockImplementation((_, __, onFileFail) => onFileFail!());
+      sayLine(line, whole, (i) => heard.push(i));
+      await vi.advanceTimersByTimeAsync(800);
+      speaker.stop();
+      await vi.runAllTimersAsync();
+      expect(heard).toEqual([0, 1, null]);
+    });
+
     it('leaves a recording that has started to play on', async () => {
       vi.spyOn(speaker, 'hasFile').mockReturnValue(true);
       vi.spyOn(speaker, 'speakTimed').mockImplementation((_, onTime) => onTime(0.2));
@@ -374,6 +385,18 @@ describe('vocab: verse of the day', () => {
       sayLine(line, whole, (i) => heard.push(i));
       expect(heard).toEqual([0, last, null]);
     });
+  });
+
+  it("asks for its word from four of the verse's, no two the same", () => {
+    const translits = line.words.map((w) => w.item.translit);
+    for (let chosen = 0; chosen < translits.length; chosen++) {
+      const choices = verseChoices(translits, chosen);
+      expect(choices).toHaveLength(VERSE_CHOICES);
+      expect(choices.map((c) => c.i)).toContain(chosen);
+      expect(new Set(choices.map((c) => c.translit)).size).toBe(VERSE_CHOICES);
+    }
+    // A verse with fewer words than that has them all.
+    expect(verseChoices(['a', 'b', 'a'], 2).map((c) => c.i).sort()).toEqual([1, 2]);
   });
 
   it("teaches a word that's in it and has a word lesson", () => {
@@ -437,17 +460,6 @@ describe('verse of the day: the days', () => {
   it('says which day it is with dev tools only', () => {
     expect(verseLabel(3, true)).toBe('Verse of the day · Day 3');
     expect(verseLabel(3, false)).toBe('Verse of the day');
-  });
-
-  it.each(DAYS)("asks about day $day's word among at most six answers, each there once", (d) => {
-    const word = wordById(d.word)!;
-    const words = dayVerse(d).line.words;
-    const chosen = words.findIndex((w) => nfc(w.item.word) === nfc(d.form ?? word.hebrew));
-    const options = answers(words.map((w) => w.item.translit), chosen, word.translit);
-    expect(options.length).toBeGreaterThan(3);
-    expect(options.length).toBeLessThanOrEqual(6);
-    expect(options.filter((o) => o.i === chosen)).toEqual([{ i: chosen, translit: word.translit }]);
-    expect(new Set(options.map((o) => o.translit)).size).toBe(options.length);
   });
 
   const now = new Date(2026, 11, 3, 10).getTime();

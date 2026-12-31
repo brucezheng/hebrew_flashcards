@@ -33,22 +33,6 @@ export { DAY_ONE, type DayVerse } from './days';
 export const verseLabel = (day: number, devTools = DEV_TOOLS): string =>
   vocabCopy('vocab', devTools ? 'next-verse-day' : 'next-verse').text.trim().replace('{n}', String(day));
 
-/** How many answers the question about the day's word has, at most. */
-const ANSWERS = 6;
-
-/**
- * The question about the day's word: its transliteration, among some of the verse's other words' (`i` is each one's
- * place in the verse). The day's word is there as itself (`or`), not as the verse spells it (`ve'or`).
- */
-export function answers(translits: string[], chosen: number, translit: string): { i: number; translit: string }[] {
-  const others = new Map<string, number>();
-  translits.forEach((t, i) => {
-    if (i !== chosen && t !== translit && !others.has(t)) others.set(t, i);
-  });
-  const picked = shuffle([...others]).slice(0, ANSWERS - 1);
-  return shuffle([{ i: chosen, translit }, ...picked.map(([t, i]) => ({ i, translit: t }))]);
-}
-
 /** The lesson whose verses Genesis 1's days are. */
 const READING_LESSON = 'reading-genesis-1';
 
@@ -82,6 +66,19 @@ export function dayVerse(day: DayVerse): { line: Phrase; whole: Phrase } {
   const verse = readingVerses().find((v) => v.ref === day.ref);
   if (!verse) throw new Error(`No verse ${day.ref} in ${READING_LESSON} or src/data/dayVerses.ts`);
   return { line: day.part === 'first-half' ? verse.halves[0] : verse.verse, whole: verse.verse };
+}
+
+/** How many of the verse's words the question about the day's word has to pick from. */
+export const VERSE_CHOICES = 4;
+
+/**
+ * The question's choices, in an order of their own: the day's word (`chosen`) and
+ * others from the verse, by their transliterations (`translits`), no two the same.
+ */
+export function verseChoices(translits: string[], chosen: number, random: () => number = Math.random): { i: number; translit: string }[] {
+  const all = translits.map((translit, i) => ({ i, translit }));
+  const others = all.filter((o, k) => o.translit !== translits[chosen] && translits.indexOf(o.translit) === k);
+  return shuffle([all[chosen], ...shuffle(others, random).slice(0, VERSE_CHOICES - 1)], random);
 }
 
 /** By verse as written (NFC): the second each word starts. */
@@ -165,13 +162,9 @@ export function sayLine(line: Phrase, whole: Phrase, onWord: (index: number | nu
   );
 }
 
-/** The words go by on their own, with no sound, a word every SILENT_GAP_MS. */
+/** The words go by on their own, with no sound, a word every SILENT_GAP_MS. Stopped like any other play (speaker.stop). */
 function sayQuietly(line: Phrase, onWord: (index: number | null) => void): void {
-  const step = (i: number) => {
-    onWord(i < line.words.length ? i : null);
-    if (i < line.words.length) setTimeout(() => step(i + 1), SILENT_GAP_MS);
-  };
-  step(0);
+  speaker.passBy(line.words.length, onWord, SILENT_GAP_MS);
 }
 
 function sayWords(line: Phrase, onWord: (index: number | null) => void): void {

@@ -48,7 +48,7 @@ import { englishOwners, MAQAF } from '../engine/phraseReading';
 import { RichText } from '../copy/Markdown';
 import { vocabCopy } from './copy';
 import { useTranslitShown } from './translit';
-import { answers, dayVerse, sayLine, type DayVerse } from './dayVerse';
+import { dayVerse, sayLine, verseChoices, type DayVerse } from './dayVerse';
 import { LevelPlant, VocabCard, WordRow } from './VocabCard';
 import { wordById, type LearnedWord } from './words';
 
@@ -87,10 +87,14 @@ interface Props {
    * (everything at once).
    */
   plays?: 1 | 2;
-  /** Day 1's takeover: no way out until it's done. Once locked, it stays so for this visit, through the fade at the end. */
+  /**
+   * Day 1's takeover: no way out until it's done. Finishing it here ends the
+   * takeover, and it stays shut through the fade at the end; ended any other way
+   * (the account turns out to have done it elsewhere), the × comes back.
+   */
   locked?: boolean;
-  /** Signed in during the takeover: the account, and a way to switch it, under Start. */
-  account?: { email: string; onSwitch: () => void };
+  /** Signed in during the takeover: the account, and a way to switch it, under Start. Resolves once it has, or couldn't. */
+  account?: { email: string; onSwitch: () => Promise<void> };
   /** The right pick: collect the day's word, to learn later on the words page. */
   onCollect: () => void;
   onClose: () => void;
@@ -115,7 +119,6 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   useSpeaker();
   const wasLocked = useRef(locked);
   if (locked) wasLocked.current = true;
-  const noExit = wasLocked.current;
   const { line, whole } = useMemo(() => dayVerse(day), [day]);
   const owners = useMemo(() => englishOwners(line), [line]);
   const word = wordById(day.word);
@@ -164,9 +167,10 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   /** Whether the plus has brought the day's word up. */
   const [sheet, setSheet] = useState(false);
   /**
-   * The question on the sheet: the verse's words to pick the day's word's transliteration from, in an order of their own.
+   * The question on the sheet: four of the verse's words to pick the day's word's transliteration from, in an order of
+   * their own. The day's word is there as itself (`or`), not as the verse spells it (`ve'or`), as that's the word on the sheet.
    */
-  const options = useMemo(() => (word ? answers(line.words.map((w) => w.item.translit), chosen, word.translit) : []), [line, chosen, word]);
+  const options = useMemo(() => (chosen < 0 || !word ? [] : verseChoices(line.words.map((w, i) => (i === chosen ? word.translit : w.item.translit)), chosen)), [line, chosen, word]);
   /** The words picked that weren't it, and whether it has been picked. */
   const [misses, setMisses] = useState<ReadonlySet<number>>(() => new Set());
   const [right, setRight] = useState(false);
@@ -184,6 +188,13 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   const [card, setCard] = useState(false);
   /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
   const [ending, setEnding] = useState<'no' | 'put-away' | 'fading' | 'gone'>('no');
+  const noExit = locked || (wasLocked.current && ending !== 'no');
+  /** "Not you?" pressed: signing out waits a moment for the last changes to save, and Start waits with it. */
+  const [leaving, setLeaving] = useState(false);
+  const notYou = () => {
+    setLeaving(true);
+    void account?.onSwitch().finally(() => setLeaving(false));
+  };
   const playing = saying !== null;
   /** Every word heard: the sun is filled in, and the next play is the one with the English. */
   const heardAll = heard.size === line.words.length;
@@ -311,7 +322,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   };
   /** What → does: whatever the main button on screen does. */
   const forward = () => {
-    if (ending !== 'no') return;
+    if (ending !== 'no' || leaving) return;
     if (opening === 'blank') setOpening('letters');
     else if (!ready) setOpening('ready');
     else if (card) finish();
@@ -424,7 +435,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
       {opening === 'blank' && (
         <div className="votd-start">
           <p className="votd-sound">{copy('sound')}</p>
-          <button type="button" className="votd-start-button" data-testid="votd-start" onClick={forward}>
+          <button type="button" className="votd-start-button" data-testid="votd-start" disabled={leaving} onClick={forward}>
             {copy('start')} <kbd>→</kbd>
           </button>
         </div>
@@ -433,8 +444,8 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
         <p className="votd-account" data-testid="votd-account">
           <span>{copy('signed-in-as').replaceAll('{email}', account.email)}</span>
           <span aria-hidden="true">·</span>
-          <button type="button" className="votd-not-you" data-testid="votd-not-you" onClick={account.onSwitch}>
-            {copy('not-you')}
+          <button type="button" className="votd-not-you" data-testid="votd-not-you" disabled={leaving} onClick={notYou}>
+            {copy(leaving ? 'signing-out' : 'not-you')}
           </button>
         </p>
       )}

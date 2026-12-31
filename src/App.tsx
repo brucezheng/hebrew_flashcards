@@ -18,7 +18,7 @@ import { Markdown } from './copy/Markdown';
 import { isTypingTarget } from './components/keys';
 import { StreakBadge } from './components/Streak';
 import { StreakPage } from './components/StreakPage';
-import { entryState, goBack, Link, RouterProvider, useRouter, whenSettled } from './router/router';
+import { entryState, goBack, Link, RouterProvider, useGoingBack, useRouter, whenSettled } from './router/router';
 import { resolveRoute, routePath, type Known, type Route } from './router/routes';
 import { courseLetters, vowels } from './data/alphabet';
 import { LOOK_ALIKES, course } from './data/course';
@@ -60,17 +60,19 @@ const DAY_ONE_SYNC_WAIT_MS = 5000;
  * Vocab's code failed to load (offline, say, before it was ever cached). Without
  * this the whole app would go blank, which day 1's takeover, with nowhere else to
  * go, would make for good: so it says so, and the takeover gives up for this visit.
+ * `quiet` shows nothing instead, for a part of a screen that can do without it.
  */
-class VocabFailed extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+class VocabFailed extends Component<{ onError?: () => void; quiet?: boolean; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   componentDidCatch() {
-    this.props.onError();
+    this.props.onError?.();
   }
   render() {
     if (!this.state.failed) return this.props.children;
+    if (this.props.quiet) return null;
     return (
       <div className="notice" role="status" data-testid="vocab-failed">
         <Markdown copy={ui('vocab.failed')} />
@@ -213,13 +215,17 @@ export function App() {
   // In dev tools builds (npm run dev, PR previews) it can be skipped; see DevChips.tsx.
   // Day 1 not done on this device holds it too, for a while: the account may have done it elsewhere.
   // Not past the account turning out unreachable, though: then day 1 is decided from this device, and can be done offline.
-  const [syncWaitOver, setSyncWaitOver] = useState(false);
+  const uid = signedIn ? cloudStatus.user.uid : null;
+  /** The account the wait ended for, until it signs out: the next to sign in gets a wait of its own. */
+  const [waitedFor, setWaitedFor] = useState<string | null>(null);
+  const syncWaitOver = uid !== null && waitedFor === uid;
   useEffect(() => {
+    if (uid === null) return setWaitedFor(null);
     if (!dayOnePending || !accountLoading) return;
-    if (cloudStatus.state === 'unreachable') return void setSyncWaitOver(true);
-    const timer = setTimeout(() => setSyncWaitOver(true), DAY_ONE_SYNC_WAIT_MS);
+    if (cloudStatus.state === 'unreachable') return setWaitedFor(uid);
+    const timer = setTimeout(() => setWaitedFor(uid), DAY_ONE_SYNC_WAIT_MS);
     return () => clearTimeout(timer);
-  }, [dayOnePending, accountLoading, cloudStatus.state]);
+  }, [uid, dayOnePending, accountLoading, cloudStatus.state]);
   const loadingSignIn = (onboardingPending || (dayOnePending && !syncWaitOver)) && accountLoading;
   const showSignIn = !signInSkipped && (cloudStatus.state === 'loading' || cloudStatus.state === 'signed-out' || loadingSignIn);
 
@@ -231,13 +237,15 @@ export function App() {
   const onDayOne = route.name === 'vocab' && route.screen === 'verse';
   /** In dev tools, a day of the verse opened by its number (/vocab/verse/2), to check it, gets past the takeover. */
   const checkingDay = !!VocabApp && route.name === 'vocab' && /^verse\/\d+$/.test(route.screen);
+  // Not while a Back is on its way, which would drop it: once that has landed, from there.
+  const goingBack = useGoingBack();
   useEffect(() => {
-    if (takeover && !onDayOne && !checkingDay) navigate({ name: 'vocab', screen: 'verse' }, { replace: true });
-  }, [takeover, onDayOne, checkingDay]);
+    if (takeover && !onDayOne && !checkingDay && !goingBack) navigate({ name: 'vocab', screen: 'verse' }, { replace: true });
+  }, [takeover, onDayOne, checkingDay, goingBack]);
   /** "Not you?" under day 1's Start: the account it's signed in to, and a way to switch. */
   const email = signedIn ? (cloudStatus.user.email ?? cloudStatus.user.name) : null;
   const takeoverProps = useMemo(
-    () => (takeover ? { account: email ? { email, onSwitch: () => void cloud.switchAccount() } : undefined } : undefined),
+    () => (takeover ? { account: email ? { email, onSwitch: () => cloud.switchAccount() } : undefined } : undefined),
     [takeover, email],
   );
   const vocabFailed = useCallback(() => {
@@ -435,9 +443,11 @@ export function App() {
               rounds={practice}
               verse={
                 VerseCard && (
-                  <Suspense>
-                    <VerseCard vocab={saved.vocab} />
-                  </Suspense>
+                  <VocabFailed quiet>
+                    <Suspense>
+                      <VerseCard vocab={saved.vocab} />
+                    </Suspense>
+                  </VocabFailed>
                 )
               }
               review={review && <VocabNextCard card={review} label={ui('title.vocab').text.trim()} testId="home-review" />}
