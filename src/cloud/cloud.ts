@@ -174,7 +174,7 @@ export class Cloud {
       await auth.signOut(authInstance);
     } catch (e) {
       this.flushed = false;
-      if (this.user) this.setStatus({ state: 'error', user: this.user, error: errorMessage(e) });
+      if (this.user) this.setStatus({ state: this.remote ? 'error' : 'unreachable', user: this.user, error: errorMessage(e) });
     }
   }
 
@@ -244,7 +244,6 @@ export class Cloud {
     this.turn++;
     this.inFlight = 0;
     this.flushed = false;
-    this.sessionsFailed = false;
     this.lastSynced = undefined;
     this.failed = false;
     if (this.holder && this.holder !== u?.uid) this.putAway(this.holder, keep);
@@ -253,15 +252,12 @@ export class Cloud {
       this.setStatus({ state: 'signed-out' });
       return;
     }
-    if (loadOwner() === u.uid) {
-      // Another tab signed in first, and may have brought back what was kept: take what it saved, not this tab's cleared progress.
-      if (!this.user) this.hooks!.replaceLocal(mergeSaved(this.hooks!.getLocal(), loadState()));
-    } else {
-      // With no owner, what's here is progress made signed out, and becomes this account's.
-      const kept = loadSignedOut(u.uid);
-      if (kept && this.replace(mergeSaved(this.hooks!.getLocal(), kept))) saveSignedOut(u.uid, null);
-      saveOwner(u.uid);
-    }
+    // Another tab signed in first, and may have brought back what was kept: take what it saved, not this tab's cleared progress.
+    if (loadOwner() === u.uid && !this.user) this.hooks!.replaceLocal(mergeSaved(this.hooks!.getLocal(), loadState()));
+    // With no owner, what's here is progress made signed out, and becomes this account's.
+    const kept = loadSignedOut(u.uid);
+    if (kept && this.replace(mergeSaved(this.hooks!.getLocal(), kept))) saveSignedOut(u.uid, null);
+    saveOwner(u.uid);
     this.holder = u.uid;
     const user = { uid: u.uid, name: u.displayName, email: u.email };
     this.user = user;
@@ -271,6 +267,7 @@ export class Cloud {
   /** Load the account's progress, and everything that changes in it from here on. */
   private listen(user: CloudUser): void {
     this.stopListening();
+    this.sessionsFailed = false;
     this.setStatus({ state: 'connecting', user });
     const { firestore, db } = this.fb!;
     this.unsubscribeDoc = firestore.onSnapshot(
