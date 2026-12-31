@@ -1,6 +1,6 @@
 // Vocab's copy (the word lessons and the verse of the day), from src/content/vocab/.
-// It's loaded here, not in src/copy/content.ts, so production builds (which
-// leave Vocab out until it launches) don't carry it. "Edit copy" saves to these
+// It's loaded here, not in src/copy/content.ts, so it comes with Vocab's code
+// rather than holding up the app's first load. "Edit copy" saves to these
 // files like any others.
 
 import { parseCopyDoc } from '../copy/format';

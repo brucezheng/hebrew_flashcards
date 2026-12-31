@@ -581,6 +581,15 @@ button.settings-button {
   margin-top: 0.25rem;
 }
 
+/* The same splash behind day 1's verse (App.tsx), under it (.votd) and over the app's top bar. */
+.day-one-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  overflow: hidden;
+  background: var(--bg);
+}
+
 /* After "Not you?" on day 1's Start screen: the account they signed out of. */
 .signin-switched {
   margin: 0 0 1.25rem;

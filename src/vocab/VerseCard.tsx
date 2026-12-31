@@ -1,7 +1,6 @@
 // The verse of the day's card on the app's Home, first, as the verse would
 // open the app each day: today's day (days.ts), or nothing once the ready days
-// have run out. Dev tools only, like the rest of src/vocab/: App.tsx loads it in
-// those builds only. It opens the verse at /vocab/verse.
+// have run out. It opens the verse at /vocab/verse.
 
 import { Link } from '../router/router';
 import { vocabCopy } from './copy';

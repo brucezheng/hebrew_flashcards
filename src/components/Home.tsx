@@ -1,5 +1,4 @@
-// Home: the verse of the day and the words ready for review (while Vocab is in
-// dev tools builds only, those builds), then the lesson to do next and the
+// Home: the verse of the day and the words ready for review, then the lesson to do next and the
 // practice to come back to, so opening the app is one click from carrying on. The whole course is a click away, in Lessons.
 
 import type { MouseEvent, ReactNode } from 'react';
@@ -20,9 +19,9 @@ interface Props {
   done: LessonProgress;
   /** Rounds done in lessons meant to be repeated. */
   rounds: PracticeProgress;
-  /** The verse of the day's card, first (dev tools builds only, for now: src/vocab/VerseCard.tsx). */
+  /** The verse of the day's card, first (src/vocab/VerseCard.tsx). */
   verse?: ReactNode;
-  /** Vocab's words ready for review, after the verse (in the same builds only). */
+  /** Vocab's words ready for review, after the verse. */
   review?: ReactNode;
 }
 
