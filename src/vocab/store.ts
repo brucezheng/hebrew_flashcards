@@ -190,9 +190,11 @@ export function learn(state: VocabState, ids: string[], now: number): VocabState
  * (or when it's already sticky), getting it right by the end of the review says
  * little, since by then it may be the only word left. So it's sticky: it doesn't
  * start its 1-day wait until a fresh review goes better.
+ * A word they no longer have (signed out part way) stays gone.
  */
 export function reviewed(state: VocabState, id: string, missed: number, now: number): VocabState {
   const card = state.words[id];
+  if (!card) return state;
   const step = missed > 1 && card.box <= 1 ? STICKY : Math.max(1, missed === 0 ? card.box + 1 : card.box - missed);
   const after = { ...onStep(step, clock(state, now), now), reps: card.reps + 1, lapses: card.lapses + (missed > 1 ? 1 : 0) };
   return { ...state, words: { ...state.words, [id]: after } };

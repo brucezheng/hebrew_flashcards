@@ -172,9 +172,16 @@ describe('vocab', () => {
   const card = (updatedAt: number, box = 1) => ({ box, due: updatedAt + 86_400_000, reps: box, lapses: 0, updatedAt });
   const withVocab = (vocab: Partial<SavedState['vocab']>): SavedState => ({ ...state(), vocab: { ...EMPTY_VOCAB, ...vocab } });
 
-  it("a word's newer review record wins, in either direction", () => {
-    const local = withVocab({ words: { elohim: card(10, 2), or: card(5) } });
-    const remote = { vocab: { words: { elohim: card(8), or: card(9, 3) } } };
+  it("a word learned again on a device that hadn't synced keeps its reviews", () => {
+    const local = withVocab({ words: { elohim: card(20, 1) } });
+    const remote = { vocab: { words: { elohim: card(10, 6) } } };
+    expect(mergeRemote(local, remote).vocab.words.elohim).toEqual(card(10, 6));
+    expect(localChanges(local, remote)).toBeNull();
+  });
+
+  it('the newer of two records reviewed as often wins, in either direction', () => {
+    const local = withVocab({ words: { elohim: card(10, 2), or: card(5, 3) } });
+    const remote = { vocab: { words: { elohim: card(8, 2), or: card(9, 3) } } };
     expect(mergeRemote(local, remote).vocab.words).toEqual({ elohim: card(10, 2), or: card(9, 3) });
     expect(localChanges(local, remote)).toEqual({ vocab: { words: { elohim: card(10, 2) } } });
   });
@@ -186,7 +193,9 @@ describe('vocab', () => {
     expect(merged.vocab.collected).toEqual({ elohim: { at: 1 }, tov: { at: 2 } });
     // The first finish of a day is kept.
     expect(merged.vocab.verseDays).toEqual({ 1: { at: 1, on: '2026-12-01' }, 2: { at: 6, on: '2026-12-04' } });
-    expect(localChanges(local, remote)).toEqual({ vocab: { collected: { elohim: { at: 1 } } } });
+    expect(localChanges(local, remote)).toEqual({ vocab: { collected: { elohim: { at: 1 } }, verseDays: { 1: { at: 1, on: '2026-12-01' } } } });
+    // The other way round, the device with the later finish takes the first.
+    expect(mergeRemote(withVocab(remote.vocab), { vocab: local.vocab }).vocab).toEqual(merged.vocab);
     expect(localChanges(merged, { vocab: { ...merged.vocab } })).toBeNull();
     expect(mergeRemote(merged, remote)).toBe(merged);
   });

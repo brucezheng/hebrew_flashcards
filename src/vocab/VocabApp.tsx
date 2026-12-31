@@ -305,9 +305,9 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
   const collected = toLearn(state);
   const yours = [...collected.filter(wordById), ...mine];
   const translit = useTranslitShown();
-  /** Their words and verse days gone, here and in their account, and the clock back to now. */
+  /** Their words and verse days gone, here and in their account, and the clock back to now. Does nothing while the account can't be reached. */
   const startOver = () => {
-    cloud.resetVocab();
+    if (!cloud.resetVocab()) return;
     setState(() => ({ ...EMPTY_VOCAB, ...EMPTY_DEV }));
     setDev((d) => ({ ...EMPTY_DEV, stage: d.stage }));
   };
