@@ -6,7 +6,7 @@
 // See docs/STREAK_EMAILS.md. Pure functions.
 
 import type { DayCounts } from './sessions';
-import { dayKey, deriveStreak, EMBERS, isDay, levelAfter, OUT, shiftDay } from './streak';
+import { dayKey, daysBetween, deriveStreak, EMBERS, isDay, levelAfter, OUT, shiftDay, streakDays, streakStart } from './streak';
 
 /** The learner's local hour the email is due: 6 PM. */
 export const REMINDER_HOUR = 18;
@@ -37,8 +37,14 @@ export function parseReminder(v: unknown): StreakReminder | null {
   return isDay(r?.day) && typeof r.at === 'number' && Number.isFinite(r.at) ? { day: r.day, at: r.at } : null;
 }
 
-/** The length of the streak that goes out after `day`, or null if there's nothing to remind them of: they've practiced since, or it's already out. */
+/**
+ * How many days the fire that goes out after `day` has burned, or null if there's
+ * nothing to remind them of: they've practiced since, or it's already out. That's
+ * every day since it was lit, so it can be more than the streak's length, which
+ * leaves out the days that only kept the fire going.
+ */
 export function streakAtRisk(days: Record<string, DayCounts>, day: string): number | null {
-  const { level, length } = deriveStreak(days, day);
-  return level === EMBERS ? length : null;
+  if (deriveStreak(days, day).level !== EMBERS) return null;
+  const start = streakStart(streakDays(days, day));
+  return start === undefined ? null : daysBetween(start, day);
 }

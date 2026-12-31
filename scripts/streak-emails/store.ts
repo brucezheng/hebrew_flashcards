@@ -12,8 +12,8 @@ export interface Store {
   emailOf(uid: string): Promise<string | null>;
   /**
    * Look again at whether the account still needs its reminder, right before
-   * it's sent, and mark it as sent if so. Returns the length of the streak at
-   * risk; null if they've practiced since, or it was already sent.
+   * it's sent, and mark it as sent if so. Returns how many days their fire has
+   * burned; null if they've practiced since, or it was already sent.
    */
   claim(uid: string): Promise<number | null>;
 }
