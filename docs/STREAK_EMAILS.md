@@ -1,0 +1,46 @@
+# Streak emails
+
+When a learner's fire is down to embers, practicing that day is the last chance to keep their streak. That evening they get one email about it, unless they've already practiced.
+
+**For now only the testers get email** (`STREAK_EMAIL_TESTERS`, below). Learners need a way to opt in and to unsubscribe before anyone else can.
+
+## How it works
+
+1. **The app saves when the reminder is due.** As it saves a finished lesson or round, it also writes `streakReminder: { day, at }` to `users/{uid}`: the day the fire will be down to embers if nothing more is finished, and 6 PM that day. Practicing again moves it later. If a device that was offline puts back an older one, the next device to sync corrects it. The learner's own device works it out, so nothing has to know their time zone. The rules are in [`src/engine/reminder.ts`](../src/engine/reminder.ts).
+2. **A GitHub Actions job looks for reminders that are due**, every hour ([`streak-emails.yml`](../.github/workflows/streak-emails.yml), running [`scripts/streak-emails/`](../scripts/streak-emails)). It asks Firestore only for reminders from the last 5 hours, so it never reads every account. An older one was missed, and its day is nearly over.
+3. **It checks again right before sending.** It works out the streak from the account's session log, with the app's own code. If they've practiced since, nothing is sent.
+4. **It marks the reminder as sent, then sends it** with [Resend](https://resend.com). `streakReminderSent` in `users/{uid}` is the day it was for, so running the job twice can't send it twice. An email that fails isn't tried again: a missed reminder matters less than a repeated one.
+
+A learner can write anything to their own document, so they could change when their own reminder is due. That only affects their own email.
+
+Practice that hasn't synced (finished offline, say) isn't seen, so that learner can get a reminder they don't need.
+
+The email itself is [`template.ts`](../scripts/streak-emails/template.ts), and Resend is only in [`resend.ts`](../scripts/streak-emails/resend.ts).
+
+The email's Hebrew and its lamp are images in `public/images/email/`, since email apps can't load the app's Hebrew font and Gmail doesn't show SVG. The email loads them from the live app, so a new image has to be deployed before an email can show it, and one that's been sent shouldn't be renamed or deleted. To redraw them, run `node scripts/streak-emails/images.mjs`.
+
+The email's Unsubscribe and Reminder settings links show only when `reminderEmail` is given somewhere to send them. Nothing passes them yet.
+
+## Turning it on
+
+In the GitHub repository, under **Settings → Secrets and variables → Actions**:
+
+| Name | Kind | What it is |
+|---|---|---|
+| `FIREBASE_SERVICE_ACCOUNT_STREAK_EMAILS` | Secret | The JSON key of a service account with two roles: **Cloud Datastore User** and **Firebase Authentication Viewer** |
+| `RESEND_API_KEY` | Secret | A Resend key with "Sending access" |
+| `STREAK_EMAIL_TESTERS` | Secret | The addresses that may get email, separated by commas. With none, nobody does |
+| `STREAK_EMAIL_FROM` | Variable | The sender: `Learn Biblical Hebrew <fire@updates.learnbiblicalhebrew.app>` (see below) |
+| `STREAK_EMAILS` | Variable | `on` to run the job. Without it, the job skips itself |
+
+The sender's address has to be at the exact domain verified in Resend, `updates.learnbiblicalhebrew.app`. The DMARC record for `learnbiblicalhebrew.app` tells mail providers to reject anything else, so an email from an address at `learnbiblicalhebrew.app` itself wouldn't arrive.
+
+To stop the emails, delete `STREAK_EMAILS` or set it to anything else.
+
+The repository's logs are public, so the job logs how many emails it sent and never to whom.
+
+## Good to know
+
+- GitHub can start a scheduled job late, or skip an hour when it's busy. The 5 hours allow for that.
+- GitHub turns off scheduled jobs in a public repository after 60 days with no commits. It emails first, and the job can be turned back on from the Actions tab.
+- Resend's free plan sends at most 100 emails a day.
