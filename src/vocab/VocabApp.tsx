@@ -6,7 +6,8 @@
 // does its routing (the `vocab` route) and Esc.
 //
 //   /vocab                   The learner's words, and what's up for review
-//   /vocab/verse             The verse of the day, day one, full screen: listen, then a word from it. Opened from the app's Home (VerseCard.tsx)
+//   /vocab/verse             The verse of the day, today's day (days.ts), full screen: listen, then a word from it. Opened from the app's Home (VerseCard.tsx)
+//   /vocab/verse/<n>         Day n's, to check any day without waiting for it (dev tools' "Verse day"). Only today's day counts as done
 //   /vocab/<word>            A word lesson (Lesson.tsx): the video, or for a word with none, its card
 //   /vocab/<word>/card       The word's card
 //   /vocab/<word>/practice   The questions
@@ -20,11 +21,12 @@
 // In dev tools, "Show every word" lists every word and every word lesson on
 // the tab, whatever the learner has done, to look over all of them.
 //
-// Its words are saved apart from the learner's real progress (store.ts). The
-// only thing it adds to that is a session for each thing finished here, which
-// counts toward the streak.
+// Its words and verse days are part of the learner's progress, saved and synced
+// with the rest of it (App.tsx passes them in as `vocab`). Its dev controls (the
+// clock and the stage) are kept on this device only (store.ts). Each thing
+// finished here also adds a session, which counts toward the streak.
 
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
 import { DevChips } from '../components/DevChips';
 import type { RenderWhatsNext } from '../components/WhatsNext';
@@ -32,15 +34,17 @@ import { He } from '../components/Hebrew';
 import { Markdown } from '../copy/Markdown';
 import { shuffle } from '../engine/srs';
 import type { SessionKind } from '../engine/sessions';
-import type { Settings } from '../engine/storage';
+import type { Settings, VocabProgress } from '../engine/storage';
+import { cloud } from '../cloud/cloud';
 import type { StreakChange, StreakState } from '../engine/streak';
 import { vocabCopy } from './copy';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
-import { DAY_ONE } from './dayVerse';
+import { DAYS, dayOf, READY_DAYS, todaysVerse, type DayVerse } from './days';
 import { vocabNext } from './next';
 import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
-import { collect, dueWords, EMPTY, finishVerse, learn, LEVELS, levelOf, loadVocab, needsTranslit, readingFor, reviewed, STAGES, STORE_KEY, verseDay, whenDue, type Level, type Stage, type VocabState } from './store';
+import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
+import { EMPTY_VOCAB } from '../engine/storage';
 import { TranslitShown, useTranslitShown } from './translit';
 import { ArrowIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
 import { ELOHIM, LESSONS, lessonFor, nextLesson, SAMPLE_WORDS, wordById, WORDS, type WordLesson } from './words';
@@ -79,6 +83,10 @@ interface VocabAppProps {
   screen: string;
   /** Goes to another of its screens, by its whole path (/vocab/review). */
   go: (to: string) => void;
+  /** Their words and verse days, from their saved progress. */
+  vocab: VocabProgress;
+  /** Changes them (saved and synced with the rest of their progress). */
+  setVocab: (update: (vocab: VocabProgress) => VocabProgress) => void;
   /** The learner's own settings and lessons done, read only. */
   settings: Settings;
   lessons: Record<string, unknown>;
@@ -92,17 +100,18 @@ interface VocabAppProps {
   whatsNext: RenderWhatsNext;
   /** Leaves the verse of the day, which opens from the app's Home: up a level, as Esc does. */
   onExit: () => void;
+  /** Day 1's takeover is on (App.tsx): the verse has no way out, and says which account this is when signed in. */
+  takeover?: { account?: { email: string; onSwitch: () => Promise<void> } };
 }
 
-export default function VocabApp({ screen, visit, go, settings, lessons, onHeld, record, streak, whatsNext, onExit }: VocabAppProps) {
-  const [state, setState] = useState(loadVocab);
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state));
-    } catch {
-      // not remembered across reloads
-    }
-  }, [state]);
+export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, settings, lessons, onHeld, record, streak, whatsNext, onExit, takeover }: VocabAppProps) {
+  const [dev, setDev] = useState(loadVocabDev);
+  useEffect(() => saveVocabDev(dev), [dev]);
+  const devRef = useRef(dev);
+  devRef.current = dev;
+  const state = useMemo<VocabState>(() => ({ ...saved, ...dev }), [saved, dev]);
+  /** Changes their words or verse days, read by the dev clock. The dev controls change with setDev. */
+  const setState = useCallback((update: (s: VocabState) => VocabState) => setVocab((v) => progressOf(update({ ...v, ...devRef.current }))), [setVocab]);
   useLayoutEffect(() => () => void speaker.stop(), [screen, visit]);
 
   const home = () => go(BASE);
@@ -111,7 +120,8 @@ export default function VocabApp({ screen, visit, go, settings, lessons, onHeld,
   useEffect(() => {
     setVerseBar(false);
   }, [screen, visit]);
-  const held = screen === 'verse' && !verseBar;
+  const verseScreen = verseScreenDay(screen);
+  const held = verseScreen !== undefined && !verseBar;
   useEffect(() => {
     onHeld(held);
     return () => onHeld(false);
@@ -121,14 +131,25 @@ export default function VocabApp({ screen, visit, go, settings, lessons, onHeld,
   const [streakUp, setStreakUp] = useState<StreakChange | null>(null);
   const finish = (kind: SessionKind, what: string) => setStreakUp(record(kind, what));
   const ending = { streak, streakUp, whatsNext: (end: Parameters<RenderWhatsNext>[0]) => whatsNext({ vocab: vocabNext(state, lessons), ...end }) };
-  /** Whether the verse's last page comes in a part at a time: until they've done one on an earlier day. */
+  /** Whether the verse's last page comes in a part at a time: on day 1 only. */
   const [stepped, setStepped] = useState(true);
+  /**
+   * This visit to the screen: when it was opened, and the day finished on it. The verse is the one for when it was
+   * opened, and stays it once it's finished, so one left open past midnight doesn't turn into the next day's.
+   */
+  const opened = useRef<{ visit: string; at: number; finished?: DayVerse }>({ visit: '', at: 0 });
+  if (opened.current.visit !== `${visit} ${screen}`) opened.current = { visit: `${visit} ${screen}`, at: Date.now() };
+  /** The day the verse screen shows: the one its address names, or today's, or once they've run out, the last. */
+  const day = (verseScreen && dayOf(verseScreen)) || opened.current.finished || todaysVerse(state, opened.current.at)?.verse || DAYS[READY_DAYS - 1];
   const finishDay = () => {
+    opened.current.finished = day;
     finish('lesson', 'verse-of-the-day');
-    const first = state.verses.every((day) => day === verseDay(state, Date.now()));
+    // Day 1's page comes in a part at a time, as everything on it is new; from day 2 on it's all there at once.
+    const first = day.day === 1;
     setStepped(first);
     if (!first) setVerseBar(true);
-    setState((s) => finishVerse(s, Date.now()));
+    // Only today's day counts as done: another day, opened to check it, doesn't move the learner on.
+    setState((s) => (day.day === verseToday(s, Date.now()).day ? finishVerse(s, day.day, Date.now()) : s));
   };
 
   /** The words whose lesson's video has been watched to the end. Kept here, as a lesson's screen goes when another is shown. */
@@ -139,7 +160,9 @@ export default function VocabApp({ screen, visit, go, settings, lessons, onHeld,
   const lessonOf = (id: string) => (lessonFor(id) ? () => go(`${BASE}/${id}`) : undefined);
   const inLesson = lessonScreen(screen);
   let shown: ReactNode;
-  if (screen === 'verse') shown = <VerseOfTheDay key={visit} day={DAY_ONE} onCollect={() => setState((s) => collect(s, DAY_ONE.word))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
+  // Day 1 takes two plays for everyone. Days 2 and up take two until Full Sight Reading, then one.
+  const plays = day.day === 1 || needsTranslit(state.stage, lessons) ? 2 : 1;
+  if (verseScreen !== undefined) shown = <VerseOfTheDay key={`${visit} ${day.day} ${plays}`} day={day} plays={plays} locked={!!takeover && day.day === 1} account={takeover?.account} onCollect={() => setState((s) => collect(s, day.word, Date.now()))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
   else if (inLesson)
     shown = (
       <WordLessonScreen
@@ -175,10 +198,10 @@ export default function VocabApp({ screen, visit, go, settings, lessons, onHeld,
   else if (screen === 'practice')
     shown = <Review key={`practice ${reading} ${visit}`} practice reading={reading} state={state} queue={shuffle(Object.keys(state.words).filter(wordById))} autoPlay={settings.autoPlay} onReviewed={() => {}} lessonOf={lessonOf} onFinish={() => finish('round', 'vocab-practice')} {...ending} />;
   else if (screen === 'cards') shown = <Cards onHome={home} />;
-  else shown = <Home state={state} setState={setState} lessonOf={lessonOf} go={go} every={every} />;
+  else shown = <Home state={state} setState={setState} setDev={setDev} lessonOf={lessonOf} go={go} every={every} />;
   // Home has it among its controls; every other screen has it at the bottom right, to compare the two in place.
-  const onHome = !SCREENS.has(screen) && !inLesson;
-  const setStage = (stage: Stage) => setState((s) => ({ ...s, stage }));
+  const onHome = !SCREENS.has(screen) && !inLesson && verseScreen === undefined;
+  const setStage = (stage: Stage) => setDev((d) => ({ ...d, stage }));
 
   return (
     <>
@@ -195,15 +218,44 @@ export default function VocabApp({ screen, visit, go, settings, lessons, onHeld,
             {every ? 'Showing every word' : 'Show every word'}
           </button>
         ) : (
-          <StagePicker stage={state.stage} onChange={setStage} className="dev-chip" />
+          <>
+            {verseScreen !== undefined && <DayPicker day={day.day} go={go} className="dev-chip" />}
+            <StagePicker stage={state.stage} onChange={setStage} className="dev-chip" />
+          </>
         )}
       </DevChips>
     </>
   );
 }
 
-/** The prototype's screens other than its Home and the word lessons, by their address after BASE. */
-const SCREENS = new Set(['verse', 'review', 'practice', 'cards']);
+/** The prototype's screens other than its Home, the verse of the day and the word lessons, by their address after BASE. */
+const SCREENS = new Set(['review', 'practice', 'cards']);
+
+/**
+ * Whether an address after BASE is the verse of the day's, and which day it names: 0 for "verse", today's,
+ * and n for "verse/<n>". A day that isn't ready is today's too.
+ */
+function verseScreenDay(screen: string): number | undefined {
+  if (screen === 'verse') return 0;
+  const n = screen.match(/^verse\/(\d+)$/)?.[1];
+  return n === undefined ? undefined : dayOf(Number(n)) ? Number(n) : 0;
+}
+
+/** Dev tools' "Verse day": opens any day's verse, to check it without waiting for it. */
+function DayPicker({ day, go, className = '' }: { day: number; go: (to: string) => void; className?: string }) {
+  return (
+    <label className={`vocab-stage ${className}`}>
+      {vocab('verse-day').text}
+      <select value={day} onChange={(e) => go(`${BASE}/verse/${e.target.value}`)} data-testid="verse-day">
+        {DAYS.map((d) => (
+          <option key={d.day} value={d.day}>
+            {d.day}: {d.ref}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 /** The word lesson and its screen an address after BASE is for: "tov/card". */
 function lessonScreen(screen: string): { lesson: WordLesson; step: LessonStep } | undefined {
@@ -248,7 +300,7 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const LESSON_WORDS = LESSONS.map((l) => l.word);
 
 /** The learner's words, the word lesson and the review. `every`: also every word and word lesson there is (dev tools' "Show every word"). */
-function Home({ state, setState, lessonOf, go, every }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; lessonOf: (id: string) => (() => void) | undefined; go: (to: string) => void; every: boolean }) {
+function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; setDev: (update: (d: VocabDev) => VocabDev) => void; lessonOf: (id: string) => (() => void) | undefined; go: (to: string) => void; every: boolean }) {
   const now = Date.now();
   const due = dueWords(state, now).filter(wordById);
   const mine = Object.keys(state.words)
@@ -257,8 +309,15 @@ function Home({ state, setState, lessonOf, go, every }: { state: VocabState; set
   const next = nextLesson(state);
   const learned = !!state.words[next.word.id];
   // Collected words, from the verse of the day, aren't learned yet: they come first, as New.
-  const yours = [...state.collected.filter(wordById), ...mine];
+  const collected = toLearn(state);
+  const yours = [...collected.filter(wordById), ...mine];
   const translit = useTranslitShown();
+  /** Their words and verse days gone, here and in their account, and the clock back to now. Does nothing while the account can't be reached. */
+  const startOver = () => {
+    if (!cloud.resetVocab()) return;
+    setState(() => ({ ...EMPTY_VOCAB, ...EMPTY_DEV }));
+    setDev((d) => ({ ...EMPTY_DEV, stage: d.stage }));
+  };
   const lesson = (
     <VocabLink to={`${BASE}/${next.word.id}`} go={go} className="vocab-lesson-card">
       <span className="vocab-lesson-card-text">
@@ -266,7 +325,7 @@ function Home({ state, setState, lessonOf, go, every }: { state: VocabState; set
         <span className="vocab-lesson-card-word" data-testid="next-lesson">
           <He>{next.word.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{next.word.translit}</span>}
         </span>
-        <span className="vocab-lesson-card-parts">{vocab(!learned && state.collected.includes(next.word.id) ? 'collected-status' : next.video ? 'lesson-parts' : 'lesson-parts-no-video').text}</span>
+        <span className="vocab-lesson-card-parts">{vocab(!learned && collected.includes(next.word.id) ? 'collected-status' : next.video ? 'lesson-parts' : 'lesson-parts-no-video').text}</span>
       </span>
       <span className="vocab-lesson-card-go" aria-hidden="true">
         <ArrowIcon />
@@ -319,12 +378,12 @@ function Home({ state, setState, lessonOf, go, every }: { state: VocabState; set
 
       <section className="vocab-controls" aria-label="Prototype controls">
         <Markdown copy={vocab('controls')} className="small muted" />
-        <StagePicker stage={state.stage} onChange={(stage) => setState((s) => ({ ...s, stage }))} />
+        <StagePicker stage={state.stage} onChange={(stage) => setDev((d) => ({ ...d, stage }))} />
         <div className="row">
-          <button type="button" onClick={() => setState((s) => ({ ...s, daysAhead: s.daysAhead + 1 }))}>
+          <button type="button" onClick={() => setDev((d) => ({ ...d, daysAhead: d.daysAhead + 1 }))}>
             Skip ahead a day
           </button>
-          <button type="button" onClick={() => setState((s) => ({ ...s, hoursAhead: s.hoursAhead + 1 }))}>
+          <button type="button" onClick={() => setDev((d) => ({ ...d, hoursAhead: d.hoursAhead + 1 }))}>
             Skip ahead an hour
           </button>
           <button type="button" onClick={() => setState((s) => learn(s, SAMPLE_WORDS.map((w) => w.id), Date.now()))}>
@@ -333,7 +392,10 @@ function Home({ state, setState, lessonOf, go, every }: { state: VocabState; set
           <button type="button" onClick={() => go(`${BASE}/cards`)}>
             Every word card
           </button>
-          <button type="button" onClick={() => setState((s) => ({ ...EMPTY, stage: s.stage }))}>
+        </div>
+        <VerseDays state={state} go={go} />
+        <div className="row">
+          <button type="button" onClick={startOver}>
             Start over
           </button>
         </div>
@@ -343,6 +405,25 @@ function Home({ state, setState, lessonOf, go, every }: { state: VocabState; set
           </p>
         )}
       </section>
+    </div>
+  );
+}
+
+/** Every day of the verse of the day, to open any of them without waiting for it, and which one is today. */
+function VerseDays({ state, go }: { state: VocabState; go: (to: string) => void }) {
+  const today = todaysVerse(state, Date.now());
+  return (
+    <div className="vocab-verse-days" data-testid="verse-days">
+      <p className="small muted" data-testid="verse-today">
+        {today ? `Verse of the day: day ${today.day} today${today.done ? ', done' : ''}.` : `Verse of the day: all ${READY_DAYS} days done, so its card is put away.`}
+      </p>
+      <div className="row">
+        {DAYS.map((d) => (
+          <button key={d.day} type="button" onClick={() => go(`${BASE}/verse/${d.day}`)}>
+            Day {d.day}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

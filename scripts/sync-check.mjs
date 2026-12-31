@@ -31,6 +31,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 
 async function device(name, viewport, { skipSignIn = true } = {}) {
   const context = await browser.newContext({ viewport });
+  await context.addInitScript(DAY_ONE_DONE);
   const page = await context.newPage();
   page.on('pageerror', (e) => console.log(`[${name}] page error: ${e}`));
   await page.goto(APP);
@@ -43,6 +44,15 @@ async function device(name, viewport, { skipSignIn = true } = {}) {
   }
   return { name, context, page };
 }
+
+/**
+ * Day 1's verse already done, on a device with nothing saved: until it is, it takes
+ * over the app in dev tools builds, ahead of everything checked here.
+ */
+const DAY_ONE_DONE = () => {
+  const key = 'hebrew-flashcards:v1';
+  if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ vocab: { words: {}, collected: {}, verseDays: { 1: { at: 1, on: '2026-01-01' } } } }));
+};
 
 /** Open Settings (sign-in, sync status and the settings themselves) from the header's gear. */
 async function openSettings(page) {
@@ -182,14 +192,16 @@ check(
   'a lesson finished offline (tab closed before syncing) reached the phone after reopening',
 );
 
-// Sign out keeps local progress.
+// Sign out clears this device's progress, and signing in again brings it back.
 await openSettings(phone.page);
 await phone.page.getByRole('button', { name: 'Sign out' }).click();
 await phone.page.getByRole('button', { name: 'Sign in with Google' }).waitFor();
-check((await lessonsOf(phone.page)).length === 3, 'signing out keeps progress on the device');
+check(await waitFor(async () => (await lessonsOf(phone.page)).length === 0), 'signing out clears the progress on the device');
 check(await phone.page.getByTestId('sign-in-screen').isVisible(), 'after signing out, the sign-in screen shows again');
 await phone.page.screenshot({ path: 'scripts/screenshots/sync-phone-signed-out.png' });
 await reopened.screenshot({ path: 'scripts/screenshots/sync-laptop-synced.png' });
+await signIn(phone);
+check(await waitFor(async () => (await lessonsOf(phone.page)).length === 3), 'signing in again brings the progress back');
 
 await browser.close();
 

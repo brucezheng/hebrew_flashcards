@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
 import { buildCourse, lessonsIn, lockedBy } from './lessons';
-import { nextVerses, refRange, whatsNext, type VocabCard } from './whatsNext';
+import { nextVerses, refRange, reviewCard, whatsNext, type VocabCard } from './whatsNext';
 
 const all = lessonsIn(buildCourse(course, courseLetters, vowels));
 const byId = (id: string) => all.find((l) => l.id === id)!;
@@ -103,5 +103,15 @@ describe('the next verses of a reading practice', () => {
     expect(refs('Genesis 1:7', 'Genesis 1:8', 'Genesis 1:9')).toBe('Genesis 1:7–9');
     expect(refs('Genesis 1:31', 'Genesis 2:1')).toBe('Genesis 1:31–2:1');
     expect(refs('Psalm 1:6', 'Psalm 2:1')).toBe('Psalm 1:6–2:1');
+  });
+});
+
+describe('the review card on Home', () => {
+  const verse: VocabCard = { screen: 'verse', label: 'Verse of the day', title: 'Genesis 1:3', go: 'Start' };
+
+  it('is the review, when Vocab has one', () => {
+    expect(reviewCard([verse, review, word])).toBe(review);
+    expect(reviewCard([verse, word])).toBeUndefined();
+    expect(reviewCard()).toBeUndefined();
   });
 });

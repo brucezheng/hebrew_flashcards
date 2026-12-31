@@ -758,6 +758,25 @@
   font-size: 0.9rem;
 }
 
+/* Beside "Skip credits", on a phone, the credit wraps onto two lines rather than pushing it onto one of its own. */
+.vocab-video-credit > .markdown {
+  min-width: 0;
+}
+
+/* Right under the picture's corner, where a player's own would be. Its room
+   is kept while it's hidden (visibility takes it out of focus and screen
+   readers too), so the text under it doesn't jump when the credits start. */
+.vocab-video-credit > .vocab-video-skip {
+  flex: none;
+  margin-left: auto;
+  padding: 0.3rem 0.85rem;
+  white-space: nowrap;
+}
+
+.vocab-video-credit > .vocab-video-skip[data-shown='false'] {
+  visibility: hidden;
+}
+
 .vocab-video-text .markdown,
 .vocab-video-text .markdown p {
   margin: 0;
@@ -1017,14 +1036,16 @@
   text-align: center;
 }
 
-/* The light: a circle of paper around the sun, a step wider with each word heard, then the whole page. */
+/* The light: the sun's face filling in from its middle as the verse is first heard
+   (--votd-fill), then a circle of paper around it, a step wider with each word heard
+   again (--votd-rise), then the whole page. */
 .votd-light {
   position: fixed;
   inset: 0;
   z-index: -1;
   background: var(--votd-paper);
   clip-path: circle(
-    calc(var(--votd-sun-size) / 2 + (var(--votd-reach) - var(--votd-sun-size) / 2) * var(--votd-rise)) at 50% calc(100% - var(--votd-sun-at))
+    calc(var(--votd-sun-size) / 2 * var(--votd-fill, 1) + (var(--votd-reach) - var(--votd-sun-size) / 2) * var(--votd-rise)) at 50% calc(100% - var(--votd-sun-at))
   );
   transition:
     clip-path 1.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -1055,8 +1076,9 @@
   --votd-soft: #b6b2aa;
   --votd-dim: #a2a09a;
   --votd-lit: #ffed85;
+  --votd-full: #fff;
   mix-blend-mode: difference;
-  color: #fff;
+  color: var(--votd-full);
 }
 
 /* The gold comes out nearly black on the paper, so by day the word being said has a
@@ -1081,7 +1103,7 @@
 }
 
 .votd-close:hover {
-  color: #fff;
+  color: var(--votd-full);
 }
 
 .votd-day {
@@ -1152,7 +1174,7 @@
 }
 
 .votd-word[data-heard] {
-  color: #fff;
+  color: var(--votd-full);
 }
 
 .votd-word[data-state='saying'] {
@@ -1166,6 +1188,12 @@
   background: none;
   color: inherit;
   font: inherit;
+}
+
+/* Not to be tapped until the verse has been played once, but looking no different. */
+.votd-tap:disabled {
+  opacity: 1;
+  cursor: default;
 }
 
 /* The letters, with the same word pointed laid exactly over them, to fade in. */
@@ -1234,6 +1262,42 @@
 .votd-plus:disabled {
   opacity: 1;
   cursor: default;
+}
+
+/* The tip that points at the plus when it's left a few seconds: over it, its arrow pointing down at it. Placed by VerseOfTheDay.tsx, outside the verse's blend. */
+.votd-hint {
+  position: fixed;
+  z-index: 2;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: 0.45rem 0.8rem;
+  border-radius: 10px;
+  background: #1f1d1a;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  animation: votd-hint-in 0.4s ease-out backwards;
+}
+
+.votd-hint::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: var(--votd-hint-arrow, 50%);
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: #1f1d1a;
+}
+
+@keyframes votd-hint-in {
+  from {
+    opacity: 0;
+    translate: 0 0.3rem;
+  }
 }
 
 /* Easy to press, however small it looks. */
@@ -1372,6 +1436,42 @@
   border-color: #ebe8e2;
 }
 
+/* Day 1's takeover, signed in: which account this is, with a way out of it, at the foot of the Start screen. Gone once Start is pressed. */
+.votd-account {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(1.75rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.1rem 0.4rem;
+  margin: 0;
+  padding: 0 1.5rem;
+  color: #a19b90;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  /* With Start, so it's read after the word about sound. */
+  animation: votd-fade 0.9s 1.6s ease-out backwards;
+}
+
+.votd-not-you {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: #ebe8e2;
+  font-size: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.votd-not-you:hover {
+  color: #fff;
+}
+
 /* The sun is the play button. The light's first circle is its face. */
 .votd-sun {
   position: fixed;
@@ -1382,7 +1482,9 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  color: #1f1d1a;
+  /* Pale on the night and dark on the paper (as .votd-ink), so the icon reads while the sun fills in under it. */
+  color: #fff;
+  mix-blend-mode: difference;
   transition: opacity 1.2s ease-out;
 }
 
@@ -1400,6 +1502,14 @@
   justify-content: center;
   width: var(--votd-sun-size);
   height: var(--votd-sun-size);
+  /* Its outline, until the light has filled it in. */
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #fff;
+  transition: box-shadow 0.6s;
+}
+
+.votd-sun[data-filled] .votd-sun-disc {
+  box-shadow: inset 0 0 0 2px transparent;
 }
 
 .votd-sun-label {
@@ -1417,6 +1527,87 @@
 
 .votd-sun-label[data-shown] {
   opacity: 1;
+}
+
+/* Days 2 and up: no daybreak. Daylight from the start, so the paper is the page,
+   and the sun is just a round button to play the verse with. */
+.votd:not([data-daybreak]) {
+  background: var(--votd-paper);
+}
+
+.votd:not([data-daybreak]) .votd-light {
+  display: none;
+}
+
+/* So nothing needs to blend: the verse is in the colors that day one's comes out
+   as on the paper. Written out, since where a browser drops the blend, white
+   ink on the paper can't be read. */
+.votd:not([data-daybreak]) .votd-ink {
+  --votd-soft: #424447;
+  --votd-dim: #565657;
+  --votd-lit: #1f6cd2;
+  --votd-full: #07090e;
+  mix-blend-mode: normal;
+}
+
+.votd:not([data-daybreak]) .votd-plus {
+  filter: none;
+}
+
+/* An outline in the accent color until the verse has been heard through once, then filled. No blend: there's no night under it. */
+.votd:not([data-daybreak]) .votd-sun {
+  --votd-sun-size: 4.5rem;
+  color: var(--accent);
+  mix-blend-mode: normal;
+}
+
+/* Lower on a phone, to leave the verse more room. */
+@media (max-width: 39.99rem) {
+  .votd:not([data-daybreak]) {
+    --votd-sun-at: 6.5rem;
+  }
+}
+
+/* A longer verse can run under the button on a phone: the paper it sits on goes over the verse, and fades out above it. */
+.votd:not([data-daybreak]) .votd-sun::before {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  height: calc(var(--votd-sun-at) + 4.5rem);
+  background: linear-gradient(transparent, var(--votd-paper) 2rem);
+  pointer-events: none;
+}
+
+/* The word being said is brought up clear of that. */
+.votd:not([data-daybreak]) .votd-word {
+  scroll-margin: 4rem 0 calc(var(--votd-sun-at) + 3.5rem);
+}
+
+.votd:not([data-daybreak]) .votd-next {
+  scroll-margin-bottom: 2rem;
+}
+
+.votd[data-long] .votd-he {
+  font-size: clamp(2.1rem, min(10.5vw, 7vh), 4rem);
+}
+
+.votd:not([data-daybreak]) .votd-sun-disc {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  transition:
+    background-color 0.6s,
+    color 0.6s;
+}
+
+.votd:not([data-daybreak]) .votd-sun[data-filled] .votd-sun-disc {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow);
+}
+
+.votd:not([data-daybreak]) .votd-sun-label {
+  color: var(--muted);
 }
 
 /* The day's word, up from the bottom. */
@@ -1677,7 +1868,7 @@
     --votd-sun-at: max(8.75rem, 26vh);
   }
 
-  /* No height of its own: the card hangs from it, over where Play again and Look closer were. */
+  /* No height of its own: the card hangs from it, over where Play again and Next were. */
   .votd-sheet-spot {
     position: relative;
     width: 100%;
@@ -1721,11 +1912,13 @@
 @media (prefers-reduced-motion: reduce) {
   .votd-sound,
   .votd-start-button,
+  .votd-account,
   .votd-day,
   .votd-word,
   .votd-complete,
   .votd-part,
   .votd-next-label,
+  .votd-hint,
   .votd-plus,
   .votd-plus-icon,
   .votd-part-next {

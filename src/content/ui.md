@@ -14,6 +14,18 @@ Read the Hebrew Bible for yourself, starting with the alphabet.
 
 Sign in to save your progress to your account and pick up where you left off on any device.
 
+## sign-in.switched
+
+You're signed out of {email}. Pick the account you use.
+
+## sign-in.picker
+
+Google will ask which account to use.
+
+## sign-in.unreachable
+
+We can't load your progress right now, but it's safe in your account. Check your connection, then try again.
+
 ## sync.signed-out
 
 Sign in to sync your progress between devices. Without signing in, progress stays on this device.
@@ -21,6 +33,10 @@ Sign in to sync your progress between devices. Without signing in, progress stay
 ## speech.no-voice
 
 There's no Hebrew voice on this device, so most audio buttons won't play yet. On macOS, add the "Carmit" voice in System Settings → Accessibility → Spoken Content, then reload the page.
+
+## vocab.failed
+
+This page didn't load. Check your connection, then reload the page to try again.
 
 ## speech.failed
 

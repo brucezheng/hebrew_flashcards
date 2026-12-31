@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, type SavedState } from './storage';
+import { DEFAULT_SETTINGS, EMPTY_VOCAB, type SavedState } from './storage';
 import { localChanges, mergeRemote, parseRemote, sessionChanges } from './sync';
 
 const state = (settingsUpdatedAt = 0, lessons: SavedState['lessons'] = {}): SavedState => ({
@@ -10,6 +10,7 @@ const state = (settingsUpdatedAt = 0, lessons: SavedState['lessons'] = {}): Save
   settings: { ...DEFAULT_SETTINGS },
   settingsUpdatedAt,
   sessions: {},
+  vocab: EMPTY_VOCAB,
 });
 
 describe('session sync', () => {
@@ -165,5 +166,49 @@ describe('parseRemote', () => {
     expect(parseRemote({ lessons: { x: { completedAt: 5 }, y: { completedAt: 'soon' }, z: null } })).toEqual({
       lessons: { x: { completedAt: 5 } },
     });
+  });
+});
+
+describe('vocab', () => {
+  const card = (updatedAt: number, box = 1) => ({ box, due: updatedAt + 86_400_000, reps: box, lapses: 0, updatedAt });
+  const withVocab = (vocab: Partial<SavedState['vocab']>): SavedState => ({ ...state(), vocab: { ...EMPTY_VOCAB, ...vocab } });
+
+  it("a word learned again on a device that hadn't synced keeps its reviews", () => {
+    const local = withVocab({ words: { elohim: card(20, 1) } });
+    const remote = { vocab: { words: { elohim: card(10, 6) } } };
+    expect(mergeRemote(local, remote).vocab.words.elohim).toEqual(card(10, 6));
+    expect(localChanges(local, remote)).toBeNull();
+  });
+
+  it('the newer of two records reviewed as often wins, in either direction', () => {
+    const local = withVocab({ words: { elohim: card(10, 2), or: card(5, 3) } });
+    const remote = { vocab: { words: { elohim: card(8, 2), or: card(9, 3) } } };
+    expect(mergeRemote(local, remote).vocab.words).toEqual({ elohim: card(10, 2), or: card(9, 3) });
+    expect(localChanges(local, remote)).toEqual({ vocab: { words: { elohim: card(10, 2) } } });
+  });
+
+  it('a word collected or a verse day done on either device counts on both', () => {
+    const local = withVocab({ collected: { elohim: { at: 1 } }, verseDays: { 1: { at: 1, on: '2026-12-01' } } });
+    const remote = { vocab: { collected: { tov: { at: 2 } }, verseDays: { 1: { at: 5, on: '2026-12-03' }, 2: { at: 6, on: '2026-12-04' } } } };
+    const merged = mergeRemote(local, remote);
+    expect(merged.vocab.collected).toEqual({ elohim: { at: 1 }, tov: { at: 2 } });
+    // The first finish of a day is kept.
+    expect(merged.vocab.verseDays).toEqual({ 1: { at: 1, on: '2026-12-01' }, 2: { at: 6, on: '2026-12-04' } });
+    expect(localChanges(local, remote)).toEqual({ vocab: { collected: { elohim: { at: 1 } }, verseDays: { 1: { at: 1, on: '2026-12-01' } } } });
+    // The other way round, the device with the later finish takes the first.
+    expect(mergeRemote(withVocab(remote.vocab), { vocab: local.vocab }).vocab).toEqual(merged.vocab);
+    expect(localChanges(merged, { vocab: { ...merged.vocab } })).toBeNull();
+    expect(mergeRemote(merged, remote)).toBe(merged);
+  });
+
+  it('documents written before vocab was synced merge cleanly', () => {
+    const local = withVocab({ collected: { elohim: { at: 1 } } });
+    expect(mergeRemote(local, parseRemote({ lessons: {} }))).toBe(local);
+    expect(localChanges(local, parseRemote({ lessons: {} }))).toEqual({ vocab: { collected: { elohim: { at: 1 } } } });
+  });
+
+  it('is read from the cloud only when well formed', () => {
+    const remote = parseRemote({ vocab: { words: { elohim: card(1), or: { box: 'x' } }, collected: { tov: { at: 'x' } }, verseDays: { one: { at: 1, on: '2026-12-01' }, 3: { at: 1, on: '2026-12-01' } } } });
+    expect(remote.vocab).toEqual({ words: { elohim: card(1) }, collected: {}, verseDays: { 3: { at: 1, on: '2026-12-01' } } });
   });
 });

@@ -33,8 +33,8 @@ import {
 import { nfc } from './hebrew';
 import { buildCourse, lessonsIn } from './lessons';
 import { verseText } from './phraseReading';
-import { localChanges, mergeRemote, parseRemote } from './sync';
-import { DEFAULT_SETTINGS, type SavedState } from './storage';
+import { hasProgress, localChanges, mergeRemote, parseRemote } from './sync';
+import { emptyState, type SavedState } from './storage';
 
 const lessons = lessonsIn(buildCourse(course, courseLetters, vowels));
 const bank = readerBank(lessons);
@@ -174,13 +174,16 @@ describe('reads', () => {
   });
 
   it('syncs', () => {
-    const state = (reader: SavedState['reader']): SavedState => ({ lessons: {}, practice: {}, reader, onboarding: null, settings: DEFAULT_SETTINGS, settingsUpdatedAt: 0, sessions: {} });
+    const state = (reader: SavedState['reader']): SavedState => ({ ...emptyState(), reader });
     const mine = state({ genesis: { 1: [1] } });
     const remote = parseRemote({ reader: { genesis: { 1: [0, 1] } } });
     expect(mergeRemote(mine, remote).reader).toEqual({ genesis: { 1: [1, 1] } });
     expect(localChanges(mine, remote)).toEqual({ reader: { genesis: { 1: [1] } } });
     expect(mergeRemote(mine, parseRemote({}))).toBe(mine);
     expect(localChanges(mine, parseRemote({ reader: mine.reader }))).toBeNull();
+    // Reads alone are progress to keep for an account that signs out before they've synced.
+    expect(hasProgress(mine)).toBe(true);
+    expect(hasProgress(state({}))).toBe(false);
   });
 });
 

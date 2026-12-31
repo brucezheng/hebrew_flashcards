@@ -64,6 +64,10 @@ All caught up
 
 Verse of the day
 
+## next-verse-day
+
+Verse of the day · Day {n}
+
 ## next-verse-go
 
 Start
@@ -176,6 +180,10 @@ Description
 
 Watch the video to the end, then you can go on.
 
+## skip-credits
+
+Skip credits
+
 ## ask-meaning
 
 What does this word mean?
@@ -198,11 +206,15 @@ Type this word's letters.
 
 ## controls
 
-Prototype controls. Only this prototype's words change, and only in this browser.
+Dev controls. The learner's progress and the clock change in this browser only. When you're signed in, everything else changes your account: sample words, Start over, and whatever you do while skipped ahead, which keeps its later dates.
 
 ## stage
 
 Learner's progress
+
+## verse-day
+
+Verse day
 
 ## stage-own
 

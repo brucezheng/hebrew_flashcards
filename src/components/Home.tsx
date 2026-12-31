@@ -1,5 +1,6 @@
-// Home: the lesson to do next and the practice to come back to, so opening the
-// app is one click from carrying on. The whole course is a click away, in Lessons.
+// Home: the verse of the day and the words ready for review (while Vocab is in
+// dev tools builds only, those builds), then the lesson to do next and the
+// practice to come back to, so opening the app is one click from carrying on. The whole course is a click away, in Lessons.
 
 import type { MouseEvent, ReactNode } from 'react';
 import { ui } from '../copy/content';
@@ -21,9 +22,11 @@ interface Props {
   rounds: PracticeProgress;
   /** The verse of the day's card, first (dev tools builds only, for now: src/vocab/VerseCard.tsx). */
   verse?: ReactNode;
+  /** Vocab's words ready for review, after the verse (in the same builds only). */
+  review?: ReactNode;
 }
 
-export function Home({ sections, next, practice, done, rounds, verse }: Props) {
+export function Home({ sections, next, practice, done, rounds, verse, review }: Props) {
   const started = Object.keys(done).length > 0;
   const roundsOf = (lesson: Lesson) => rounds[lesson.id]?.rounds ?? 0;
   return (
@@ -31,6 +34,7 @@ export function Home({ sections, next, practice, done, rounds, verse }: Props) {
       <h2 className="home-title">{started ? 'Pick up where you left off' : "Let's get started"}</h2>
       <div className="home-cards">
         {verse}
+        {review}
         {!next && (
           <div className="home-card empty" data-testid="home-next">
             <span className="home-card-label">Next lesson</span>

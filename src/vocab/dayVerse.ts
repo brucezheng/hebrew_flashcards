@@ -1,32 +1,39 @@
-// The verse of the day, as a learner meets it on day one, before they can read:
-// they listen, and each word's transliteration and English fill in as it's said
+// The verse of the day, as a learner meets it before they can read: they
+// listen, and each word's transliteration and English fill in as it's said
 // (docs/product/verse-of-the-day.md). Then it hands over to a word from it.
+// Which verse each day brings is in days.ts.
 //
-// Its words, their transliteration and their English are Reading Practice:
-// Genesis 1's (src/data/phrases.ts), so they read the same as they do there.
-// The first few days are fixed rather than rotating; this prototype has day one.
+// Genesis 1's verses are Reading Practice: Genesis 1's (src/data/phrases.ts), so
+// they read the same as they do there. The rest are in src/data/dayVerses.ts,
+// their words read by the same rules as the reading practices' (src/engine/pointedWords.ts).
 
 import times from '../data/verseTimes.json';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
+import { CREATION_WORDS } from '../data/creationWords';
+import { DAY_VERSE_WORDS, DAY_VERSES } from '../data/dayVerses';
+import { EXCEPTION_WORDS, KAMATS_KATAN_AFTER_SYLLABLES } from '../data/exceptionWords';
+import { PSALM_WORDS } from '../data/psalmPhrases';
+import { VOWEL_WORDS } from '../data/vowelWords';
 import { speaker } from '../audio/speaker';
+import { DEV_TOOLS } from '../components/DevChips';
 import { verseWordAt } from '../audio/verseTimes';
 import { nfc } from '../engine/hebrew';
 import { buildCourse, lessonsIn, type Section } from '../engine/lessons';
-import { verseText, type Phrase, type PhraseVerse } from '../engine/phraseReading';
+import { asInText, buildPhrases, verseText, type Phrase, type PhraseVerse } from '../engine/phraseReading';
+import { pointedWordItem } from '../engine/pointedWords';
+import { shuffle } from '../engine/srs';
+import { letterTable } from '../engine/words';
+import { vocabCopy } from './copy';
+import type { DayVerse } from './days';
 
-/** A day's verse: where it is, how much of it, and the word it teaches (a word lesson's ID in words.ts). */
-export interface DayVerse {
-  ref: string;
-  /** Its first half (up to the main pause), or all of it. */
-  part: 'first-half' | 'whole';
-  word: string;
-}
+export { DAY_ONE, type DayVerse } from './days';
 
-/** Day one: וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר וַיְהִי־אוֹר `vayomer elohim yehi or vayhi-or` "And God said, 'Let there be light,' and there was light". */
-export const DAY_ONE: DayVerse = { ref: 'Genesis 1:3', part: 'whole', word: 'elohim' };
+/** What a card calls the verse. Which day it is, is for checking the days, so it's only there with dev tools (npm run dev and the PR previews). */
+export const verseLabel = (day: number, devTools = DEV_TOOLS): string =>
+  vocabCopy('vocab', devTools ? 'next-verse-day' : 'next-verse').text.trim().replace('{n}', String(day));
 
-/** The lesson whose verses these are. */
+/** The lesson whose verses Genesis 1's days are. */
 const READING_LESSON = 'reading-genesis-1';
 
 let built: Section[] | undefined;
@@ -34,15 +41,44 @@ const sections = (): Section[] => (built ??= buildCourse(course, courseLetters, 
 
 let verses: PhraseVerse[] | undefined;
 function readingVerses(): PhraseVerse[] {
-  verses ??= lessonsIn(sections()).find((l) => l.id === READING_LESSON)?.rounds?.phrases ?? [];
+  verses ??= [...(lessonsIn(sections()).find((l) => l.id === READING_LESSON)?.rounds?.phrases ?? []), ...dayVerses()];
   return verses;
+}
+
+/**
+ * The verses of src/data/dayVerses.ts, each word read as the reading practices read theirs: with its vowels, from
+ * the pointed word bank or DAY_VERSE_WORDS, and every letter as written, as the course has taught by then (בּ `b`, ב `v`).
+ */
+function dayVerses(): PhraseVerse[] {
+  const bank = new Map([...VOWEL_WORDS, ...EXCEPTION_WORDS, ...KAMATS_KATAN_AFTER_SYLLABLES, ...CREATION_WORDS, ...PSALM_WORDS, ...DAY_VERSE_WORDS].map((w) => [asInText(w.word), w]));
+  const table = letterTable(courseLetters, new Set(courseLetters.map((l) => nfc(l.letter))));
+  return buildPhrases(DAY_VERSES, (word) => {
+    const entry = bank.get(asInText(word));
+    if (entry?.shevas === undefined) return undefined;
+    const item = pointedWordItem({ ...entry, shevas: entry.shevas }, table, vowels, { everyMark: true });
+    const translit = (entry as { translit?: string }).translit;
+    return translit ? { ...item, translit } : item;
+  });
 }
 
 /** A day's verse: the part of it that's heard, and the whole verse, whose recording it's played from. */
 export function dayVerse(day: DayVerse): { line: Phrase; whole: Phrase } {
   const verse = readingVerses().find((v) => v.ref === day.ref);
-  if (!verse) throw new Error(`No verse ${day.ref} in ${READING_LESSON}`);
+  if (!verse) throw new Error(`No verse ${day.ref} in ${READING_LESSON} or src/data/dayVerses.ts`);
   return { line: day.part === 'first-half' ? verse.halves[0] : verse.verse, whole: verse.verse };
+}
+
+/** How many of the verse's words the question about the day's word has to pick from. */
+export const VERSE_CHOICES = 4;
+
+/**
+ * The question's choices, in an order of their own: the day's word (`chosen`) and
+ * others from the verse, by their transliterations (`translits`), no two the same.
+ */
+export function verseChoices(translits: string[], chosen: number, random: () => number = Math.random): { i: number; translit: string }[] {
+  const all = translits.map((translit, i) => ({ i, translit }));
+  const others = all.filter((o, k) => o.translit !== translits[chosen] && translits.indexOf(o.translit) === k);
+  return shuffle([all[chosen], ...shuffle(others, random).slice(0, VERSE_CHOICES - 1)], random);
 }
 
 /** By verse as written (NFC): the second each word starts. */
@@ -68,6 +104,13 @@ const WORD_GAP_MS = 150;
 const SILENT_GAP_MS = 700;
 
 /**
+ * How long the recording gets to start moving before the words are said without
+ * it. Offline, or on a slow connection, it can sit loading without ever failing,
+ * which would leave day 1, which can't be left, with nothing to go on.
+ */
+export const RECORDING_START_MS = 4000;
+
+/**
  * Say the line, `onWord` getting the index of the word being said, then null once
  * it's over: from the whole verse's recording, stopped where the line ends, if it
  * has one with its word times that plays, or else its words one after another.
@@ -79,10 +122,35 @@ export function sayLine(line: Phrase, whole: Phrase, onWord: (index: number | nu
   const stop = stopAt(whole, count);
   const timed = STARTS.has(nfc(text)) && (count === whole.words.length || stop !== null);
   if (!speaker.hasFile(text) || !timed) return sayWords(line, onWord);
+  /** Whether the recording has got going, and whether this run of it is over (ended, stopped, or given up on). */
+  let moving = false;
+  let over = false;
+  const instead = () => {
+    if (over) return;
+    over = true;
+    clearTimeout(waiting);
+    // Offline, each word's own recording fails as the verse's did, at once: with no voice to say them instead, they'd flash by.
+    if (speaker.hasVoice) sayWords(line, onWord);
+    else sayQuietly(line, onWord);
+  };
+  const waiting = setTimeout(() => {
+    if (moving || over) return;
+    // Over first, so the end that stopping it brings isn't taken for the verse ending.
+    over = true;
+    speaker.stop();
+    // Not each word's own recording, which a connection this slow would leave loading too.
+    sayQuietly(line, onWord);
+  }, RECORDING_START_MS);
   speaker.speakTimed(
     text,
     (seconds) => {
-      if (seconds === null) return onWord(null);
+      if (over) return;
+      if (seconds === null) {
+        over = true;
+        clearTimeout(waiting);
+        return onWord(null);
+      }
+      if (seconds > 0) moving = true;
       if (stop !== null && seconds >= stop) {
         onWord(count - 1);
         return void speaker.stop();
@@ -90,8 +158,13 @@ export function sayLine(line: Phrase, whole: Phrase, onWord: (index: number | nu
       const at = verseWordAt(text, seconds);
       onWord(at === null ? null : Math.min(at, count - 1));
     },
-    () => sayWords(line, onWord),
+    instead,
   );
+}
+
+/** The words go by on their own, with no sound, a word every SILENT_GAP_MS. Stopped like any other play (speaker.stop). */
+function sayQuietly(line: Phrase, onWord: (index: number | null) => void): void {
+  speaker.passBy(line.words.length, onWord, SILENT_GAP_MS);
 }
 
 function sayWords(line: Phrase, onWord: (index: number | null) => void): void {

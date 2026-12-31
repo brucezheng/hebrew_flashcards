@@ -86,3 +86,22 @@ describe('sections shown or hidden by hand', () => {
     expect(loadSectionChoices()).toEqual({ welcome: false });
   });
 });
+
+describe('vocab in the saved state', () => {
+  let storage: ReturnType<typeof fakeStorage>;
+  beforeEach(() => {
+    storage = fakeStorage();
+    Object.assign(globalThis, { localStorage: storage });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(globalThis, 'localStorage');
+  });
+
+  it('is saved with the rest, and loads empty from before it was', () => {
+    storage.setItem('hebrew-flashcards:v1', JSON.stringify({ lessons: { welcome: { completedAt: 5 } } }));
+    expect(loadState().vocab).toEqual({ words: {}, collected: {}, verseDays: {} });
+    const vocab = { words: { or: { box: 1, due: 2, reps: 1, lapses: 0, updatedAt: 1 } }, collected: { elohim: { at: 1 } }, verseDays: { 1: { at: 1, on: '2026-12-01' } } };
+    saveState({ ...loadState(), vocab });
+    expect(loadState().vocab).toEqual(vocab);
+  });
+});

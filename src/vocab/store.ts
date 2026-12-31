@@ -1,11 +1,18 @@
-// Which words the learner has, and when each comes back, saved apart from
-// their real progress, so nothing here touches it (finishing something does count toward their streak: VocabApp.tsx). `daysAhead` is the prototype's clock: how many
-// days "Skip ahead a day" has moved it on, to try a review without waiting.
+// Which words the learner has, when each comes back, and the verse days
+// they've done. That much is their progress (VocabProgress), saved with the
+// rest of it and synced to their account (src/engine/storage.ts, sync.ts).
+// The dev tools' controls are kept on this device only (VocabDev): `daysAhead`
+// is Vocab's clock, how many days "Skip ahead a day" has moved it on, to try a
+// review without waiting.
 
-import type { CardState, Progress } from '../engine/srs';
+import type { CardState } from '../engine/srs';
+import { EMPTY_VOCAB, type VocabProgress } from '../engine/storage';
 import { dayKey } from '../engine/streak';
 
-export const STORE_KEY = 'hebrew-flashcards:prototype-vocab';
+/** The dev tools' controls (VocabDev), in this browser only. */
+export const DEV_KEY = 'hebrew-flashcards:vocab-dev';
+/** Where Vocab was saved before it was synced. What's there is dropped. */
+const OLD_KEY = 'hebrew-flashcards:prototype-vocab';
 
 /** The last step of the writing system: whoever has done it reads Hebrew without transliteration. */
 export const READS_AFTER = 'full-sight-reading';
@@ -43,22 +50,34 @@ export function levelOf(state: VocabState, id: string): Level {
   return days >= KNOWN_DAYS ? 'known' : days >= FAMILIAR_DAYS ? 'familiar' : 'learning';
 }
 
-export interface VocabState {
-  words: Progress;
+/** Dev tools only, and on this device only. */
+export interface VocabDev {
   daysAhead: number;
   /** The same for "Skip ahead an hour". */
   hoursAhead: number;
   stage: Stage;
-  /**
-   * Words collected (in the verse of the day) and not learned yet: there to
-   * learn, with their word lesson, but not reviewed until they are (`words`).
-   */
-  collected: string[];
-  /** The days they've done the verse of the day, by the prototype's clock (verseDay). */
-  verses: string[];
 }
 
-export const EMPTY: VocabState = { words: {}, daysAhead: 0, hoursAhead: 0, stage: 'own', collected: [], verses: [] };
+/** Their words and verse days (saved and synced), with the dev tools' clock to read them by. */
+export type VocabState = VocabProgress & VocabDev;
+
+export const EMPTY_DEV: VocabDev = { daysAhead: 0, hoursAhead: 0, stage: 'own' };
+export const EMPTY: VocabState = { ...EMPTY_VOCAB, ...EMPTY_DEV };
+
+/** Just the progress, to save. */
+export const progressOf = ({ words, collected, verseDays }: VocabState): VocabProgress => ({ words, collected, verseDays });
+
+/**
+ * Words collected (in the verse of the day) and not learned yet, the first
+ * collected first: there to learn, with their word lesson, but not reviewed
+ * until they are (`words`).
+ */
+export function toLearn(state: VocabProgress): string[] {
+  return Object.entries(state.collected)
+    .filter(([id]) => !state.words[id])
+    .sort(([, a], [, b]) => a.at - b.at)
+    .map(([id]) => id);
+}
 
 /** Whether Hebrew shows with its transliteration: until Full Sight Reading is done. `lessons`: the lessons they've really completed. */
 export const needsTranslit = (stage: Stage, lessons: Record<string, unknown>): boolean => (stage === 'own' ? !lessons[READS_AFTER] : stage !== 'reads');
@@ -72,38 +91,33 @@ export function readingFor(stage: Stage, lessons: Record<string, unknown>): Read
   return (stage === 'own' ? lessons[LETTERS_AFTER] : stage === 'letters') ? 'letters' : null;
 }
 
-const isCard = (c: unknown): c is CardState => {
-  const card = c as Partial<CardState> | null;
-  return typeof card === 'object' && card !== null && [card.box, card.due, card.reps, card.lapses].every(Number.isFinite);
-};
-
 const ahead = (n: unknown): number => (Number.isInteger(n) ? Math.max(0, n as number) : 0);
 
-const strings = (list: unknown): string[] => (Array.isArray(list) ? list.filter((s): s is string => typeof s === 'string') : []);
-
-/** What was saved, leaving out anything that isn't a word's record. */
-export function parseVocab(raw: string | null): VocabState {
+/** The dev controls as saved, each left at its default when it isn't one. */
+export function parseVocabDev(raw: string | null): VocabDev {
   try {
-    const saved = JSON.parse(raw ?? 'null') as Partial<VocabState> | null;
-    return {
-      words: Object.fromEntries(Object.entries(saved?.words ?? {}).filter(([, c]) => isCard(c))),
-      daysAhead: ahead(saved?.daysAhead),
-      hoursAhead: ahead(saved?.hoursAhead),
-      stage: STAGES.find((s) => s === saved?.stage) ?? 'own',
-      collected: strings(saved?.collected),
-      verses: strings(saved?.verses),
-    };
+    const saved = JSON.parse(raw ?? 'null') as Partial<VocabDev> | null;
+    return { daysAhead: ahead(saved?.daysAhead), hoursAhead: ahead(saved?.hoursAhead), stage: STAGES.find((s) => s === saved?.stage) ?? 'own' };
   } catch {
-    return EMPTY;
+    return EMPTY_DEV;
   }
 }
 
-/** What's saved in this browser. */
-export function loadVocab(): VocabState {
+/** The dev controls saved in this browser. */
+export function loadVocabDev(): VocabDev {
   try {
-    return parseVocab(localStorage.getItem(STORE_KEY));
+    localStorage.removeItem(OLD_KEY);
+    return parseVocabDev(localStorage.getItem(DEV_KEY));
   } catch {
-    return EMPTY;
+    return EMPTY_DEV;
+  }
+}
+
+export function saveVocabDev(dev: VocabDev): void {
+  try {
+    localStorage.setItem(DEV_KEY, JSON.stringify(dev));
+  } catch {
+    // not remembered across reloads
   }
 }
 
@@ -117,39 +131,56 @@ export function clock(state: VocabState, now: number): number {
 /** Today, by the prototype's clock. */
 export const verseDay = (state: VocabState, now: number): string => dayKey(clock(state, now));
 
-/** Today's verse of the day is done. */
-export function finishVerse(state: VocabState, now: number): VocabState {
-  const day = verseDay(state, now);
-  return state.verses.includes(day) ? state : { ...state, verses: [...state.verses, day] };
+/**
+ * Which verse day is today's, and whether it's done: the day done today, if
+ * there is one, or else the day after the last one done. So a new day's verse
+ * comes on each new calendar day they come back, and a missed day doesn't skip
+ * one. Days are numbered from 1 (day 1 is Genesis 1:3).
+ */
+export function verseToday(state: VocabState, now: number): { day: number; done: boolean } {
+  const today = verseDay(state, now);
+  let last = 0;
+  let doneToday = 0;
+  for (const [key, record] of Object.entries(state.verseDays)) {
+    const day = Number(key);
+    last = Math.max(last, day);
+    if (record.on === today) doneToday = Math.max(doneToday, day);
+  }
+  return doneToday ? { day: doneToday, done: true } : { day: last + 1, done: false };
 }
 
-/** On a step: due at the start of the day, that many days on. By the calendar, like the clock. A sticky word is due the same day. */
-function onStep(step: number, now: number): Pick<CardState, 'box' | 'due' | 'updatedAt'> {
-  if (step === STICKY) return { box: STICKY, due: now + STICKY_WAIT_MS, updatedAt: now };
+/** Verse day `day` is done, today. Done once, it stays done. */
+export function finishVerse(state: VocabState, day: number, now: number): VocabState {
+  if (state.verseDays[day]) return state;
+  return { ...state, verseDays: { ...state.verseDays, [day]: { at: now, on: verseDay(state, now) } } };
+}
+
+/**
+ * On a step: due at the start of the day, that many days on, by the calendar
+ * like the clock (`at`, the time by it). A sticky word is due the same day.
+ * `now` is the real time, which says which record is newer when syncing, whatever the clock says.
+ */
+function onStep(step: number, at: number, now: number): Pick<CardState, 'box' | 'due' | 'updatedAt'> {
+  if (step === STICKY) return { box: STICKY, due: at + STICKY_WAIT_MS, updatedAt: now };
   const box = Math.min(WAIT_DAYS.length, Math.max(1, step));
-  const due = new Date(now);
+  const due = new Date(at);
   due.setHours(0, 0, 0, 0);
   due.setDate(due.getDate() + WAIT_DAYS[box - 1]);
   return { box, due: due.getTime(), updatedAt: now };
 }
 
 /** Collected: there to learn. A word already collected or learned stays as it is. */
-export function collect(state: VocabState, id: string): VocabState {
-  if (state.words[id] || state.collected.includes(id)) return state;
-  return { ...state, collected: [...state.collected, id] };
+export function collect(state: VocabState, id: string, now = Date.now()): VocabState {
+  if (state.words[id] || state.collected[id]) return state;
+  return { ...state, collected: { ...state.collected, [id]: { at: now } } };
 }
 
-/** Learned: due tomorrow, and no longer just collected. A word they already have keeps its schedule. */
+/** Learned: due tomorrow, and so no longer just collected (toLearn). A word they already have keeps its schedule. */
 export function learn(state: VocabState, ids: string[], now: number): VocabState {
   const fresh = ids.filter((id) => !state.words[id]);
   if (fresh.length === 0) return state;
   const at = clock(state, now);
-  return {
-    ...state,
-    words: { ...state.words, ...Object.fromEntries(fresh.map((id) => [id, { ...onStep(1, at), reps: 1, lapses: 0 }])) },
-    // Learned now, not just collected.
-    collected: state.collected.filter((id) => !fresh.includes(id)),
-  };
+  return { ...state, words: { ...state.words, ...Object.fromEntries(fresh.map((id) => [id, { ...onStep(1, at, now), reps: 1, lapses: 0 }])) } };
 }
 
 /**
@@ -159,11 +190,13 @@ export function learn(state: VocabState, ids: string[], now: number): VocabState
  * (or when it's already sticky), getting it right by the end of the review says
  * little, since by then it may be the only word left. So it's sticky: it doesn't
  * start its 1-day wait until a fresh review goes better.
+ * A word they no longer have (signed out part way) stays gone.
  */
 export function reviewed(state: VocabState, id: string, missed: number, now: number): VocabState {
   const card = state.words[id];
+  if (!card) return state;
   const step = missed > 1 && card.box <= 1 ? STICKY : Math.max(1, missed === 0 ? card.box + 1 : card.box - missed);
-  const after = { ...onStep(step, clock(state, now)), reps: card.reps + 1, lapses: card.lapses + (missed > 1 ? 1 : 0) };
+  const after = { ...onStep(step, clock(state, now), now), reps: card.reps + 1, lapses: card.lapses + (missed > 1 ? 1 : 0) };
   return { ...state, words: { ...state.words, [id]: after } };
 }
 

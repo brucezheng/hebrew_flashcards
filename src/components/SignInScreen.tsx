@@ -10,6 +10,8 @@ const SPLASH_MS = 2000;
 interface Props {
   /** Still finding out whether this device is already signed in. */
   checking: boolean;
+  /** Signed in, but the account's progress can't be loaded: try again, or sign out. */
+  unreachable: boolean;
   error?: string;
 }
 
@@ -26,7 +28,9 @@ interface Props {
  * after the splash even if the check is still running, for testing without an
  * account or a working sign-in.
  */
-export function SignInScreen({ checking, error }: Props) {
+export function SignInScreen({ checking, unreachable, error }: Props) {
+  // Read as it renders: it's set before the sign-out that brings this screen up.
+  const switchedFrom = cloud.switchedFrom;
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!checking) return;
@@ -43,9 +47,24 @@ export function SignInScreen({ checking, error }: Props) {
         <h1>{ui('app.name').text.trim()}</h1>
         {(!checking || slow) && (
           <>
+            {/* After "Not you?" on day 1's Start screen: which account they left. Plain text, so the address isn't a link. */}
+            {switchedFrom !== null && (
+              <p className="signin-switched" data-testid="signed-out-of">
+                {ui('sign-in.switched').text.trim().replaceAll('{email}', switchedFrom)}
+              </p>
+            )}
             <Markdown copy={ui('sign-in.lede')} className="signin-lede" />
-            <Markdown copy={ui('sign-in.body')} />
-            {checking ? (
+            <Markdown copy={ui(unreachable ? 'sign-in.unreachable' : 'sign-in.body')} />
+            {unreachable ? (
+              <div className="row signin-unreachable">
+                <button type="button" className="primary" onClick={() => cloud.retry()}>
+                  Try again
+                </button>
+                <button type="button" onClick={() => void cloud.signOut()}>
+                  Sign out
+                </button>
+              </div>
+            ) : checking ? (
               <p className="muted" role="status">
                 Checking sign-in…
               </p>
@@ -54,6 +73,7 @@ export function SignInScreen({ checking, error }: Props) {
                 Sign in with Google
               </button>
             )}
+            {switchedFrom !== null && !checking && <p className="small muted signin-picker">{ui('sign-in.picker').text.trim()}</p>}
             {error && <p className="small error">Sign-in failed: {error}</p>}
             {DEV_TOOLS && (
               <div className="signin-skip">
