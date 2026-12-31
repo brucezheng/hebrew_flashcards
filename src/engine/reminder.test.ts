@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nextReminder, parseReminder, streakAtRisk } from './reminder';
+import { deriveStreak } from './streak';
 
 /** Rounds finished each day. */
 const rounds = (counts: Record<string, number>) => Object.fromEntries(Object.entries(counts).map(([d, n]) => [d, { lessons: 0, rounds: n }]));
@@ -28,8 +29,19 @@ describe('nextReminder', () => {
 describe('streakAtRisk', () => {
   const days = rounds({ '2026-12-09': 3, '2026-12-10': 3 });
 
-  it('is the length of a streak down to embers that day', () => {
-    expect(streakAtRisk(days, '2026-12-12')).toBe(2);
+  it('is how many days a fire down to embers that day has burned', () => {
+    expect(streakAtRisk(days, '2026-12-12')).toBe(3);
+    expect(streakAtRisk(rounds({ '2026-12-10': 1 }), '2026-12-11')).toBe(1);
+  });
+
+  it('counts days that kept the fire going without adding to the streak', () => {
+    const oneADay = rounds(Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`2026-12-${String(i + 1).padStart(2, '0')}`, 1])));
+    expect(deriveStreak(oneADay, '2026-12-11').length).toBe(1);
+    expect(streakAtRisk(oneADay, '2026-12-11')).toBe(10);
+  });
+
+  it('counts only from when the fire was last lit', () => {
+    expect(streakAtRisk({ ...rounds({ '2026-12-01': 3 }), ...days }, '2026-12-12')).toBe(3);
   });
 
   it('is null once they practice, that day or on a clock already past it', () => {

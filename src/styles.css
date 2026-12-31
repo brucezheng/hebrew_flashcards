@@ -313,6 +313,19 @@ td .markdown {
 .brand .he {
   color: var(--accent);
   font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+.alpha-label {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0.12rem 0.4rem;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
 }
 
 .section-nav {
@@ -550,7 +563,7 @@ button.settings-button {
 
 .signin h1 {
   margin: 0 0 1.5rem;
-  font-size: 1.6rem;
+  font-size: clamp(1.25rem, 6.5vw, 1.6rem);
 }
 
 .signin-lede {
@@ -6138,7 +6151,7 @@ tbody th {
 
 /* Narrower, the bar keeps to one line: first the app's name goes (the Hebrew
    stays), then the section links show only their icons. */
-@media (max-width: 800px) {
+@media (max-width: 860px) {
   .brand .brand-text {
     display: none;
   }
@@ -6148,6 +6161,18 @@ tbody th {
   .top {
     padding: 0 12px;
     gap: 0.5rem 0.75rem;
+  }
+
+  /* Let Alpha sit below the wordmark before the streak and gear wrap. */
+  .top .brand {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    row-gap: 0;
+  }
+
+  .top-actions {
+    flex-shrink: 0;
   }
 
   .section-nav {
@@ -6167,6 +6192,12 @@ tbody th {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 375px) {
+  .top {
+    column-gap: 0.25rem;
   }
 }
 
