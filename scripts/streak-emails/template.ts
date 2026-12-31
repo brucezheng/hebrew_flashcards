@@ -6,7 +6,7 @@
 // show: tables, styles on each element, and PNG images (drawn by images.mjs).
 
 export interface ReminderDetails {
-  /** The length of the streak that goes out tonight; can be 1. */
+  /** How many days the fire that goes out tonight has burned; can be 1. */
   days: number;
   /** The app's address: where the button goes, and where the images are. */
   url: string;
