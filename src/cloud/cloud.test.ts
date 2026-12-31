@@ -412,4 +412,38 @@ describe('signing out', () => {
     await cloud.signIn();
     expect(set).toHaveBeenCalledWith({ prompt: 'select_account' });
   });
+
+  describe('switching accounts ("Not you?")', () => {
+    afterEach(() => void vi.restoreAllMocks());
+
+    it('signs out and asks for another account, once however often it is pressed', async () => {
+      const cloud = await startCloud(alice);
+      const ask = vi.spyOn(cloud, 'signIn');
+      await Promise.all([cloud.switchAccount(), cloud.switchAccount()]);
+      expect(cloud.getStatus().state).toBe('signed-out');
+      expect(cloud.switchedFrom).toBe('a@example.com');
+      expect(ask).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays on the sign-in screen when the browser blocks the popup, as it can after a slow sign-out', async () => {
+      const cloud = await startCloud(alice);
+      const auth = await import('firebase/auth');
+      vi.spyOn(auth, 'signInWithPopup').mockRejectedValue({ code: 'auth/popup-blocked' });
+      // The stand-in Firebase has no redirect, so trying one would throw.
+      await cloud.switchAccount();
+      expect(cloud.getStatus()).toEqual({ state: 'signed-out' });
+      expect(cloud.switchedFrom).toBe('a@example.com');
+    });
+
+    it('keeps the account when Firebase fails to sign out', async () => {
+      const cloud = await startCloud(alice);
+      const ask = vi.spyOn(cloud, 'signIn');
+      fake.state.stuck = true;
+      await cloud.switchAccount();
+      fake.state.stuck = false;
+      expect(cloud.getStatus()).toMatchObject({ state: 'error', user: { uid: 'alice' } });
+      expect(cloud.switchedFrom).toBeNull();
+      expect(ask).not.toHaveBeenCalled();
+    });
+  });
 });

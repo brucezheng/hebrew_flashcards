@@ -173,6 +173,31 @@ export class Speaker {
   }
 
   /**
+   * speakEach with no sound, for when there's nothing to say the texts with:
+   * `onStep` gets each index in turn, `gapMs` apart, then null, at once if
+   * anything is spoken or stop() is called.
+   */
+  passBy(count: number, onStep: (index: number | null) => void, gapMs: number): void {
+    this.endSequence();
+    this.halt();
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      if (this.sequenceEnd === end) this.sequenceEnd = null;
+      onStep(null);
+    };
+    this.sequenceEnd = end;
+    const step = (i: number) => {
+      if (ended) return;
+      if (i >= count) return end();
+      onStep(i);
+      this.later(gapMs, () => step(i + 1));
+    };
+    step(0);
+  }
+
+  /**
    * Say a text, following its recording: `onTime` gets how far into it playback
    * is, in seconds, every frame, then null once it has ended, stopped part way or
    * anything else is played. Speech synthesis has no such time, so it only gets

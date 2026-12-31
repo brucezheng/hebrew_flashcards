@@ -16,6 +16,10 @@ Signed in as {email}
 
 Not you?
 
+## signing-out
+
+Signing out…
+
 ## day
 
 Day 1

@@ -100,7 +100,7 @@ interface VocabAppProps {
   /** Leaves the verse of the day, which opens from the app's Home: up a level, as Esc does. */
   onExit: () => void;
   /** Day 1's takeover is on (App.tsx): the verse has no way out, and says which account this is when signed in. */
-  takeover?: { account?: { email: string; onSwitch: () => void } };
+  takeover?: { account?: { email: string; onSwitch: () => Promise<void> } };
 }
 
 export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, settings, lessons, onHeld, record, streak, whatsNext, onExit, takeover }: VocabAppProps) {
