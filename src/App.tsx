@@ -11,7 +11,7 @@ import { LockedLesson } from './components/LockedLesson';
 import { PracticeScreen } from './components/PracticeScreen';
 import { SectionNav } from './components/SectionNav';
 import { SettingsMenu } from './components/Settings';
-import { SignInScreen } from './components/SignInScreen';
+import { SignInScreen, Splash } from './components/SignInScreen';
 import { useScrollTop } from './components/useScrollTop';
 import { ui } from './copy/content';
 import { Markdown } from './copy/Markdown';
@@ -35,11 +35,12 @@ import { VocabNextCard, WhatsNext, type RenderWhatsNext } from './components/Wha
 import { reviewCard, whatsNext, type VocabNext } from './engine/whatsNext';
 
 /** The Vocab tab and the verse of the day (src/vocab/), loaded on their own the first time they're opened. */
-const VocabApp = lazy(() => import('./vocab/VocabApp'));
+const loadVocab = () => import('./vocab/VocabApp');
+const VocabApp = lazy(loadVocab);
 /** What there is to do in Vocab, for What's next at the end of a lesson or practice. */
 const loadVocabNext = () => import('./vocab/next');
 /** The verse of the day's card on Home, which opens it (at /vocab/verse). */
-const VerseCard = lazy(() => import('./vocab/VerseCard'));
+const loadVerseCard = () => import('./vocab/VerseCard');
 /**
  * How long a signed-in account gets to load its synced state before day 1 is
  * decided from this device's alone. Long enough that an account that did day 1
@@ -99,6 +100,20 @@ export function App() {
   /** Vocab's code wouldn't load, so the takeover is off until the next visit rather than leave a blank screen. */
   const [vocabBroken, setVocabBroken] = useState(false);
   const dayOnePending = !dayOneDone && !vocabBroken;
+  /** Whether Vocab's code is in (or won't load), so day 1 can open the moment the splash is done. */
+  const [vocabLoaded, setVocabLoaded] = useState(false);
+  /**
+   * The verse's card on Home, once its code is in; Home does without it if it won't load. Not `lazy`, which
+   * takes a moment to show even what's already loaded, and the card would push the rest of Home down as it came in.
+   */
+  const [VerseCard, setVerseCard] = useState<Awaited<ReturnType<typeof loadVerseCard>>['default'] | null>(null);
+  // Loaded while the splash is up, so what opens after it is there at once: day 1, or Home with the verse on it.
+  useEffect(() => {
+    if (dayOnePending) {
+      const loaded = () => setVocabLoaded(true);
+      loadVocab().then(loaded, loaded);
+    } else loadVerseCard().then((m) => setVerseCard(() => m.default), () => {});
+  }, [dayOnePending]);
   const run = router.state.run ?? 0;
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
@@ -380,10 +395,16 @@ export function App() {
     document.title = screenTitle ? `${screenTitle} · ${appName}` : appName;
   }, [screenTitle, appName]);
 
-  if (showSignIn) {
+  /**
+   * On its way to day 1: nothing of the screen it's leaving shows, nor the app's top bar while Vocab loads.
+   * The splash stays up, the same one the sign-in was checked under, so nothing flashes between it and the verse.
+   */
+  const openingDayOne = takeover && !checkingDay && (!onDayOne || !vocabLoaded);
+  if (showSignIn || openingDayOne) {
     return (
       <>
         <SignInScreen
+          opening={openingDayOne}
           checking={cloudStatus.state === 'loading' || cloudStatus.state === 'connecting'}
           unreachable={cloudStatus.state === 'unreachable'}
           error={cloudStatus.state === 'signed-out' ? cloudStatus.error : undefined}
@@ -392,9 +413,6 @@ export function App() {
       </>
     );
   }
-
-  // On its way to day 1: nothing of the screen it's leaving shows.
-  if (takeover && !onDayOne && !checkingDay) return <DevChips />;
 
   const home = route.name === 'home' || route.name === 'lessons' || route.name === 'vocab' || route.name === 'practice';
   return (
@@ -434,11 +452,11 @@ export function App() {
               done={lessons}
               rounds={practice}
               verse={
-                <VocabFailed quiet>
-                  <Suspense>
+                VerseCard && (
+                  <VocabFailed quiet>
                     <VerseCard vocab={saved.vocab} />
-                  </Suspense>
-                </VocabFailed>
+                  </VocabFailed>
+                )
               }
               review={review && <VocabNextCard card={review} label={ui('title.vocab').text.trim()} testId="home-review" />}
             />
@@ -470,6 +488,12 @@ export function App() {
             />
           )}
 
+          {/* Behind day 1's night as it falls, in place of the empty screen under it. */}
+          {takeover && onDayOne && (
+            <div className="day-one-splash" aria-hidden="true">
+              <Splash />
+            </div>
+          )}
           {route.name === 'vocab' && (
             <VocabFailed onError={vocabFailed}>
               <Suspense>
