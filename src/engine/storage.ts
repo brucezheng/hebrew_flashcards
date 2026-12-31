@@ -1,6 +1,7 @@
 // Progress and settings in localStorage. All access is guarded: storage can be
 // unavailable (private mode, blocked site data) and the app must still work.
 
+import { parseReads, type ReaderReads } from './bibleReader';
 import { legacySessions, mergeSessions, parseSessions, type SessionLog } from './sessions';
 import type { CardState, Progress } from './srs';
 import { parseStreak } from './streak';
@@ -95,6 +96,8 @@ export interface SavedState {
   lessons: LessonProgress;
   /** Lesson ID → rounds of practice done, for lessons meant to be repeated. */
   practice: PracticeProgress;
+  /** The Bible reader: how many times each verse has been read in it. */
+  reader: ReaderReads;
   /** Null until they've been through onboarding. */
   onboarding: OnboardingRecord | null;
   settings: Settings;
@@ -135,7 +138,7 @@ function parseSessionsRaw(raw: string | null): SessionLog {
 
 /** Nothing done yet: a new learner, or this device once an account has signed out. */
 export function emptyState(): SavedState {
-  return { lessons: {}, practice: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: {}, vocab: EMPTY_VOCAB };
+  return { lessons: {}, practice: {}, reader: {}, onboarding: null, settings: { ...DEFAULT_SETTINGS }, settingsUpdatedAt: 0, sessions: {}, vocab: EMPTY_VOCAB };
 }
 
 /** Saved state from its record and its session log, as saved; anything missing is left at its default. */
@@ -147,6 +150,7 @@ function parseState(raw: string | null, sessionsRaw: string | null): SavedState 
       return {
         lessons: parsed.lessons ?? {},
         practice: parsed.practice ?? {},
+        reader: parseReads(parsed.reader),
         onboarding: parsed.onboarding ?? null,
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,

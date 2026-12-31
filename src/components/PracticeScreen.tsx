@@ -3,7 +3,12 @@
 // like Home's; the rest follow as tiles like the ones in Lessons. The top bar
 // only shows Practice once there's one; typed in before then, it says practice
 // opens up along the way.
+//
+// Once the Bible reader is open it comes first instead (ReaderCard), with no
+// recommended practice, and the reading practices that led to it aren't listed:
+// what they read is in the reader. They're still in Lessons.
 
+import type { ReactNode } from 'react';
 import { ui } from '../copy/content';
 import { Markdown } from '../copy/Markdown';
 import { targetStage, type Lesson, type Section } from '../engine/lessons';
@@ -28,11 +33,14 @@ interface Props {
   rounds: PracticeProgress;
   /** What the reading practices have read between them, for one that's recommended (readingTogether). */
   together?: ReadTogether;
+  /** The Bible reader's card, once it's open. */
+  reader?: ReactNode;
 }
 
-export function PracticeScreen({ sections, practices, recommended, more, done, rounds, together }: Props) {
+export function PracticeScreen({ sections, practices, recommended: suggested, more, done, rounds, together, reader }: Props) {
+  const recommended = reader ? undefined : suggested;
   const roundsOf = (lesson: Lesson) => rounds[lesson.id]?.rounds ?? 0;
-  const others = practices.filter((p) => p !== recommended);
+  const others = practices.filter((p) => p !== recommended && !(reader && p.rounds?.phrases));
   // Every practice here is one, so its title needn't say so.
   const titleOf = (p: Lesson) => p.title.replace(/^Practice:\s*/, '');
   return (
@@ -43,6 +51,7 @@ export function PracticeScreen({ sections, practices, recommended, more, done, r
           <Markdown copy={ui('practice.none')} />
         </div>
       )}
+      {reader}
       {recommended && (
         <HomeCard
           label="Recommended"

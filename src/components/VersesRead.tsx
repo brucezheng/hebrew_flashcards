@@ -4,7 +4,7 @@
 // button that says it, each word lit as it's said along with its English (as
 // the verse's own page does in the practice). The verses the next round reads are in What's next.
 
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
 import { useSpeaker } from '../audio/useSpeaker';
 import { sayVerse } from '../audio/verseTimes';
@@ -37,12 +37,18 @@ export function VersesRead({
   passage,
   verses,
   read,
+  share,
+  map,
 }: {
   passage: PhrasePassage;
   /** The verses this round read, in the order of the text. */
   verses: PhraseVerse[];
   /** How many of the passage's verses have been read at least once. */
   read: number;
+  /** How much has been read, in place of the percent. */
+  share?: string;
+  /** Under the bar, over the verses: the Bible reader shows its book here. */
+  map?: ReactNode;
 }) {
   useSpeaker();
   const [open, setOpen] = useState<string | null>(null);
@@ -67,11 +73,12 @@ export function VersesRead({
     <section className="verses-read" data-testid="verses-read" aria-label={passage.name}>
       <div className="verses-read-head">
         <h3>{passage.name}</h3>
-        <span data-testid="verses-read-share">{text('phrases.done-share').replaceAll('{percent}', String(percent))}</span>
+        <span data-testid="verses-read-share">{share ?? text('phrases.done-share').replaceAll('{percent}', String(percent))}</span>
       </div>
       <div className="progress" aria-hidden="true">
         <div style={{ width: `${percent}%` }} />
       </div>
+      {map}
       {verses.length > 0 && <p className="verses-read-label">{text('phrases.you-read')}</p>}
       <ul className="verses-read-rows">
         {verses.map(({ ref, verse }) => {
