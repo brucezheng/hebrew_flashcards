@@ -4,10 +4,8 @@
 // It plays in Mux's hosted player with the playback ID their own page uses. Their
 // terms (bibleproject.com/terms) allow embedding it free of charge, with a "clear
 // and prominent notice" close to it that names them as its author and owner and
-// links to their site, so that much always shows. They also ask for a prominent
-// note on anything made with AI from their materials. There isn't one here, as
-// a person reviews the copy. They don't say whether their written descriptions can be used, so the ones here
-// are our own.
+// links to their site, so that much always shows. They don't say whether their
+// written descriptions can be used, so the ones here are our own.
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown } from '../copy/Markdown';
