@@ -55,6 +55,9 @@ export const DAY_ONE = DAYS[0];
 /** Day `n`, if it's one of the ready days. */
 export const dayOf = (n: number): DayVerse | undefined => (Number.isInteger(n) ? DAYS[n - 1] : undefined);
 
+/** Where the verse that brings in a word is ("Psalm 119:105"), if one of the ready days does. */
+export const verseOfWord = (id: string): string | undefined => DAYS.find((d) => d.word === id)?.ref;
+
 /**
  * The learner's verse today: which day it is, its verse, and whether they've done it today.
  * Null once they've done every ready day on earlier days: the verse card steps aside.

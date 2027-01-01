@@ -32,7 +32,8 @@
 // → (or Enter) does whatever the main button on screen does, the plus included; S plays the verse, until the plus is pressed.
 //
 // Until day 1 is done, it takes over the app (App.tsx): `locked`, it has no ×,
-// and App leaves Esc alone. Signed in, the Start screen says which account this
+// and App leaves Esc alone (but for dev tools builds, where both get out of it,
+// so nobody working on the app has to do the verse first). Signed in, the Start screen says which account this
 // is, with "Not you?" to switch (`account`), which goes once Start is pressed.
 
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -50,6 +51,7 @@ import { vocabCopy } from './copy';
 import { useTranslitShown } from './translit';
 import { dayVerse, sayLine, verseChoices, type DayVerse } from './dayVerse';
 import { LevelPlant, VocabCard, WordRow } from './VocabCard';
+import type { Level } from './store';
 import { wordById, type LearnedWord } from './words';
 
 const copy = (key: string) => vocabCopy('verse', key).text.trim();
@@ -91,10 +93,13 @@ interface Props {
    * Day 1's takeover: no way out until it's done. Finishing it here ends the
    * takeover, and it stays shut through the fade at the end; ended any other way
    * (the account turns out to have done it elsewhere), the × comes back.
+   * Dev tools builds keep the × all the same, to skip it.
    */
   locked?: boolean;
   /** Signed in during the takeover: the account, and a way to switch it, under Start. Resolves once it has, or couldn't. */
   account?: { email: string; onSwitch: () => Promise<void> };
+  /** How well they know the day's word: 'new' unless they've learned it already, when it isn't called a new one. */
+  level?: Level;
   /** The right pick: collect the day's word, to learn later on the words page. */
   onCollect: () => void;
   onClose: () => void;
@@ -115,7 +120,7 @@ interface VerseEnd {
   onWhatsNext: () => void;
 }
 
-export function VerseOfTheDay({ day, plays = 2, locked = false, account, onCollect, onClose, onFinish, end }: Props) {
+export function VerseOfTheDay({ day, plays = 2, locked = false, account, level = 'new', onCollect, onClose, onFinish, end }: Props) {
   useSpeaker();
   const wasLocked = useRef(locked);
   if (locked) wasLocked.current = true;
@@ -188,7 +193,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   const [card, setCard] = useState(false);
   /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
   const [ending, setEnding] = useState<'no' | 'put-away' | 'fading' | 'gone'>('no');
-  const noExit = locked || (wasLocked.current && ending !== 'no');
+  const noExit = !DEV_TOOLS && (locked || (wasLocked.current && ending !== 'no'));
   /** "Not you?" pressed: signing out waits a moment for the last changes to save, and Start waits with it. */
   const [leaving, setLeaving] = useState(false);
   const notYou = () => {
@@ -408,7 +413,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
         onClick={openSheet}
       >
         <span className="votd-plus-icon" key={collected ? 'seeds' : 'plus'}>
-          {collected ? <LevelPlant level="new" /> : <PlusIcon />}
+          {collected ? <LevelPlant level={level} /> : <PlusIcon />}
         </span>
       </button>
     </>
@@ -574,9 +579,9 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
           <div className="votd-card-scrim" onClick={finish} />
           <div className="votd-card-box">
             <p className="votd-card-label">
-              <LevelPlant level="new" /> {copy('collected')}
+              <LevelPlant level={level} /> {copy(level === 'new' ? 'collected' : 'known')}
             </p>
-            {/* Medium: without a verse, as it has just had one. No level: it's only just collected, so there's nothing to say about how well it's known. */}
+            {/* Medium: without a verse, as it has just had one. No level: the label above has its plant. */}
             <VocabCard word={word} size="medium" />
             <button type="button" className="primary votd-card-go" data-testid="votd-card-go" disabled={!card} onClick={finish}>
               {copy('card-go')} <kbd>→</kbd>
@@ -591,7 +596,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
     <>
       {ending !== 'gone' && full}
       {/* Once the screen has faded, so the streak's count ticks up in plain sight. */}
-      {ending === 'gone' && <VerseComplete reference={line.ref} word={word} {...end} />}
+      {ending === 'gone' && <VerseComplete reference={line.ref} word={word} level={level} {...end} />}
     </>
   );
 }
@@ -612,12 +617,21 @@ type Step = 'streak' | 'word' | 'next';
  * What's next. Built up this way, the whole page is nothing new to take in the
  * day after, when it's all there.
  */
-function VerseComplete({ reference, word, stepped, streak, streakUp, whatsNext, onWhatsNext }: VerseEnd & { reference: string; word: LearnedWord | undefined }) {
+function VerseComplete({ reference, word, level, stepped, streak, streakUp, whatsNext, onWhatsNext }: VerseEnd & { reference: string; word: LearnedWord | undefined; level: Level }) {
   const [step, setStep] = useState<Step>(stepped ? 'streak' : 'next');
   /** What came in last, brought into view on a screen too short for it all. */
   const latest = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (stepped && step !== 'streak') latest.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });
+  }, [stepped, step]);
+  /**
+   * The way on takes the focus as each part comes in: Next, then What's next. The button pressed to get here is gone
+   * by then, and Tab would carry on from where it was, past the new part. Not from something they've gone to themselves.
+   */
+  const wayOn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!stepped || document.activeElement !== document.body) return;
+    (step === 'next' ? latest : wayOn).current?.focus({ preventScroll: true });
   }, [stepped, step]);
   const forward = () => {
     if (step === 'streak' && word) setStep('word');
@@ -644,7 +658,15 @@ function VerseComplete({ reference, word, stepped, streak, streakUp, whatsNext, 
     return () => window.removeEventListener('keydown', onKey);
   });
   const nextButton = (
-    <button type="button" className="primary votd-next votd-part-next" data-testid="votd-step-next" onClick={forward}>
+    <button
+      ref={wayOn}
+      type="button"
+      className="primary votd-next votd-part-next"
+      data-testid="votd-step-next"
+      onClick={forward}
+      // Enter held down (from Continue, say) doesn't press it as it takes the focus, and each Next after it.
+      onKeyDown={(e) => e.repeat && e.key === 'Enter' && e.preventDefault()}
+    >
       {copy('next')} <kbd>→</kbd>
     </button>
   );
@@ -656,14 +678,14 @@ function VerseComplete({ reference, word, stepped, streak, streakUp, whatsNext, 
       {/* Next is in with the last part, so both are brought into view. */}
       {word && step !== 'streak' && (
         <div className="done-part votd-part" data-testid="votd-collected" ref={step === 'word' ? latest : undefined}>
-          <h3>{copy('collected-head')}</h3>
+          <h3>{copy(level === 'new' ? 'collected-head' : 'known')}</h3>
           <WordRow word={word} testId="votd-got" />
           {step === 'word' && nextButton}
         </div>
       )}
       {step === 'streak' && nextButton}
       {step === 'next' && (
-        <div className="votd-part" data-testid="votd-whats-next" ref={latest}>
+        <div className="votd-part" data-testid="votd-whats-next" ref={latest} tabIndex={-1}>
           {whatsNext({ now: true })}
         </div>
       )}

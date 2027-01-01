@@ -17,8 +17,8 @@ export interface Claimed {
 export interface Store {
   /** Accounts whose reminder came due after `from`, up to `to` (epoch ms). */
   due(from: number, to: number): Promise<string[]>;
-  /** The account's email address, if it has one. */
-  emailOf(uid: string): Promise<string | null>;
+  /** The account's email address and name, or null if it has no address. */
+  recipient(uid: string): Promise<{ email: string; name: string | null } | null>;
   /** How many days their fire has burned, or null if they don't need the reminder, as claim finds, but with nothing marked as sent. */
   atRisk(uid: string, now: number): Promise<number | null>;
   /**
@@ -53,10 +53,10 @@ export function firebaseStore(db: Firestore, auth: Auth): Store {
       const found = await users.where('streakReminder.at', '>', from).where('streakReminder.at', '<=', to).select().get();
       return found.docs.map((d) => d.id);
     },
-    async emailOf(uid) {
+    async recipient(uid) {
       try {
         const user = await auth.getUser(uid);
-        return user.disabled ? null : (user.email ?? null);
+        return user.disabled || !user.email ? null : { email: user.email, name: user.displayName ?? null };
       } catch (e) {
         // The account was deleted, and its document left behind.
         if ((e as { code?: string }).code === 'auth/user-not-found') return null;

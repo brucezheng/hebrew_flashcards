@@ -434,18 +434,6 @@ Auto-play off
 
 Type the marked word
 
-## phrases.help-type
-
-Type how the marked word reads.
-
-## phrases.help-space
-
-Go to the next word.
-
-## phrases.help-tap
-
-Tap any word to light up its English, and more information if available.
-
 ## phrases.next
 
 Next word
@@ -462,9 +450,65 @@ Play verse
 
 You read
 
-## phrases.help-tip
+## phrases.guide-title
 
-Tap here to learn more
+Verse Reading Practice
+
+## phrases.guide-example
+
+שָׁלוֹם `shalom`
+
+טוֹב `tov`
+
+יוֹם `yom`
+
+## phrases.guide-type
+
+You'll be reading multiple words in a row now. Type in the word, then press **Space** to continue.
+
+## phrases.guide-again
+
+Press **?** above the words to open this guide again.
+
+## phrases.guide-start
+
+Start reading
+
+## phrases.guide-back
+
+Back to reading
+
+## phrases.options
+
+Options
+
+## phrases.option-sound
+
+Play each word
+
+## phrases.option-next
+
+Show the Next word button
+
+## phrases.word-of
+
+Word {n} of {total}
+
+## phrases.back-to-word
+
+Back to my word
+
+## phrases.tap-word
+
+Tap a word to see more
+
+## phrases.close
+
+Close
+
+## phrases.last-word
+
+That's the last word of the line. Press **Check** to see how it reads.
 
 ## phrases.typed
 
@@ -918,7 +962,7 @@ Not read yet
 
 ## reader.read-once
 
-Read once
+Read 1 time
 
 ## reader.read-times
 
@@ -948,6 +992,10 @@ Verse {ref}
 
 Tap a verse to hear it
 
+## reader.tap-hint-click
+
+Click a verse to hear it
+
 ## reader.play-here
 
 Play from here
@@ -972,9 +1020,17 @@ Close
 
 Playing {ref}
 
+## reader.paused
+
+Paused at {ref}
+
 ## reader.jump-hint
 
 Tap a verse to jump
+
+## reader.jump-hint-click
+
+Click a verse to jump to it
 
 ## reader.pause
 
@@ -1011,10 +1067,6 @@ The text didn't load. Check your connection, then reload the page to try again.
 ## reader.so-far
 
 {n} of {total} verses read
-
-## reader.up-next
-
-Up next
 
 ## reader.continue-at
 

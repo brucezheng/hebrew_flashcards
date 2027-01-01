@@ -8,6 +8,8 @@
 export interface ReminderDetails {
   /** How many days the fire that goes out tonight has burned; can be 1. */
   days: number;
+  /** The learner's name as their account has it, if it has one. The subject uses the first name. */
+  name?: string | null;
   /** The app's address: where the button goes, and where the images are. */
   url: string;
   /** Where the footer's links go. Each shows only when it's given. */
@@ -30,9 +32,12 @@ export interface Email {
 const BACKGROUND = '#17120f';
 const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 
-const SUBJECT = '“It shall not go out”';
+const subjectFor = (name?: string | null) => {
+  const first = name?.trim().split(/\s+/)[0];
+  return first ? `${first}, your Hebrew learning streak is about to end!` : 'Your Hebrew learning streak is about to end!';
+};
 /** What inboxes show after the subject. */
-const PREVIEW = 'Your streak is about to end! Do a lesson or practice tonight to keep your fire going.';
+const PREVIEW = 'Do a lesson or practice tonight to keep your fire going.';
 const HEADER = 'Your streak is about to end!';
 const HEBREW = 'לֹא תִכְבֶּה';
 const TRANSLIT = 'lo tikhbe';
@@ -42,7 +47,7 @@ const SOURCE = 'Leviticus 6:12';
 const BUTTON = 'Keep your fire going';
 const WHY = 'Learn Biblical Hebrew sends this when your streak is about to end.';
 
-export function reminderEmail({ days, url, unsubscribe, settings }: ReminderDetails): Email {
+export function reminderEmail({ days, name, url, unsubscribe, settings }: ReminderDetails): Email {
   const image = (file: string) => new URL(`/images/email/${file}`, url).href;
   const burned = `Your fire has burned for ${days} ${days === 1 ? 'day' : 'days'}.`;
   const tonight = 'Tonight it will extinguish unless you do a lesson or practice.';
@@ -64,7 +69,7 @@ export function reminderEmail({ days, url, unsubscribe, settings }: ReminderDeta
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
     <meta name="supported-color-schemes" content="dark">
-    <title>${SUBJECT}</title>
+    <title>${HEADER}</title>
   </head>
   <body style="margin: 0; padding: 0; background: ${BACKGROUND};">
     <div style="display: none; max-height: 0; overflow: hidden;">${PREVIEW}</div>
@@ -93,5 +98,5 @@ export function reminderEmail({ days, url, unsubscribe, settings }: ReminderDeta
   const text = [HEADER, `${HEBREW}\n${TRANSLIT} ${TRANSLATION}\n${SOURCE}`, `${burned}\n${tonight}`, `${BUTTON}: ${url}`, [WHY, ...links.map((l) => `${l.label}: ${l.href}`)].join('\n')].join('\n\n') + '\n';
   // Lets an inbox show its own unsubscribe button, which opens the same page.
   const headers = unsubscribe ? { 'List-Unsubscribe': `<${unsubscribe}>` } : undefined;
-  return { subject: SUBJECT, html, text, ...(headers && { headers }) };
+  return { subject: subjectFor(name), html, text, ...(headers && { headers }) };
 }

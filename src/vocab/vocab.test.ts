@@ -92,11 +92,13 @@ describe('vocab: words', () => {
     expect(timeIn('not json')).toBeUndefined();
   });
 
-  it('offers the lesson on a word just collected, then the first one not learned', () => {
-    expect(nextLesson(EMPTY).word.id).toBe('elohim');
-    expect(nextLesson(collect(EMPTY, 'tov')).word.id).toBe('tov');
-    expect(nextLesson(learn(EMPTY, ['elohim', 'or'], NOW)).word.id).toBe('tov');
-    expect(nextLesson(learn(EMPTY, LESSONS.map((l) => l.word.id), NOW)).word.id).toBe('elohim');
+  it('offers only the lessons on collected words, the newest first', () => {
+    expect(nextLesson(EMPTY)).toBeUndefined();
+    const both = collect(collect(EMPTY, 'or', NOW), 'tov', NOW + 1);
+    expect(nextLesson(both)?.word.id).toBe('tov');
+    const one = learn(both, ['tov'], NOW + 2);
+    expect(nextLesson(one)?.word.id).toBe('or');
+    expect(nextLesson(learn(one, ['or'], NOW + 3))).toBeUndefined();
     expect(lessonFor('erev')).toBeUndefined();
   });
 });
@@ -421,10 +423,10 @@ describe('vocab: collecting a word', () => {
     expect(collect(state, 'elohim')).toBe(state);
   });
 
-  it('keeps what was collected, first collected first, and loads what was saved before collecting', () => {
+  it('keeps what was collected, newest first, and loads what was saved before collecting', () => {
     const state = collect(collect(EMPTY, 'tov', NOW + 1), 'elohim', NOW);
-    expect(toLearn(state)).toEqual(['elohim', 'tov']);
-    expect(toLearn({ ...EMPTY, ...parseVocabProgress(JSON.parse(JSON.stringify(state))) })).toEqual(['elohim', 'tov']);
+    expect(toLearn(state)).toEqual(['tov', 'elohim']);
+    expect(toLearn({ ...EMPTY, ...parseVocabProgress(JSON.parse(JSON.stringify(state))) })).toEqual(['tov', 'elohim']);
     expect(parseVocabProgress({ words: {} }).collected).toEqual({});
   });
 });
@@ -447,6 +449,15 @@ describe("what's next in Vocab", () => {
     const [review] = vocabNext(state, {}, now);
     expect(review.title).toBe('Review 2 words');
     expect(review.words).toHaveLength(2);
+  });
+
+  it("offers today's word before an older one, which says which verse it's from", () => {
+    const dayTwo = finishVerse(collect(EMPTY, 'or', now - 86_400_000), 2, now - 86_400_000);
+    const older = { screen: 'or', label: 'New word', status: 'You collected this one in Psalm 119:105.' };
+    expect(vocabNext(dayTwo, {}, now)).toMatchObject([{ screen: 'verse' }, older]);
+    const dayThree = finishVerse(collect(dayTwo, 'tov', now), 3, now);
+    expect(vocabNext(dayThree, {}, now)).toMatchObject([{ screen: 'tov', label: "Today's word" }]);
+    expect(vocabNext(learn(dayThree, ['tov'], now), {}, now)).toMatchObject([older]);
   });
 
   it('leaves out transliteration for someone who reads without it', () => {

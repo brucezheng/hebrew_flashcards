@@ -74,7 +74,8 @@ type Read = ReturnType<typeof read>;
 
 /** A sheet is announced, ends with the way on, and has nothing red, struck out or scored. */
 function wellFormed(sheet: Read) {
-  expect(sheet.text.endsWith('Continue Enter')).toBe(true);
+  // A missed word of a verse, looked at closely, is closed rather than gone on from.
+  expect(sheet.text).toMatch(/(Continue|Close) Enter$/);
   expect(sheet.html).toContain('role="status"');
   expect(sheet.text).toMatch(/^(Correct|Not quite|Close!|Here's how it reads)/);
   expect(sheet.text).not.toMatch(/\b(wrong|incorrect|failed|mistake)\b/i);
@@ -472,8 +473,8 @@ describe('a word by its syllables: missed', () => {
 describe('a line of a verse', () => {
   const id = 'reading-genesis-1';
   const verses = (of: string) => (lesson(of).rounds as unknown as { phrases: { phrases: Phrase[] }[] }).phrases;
-  const line = (phrase: Phrase, typed: string[], lit: number | null = null, of = id) => {
-    const shown = read(createElement(LineFeedback, { phrase, typed, right: checkPhrase(phrase, typed), lit, known: knownIn(of), lookAlikes: LOOK_ALIKES, onContinue: noop }));
+  const line = (phrase: Phrase, typed: string[], lit: number | null = null, of = id, closes = false) => {
+    const shown = read(createElement(LineFeedback, { phrase, typed, right: checkPhrase(phrase, typed), lit, closes, known: knownIn(of), lookAlikes: LOOK_ALIKES, onContinue: noop }));
     wellFormed(shown);
     return shown;
   };
@@ -486,6 +487,9 @@ describe('a line of a verse', () => {
     const missed = line(first, ['bereshit', 'bra', 'elhim']);
     expect(missed.result).toBe('missed');
     expect(missed.text).toBe('Not quite. בָּרָא is bara. אֱלֹהִים is elohim. Continue Enter');
+    // A missed word, tapped: on a phone the button closes it, back to the verse; on a wider screen it goes on.
+    expect(line(first, ['bereshit', 'bra', 'elhim'], 1, id, true).text.endsWith('Close Enter')).toBe(true);
+    expect(line(first, ['bereshit', 'bra', 'elhim'], 1).text.endsWith('Continue Enter')).toBe(true);
     for (const shown of [right, missed]) {
       expect(shown.html).not.toContain('sheet-head');
       expect(shown.html).toContain('class="visually-hidden" data-testid="phrase-status"');
@@ -619,12 +623,12 @@ describe('the box, and the run it is in', () => {
     const run = { words: [], known: [], lookAlikes: LOOK_ALIKES, onFinish: noop, onExit: noop };
     const item = wordIn(WORDS, 'טוב');
     const full = wordIn(FULL, 'הַמַּיִם');
-    const verse = (lesson('reading-genesis-1').rounds as unknown as { phrases: PhraseVerse[] }).phrases[0];
+    const [verse, second] = (lesson('reading-genesis-1').rounds as unknown as { phrases: PhraseVerse[] }).phrases;
     const runs: [ReactElement, string][] = [
       [createElement(WordPracticeSession, { ...run, title: 'Words', start: () => startPageWords([item, item]) }), 'Words'],
       [createElement(WordPracticeSession, { ...run, title: 'Letters', start: () => startLetterPractice([wordIn(LETTERS, 'ב'), wordIn(LETTERS, 'ב')]) }), 'Letters'],
       [createElement(SyllableReadingSession, { ...run, title: 'Syllables', start: () => startPageWords([full, full]) }), 'Syllables'],
-      [createElement(PhraseReadingSession, { ...run, start: () => startPhrasePractice([verse]) }), 'Genesis 1:1'],
+      [createElement(PhraseReadingSession, { ...run, start: () => startPhrasePractice([verse, second]) }), 'Genesis 1:1'],
     ];
     for (const [session, name] of runs) {
       const { html, text } = read(session);

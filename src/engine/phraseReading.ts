@@ -1,19 +1,19 @@
-// Reading Practice: Genesis 1: read a few words in a row, a word after another, with
-// every mark the text has (src/data/phrases.ts). A verse is read a phrase at a
-// time, each one line, and once its last phrase is read the whole verse is
-// there to see and hear (finishedVerse).
+// Reading Practice: Genesis 1: read a verse's words in a row, a word after
+// another, with every mark the text has (src/data/phrases.ts). A verse is one
+// line, typed straight through. Its phrases are still there in it (`parts`):
+// they're what the screen shows at a time, and how the English is cut.
 //
-// Nothing is checked until the last word is typed: the words are read as one
-// line, like a verse is. Then each word is right or not (isRight, as any word
-// read with its vowels), and the phrase a missed word is in quietly comes back
-// a few questions later, before its verse is done.
+// Nothing is checked until the verse's last word is typed: the words are read
+// as one line, like a verse is. Then each word is right or not (isRight, as
+// any word read with its vowels), and a missed word quietly comes back on its
+// own straight after its verse.
 //
 // The English is in pieces, each tied to its Hebrew word, so it can fill in as
 // the words are typed and the two lines can light each other up.
 
 import { nfc } from './hebrew';
 import type { VerseText } from './types';
-import { addReading, isRight, MAX_READING_MS, type Reading, type WordItem } from './words';
+import { addReading, isRight, MAX_READING_MS, normalizeAnswer, type Reading, type WordItem } from './words';
 import type { Lesson } from './lessons';
 import type { PracticeProgress } from './storage';
 
@@ -41,8 +41,8 @@ export interface EnglishPart {
 }
 
 /**
- * How much of a verse a line is. A phrase is typed, and a word on its own when it was missed (wordLine); a whole
- * verse is shown once its phrases are read.
+ * How much of a verse a line is. A whole verse is typed, and a word on its own when it was missed (wordLine); a
+ * verse's phrases are the parts of its line.
  */
 export type PhraseLevel = 'word' | 'phrase' | 'half' | 'verse';
 
@@ -279,11 +279,11 @@ export function wordLine(phrase: Phrase, word: number): Phrase {
   return line;
 }
 
-/** One round: its verses, their phrases as lines, and the phrases that come back after a miss. */
+/** One round: its verses, each a line, and the words that come back after a miss. */
 export interface PhrasePractice {
   /** The verses the round reads, in order. */
   verses: PhraseVerse[];
-  /** The lines in the order asked, with the phrases that came back among them. A verse's lines are all together. */
+  /** The lines in the order asked: each verse, and after it the words of it that came back. */
   phrases: Phrase[];
   /** Which of `phrases` is one coming back after a miss. */
   again: boolean[];
@@ -294,7 +294,7 @@ export interface PhrasePractice {
 }
 
 export function startPhrasePractice(verses: PhraseVerse[]): PhrasePractice {
-  const phrases = verses.flatMap((v) => v.phrases);
+  const phrases = verses.map((v) => v.verse);
   return { verses, phrases, again: phrases.map(() => false), answered: 0, reading: { words: 0, letters: 0, ms: 0 } };
 }
 
@@ -308,6 +308,56 @@ export const isRightOnLine = (item: WordItem, typed: string): boolean => isRight
 /** Whether each word of a line was read right, from what was typed for each. */
 export function checkPhrase(phrase: Phrase, typed: string[]): boolean[] {
   return phrase.words.map((w, i) => isRightOnLine(w.item, typed[i] ?? ''));
+}
+
+/** What became of words typed into a line (takeWords). */
+export interface Take {
+  /** Every word of the line taken so far, as typed. */
+  typed: string[];
+  /** Which words of the line were taken just now. */
+  taken: number[];
+  /** What's in the box now. */
+  box: string;
+  /** A word was sent back to type again (the task misread, not the Hebrew): where it was in `words`. It's in the box. */
+  sentBack: number | null;
+  /** The line's last word is in the box and a space came after it: a space doesn't check a line, so it waits there. */
+  waits: boolean;
+}
+
+/**
+ * Take words typed into a line that has `typed` already: `words` are finished
+ * (a space came after each, or Enter), `rest` is still being typed. Each goes
+ * under the next word of the line, in turn, so several at once (pasted, or
+ * dictated) are each taken, and one of nothing but spaces is none at all.
+ *
+ * The last word of the line is only taken with `check` (Enter, or the Check
+ * button): a space after it leaves it in the box, so a line is never checked,
+ * or its review skipped, by a space too many. A word that `slips` (the task
+ * misread) is left in the box to type again, and nothing after it is taken.
+ */
+export function takeWords(
+  phrase: Phrase,
+  typed: string[],
+  words: string[],
+  rest: string,
+  { check, slips }: { check: boolean; slips: (item: WordItem, word: string) => boolean },
+): Take {
+  const next = [...typed];
+  const taken: number[] = [];
+  const total = phrase.words.length;
+  for (const [i, word] of words.entries()) {
+    if (!word) continue;
+    if (next.length >= total) break;
+    if (next.length === total - 1 && !check) {
+      // The space came in the middle of it: what's after is the rest of the word.
+      const whole = i === words.length - 1 ? word + rest : word;
+      return { typed: next, taken, box: whole, sentBack: null, waits: true };
+    }
+    if (slips(phrase.words[next.length].item, word)) return { typed: next, taken, box: word, sentBack: i, waits: false };
+    taken.push(next.length);
+    next.push(normalizeAnswer(word));
+  }
+  return { typed: next, taken, box: next.length >= total ? '' : rest, sentBack: null, waits: false };
 }
 
 /**
@@ -348,24 +398,25 @@ export function answerPhrase(practice: PhrasePractice, right: boolean[], readMs:
   return { ...practice, phrases, again, answered: next, reading };
 }
 
-/**
- * The verse the line just answered was the last of: every phrase of it is
- * read, and any that came back. Null while there's more of it to come.
- */
-export function finishedVerse(practice: PhrasePractice): PhraseVerse | null {
-  const last = practice.phrases[practice.answered - 1];
-  if (!last || practice.phrases[practice.answered]?.ref === last.ref) return null;
-  return practice.verses.find((v) => v.ref === last.ref) ?? null;
-}
-
 export function isPhraseRoundOver(practice: PhrasePractice): boolean {
   return practice.answered >= practice.phrases.length;
 }
 
+/** Which part of a line (which phrase of a verse) a word is in. */
+export function partOf(phrase: Phrase, word: number): number {
+  let found = 0;
+  phrase.parts.forEach((part, i) => {
+    if (part.at <= word) found = i;
+  });
+  return found;
+}
+
 /**
  * For each piece of the English, the word that brings it in as the line is
- * typed: its own, or for a word Hebrew doesn't write ("was"), the word of the
- * piece before it (the one after it, if it comes first).
+ * typed: its own, or for a word Hebrew doesn't write, the word of the piece
+ * after it (the one before it, if it comes last). Those words are nearly all
+ * the start of what follows ("has" not walked, "it was" good, "is" in it), so
+ * that's what they come in with and light up with.
  */
 export function englishOwners(phrase: Phrase): number[] {
   const own = phrase.english.map((e) => e.word);
@@ -373,7 +424,7 @@ export function englishOwners(phrase: Phrase): number[] {
     if (word !== null) return word;
     const before = own.slice(0, i).reverse().find((w) => w !== null);
     const after = own.slice(i + 1).find((w) => w !== null);
-    return before ?? after ?? 0;
+    return after ?? before ?? 0;
   });
 }
 

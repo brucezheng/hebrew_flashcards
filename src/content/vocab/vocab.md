@@ -12,17 +12,13 @@ Every word and word lesson, whatever you've learned. Only dev tools show this.
 
 Next word lesson
 
-## lesson-again
+## lesson-from-verse
 
-Word lesson
+New words come from the verse of the day. Here's today's.
 
-## lesson-parts
+## lesson-tomorrow
 
-Video, word card, a few questions
-
-## lesson-parts-no-video
-
-Word card, a few questions
+Your next word comes with tomorrow's verse.
 
 ## lesson-done
 
@@ -98,7 +94,7 @@ Today's word
 
 ## next-word-collected
 
-You collected this one in the verse of the day.
+You collected this one in {verse}.
 
 ## next-word-video
 
@@ -270,7 +266,7 @@ Long, with everything
 
 ## collected-status
 
-Collected in the verse of the day, and ready to learn.
+Collected in {verse}, and ready to learn.
 
 ## role-subject
 

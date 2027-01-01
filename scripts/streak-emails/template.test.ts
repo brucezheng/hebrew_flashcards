@@ -13,6 +13,12 @@ describe('reminderEmail', () => {
     }
   });
 
+  it('starts the subject with their first name, when there is one', () => {
+    const subject = (name?: string | null) => reminderEmail({ days: 3, url, name }).subject;
+    for (const name of ['Miriam', 'Miriam Levi', ' Miriam\nLevi ']) expect(subject(name)).toBe('Miriam, your Hebrew learning streak is about to end!');
+    for (const name of [undefined, null, '', ' ']) expect(subject(name)).toBe('Your Hebrew learning streak is about to end!');
+  });
+
   it("shows images the app has, at the app's address", () => {
     const srcs = [...reminderEmail({ days: 3, url }).html.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
     expect(srcs).toHaveLength(2);

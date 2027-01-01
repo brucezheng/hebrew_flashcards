@@ -1,19 +1,21 @@
 name: Test streak email
 
-# Sends the streak reminder email to one address, with a made-up streak, to see
-# it in a real inbox. See docs/STREAK_EMAILS.md.
+# Sends the streak reminder email to one address, or to the testers, with a
+# made-up streak, to see it in a real inbox. See docs/STREAK_EMAILS.md.
 
 on:
   workflow_dispatch:
     inputs:
       to:
-        description: Email address to send it to
+        description: Email address to send it to (blank for the testers list)
         type: string
-        required: true
       days:
         description: Days in the made-up streak
         type: string
         default: "12"
+      name:
+        description: Name for the subject (blank to see it without one)
+        type: string
 
 permissions:
   contents: read
@@ -38,5 +40,6 @@ jobs:
       - run: npm run streak-emails:test
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          STREAK_EMAIL_TESTERS: ${{ secrets.STREAK_EMAIL_TESTERS }}
           STREAK_EMAIL_FROM: ${{ vars.STREAK_EMAIL_FROM }}
           APP_URL: https://learnbiblicalhebrew.app
