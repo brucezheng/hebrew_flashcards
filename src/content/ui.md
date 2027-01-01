@@ -882,7 +882,7 @@ Not read yet
 
 ## reader.read-once
 
-Read once
+Read 1 time
 
 ## reader.read-times
 
@@ -936,6 +936,10 @@ Close
 
 Playing {ref}
 
+## reader.paused
+
+Paused at {ref}
+
 ## reader.jump-hint
 
 Tap a verse to jump
@@ -975,10 +979,6 @@ The text didn't load. Check your connection, then reload the page to try again.
 ## reader.so-far
 
 {n} of {total} verses read
-
-## reader.up-next
-
-Up next
 
 ## reader.continue-at
 

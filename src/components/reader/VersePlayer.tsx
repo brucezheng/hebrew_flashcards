@@ -1,6 +1,6 @@
-// What comes up from the foot of a section's page: a verse's own sheet, when
-// nothing is playing, and the player while something is, or a small pill in its
-// place. None of them covers the text with anything, so a verse can still be tapped.
+// What comes up from the foot of a section's page: the player, playing or paused,
+// or a small pill in its place, and a verse's own sheet, for one that's tapped
+// while nothing is playing. None of them covers the text with anything, so a verse can still be tapped.
 
 import { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import type { Phrase } from '../../engine/phraseReading';
@@ -28,7 +28,7 @@ const PLAY = 'M7 4.5v15l12.5-7.5Z';
 const PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
 
 export const PlayIcon = () => <Icon d={PLAY} />;
-export const PauseIcon = () => <Icon d={PAUSE} />;
+export const StopIcon = () => <Icon d="M6 6h12v12H6z" />;
 
 /** Pinned to the foot of the screen. `onHide`: what Escape does, and pulling it down by its handle if it has one. */
 function Sheet({ label, handle = false, focus, onHide, children }: { label: string; handle?: boolean; /** Goes to it when this changes. */ focus: unknown; onHide: () => void; children: ReactNode }) {
@@ -137,33 +137,36 @@ export function VerseSheet({
 
 const TRANSLATE = 'M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6';
 
-/** While verses play: the English of the one being said, and what can be done about it. */
+/** While verses play, and once they're paused or over: the English of the one it's on, and what can be done about it. */
 export function Player({
   verse,
   place,
   word,
+  playing,
   caption,
   onCaption,
   onBack,
   onOn,
-  onPause,
+  onToggle,
   onHide,
 }: {
   verse: Phrase;
   /** Its chapter and verse. */
   place: string;
-  /** Which of its words is being said. */
-  word: number;
+  /** Which of its words is being said, or it's paused on. */
+  word: number | null;
+  playing: boolean;
   caption: boolean;
   onCaption: () => void;
   /** To the verse before it, and the one after; nothing at either end. */
   onBack?: () => void;
   onOn?: () => void;
-  onPause: () => void;
+  /** Pauses it, or plays it again. */
+  onToggle: () => void;
   onHide: () => void;
 }) {
   return (
-    <Sheet label={say('reader.playing', { ref: verse.ref })} handle focus={null} onHide={onHide}>
+    <Sheet label={say(playing ? 'reader.playing' : 'reader.paused', { ref: verse.ref })} handle focus={null} onHide={onHide}>
       {caption && (
         <p className="reader-caption" lang="en" data-testid="reader-caption">
           <English verse={verse} saying={word} />
@@ -173,15 +176,15 @@ export function Player({
         <button type="button" className="reader-icon" aria-label={say('reader.verse-back')} disabled={!onBack} onClick={onBack}>
           <Icon d="M6 5h2v14H6zM20 5v14l-10-7z" />
         </button>
-        <button type="button" className="reader-icon big" aria-label={say('reader.pause')} data-testid="reader-pause" onClick={onPause}>
-          <PauseIcon />
+        <button type="button" className="reader-icon big" aria-label={say(playing ? 'reader.pause' : 'reader.play')} data-testid="reader-toggle" onClick={onToggle}>
+          <Icon d={playing ? PAUSE : PLAY} />
         </button>
         <button type="button" className="reader-icon" aria-label={say('reader.verse-on')} disabled={!onOn} onClick={onOn}>
           <Icon d="M16 5h2v14h-2zM4 5l10 7-10 7z" />
         </button>
         <span className="reader-player-where">
-          <strong>{say('reader.playing', { ref: place })}</strong>
-          <span>{say('reader.jump-hint')}</span>
+          <strong>{say(playing ? 'reader.playing' : 'reader.paused', { ref: place })}</strong>
+          <span>{say(playing ? 'reader.jump-hint' : 'reader.tap-hint')}</span>
         </span>
         <button type="button" className="reader-icon toggle" aria-label={say('reader.caption')} aria-pressed={caption} data-testid="reader-caption-toggle" onClick={onCaption}>
           <Icon line d={TRANSLATE} />
@@ -195,7 +198,7 @@ export function Player({
 }
 
 /** In the player's place while it's hidden. */
-export function PlayerPill({ place, onShow }: { place: string; onShow: () => void }) {
+export function PlayerPill({ place, playing, onShow }: { place: string; playing: boolean; onShow: () => void }) {
   const pill = useRef<HTMLButtonElement>(null);
   // The button that hid the player went with it, and took the focus along.
   useEffect(() => {
@@ -205,7 +208,7 @@ export function PlayerPill({ place, onShow }: { place: string; onShow: () => voi
     <ReaderFoot clear>
       <button ref={pill} type="button" className="reader-pill" title={say('reader.show-player')} data-testid="reader-show-player" onClick={onShow}>
         <Icon d="M5 10h3v9H5zM10.5 5h3v14h-3zM16 12h3v7h-3z" />
-        {say('reader.playing', { ref: place })}
+        {say(playing ? 'reader.playing' : 'reader.paused', { ref: place })}
         <Icon line d="M6 15l6-6 6 6" />
       </button>
     </ReaderFoot>
