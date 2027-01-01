@@ -453,6 +453,11 @@
   }
 }
 
+/* On its own, once the verse of the day has no more words to bring. */
+.vocab-home-cards > :only-child {
+  grid-column: 1 / -1;
+}
+
 /* Words are ready: the one thing on the page in the accent color. */
 .vocab-review-card {
   display: flex;
@@ -494,7 +499,7 @@
   font-weight: 600;
 }
 
-/* Nothing to review. */
+/* Nothing to review, or no word to learn until tomorrow. */
 .vocab-review-card.none {
   align-items: flex-start;
   border: 1px dashed var(--line);
@@ -546,6 +551,12 @@
 }
 
 .vocab-lesson-card-word .he {
+  line-height: 1.5;
+}
+
+.vocab-lesson-card-verse {
+  font-size: 1.5rem;
+  font-weight: 700;
   line-height: 1.5;
 }
 
