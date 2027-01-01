@@ -321,8 +321,10 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
   const yours = [...collected.filter(wordById), ...mine];
   const translit = useTranslitShown();
   const nextFrom = next && verseOfWord(next.word.id);
-  // The next word's lesson. With none waiting, where the next word comes from: today's verse, or tomorrow's once
-  // today's is done. Nothing once the ready days have run out.
+  /** The verse that could bring the next word: today's, or tomorrow's once today's is done. */
+  const coming = today && (today.done ? dayOf(today.day + 1) : today.verse);
+  // The next word's lesson. With none waiting, where the next word comes from. Nothing once the ready days have run
+  // out, or when they already know the word that verse brings.
   const lesson = next ? (
     <VocabLink to={`${BASE}/${next.word.id}`} go={go} className="vocab-lesson-card">
       <span className="vocab-lesson-card-text">
@@ -336,7 +338,7 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
         <ArrowIcon />
       </span>
     </VocabLink>
-  ) : today && !today.done ? (
+  ) : !today || !coming || state.words[coming.word] ? null : !today.done ? (
     <VocabLink to={`${BASE}/verse`} go={go} className="vocab-lesson-card">
       <span className="vocab-lesson-card-text" data-testid="next-from-verse">
         <span className="vocab-label">{vocab('next-verse').text}</span>
@@ -347,12 +349,12 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
         <ArrowIcon />
       </span>
     </VocabLink>
-  ) : today && today.day < READY_DAYS ? (
+  ) : (
     <div className="vocab-review-card none" data-testid="next-tomorrow">
       <span className="vocab-label">{vocab('lesson-next').text}</span>
       <Markdown copy={vocab('lesson-tomorrow')} />
     </div>
-  ) : null;
+  );
   const review =
     due.length > 0 ? (
       <VocabLink to={`${BASE}/review`} go={go} className="vocab-review-card">
