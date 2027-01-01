@@ -386,18 +386,6 @@ Auto-play off
 
 Type the marked word
 
-## phrases.help-type
-
-Type how the marked word reads.
-
-## phrases.help-space
-
-Go to the next word.
-
-## phrases.help-tap
-
-Tap any word to light up its English, and more information if available.
-
 ## phrases.next
 
 Next word
@@ -414,9 +402,65 @@ Play verse
 
 You read
 
-## phrases.help-tip
+## phrases.guide-title
 
-Tap here to learn more
+Verse Reading Practice
+
+## phrases.guide-example
+
+שָׁלוֹם `shalom`
+
+טוֹב `tov`
+
+יוֹם `yom`
+
+## phrases.guide-type
+
+You'll be reading multiple words in a row now. Type in the word, then press **Space** to continue.
+
+## phrases.guide-again
+
+Press **?** above the words to open this guide again.
+
+## phrases.guide-start
+
+Start reading
+
+## phrases.guide-back
+
+Back to reading
+
+## phrases.options
+
+Options
+
+## phrases.option-sound
+
+Play each word
+
+## phrases.option-next
+
+Show the Next word button
+
+## phrases.word-of
+
+Word {n} of {total}
+
+## phrases.back-to-word
+
+Back to my word
+
+## phrases.tap-word
+
+Tap a word to see more
+
+## phrases.close
+
+Close
+
+## phrases.last-word
+
+That's the last word of the line. Press **Check** to see how it reads.
 
 ## phrases.typed
 

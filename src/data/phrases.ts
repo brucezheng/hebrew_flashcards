@@ -1,8 +1,8 @@
 import type { PhrasePassage, VerseText } from '../engine/types';
 
 // The verses Reading Practice: Genesis 1 reads: the whole creation narrative,
-// Genesis 1:1–2:3, which ends with the seventh day, a phrase at a time,
-// then a half verse, then the whole verse (src/engine/phraseReading.ts).
+// Genesis 1:1–2:3, which ends with the seventh day, a verse at a time, its
+// phrases the parts of the line (src/engine/phraseReading.ts).
 //
 // The Hebrew is the text the pointed word bank was taken from (see
 // src/data/vowelWords.ts): the Westminster Leningrad Codex, without its
