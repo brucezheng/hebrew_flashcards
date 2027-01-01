@@ -653,7 +653,15 @@ function VerseComplete({ reference, word, stepped, streak, streakUp, whatsNext, 
     return () => window.removeEventListener('keydown', onKey);
   });
   const nextButton = (
-    <button ref={wayOn} type="button" className="primary votd-next votd-part-next" data-testid="votd-step-next" onClick={forward}>
+    <button
+      ref={wayOn}
+      type="button"
+      className="primary votd-next votd-part-next"
+      data-testid="votd-step-next"
+      onClick={forward}
+      // Enter held down (from Continue, say) doesn't press it as it takes the focus, and each Next after it.
+      onKeyDown={(e) => e.repeat && e.key === 'Enter' && e.preventDefault()}
+    >
       {copy('next')} <kbd>→</kbd>
     </button>
   );
