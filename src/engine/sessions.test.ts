@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   dayCounts,
-  legacySessions,
   MAX_SESSION_MS,
   mergeSessions,
   missingSessions,
@@ -83,20 +82,6 @@ describe('dayCounts', () => {
       '2026-12-01': { lessons: 1, rounds: 2 },
       '2026-12-02': { lessons: 0, rounds: 1 },
     });
-  });
-});
-
-describe('legacySessions', () => {
-  it('turns each day of an old streak into a session', () => {
-    const sessions = legacySessions({ start: '2026-12-30', last: '2027-01-01' });
-    expect(Object.values(sessions).map((s) => s.day)).toEqual(['2026-12-30', '2026-12-31', '2027-01-01']);
-    expect(Object.values(sessions).every((s) => parseSession(s) !== null)).toBe(true);
-  });
-
-  it('gives the same sessions every time, so two devices converting the same record agree', () => {
-    const s = { start: '2026-12-01', last: '2026-12-03' };
-    expect(legacySessions(s)).toEqual(legacySessions(s));
-    expect(legacySessions(null)).toEqual({});
   });
 });
 

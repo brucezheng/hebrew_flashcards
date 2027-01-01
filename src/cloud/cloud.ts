@@ -101,6 +101,17 @@ export class Cloud {
   private remote: RemoteState | null = null;
   /** The remote session log, from the month documents; null until they've loaded. */
   private remoteSessions: SessionLog | null = null;
+  /**
+   * Whether the user document still has `streak`, the streak as it was stored
+   * before the session log. Nothing reads it any more; the next push deletes it.
+   */
+  private oldStreak = false;
+  /**
+   * Whether this sign-in has deleted it already. Once only: a tab still on a
+   * version from before the session log writes `streak` back whenever it's
+   * missing, and deleting it each time would have the two writing in turn.
+   */
+  private streakDeleted = false;
   private lastSynced: number | undefined;
   private unsubscribeDoc: (() => void) | null = null;
   private unsubscribeSessions: (() => void) | null = null;
@@ -264,6 +275,7 @@ export class Cloud {
     this.unsubscribeSessions = null;
     this.remote = null;
     this.remoteSessions = null;
+    this.oldStreak = false;
   }
 
   private onUser(u: { uid: string; displayName: string | null; email: string | null } | null): void {
@@ -276,6 +288,7 @@ export class Cloud {
     this.flushed = false;
     this.lastSynced = undefined;
     this.failed = false;
+    this.streakDeleted = false;
     if (this.holder && this.holder !== u?.uid) this.putAway(this.holder, keep);
     if (!u) {
       this.user = null;
@@ -308,7 +321,9 @@ export class Cloud {
       (snap) => {
         // With the server out of reach, Firestore answers from its empty cache, which would make a returning learner look new.
         if (!this.remote && snap.metadata.fromCache) return this.setStatus({ state: 'unreachable', user, error: 'unavailable' });
-        this.remote = { ...parseRemote(snap.data()), sessions: this.remoteSessions ?? undefined };
+        const data = snap.data();
+        this.remote = { ...parseRemote(data), sessions: this.remoteSessions ?? undefined };
+        this.oldStreak = !this.streakDeleted && data?.streak !== undefined;
         this.hooks!.applyRemote(this.remote);
         if (!snap.metadata.hasPendingWrites && this.inFlight === 0 && !this.failed) this.markSynced();
         this.pushNow();
@@ -405,8 +420,13 @@ export class Cloud {
     const changes = localChanges(local, this.remote);
     const sessions = this.sessionsFailed ? null : sessionChanges(local, this.remote);
     const streakReminder = this.reminderToSave(local, sessions !== null);
-    if (!changes && !sessions && !streakReminder) return;
+    if (!changes && !sessions && !streakReminder && !this.oldStreak) return;
     const { firestore, db } = this.fb;
+    if (this.oldStreak) {
+      this.oldStreak = false;
+      this.streakDeleted = true;
+      this.write(user, firestore.doc(db, 'users', user.uid), { streak: firestore.deleteField() });
+    }
     if (changes) {
       // Count these as written so a second push before the echo doesn't resend them.
       if (changes.lessons) this.remote.lessons = { ...this.remote.lessons, ...changes.lessons };

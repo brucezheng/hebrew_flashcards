@@ -199,12 +199,13 @@ export class Speaker {
 
   /**
    * Say a text, following its recording: `onTime` gets how far into it playback
-   * is, in seconds, every frame, then null once it has ended, stopped part way or
+   * is, in seconds, every frame and at its very end, then null once it has ended, stopped part way or
    * anything else is played. Speech synthesis has no such time, so it only gets
    * the null, at once, also when it takes over from a file that won't play. With
    * `onFileFail`, a file that won't play calls that instead, and nothing is spoken.
+   * `startAt`: how far into the recording to start, in seconds.
    */
-  speakTimed(text: string, onTime: (seconds: number | null) => void, onFileFail?: () => void): void {
+  speakTimed(text: string, onTime: (seconds: number | null) => void, onFileFail?: () => void, startAt = 0): void {
     this.endSequence();
     let ended = false;
     const end = () => {
@@ -214,9 +215,14 @@ export class Speaker {
       onTime(null);
     };
     this.sequenceEnd = end;
+    let audio: HTMLAudioElement | null = null;
     this.say(
       text,
-      end,
+      () => {
+        // Frames can be far enough apart to miss the last of it, which would look the same as being cut short.
+        if (!ended && audio?.ended) onTime(audio.currentTime);
+        end();
+      },
       onFileFail &&
         (() => {
           ended = true;
@@ -224,16 +230,28 @@ export class Speaker {
           onFileFail();
         }),
     );
-    const audio = this.audio;
-    // In a tab that's out of sight no frames come, but the recording plays on and still says how far it is.
-    audio?.addEventListener('timeupdate', () => {
-      if (!ended && this.audio === audio && !audio.paused) onTime(audio.currentTime);
+    audio = this.audio;
+    const playing = audio;
+    // It can only be moved along once its length is known, which is before any of it is heard.
+    let moved = startAt === 0;
+    playing?.addEventListener('loadedmetadata', () => {
+      if (moved) return;
+      moved = true;
+      playing.currentTime = startAt;
     });
+    const time = () => (moved ? playing!.currentTime : startAt);
+    // In a tab that's out of sight no frames come, but the recording plays on and still says how far it is.
+    playing?.addEventListener('timeupdate', () => {
+      if (!ended && this.audio === playing && !playing.paused) onTime(time());
+    });
+    // One the browser won't play is never anything but paused, and is about to say it failed: that isn't being paused.
+    let begun = false;
     const tick = () => {
       if (ended) return;
+      begun ||= !!playing && !playing.paused;
       // Paused from outside the app (a phone call, a media key): no `ended` is coming.
-      if (!audio || this.audio !== audio || (audio.paused && !audio.ended)) return end();
-      onTime(audio.currentTime);
+      if (!playing || this.audio !== playing || (begun && playing.paused && !playing.ended)) return end();
+      onTime(time());
       requestAnimationFrame(tick);
     };
     tick();

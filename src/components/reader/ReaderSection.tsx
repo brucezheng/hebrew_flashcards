@@ -1,9 +1,11 @@
 // A section, opened: its title, how much of it has been read, and all of its
 // Hebrew with verse numbers. When it's ready to read in rounds, a bar beside the
-// text shows how often each verse has been read (VerseGutter), and the verse the
-// next round starts at says so. Tapping a verse opens what can be done with it:
-// play it, or see its English. While verses play, the player is up in its place,
-// and a tap goes to that verse instead (VersePlayer).
+// text shows how often each verse has been read (VerseGutter). A cursor marks the
+// verse the next round starts at: a line beside its piece of the bar, and its
+// number filled in. Tapping a verse opens what can be done with it:
+// play it, or see its English. While verses play, the player is up instead, and a
+// tap goes to that verse. It stays up when it's paused or has got to the end:
+// then a tapped verse's sheet is in its place until it's closed (VersePlayer).
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { speaker } from '../../audio/speaker';
@@ -19,7 +21,7 @@ import { bookRef, ReaderAlert, ReaderBar, ReaderFoot, readsText, say, sectionTit
 import { useBookText } from './useBookText';
 import type { Reader } from './useReader';
 import { VerseGutter } from './VerseGutter';
-import { PauseIcon, Player, PlayerPill, PlayIcon, VerseSheet } from './VersePlayer';
+import { Player, PlayerPill, PlayIcon, StopIcon, VerseSheet } from './VersePlayer';
 
 export function ReaderSection({
   book,
@@ -60,19 +62,16 @@ export function ReaderSection({
   const [hidden, setHidden] = useState(false);
   /** The line that says verses can be tapped: not there once one ever has been, `done` when that was just now. */
   const [hint, setHint] = useState<'on' | 'done' | null>(() => (isTapHintOff() ? null : 'on'));
-  // Once it's over, the last verse's sheet is in the player's place, to hear it again or go on. Hidden, nothing comes up.
-  const { saying, play, stop } = usePlay(verses ?? [], (verse) => !hidden && setPicked(verse));
+  const { at: playhead, playing, play, resume, pause, goTo, close: stop } = usePlay(verses ?? []);
   const start = (verse: number, only: boolean) => {
     setPicked(null);
     setHidden(false);
     play(verse, only);
   };
-  const pause = () => {
-    setPicked(saying!.verse);
-    stop();
-  };
   const close = () => {
-    document.querySelector<HTMLElement>(`.reader-text [data-verse="${picked}"] button`)?.focus({ preventScroll: true });
+    const verse = document.querySelector<HTMLElement>(`.reader-text [data-verse="${picked}"] button`);
+    // A paused player comes back in the sheet's place, and would take the focus.
+    requestAnimationFrame(() => verse?.focus({ preventScroll: true }));
     setPicked(null);
   };
   const tapVerse = (i: number) => {
@@ -82,23 +81,33 @@ export function ReaderSection({
       turnOffTapHint();
       setHint('done');
     }
-    if (saying) play(i, saying.only);
+    if (playing) play(i, playhead!.only);
     else if (picked === i) close();
     else setPicked(i);
   };
 
   // Keeps the verse in view, clear of what's come up over the foot of the page.
-  const at = saying?.verse ?? picked;
-  const up = saying ? (hidden ? 'pill' : 'player') : 'sheet';
+  const at = picked ?? playhead?.verse ?? null;
+  const up = picked !== null ? 'sheet' : hidden ? 'pill' : 'player';
+  const was = useRef(up);
   useEffect(() => {
-    if (at === null) return;
+    const closed = was.current === 'sheet' && up !== 'sheet';
+    was.current = up;
+    // Closing a sheet leaves the page where it is, though the player may be paused somewhere else.
+    if (at === null || (closed && !playing)) return;
     // A frame later, once the page has made room for it (usePinned).
     const frame = requestAnimationFrame(() => document.querySelector(`.reader-text [data-verse="${at}"]`)?.scrollIntoView({ block: 'nearest' }));
     return () => cancelAnimationFrame(frame);
+    // Not when it's only paused: the page may have been scrolled somewhere else since.
   }, [at, up]);
 
   const place = (i: number) => rangeRef(book, section.from + i, 1);
-  const soFar = read > 0 ? say('reader.so-far', { n: read, total: section.length }) : verseCount(section.length);
+  const soFar =
+    progress.reads > 0
+      ? readsText(progress, section.length)
+      : read > 0
+        ? say('reader.so-far', { n: read, total: section.length })
+        : verseCount(section.length);
   return (
     <div className="reader reader-section" data-testid="reader-section" data-section={slug}>
       <ReaderBar back={part ? say('reader.part', { n: part }) : book.name} backTo={{ name: 'bible', book: book.id, part }} />
@@ -114,9 +123,9 @@ export function ReaderSection({
               ? say('reader.continue-at', { ref: rangeRef(book, next[0], 1) })
               : say('reader.read-verses', { ref: rangeRef(book, next[0], next.length) })}
           </Link>
-          <button type="button" className="play-verse" aria-pressed={saying !== null} disabled={!canPlay} data-testid="reader-play" onClick={() => (saying ? stop() : start(0, false))}>
-            {saying ? <PauseIcon /> : <PlayIcon />}
-            {say(saying ? 'reader.stop' : 'reader.play')}
+          <button type="button" className="play-verse" aria-pressed={playhead !== null} disabled={!canPlay} data-testid="reader-play" onClick={() => (playhead ? stop() : start(0, false))}>
+            {playhead ? <StopIcon /> : <PlayIcon />}
+            {say(playhead ? 'reader.stop' : 'reader.play')}
           </button>
         </div>
       ) : (
@@ -138,53 +147,47 @@ export function ReaderSection({
           <div className={ready ? 'reader-page has-gutter' : 'reader-page'}>
             <p className="reader-text he" lang="he" dir="rtl">
               {indices.map((index, i) => {
-                const said = saying?.verse === i;
+                const said = playhead?.verse === i;
                 return (
                   // A tap anywhere on the verse. For a keyboard or screen reader there's a button at its number, out of the
                   // line: with one in it, the line could break there, and leave the number on its own.
                   <span key={index} className={verses ? 'can-pick' : undefined} data-verse={i} onClick={verses ? () => tapVerse(i) : undefined}>
-                    {index === upNext && (
-                      <span className="reader-up-next" lang="en" dir="ltr" data-testid="reader-up-next">
-                        {/* It's part of a justified line, which would stretch an ordinary space. */}
-                        {say('reader.up-next').replaceAll(' ', '\u2005')}
-                      </span>
-                    )}
-                    <span className="reader-verse-number">
+                    <span className={index === upNext ? 'reader-verse-number next' : 'reader-verse-number'} data-testid={index === upNext ? 'reader-up-next' : undefined}>
                       <span aria-hidden={!!verses}>{verseLabel(book, index, i === 0)}</span>
-                      {verses && <button type="button" className="visually-hidden" aria-label={say(saying ? 'reader.play-from' : 'reader.verse', { ref: place(i) })} />}
+                      {verses && <button type="button" className="visually-hidden" aria-current={index === upNext || undefined} aria-label={say(playing ? 'reader.play-from' : 'reader.verse', { ref: place(i) })} />}
                     </span>
-                    <span className={said ? 'reader-verse on' : picked === i ? 'reader-verse on picked' : 'reader-verse'}>
-                      {verses ? <VerseWords verse={verses[i]} saying={said ? saying.word : null} /> : text![index]}
+                    <span className={picked === i ? 'reader-verse on picked' : said ? 'reader-verse on' : 'reader-verse'}>
+                      {verses ? <VerseWords verse={verses[i]} saying={said ? playhead.word : null} /> : text![index]}
                     </span>{' '}
                   </span>
                 );
               })}
-              {ready && <VerseGutter reads={own} />}
+              {ready && <VerseGutter reads={own} next={upNext === null ? null : upNext - section.from} />}
             </p>
           </div>
         </>
       )}
       {verses &&
-        (saying ? (
-          hidden ? (
-            <PlayerPill place={place(saying.verse)} onShow={() => setHidden(false)} />
+        (picked !== null ? (
+          <VerseSheet verse={verses[picked].verse} reads={readsText({ reads: own[picked], stage: 0, through: 0 }, 1)} canPlay={canPlay} english={english} onEnglish={() => setEnglish(!english)} onPlay={(only) => start(picked, only)} onClose={close} />
+        ) : (
+          playhead &&
+          (hidden ? (
+            <PlayerPill place={place(playhead.verse)} playing={playing} onShow={() => setHidden(false)} />
           ) : (
             <Player
-              verse={verses[saying.verse].verse}
-              place={place(saying.verse)}
-              word={saying.word}
+              verse={verses[playhead.verse].verse}
+              place={place(playhead.verse)}
+              word={playhead.word}
+              playing={playing}
               caption={caption}
               onCaption={() => setCaption(!caption)}
-              onBack={saying.verse > 0 ? () => play(saying.verse - 1, saying.only) : undefined}
-              onOn={saying.verse < verses.length - 1 ? () => play(saying.verse + 1, saying.only) : undefined}
-              onPause={pause}
+              onBack={playhead.verse > 0 ? () => goTo(playhead.verse - 1) : undefined}
+              onOn={playhead.verse < verses.length - 1 ? () => goTo(playhead.verse + 1) : undefined}
+              onToggle={playing ? pause : resume}
               onHide={() => setHidden(true)}
             />
-          )
-        ) : (
-          picked !== null && (
-            <VerseSheet verse={verses[picked].verse} reads={readsText({ reads: own[picked], stage: 0, through: 0 }, 1)} canPlay={canPlay} english={english} onEnglish={() => setEnglish(!english)} onPlay={(only) => start(picked, only)} onClose={close} />
-          )
+          ))
         ))}
       {!ready && (
         <ReaderFoot>
@@ -217,49 +220,78 @@ function VerseWords({ verse, saying }: { verse: PhraseVerse; saying: number | nu
   ));
 }
 
-/** What's being said: which verse, and which of its words. `only`: it stops at the end of the verse. */
-interface Saying {
+/** Where the player is, playing or not. */
+interface Playhead {
   verse: number;
-  word: number;
+  /** The word being said, or that it's paused on; null when it's on none, as at the end of a verse. */
+  word: number | null;
+  /** Whether it stops at the end of the verse. */
   only: boolean;
 }
 
-/** Plays the verses one after another from any of them, or just the one, each word lit as it's said. `onEnd` gets the last verse said, once it's over by itself or something outside the app stops it. */
-function usePlay(verses: PhraseVerse[], onEnd: (verse: number) => void) {
-  const [saying, setSaying] = useState<Saying | null>(null);
+/**
+ * Plays the verses one after another from any of them, or just the one, each word lit as it's said. It can be
+ * paused, by the learner or by something outside the app, and carries on from the word it was on. At the end it
+ * rests where it is: played again, just the one verse repeats, and the whole section starts from its top.
+ */
+function usePlay(verses: PhraseVerse[]) {
+  const [at, setAt] = useState<Playhead | null>(null);
+  const [playing, setPlaying] = useState(false);
   /** The run that's playing; another number, and the last one is over. */
   const run = useRef(0);
-  const ended = useRef(onEnd);
-  ended.current = onEnd;
-  const stop = () => {
+  const halt = () => {
     run.current++;
     speaker.stop();
-    setSaying(null);
+    setPlaying(false);
   };
   // Leaving stops whatever is being said.
   useEffect(() => () => void (run.current++, speaker.stop()), []);
-  const sayFrom = (verse: number, only: boolean, mine: number) => {
-    let heard = 0;
-    setSaying({ verse, word: 0, only });
-    sayVerse(verses[verse].verse, (word) => {
+  const sayFrom = (verse: number, only: boolean, from: number, mine: number) => {
+    let heard = from;
+    setAt({ verse, word: from, only });
+    const lastWord = verses[verse].verse.words.length - 1;
+    const onWord = (word: number | null) => {
       if (run.current !== mine) return;
       // It says so every frame: only a new word is news.
       if (word !== null) {
         heard = word;
-        setSaying((now) => (now?.verse === verse && now.word === word ? now : { verse, word, only }));
+        setAt((now) => (now?.verse === verse && now.word === word ? now : { verse, word, only }));
       }
-      // Cut short (a phone call, a media key, a recording that won't play), it stops there rather than going on to the next.
-      else if (!only && verse + 1 < verses.length && heard === verses[verse].verse.words.length - 1) sayFrom(verse + 1, only, mine);
+      // Cut short (a phone call, a media key, a recording that won't play), it's paused there rather than going on to the next.
+      else if (heard < lastWord) setPlaying(false);
+      else if (!only && verse + 1 < verses.length) sayFrom(verse + 1, only, 0, mine);
       else {
-        setSaying(null);
-        ended.current(verse);
+        setPlaying(false);
+        setAt({ verse, word: null, only });
       }
-    });
+    };
+    sayVerse(verses[verse].verse, onWord, from);
   };
-  const play = (verse: number, only: boolean) => {
-    run.current++;
-    speaker.stop();
-    sayFrom(verse, only, run.current);
+  const play = (verse: number, only: boolean, from = 0) => {
+    halt();
+    setPlaying(true);
+    sayFrom(verse, only, from, run.current);
   };
-  return { saying, play, stop };
+  return {
+    at,
+    playing,
+    play,
+    pause: halt,
+    resume: () => {
+      if (!at) return;
+      const over = at.word === null && !at.only && at.verse === verses.length - 1;
+      play(over ? 0 : at.verse, at.only, at.word ?? 0);
+    },
+    /** To another verse, going on playing if it is, or paused there. */
+    goTo: (verse: number) => {
+      if (!at) return;
+      if (playing) play(verse, at.only);
+      else setAt({ verse, word: 0, only: at.only });
+    },
+    /** Puts the player away. */
+    close: () => {
+      halt();
+      setAt(null);
+    },
+  };
 }
