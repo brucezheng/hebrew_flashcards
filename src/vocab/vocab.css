@@ -441,6 +441,46 @@
 
 /* ---------- Home ---------- */
 
+/* The words ready to learn, over the learner's own. */
+.vocab-ready-words {
+  margin-bottom: 2rem;
+}
+
+.vocab-ready {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0.6rem 0.85rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-decoration: none;
+}
+
+.vocab-ready:hover {
+  border-color: var(--accent);
+}
+
+/* Looks like a button; the whole tile is the link. At the foot, so a row of them lines up. */
+.vocab-ready-go {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  margin-top: auto;
+  padding: 0 0.5rem;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+.vocab-ready .vocab-tile-meaning {
+  margin-bottom: 0.75rem;
+}
+
 .vocab-home-cards {
   display: grid;
   gap: 0.9rem;
@@ -458,7 +498,7 @@
   grid-column: 1 / -1;
 }
 
-/* Words are ready: the one thing on the page in the accent color. */
+/* Words are ready: the biggest thing on the page in the accent color. */
 .vocab-review-card {
   display: flex;
   flex-direction: column;

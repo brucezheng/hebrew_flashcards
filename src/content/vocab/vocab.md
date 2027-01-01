@@ -1,5 +1,9 @@
 The words on Vocab's screens (src/vocab/). `every`, `controls`, the `stage`s, `verse-day`, `next-verse-day` and the `cards` are dev tools' own, in `npm run dev` and the PR previews only.
 
+## ready-to-learn
+
+Ready to learn
+
 ## your-words
 
 Your words

@@ -2,7 +2,7 @@
 // questions), then a review that brings the word back later. It's drawn inside
 // the app, under its top bar, which does its routing (the `vocab` route) and Esc.
 //
-//   /vocab                   The learner's words, and what's up for review
+//   /vocab                   The words ready to learn, the learner's words, and what's up for review
 //   /vocab/verse             The verse of the day, today's day (days.ts), full screen: listen, then a word from it. Opened from the app's Home (VerseCard.tsx)
 //   /vocab/verse/<n>         Day n's, to check any day without waiting for it (dev tools only, from "Verse day"). Only today's day counts as done
 //   /vocab/<word>            A word lesson (Lesson.tsx): the video, or for a word with none, its card
@@ -45,7 +45,7 @@ import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, load
 import { EMPTY_VOCAB } from '../engine/storage';
 import { TranslitShown, useTranslitShown } from './translit';
 import { ArrowIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
-import { ELOHIM, LESSONS, lessonFor, nextLesson, SAMPLE_WORDS, wordById, WORDS, type WordLesson } from './words';
+import { ELOHIM, LESSONS, lessonFor, nextLesson, SAMPLE_WORDS, wordById, WORDS, type LearnedWord, type WordLesson } from './words';
 import './vocab.css';
 
 const BASE = '/vocab';
@@ -307,7 +307,22 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 /** The words with a word lesson, in the order they're taught. */
 const LESSON_WORDS = LESSONS.map((l) => l.word);
 
-/** The learner's words, the word lesson and the review. `every`: also every word and word lesson there is (dev tools' "Show every word"). */
+/** A word ready to learn. All of it is the link to its lesson, with what looks like a button at its foot. */
+function ReadyTile({ word, go }: { word: LearnedWord; go: (to: string) => void }) {
+  const translit = useTranslitShown();
+  return (
+    <li data-word={word.id}>
+      <VocabLink to={`${BASE}/${word.id}`} go={go} className="vocab-ready">
+        <He className="vocab-tile-he">{word.hebrew}</He>
+        {translit && <span className="vocab-tile-translit">{word.translit}</span>}
+        <span className="vocab-tile-meaning">{word.meaning}</span>
+        <span className="vocab-ready-go">{vocab('next-word-go').text}</span>
+      </VocabLink>
+    </li>
+  );
+}
+
+/** The words ready to learn, the learner's words, the word lesson and the review. `every`: also every word and word lesson there is (dev tools' "Show every word"). */
 function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; setDev: (update: (d: VocabDev) => VocabDev) => void; lessonOf: (id: string) => (() => void) | undefined; go: (to: string) => void; every: boolean }) {
   const now = Date.now();
   const due = dueWords(state, now).filter(wordById);
@@ -316,9 +331,8 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
     .sort((a, b) => state.words[a].due - state.words[b].due);
   const next = nextLesson(state);
   const today = todaysVerse(state, now);
-  // Collected words, from the verse of the day, aren't learned yet: they come first, as New.
-  const collected = toLearn(state);
-  const yours = [...collected.filter(wordById), ...mine];
+  // Collected words, from the verse of the day, that aren't learned yet: they have a place of their own, first.
+  const ready = toLearn(state).flatMap((id) => lessonFor(id)?.word ?? []);
   const translit = useTranslitShown();
   const nextFrom = next && verseOfWord(next.word.id);
   /** The verse that could bring the next word: today's, or tomorrow's once today's is done. */
@@ -378,20 +392,32 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
     );
   return (
     <div className="home vocab-home" data-testid="vocab-home">
+      {ready.length > 0 && (
+        <section className="vocab-ready-words" aria-labelledby="vocab-ready-title">
+          <h2 id="vocab-ready-title" className="home-title">
+            {vocab('ready-to-learn').text}
+          </h2>
+          <WordGrid testId="ready-to-learn">
+            {ready.map((word) => (
+              <ReadyTile key={word.id} word={word} go={go} />
+            ))}
+          </WordGrid>
+        </section>
+      )}
       <h2 className="home-title">{vocab('your-words').text}</h2>
       {/* Whichever there's something to do in comes first. */}
       <div className="vocab-home-cards">
         {due.length > 0 ? review : lesson}
         {due.length > 0 ? lesson : review}
       </div>
-      {yours.length === 0 ? (
+      {mine.length === 0 ? (
         <Markdown copy={vocab('no-words')} className="muted" />
       ) : (
         <>
-          <h3 className="vocab-count">{plural(yours.length, 'word')}</h3>
+          <h3 className="vocab-count">{plural(mine.length, 'word')}</h3>
           <WordGrid testId="your-words">
-            {yours.map((id) => (
-              <WordTile key={id} word={wordById(id)!} level={levelOf(state, id)} due={state.words[id] && whenDue(state, id, now)} onLesson={lessonOf(id)} />
+            {mine.map((id) => (
+              <WordTile key={id} word={wordById(id)!} level={levelOf(state, id)} due={whenDue(state, id, now)} onLesson={lessonOf(id)} />
             ))}
           </WordGrid>
         </>
