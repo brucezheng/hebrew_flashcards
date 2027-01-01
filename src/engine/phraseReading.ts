@@ -443,8 +443,10 @@ export function partOf(phrase: Phrase, word: number): number {
 
 /**
  * For each piece of the English, the word that brings it in as the line is
- * typed: its own, or for a word Hebrew doesn't write ("was"), the word of the
- * piece before it (the one after it, if it comes first).
+ * typed: its own, or for a word Hebrew doesn't write, the word of the piece
+ * after it (the one before it, if it comes last). Those words are nearly all
+ * the start of what follows ("has" not walked, "it was" good, "is" in it), so
+ * that's what they come in with and light up with.
  */
 export function englishOwners(phrase: Phrase): number[] {
   const own = phrase.english.map((e) => e.word);
@@ -452,7 +454,7 @@ export function englishOwners(phrase: Phrase): number[] {
     if (word !== null) return word;
     const before = own.slice(0, i).reverse().find((w) => w !== null);
     const after = own.slice(i + 1).find((w) => w !== null);
-    return before ?? after ?? 0;
+    return after ?? before ?? 0;
   });
 }
 
