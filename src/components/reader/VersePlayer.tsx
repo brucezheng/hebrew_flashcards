@@ -135,8 +135,8 @@ export function VerseSheet({
   );
 }
 
-/** Wide enough for the player to float over the page rather than stand on its foot (reader.css). */
-const FLOATS = '(min-width: 761px)';
+/** Room enough for the player to float over the page rather than stand on its foot (reader.css). */
+const FLOATS = '(min-width: 761px) and (min-height: 501px)';
 
 const TRANSLATE = 'M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6';
 

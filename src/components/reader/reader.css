@@ -896,8 +896,9 @@
   white-space: nowrap;
 }
 
-/* Past a phone's width the player is a card of its own, bigger, floating over the page. A verse's sheet stays at the foot. */
-@media (min-width: 761px) {
+/* Past a phone's width the player is a card of its own, bigger, floating over the page. Not on a phone on its side, which is
+   wide enough but too short for it (FLOATS in VersePlayer.tsx). A verse's sheet stays at the foot. */
+@media (min-width: 761px) and (min-height: 501px) {
   .app:has(.reader-player) {
     --lift: 64px;
   }
