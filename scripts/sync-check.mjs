@@ -9,7 +9,8 @@
 // Two isolated browser profiles ("laptop" and "phone") sign in as the same
 // emulator Google account and check that finished lessons and settings move
 // between them, including a lesson finished offline before the tab was closed.
-// Then checks that firestore.rules keeps each user's document private.
+// Then checks that firestore.rules keeps each user's document private, and what an
+// email's unsubscribe link can change.
 
 import { chromium } from 'playwright';
 
@@ -229,6 +230,35 @@ const otherRead = await fetch(docUrl(alice.uid), { headers: { Authorization: `Be
 check(otherRead.status === 403, `rules: another user cannot read it (HTTP ${otherRead.status})`);
 const anonRead = await fetch(docUrl(alice.uid));
 check(anonRead.status === 403, `rules: a signed-out request cannot read it (HTTP ${anonRead.status})`);
+
+// A streak email's unsubscribe link: signed out, its key can turn the emails off and do nothing else.
+const emailsUrl = (uid) => `${docUrl(uid)}/emails/streak`;
+const write = (url, fields, token) =>
+  fetch(`${url}?${Object.keys(fields).map((f) => `updateMask.fieldPaths=${f}`).join('&')}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
+    body: JSON.stringify({ fields }),
+  });
+const KEY = 'k'.repeat(32);
+const text = (stringValue) => ({ stringValue });
+const made = await write(emailsUrl(alice.uid), { unsubscribeKey: text(KEY) }, alice.token);
+check(made.status === 200, `rules: a user can write their own email settings (HTTP ${made.status})`);
+for (const [what, url, fields, token] of [
+  ['the wrong key', emailsUrl(alice.uid), { on: text('x'.repeat(32)) }],
+  ['turning the emails on', emailsUrl(alice.uid), { on: { booleanValue: true } }],
+  ['the right key with another change', emailsUrl(alice.uid), { on: text(KEY), other: text('x') }],
+  ['a new key', emailsUrl(alice.uid), { on: text('x'.repeat(32)), unsubscribeKey: text('x'.repeat(32)) }],
+  ['an account with no key', emailsUrl(bob.uid), { on: text(KEY) }],
+  ['the right key on their progress', docUrl(alice.uid), { on: text(KEY) }],
+  ['another user turning the emails on', emailsUrl(alice.uid), { on: { booleanValue: true } }, bob.token],
+]) {
+  const { status } = await write(url, fields, token);
+  check(status === 403, `rules: unsubscribing is refused with ${what} (HTTP ${status})`);
+}
+const emailsRead = await fetch(emailsUrl(alice.uid));
+check(emailsRead.status === 403, `rules: a signed-out request cannot read email settings (HTTP ${emailsRead.status})`);
+const unsubscribed = await write(emailsUrl(alice.uid), { on: text(KEY) });
+check(unsubscribed.status === 200, `rules: the right key unsubscribes, signed out (HTTP ${unsubscribed.status})`);
 
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} checks passed`);

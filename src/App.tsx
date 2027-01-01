@@ -281,11 +281,13 @@ export function App() {
   const onDayOne = route.name === 'vocab' && route.screen === 'verse';
   /** Dev tools only: a day of the verse opened by its number (/vocab/verse/2), to check it, gets past the takeover. */
   const checkingDay = DEV_TOOLS && route.name === 'vocab' && /^verse\/\d+$/.test(route.screen);
+  /** The streak email's link to Settings (/settings): they can turn the emails off first. The verse comes once it's closed. */
+  const inSettings = !!router.state.settings;
   // Not while a Back is on its way, which would drop it: once that has landed, from there.
   const goingBack = useGoingBack();
   useEffect(() => {
-    if (takeover && !onDayOne && !checkingDay && !goingBack) navigate({ name: 'vocab', screen: 'verse' }, { replace: true });
-  }, [takeover, onDayOne, checkingDay, goingBack]);
+    if (takeover && !onDayOne && !checkingDay && !inSettings && !goingBack) navigate({ name: 'vocab', screen: 'verse' }, { replace: true });
+  }, [takeover, onDayOne, checkingDay, inSettings, goingBack]);
   /** "Not you?" under day 1's Start: the account it's signed in to, and a way to switch. */
   const email = signedIn ? (cloudStatus.user.email ?? cloudStatus.user.name) : null;
   const takeoverProps = useMemo(
@@ -488,7 +490,7 @@ export function App() {
    * On its way to day 1: nothing of the screen it's leaving shows, nor the app's top bar while Vocab loads.
    * The splash stays up, the same one the sign-in was checked under, so nothing flashes between it and the verse.
    */
-  const openingDayOne = takeover && !checkingDay && (!onDayOne || !vocabLoaded);
+  const openingDayOne = takeover && !checkingDay && !inSettings && (!onDayOne || !vocabLoaded);
   if (showSignIn || openingDayOne) {
     return (
       <>

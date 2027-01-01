@@ -85,7 +85,7 @@ npm run build                                   # reads .env.local
 npx firebase-tools deploy --only firestore:rules,hosting
 ```
 
-- `firestore:rules` uploads [`firestore.rules`](../firestore.rules), which lets each signed-in user read and write only their own document and session log. Until this is deployed, sync fails with `permission-denied`.
+- `firestore:rules` uploads [`firestore.rules`](../firestore.rules), which lets each signed-in user read and write only their own document and session log (and lets the [streak emails'](STREAK_EMAILS.md#unsubscribing) unsubscribe link turn those off without signing in). Until this is deployed, sync fails with `permission-denied`.
 - `hosting` uploads `dist/` and prints your URL, e.g. `https://hebrew-flashcards-1a2b3.web.app`.
 
 You can test before deploying hosting: with the rules deployed, `npm run dev`, open <http://localhost:5173>, and click **Sign in with Google** on the sign-in screen. You should land on the home screen, and Settings (the gear in the top bar) should show "Synced at …".
@@ -182,7 +182,7 @@ Sign-in on iPhone is more fragile on other hosts (see below).
   settingsUpdatedAt, updatedAt
   streakReminder: { day, at }, streakReminderSent
   ```
-  The last line is for the [streak emails](STREAK_EMAILS.md).
+  The last line is for the [streak emails](STREAK_EMAILS.md). Whether someone gets them, and the key in their unsubscribe link, are in `users/{uid}/emails/streak`: `{ on, unsubscribeKey }`.
   Documents from before the flashcard decks were removed also have `progress`, each card's schedule, which the app no longer reads or writes.
 - **Session log:** every finished lesson and round of practice is a session, kept in one document per month at `users/{uid}/sessions/{YYYY-MM}` (session id → `{ id, day, at, kind, lessonId, durationMs?, words? }`), about 150 bytes each. The streak is computed from it. Sessions are only ever added, so two devices' logs merge by putting both together, and the rules refuse any write that changes or removes one. If the session rules aren't deployed, the rest still syncs and the streak counts this device's sessions only (the console says `Session log not synced`).
 - **Merging:** a lesson finished on either device counts as finished. Each practice record and the settings carry an `updatedAt` timestamp, and the newer side wins, judged by each device's clock. The higher onboarding version wins.

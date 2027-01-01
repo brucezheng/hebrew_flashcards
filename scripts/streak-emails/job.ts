@@ -1,8 +1,9 @@
 // The hourly job: email everyone whose streak reminder has come due. See docs/STREAK_EMAILS.md.
 
+import { unsubscribeUrl } from '../../src/engine/reminder.ts';
 import type { Send } from './resend.ts';
 import type { Store } from './store.ts';
-import { reminderEmail } from './template.ts';
+import { reminderEmail, settingsLink } from './template.ts';
 
 /** The latest a reminder still goes out after it's due (6 PM), as the job can start late or miss an hour. By 11 PM the day is nearly over. */
 export const LATEST_MS = 5 * 60 * 60 * 1000;
@@ -13,7 +14,7 @@ const AHEAD_DAYS = 4;
 export interface JobOptions {
   store: Store;
   send: Send;
-  /** The only addresses that get email, until learners can opt in and unsubscribe. */
+  /** The only addresses that get email, until it's opened up to everyone. */
   testers: ReadonlySet<string>;
   /** The app's address, for the email's button. */
   url: string;
@@ -46,20 +47,29 @@ export async function sendDueReminders({ store, send, testers, url, now, dryRun 
         notTesters++;
         continue;
       }
-      const days = await (dryRun ? store.atRisk(uid, now) : store.claim(uid, now));
-      if (days === null) {
-        notNeeded++;
-        continue;
+      if (dryRun) {
+        const days = await store.atRisk(uid, now);
+        if (days === null) {
+          notNeeded++;
+          continue;
+        }
+        log(`Would email ${masked(to.email)} about a fire that has burned for ${days} ${days === 1 ? 'day' : 'days'}.`);
+      } else {
+        const claimed = await store.claim(uid, now);
+        if (claimed === null) {
+          notNeeded++;
+          continue;
+        }
+        const unsubscribe = unsubscribeUrl(url, { uid, key: claimed.unsubscribeKey });
+        await send(to.email, reminderEmail({ days: claimed.days, name: to.name, url, unsubscribe, settings: settingsLink(url) }));
       }
-      if (dryRun) log(`Would email ${masked(to.email)} about a fire that has burned for ${days} ${days === 1 ? 'day' : 'days'}.`);
-      else await send(to.email, reminderEmail({ days, name: to.name, url }));
       sent++;
     } catch (e) {
       failed++;
       log(`Couldn't send one: ${describe(e)}`);
     }
   }
-  log(`${due.length} due: ${sent} ${dryRun ? 'would be sent' : 'sent'}, ${notNeeded} practiced since or already sent, ${notTesters} not on the testers list, ${failed} failed.`);
+  log(`${due.length} due: ${sent} ${dryRun ? 'would be sent' : 'sent'}, ${notNeeded} not needed (practiced since, already sent, or turned off), ${notTesters} not on the testers list, ${failed} failed.`);
   // Everyone's, not only testers'. Most hours nothing is due, so this shows whether reminders are being saved at all.
   if (dryRun) log(`${(await store.due(now, now + AHEAD_DAYS * 24 * 60 * 60 * 1000)).length} more come due in the next ${AHEAD_DAYS} days, if they don't practice first.`);
   return failed;

@@ -11,6 +11,8 @@
 //   /practice/bible/:book/part-1    One of its parts: that part's sections
 //   /practice/bible/:book/2-4       A section, by the chapter and verse it starts at
 //   /practice/bible/:book/2-4/read  Reading it: a round of a few verses
+//   /settings                       Home, with the settings dialog open (openSettingsLink in router.tsx). From the streak email.
+//   /unsubscribe                    Not a screen of the app: the streak email's Unsubscribe link (UnsubscribePage.tsx, from main.tsx).
 //   /streak                         The streak: today's fire, the longest streak, recent weeks. From the streak flame.
 //   /lessons/:lessonId              A lesson's intro (page 1)
 //   /lessons/:lessonId/:page        Its page 2 on: a reading page, a letter's page, the summary

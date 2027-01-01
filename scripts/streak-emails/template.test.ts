@@ -32,6 +32,8 @@ describe('reminderEmail', () => {
     const without = reminderEmail({ days: 3, url });
     expect(without.html + without.text).not.toContain('Unsubscribe');
     const { html, text } = reminderEmail({ days: 3, url, unsubscribe: `${url}/stop`, settings: `${url}/settings` });
+    expect(without.headers).toBeUndefined();
+    expect(reminderEmail({ days: 3, url, unsubscribe: `${url}/stop` }).headers).toEqual({ 'List-Unsubscribe': `<${url}/stop>` });
     for (const link of [`${url}/stop`, `${url}/settings`]) {
       expect(html).toContain(`href="${link}"`);
       expect(text).toContain(link);

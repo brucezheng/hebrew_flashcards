@@ -5,8 +5,10 @@ import '@fontsource/noto-serif-hebrew/hebrew-600.css';
 import './styles.css';
 import './components/reader/reader.css';
 import { App } from './App';
+import { UnsubscribePage } from './components/UnsubscribePage';
 import { speaker } from './audio/speaker';
 import { ui } from './copy/content';
+import { openSettingsLink } from './router/router';
 
 document.title = ui('app.name').text.trim();
 
@@ -25,9 +27,16 @@ if ((import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true') && /^\/pr
   window.history.replaceState(null, '', window.location.pathname.replace(/^\/prototype/, ''));
 }
 
+openSettingsLink();
+
+// The streak email's Unsubscribe link: a page of its own, as it works without signing in.
+const unsubscribing = /^\/unsubscribe\/?$/.test(window.location.pathname);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {ReviewApp && reviewing ? (
+    {unsubscribing ? (
+      <UnsubscribePage />
+    ) : ReviewApp && reviewing ? (
       <Suspense>
         <ReviewApp />
       </Suspense>

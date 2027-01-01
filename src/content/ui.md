@@ -50,6 +50,42 @@ This page didn't load. Check your connection, then reload the page to try again.
 
 Sorry! Something went wrong with audio playback.
 
+## settings.streak-emails
+
+Email me when my streak is about to go out
+
+## unsubscribe.title
+
+Unsubscribe from streak emails
+
+## unsubscribe.ask
+
+We'll stop emailing you when your streak is about to go out. Your streak and your progress stay just as they are.
+
+## unsubscribe.button
+
+Unsubscribe
+
+## unsubscribe.working
+
+Unsubscribing…
+
+## unsubscribe.done-title
+
+You're unsubscribed
+
+## unsubscribe.done
+
+No more streak emails. If you ever want them back, turn them on in [Settings](/settings).
+
+## unsubscribe.refused
+
+This link isn't working. It may have been cut short on its way to you. You can turn the emails off in [Settings](/settings) instead.
+
+## unsubscribe.failed
+
+That didn't go through. Check your connection, then try again.
+
 ## settings.recorded-voice
 
 The recorded Hebrew words are a computer voice, not a person: Avri, from Microsoft Azure. Genesis 1:3 is read by a person, with their voice changed by ElevenLabs.

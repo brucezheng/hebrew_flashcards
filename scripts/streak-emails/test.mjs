@@ -32,14 +32,17 @@ if (to && !/^[^\s@,<>]+@[^\s@,<>]+$/.test(to)) fail('Give one email address to s
 if (!Number.isInteger(days) || days < 1) fail('The streak is a whole number of days, 1 or more.');
 
 const { parseTesters } = await load('./job.ts');
-const { reminderEmail } = await load('./template.ts');
+const { reminderEmail, settingsLink } = await load('./template.ts');
 const { resendSender } = await load('./resend.ts');
 const addresses = to ? [to] : [...parseTesters(needed('STREAK_EMAIL_TESTERS'))];
 if (addresses.length === 0) fail('STREAK_EMAIL_TESTERS has no addresses in it.');
 // From its own address, fire+test@… for fire@…, so an inbox can tell tests from real reminders. The domain stays the verified one.
 const from = needed('STREAK_EMAIL_FROM').replace(/@(?=[^@]*$)/, '+test@');
 const send = resendSender(needed('RESEND_API_KEY'), from);
-const email = reminderEmail({ days, name, url: needed('APP_URL') });
+const url = needed('APP_URL');
+// It isn't for an account, so its Unsubscribe link opens the page but has nothing to unsubscribe.
+const unsubscribe = new URL('/unsubscribe', url).href;
+const email = reminderEmail({ days, name, url, unsubscribe, settings: settingsLink(url) });
 let failed = 0;
 // One email each, so testers don't see each other's addresses, and one that fails doesn't stop the rest.
 for (const address of addresses) {
