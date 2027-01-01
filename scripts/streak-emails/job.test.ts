@@ -3,15 +3,15 @@ import { LATEST_MS, parseTesters, sendDueReminders } from './job.ts';
 import type { Store } from './store.ts';
 import type { Email } from './template.ts';
 
-/** Runs the job with these accounts due: uid → address, and the streak at risk (null once there's no need). */
-async function run(due: Record<string, { email: string | null; streak: number | null }>, { testers = 'a@example.com, B@example.com', failing = '', dryRun = false } = {}) {
+/** Runs the job with these accounts due: uid → address, and the streak at risk (null once there's no need), and the name. */
+async function run(due: Record<string, { email: string | null; streak: number | null; name?: string }>, { testers = 'a@example.com, B@example.com', failing = '', dryRun = false } = {}) {
   const claimed: string[] = [];
   const sent: { to: string; email: Email }[] = [];
   const lines: string[] = [];
   let asked: number[] = [];
   const store: Store = {
     due: async (from, to) => ((asked = asked.length ? asked : [from, to]), Object.keys(due)),
-    emailOf: async (uid) => due[uid].email,
+    recipient: async (uid) => (due[uid].email ? { email: due[uid].email, name: due[uid].name ?? null } : null),
     atRisk: async (uid) => due[uid].streak,
     claim: async (uid) => (claimed.push(uid), due[uid].streak),
   };
@@ -40,6 +40,12 @@ describe('sendDueReminders', () => {
     expect(sent[0].email.text).toContain('12 day');
     expect(sent[0].email.html).toContain('https://app.example');
     expect(sent[0].email.text).toContain('https://app.example');
+  });
+
+  it('has their name in the subject, and never in the log', async () => {
+    const { sent, log } = await run({ a: { email: 'a@example.com', streak: 3, name: 'Miriam Levi' }, b: { email: 'b@example.com', streak: 3 } });
+    expect(sent.map((s) => s.email.subject)).toEqual(['Miriam, your Hebrew learning streak is about to end!', 'Your Hebrew learning streak is about to end!']);
+    expect(log).not.toContain('Miriam');
   });
 
   it("doesn't email someone who has practiced since, or was already sent it", async () => {
