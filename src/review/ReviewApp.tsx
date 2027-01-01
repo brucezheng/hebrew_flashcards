@@ -33,8 +33,8 @@ const lessons = lessonsIn(sections);
 const noop = () => {};
 
 /** What's next in a word lesson's frames: as for someone who has just started the course. */
-const vocabWhatsNext: RenderWhatsNext = ({ just, vocab, ...end }) => (
-  <WhatsNext {...end} now items={whatsNext({ all: lessons, completed: {}, rounds: () => 0, lockOf: () => undefined, just, vocab })} sections={sections} done={{}} rounds={{}} />
+const vocabWhatsNext: RenderWhatsNext = ({ vocab, ...end }) => (
+  <WhatsNext {...end} now items={whatsNext({ all: lessons, completed: {}, rounds: () => 0, lockOf: () => undefined, just: end.just, vocab })} sections={sections} done={{}} rounds={{}} />
 );
 
 // In a frame, a screen that focuses its answer box would scroll the review page
@@ -210,8 +210,8 @@ function Frame({ lesson, next, at }: { lesson: Lesson; next?: Lesson; at: Parame
           onPage={noop}
           review={at}
           // As for someone who has just got here in order, with nothing to do in Vocab.
-          whatsNext={({ just, ...end }) => (
-            <WhatsNext {...end} now items={whatsNext({ all: lessons, completed: before, rounds: () => 0, lockOf: () => undefined, just })} sections={sections} done={before} rounds={{}} />
+          whatsNext={(end) => (
+            <WhatsNext {...end} now items={whatsNext({ all: lessons, completed: before, rounds: () => 0, lockOf: () => undefined, just: end.just, practiced: true })} sections={sections} done={before} rounds={{}} />
           )}
         />
       </main>

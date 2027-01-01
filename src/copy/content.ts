@@ -313,8 +313,6 @@ export const UI_KEYS = [
   'reader.on-the-map',
   'reader.filled-in',
   'reader.pick-another',
-  'reader.pick-another-note',
-  'reader.open-map',
   'streak.days',
   'streak.none',
   'streak.embers',

@@ -1076,14 +1076,6 @@ On the map
 
 Pick another section
 
-## reader.pick-another-note
-
-Have a look at what else is on the map.
-
-## reader.open-map
-
-Open the map
-
 ## practice.none
 
 Nothing to practice yet. Practice opens up as you go through the lessons, so keep going and it'll be waiting for you here.
