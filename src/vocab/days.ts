@@ -10,8 +10,7 @@
 // out until it's done (VerseOfTheDay.tsx). Days 2 and up are the same verse
 // screen in daylight from the start, with a way out.
 //
-// For checking: /vocab/verse/<n> opens day n directly (dev tools only, like the rest of
-// src/vocab/), and only records the day when n is the learner's today.
+// For checking: /vocab/verse/<n> opens day n directly (dev tools only), and only records the day when n is the learner's today.
 
 import { verseToday, type VocabState } from './store';
 

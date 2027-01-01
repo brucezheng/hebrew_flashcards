@@ -14,7 +14,7 @@ Language is something that happens wherever there are humans. There actually is 
 
 Written language is a tool, invented through intentional effort and learned with intentional effort. It is imperfect and various writing systems have various tradeoffs.
 
-For example, English writing preserves linguistic heritage, but has ambiguity. We can tell that *Photograph* (because it uses *ph*) is derived from Greek. However it is spelled exactly the same as *Fotograf* (if that was a word), which is ambiguous (two different words can sound the same). The ambiguity is so high with our language that we have competitions called "Spelling bees".
+For example, English writing preserves linguistic heritage, but has ambiguity. We can tell that *Photograph* (because it uses *ph*) is derived from Greek. However it is pronounced exactly the same as *Fotograf* (if that was a word), which is ambiguous (two different words can sound the same). The ambiguity is so high with our language that we have competitions called "Spelling bees".
 
 ### Letters that make sounds
 

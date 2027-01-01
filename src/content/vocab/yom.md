@@ -2,7 +2,7 @@
 
 ## Card note
 
-A day here goes from evening to morning, not morning to evening. That's why a Jewish day, the Sabbath too, still starts at sunset.
+Each day here closes with "there was evening and there was morning": evening comes first. Jewish tradition counts a day the same way, so it starts at sunset, the Sabbath too.
 
 ## Memory hook
 

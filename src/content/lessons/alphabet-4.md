@@ -18,7 +18,7 @@ Round and closed all the way around.
 
 ## ע
 
-Two arms meeting at the bottom, with a tail swinging down to the left. Like Alef, Ayin is silent today and holds a vowel; it was once a sound made deep in the throat.
+Two arms meeting at the bottom, with a tail swinging down to the left. Like Alef, Ayin is silent for most people today and holds a vowel; it was once a sound made deep in the throat.
 
 ## פ
 

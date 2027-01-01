@@ -5,6 +5,7 @@
 // is Vocab's clock, how many days "Skip ahead a day" has moved it on, to try a
 // review without waiting.
 
+import { DEV_TOOLS } from '../components/DevChips';
 import type { CardState } from '../engine/srs';
 import { EMPTY_VOCAB, type VocabProgress } from '../engine/storage';
 import { dayKey } from '../engine/streak';
@@ -19,7 +20,7 @@ export const READS_AFTER = 'full-sight-reading';
 /** Whoever has done this knows every letter, so they can type a word by its letters. */
 export const LETTERS_AFTER = 'sight-reading-letters';
 
-/** How far through the course the prototype treats the learner as being, chosen in its controls. `own` is as far as they really are. */
+/** How far through the course Vocab treats the learner as being, chosen in the dev controls. `own` is as far as they really are. */
 export const STAGES = ['own', 'learning', 'letters', 'reads'] as const;
 export type Stage = (typeof STAGES)[number];
 
@@ -103,8 +104,9 @@ export function parseVocabDev(raw: string | null): VocabDev {
   }
 }
 
-/** The dev controls saved in this browser. */
+/** The dev controls saved in this browser. Always the defaults outside dev tools. */
 export function loadVocabDev(): VocabDev {
+  if (!DEV_TOOLS) return EMPTY_DEV;
   try {
     localStorage.removeItem(OLD_KEY);
     return parseVocabDev(localStorage.getItem(DEV_KEY));
@@ -114,6 +116,7 @@ export function loadVocabDev(): VocabDev {
 }
 
 export function saveVocabDev(dev: VocabDev): void {
+  if (!DEV_TOOLS) return;
   try {
     localStorage.setItem(DEV_KEY, JSON.stringify(dev));
   } catch {
@@ -121,14 +124,14 @@ export function saveVocabDev(dev: VocabDev): void {
   }
 }
 
-/** The time by the prototype's clock. By the calendar, so a daylight saving change doesn't shift the day. */
+/** The time by Vocab's clock. By the calendar, so a daylight saving change doesn't shift the day. */
 export function clock(state: VocabState, now: number): number {
   const d = new Date(now);
   d.setDate(d.getDate() + state.daysAhead);
   return d.getTime() + state.hoursAhead * 3_600_000;
 }
 
-/** Today, by the prototype's clock. */
+/** Today, by Vocab's clock. */
 export const verseDay = (state: VocabState, now: number): string => dayKey(clock(state, now));
 
 /**

@@ -6,6 +6,14 @@ Sentences shown around the app. The code looks each one up by its `##` heading, 
 
 Learn Biblical Hebrew
 
+## app.alpha
+
+Alpha
+
+## sign-in.alpha
+
+This is an early version of Learn Biblical Hebrew. Some features may change.
+
 ## sign-in.lede
 
 Read the Hebrew Bible for yourself, starting with the alphabet.
@@ -73,6 +81,10 @@ Lessons
 ## nav.vocab
 
 Vocab
+
+## nav.vocab-new
+
+New word
 
 ## title.vocab
 
@@ -596,7 +608,7 @@ That Patah at the end is a furtive one, so it's said before the {letter}: `{answ
 
 ## quiz.word-divine-name
 
-These four letters are God's name, and they're read as another word: `adonay` "my Lord". Type that, and try again.
+The letters יהוה are God's name, so {word} is read as another word: `{answer}` {meaning}. Type that, and try again.
 
 ## quiz.word-divine-name-miss
 

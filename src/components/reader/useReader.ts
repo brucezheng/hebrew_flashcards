@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 import { BIBLE_BOOKS } from '../../data/bibleBooks';
 import { sectionsOf } from '../../data/bibleSections';
+import { readerPassages } from '../../data/readerPassages';
 import { bookReads, currentBook, nextRound, nextSection, readerBank, type BibleBook, type BibleSection, type ReaderBank } from '../../engine/bibleReader';
 import type { Lesson } from '../../engine/lessons';
 import type { SavedState } from '../../engine/storage';
@@ -19,7 +20,7 @@ export interface Reader {
 }
 
 export function useReader(lessons: Lesson[], { reader, practice, sessions }: SavedState): Reader {
-  const bank = useMemo(() => readerBank(lessons), [lessons]);
+  const bank = useMemo(() => readerBank(lessons, readerPassages()), [lessons]);
   const current = useMemo(() => currentBook(BIBLE_BOOKS, sessions), [sessions]);
   return useMemo(() => {
     const counted = new Map<string, number[]>();

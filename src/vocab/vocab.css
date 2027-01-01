@@ -1,4 +1,4 @@
-/* Vocab (VocabApp.tsx). Dev tools only, until it launches. */
+/* Vocab (VocabApp.tsx). */
 
 /* A small heading over what it names: a card's kind, a count. */
 .vocab-label {
@@ -1001,7 +1001,7 @@
 
 /* ---------- Verse of the day (VerseOfTheDay.tsx) ---------- */
 
-/* Full screen, over the prototype's header, and a daybreak: night until the
+/* Full screen, over the app's header, and a daybreak: night until the
    verse has been heard, then day. Its colors are its own, the same in the dark,
    since the light coming is the point. */
 .votd {
@@ -1821,6 +1821,11 @@
   transition: opacity 0.7s ease-in-out;
 }
 
+/* Day 1 opens straight from the splash, so its night falls over it rather than cutting to black. */
+.votd[data-daybreak] {
+  animation: votd-fade 0.7s ease-in-out backwards;
+}
+
 .votd[data-leaving] {
   opacity: 0;
   pointer-events: none;
@@ -1916,6 +1921,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .votd-sound,
+  .votd[data-daybreak],
   .votd-start-button,
   .votd-account,
   .votd-day,

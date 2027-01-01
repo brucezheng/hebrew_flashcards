@@ -23,7 +23,7 @@ However, in מַבְדִּיל `mavdil` "separating", מַ already has its vowel
 
 ### Determining if it makes a sound
 
-Here's a set of rules that determines whether or not it makes a sound:
+Here's a set of prioritized rules that determines whether or not it makes a sound:
 
 1. **At the start of a word: always vocal.** There's nothing before it to close: בְּרֵאשִׁית `be-re-shit`.
 
@@ -41,7 +41,7 @@ Here's a set of rules that determines whether or not it makes a sound:
 
    ![דֶּרֶךְ derekh split into its two syllables: דֶּ de, open, and רֶךְ rekh, closed by the final Kaf with a silent Sheva](demo:syllables?word=דֶּרֶךְ)
 
-5. **Two in a row: first is silent, second is vocal.** In יִשְׁרְצוּ `yishretsu` "let them swarm", שׁ closes the first syllable and ר starts the next: `yish-re-tsu`.
+5. **Two in a row in the middle of a word: first is silent, second is vocal.** In יִשְׁרְצוּ `yishretsu` "let them swarm", שׁ closes the first syllable and ר starts the next: `yish-re-tsu`. At the end of a word, both are silent: וַיֵּשְׁתְּ `vayyesht` "and he drank".
 
    ![יִשְׁרְצוּ yishretsu split into its three syllables: יִשְׁ yish, closed by the שׁ with a silent Sheva, רְ re, open, as its Sheva is vocal, and צוּ tsu, open](demo:syllables?word=יִשְׁרְצוּ)
 
@@ -57,13 +57,13 @@ We've taught syllabification rules like the ones you'd see in a Biblical Hebrew 
 
 ## Quiz: Silent Sheva
 
-- False: A Sheva at the start of a word can be silent.
+- False: In Biblical Hebrew, a Sheva at the start of a word can be silent.
   A word's first letter starts its first syllable, and every syllable needs a vowel. So it's always vocal: בְּרֵאשִׁית `bereshit`.
 - False: A letter with a vocal Sheva closes the syllable before it.
   A vocal Sheva is a vowel, so its letter starts a syllable of its own: `be-re-shit`.
 - True: The Sheva under the מּ of הַמְּאֹרֹת is vocal.
   מּ is doubled. Its second half starts a syllable, so it needs a vowel: `ham-me-'o-rot`.
-- False: When two Shevas come in a row, both are silent.
+- False: When two Shevas come in a row in the middle of a word, both are silent.
   The first closes a syllable, and the second starts the next one, so it's vocal: יִשְׁרְצוּ `yish-re-tsu`.
 - True: The Sheva in a final ךְ is silent.
   Nothing comes after it, so it closes the word's last syllable: דֶּרֶךְ `derekh`.

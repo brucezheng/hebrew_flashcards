@@ -14,7 +14,7 @@ Like we mentioned, for our intents and purposes, Alef doesn't *really* have a so
 
 ## ב
 
-Bet is *literally* the word for "house", and the letter itself is derived from the pictogram for house. Doesn't it look like a house to you? 
+The name Bet comes straight from the word for "house", and the letter itself is derived from the pictogram for house. Doesn't it look like a house to you? 
 
 This is the first letter with two sounds: *b* as in *boy* and *v* as in *vine*. So it has two transliterations, `b` and `v`, and either one is right. Right after this page, we'll ask you for both.
 

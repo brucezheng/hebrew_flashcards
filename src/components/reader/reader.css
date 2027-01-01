@@ -273,22 +273,6 @@
   font-weight: 600;
 }
 
-.section-link:has(.tab-dot) {
-  position: relative;
-}
-
-/* Ringed in the page's colour, so it's clear of the icon. */
-.tab-dot {
-  position: absolute;
-  top: calc(50% - 0.95rem);
-  right: 0.3rem;
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px var(--bg);
-}
-
 .tab-tip {
   position: absolute;
   top: calc(100% + 0.55rem);
