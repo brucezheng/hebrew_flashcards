@@ -26,7 +26,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
-import { DEV_TOOLS, DevChips } from '../components/DevChips';
+import { DEV_TOOLS, DevChips, skipDayOne } from '../components/DevChips';
 import type { RenderWhatsNext } from '../components/WhatsNext';
 import { He } from '../components/Hebrew';
 import { Markdown } from '../copy/Markdown';
@@ -38,7 +38,7 @@ import type { StreakChange, StreakState } from '../engine/streak';
 import { vocabCopy } from './copy';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
-import { DAYS, dayOf, READY_DAYS, todaysVerse, type DayVerse } from './days';
+import { DAYS, dayOf, READY_DAYS, todaysVerse, verseOfWord, type DayVerse } from './days';
 import { vocabNext } from './next';
 import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
 import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
@@ -170,7 +170,7 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, on
   let shown: ReactNode;
   // Day 1 takes two plays for everyone. Days 2 and up take two until Full Sight Reading, then one.
   const plays = day.day === 1 || needsTranslit(state.stage, lessons) ? 2 : 1;
-  if (verseScreen !== undefined) shown = <VerseOfTheDay key={`${visit} ${day.day} ${plays}`} day={day} plays={plays} locked={!!takeover && day.day === 1} account={takeover?.account} onCollect={collectWord} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
+  if (verseScreen !== undefined) shown = <VerseOfTheDay key={`${visit} ${day.day} ${plays}`} day={day} plays={plays} locked={!!takeover && day.day === 1} account={takeover?.account} level={levelOf(state, day.word)} onCollect={collectWord} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
   else if (inLesson)
     shown = (
       <WordLessonScreen
@@ -315,24 +315,45 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
     .filter(wordById)
     .sort((a, b) => state.words[a].due - state.words[b].due);
   const next = nextLesson(state);
-  const learned = !!state.words[next.word.id];
+  const today = todaysVerse(state, now);
   // Collected words, from the verse of the day, aren't learned yet: they come first, as New.
   const collected = toLearn(state);
   const yours = [...collected.filter(wordById), ...mine];
   const translit = useTranslitShown();
-  const lesson = (
+  const nextFrom = next && verseOfWord(next.word.id);
+  /** The verse that could bring the next word: today's, or tomorrow's once today's is done. */
+  const coming = today && (today.done ? dayOf(today.day + 1) : today.verse);
+  // The next word's lesson. With none waiting, where the next word comes from. Nothing once the ready days have run
+  // out, or when they already know the word that verse brings.
+  const lesson = next ? (
     <VocabLink to={`${BASE}/${next.word.id}`} go={go} className="vocab-lesson-card">
       <span className="vocab-lesson-card-text">
-        <span className="vocab-label">{vocab(learned ? 'lesson-again' : 'lesson-next').text}</span>
+        <span className="vocab-label">{vocab('lesson-next').text}</span>
         <span className="vocab-lesson-card-word" data-testid="next-lesson">
           <He>{next.word.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{next.word.translit}</span>}
         </span>
-        <span className="vocab-lesson-card-parts">{vocab(!learned && collected.includes(next.word.id) ? 'collected-status' : next.video ? 'lesson-parts' : 'lesson-parts-no-video').text}</span>
+        <span className="vocab-lesson-card-parts">{nextFrom ? vocab('collected-status').text.replace('{verse}', nextFrom) : vocab(next.video ? 'next-word-video' : 'next-word-card').text}</span>
       </span>
       <span className="vocab-lesson-card-go" aria-hidden="true">
         <ArrowIcon />
       </span>
     </VocabLink>
+  ) : !today || !coming || state.words[coming.word] ? null : !today.done ? (
+    <VocabLink to={`${BASE}/verse`} go={go} className="vocab-lesson-card">
+      <span className="vocab-lesson-card-text" data-testid="next-from-verse">
+        <span className="vocab-label">{vocab('next-verse').text}</span>
+        <span className="vocab-lesson-card-verse">{today.verse.ref}</span>
+        <span className="vocab-lesson-card-parts">{vocab('lesson-from-verse').text}</span>
+      </span>
+      <span className="vocab-lesson-card-go" aria-hidden="true">
+        <ArrowIcon />
+      </span>
+    </VocabLink>
+  ) : (
+    <div className="vocab-review-card none" data-testid="next-tomorrow">
+      <span className="vocab-label">{vocab('lesson-next').text}</span>
+      <Markdown copy={vocab('lesson-tomorrow')} />
+    </div>
   );
   const review =
     due.length > 0 ? (
@@ -385,9 +406,10 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
 
 /** Dev tools' controls, under the learner's words: how far through the course to treat them as being, the clock, sample words, every day's verse, and Start over. */
 function DevControls({ state, setState, setDev, go }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; setDev: (update: (d: VocabDev) => VocabDev) => void; go: (to: string) => void }) {
-  /** Their words and verse days gone, here and in their account, and the clock back to now. Does nothing while the account can't be reached. */
+  /** Their words and verse days gone, here and in their account, and the clock back to now: day 1's takeover is back, skipped or not. Does nothing while the account can't be reached. */
   const startOver = () => {
     if (!cloud.resetVocab()) return;
+    skipDayOne(false);
     setState(() => ({ ...EMPTY_VOCAB, ...EMPTY_DEV }));
     setDev((d) => ({ ...EMPTY_DEV, stage: d.stage }));
   };

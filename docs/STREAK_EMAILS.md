@@ -15,7 +15,7 @@ A learner can write anything to their own document, so they could change when th
 
 Practice that hasn't synced (finished offline, say) isn't seen, so that learner can get a reminder they don't need.
 
-The email itself is [`template.ts`](../scripts/streak-emails/template.ts), and Resend is only in [`resend.ts`](../scripts/streak-emails/resend.ts).
+The email itself is [`template.ts`](../scripts/streak-emails/template.ts). Its subject starts with the learner's first name, from their Google account, and works without one if the account has no name. Resend is only in [`resend.ts`](../scripts/streak-emails/resend.ts).
 
 The email's Hebrew and its lamp are images in `public/images/email/`, since email apps can't load the app's Hebrew font and Gmail doesn't show SVG. The email loads them from the live app, so a new image has to be deployed before an email can show it, and one that's been sent shouldn't be renamed or deleted. To redraw them, run `node scripts/streak-emails/images.mjs`.
 
@@ -59,8 +59,8 @@ It logs a line for each email, with only the first letter of the address (`b***@
 
 ## Sending a test email
 
-To see the email in a real inbox: on GitHub, **Actions → Test streak email → Run workflow**, then give an address. It sends the email in `template.ts` with a made-up streak, 12 days unless you change it. It needs only `RESEND_API_KEY` and `STREAK_EMAIL_FROM`; it doesn't use Firebase or the testers list, so check the address.
+To see the email in a real inbox: on GitHub, **Actions → Test streak email → Run workflow**. Leave the address blank to send it to everyone in `STREAK_EMAIL_TESTERS`, or give one address, which doesn't have to be on that list. It sends the email in `template.ts` with a made-up streak, 12 days unless you change it. Give a name to see it in the subject, as learners do; the test doesn't look one up. It needs `RESEND_API_KEY` and `STREAK_EMAIL_FROM`, and doesn't use Firebase.
 
 To try a change to the email before it's merged, pick its branch under "Use workflow from". Its images come from the live app, so new ones show only once they're deployed. The address isn't logged.
 
-From a terminal, with those two and `APP_URL` set: `npm run streak-emails:test -- you@example.com`.
+From a terminal, with those two and `APP_URL` set: `npm run streak-emails:test -- you@example.com`, or with no address and `STREAK_EMAIL_TESTERS` set.

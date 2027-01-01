@@ -15,6 +15,12 @@
 // Skipping lasts for this tab (sessionStorage). It only hides the sign-in
 // screen: signed out, progress stays on this device, and if the check finds
 // this browser already signed in, sync carries on as usual.
+//
+// Day 1's takeover (the verse of the day as the only screen, App.tsx) gives way
+// in the same builds: its verse has its × (and Esc), which turns the takeover off
+// for this tab (sessionStorage), and opening the app at any other page than Home,
+// a link to a lesson say, leaves it off until the next load. Vocab's Start over
+// brings it back.
 
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { CopyEditToggle } from '../copy/editor';
@@ -90,6 +96,52 @@ export function skipSignIn(): void {
 /** Whether the sign-in screen was skipped in this tab. Always false outside dev tools. */
 export function useSignInSkipped(): boolean {
   const on = useSyncExternalStore(subscribe, getSignInSkipped);
+  return DEV_TOOLS && on;
+}
+
+const SKIP_DAY_ONE_KEY = 'hebrew-flashcards:skip-day-one';
+let dayOneSkipped: boolean | undefined;
+
+/** Whether it was opened at a page of its own (a link to a lesson, say), not Home or the verse of the day itself. */
+function openedAtAPage(): boolean {
+  const path = window.location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+  return path !== '' && path !== '/vocab/verse';
+}
+
+// Read the first time the app renders, so the address is still the one it was opened at.
+function getDayOneSkipped(): boolean {
+  if (dayOneSkipped === undefined) {
+    try {
+      dayOneSkipped = sessionStorage.getItem(SKIP_DAY_ONE_KEY) === '1' || openedAtAPage();
+    } catch {
+      dayOneSkipped = false;
+    }
+  }
+  return dayOneSkipped;
+}
+
+/**
+ * Dev tools only: get past day 1's takeover (App.tsx) without doing the verse, for the rest of this tab's life.
+ * `false` brings the takeover back, as Vocab's Start over does.
+ */
+export function skipDayOne(skip = true): void {
+  if (!DEV_TOOLS) return;
+  dayOneSkipped = skip;
+  try {
+    if (skip) sessionStorage.setItem(SKIP_DAY_ONE_KEY, '1');
+    else sessionStorage.removeItem(SKIP_DAY_ONE_KEY);
+  } catch {
+    // not remembered across reloads
+  }
+  for (const l of listeners) l();
+}
+
+/**
+ * Whether day 1's takeover is off: its × was pressed in this tab, or the app was opened at another page
+ * (which lasts until the next load, not the tab's life). Always false outside dev tools.
+ */
+export function useDayOneSkipped(): boolean {
+  const on = useSyncExternalStore(subscribe, getDayOneSkipped);
   return DEV_TOOLS && on;
 }
 

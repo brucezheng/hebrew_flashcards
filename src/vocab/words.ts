@@ -389,14 +389,14 @@ export const LESSONS: WordLesson[] = [
 export const lessonFor = (id: string): WordLesson | undefined => LESSONS.find((l) => l.word.id === id);
 
 /**
- * The lesson Home offers: a word collected in the verse of the day comes first,
- * then the first one not learned yet, in the order they're taught. Once all are
- * learned, the first again.
+ * The word lesson to offer: the newest word collected in the verse of the day
+ * and not learned yet. None when nothing is waiting: only the verse of the day
+ * brings in new words.
  */
-export function nextLesson(state: VocabState): WordLesson {
-  const collected = toLearn(state);
-  return LESSONS.find((l) => collected.includes(l.word.id)) ?? LESSONS.find((l) => !state.words[l.word.id]) ?? LESSONS[0];
-}
+export const nextLesson = (state: VocabState): WordLesson | undefined =>
+  toLearn(state)
+    .map(lessonFor)
+    .find((l) => l !== undefined);
 
 /** The words that can be learned and reviewed. */
 export const WORDS: LearnedWord[] = [...LESSONS.map((l) => l.word), EREV, BARA];

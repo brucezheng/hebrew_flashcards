@@ -80,6 +80,10 @@ Verse of the day complete
 
 You collected a new word
 
+## known
+
+You already know this word
+
 ## home
 
 Listen to today's verse, then learn a word from it.

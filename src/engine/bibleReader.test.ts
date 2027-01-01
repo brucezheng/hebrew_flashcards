@@ -20,8 +20,10 @@ import {
   rangeRef,
   readerBank,
   readerVerses,
+  readStep,
   READER_REQUIRES,
   roundVerses,
+  sectionBar,
   sectionBySlug,
   sectionProgress,
   sectionSlug,
@@ -130,6 +132,10 @@ describe('reads', () => {
     expect([0, 1, 2, 3, 6, 7, 13, 14, 50].map(stageOf)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4]);
   });
 
+  it('deepens a verse’s blue at 1, 2, 3, 7 and 14', () => {
+    expect([0, 1, 2, 3, 6, 7, 13, 14, 50].map(readStep)).toEqual([0, 1, 2, 3, 3, 4, 4, 5, 5]);
+  });
+
   it('reads a section a few verses at a time, then starts it again', () => {
     let reads = none;
     const rounds: number[] = [];
@@ -149,6 +155,18 @@ describe('reads', () => {
     const reads = read([0, 1, 2, 3, 4]);
     expect(sectionProgress(creation, reads)).toEqual({ reads: 0, stage: 0, through: 5 });
     expect(nextRound(creation, reads)).toEqual([5, 6, 7, 8, 9]);
+  });
+
+  it('has a bar part-way through a read, which keeps what was read before', () => {
+    const bar = (times: number, again: number) => sectionBar(sectionProgress(creation, none.map((_, i) => times + (i < again ? 1 : 0))), creation.length);
+    expect(bar(0, 17)).toEqual({ before: 0, now: 1, percent: 50 });
+    expect(bar(1, 17)).toEqual({ before: 1, now: 2, percent: 50 });
+    expect(bar(2, 17)).toEqual({ before: 2, now: 3, percent: 50 });
+    // Between steps only the mark moves.
+    expect(bar(3, 17)).toEqual({ before: 3, now: 3, percent: 50 });
+    expect(bar(6, 17)).toEqual({ before: 3, now: 4, percent: 50 });
+    expect(bar(20, 17)).toEqual({ before: 5, now: 5, percent: 50 });
+    for (const times of [0, 1, 9]) expect(bar(times, 0)).toBeNull();
   });
 
   it('carries on around verses already read, as when a book is divided another way', () => {

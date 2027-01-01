@@ -1,11 +1,12 @@
 // A book's map: a tile per section, each as wide as the section is long, in rows
 // from the right like the text. A tile has the section's title and its first
-// line of Hebrew, and its border gains colour as it's read more; that's all that
-// says its stage. A book in parts (Genesis) has a card per part instead, with
+// line of Hebrew, and its border gains colour as it's read more. Part-way through
+// a read it has a bar too, which never empties: how many times it's been read
+// before is its colour, and a mark says how far this time has got. A book in parts (Genesis) has a card per part instead, with
 // its sections as rectangles, and each part's page has its tiles.
 
 import { partsOf, sectionsOf } from '../../data/bibleSections';
-import { bookPercent, isPrepared, rangeRef, sectionProgress, sectionSlug, type BibleBook, type BiblePart, type BibleSection } from '../../engine/bibleReader';
+import { bookPercent, isPrepared, rangeRef, sectionBar, sectionProgress, sectionSlug, type BibleBook, type BiblePart, type BibleSection } from '../../engine/bibleReader';
 import { Link } from '../../router/router';
 import { ReaderBar, ReaderFoot, ReaderNextLink, readsText, say, sectionTitle, useWide, verseCount, Wall } from './parts';
 import { useBookText } from './useBookText';
@@ -100,6 +101,7 @@ const basis = (verses: number) => (verses <= 6 ? 112 : verses <= 13 ? 136 : vers
 function Tile({ book, section, reads, first, soon }: { book: BibleBook; section: BibleSection; reads: number[]; first?: string; soon: boolean }) {
   const progress = sectionProgress(section, reads);
   const { length } = section;
+  const bar = sectionBar(progress, length);
   return (
     <li style={{ flex: `${length} 1 ${basis(length)}px` }}>
       <Link
@@ -117,9 +119,12 @@ function Tile({ book, section, reads, first, soon }: { book: BibleBook; section:
           {rangeRef(book, section.from, length)} · {verseCount(length)}
         </span>
         <span className="visually-hidden">{readsText(progress, length)}</span>
-        {progress.through > 0 && (
+        {bar && (
           <span className="reader-tile-bar" aria-hidden="true">
-            <span style={{ width: `${(100 * progress.through) / length}%` }} />
+            <span className={`reader-tile-track read-${bar.before}`}>
+              <span className={`read-${bar.now}`} style={{ width: `${bar.percent}%` }} />
+            </span>
+            <span className="reader-tile-mark" style={{ left: `${bar.percent}%` }} />
           </span>
         )}
       </Link>

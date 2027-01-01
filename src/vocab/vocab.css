@@ -453,6 +453,11 @@
   }
 }
 
+/* On its own, once the verse of the day has no more words to bring. */
+.vocab-home-cards > :only-child {
+  grid-column: 1 / -1;
+}
+
 /* Words are ready: the one thing on the page in the accent color. */
 .vocab-review-card {
   display: flex;
@@ -494,7 +499,7 @@
   font-weight: 600;
 }
 
-/* Nothing to review. */
+/* Nothing to review, or no word to learn until tomorrow. */
 .vocab-review-card.none {
   align-items: flex-start;
   border: 1px dashed var(--line);
@@ -546,6 +551,12 @@
 }
 
 .vocab-lesson-card-word .he {
+  line-height: 1.5;
+}
+
+.vocab-lesson-card-verse {
+  font-size: 1.5rem;
+  font-weight: 700;
   line-height: 1.5;
 }
 
@@ -1840,6 +1851,11 @@
   /* Room under it when it's scrolled into view. */
   scroll-margin-bottom: 2rem;
   animation: votd-part-in 0.8s ease-out backwards;
+}
+
+/* What's next takes the focus as it comes in, so Tab goes on to its cards: nothing to show for that, as it's no control. */
+.votd-part:focus {
+  outline: none;
 }
 
 @keyframes votd-part-in {

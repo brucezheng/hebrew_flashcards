@@ -69,14 +69,14 @@ export const EMPTY: VocabState = { ...EMPTY_VOCAB, ...EMPTY_DEV };
 export const progressOf = ({ words, collected, verseDays }: VocabState): VocabProgress => ({ words, collected, verseDays });
 
 /**
- * Words collected (in the verse of the day) and not learned yet, the first
- * collected first: there to learn, with their word lesson, but not reviewed
+ * Words collected (in the verse of the day) and not learned yet, the newest
+ * first: there to learn, with their word lesson, but not reviewed
  * until they are (`words`).
  */
 export function toLearn(state: VocabProgress): string[] {
   return Object.entries(state.collected)
     .filter(([id]) => !state.words[id])
-    .sort(([, a], [, b]) => a.at - b.at)
+    .sort(([, a], [, b]) => b.at - a.at)
     .map(([id]) => id);
 }
 
