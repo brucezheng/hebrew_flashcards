@@ -6,7 +6,7 @@
 // devices' logs merge exactly: the merge is the union of both. The streak, and
 // anything else about practice over time, is computed from the log.
 
-import { daysBetween, isDay, shiftDay, type StreakRecord } from './streak';
+import { daysBetween, isDay } from './streak';
 
 export type SessionKind = 'lesson' | 'round';
 
@@ -109,21 +109,4 @@ export function dayCounts(log: SessionLog): Record<string, DayCounts> {
     else d.rounds++;
   }
   return days;
-}
-
-/**
- * The streak as it was stored before the session log: one run of days. Each
- * day of it becomes a session with a fixed id, so converting the same record
- * on two devices gives the same sessions.
- */
-export function legacySessions(streak: StreakRecord | null): SessionLog {
-  const log: SessionLog = {};
-  if (!streak) return log;
-  for (let i = 0; i <= daysBetween(streak.start, streak.last); i++) {
-    const day = shiftDay(streak.start, i);
-    const id = `legacy-${day}`;
-    // Noon UTC that day: a time to sort by, not a claim about when it was practiced.
-    log[id] = { id, day, at: Date.parse(`${day}T12:00:00Z`), kind: 'round', lessonId: 'legacy' };
-  }
-  return log;
 }

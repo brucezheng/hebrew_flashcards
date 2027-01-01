@@ -18,7 +18,8 @@
 
 import { emptyState, loadOwner, loadSignedOut, loadState, saveOwner, saveSignedOut, saveState, type SavedState } from '../engine/storage';
 import { mergeReads } from '../engine/bibleReader';
-import { isMonth, parseSessions, type SessionLog } from '../engine/sessions';
+import { nextReminder, type StreakReminder } from '../engine/reminder';
+import { dayCounts, isMonth, mergeSessions, parseSessions, type SessionLog } from '../engine/sessions';
 import { hasProgress, localChanges, mergeSaved, parseRemote, sessionChanges, withVocab, type RemoteState } from '../engine/sync';
 
 const env = import.meta.env;
@@ -100,6 +101,17 @@ export class Cloud {
   private remote: RemoteState | null = null;
   /** The remote session log, from the month documents; null until they've loaded. */
   private remoteSessions: SessionLog | null = null;
+  /**
+   * Whether the user document still has `streak`, the streak as it was stored
+   * before the session log. Nothing reads it any more; the next push deletes it.
+   */
+  private oldStreak = false;
+  /**
+   * Whether this sign-in has deleted it already. Once only: a tab still on a
+   * version from before the session log writes `streak` back whenever it's
+   * missing, and deleting it each time would have the two writing in turn.
+   */
+  private streakDeleted = false;
   private lastSynced: number | undefined;
   private unsubscribeDoc: (() => void) | null = null;
   private unsubscribeSessions: (() => void) | null = null;
@@ -263,6 +275,7 @@ export class Cloud {
     this.unsubscribeSessions = null;
     this.remote = null;
     this.remoteSessions = null;
+    this.oldStreak = false;
   }
 
   private onUser(u: { uid: string; displayName: string | null; email: string | null } | null): void {
@@ -275,6 +288,7 @@ export class Cloud {
     this.flushed = false;
     this.lastSynced = undefined;
     this.failed = false;
+    this.streakDeleted = false;
     if (this.holder && this.holder !== u?.uid) this.putAway(this.holder, keep);
     if (!u) {
       this.user = null;
@@ -307,7 +321,9 @@ export class Cloud {
       (snap) => {
         // With the server out of reach, Firestore answers from its empty cache, which would make a returning learner look new.
         if (!this.remote && snap.metadata.fromCache) return this.setStatus({ state: 'unreachable', user, error: 'unavailable' });
-        this.remote = { ...parseRemote(snap.data()), sessions: this.remoteSessions ?? undefined };
+        const data = snap.data();
+        this.remote = { ...parseRemote(data), sessions: this.remoteSessions ?? undefined };
+        this.oldStreak = !this.streakDeleted && data?.streak !== undefined;
         this.hooks!.applyRemote(this.remote);
         if (!snap.metadata.hasPendingWrites && this.inFlight === 0 && !this.failed) this.markSynced();
         this.pushNow();
@@ -403,8 +419,14 @@ export class Cloud {
     const local = this.hooks.getLocal();
     const changes = localChanges(local, this.remote);
     const sessions = this.sessionsFailed ? null : sessionChanges(local, this.remote);
-    if (!changes && !sessions) return;
+    const streakReminder = this.reminderToSave(local, sessions !== null);
+    if (!changes && !sessions && !streakReminder && !this.oldStreak) return;
     const { firestore, db } = this.fb;
+    if (this.oldStreak) {
+      this.oldStreak = false;
+      this.streakDeleted = true;
+      this.write(user, firestore.doc(db, 'users', user.uid), { streak: firestore.deleteField() });
+    }
     if (changes) {
       // Count these as written so a second push before the echo doesn't resend them.
       if (changes.lessons) this.remote.lessons = { ...this.remote.lessons, ...changes.lessons };
@@ -413,14 +435,32 @@ export class Cloud {
       if (changes.onboarding) this.remote.onboarding = changes.onboarding;
       if (changes.settings) Object.assign(this.remote, { settings: changes.settings, settingsUpdatedAt: changes.settingsUpdatedAt });
       if (changes.vocab) this.remote.vocab = withVocab(this.remote.vocab ?? {}, changes.vocab);
+    }
+    if (streakReminder) this.remote.streakReminder = streakReminder;
+    if (changes || streakReminder) {
       // merge: true merges the lessons, practice and reader maps key by key, so other entries are untouched.
-      this.write(user, firestore.doc(db, 'users', user.uid), { ...changes, updatedAt: firestore.serverTimestamp() });
+      this.write(user, firestore.doc(db, 'users', user.uid), { ...changes, ...(streakReminder && { streakReminder }), updatedAt: firestore.serverTimestamp() });
     }
     for (const [month, added] of Object.entries(sessions ?? {})) {
       Object.assign(this.remote.sessions!, added);
       // merge: true adds these sessions to the month's document and leaves the rest of it alone.
       this.write(user, firestore.doc(db, 'users', user.uid, 'sessions', month), added, (e) => this.sessionsUnavailable(e));
     }
+  }
+
+  /**
+   * The streak reminder to write, or null to leave what's saved. It's written
+   * along with sessions this device adds, and otherwise only when it's for a
+   * later day than the one saved: another device, back online, can replace a
+   * newer reminder with the one it had queued. Not whenever it differs, or two
+   * open devices in different time zones would keep overwriting each other's.
+   */
+  private reminderToSave(local: SavedState, adding: boolean): StreakReminder | null {
+    const { sessions, streakReminder: saved } = this.remote!;
+    if (!sessions || this.sessionsFailed) return null;
+    // With the remote's own: sessions that just arrived aren't in the app's state until it next renders.
+    const next = nextReminder(dayCounts(mergeSessions(local.sessions, sessions)), Date.now());
+    return next && (adding || !saved || next.day > saved.day) ? next : null;
   }
 
   /** Write with merge: true. A failure stops pushing (see `failed`), unless `onError` handles it. */

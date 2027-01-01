@@ -8,6 +8,7 @@ npm test        # Vitest
 npm run build   # type-check and build
 npm run images  # re-render the text images in public/images/ink/ (add -- <file>.png for just one)
 npm run audio   # record Hebrew words with the Azure voice Avri into public/audio/words/ (needs a key: see docs/AUDIO.md)
+npm run streak-emails   # email the streak reminders that are due, as GitHub Actions does every hour (needs keys: see docs/STREAK_EMAILS.md)
 ```
 
 To show someone a lesson, link its review, every screen of it at once: `/review/<lesson id>` on the PR's Firebase preview, or on `npm run dev` (see [README.md](README.md#lessons)).

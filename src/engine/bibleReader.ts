@@ -138,12 +138,12 @@ export interface ReaderBank {
   known: Lesson['known'];
 }
 
-/** Every verse the reading practices have ready: a recording, and English a word at a time. More come with more practices' worth of verses. */
-export function readerBank(lessons: Lesson[]): ReaderBank {
+/** Every verse that's ready to read, with its English a word at a time: the reading practices', and `passages`, the ones only the reader reads (src/data/readerPassages.ts). */
+export function readerBank(lessons: Lesson[], passages: PhraseVerse[] = []): ReaderBank {
   const reading = lessons.filter((l) => l.rounds?.phrases);
-  const words = new Map(reading.flatMap((l) => l.words.map((w) => [w.word, w] as const)));
+  const words = new Map([...passages.flatMap((v) => v.verse.words.map(({ item }) => item)), ...reading.flatMap((l) => l.words)].map((w) => [w.word, w]));
   return {
-    verses: new Map(reading.flatMap((l) => l.rounds!.phrases!.map((v) => [v.ref, v] as const))),
+    verses: new Map([...reading.flatMap((l) => l.rounds!.phrases!), ...passages].map((v) => [v.ref, v])),
     words: [...words.values()],
     known: reading.at(-1)?.known ?? [],
   };

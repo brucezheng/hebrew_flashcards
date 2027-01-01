@@ -244,7 +244,7 @@ const MAYIM: LearnedWord = { id: 'mayim', hebrew: 'מַיִם', translit: 'mayim
 const EREV: LearnedWord = { id: 'erev', hebrew: 'עֶרֶב', translit: 'erev', meaning: 'evening', facts: ['noun'], verse: dayEnds('Genesis 1:19', { hebrew: 'רְבִיעִי', translit: "revi'i", meaning: 'fourth' }) };
 const BARA: LearnedWord = { id: 'bara', hebrew: 'בָּרָא', translit: 'bara', meaning: 'he created', facts: ['verb'], verse: GENESIS_1_1 };
 
-/** Words the prototype's controls can add at once, as if learned. */
+/** Words the dev controls can add at once, as if learned. */
 export const SAMPLE_WORDS: LearnedWord[] = [ERETS, OR, TOV, YOM, EREV, BARA];
 
 /** A BibleProject video: the Mux playback ID their own page plays (Video.tsx). */

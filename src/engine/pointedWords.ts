@@ -25,7 +25,10 @@
 //   before its letter (רוּחַ `ruaẖ`);
 // - a kamats katan, written U+05C7 (ׇ) in the bank and shown as a Kamats, is `o`
 //   (כׇּל `kol`);
-// - the divine name, יְהוָה, is read `adonay` "my Lord", as a whole.
+// - the divine name, יְהוָה, is read `adonay` "my Lord", as a whole;
+// - the Yod of the ending ָיו is silent (פָּנָיו `panav`), and so is the Vav of
+//   הִוא, which is how the Torah writes הִיא `hi`. Neither has been taught, so
+//   typing the letter is right too.
 
 import { DAGESH, nfc, SHEWA, SHIN_DOT, SIN_DOT } from './hebrew';
 import type { VowelEntry, WordBankEntry } from './types';
@@ -37,20 +40,26 @@ export interface PointedEntry extends WordBankEntry {
 }
 
 const HOLAM = 'ֹ';
+/** A Holam on a Vav that's a letter of its own, with a code point that says so (עֲוֺנִי `avoni`, not a Holam vav). */
+const HOLAM_ON_VAV = '\u05BA';
 const PATAH = 'ַ';
 const KAMATS = 'ָ';
 /** A Kamats said `o`. The text writes it as a Kamats; the bank marks it with its own code point. */
 const KAMATS_KATAN = '\u05C7';
 /** The vowel points: Sheva, the hataf vowels, and the full vowels. */
-const VOWEL_POINTS = new Set(['ְ', 'ֱ', 'ֲ', 'ֳ', 'ִ', 'ֵ', 'ֶ', PATAH, KAMATS, HOLAM, 'ֻ', KAMATS_KATAN]);
+const VOWEL_POINTS = new Set(['ְ', 'ֱ', 'ֲ', 'ֳ', 'ִ', 'ֵ', 'ֶ', PATAH, KAMATS, HOLAM, HOLAM_ON_VAV, 'ֻ', KAMATS_KATAN]);
 /** The a vowels: after one, a Patah under a final ח or ע is said where it's written. */
 const A_VOWELS = new Set([PATAH, KAMATS, 'ֲ']);
 /** The letters a furtive Patah slips in before. */
 const FURTIVE_LETTERS = new Set(['ח', 'ע', 'ה']);
 /** God's name, read `adonay` (and יֱהוִה, read `elohim`, beside אֲדֹנָי). */
+// Alef, as anywhere at the start of a word, typed ' or not.
+const ADONAY = { translit: 'adonay', also: ['adonai', "'adonay", "'adonai"], meaning: '"my Lord"' };
 const DIVINE_NAMES: Record<string, { translit: string; also: string[]; meaning: string }> = {
-  // Alef, as anywhere at the start of a word, typed ' or not.
-  [nfc('יְהוָה')]: { translit: 'adonay', also: ['adonai', "'adonay", "'adonai"], meaning: '"my Lord"' },
+  [nfc('יְהוָה')]: ADONAY,
+  // Now and then the text writes its Holam too (Genesis 3:14).
+  [nfc('יְהֹוָה')]: ADONAY,
+  [nfc('לַיהוָה')]: { translit: 'ladonay', also: ['ladonai', "la'donay", "la'donai"], meaning: '"to my Lord"' },
   [nfc('יֱהוִה')]: { translit: 'elohim', also: ['elohiym', "'elohim", "'elohiym"], meaning: '"God"' },
 };
 /** Hirik, Tsere, Seggol: a Yod after one, with no vowel of its own, is a vowel letter. */
@@ -106,6 +115,7 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
   const vowelBySign = new Map(vowels.filter((v) => v.kind !== 'vowel letter').map((v) => [v.sign, v]));
   const kamats = vowelBySign.get(KAMATS);
   const holam = vowelBySign.get(HOLAM);
+  if (holam) vowelBySign.set(HOLAM_ON_VAV, holam);
   if (kamats && holam) vowelBySign.set(KAMATS_KATAN, { ...kamats, name: 'Kamats katan', translit: holam.translit, sound: holam.sound });
   const shevaCount = cs.filter((c) => has(c, SHEWA)).length;
   if (entry.shevas.length !== shevaCount || /[^vse]/.test(entry.shevas)) {
@@ -144,7 +154,10 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
     if (!consonant) throw new Error(`Word ${word}: no letter ${c.letter} in the alphabet data`);
     // A dagesh doubles its letter after a vowel; at the start of a word or a syllable, in ב ג ד כ פ ת, it doesn't.
     const doubled = dagesh && vowelBefore && !(c.letter === 'ה' && last);
-    if (dagesh && !doubled && !BEGADKEFAT.has(c.letter) && !(c.letter === 'ה' && last)) {
+    // Not at the end of a word with no vowel of its own, though: it has no syllable to start (וְנָהָרּ `venahar`).
+    const endsWord = doubled && last && !point;
+    // Any letter can have one at the start of a word that's said together with the word before it (מַה־זֹּאת).
+    if (dagesh && i > 0 && !doubled && !BEGADKEFAT.has(c.letter) && !(c.letter === 'ה' && last)) {
       throw new Error(`Word ${word}: a dagesh in ${c.letter} with no vowel before it`);
     }
 
@@ -167,6 +180,10 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
       own = dagesh ? ['h', ''] : ['', 'h']; // a final He: silent, or said where it has the dot (mappiq)
     } else if (c.letter === 'י' && !point && before && YOD_VOWELS.has(vowelOf(before) ?? '') && !(after && (isHolamVav(after, c, false) || isShuruk(after)))) {
       own = ['', 'y']; // Hirik, Tsere or Seggol yod
+    } else if (c.letter === 'י' && !point && before && vowelOf(before) === KAMATS && after?.letter === 'ו' && !after.marks && i === cs.length - 2) {
+      own = ['', 'y']; // the ending ָיו, said `av` (פָּנָיו `panav`)
+    } else if (c.letter === 'ו' && !c.marks && before?.letter === 'ה' && vowelOf(before) === 'ִ' && after?.letter === 'א' && i === cs.length - 2) {
+      own = ['', 'v']; // הִוא, how the Torah writes הִיא `hi`
     }
     if (doubled) own = [...own, ...own.map((r) => r + r)].filter((r, j, all) => all.indexOf(r) === j);
 
@@ -207,7 +224,7 @@ export function pointedWordItem(entry: PointedEntry, table: Map<string, WordLett
       ...(furtive ? { furtive } : {}),
       ...(point === SHEWA ? { sheva: vocalSheva ? 'vocal' : 'silent' } as const : {}),
       // A final He's dot (mappiq) isn't a dagesh.
-      ...(dagesh && !(c.letter === 'ה' && last) ? { dagesh: doubled ? 'doubles' : 'single' } : {}),
+      ...(dagesh && !(c.letter === 'ה' && last) && !endsWord ? { dagesh: doubled ? 'doubles' : 'single' } : {}),
     });
   });
 
@@ -343,8 +360,8 @@ export function findFurtiveSwap(item: WordItem, answer: string): PointedPart | n
   return new RegExp(`^${before}${anyOf(readingsOf(letter))}${anyOf(sounds)}$`).test(typed) ? parts[i] : null;
 }
 
-/** What else the Divine Name page says people call God's name. */
-const OTHER_NAMES = new Set(['hashem', 'lord', 'thelord']);
+/** What else the Divine Name page says people call God's name, and the same after לַ "to". */
+const OTHER_NAMES = new Set(['hashem', 'lord', 'thelord', 'lahashem', 'lehashem', 'lhashem', "l'hashem", 'tohashem', 'tothelord']);
 
 /**
  * The divine name read by its letters and vowel marks (`yehvah`, `yhvh`),
@@ -356,5 +373,5 @@ export function isDivineNameSpelledOut(item: WordItem, answer: string): boolean 
   const typed = normalizeAnswer(answer);
   // Its letters as a name (yhwh, yahweh, and jehovah, which the lesson tells of),
   // or another word people say for it (hashem, the LORD).
-  return /^[yj][aeiou]*h[aeiou]*[vwou][aeiou]*h?$/.test(typed) || OTHER_NAMES.has(typed);
+  return /^(?:l[aeiou]*)?[yj][aeiou]*h[aeiou]*[vwou][aeiou]*h?$/.test(typed) || OTHER_NAMES.has(typed);
 }
