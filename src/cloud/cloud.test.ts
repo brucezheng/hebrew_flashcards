@@ -22,6 +22,8 @@ const fake = vi.hoisted(() => {
     sessionsHeld: false,
     /** While set, Firebase can't sign out. */
     stuck: false,
+    /** Every page's snapshot listeners, by path. */
+    listeners: [] as { path: string; next: () => void }[],
   };
   /** Deep merge, as setDoc with merge: true does. */
   const merge = (into: Record<string, unknown>, data: Record<string, unknown>) => {
@@ -42,7 +44,9 @@ const fake = vi.hoisted(() => {
     const data = queued.length > 0 ? queued.reduce((d, w) => merge(d, w.data), { ...doc }) : doc;
     return { data: () => data, metadata: { hasPendingWrites: queued.length > 0, fromCache: state.offline }, forEach: () => {} };
   };
-  return { state, snapshot, merge, DELETE };
+  /** As when the document at `path` changes from somewhere else: every listener gets it again. */
+  const emit = (path: string) => state.listeners.filter((l) => l.path === path).forEach((l) => l.next());
+  return { state, snapshot, merge, emit, DELETE };
 });
 
 vi.mock('firebase/app', () => ({ initializeApp: () => ({}) }));
@@ -78,7 +82,9 @@ vi.mock('firebase/firestore', () => ({
   onSnapshot: (path: string, ...rest: unknown[]) => {
     const next = rest.find((r) => typeof r === 'function') as (snap: unknown) => void;
     let listening = !(fake.state.sessionsHeld && path.endsWith('/sessions'));
-    queueMicrotask(() => listening && next(fake.snapshot(path)));
+    const send = () => listening && next(fake.snapshot(path));
+    fake.state.listeners.push({ path, next: send });
+    queueMicrotask(send);
     return () => void (listening = false);
   },
   setDoc: (path: string, data: Record<string, unknown>) => {
@@ -169,7 +175,7 @@ describe('signing out', () => {
     vi.stubEnv('VITE_FIREBASE_APP_ID', 'a');
     storage = fakeStorage();
     Object.assign(globalThis, { localStorage: storage, document: { addEventListener: () => {}, visibilityState: 'visible' } });
-    Object.assign(fake.state, { onAuth: [], currentUser: null, offline: false, queued: [], sessionsHeld: false, stuck: false, docs: new Map() });
+    Object.assign(fake.state, { onAuth: [], currentUser: null, offline: false, queued: [], sessionsHeld: false, stuck: false, listeners: [], docs: new Map() });
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -265,6 +271,17 @@ describe('signing out', () => {
     expect(fake.state.docs.get('users/alice')).toEqual({ lessons: { welcome: { completedAt: 1 } } });
     expect(local.lessons).toEqual({ welcome: { completedAt: 1 } });
     expect(local.sessions).toEqual({});
+  });
+
+  it("deletes it once only, so a tab on an older version that writes it back doesn't have the two writing in turn", async () => {
+    const streak = { start: '2026-12-01', last: '2026-12-02' };
+    fake.state.docs.set('users/alice', { streak });
+    await startCloud(alice);
+    expect(fake.state.docs.get('users/alice')).toEqual({});
+    fake.state.docs.set('users/alice', { streak });
+    fake.emit('users/alice');
+    await settle();
+    expect(fake.state.docs.get('users/alice')).toEqual({ streak });
   });
 
   it("doesn't start Vocab over before the account has loaded, as it would only come back", async () => {

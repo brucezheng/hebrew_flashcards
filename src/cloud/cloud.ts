@@ -105,6 +105,12 @@ export class Cloud {
    * before the session log. Nothing reads it any more; the next push deletes it.
    */
   private oldStreak = false;
+  /**
+   * Whether this sign-in has deleted it already. Once only: a tab still on a
+   * version from before the session log writes `streak` back whenever it's
+   * missing, and deleting it each time would have the two writing in turn.
+   */
+  private streakDeleted = false;
   private lastSynced: number | undefined;
   private unsubscribeDoc: (() => void) | null = null;
   private unsubscribeSessions: (() => void) | null = null;
@@ -281,6 +287,7 @@ export class Cloud {
     this.flushed = false;
     this.lastSynced = undefined;
     this.failed = false;
+    this.streakDeleted = false;
     if (this.holder && this.holder !== u?.uid) this.putAway(this.holder, keep);
     if (!u) {
       this.user = null;
@@ -315,7 +322,7 @@ export class Cloud {
         if (!this.remote && snap.metadata.fromCache) return this.setStatus({ state: 'unreachable', user, error: 'unavailable' });
         const data = snap.data();
         this.remote = { ...parseRemote(data), sessions: this.remoteSessions ?? undefined };
-        this.oldStreak = data?.streak !== undefined;
+        this.oldStreak = !this.streakDeleted && data?.streak !== undefined;
         this.hooks!.applyRemote(this.remote);
         if (!snap.metadata.hasPendingWrites && this.inFlight === 0 && !this.failed) this.markSynced();
         this.pushNow();
@@ -415,6 +422,7 @@ export class Cloud {
     const { firestore, db } = this.fb;
     if (this.oldStreak) {
       this.oldStreak = false;
+      this.streakDeleted = true;
       this.write(user, firestore.doc(db, 'users', user.uid), { streak: firestore.deleteField() });
     }
     if (changes) {
