@@ -7,6 +7,7 @@ import './components/reader/reader.css';
 import { App } from './App';
 import { speaker } from './audio/speaker';
 import { ui } from './copy/content';
+import { openSettingsLink } from './router/router';
 
 document.title = ui('app.name').text.trim();
 
@@ -24,6 +25,8 @@ const reviewing = ReviewApp && /^\/review(\/|$)/.test(window.location.pathname);
 if ((import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true') && /^\/prototype\/vocab(\/|$)/.test(window.location.pathname)) {
   window.history.replaceState(null, '', window.location.pathname.replace(/^\/prototype/, ''));
 }
+
+openSettingsLink();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

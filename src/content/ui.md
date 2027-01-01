@@ -50,6 +50,10 @@ This page didn't load. Check your connection, then reload the page to try again.
 
 Sorry! Something went wrong with audio playback.
 
+## settings.streak-emails
+
+Email me when my streak is about to go out
+
 ## settings.recorded-voice
 
 The recorded Hebrew words are a computer voice, not a person: Avri, from Microsoft Azure. Genesis 1:3 is read by a person, with their voice changed by ElevenLabs.

@@ -11,6 +11,15 @@ import { dayKey, daysBetween, deriveStreak, EMBERS, isDay, levelAfter, OUT, shif
 /** The learner's local hour the email is due: 6 PM. */
 export const REMINDER_HOUR = 18;
 
+/**
+ * Whether someone who hasn't chosen gets the email. Set to false to send it
+ * only to people who turn it on in Settings.
+ */
+export const STREAK_EMAILS_DEFAULT = true;
+
+/** Whether an account gets the email, from what's saved as `on` in users/{uid}/emails/streak: true or false, or nothing until they choose. */
+export const wantsStreakEmails = (saved: unknown): boolean => (saved === undefined ? STREAK_EMAILS_DEFAULT : saved === true);
+
 /** Saved as `streakReminder` in users/{uid}. */
 export interface StreakReminder {
   /** The learner's local day the fire is down to embers, YYYY-MM-DD. */

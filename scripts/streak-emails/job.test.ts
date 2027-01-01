@@ -40,6 +40,7 @@ describe('sendDueReminders', () => {
     expect(sent[0].email.text).toContain('12 day');
     expect(sent[0].email.html).toContain('https://app.example');
     expect(sent[0].email.text).toContain('https://app.example');
+    expect(sent[0].email.html).toContain('href="https://app.example/settings"');
   });
 
   it('has their name in the subject, and never in the log', async () => {
@@ -67,7 +68,7 @@ describe('sendDueReminders', () => {
     expect(sent).toEqual([]);
     expect(claimed).toEqual([]);
     expect(log).toContain('Would email a***@*** about a fire that has burned for 12 days.');
-    expect(log).toContain('3 due: 1 would be sent, 1 practiced since or already sent, 1 not on the testers list');
+    expect(log).toContain('3 due: 1 would be sent, 1 not needed (practiced since, already sent, or turned off), 1 not on the testers list');
     expect(log).not.toContain('example.com');
   });
 

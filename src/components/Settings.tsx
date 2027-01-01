@@ -6,6 +6,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { Settings as SettingsValues } from '../engine/storage';
 import { speaker, type SpeechLogEntry } from '../audio/speaker';
+import { cloud } from '../cloud/cloud';
+import { useStreakEmails } from '../cloud/useCloud';
 import { ui, type UiKey } from '../copy/content';
 import { entryState, goBack, whenSettled, type EntryState } from '../router/router';
 import { SyncPanel } from './SyncPanel';
@@ -175,6 +177,7 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
               <input type="checkbox" checked={settings.autoPlay} onChange={(e) => onChange({ autoPlay: e.target.checked })} />
               Play audio automatically when a card appears
             </label>
+            <StreakEmails />
             {/* A short status line: how to add a voice is in the notice on the home screen (speech.no-voice). */}
             <p className="muted small" data-testid="voice-status">
               {voiceName
@@ -189,6 +192,18 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
         )}
       </dialog>
     </>
+  );
+}
+
+/** Whether they get an email when their streak is about to go out. It's the account's, so there's nothing to show until that's loaded. */
+function StreakEmails() {
+  const on = useStreakEmails();
+  if (on === null) return null;
+  return (
+    <label className="check">
+      <input type="checkbox" checked={on} onChange={(e) => cloud.setStreakEmails(e.target.checked)} data-testid="streak-emails" />
+      {ui('settings.streak-emails').text.trim()}
+    </label>
   );
 }
 

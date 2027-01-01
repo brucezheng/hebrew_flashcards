@@ -32,12 +32,13 @@ if (to && !/^[^\s@,<>]+@[^\s@,<>]+$/.test(to)) fail('Give one email address to s
 if (!Number.isInteger(days) || days < 1) fail('The streak is a whole number of days, 1 or more.');
 
 const { parseTesters } = await load('./job.ts');
-const { reminderEmail } = await load('./template.ts');
+const { reminderEmail, settingsLink } = await load('./template.ts');
 const { resendSender } = await load('./resend.ts');
 const addresses = to ? [to] : [...parseTesters(needed('STREAK_EMAIL_TESTERS'))];
 if (addresses.length === 0) fail('STREAK_EMAIL_TESTERS has no addresses in it.');
 const send = resendSender(needed('RESEND_API_KEY'), needed('STREAK_EMAIL_FROM'));
-const email = reminderEmail({ days, name, url: needed('APP_URL') });
+const url = needed('APP_URL');
+const email = reminderEmail({ days, name, url, settings: settingsLink(url) });
 let failed = 0;
 // One email each, so testers don't see each other's addresses, and one that fails doesn't stop the rest.
 for (const address of addresses) {
