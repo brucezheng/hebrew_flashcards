@@ -5,9 +5,9 @@
 // terms (bibleproject.com/terms) allow embedding it free of charge, with a "clear
 // and prominent notice" close to it that names them as its author and owner and
 // links to their site, so that much always shows. They also ask for a prominent
-// note on anything made with AI from their materials, which is under the
-// description (`video-ai-note`). They don't say whether their written descriptions
-// can be used, so the ones here are our own.
+// note on anything made with AI from their materials, which isn't shown. They
+// don't say whether their written descriptions can be used, so the ones here
+// are our own.
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown } from '../copy/Markdown';
@@ -142,7 +142,6 @@ export function Video({ video, credit, about, description, onEnd, onUnplayable }
         </div>
         <h3>{vocabCopy('vocab', 'video-description').text}</h3>
         <Markdown copy={description} className="vocab-video-description" />
-        <Markdown copy={vocabCopy('vocab', 'video-ai-note')} className="vocab-video-ai-note" />
       </div>
     </div>
   );

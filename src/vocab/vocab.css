@@ -793,13 +793,6 @@
   color: var(--muted);
 }
 
-/* The note BibleProject's terms ask for, plain to see but quieter than what the video's about. */
-.vocab-video-text .vocab-video-ai-note {
-  margin-top: 0.75rem;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
 .vocab-video-about > button {
   display: grid;
   place-items: center;
