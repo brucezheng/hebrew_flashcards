@@ -1,4 +1,4 @@
-// End-to-end check in real Google Chrome (headed, so the OS Hebrew voice is used).
+// End-to-end check in real Google Chrome (headed, so any OS Hebrew voice is used; it passes without one).
 // Usage: npm run dev  (in another terminal), then npm run check:browser, or
 //        node scripts/browser-check.mjs [http://localhost:5173]
 // With cloud sync configured, it checks only the sign-in screen (there's no way
@@ -170,18 +170,16 @@ await enterApp(page);
 await page.screenshot({ path: SHOTS + '01-home.png' });
 
 // Settings open in a dialog from the gear in the header.
-await page.waitForFunction(() => window.__speaker?.hasVoice, null, { timeout: 8000 }).catch(() => {});
 await page.getByRole('button', { name: 'Settings' }).click();
-const voice = await page.textContent('[data-testid=voice-status]');
-check(/he[-_]IL/i.test(voice ?? ''), `Hebrew voice detected: ${voice}`);
+await page.getByTestId('voice-status').waitFor();
 await page.screenshot({ path: SHOTS + '01b-settings.png' });
 await page.keyboard.press('Escape');
 check(!(await page.getByTestId('voice-status').isVisible()), 'Esc closes the settings dialog');
 
 // Practice is there once a practice is unlocked (unlockedPractices), which a new learner hasn't yet.
 check(
-  ['Lessons', 'Lessons|Practice'].includes((await page.locator('.section-nav a').allTextContents()).join('|')),
-  'top bar sections: Lessons, and Practice once one is unlocked',
+  ['Lessons|Vocab', 'Lessons|Vocab|Practice'].includes((await page.locator('.section-nav a').allTextContents()).join('|')),
+  'top bar sections: Lessons, Vocab, and Practice once one is unlocked',
 );
 const fontOk = await page.evaluate(async () => {
   await document.fonts.ready;
@@ -198,17 +196,21 @@ await page.locator('.course').waitFor();
 check(new URL(page.url()).pathname === '/lessons', 'the top bar\'s Lessons opens /lessons');
 const outline = await page.locator('.course .section-title').allTextContents();
 const statuses = await page.locator('.course .section-title .section-status').allTextContents();
+/** Whether the sections are numbered in order: Section 0, Section 1, 1.1, 1.2, and so on, each part under its own section. */
+const numberedInOrder = (titles) => {
+  let [section, part] = [-1, 0];
+  return titles.every((title) => {
+    if (title.startsWith(`Section ${section + 1}`)) [section, part] = [section + 1, 0];
+    else if (title.startsWith(`${section}.${part + 1}`)) part++;
+    else return false;
+    return true;
+  });
+};
 check(
-  // Structure only (numbers, each with lessons and none done yet), so renaming a section or adding a lesson doesn't break this.
-  outline.length === 7 &&
-    /^Section 0/.test(outline[0]) &&
-    /^Section 1/.test(outline[1]) &&
-    /^1\.1/.test(outline[2]) &&
-    /^1\.2/.test(outline[3]) &&
-    /^1\.3/.test(outline[4]) &&
-    /^1\.4/.test(outline[5]) &&
-    /^1\.5/.test(outline[6]) &&
-    statuses.length === 7 &&
+  // Structure only (numbered in order, each with lessons and none done yet), so renaming or adding a section or a lesson doesn't break this.
+  outline.length > 0 &&
+    numberedInOrder(outline) &&
+    statuses.length === outline.length &&
     statuses.every((s) => /^0 of [1-9]\d* done$/.test(s)),
   `home: course outline ${outline.join(' | ')}`,
 );
@@ -354,7 +356,12 @@ for (let i = 0; i < 10 && (await page.isVisible('[data-testid=lesson-teach]')); 
   const glyph = (await page.textContent('.teach-glyph')).trim();
   taught.push(glyph);
   if (i === 1) {
-    const name = (await page.textContent('.teach-card .teach-hebrew-name')).trim();
+    // Without the copies of its first letter that only color it red, which are hidden from screen readers.
+    const name = await page.locator('.teach-card .teach-hebrew-name').evaluate((el) => {
+      const shown = el.cloneNode(true);
+      for (const copy of shown.querySelectorAll('[aria-hidden=true]')) copy.remove();
+      return shown.textContent.trim();
+    });
     const from = await logLength();
     await page.keyboard.press('s');
     check((await waitForSpeech(name, from)).ok, `teach page: S says the letter's name ${name}`);
