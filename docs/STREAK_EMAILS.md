@@ -53,8 +53,8 @@ It logs a line for each email, with only the first letter of the address (`b***@
 
 ## Sending a test email
 
-To see the email in a real inbox: on GitHub, **Actions → Test streak email → Run workflow**, then give an address. It sends the email in `template.ts` with a made-up streak, 12 days unless you change it. It needs only `RESEND_API_KEY` and `STREAK_EMAIL_FROM`; it doesn't use Firebase or the testers list, so check the address.
+To see the email in a real inbox: on GitHub, **Actions → Test streak email → Run workflow**. Leave the address blank to send it to everyone in `STREAK_EMAIL_TESTERS`, or give one address, which doesn't have to be on that list. It sends the email in `template.ts` with a made-up streak, 12 days unless you change it. It needs `RESEND_API_KEY` and `STREAK_EMAIL_FROM`, and doesn't use Firebase.
 
 To try a change to the email before it's merged, pick its branch under "Use workflow from". Its images come from the live app, so new ones show only once they're deployed. The address isn't logged.
 
-From a terminal, with those two and `APP_URL` set: `npm run streak-emails:test -- you@example.com`.
+From a terminal, with those two and `APP_URL` set: `npm run streak-emails:test -- you@example.com`, or with no address and `STREAK_EMAIL_TESTERS` set.
