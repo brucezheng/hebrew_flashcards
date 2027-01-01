@@ -4,14 +4,23 @@ import { useSpeaker } from './audio/useSpeaker';
 import { cloud } from './cloud/cloud';
 import { useCloudStatus } from './cloud/useCloud';
 import { CourseOutline } from './components/CourseOutline';
-import { DevChips, useSignInSkipped, useUnlockAll } from './components/DevChips';
+import { DEV_TOOLS, DevChips, useSignInSkipped, useUnlockAll } from './components/DevChips';
 import { Home } from './components/Home';
 import { LessonScreen } from './components/LessonScreen';
 import { LockedLesson } from './components/LockedLesson';
 import { PracticeScreen } from './components/PracticeScreen';
+import { ReaderBooks } from './components/reader/ReaderBooks';
+import { ReaderCard } from './components/reader/ReaderCard';
+import { ReaderMap } from './components/reader/ReaderMap';
+import { ReaderNext } from './components/reader/ReaderNext';
+import { ReaderNotOpen, ReaderRound } from './components/reader/ReaderRound';
+import { ReaderSection } from './components/reader/ReaderSection';
+import { ReaderTabNews } from './components/reader/ReaderTab';
+import { say, sectionTitle } from './components/reader/parts';
+import { useReader } from './components/reader/useReader';
 import { SectionNav } from './components/SectionNav';
 import { SettingsMenu } from './components/Settings';
-import { SignInScreen } from './components/SignInScreen';
+import { SignInScreen, Splash } from './components/SignInScreen';
 import { useScrollTop } from './components/useScrollTop';
 import { ui } from './copy/content';
 import { Markdown } from './copy/Markdown';
@@ -21,8 +30,13 @@ import { StreakPage } from './components/StreakPage';
 import { entryState, goBack, Link, RouterProvider, useGoingBack, useRouter, whenSettled } from './router/router';
 import { resolveRoute, routePath, type Known, type Route } from './router/routes';
 import { courseLetters, vowels } from './data/alphabet';
+import { BIBLE_BOOKS } from './data/bibleBooks';
+import { partsOf, sectionsOf } from './data/bibleSections';
 import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
+import { addReads, isPrepared, READER_ID, READER_REQUIRES, readerSessionId, readerVerses, sectionBySlug, sectionSlug, type BibleBook } from './engine/bibleReader';
+import { isReaderDotOff, turnOffReaderDot } from './engine/readerNews';
+import { hasNewWord, loadNewWord, saveNewWord } from './engine/vocabNews';
 import { buildCourse, chooseSection, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
 import { addReading, type Reading } from './engine/words';
 import { readingTogether } from './engine/phraseReading';
@@ -34,20 +48,13 @@ import type { SessionDetails } from './components/LessonScreen';
 import { VocabNextCard, WhatsNext, type RenderWhatsNext } from './components/WhatsNext';
 import { reviewCard, whatsNext, type VocabNext } from './engine/whatsNext';
 
-// The Vocab tab (src/vocab/), in `npm run dev` and the PR previews
-// only until it launches. Written out here rather than imported (DEV_TOOLS
-// in DevChips.tsx), so the build can see it's false in production and leave
-// Vocab out of the bundle altogether, as main.tsx does for the lesson review.
-const VocabApp =
-  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./vocab/VocabApp')) : null;
+/** The Vocab tab and the verse of the day (src/vocab/), loaded on their own the first time they're opened. */
+const loadVocab = () => import('./vocab/VocabApp');
+const VocabApp = lazy(loadVocab);
 /** What there is to do in Vocab, for What's next at the end of a lesson or practice. */
-const loadVocabNext =
-  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? () => import('./vocab/next') : null;
-/** The verse of the day's card on Home, which opens it (at /vocab/verse). In the same builds only. */
-const VerseCard =
-  import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./vocab/VerseCard')) : null;
-/** Day 1's verse takes over the app for anyone who hasn't done it, new or not: it's the onboarding. In the same builds only, until Vocab launches. */
-const DAY_ONE_TAKEOVER = import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true';
+const loadVocabNext = () => import('./vocab/next');
+/** The verse of the day's card on Home, which opens it (at /vocab/verse). */
+const loadVerseCard = () => import('./vocab/VerseCard');
 /**
  * How long a signed-in account gets to load its synced state before day 1 is
  * decided from this device's alone. Long enough that an account that did day 1
@@ -81,6 +88,20 @@ class VocabFailed extends Component<{ onError?: () => void; quiet?: boolean; chi
   }
 }
 
+/** What a book of the reader has at a place in it: a part, or the section a verse is in (Known.bible). */
+function biblePlace(bookId: string, place?: string): { part?: number; section?: string } | undefined {
+  const book = BIBLE_BOOKS.find((b) => b.id === bookId && b.open);
+  if (!book || place === undefined) return book && {};
+  // A book that isn't divided into parts is one part, which has no address.
+  const parts = partsOf(book.id);
+  const part = /^part-(\d+)$/.exec(place);
+  if (part) return parts.length > 1 && parts[Number(part[1]) - 1] ? { part: Number(part[1]) } : undefined;
+  const section = sectionBySlug(book, sectionsOf(book.id), place);
+  if (!section) return undefined;
+  const at = parts.length > 1 ? parts.findIndex((p) => p.sections.includes(section)) + 1 : 0;
+  return { section: sectionSlug(book, section), ...(at > 0 && { part: at }) };
+}
+
 export function App() {
   const sections = useMemo(() => buildCourse(course, courseLetters, vowels), []);
   const allLessons = useMemo(() => lessonsIn(sections), [sections]);
@@ -89,7 +110,7 @@ export function App() {
   useEffect(() => saveSectionChoices(sectionChoices), [sectionChoices]);
   const known = useMemo<Known>(() => {
     const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
-    return { lessonPages: (id) => lessonPages.get(id), vocab: !!VocabApp };
+    return { lessonPages: (id) => lessonPages.get(id), bible: biblePlace };
   }, [allLessons]);
   const router = useRouter(known);
   const { route, navigate, up } = router;
@@ -99,14 +120,28 @@ export function App() {
   /** To another of Vocab's screens, by its path (/vocab/review). */
   const goVocab = useCallback((to: string) => navigate({ name: 'vocab', screen: to.replace(/^\/vocab\/?/, '') }), [navigate]);
   const [vocabNext, setVocabNext] = useState<((vocab: VocabProgress, lessons: Record<string, unknown>) => VocabNext) | null>(null);
-  useEffect(() => void loadVocabNext?.().then((m) => setVocabNext(() => m.savedVocabNext)), []);
+  useEffect(() => void loadVocabNext().then((m) => setVocabNext(() => m.savedVocabNext)), []);
   /** Whether Vocab has the top bar held back, for the verse of the day's full screen. */
   const [barHeld, setBarHeld] = useState(false);
-  /** Whether this learner has done day 1's verse, here or on another device; until then it takes over (below). */
+  /** Whether this learner has done day 1's verse, here or on another device. Until then it takes over the app, new to it or not: it's the onboarding (below). */
   const dayOneDone = saved.vocab.verseDays['1'] !== undefined;
   /** Vocab's code wouldn't load, so the takeover is off until the next visit rather than leave a blank screen. */
   const [vocabBroken, setVocabBroken] = useState(false);
-  const dayOnePending = DAY_ONE_TAKEOVER && !!VocabApp && !dayOneDone && !vocabBroken;
+  const dayOnePending = !dayOneDone && !vocabBroken;
+  /** Whether Vocab's code is in (or won't load), so day 1 can open the moment the splash is done. */
+  const [vocabLoaded, setVocabLoaded] = useState(false);
+  /**
+   * The verse's card on Home, once its code is in; Home does without it if it won't load. Not `lazy`, which
+   * takes a moment to show even what's already loaded, and the card would push the rest of Home down as it came in.
+   */
+  const [VerseCard, setVerseCard] = useState<Awaited<ReturnType<typeof loadVerseCard>>['default'] | null>(null);
+  // Loaded while the splash is up, so what opens after it is there at once: day 1, or Home with the verse on it.
+  useEffect(() => {
+    if (dayOnePending) {
+      const loaded = () => setVocabLoaded(true);
+      loadVocab().then(loaded, loaded);
+    } else loadVerseCard().then((m) => setVerseCard(() => m.default), () => {});
+  }, [dayOnePending]);
   const run = router.state.run ?? 0;
   const speakerState = useSpeaker();
   const cloudStatus = useCloudStatus();
@@ -121,8 +156,13 @@ export function App() {
   const today = dayKey(now);
   const days = useMemo(() => dayCounts(saved.sessions), [saved.sessions]);
   const streak = useMemo(() => deriveStreak(days, today), [days, today]);
-  // What the reading practices have read between them: their verses, words and letters read are shared.
-  const together = useMemo(() => readingTogether(allLessons, practice), [allLessons, practice]);
+  // What the reading practices and the Bible reader have read between them: their verses, words and letters read are shared.
+  const together = useMemo(() => {
+    const read = readingTogether(allLessons, practice);
+    const own = practice[READER_ID]?.reading;
+    return { verses: read.verses + readerVerses(saved.reader), words: read.words + (own?.words ?? 0), letters: read.letters + (own?.letters ?? 0) };
+  }, [allLessons, practice, saved.reader]);
+  const reader = useReader(allLessons, saved);
 
   const savedRef = useRef(saved);
   savedRef.current = saved;
@@ -235,8 +275,8 @@ export function App() {
   // Not before the account's synced state is in, as above (or has taken too long).
   const takeover = dayOnePending && !showSignIn && (readyToOnboard || (signedIn && syncWaitOver));
   const onDayOne = route.name === 'vocab' && route.screen === 'verse';
-  /** In dev tools, a day of the verse opened by its number (/vocab/verse/2), to check it, gets past the takeover. */
-  const checkingDay = !!VocabApp && route.name === 'vocab' && /^verse\/\d+$/.test(route.screen);
+  /** Dev tools only: a day of the verse opened by its number (/vocab/verse/2), to check it, gets past the takeover. */
+  const checkingDay = DEV_TOOLS && route.name === 'vocab' && /^verse\/\d+$/.test(route.screen);
   // Not while a Back is on its way, which would drop it: once that has landed, from there.
   const goingBack = useGoingBack();
   useEffect(() => {
@@ -319,6 +359,16 @@ export function App() {
     return { event, before: was };
   };
 
+  /** A round of the Bible reader is over: count a read of each of its verses, and its reading, and log it. Returns how it changed the streak. */
+  const finishReaderRound = (book: BibleBook, verses: number[], reading: Reading): StreakChange => {
+    setSaved((s) => {
+      const before = s.practice[READER_ID];
+      const record = { rounds: (before?.rounds ?? 0) + 1, missed: [], updatedAt: Date.now(), reading: addReading(before?.reading, reading) };
+      return { ...s, reader: addReads(s.reader, book, verses), practice: { ...s.practice, [READER_ID]: record } };
+    });
+    return recordSession(readerSessionId(book), 'round', { durationMs: reading.ms, words: reading.words });
+  };
+
   /** Open a lesson. Opening the one that's showing starts it again from its intro. */
   const openLesson = (lessonId: string) => {
     const again = route.name === 'lesson' && route.lessonId === lessonId;
@@ -362,9 +412,37 @@ export function App() {
   // Home's practice, at the top of Practice; when Home has none, the furthest one unlocked.
   const recommendedPractice = homePractice ?? practices.at(-1);
 
+  // The Bible reader opens once the last reading practice is complete.
+  const readerOpen = unlockAll || !!lessons[READER_REQUIRES];
+  const bible = route.name === 'bible' ? route : null;
+  const bibleBook = bible?.book === undefined ? undefined : BIBLE_BOOKS.find((b) => b.id === bible.book);
+  const bibleAt = bibleBook && bible?.section !== undefined ? sectionBySlug(bibleBook, sectionsOf(bibleBook.id), bible.section) : undefined;
+  // Practice wears a dot while the reader is new, until Practice, or the reader itself, is opened.
+  const inPractice = route.name === 'practice' || route.name === 'bible';
+  const [dotOff, setDotOff] = useState(isReaderDotOff);
+  useEffect(() => {
+    if (dotOff || !readerOpen || !inPractice) return;
+    turnOffReaderDot();
+    setDotOff(true);
+  }, [dotOff, readerOpen, inPractice]);
+  // Vocab wears one from when a word is collected until its tab, where the word is, is opened.
+  const onVocabTab = route.name === 'vocab' && !route.screen;
+  const [newWord, setNewWord] = useState(loadNewWord);
+  useEffect(() => saveNewWord(newWord), [newWord]);
+  useEffect(() => {
+    if (onVocabTab) setNewWord(null);
+  }, [onVocabTab]);
+
   /** The end of a lesson, a round, or something in Vocab: what to do next. */
   const renderWhatsNext: RenderWhatsNext = ({ just, vocab = vocabNext?.(saved.vocab, lessons), ...end }) => (
-    <WhatsNext items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just, vocab })} sections={sections} done={lessons} rounds={practice} {...end} />
+    <WhatsNext
+      items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just, vocab, reader: readerOpen && !!reader.nextIn(reader.current) })}
+      sections={sections}
+      done={lessons}
+      rounds={practice}
+      reader={<ReaderNext reader={reader} book={reader.current} label={ui('reader.title').text.trim()} go={`${ui('reader.read-this').text.trim()} →`} testId="next-reader" />}
+      {...end}
+    />
   );
 
   // Vocab's words ready for review, at the top of Home after the verse of the day.
@@ -372,6 +450,7 @@ export function App() {
 
   // The tab's title names the screen, for the history menu and bookmarks.
   const appName = ui('app.name').text.trim();
+  const alpha = ui('app.alpha').text.trim();
   const screenTitle =
     route.name === 'lesson'
       ? allLessons[lessonIndex]?.title
@@ -379,6 +458,12 @@ export function App() {
         ? ui('nav.lessons').text.trim()
         : route.name === 'practice'
           ? ui('title.practice').text.trim()
+          : route.name === 'bible'
+          ? bibleBook && bibleAt
+            ? `${sectionTitle(bibleAt)} · ${bibleBook.name}`
+            : bibleBook && bible?.part
+            ? `${say('reader.part', { n: bible.part })} · ${bibleBook.name}`
+            : (bibleBook?.name ?? ui('reader.title').text.trim())
           : route.name === 'vocab'
           ? ui('title.vocab').text.trim()
           : route.name === 'streak'
@@ -388,10 +473,16 @@ export function App() {
     document.title = screenTitle ? `${screenTitle} · ${appName}` : appName;
   }, [screenTitle, appName]);
 
-  if (showSignIn) {
+  /**
+   * On its way to day 1: nothing of the screen it's leaving shows, nor the app's top bar while Vocab loads.
+   * The splash stays up, the same one the sign-in was checked under, so nothing flashes between it and the verse.
+   */
+  const openingDayOne = takeover && !checkingDay && (!onDayOne || !vocabLoaded);
+  if (showSignIn || openingDayOne) {
     return (
       <>
         <SignInScreen
+          opening={openingDayOne}
           checking={cloudStatus.state === 'loading' || cloudStatus.state === 'connecting'}
           unreachable={cloudStatus.state === 'unreachable'}
           error={cloudStatus.state === 'signed-out' ? cloudStatus.error : undefined}
@@ -401,21 +492,25 @@ export function App() {
     );
   }
 
-  // On its way to day 1: nothing of the screen it's leaving shows.
-  if (takeover && !onDayOne && !checkingDay) return <DevChips />;
-
   const home = route.name === 'home' || route.name === 'lessons' || route.name === 'vocab' || route.name === 'practice';
   return (
     <RouterProvider router={router}>
       <div className={`app${route.name === 'vocab' ? ' vocab' : ''}`}>
-        <header className="top" data-held={(route.name === 'vocab' && barHeld) || undefined}>
-          <Link to={{ name: 'home' }} up className="brand" aria-label={appName}>
+        {/* Held back, it's out of sight, so out of Tab's way and a screen reader's too. */}
+        <header className="top" data-held={(route.name === 'vocab' && barHeld) || undefined} inert={route.name === 'vocab' && barHeld}>
+          <Link to={{ name: 'home' }} up className="brand" aria-label={`${appName} ${alpha}`}>
             <span lang="he" dir="rtl" className="he">
               עִבְרִית
             </span>{' '}
             <span className="brand-text">{appName}</span>
+            <span className="alpha-label">{alpha}</span>
           </Link>
-          <SectionNav route={route} vocab={!!VocabApp} practice={practices.length > 0} />
+          <SectionNav
+            route={route}
+            practice={practices.length > 0}
+            newWord={!onVocabTab && hasNewWord(saved.vocab, newWord)}
+            practiceNews={readerOpen && !dotOff && !inPractice ? <ReaderTabNews page={routePath(route)} /> : undefined}
+          />
           <div className="top-actions">
             <StreakBadge state={streak} flares={flares} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
@@ -444,9 +539,7 @@ export function App() {
               verse={
                 VerseCard && (
                   <VocabFailed quiet>
-                    <Suspense>
-                      <VerseCard vocab={saved.vocab} />
-                    </Suspense>
+                    <VerseCard vocab={saved.vocab} />
                   </VocabFailed>
                 )
               }
@@ -477,13 +570,43 @@ export function App() {
               done={lessons}
               rounds={practice}
               together={together}
+              reader={readerOpen ? <ReaderCard reader={reader} /> : undefined}
             />
           )}
 
-          {route.name === 'vocab' && VocabApp && (
+          {bible && !readerOpen && <ReaderNotOpen />}
+          {bible && readerOpen && !bibleBook && <ReaderBooks reader={reader} />}
+          {bible && readerOpen && bibleBook && !bibleAt && <ReaderMap key={routePath(bible)} book={bibleBook} part={bible.part} reader={reader} />}
+          {bible?.section !== undefined && readerOpen && bibleBook && bibleAt && (!bible.read || !isPrepared(bibleBook, bibleAt, reader.bank)) && (
+            <ReaderSection key={routePath(bible)} book={bibleBook} section={bibleAt} slug={bible.section} part={bible.part} reader={reader} />
+          )}
+          {bible?.read && readerOpen && bibleBook && bibleAt && isPrepared(bibleBook, bibleAt, reader.bank) && (
+            <ReaderRound
+              key={`${routePath(bible)}#${run}`}
+              book={bibleBook}
+              section={bibleAt}
+              reader={reader}
+              record={practice[READER_ID]}
+              lesson={allLessons.find((l) => l.id === READER_REQUIRES)!}
+              together={together}
+              streak={streak}
+              onRound={finishReaderRound}
+              // In place of the round just read, so Back goes to where reading started.
+              onNext={(to) => navigate(to, { replace: true, state: { run: run + 1 } })}
+              onExit={exit}
+            />
+          )}
+
+          {/* Behind day 1's night as it falls, in place of the empty screen under it. */}
+          {takeover && onDayOne && (
+            <div className="day-one-splash" aria-hidden="true">
+              <Splash />
+            </div>
+          )}
+          {route.name === 'vocab' && (
             <VocabFailed onError={vocabFailed}>
               <Suspense>
-                <VocabApp vocab={saved.vocab} setVocab={setVocab} screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} takeover={onDayOne ? takeoverProps : undefined} />
+                <VocabApp vocab={saved.vocab} setVocab={setVocab} onCollected={setNewWord} screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} takeover={onDayOne ? takeoverProps : undefined} />
               </Suspense>
             </VocabFailed>
           )}

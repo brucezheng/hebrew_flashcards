@@ -3,11 +3,13 @@
 // newer side wins; so does each practice record (with its reading totals: the
 // newer record has every round the older one has).
 // A lesson finished on either side counts as finished, the higher onboarding
-// version wins, and the session logs merge into one (see mergeSessions).
+// version wins, and the session logs merge into one (see mergeSessions). The
+// Bible reader keeps each verse's higher count of reads (mergeReads).
 // Vocab (`vocab`): a word's record with more reviews wins, or the newer
 // of two with as many; a word collected or a verse day done on either side counts
 // on both, from the first time.
 
+import { mergeReads, missingReads, parseReads, type ReaderReads } from './bibleReader';
 import {
   DEFAULT_SETTINGS,
   parseVocabProgress,
@@ -20,8 +22,8 @@ import {
   type VocabProgress,
 } from './storage';
 import type { CardState } from './srs';
-import { legacySessions, mergeSessions, missingSessions, type SessionLog } from './sessions';
-import { parseStreak, type StreakRecord } from './streak';
+import { mergeSessions, missingSessions, type SessionLog } from './sessions';
+import { parseReminder, type StreakReminder } from './reminder';
 import { parseReadingTotals } from './words';
 
 /**
@@ -34,16 +36,18 @@ export interface RemoteState {
   lessons?: LessonProgress;
   /** Absent until a practice round has been synced. */
   practice?: PracticeProgress;
+  /** Absent until a round of the Bible reader has been synced. */
+  reader?: ReaderReads;
   /** Absent until onboarding has been synced. */
   onboarding?: OnboardingRecord;
   settings?: Settings;
   settingsUpdatedAt?: number;
-  /** The streak as stored before the session log; read only, to convert it into sessions. */
-  streak?: StreakRecord;
   /** The session log, from users/{uid}/sessions (not the user document). Absent until it has loaded. */
   sessions?: SessionLog;
   /** Absent until something in Vocab has been synced. In changes to write, only the entries that changed. */
   vocab?: Partial<VocabProgress>;
+  /** When the learner's streak reminder is due. Written by pushNow in src/cloud/cloud.ts, and never merged into local state. */
+  streakReminder?: StreakReminder;
 }
 
 const cardStamp = (c: CardState) => c.updatedAt ?? 0;
@@ -106,17 +110,19 @@ export function mergeRemote(local: SavedState, remote: RemoteState): SavedState 
       practice[id] = r;
     }
   }
+  const reader = mergeReads(local.reader, remote.reader ?? {});
   const remoteOnboardingNewer = !!remote.onboarding && remote.onboarding.version > (local.onboarding?.version ?? 0);
   const remoteSettingsNewer = !!remote.settings && (remote.settingsUpdatedAt ?? 0) > local.settingsUpdatedAt;
-  const sessions = mergeSessions(mergeSessions(local.sessions, remote.sessions ?? {}), legacySessions(remote.streak ?? null));
+  const sessions = mergeSessions(local.sessions, remote.sessions ?? {});
   const sessionsChanged = sessions !== local.sessions;
   const vocab = vocabChanges(remote.vocab, local.vocab);
-  if (!lessons && !practice && !remoteOnboardingNewer && !remoteSettingsNewer && !sessionsChanged && !vocab) return local;
+  if (!lessons && !practice && reader === local.reader && !remoteOnboardingNewer && !remoteSettingsNewer && !sessionsChanged && !vocab) return local;
   return {
     vocab: vocab ? withVocab(local.vocab, vocab) : local.vocab,
     onboarding: remoteOnboardingNewer ? remote.onboarding! : local.onboarding,
     lessons: lessons ?? local.lessons,
     practice: practice ?? local.practice,
+    reader,
     settings: remoteSettingsNewer ? { ...DEFAULT_SETTINGS, ...remote.settings } : local.settings,
     settingsUpdatedAt: remoteSettingsNewer ? remote.settingsUpdatedAt! : local.settingsUpdatedAt,
     sessions,
@@ -131,7 +137,7 @@ export function mergeSaved(local: SavedState, other: SavedState): SavedState {
 
 /** Whether there's any progress here at all (settings left alone count as none). */
 export function hasProgress(state: SavedState): boolean {
-  const maps = [state.lessons, state.practice, state.sessions, state.vocab.words, state.vocab.collected, state.vocab.verseDays];
+  const maps = [state.lessons, state.practice, state.reader, state.sessions, state.vocab.words, state.vocab.collected, state.vocab.verseDays];
   return maps.some((m) => Object.keys(m).length > 0) || !!state.onboarding || state.settingsUpdatedAt > 0;
 }
 
@@ -153,14 +159,16 @@ export function localChanges(local: SavedState, remote: RemoteState): RemoteStat
       anyPractice = true;
     }
   }
+  const reader = missingReads(local.reader, remote.reader ?? {});
   const onboardingNewer = !!local.onboarding && local.onboarding.version > (remote.onboarding?.version ?? 0);
   const settingsNewer = local.settingsUpdatedAt > (remote.settingsUpdatedAt ?? 0);
   const vocab = vocabChanges(local.vocab, remote.vocab);
-  if (!anyLessons && !anyPractice && !onboardingNewer && !settingsNewer && !vocab) return null;
+  if (!anyLessons && !anyPractice && !reader && !onboardingNewer && !settingsNewer && !vocab) return null;
   const changes: RemoteState = {};
   if (vocab) changes.vocab = vocab;
   if (anyLessons) changes.lessons = lessons;
   if (anyPractice) changes.practice = practice;
+  if (reader) changes.reader = reader;
   if (onboardingNewer) changes.onboarding = local.onboarding!;
   if (settingsNewer) Object.assign(changes, { settings: local.settings, settingsUpdatedAt: local.settingsUpdatedAt });
   return changes;
@@ -208,14 +216,15 @@ export function parseRemote(data: unknown): RemoteState {
     }
     out.practice = practice;
   }
+  if (typeof d.reader === 'object' && d.reader !== null) out.reader = parseReads(d.reader);
   const o = d.onboarding as Partial<OnboardingRecord> | undefined;
   if (typeof o?.version === 'number' && typeof o.at === 'number') out.onboarding = { version: o.version, at: o.at };
   if (typeof d.settings === 'object' && d.settings !== null && typeof d.settingsUpdatedAt === 'number') {
     out.settings = d.settings as Settings;
     out.settingsUpdatedAt = d.settingsUpdatedAt;
   }
-  const streak = parseStreak(d.streak);
-  if (streak) out.streak = streak;
   if (d.vocab !== undefined) out.vocab = parseVocabProgress(d.vocab);
+  const reminder = parseReminder(d.streakReminder);
+  if (reminder) out.streakReminder = reminder;
   return out;
 }

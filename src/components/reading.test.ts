@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { findCopy, ui, type UiKey } from '../copy/content';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course, LOOK_ALIKES } from '../data/course';
+import { readerPassages } from '../data/readerPassages';
 import { nfc } from '../engine/hebrew';
 import { buildCourse, lessonsIn, type Exercise } from '../engine/lessons';
 import { checkPhrase, isRightOnLine, startPhrasePractice, type Phrase, type PhraseVerse } from '../engine/phraseReading';
@@ -559,11 +560,18 @@ describe('the task misread, not the Hebrew: a note, and another try', () => {
   });
 
   it("God's name, spelled out", () => {
+    const note = (item: WordItem) => said('quiz.word-divine-name').replace('{word}', item.word).replace('{answer}', item.translit).replace('{meaning}', item.letters[0].sound ?? '');
     for (const typed of ['yehvah', 'yehovah', 'hashem']) {
-      expect(word(EXCEPTIONS, 'יְהוָה', typed)).toBe(said('quiz.word-divine-name'));
-      expect(bySyllable(FULL, 'יְהוָה', typed)).toBe(said('quiz.word-divine-name'));
-      expect(text(phraseSlip(wordIn(FULL, 'יְהוָה'), typed))).toBe(said('quiz.word-divine-name'));
+      const name = wordIn(FULL, 'יְהוָה');
+      expect(note(name)).toContain('adonay "my Lord"');
+      expect(word(EXCEPTIONS, 'יְהוָה', typed)).toBe(note(name));
+      expect(bySyllable(FULL, 'יְהוָה', typed)).toBe(note(name));
+      expect(text(phraseSlip(name, typed))).toBe(note(name));
     }
+    // With a Lamed before it (Genesis 4:3), the note asks for what's right there.
+    const toName = readerPassages().flatMap((v) => v.verse.words).find((w) => w.item.word === 'לַיהוָה'.normalize('NFC'))!.item;
+    for (const typed of ['layhvah', 'lahashem', "l'hashem"]) expect(text(phraseSlip(toName, typed)), typed).toBe(note(toName));
+    expect(note(toName)).toContain('ladonay "to my Lord"');
   });
 
   it('syllables with no hyphens: how to split another word, never this one', () => {

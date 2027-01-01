@@ -4,18 +4,21 @@
 //
 //   First card    the next round of the practice they just did, until it's complete
 //                 the unfinished lesson Home shows (nextLesson), which can be a practice
+//                 the next verses in the Bible reader, once it's open
 //   Second card   today's verse, then words ready for review, then a collected word's lesson (Vocab)
+//                 the next verses in the Bible reader, once it's open
 //                 the next verses of a reading practice they've unlocked and not finished reading
 //                 the furthest practice they've done a round of
 //
 // The second skips what they just did and what the first card shows. With every
-// lesson finished there's no next step, so both cards come from the second list.
+// lesson finished the Bible reader is the next step. Once it's open the reading
+// practices that led to it aren't suggested: what they read is in the reader.
 // It never says anything about how they did, or suggests something because of it.
 
 import { nextLesson, unlockedPractices, type Lesson } from './lessons';
 import { phraseRound, versesRead, type PhraseVerse } from './phraseReading';
 
-/** Something to do in Vocab, as its card says it. Vocab writes these itself (src/vocab/next.ts), so the app without Vocab has none of its words. */
+/** Something to do in Vocab, as its card says it. Vocab writes these itself (src/vocab/next.ts), so the app's first load has none of its words. */
 export interface VocabCard {
   /** Where it is, after /vocab/. */
   screen: string;
@@ -40,6 +43,8 @@ export type NextUp =
   | { kind: 'lesson'; lesson: Lesson }
   /** A practice to come back to. */
   | { kind: 'practice'; lesson: Lesson }
+  /** The next verses in the Bible reader. */
+  | { kind: 'reader' }
   | { kind: 'vocab'; card: VocabCard };
 
 export interface Learner {
@@ -51,6 +56,8 @@ export interface Learner {
   /** The lesson or practice they just finished. What Vocab offers already leaves out what was just done there. */
   just?: string;
   vocab?: VocabNext;
+  /** Whether the Bible reader is open, with something to read. */
+  reader?: boolean;
 }
 
 /**
@@ -68,20 +75,28 @@ export function nextVerses(lesson: Lesson, rounds: number): PhraseVerse[] {
 }
 
 /** The cards to show, in order: two at most. */
-export function whatsNext({ all, completed, rounds, lockOf, just, vocab = [] }: Learner): NextUp[] {
+export function whatsNext({ all, completed, rounds, lockOf, just, vocab = [], reader = false }: Learner): NextUp[] {
   const did = all.find((l) => l.id === just);
   const step = nextLesson(all, completed, lockOf);
   const first: NextUp | undefined =
     did?.rounds && !completed[did.id]
       ? { kind: 'round', lesson: did, left: Math.max(1, did.rounds.toComplete - rounds(did)) }
-      : step && { kind: 'lesson', lesson: step };
+      : step
+        ? { kind: 'lesson', lesson: step }
+        : reader
+          ? { kind: 'reader' }
+          : undefined;
 
   const taken = (l: Lesson) => l === did || (l === step && first?.kind === 'lesson');
-  const practices = unlockedPractices(all, completed, rounds, lockOf).filter((l) => !taken(l));
+  const practices = unlockedPractices(all, completed, rounds, lockOf).filter((l) => !taken(l) && !(reader && l.rounds?.phrases));
   const reading = practices.filter((l) => nextVerses(l, rounds(l)).length > 0);
   // The furthest one first; any others only come up once every lesson is finished.
   const done = practices.filter((l) => rounds(l) > 0 && !reading.includes(l)).reverse();
-  const rest: NextUp[] = [...vocab.map((card): NextUp => ({ kind: 'vocab', card })), ...[...reading, ...done].map((lesson): NextUp => ({ kind: 'practice', lesson }))];
+  const rest: NextUp[] = [
+    ...vocab.map((card): NextUp => ({ kind: 'vocab', card })),
+    ...(reader && first?.kind !== 'reader' ? [{ kind: 'reader' } as const] : []),
+    ...[...reading, ...done].map((lesson): NextUp => ({ kind: 'practice', lesson })),
+  ];
   return [...(first ? [first] : []), ...rest].slice(0, 2);
 }
 

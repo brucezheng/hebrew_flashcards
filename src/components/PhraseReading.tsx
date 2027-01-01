@@ -66,7 +66,7 @@ import { isTabbedButton, isTypingTarget } from './keys';
 import { WordQuestion } from './SyllableReading';
 import { feedbackHead } from './TranslitAnswer';
 import { useInPage } from './usePinned';
-import { SlipNote, wordFeedback } from './WordPractice';
+import { DivineNameSlip, SlipNote, wordFeedback } from './WordPractice';
 
 /** The pause between two words said in a row, as a verse is: shorter than between words said on their own. */
 const WORD_GAP_MS = 150;
@@ -645,7 +645,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
 /** The Hebrew read, but the task misread: why, so they type the word again. Null to take it. */
 export const phraseSlip = (item: WordItem, typed: string): ReactNode | null =>
   isDivineNameSpelledOut(item, typed) ? (
-    <SlipNote copy="quiz.word-divine-name" testId="word-divine-name" />
+    <DivineNameSlip item={item} />
   ) : isLettersOnly(item, typed) ? (
     <SlipNote copy="quiz.word-letters-only" testId="word-letters-only" />
   ) : null;

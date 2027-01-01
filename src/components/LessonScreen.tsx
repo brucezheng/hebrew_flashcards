@@ -82,6 +82,7 @@ import { LetterRow, LetterRows, LookAlikeNote } from './LetterRows';
 import { LetterChart } from './LetterChart';
 import { PracticeStats } from './PracticeStats';
 import { VersesRead } from './VersesRead';
+import { READER_REQUIRES } from '../engine/bibleReader';
 import { PracticeTarget } from './PracticeTarget';
 import { Confetti } from './Confetti';
 import type { RenderWhatsNext } from './WhatsNext';
@@ -1515,6 +1516,69 @@ export function SoundCheckCard({
   );
 }
 
+/** A finished round's card: the practice's target, how fast the round went, and under that how much has been read. The Bible reader's rounds end with it too. */
+export function RoundCard({
+  lesson,
+  record,
+  reading,
+  rank,
+  stage,
+  completed,
+  verses,
+  together,
+}: {
+  lesson: Lesson;
+  /** The practice's record, this round included. */
+  record?: PracticeRecord;
+  /** The round's reading, for how fast it went. */
+  reading?: Reading;
+  /** Where its speed ranks among earlier rounds: 1 for the fastest yet, up to 3; null otherwise. */
+  rank: number | null;
+  /** How far the target is filled (targetStage). */
+  stage: number;
+  completed: boolean;
+  /** For verses, how many have been read, in place of the rounds done. */
+  verses?: number;
+  together?: ReadTogether;
+}) {
+  const rate = reading ? perMinute(reading) : null;
+  /** What the round's speed counts: letters read, or syllables split. */
+  const unit = lesson.rounds?.split ? 'syllable' : 'letter';
+  const amount = reading?.syllables ?? reading?.letters ?? 0;
+  /** The fastest round's letters (or syllables) a minute, when an earlier round was faster than this one. */
+  const best = record?.reading?.best[0];
+  const faster = best !== undefined && rate !== null && rank !== 1 && Math.round(best) > rate ? Math.round(best) : null;
+  const text = (key: UiKey) => ui(key).text.trim();
+  return (
+    // Laid out like the streak's card: the practice's target where the lamp is, filled as far as the rounds done.
+    <div className="round-card" data-testid="reading-stat">
+      <span className="practice-medal">
+        <PracticeTarget stage={stage} />
+      </span>
+      {reading && rate !== null && (
+        <div className="round-card-body">
+          {rank !== null && (
+            <p className="round-best" data-testid="reading-best">
+              {rank === 1 ? text('round.best') : text('round.best-nth').replaceAll('{n}', ordinal(rank))}
+            </p>
+          )}
+          <p className="round-rate" data-testid="reading-rate">
+            <span className="round-rate-count">{rate.toLocaleString('en')}</span> {text(unit === 'syllable' ? (rate === 1 ? 'round.rate-syllable' : 'round.rate-syllables') : rate === 1 ? 'round.rate-one' : 'round.rate')}
+          </p>
+          <p className="round-read">
+            {text('round.read').replaceAll('{amount}', plural(amount, unit)).replaceAll('{time}', duration(reading.ms))}
+          </p>
+          {faster !== null && (
+            <RichText text={text('round.best-rate').replaceAll('{rate}', plural(faster, unit))} className="round-read" />
+          )}
+        </div>
+      )}
+      {/* Rounds done and how much has been read, as the practice's intro shows them. */}
+      <PracticeStats lesson={lesson} record={record} completed={completed} best={false} verses={verses} together={together} />
+    </div>
+  );
+}
+
 /**
  * The end of a words lesson's round. No score: how fast the round went and how
  * much has been read, on a card beside the practice's target, under the streak's.
@@ -1552,13 +1616,6 @@ function RoundDone({
   const toComplete = lesson.rounds!.toComplete;
   const left = completed ? 0 : toComplete - rounds;
   const justCompleted = rounds === toComplete;
-  const rate = reading ? perMinute(reading) : null;
-  /** What the round's speed counts: letters read, or syllables split. */
-  const unit = lesson.rounds?.split ? 'syllable' : 'letter';
-  const amount = reading?.syllables ?? reading?.letters ?? 0;
-  /** The fastest round's letters (or syllables) a minute, when an earlier round was faster than this one. */
-  const best = record?.reading?.best[0];
-  const faster = best !== undefined && rate !== null && rank !== 1 && Math.round(best) > rate ? Math.round(best) : null;
   const text = (key: UiKey) => ui(key).text.trim();
   // A phrase practice: what its rounds have read of the passage, and the verses this round read (the round before the one that's next).
   const bank = lesson.rounds?.phrases;
@@ -1570,33 +1627,19 @@ function RoundDone({
       {/* "Practice: Sight Reading Words" → Sight Reading Words, over the heading */}
       <p className="end-name">{lesson.title.replace(/^Practice:\s*/, '')}</p>
       <h2>{text(justCompleted ? 'round.title-complete' : 'round.title')}</h2>
+      {/* The last reading practice opens the Bible reader. */}
+      {justCompleted && lesson.id === READER_REQUIRES && <Markdown copy={ui('reader.unlocked')} className="prose lesson-complete-text" />}
       <StreakUp state={streak} change={streakUp} />
-      {/* Laid out like the streak's card: the practice's target where the lamp is, filled as far as the rounds done. */}
-      <div className="round-card" data-testid="reading-stat">
-        <span className="practice-medal">
-          <PracticeTarget stage={targetStage(rounds, toComplete, left <= 0)} />
-        </span>
-        {reading && rate !== null && (
-          <div className="round-card-body">
-            {rank !== null && (
-              <p className="round-best" data-testid="reading-best">
-                {rank === 1 ? text('round.best') : text('round.best-nth').replaceAll('{n}', ordinal(rank))}
-              </p>
-            )}
-            <p className="round-rate" data-testid="reading-rate">
-              <span className="round-rate-count">{rate.toLocaleString('en')}</span> {text(unit === 'syllable' ? (rate === 1 ? 'round.rate-syllable' : 'round.rate-syllables') : rate === 1 ? 'round.rate-one' : 'round.rate')}
-            </p>
-            <p className="round-read">
-              {text('round.read').replaceAll('{amount}', plural(amount, unit)).replaceAll('{time}', duration(reading.ms))}
-            </p>
-            {faster !== null && (
-              <RichText text={text('round.best-rate').replaceAll('{rate}', plural(faster, unit))} className="round-read" />
-            )}
-          </div>
-        )}
-        {/* Rounds done and how much has been read, as the practice's intro shows them. */}
-        <PracticeStats lesson={lesson} record={record} completed={left <= 0} best={false} verses={verses ? (together?.verses ?? verses.times) : undefined} together={together} />
-      </div>
+      <RoundCard
+        lesson={lesson}
+        record={record}
+        reading={reading}
+        rank={rank}
+        stage={targetStage(rounds, toComplete, left <= 0)}
+        completed={left <= 0}
+        verses={verses ? (together?.verses ?? verses.times) : undefined}
+        together={together}
+      />
       {verses && passage && <VersesRead passage={passage} verses={verses.round} read={verses.verses.length} />}
       {left <= 0 && <Markdown copy={lesson.complete} className="prose lesson-complete-text" />}
       {whatsNext(left)}

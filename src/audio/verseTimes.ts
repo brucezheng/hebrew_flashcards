@@ -26,14 +26,33 @@ const WORD_GAP_MS = 150;
 /**
  * Say a verse start to end, `onWord` getting the index of the word being said, then null once it's over: its
  * own recording, read as one, if it has one and its word times are known, or else its words one after another.
+ * A recording that won't play (offline, say) leaves the rest of the verse to the device's voice, also a word at a
+ * time, so what's lit keeps up; with no voice, or nothing to say any of it with, there's only the null.
+ * `from`: the word to start at, to carry on after a pause.
  */
-export function sayVerse(verse: Phrase, onWord: (index: number | null) => void): void {
+export function sayVerse(verse: Phrase, onWord: (index: number | null) => void, from = 0): void {
   const text = verseText(verse);
-  if (speaker.hasFile(text) && VERSE_TIMES.has(nfc(text))) {
-    return speaker.speakTimed(text, (seconds) => onWord(seconds === null ? null : verseWordAt(text, seconds)));
-  }
-  const playable = verse.words.map((w, i) => ({ i, text: w.item.word })).filter((w) => speaker.canPlay(w.text));
-  if (playable.length === 0) return;
+  const starts = VERSE_TIMES.get(nfc(text));
+  if (!speaker.hasFile(text) || !starts) return sayWords(verse, onWord, from);
+  let word = from;
+  speaker.speakTimed(
+    text,
+    (seconds) => {
+      if (seconds === null) return onWord(null);
+      word = verseWordAt(text, seconds) ?? word;
+      onWord(word);
+    },
+    // Its words' own recordings would fail as it did: with no voice to say them instead, they'd only flash by.
+    () => (speaker.hasVoice ? sayWords(verse, onWord, word) : onWord(null)),
+    // From its first word there may be a moment before it, which is part of the recording.
+    from === 0 ? 0 : starts[from],
+  );
+}
+
+/** A verse's words one after another, from one of them on. */
+function sayWords(verse: Phrase, onWord: (index: number | null) => void, from: number): void {
+  const playable = verse.words.map((w, i) => ({ i, text: w.item.word })).filter((w) => w.i >= from && speaker.canPlay(w.text));
+  if (playable.length === 0) return onWord(null);
   speaker.speakEach(
     playable.map((w) => w.text),
     (step) => onWord(step === null ? null : playable[step].i),

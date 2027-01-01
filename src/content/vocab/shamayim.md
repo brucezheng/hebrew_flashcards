@@ -2,7 +2,7 @@
 
 ## Video description
 
-Discover the meaning of `shamayim`, the Hebrew term for heavens. In the biblical imagination, this is the realm above Earth where God's throne exists.
+`shamayim` is the sky, and it's also where God is. A short look at how one word covers both.
 
 ## Video credit
 

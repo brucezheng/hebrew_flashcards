@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource/noto-serif-hebrew/hebrew-400.css';
 import '@fontsource/noto-serif-hebrew/hebrew-600.css';
 import './styles.css';
+import './components/reader/reader.css';
 import { App } from './App';
 import { speaker } from './audio/speaker';
 import { ui } from './copy/content';
@@ -19,7 +20,7 @@ const ReviewApp =
   import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true' ? lazy(() => import('./review/ReviewApp')) : null;
 const reviewing = ReviewApp && /^\/review(\/|$)/.test(window.location.pathname);
 
-// The vocab prototype's old addresses: it's the Vocab tab now, at /vocab.
+// Vocab's old addresses, from before it launched: it's at /vocab now. Only the dev tools builds ever had them.
 if ((import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true') && /^\/prototype\/vocab(\/|$)/.test(window.location.pathname)) {
   window.history.replaceState(null, '', window.location.pathname.replace(/^\/prototype/, ''));
 }

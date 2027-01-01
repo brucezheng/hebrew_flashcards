@@ -10,9 +10,35 @@ const SPLASH_MS = 2000;
 interface Props {
   /** Still finding out whether this device is already signed in. */
   checking: boolean;
+  /** Signed in, with day 1 about to open: only the brand, however long that takes. */
+  opening?: boolean;
   /** Signed in, but the account's progress can't be loaded: try again, or sign out. */
   unreachable: boolean;
   error?: string;
+}
+
+function Brand() {
+  return (
+    <>
+      <p lang="he" dir="rtl" className="he signin-brand">
+        עִבְרִית
+      </p>
+      <h1>
+        {ui('app.name').text.trim()} <span className="alpha-label">{ui('app.alpha').text.trim()}</span>
+      </h1>
+    </>
+  );
+}
+
+/** The brand alone, where the sign-in screen has it. */
+export function Splash() {
+  return (
+    <div className="signin">
+      <div className="signin-box">
+        <Brand />
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -28,7 +54,7 @@ interface Props {
  * after the splash even if the check is still running, for testing without an
  * account or a working sign-in.
  */
-export function SignInScreen({ checking, unreachable, error }: Props) {
+export function SignInScreen({ checking, opening = false, unreachable, error }: Props) {
   // Read as it renders: it's set before the sign-out that brings this screen up.
   const switchedFrom = cloud.switchedFrom;
   const [slow, setSlow] = useState(false);
@@ -39,13 +65,10 @@ export function SignInScreen({ checking, unreachable, error }: Props) {
   }, [checking]);
 
   return (
-    <main className="signin" data-testid="sign-in-screen" aria-busy={checking}>
+    <main className="signin" data-testid="sign-in-screen" aria-busy={checking || opening}>
       <div className="signin-box">
-        <p lang="he" dir="rtl" className="he signin-brand">
-          עִבְרִית
-        </p>
-        <h1>{ui('app.name').text.trim()}</h1>
-        {(!checking || slow) && (
+        <Brand />
+        {!opening && (!checking || slow) && (
           <>
             {/* After "Not you?" on day 1's Start screen: which account they left. Plain text, so the address isn't a link. */}
             {switchedFrom !== null && (
@@ -83,6 +106,7 @@ export function SignInScreen({ checking, unreachable, error }: Props) {
                 <p className="small muted">Previews and local dev only.</p>
               </div>
             )}
+            {!checking && !unreachable && <p className="small muted">{ui('sign-in.alpha').text.trim()}</p>}
           </>
         )}
       </div>

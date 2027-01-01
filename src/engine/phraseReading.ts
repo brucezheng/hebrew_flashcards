@@ -159,7 +159,7 @@ export const PHRASE_ROUND_VERSES = 5;
 const PHRASE_LEFTOVER = 2;
 
 /** How many verses each round of a time through `total` verses reads, in order, from the sizes in `ramp` and then PHRASE_ROUND_VERSES. */
-function roundSizes(total: number, ramp: number[]): number[] {
+export function roundSizes(total: number, ramp: number[]): number[] {
   const sizes: number[] = [];
   for (let left = total; left > 0; ) {
     let size = Math.min(left, ramp[sizes.length] ?? PHRASE_ROUND_VERSES);
@@ -216,6 +216,14 @@ export function versesRead(bank: PhraseVerse[], rounds: number, ramp: number[] =
   const after = done - first.length;
   const times = bank.length * (1 + Math.floor(after / again.length)) + sum(again.slice(0, after % again.length));
   return { times, verses: bank, next: null };
+}
+
+/** How many times `rounds` rounds have read each verse of the bank, in its order. */
+export function versesReadTimes(bank: PhraseVerse[], rounds: number, ramp: number[] = PHRASE_RAMP): number[] {
+  const { times, verses } = versesRead(bank, rounds, ramp);
+  // Before the bank has been read through, its first verses have been read once; after, every verse has, and the first ones once more.
+  if (verses.length < bank.length || bank.length === 0) return bank.map((_, i) => (i < verses.length ? 1 : 0));
+  return bank.map((_, i) => Math.floor(times / bank.length) + (i < times % bank.length ? 1 : 0));
 }
 
 /** How much of the passage the rounds done have read, as a whole percent: its verses read at least once (versesRead) of all of them. */
