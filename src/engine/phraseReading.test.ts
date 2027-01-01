@@ -18,6 +18,7 @@ import {
   englishOf,
   englishOwners,
   isPhraseRoundOver,
+  isRoundBegun,
   isRightOnLine,
   MAQAF,
   PHRASE_RAMP,
@@ -485,5 +486,23 @@ describe('roundPlace', () => {
     expect(roundPlace(missed, 0, false)).toEqual({ verse: 0, read: 1, words: [2, 2], word: 2 });
     const on = answerPhrase(start, first.words.map(() => true), 0);
     expect(roundPlace(on, 0, false)).toMatchObject({ verse: 1, read: 1, word: 0 });
+  });
+});
+
+describe('isRoundBegun', () => {
+  const start = startPhrasePractice(phraseRound(bank, 0));
+  const all = start.phrases[0].words.length;
+
+  it("isn't until the first word is typed, and is from then on", () => {
+    expect(isRoundBegun(roundPlace(start, 0, false))).toBe(false);
+    expect(isRoundBegun(roundPlace(start, 1, false))).toBe(true);
+    expect(isRoundBegun(roundPlace(start, all, false))).toBe(true);
+    expect(isRoundBegun(roundPlace(start, all, true))).toBe(true);
+  });
+
+  it('is at the start of a later verse, and of a word of the first that comes back', () => {
+    const right = Array.from({ length: all }, () => true);
+    expect(isRoundBegun(roundPlace(answerPhrase(start, right, 0), 0, false))).toBe(true);
+    expect(isRoundBegun(roundPlace(answerPhrase(start, right.map((_, i) => i !== 0), 0), 0, false))).toBe(true);
   });
 });

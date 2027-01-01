@@ -428,6 +428,9 @@ export function roundPlace({ verses, phrases, again, answered }: PhrasePractice,
   return { verse, read: verse, words: [part.at, part.at + part.phrase.words.length - 1], word: typed > last ? null : typed };
 }
 
+/** Whether anything in the round has been read yet: a word of it typed, if not a verse. */
+export const isRoundBegun = ({ verse, read, word }: RoundPlace): boolean => verse > 0 || read > 0 || word !== 0;
+
 export function isPhraseRoundOver(practice: PhrasePractice): boolean {
   return practice.answered >= practice.phrases.length;
 }

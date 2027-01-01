@@ -6,7 +6,7 @@
 // shows where the round has got to. Its end there is only the streak, the round
 // card and the way on: the text beside it has just filled in.
 //
-// Part-way through, leaving it asks first (LeaveRound), at any width.
+// Part-way through, leaving it asks first (LeaveRound), at any width. Not before its first word is typed: there's nothing to lose yet.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ui } from '../../copy/content';
@@ -14,7 +14,7 @@ import { Markdown } from '../../copy/Markdown';
 import { LOOK_ALIKES } from '../../data/course';
 import { nextRound, rangeRef, roundVerses, sectionProgress, type BibleBook, type BibleSection, type SectionProgress } from '../../engine/bibleReader';
 import type { Lesson } from '../../engine/lessons';
-import { roundPlace, startPhrasePractice, type PhraseVerse, type ReadTogether } from '../../engine/phraseReading';
+import { isRoundBegun, roundPlace, startPhrasePractice, type PhraseVerse, type ReadTogether } from '../../engine/phraseReading';
 import type { PracticeRecord } from '../../engine/storage';
 import type { StreakChange, StreakState } from '../../engine/streak';
 import { readingRank, type Reading } from '../../engine/words';
@@ -79,7 +79,7 @@ export function ReaderRound({ book, section, slug, part, reader, record, lesson,
   /** What leaves, while it's being asked about. */
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
   // A moment later, not while the key that asked is still being pressed: the browser would close it again with the same Esc.
-  useLeaveGuard(!done, (leave) => void setTimeout(() => setLeaving(() => leave)));
+  useLeaveGuard(!done && isRoundBegun(place), (leave) => void setTimeout(() => setLeaving(() => leave)));
   const round = useRef<HTMLDivElement>(null);
   const stay = () => {
     setLeaving(null);
