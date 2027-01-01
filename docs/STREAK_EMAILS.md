@@ -55,6 +55,8 @@ It logs a line for each email, with only the first letter of the address (`b***@
 
 To see the email in a real inbox: on GitHub, **Actions → Test streak email → Run workflow**. Leave the address blank to send it to everyone in `STREAK_EMAIL_TESTERS`, or give one address, which doesn't have to be on that list. It sends the email in `template.ts` with a made-up streak, 12 days unless you change it. It needs `RESEND_API_KEY` and `STREAK_EMAIL_FROM`, and doesn't use Firebase.
 
+Tests come from their own address, with `+test` added to the one in `STREAK_EMAIL_FROM`: `fire+test@updates.learnbiblicalhebrew.app`. Filter on it to keep them apart from real reminders. In Gmail, search for `from:fire+test@updates.learnbiblicalhebrew.app`.
+
 To try a change to the email before it's merged, pick its branch under "Use workflow from". Its images come from the live app, so new ones show only once they're deployed. The address isn't logged.
 
 From a terminal, with those two and `APP_URL` set: `npm run streak-emails:test -- you@example.com`, or with no address and `STREAK_EMAIL_TESTERS` set.
