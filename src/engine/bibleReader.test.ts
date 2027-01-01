@@ -4,6 +4,7 @@ import { BIBLE_BOOKS } from '../data/bibleBooks';
 import { partsOf, sectionsOf } from '../data/bibleSections';
 import { loadBookText } from '../data/bibleText';
 import { course } from '../data/course';
+import { readerPassages } from '../data/readerPassages';
 import verseTimes from '../data/verseTimes.json';
 import {
   addReads,
@@ -39,7 +40,8 @@ import { hasProgress, localChanges, mergeRemote, parseRemote } from './sync';
 import { emptyState, type SavedState } from './storage';
 
 const lessons = lessonsIn(buildCourse(course, courseLetters, vowels));
-const bank = readerBank(lessons);
+const practiced = readerBank(lessons);
+const bank = readerBank(lessons, readerPassages());
 const bookOf = (id: string) => BIBLE_BOOKS.find((b) => b.id === id)!;
 const genesis = bookOf('genesis');
 const psalms = bookOf('psalms');
@@ -231,9 +233,12 @@ describe('what can be read', () => {
     expect(bank.verses.size).toBeGreaterThan(50);
     for (const { ref, verse } of bank.verses.values()) {
       const starts = times.get(nfc(verseText(verse)));
-      // A recording with a start for every word, in order.
-      expect(starts?.length, ref).toBe(verse.words.length);
-      expect([...starts!].sort((a, b) => a - b), ref).toEqual(starts);
+      // A recording with a start for every word, in order. The reader's own verses may not have one yet: they're said a word at a time.
+      if (practiced.verses.has(ref)) expect(starts, ref).toBeDefined();
+      if (starts) {
+        expect(starts.length, ref).toBe(verse.words.length);
+        expect([...starts].sort((a, b) => a - b), ref).toEqual(starts);
+      }
       // Its English says which word each piece is for.
       expect(verse.english.some((piece) => piece.word !== null), ref).toBe(true);
       for (const { word } of verse.english) if (word !== null) expect(verse.words[word], ref).toBeDefined();
@@ -242,9 +247,19 @@ describe('what can be read', () => {
 
   it('is the sections whose every verse is ready', () => {
     const ready = (id: string) => sectionsOf(id).filter((s) => isPrepared(bookOf(id), s, bank)).map((s) => s.title);
-    expect(ready('genesis')).toEqual(['The Creation Narrative']);
+    expect(ready('genesis')).toEqual(['The Creation Narrative', 'The Eden Narrative', 'Cain, Abel, and the Line of Cain', 'From Adam to Noah']);
     expect(ready('psalms')).toEqual(['Psalm 1', 'Psalm 2']);
     expect(ready('exodus')).toEqual([]);
+  });
+
+  it('is more than the reading practices read, and leaves them as they are', () => {
+    const words = new Map(bank.words.map((w) => [w.word, w]));
+    for (const { ref, verse } of readerPassages()) {
+      expect(practiced.verses.has(ref), ref).toBe(false);
+      // A word that comes back after a miss is looked up here.
+      for (const { item } of verse.words) expect(words.has(item.word), item.word).toBe(true);
+    }
+    for (const item of practiced.words) expect(words.get(item.word)).toBe(item);
   });
 
   it('is next when it is in progress, or else read the least', () => {
@@ -259,7 +274,7 @@ describe('what can be read', () => {
 
   it('gives a round its verses', () => {
     expect(roundVerses(genesis, [0, 1], bank).map((v) => v.ref)).toEqual(['Genesis 1:1', 'Genesis 1:2']);
-    expect(() => roundVerses(genesis, [40], bank)).toThrow();
+    expect(() => roundVerses(genesis, [200], bank)).toThrow();
   });
 });
 

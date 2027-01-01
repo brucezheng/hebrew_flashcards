@@ -4,7 +4,7 @@ This is one of the first words you'll meet in the Hebrew Bible, and one you'll s
 
 ## Video description
 
-Did you know that the biblical word for God, elohim, is actually a title and not a name? And did you know that elohim can refer to other spiritual beings as well as to the creator God? In this video, we explore the biblical terminology for spiritual beings and how this helps us understand what the Bible means when it says that "God is one."
+`elohim` is the word translated "God" on the Bible's first page, but it's a title, not a name, and other spiritual beings can have it too. This video is about who gets called `elohim`, and what that says about the God of Israel.
 
 ## Video credit
 

@@ -22,18 +22,24 @@ describe('saved sessions', () => {
     Reflect.deleteProperty(globalThis, 'localStorage');
   });
 
-  it('turns a streak saved before the session log into sessions, and stops saving the old field', () => {
-    storage.setItem('hebrew-flashcards:v1', JSON.stringify({ progress: {}, streak: { start: '2026-12-01', last: '2026-12-02' } }));
-    const state = loadState();
-    expect(Object.keys(state.sessions).sort()).toEqual(['legacy-2026-12-01', 'legacy-2026-12-02']);
-    saveState(state);
-    expect(JSON.parse(storage.items.get('hebrew-flashcards:v1')!)).not.toHaveProperty('streak');
+  it('keeps the log apart from the rest, and loads it back', () => {
+    const session = { id: 'a', day: '2026-12-01', at: Date.parse('2026-12-01T10:00:00Z'), kind: 'round' as const, lessonId: 'bet' };
+    saveState({ ...loadState(), sessions: { a: session } });
     expect(JSON.parse(storage.items.get('hebrew-flashcards:v1')!)).not.toHaveProperty('sessions');
-    expect(Object.keys(loadState().sessions).sort()).toEqual(['legacy-2026-12-01', 'legacy-2026-12-02']);
+    expect(loadState().sessions).toEqual({ a: session });
   });
 
-  it('still loads with garbage where the log or the old streak should be', () => {
-    storage.setItem('hebrew-flashcards:v1', JSON.stringify({ progress: {}, streak: 'yesterday' }));
+  it('still loads with a streak saved before the session log, and stops saving it', () => {
+    storage.setItem('hebrew-flashcards:v1', JSON.stringify({ lessons: { bet: { completedAt: 1 } }, streak: { start: '2026-12-01', last: '2026-12-02' } }));
+    const state = loadState();
+    expect(state.lessons).toEqual({ bet: { completedAt: 1 } });
+    expect(state.sessions).toEqual({});
+    saveState(state);
+    expect(JSON.parse(storage.items.get('hebrew-flashcards:v1')!)).not.toHaveProperty('streak');
+  });
+
+  it('still loads with garbage where the log should be', () => {
+    storage.setItem('hebrew-flashcards:v1', JSON.stringify({ progress: {} }));
     storage.setItem('hebrew-flashcards:sessions', '{not json');
     expect(loadState().sessions).toEqual({});
     storage.setItem('hebrew-flashcards:sessions', JSON.stringify({ a: { id: 'a' }, b: 7 }));

@@ -11,7 +11,7 @@ import { lessonsIn, buildCourse } from '../engine/lessons';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
 import { vocabNext } from './next';
-import { clock, collect, companyFor, dueWords, EMPTY, EMPTY_DEV, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, needsTranslit, parseVocabDev, readingFor, READS_AFTER, reviewed, STICKY, toLearn, verseToday, WAIT_DAYS, whenDue, type VocabState } from './store';
+import { clock, collect, companyFor, dueWords, EMPTY, EMPTY_DEV, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, loadVocabDev, needsTranslit, parseVocabDev, readingFor, READS_AFTER, reviewed, STICKY, toLearn, verseToday, WAIT_DAYS, whenDue, type VocabState } from './store';
 import { parseVocabProgress } from '../engine/storage';
 import { readingItem } from './ReadWord';
 import { joinedRuns } from './translit';
@@ -537,5 +537,21 @@ describe('vocab: verse days', () => {
     const one = finishVerse(EMPTY, 1, day(1));
     expect(verseToday({ ...one, daysAhead: 1 }, day(1))).toEqual({ day: 2, done: false });
     expect(finishVerse({ ...one, daysAhead: 1 }, 2, day(1)).verseDays['2'].on).toBe('2026-12-02');
+  });
+
+  it("leaves the live site on the real clock and the learner's real progress, whatever the dev tools saved", async () => {
+    const getItem = () => JSON.stringify({ daysAhead: 3, hoursAhead: 2, stage: 'reads' });
+    vi.stubGlobal('localStorage', { getItem, setItem: () => {}, removeItem: () => {} });
+    try {
+      expect(loadVocabDev()).toEqual({ daysAhead: 3, hoursAhead: 2, stage: 'reads' });
+      vi.stubEnv('DEV', false);
+      vi.resetModules();
+      const live = await import('./store');
+      expect(live.loadVocabDev()).toEqual(EMPTY_DEV);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    }
   });
 });

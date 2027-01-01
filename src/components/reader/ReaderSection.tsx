@@ -14,7 +14,7 @@ import { sayVerse } from '../../audio/verseTimes';
 import { ui } from '../../copy/content';
 import { Markdown } from '../../copy/Markdown';
 import { isPrepared, nextRound, rangeRef, roundVerses, sectionProgress, verseAt, type BibleBook, type BibleSection } from '../../engine/bibleReader';
-import { MAQAF, type PhraseVerse } from '../../engine/phraseReading';
+import { MAQAF, verseText, type PhraseVerse } from '../../engine/phraseReading';
 import { isTapHintOff, turnOffTapHint } from '../../engine/readerNews';
 import { Link } from '../../router/router';
 import { bookRef, ReaderAlert, ReaderBar, ReaderFoot, readsText, say, sectionTitle, verseCount } from './parts';
@@ -42,7 +42,8 @@ export function ReaderSection({
   const ready = isPrepared(book, section, reader.bank);
   const indices = Array.from({ length: section.length }, (_, i) => section.from + i);
   const verses = ready ? roundVerses(book, indices, reader.bank) : null;
-  const canPlay = !!verses?.every((v) => v.verse.words.some((w) => speaker.canPlay(w.item.word)));
+  // A verse with no recording of its own is said a word at a time, so every one of its words has to have one (or the device a Hebrew voice).
+  const canPlay = !!verses?.every((v) => speaker.hasFile(verseText(v.verse)) || v.verse.words.every((w) => speaker.canPlay(w.item.word)));
   const reads = reader.readsOf(book);
   const progress = sectionProgress(section, reads);
   /** How many times each of its verses has been read. */

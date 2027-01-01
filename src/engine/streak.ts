@@ -221,19 +221,3 @@ export function streakEvent(before: StreakState, after: StreakState, firstEver: 
   }
   return after.level > before.level ? 'raised' : null;
 }
-
-/** The streak as it was stored before the session log: one run of days. Only read, to convert it (see legacySessions). */
-export interface StreakRecord {
-  /** The first day of the run. */
-  start: string;
-  /** The last day practiced. */
-  last: string;
-}
-
-/** A stored record (local or from the cloud), or null if it is missing or malformed. */
-export function parseStreak(v: unknown): StreakRecord | null {
-  const s = v as Partial<StreakRecord> | null | undefined;
-  if (!isDay(s?.start) || !isDay(s.last) || s.start > s.last) return null;
-  if (Number.isNaN(daysBetween(s.start, s.last))) return null;
-  return { start: s.start, last: s.last };
-}

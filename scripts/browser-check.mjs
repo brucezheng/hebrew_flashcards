@@ -635,6 +635,14 @@ await light.close();
   await p4.goto(new URL('/lessons', APP).href);
   await p4.locator('.course').waitFor();
   check(true, 'once day 1 is done, the app opens where it was asked to');
+  const dot = p4.getByTestId('new-word-dot');
+  check(await dot.isVisible(), 'a word was collected: the Vocab tab has a dot, still there after a reload');
+  await p4.locator('.section-link', { hasText: 'Vocab' }).click();
+  await p4.getByTestId('vocab-home').waitFor();
+  check((await dot.count()) === 0, 'no dot once the Vocab tab is open');
+  await p4.goto(new URL('/lessons', APP).href);
+  await p4.locator('.course').waitFor();
+  check((await dot.count()) === 0, 'and none after leaving it');
   await fresh.close();
 }
 

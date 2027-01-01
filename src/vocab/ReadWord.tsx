@@ -66,7 +66,7 @@ interface Props {
   onDone: (right: boolean) => void;
 }
 
-/** Esc leaves from anywhere in the prototype (VocabApp), so the box has nothing of its own to do for it. */
+/** Esc leaves from anywhere in the app (App.tsx), so the box has nothing of its own to do for it. */
 const leave = () => {};
 
 export function ReadWord({ word, how, autoPlay, onDone }: Props) {

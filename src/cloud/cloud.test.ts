@@ -3,6 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyState, type SavedState } from '../engine/storage';
+import { dayKey, shiftDay } from '../engine/streak';
 import { mergeRemote } from '../engine/sync';
 
 type AuthUser = { uid: string; displayName: string | null; email: string | null };
@@ -22,6 +23,8 @@ const fake = vi.hoisted(() => {
     sessionsHeld: false,
     /** While set, Firebase can't sign out. */
     stuck: false,
+    /** Every page's snapshot listeners, by path. */
+    listeners: [] as { path: string; next: () => void }[],
   };
   /** Deep merge, as setDoc with merge: true does. */
   const merge = (into: Record<string, unknown>, data: Record<string, unknown>) => {
@@ -40,9 +43,15 @@ const fake = vi.hoisted(() => {
     const queued = state.queued.filter((w) => w.path === path);
     const doc = state.docs.get(path);
     const data = queued.length > 0 ? queued.reduce((d, w) => merge(d, w.data), { ...doc }) : doc;
-    return { data: () => data, metadata: { hasPendingWrites: queued.length > 0, fromCache: state.offline }, forEach: () => {} };
+    // The documents in a collection (the session log's months).
+    const forEach = (cb: (d: { id: string; data: () => unknown }) => void) => {
+      for (const [p, d] of state.docs) if (p.startsWith(`${path}/`)) cb({ id: p.slice(path.length + 1), data: () => d });
+    };
+    return { data: () => data, metadata: { hasPendingWrites: queued.length > 0, fromCache: state.offline }, forEach };
   };
-  return { state, snapshot, merge, DELETE };
+  /** As when the document at `path` changes from somewhere else: every listener gets it again. */
+  const emit = (path: string) => state.listeners.filter((l) => l.path === path).forEach((l) => l.next());
+  return { state, snapshot, merge, emit, DELETE };
 });
 
 vi.mock('firebase/app', () => ({ initializeApp: () => ({}) }));
@@ -78,7 +87,9 @@ vi.mock('firebase/firestore', () => ({
   onSnapshot: (path: string, ...rest: unknown[]) => {
     const next = rest.find((r) => typeof r === 'function') as (snap: unknown) => void;
     let listening = !(fake.state.sessionsHeld && path.endsWith('/sessions'));
-    queueMicrotask(() => listening && next(fake.snapshot(path)));
+    const send = () => listening && next(fake.snapshot(path));
+    fake.state.listeners.push({ path, next: send });
+    queueMicrotask(send);
     return () => void (listening = false);
   },
   setDoc: (path: string, data: Record<string, unknown>) => {
@@ -169,7 +180,7 @@ describe('signing out', () => {
     vi.stubEnv('VITE_FIREBASE_APP_ID', 'a');
     storage = fakeStorage();
     Object.assign(globalThis, { localStorage: storage, document: { addEventListener: () => {}, visibilityState: 'visible' } });
-    Object.assign(fake.state, { onAuth: [], currentUser: null, offline: false, queued: [], sessionsHeld: false, stuck: false, docs: new Map() });
+    Object.assign(fake.state, { onAuth: [], currentUser: null, offline: false, queued: [], sessionsHeld: false, stuck: false, listeners: [], docs: new Map() });
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -248,6 +259,49 @@ describe('signing out', () => {
     expect(local.vocab).toEqual(vocab);
   });
 
+  it('saves when the streak reminder is due along with a finished session, and only then', async () => {
+    const at = Date.now();
+    const day = dayKey(at);
+    const cloud = await startCloud(alice, finished('welcome'));
+    expect(fake.state.docs.get('users/alice')).not.toHaveProperty('streakReminder');
+    local = { ...local, sessions: { s1: { id: 's1', day, at, kind: 'lesson', lessonId: 'welcome' } } };
+    cloud.retry();
+    await settle();
+    // One lesson is a weak fire, so it's down to embers tomorrow.
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ lessons: { welcome: { completedAt: 1 } }, streakReminder: { day: shiftDay(day, 1) } });
+  });
+
+  it('counts sessions that have only just arrived from the account in the streak reminder', async () => {
+    const at = Date.now();
+    const day = dayKey(at);
+    const session = (id: string) => ({ id, day, at, kind: 'round' as const, lessonId: 'x' });
+    // Two rounds on the laptop. The app's state only takes them in when it next renders, after the push.
+    fake.state.docs.set(`users/alice/sessions/${day.slice(0, 7)}`, { a: session('a'), b: session('b') });
+    fake.state.currentUser = alice;
+    const { Cloud } = await import('./cloud');
+    const start = { ...emptyState(), sessions: { c: session('c') } };
+    await new Cloud().start({ getLocal: () => start, applyRemote: () => {}, replaceLocal: () => {} });
+    await settle();
+    // Three rounds between them: steady, so embers in two days, not one.
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ streakReminder: { day: shiftDay(day, 2) } });
+  });
+
+  it('puts right an older streak reminder another device wrote over a newer one, but leaves a later one', async () => {
+    const at = Date.now();
+    const day = dayKey(at);
+    const sessions = { s1: { id: 's1', day, at, kind: 'lesson' as const, lessonId: 'welcome' } };
+    fake.state.docs.set(`users/alice/sessions/${day.slice(0, 7)}`, sessions);
+    fake.state.docs.set('users/alice', { streakReminder: { day, at: 1 } });
+    const cloud = await startCloud(alice, { ...emptyState(), sessions });
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ streakReminder: { day: shiftDay(day, 1) } });
+    // The same day at another time is a device in another time zone: not fought over.
+    const theirs = { day: shiftDay(day, 1), at: 2 };
+    await cloud.signOut();
+    fake.state.docs.set('users/alice', { streakReminder: theirs });
+    await signIn(alice);
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ streakReminder: theirs });
+  });
+
   it("takes Vocab out of the account for the dev tools' Start over", async () => {
     const vocab = { words: {}, collected: { elohim: { at: 1 } }, verseDays: {} };
     const cloud = await startCloud(alice, { ...emptyState(), vocab, lessons: { welcome: { completedAt: 1 } } });
@@ -257,6 +311,25 @@ describe('signing out', () => {
     await new Promise((r) => setTimeout(r, 900));
     expect(fake.state.docs.get('users/alice')?.vocab).toBeUndefined();
     expect(fake.state.docs.get('users/alice')?.lessons).toEqual({ welcome: { completedAt: 1 } });
+  });
+
+  it('deletes the streak stored before the session log from the account, and leaves the rest', async () => {
+    fake.state.docs.set('users/alice', { lessons: { welcome: { completedAt: 1 } }, streak: { start: '2026-12-01', last: '2026-12-02' } });
+    await startCloud(alice);
+    expect(fake.state.docs.get('users/alice')).toEqual({ lessons: { welcome: { completedAt: 1 } } });
+    expect(local.lessons).toEqual({ welcome: { completedAt: 1 } });
+    expect(local.sessions).toEqual({});
+  });
+
+  it("deletes it once only, so a tab on an older version that writes it back doesn't have the two writing in turn", async () => {
+    const streak = { start: '2026-12-01', last: '2026-12-02' };
+    fake.state.docs.set('users/alice', { streak });
+    await startCloud(alice);
+    expect(fake.state.docs.get('users/alice')).toEqual({});
+    fake.state.docs.set('users/alice', { streak });
+    fake.emit('users/alice');
+    await settle();
+    expect(fake.state.docs.get('users/alice')).toEqual({ streak });
   });
 
   it("doesn't start Vocab over before the account has loaded, as it would only come back", async () => {

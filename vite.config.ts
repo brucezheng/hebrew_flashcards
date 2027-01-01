@@ -10,7 +10,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
     // The copy loader lists src/content/ with import.meta.glob. A cached transform
     // of it would miss newly added files, so don't cache transforms across runs.
     fsModuleCache: false,
