@@ -2,9 +2,8 @@
 // unavailable (private mode, blocked site data) and the app must still work.
 
 import { parseReads, type ReaderReads } from './bibleReader';
-import { legacySessions, mergeSessions, parseSessions, type SessionLog } from './sessions';
+import { parseSessions, type SessionLog } from './sessions';
 import type { CardState, Progress } from './srs';
-import { parseStreak } from './streak';
 import type { ReadingTotals } from './words';
 
 const KEY = 'hebrew-flashcards:v1';
@@ -154,8 +153,7 @@ function parseState(raw: string | null, sessionsRaw: string | null): SavedState 
         onboarding: parsed.onboarding ?? null,
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         settingsUpdatedAt: parsed.settingsUpdatedAt ?? 0,
-        // A streak saved before the session log becomes sessions (see legacySessions).
-        sessions: mergeSessions(sessions, legacySessions(parseStreak((parsed as { streak?: unknown }).streak))),
+        sessions,
         vocab: parseVocabProgress(parsed.vocab),
       };
     }

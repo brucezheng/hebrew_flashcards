@@ -4,7 +4,7 @@
 import type { Copy } from '../engine/types';
 import { parseCopyDoc, type CopyDoc } from './format';
 
-// Not Vocab's copy: production builds leave Vocab out until it launches (src/vocab/copy.ts).
+// Not Vocab's copy, which loads with Vocab rather than with the app (src/vocab/copy.ts).
 const raw = import.meta.glob<string>(['../content/**/*.md', '!../content/vocab/**'], { query: '?raw', import: 'default', eager: true });
 
 const docs = new Map<string, CopyDoc>(
@@ -70,6 +70,7 @@ export const UI_KEYS = [
   'settings.speech-log-copied',
   'nav.lessons',
   'nav.vocab',
+  'nav.vocab-new',
   'title.vocab',
   'nav.practice',
   'title.practice',

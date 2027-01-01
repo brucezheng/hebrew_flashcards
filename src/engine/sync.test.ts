@@ -22,27 +22,20 @@ describe('session sync', () => {
     expect(mergeRemote(local, { sessions: { a: s('a', '2026-12-01') } })).toBe(local);
   });
 
-  it('turns an old remote streak into sessions, once', () => {
-    const merged = mergeRemote(local, { streak: { start: '2026-11-30', last: '2026-12-01' } });
-    expect(Object.keys(merged.sessions).sort()).toEqual(['a', 'legacy-2026-11-30', 'legacy-2026-12-01']);
-    expect(mergeRemote(merged, { streak: { start: '2026-11-30', last: '2026-12-01' } })).toBe(merged);
-  });
-
   it('pushes sessions the remote log lacks by month, and nothing before the remote log has loaded', () => {
     expect(sessionChanges(local, { sessions: {} })).toEqual({ '2026-12': local.sessions });
     expect(sessionChanges(local, { sessions: { ...local.sessions } })).toBeNull();
     expect(sessionChanges(local, {})).toBeNull();
   });
 
-  it('never writes the old streak field', () => {
+  it('leaves the session log out of the user document', () => {
     expect(localChanges(local, {})).toBeNull();
   });
 
-  it('drops a malformed old streak', () => {
-    const run = { start: '2026-12-01', last: '2026-12-03' };
-    expect(parseRemote({ streak: run }).streak).toEqual(run);
-    expect(parseRemote({ streak: { start: 'yesterday', last: '2026-12-03' } }).streak).toBeUndefined();
-    expect(parseRemote({ streak: { start: '2026-12-05', last: '2026-12-03' } }).streak).toBeUndefined();
+  it('ignores a streak stored before the session log', () => {
+    const remote = parseRemote({ streak: { start: '2026-11-30', last: '2026-12-01' } });
+    expect(remote).toEqual({});
+    expect(mergeRemote(local, remote)).toBe(local);
   });
 });
 

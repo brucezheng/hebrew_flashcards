@@ -18,7 +18,7 @@
 import { nextLesson, unlockedPractices, type Lesson } from './lessons';
 import { phraseRound, versesRead, type PhraseVerse } from './phraseReading';
 
-/** Something to do in Vocab, as its card says it. Vocab writes these itself (src/vocab/next.ts), so the app without Vocab has none of its words. */
+/** Something to do in Vocab, as its card says it. Vocab writes these itself (src/vocab/next.ts), so the app's first load has none of its words. */
 export interface VocabCard {
   /** Where it is, after /vocab/. */
   screen: string;

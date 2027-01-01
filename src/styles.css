@@ -375,6 +375,23 @@ td .markdown {
   color: var(--accent);
 }
 
+/* Something new in a section: the Bible reader in Practice, or a word in Vocab. */
+.section-link:has(.tab-dot) {
+  position: relative;
+}
+
+/* Ringed in the page's colour, so it's clear of the icon. A whole number of pixels, or it rounds to an oval. */
+.tab-dot {
+  position: absolute;
+  top: calc(50% - 0.95rem);
+  right: 0.3rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
 /* The streak and the gear, on the right. */
 .top-actions {
   display: flex;
@@ -579,6 +596,15 @@ button.settings-button {
 
 .signin .small {
   margin-top: 0.25rem;
+}
+
+/* The same splash behind day 1's verse (App.tsx), under it (.votd) and over the app's top bar. */
+.day-one-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  overflow: hidden;
+  background: var(--bg);
 }
 
 /* After "Not you?" on day 1's Start screen: the account they signed out of. */

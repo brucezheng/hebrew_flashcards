@@ -2,7 +2,7 @@
 
 ## Video description
 
-Discover the Hebrew meaning of `tov`, a word used to describe God's beautiful, thriving harmony among plants, trees, and animals that reflects what is morally good in the world.
+What does God mean when he looks at the world and calls it `tov` "good"? A short look at the word, from Genesis 1 on.
 
 ## Video credit
 

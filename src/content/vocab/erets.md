@@ -2,7 +2,7 @@
 
 ## Video description
 
-`erets`, the Hebrew word for land or earth, appears throughout the Bible as the realm that exists between the heavens above and the chaotic waters below.
+`erets` is the land under your feet, and the whole earth too. A short look at where it fits in the world as the Bible pictures it.
 
 ## Video credit
 
