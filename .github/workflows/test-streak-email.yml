@@ -14,6 +14,9 @@ on:
         description: Days in the made-up streak
         type: string
         default: "12"
+      name:
+        description: Name for the subject (blank to see it without one)
+        type: string
 
 permissions:
   contents: read
