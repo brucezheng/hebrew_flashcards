@@ -619,6 +619,15 @@ function VerseComplete({ reference, word, stepped, streak, streakUp, whatsNext, 
   useEffect(() => {
     if (stepped && step !== 'streak') latest.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });
   }, [stepped, step]);
+  /**
+   * The way on takes the focus as each part comes in: Next, then What's next. The button pressed to get here is gone
+   * by then, and Tab would carry on from where it was, past the new part. Not from something they've gone to themselves.
+   */
+  const wayOn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!stepped || document.activeElement !== document.body) return;
+    (step === 'next' ? latest : wayOn).current?.focus({ preventScroll: true });
+  }, [stepped, step]);
   const forward = () => {
     if (step === 'streak' && word) setStep('word');
     else if (step !== 'next') {
@@ -644,7 +653,15 @@ function VerseComplete({ reference, word, stepped, streak, streakUp, whatsNext, 
     return () => window.removeEventListener('keydown', onKey);
   });
   const nextButton = (
-    <button type="button" className="primary votd-next votd-part-next" data-testid="votd-step-next" onClick={forward}>
+    <button
+      ref={wayOn}
+      type="button"
+      className="primary votd-next votd-part-next"
+      data-testid="votd-step-next"
+      onClick={forward}
+      // Enter held down (from Continue, say) doesn't press it as it takes the focus, and each Next after it.
+      onKeyDown={(e) => e.repeat && e.key === 'Enter' && e.preventDefault()}
+    >
       {copy('next')} <kbd>→</kbd>
     </button>
   );
@@ -663,7 +680,7 @@ function VerseComplete({ reference, word, stepped, streak, streakUp, whatsNext, 
       )}
       {step === 'streak' && nextButton}
       {step === 'next' && (
-        <div className="votd-part" data-testid="votd-whats-next" ref={latest}>
+        <div className="votd-part" data-testid="votd-whats-next" ref={latest} tabIndex={-1}>
           {whatsNext({ now: true })}
         </div>
       )}
