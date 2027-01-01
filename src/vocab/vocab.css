@@ -441,9 +441,15 @@
 
 /* ---------- Home ---------- */
 
-/* The words ready to learn, over the learner's own. */
+/* Ready to learn, and Your words. */
+.vocab-home-title {
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+}
+
+/* The words ready to learn, other than the next one, over the learner's own. */
 .vocab-ready-words {
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
 }
 
 .vocab-ready {
