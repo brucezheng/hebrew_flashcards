@@ -930,7 +930,7 @@ function useLine(line: RefObject<HTMLOListElement | null>, phrase: Phrase | null
 
   useLayoutEffect(() => {
     const el = line.current;
-    // The room there is: its box's, which doesn't change with how the line is laid out.
+    // The room there is: its box's (roomIn), which doesn't change with how the line is laid out.
     const around = el?.parentElement;
     if (!el || !around || !phrase) return;
     const fit = () => {
@@ -955,15 +955,19 @@ function useLine(line: RefObject<HTMLOListElement | null>, phrase: Phrase | null
       if (hebrew.length === 0 || !reading || !context) return;
       const under = getComputedStyle(reading);
       context.font = `700 ${under.fontSize} ${under.fontFamily}`;
+      // A word that sits back on a moving line is drawn smaller, and the line itself is as it zooms out: its Hebrew is measured as it's laid out, not as it's drawn.
+      const drawn = scaleOf(el);
       const widths = hebrew.map((he, i) => {
         const box = getComputedStyle(he.parentElement!);
         const around = parseFloat(box.paddingLeft) + parseFloat(box.paddingRight);
         const reads = Math.max(context.measureText(phrase.words[i].item.translit).width + GLASS_PX, context.measureText(typed[i] ?? '').width);
-        return { hebrew: he.getBoundingClientRect().width, least: Math.max(reads, parseFloat(box.minWidth) - around), around };
+        const word = he.closest<HTMLElement>('.phrase-word');
+        const width = he.getBoundingClientRect().width / (drawn * (word ? scaleOf(word) : 1));
+        return { hebrew: width, least: Math.max(reads, parseFloat(box.minWidth) - around), around };
       });
       const style = getComputedStyle(el);
       // A pixel to spare, so rounding doesn't push it over. How small it may get is the stylesheet's to say (a phone keeps it bigger).
-      const fitted = lineFit(widths, around.clientWidth - 1, parseFloat(style.columnGap) || 0, parseFloat(style.getPropertyValue('--line-least')) || MIN_SCALE);
+      const fitted = lineFit(widths, roomIn(around) - 1, parseFloat(style.columnGap) || 0, parseFloat(style.getPropertyValue('--line-least')) || MIN_SCALE);
       // Checked, with no keyboard in the way: a line too long for a row is all there at once, smaller and on as many rows as it takes.
       const all = done && fitted.pans;
       const scale = all ? MIN_SCALE : fitted.scale;
@@ -981,13 +985,13 @@ function useLine(line: RefObject<HTMLOListElement | null>, phrase: Phrase | null
     };
     // Only while it's loading: once it's there, a word typed mustn't put the line in place again and cut its slide short.
     if (document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(again);
-    let width = around.clientWidth;
+    let width = roomIn(around);
     const observer =
       typeof ResizeObserver === 'undefined'
         ? undefined
         : new ResizeObserver(() => {
-            if (around.clientWidth === width) return;
-            width = around.clientWidth;
+            if (roomIn(around) === width) return;
+            width = roomIn(around);
             again();
           });
     observer?.observe(around);
@@ -1105,6 +1109,22 @@ const ZOOM_MS = 520;
 function easeOutBack(t: number): number {
   const c = 1.2;
   return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
+}
+
+/**
+ * The room a box has for what's in it, in pixels: its width without its padding. The line's box has padding only
+ * while the checked verse is wrapped in it (styles.css), which mustn't count as more room to fit the line in.
+ */
+function roomIn(box: HTMLElement): number {
+  const style = getComputedStyle(box);
+  return box.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+}
+
+/** How much wider or narrower than its layout an element is drawn, by its own transform (1 with none), as it is right now, mid-transition too. */
+function scaleOf(el: Element): number {
+  const transform = getComputedStyle(el).transform;
+  if (!transform || transform === 'none' || typeof DOMMatrixReadOnly === 'undefined') return 1;
+  return Math.abs(new DOMMatrixReadOnly(transform).a) || 1;
 }
 
 /** Whether the reader asked for less motion. */
