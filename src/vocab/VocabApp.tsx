@@ -86,6 +86,8 @@ interface VocabAppProps {
   vocab: VocabProgress;
   /** Changes them (saved and synced with the rest of their progress). */
   setVocab: (update: (vocab: VocabProgress) => VocabProgress) => void;
+  /** A word was just collected, at this time (its record's `at`): the tab wears a dot until it's opened. */
+  onCollected: (at: number) => void;
   /** The learner's own settings and lessons done, read only. */
   settings: Settings;
   lessons: Record<string, unknown>;
@@ -103,7 +105,7 @@ interface VocabAppProps {
   takeover?: { account?: { email: string; onSwitch: () => Promise<void> } };
 }
 
-export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, settings, lessons, onHeld, record, streak, whatsNext, onExit, takeover }: VocabAppProps) {
+export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, onCollected, settings, lessons, onHeld, record, streak, whatsNext, onExit, takeover }: VocabAppProps) {
   const [dev, setDev] = useState(loadVocabDev);
   useEffect(() => saveVocabDev(dev), [dev]);
   const devRef = useRef(dev);
@@ -151,6 +153,13 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, se
     setState((s) => (day.day === verseToday(s, Date.now()).day ? finishVerse(s, day.day, Date.now()) : s));
   };
 
+  /** The day's word is collected. One they already had (its day opened again) isn't new. */
+  const collectWord = () => {
+    const at = Date.now();
+    if (collect(state, day.word, at) !== state) onCollected(at);
+    setState((s) => collect(s, day.word, at));
+  };
+
   /** The words whose lesson's video has been watched to the end. Kept here, as a lesson's screen goes when another is shown. */
   const [watched, setWatched] = useState<readonly string[]>([]);
   const every = useEvery();
@@ -161,7 +170,7 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, se
   let shown: ReactNode;
   // Day 1 takes two plays for everyone. Days 2 and up take two until Full Sight Reading, then one.
   const plays = day.day === 1 || needsTranslit(state.stage, lessons) ? 2 : 1;
-  if (verseScreen !== undefined) shown = <VerseOfTheDay key={`${visit} ${day.day} ${plays}`} day={day} plays={plays} locked={!!takeover && day.day === 1} account={takeover?.account} onCollect={() => setState((s) => collect(s, day.word, Date.now()))} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
+  if (verseScreen !== undefined) shown = <VerseOfTheDay key={`${visit} ${day.day} ${plays}`} day={day} plays={plays} locked={!!takeover && day.day === 1} account={takeover?.account} onCollect={collectWord} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
   else if (inLesson)
     shown = (
       <WordLessonScreen
