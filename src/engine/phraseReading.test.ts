@@ -17,7 +17,6 @@ import {
   checkPhrase,
   englishOf,
   englishOwners,
-  finishedVerse,
   isPhraseRoundOver,
   isRightOnLine,
   MAQAF,
@@ -27,7 +26,9 @@ import {
   phraseBankWords,
   phraseRound,
   versesRead,
+  partOf,
   startPhrasePractice,
+  takeWords,
   type Phrase,
   verseText,
   wordLine,
@@ -184,10 +185,13 @@ describe('phraseRound', () => {
     expect(Array.from({ length: 2 }, (_, r) => phraseRound(fakeBank(3), r).length)).toEqual([3, 3]);
   });
 
-  it('reads a phrase at a time in every round, in the order of the text', () => {
+  it('reads a verse at a time in every round, in the order of the text, its phrases the parts of the line', () => {
     const lines = (round: number) => startPhrasePractice(phraseRound(bank, round)).phrases;
-    for (let round = 0; round <= 16; round++) expect(lines(round).every((p) => p.level === 'phrase'), String(round)).toBe(true);
-    expect(lines(0).map((p) => p.id)).toEqual(bank.slice(0, 2).flatMap((v) => v.phrases.map((p) => p.id)));
+    for (let round = 0; round <= 16; round++) expect(lines(round).every((p) => p.level === 'verse'), String(round)).toBe(true);
+    expect(lines(0).map((p) => p.id)).toEqual(bank.slice(0, 2).map((v) => v.ref));
+    expect(lines(0)[1].parts.map((part) => part.phrase.id)).toEqual(bank[1].phrases.map((p) => p.id));
+    // Which phrase a word of the verse is in: Genesis 1:2's are 4, 4, 3 and 3 words.
+    expect([0, 3, 4, 7, 8, 13].map((w) => partOf(lines(0)[1], w))).toEqual([0, 0, 1, 1, 2, 3]);
   });
 
   it('starts from the first verse when the round count isn’t one', () => {
@@ -288,29 +292,29 @@ describe('answerPhrase', () => {
     const after = answerPhrase(start, all(lines[0]), 4000);
     expect(after.answered).toBe(1);
     expect(after.phrases).toHaveLength(lines.length);
-    expect(after.reading).toEqual({ words: 3, letters: lines[0].words.reduce((n, w) => n + w.item.letters.length, 0), ms: 4000 });
+    expect(after.reading).toEqual({ words: 7, letters: lines[0].words.reduce((n, w) => n + w.item.letters.length, 0), ms: 4000 });
   });
 
-  it('brings a missed word back on its own at the end of its verse, and counts the reading all the same', () => {
+  it('brings a missed word back on its own straight after its verse, and counts the reading all the same', () => {
     const start = startPhrasePractice([verse('1:2'), verse('1:3')]);
     const lines = start.phrases;
     const after = answerPhrase(start, missing(lines[0], 1), 4000);
     expect(after.phrases).toHaveLength(lines.length + 1);
-    // 1:2 has four phrases: the word comes after them, before 1:3.
-    const back = after.phrases[4];
+    // The word comes after its verse, before 1:3, as a word of the phrase it's in.
+    const back = after.phrases[1];
     expect(back.level).toBe('word');
+    expect(back.id).toBe('Genesis 1:2 a1 w2');
     expect(back.ref).toBe('Genesis 1:2');
     expect(back.words.map((w) => w.item.word)).toEqual([lines[0].words[1].item.word]);
     expect(back.english).toEqual([{ text: englishOf(lines[0], 1), word: 0 }]);
-    expect(after.again[4]).toBe(true);
-    expect(after.phrases[5].ref).toBe('Genesis 1:3');
+    expect(after.again[1]).toBe(true);
+    expect(after.phrases[2].ref).toBe('Genesis 1:3');
     expect(after.reading.words).toBe(lines[0].words.length);
   });
 
   it('brings back each missed word, in the order of the text, and only those', () => {
     const second = verse('1:2'); // four phrases
-    // A whole verse as one line: nothing asks for one now, but a line can still be made of more than one phrase.
-    const start = { ...startPhrasePractice([second]), phrases: [second.verse], again: [false] };
+    const start = startPhrasePractice([second]);
     // A word of its second phrase, and one of its fourth.
     const right = second.verse.words.map((_, i) => i !== second.verse.parts[1].at && i !== second.verse.parts[3].at + 1);
     const practice = answerPhrase(start, right, 1000);
@@ -329,13 +333,12 @@ describe('answerPhrase', () => {
   it('adds nothing to the reading for a word that came back, and brings it back again if it’s missed again', () => {
     const start = startPhrasePractice([verse('1:1')]);
     let practice = answerPhrase(start, missing(start.phrases[0], 0), 1000);
-    practice = answerPhrase(practice, all(start.phrases[1]), 1000);
     const read = practice.reading;
-    expect(ids(practice.phrases)).toEqual(['1:1 a1', '1:1 b1', '1:1 a1 w1']);
+    expect(ids(practice.phrases)).toEqual(['1:1', '1:1 a1 w1']);
     practice = answerPhrase(practice, [false], 1000);
     expect(practice.reading).toEqual(read);
     expect(isPhraseRoundOver(practice)).toBe(false);
-    expect(ids(practice.phrases)).toEqual(['1:1 a1', '1:1 b1', '1:1 a1 w1', '1:1 a1 w1']);
+    expect(ids(practice.phrases)).toEqual(['1:1', '1:1 a1 w1', '1:1 a1 w1']);
     practice = answerPhrase(practice, [true], 1000);
     expect(isPhraseRoundOver(practice)).toBe(true);
   });
@@ -343,7 +346,7 @@ describe('answerPhrase', () => {
   it('doesn’t add a word that’s already waiting', () => {
     const start = startPhrasePractice([verse('1:2')]);
     const lines = start.phrases;
-    const waiting = { ...start, phrases: [...lines, wordLine(lines[0], 0)], again: [...start.again, true] };
+    const waiting = { ...start, phrases: [...lines, wordLine(lines[0].parts[0].phrase, 0)], again: [...start.again, true] };
     const practice = answerPhrase(waiting, missing(lines[0], 0), 1000);
     expect(practice.phrases.map((p) => p.id)).toEqual(waiting.phrases.map((p) => p.id));
   });
@@ -351,43 +354,51 @@ describe('answerPhrase', () => {
   it('counts a line’s reading for only so long', () => {
     const start = startPhrasePractice(phraseRound(bank, 0));
     const after = answerPhrase(start, all(start.phrases[0]), 10 * 60 * 60 * 1000);
-    expect(after.reading.ms).toBe(MAX_READING_MS * 3);
+    expect(after.reading.ms).toBe(MAX_READING_MS * 7);
   });
 });
 
-describe('finishedVerse', () => {
-  const all = (phrase: Phrase) => phrase.words.map(() => true);
-  const read = (practice: ReturnType<typeof startPhrasePractice>, right = all(practice.phrases[practice.answered])) => answerPhrase(practice, right, 1000);
+describe('takeWords', () => {
+  // בְּרֵאשִׁית בָּרָא אֱלֹהִים: three words.
+  const line = verse('1:1').phrases[0];
+  const none = { check: false, slips: () => false };
 
-  it('is the verse whose last line was just read', () => {
-    let practice = startPhrasePractice(phraseRound(bank, 0));
-    expect(finishedVerse(practice)).toBeNull();
-    practice = read(practice);
-    expect(finishedVerse(practice)).toBeNull();
-    practice = read(practice);
-    expect(finishedVerse(practice)).toBe(verse('1:1'));
-    // On into Genesis 1:2: nothing finished until its last line.
-    practice = read(practice);
-    expect(finishedVerse(practice)).toBeNull();
+  it('takes a word a space came after, and leaves what’s still being typed in the box', () => {
+    expect(takeWords(line, [], ['bereshit'], '', none)).toEqual({ typed: ['bereshit'], taken: [0], box: '', sentBack: null, waits: false });
+    expect(takeWords(line, ['bereshit'], ['Bara'], 'el', none)).toEqual({ typed: ['bereshit', 'bara'], taken: [1], box: 'el', sentBack: null, waits: false });
   });
 
-  it('waits for a phrase of the verse that’s coming back', () => {
-    let practice = startPhrasePractice(phraseRound(bank, 0));
-    practice = read(practice);
-    // The verse's last phrase, with a word missed: it comes back, and the verse isn't done until it's read.
-    practice = read(
-      practice,
-      practice.phrases[1].words.map((_, i) => i !== 0),
-    );
-    expect(finishedVerse(practice)).toBeNull();
-    practice = read(practice);
-    expect(finishedVerse(practice)).toBe(verse('1:1'));
+  it('takes nothing for a space with no word before it, however many', () => {
+    expect(takeWords(line, ['bereshit'], [], '', none)).toEqual({ typed: ['bereshit'], taken: [], box: '', sentBack: null, waits: false });
+    expect(takeWords(line, ['bereshit'], ['', ''], '', none).typed).toEqual(['bereshit']);
   });
 
-  it('is the round’s last verse once the round is over', () => {
-    let practice = startPhrasePractice(phraseRound(bank, 1));
-    while (!isPhraseRoundOver(practice)) practice = read(practice);
-    expect(finishedVerse(practice)).toBe(verse('1:4'));
+  it('takes words typed or pasted together one after another', () => {
+    const all = takeWords(line, [], ['bereshit', 'bara'], 'elohim', none);
+    expect(all).toEqual({ typed: ['bereshit', 'bara'], taken: [0, 1], box: 'elohim', sentBack: null, waits: false });
+  });
+
+  it('never checks the line on a space: the last word waits in the box for Check', () => {
+    const spaced = takeWords(line, ['bereshit', 'bara'], ['elohim'], '', none);
+    expect(spaced).toEqual({ typed: ['bereshit', 'bara'], taken: [], box: 'elohim', sentBack: null, waits: true });
+    // Pasted with a space at its end, the same: the words before it go in, and it waits.
+    expect(takeWords(line, [], ['bereshit', 'bara', 'elohim'], '', none)).toEqual({ typed: ['bereshit', 'bara'], taken: [0, 1], box: 'elohim', sentBack: null, waits: true });
+    // A space in the middle of it is dropped, and the word stays whole.
+    expect(takeWords(line, ['bereshit', 'bara'], ['elo'], 'him', none).box).toBe('elohim');
+    const checked = takeWords(line, ['bereshit', 'bara'], ['elohim'], '', { ...none, check: true });
+    expect(checked).toEqual({ typed: ['bereshit', 'bara', 'elohim'], taken: [2], box: '', sentBack: null, waits: false });
+  });
+
+  it('takes a word that isn’t the last with Enter too, and stops when the line is full', () => {
+    expect(takeWords(line, [], ['bereshit'], '', { ...none, check: true }).typed).toEqual(['bereshit']);
+    const more = takeWords(line, ['bereshit', 'bara'], ['elohim', 'et'], '', { ...none, check: true });
+    expect(more.typed).toEqual(['bereshit', 'bara', 'elohim']);
+    expect(more.box).toBe('');
+  });
+
+  it('sends back a word that misread the task, and takes nothing after it', () => {
+    const slips = (_: unknown, word: string) => word === 'br';
+    expect(takeWords(line, [], ['bereshit', 'br', 'elohim'], '', { check: false, slips })).toEqual({ typed: ['bereshit'], taken: [0], box: 'br', sentBack: 1, waits: false });
   });
 });
 
