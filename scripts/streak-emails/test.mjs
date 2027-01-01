@@ -36,6 +36,13 @@ const addresses = to ? [to] : [...parseTesters(needed('STREAK_EMAIL_TESTERS'))];
 if (addresses.length === 0) fail('STREAK_EMAIL_TESTERS has no addresses in it.');
 const send = resendSender(needed('RESEND_API_KEY'), needed('STREAK_EMAIL_FROM'));
 const email = reminderEmail({ days, url: needed('APP_URL') });
-// One email each, so testers don't see each other's addresses.
-for (const address of addresses) await send(address, email).catch((e) => fail(`Couldn't send it: ${e.message}`));
-console.log(`Sent ${to ? 'to the address given' : `to the testers (${addresses.length})`}, with a ${days} day streak.`);
+let failed = 0;
+// One email each, so testers don't see each other's addresses, and one that fails doesn't stop the rest.
+for (const address of addresses) {
+  await send(address, email).catch((e) => {
+    failed++;
+    console.error(`Couldn't send one: ${e.message}`);
+  });
+}
+console.log(`Sent ${addresses.length - failed} of ${addresses.length} to ${to ? 'the address given' : 'the testers'}, with a ${days} day streak.`);
+if (failed > 0) process.exitCode = 1;
