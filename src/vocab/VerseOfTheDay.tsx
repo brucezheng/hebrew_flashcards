@@ -51,6 +51,7 @@ import { vocabCopy } from './copy';
 import { useTranslitShown } from './translit';
 import { dayVerse, sayLine, verseChoices, type DayVerse } from './dayVerse';
 import { LevelPlant, VocabCard, WordRow } from './VocabCard';
+import type { Level } from './store';
 import { wordById, type LearnedWord } from './words';
 
 const copy = (key: string) => vocabCopy('verse', key).text.trim();
@@ -97,6 +98,8 @@ interface Props {
   locked?: boolean;
   /** Signed in during the takeover: the account, and a way to switch it, under Start. Resolves once it has, or couldn't. */
   account?: { email: string; onSwitch: () => Promise<void> };
+  /** How well they know the day's word: 'new' unless they've learned it already, when it isn't called a new one. */
+  level?: Level;
   /** The right pick: collect the day's word, to learn later on the words page. */
   onCollect: () => void;
   onClose: () => void;
@@ -117,7 +120,7 @@ interface VerseEnd {
   onWhatsNext: () => void;
 }
 
-export function VerseOfTheDay({ day, plays = 2, locked = false, account, onCollect, onClose, onFinish, end }: Props) {
+export function VerseOfTheDay({ day, plays = 2, locked = false, account, level = 'new', onCollect, onClose, onFinish, end }: Props) {
   useSpeaker();
   const wasLocked = useRef(locked);
   if (locked) wasLocked.current = true;
@@ -410,7 +413,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
         onClick={openSheet}
       >
         <span className="votd-plus-icon" key={collected ? 'seeds' : 'plus'}>
-          {collected ? <LevelPlant level="new" /> : <PlusIcon />}
+          {collected ? <LevelPlant level={level} /> : <PlusIcon />}
         </span>
       </button>
     </>
@@ -576,9 +579,9 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
           <div className="votd-card-scrim" onClick={finish} />
           <div className="votd-card-box">
             <p className="votd-card-label">
-              <LevelPlant level="new" /> {copy('collected')}
+              <LevelPlant level={level} /> {copy(level === 'new' ? 'collected' : 'known')}
             </p>
-            {/* Medium: without a verse, as it has just had one. No level: it's only just collected, so there's nothing to say about how well it's known. */}
+            {/* Medium: without a verse, as it has just had one. No level: the label above has its plant. */}
             <VocabCard word={word} size="medium" />
             <button type="button" className="primary votd-card-go" data-testid="votd-card-go" disabled={!card} onClick={finish}>
               {copy('card-go')} <kbd>→</kbd>
@@ -593,7 +596,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
     <>
       {ending !== 'gone' && full}
       {/* Once the screen has faded, so the streak's count ticks up in plain sight. */}
-      {ending === 'gone' && <VerseComplete reference={line.ref} word={word} {...end} />}
+      {ending === 'gone' && <VerseComplete reference={line.ref} word={word} level={level} {...end} />}
     </>
   );
 }
@@ -614,7 +617,7 @@ type Step = 'streak' | 'word' | 'next';
  * What's next. Built up this way, the whole page is nothing new to take in the
  * day after, when it's all there.
  */
-function VerseComplete({ reference, word, stepped, streak, streakUp, whatsNext, onWhatsNext }: VerseEnd & { reference: string; word: LearnedWord | undefined }) {
+function VerseComplete({ reference, word, level, stepped, streak, streakUp, whatsNext, onWhatsNext }: VerseEnd & { reference: string; word: LearnedWord | undefined; level: Level }) {
   const [step, setStep] = useState<Step>(stepped ? 'streak' : 'next');
   /** What came in last, brought into view on a screen too short for it all. */
   const latest = useRef<HTMLDivElement>(null);
@@ -675,7 +678,7 @@ function VerseComplete({ reference, word, stepped, streak, streakUp, whatsNext, 
       {/* Next is in with the last part, so both are brought into view. */}
       {word && step !== 'streak' && (
         <div className="done-part votd-part" data-testid="votd-collected" ref={step === 'word' ? latest : undefined}>
-          <h3>{copy('collected-head')}</h3>
+          <h3>{copy(level === 'new' ? 'collected-head' : 'known')}</h3>
           <WordRow word={word} testId="votd-got" />
           {step === 'word' && nextButton}
         </div>
