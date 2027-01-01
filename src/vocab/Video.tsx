@@ -4,10 +4,8 @@
 // It plays in Mux's hosted player with the playback ID their own page uses. Their
 // terms (bibleproject.com/terms) allow embedding it free of charge, with a "clear
 // and prominent notice" close to it that names them as its author and owner and
-// links to their site, so that much always shows. They also ask for a prominent
-// note on anything made with AI from their materials, which this doesn't have, and
-// don't say whether their written description can be used: settle both before a
-// lesson like this goes on the live site.
+// links to their site, so that much always shows. They don't say whether their
+// written descriptions can be used, so the ones here are our own.
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Markdown } from '../copy/Markdown';
@@ -157,7 +155,7 @@ function About({ copy }: { copy: Copy }) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      e.stopPropagation(); // caught on the way down, before the prototype's Esc = leave
+      e.stopPropagation(); // caught on the way down, before the app's Esc = leave
       setOpen(false);
       button.current?.focus();
     };

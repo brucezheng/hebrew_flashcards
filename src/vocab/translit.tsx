@@ -1,4 +1,4 @@
-// Transliteration under the prototype's Hebrew words, until the learner can read
+// Transliteration under Vocab's Hebrew words, until the learner can read
 // without it: once they've done Full Sight Reading, it only shows in answers
 // (the word, or a miss next to it).
 

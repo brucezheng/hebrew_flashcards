@@ -14,5 +14,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "scripts/vite-copy-editor.ts"]
+  "include": ["vite.config.ts", "scripts/vite-copy-editor.ts", "scripts/streak-emails"]
 }

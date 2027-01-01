@@ -60,7 +60,7 @@ import { noteText, splitRules, SyllableRow } from './SyllableSplit';
 import { feedbackHead, TranslitAnswer } from './TranslitAnswer';
 import { FormsFigure, VowelCompare } from './VowelCompare';
 import { Switch } from './VowelMarks';
-import { DivineNameNote, FurtiveNote, LookAlikeWhy, SlipNote, VowelSlipNote } from './WordPractice';
+import { DivineNameNote, DivineNameSlip, FurtiveNote, LookAlikeWhy, SlipNote, VowelSlipNote } from './WordPractice';
 
 /** How to split a word, in the note for one typed in one piece: never the word being asked. */
 const EXAMPLES = [
@@ -285,7 +285,7 @@ const EXPLAINED = 2;
 /** The Hebrew read right but the task misread: why, so they try again; null to check it. */
 export function syllableSlip({ item, word, typed, full = false }: { item: WordItem; word: SplitWord | null; typed: string; full?: boolean }): ReactNode | null {
   // God's name read by its letters (`yehvah`): it's read as another word, which is knowing the custom.
-  if (isDivineNameSpelledOut(item, withoutHyphens(typed))) return <SlipNote copy="quiz.word-divine-name" testId="word-divine-name" />;
+  if (isDivineNameSpelledOut(item, withoutHyphens(typed))) return <DivineNameSlip item={item} />;
   if (!word) return null;
   if (!full && isUnsplit(item, word, withFullDoubles(word, typed))) {
     const example = EXAMPLES.find((e) => e.word !== item.word)!.text;

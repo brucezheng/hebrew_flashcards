@@ -23,6 +23,7 @@ import {
 } from './storage';
 import type { CardState } from './srs';
 import { mergeSessions, missingSessions, type SessionLog } from './sessions';
+import { parseReminder, type StreakReminder } from './reminder';
 import { parseReadingTotals } from './words';
 
 /**
@@ -45,6 +46,8 @@ export interface RemoteState {
   sessions?: SessionLog;
   /** Absent until something in Vocab has been synced. In changes to write, only the entries that changed. */
   vocab?: Partial<VocabProgress>;
+  /** When the learner's streak reminder is due. Written by pushNow in src/cloud/cloud.ts, and never merged into local state. */
+  streakReminder?: StreakReminder;
 }
 
 const cardStamp = (c: CardState) => c.updatedAt ?? 0;
@@ -221,5 +224,7 @@ export function parseRemote(data: unknown): RemoteState {
     out.settingsUpdatedAt = d.settingsUpdatedAt;
   }
   if (d.vocab !== undefined) out.vocab = parseVocabProgress(d.vocab);
+  const reminder = parseReminder(d.streakReminder);
+  if (reminder) out.streakReminder = reminder;
   return out;
 }

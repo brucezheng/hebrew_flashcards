@@ -3,7 +3,6 @@ import { resolveRoute, routePath, upTargets, type Known, type Route } from './ro
 
 const known: Known = {
   lessonPages: (id) => ({ welcome: 4, 'alphabet-1': 6, 'sight-reading-letters': 1 })[id],
-  vocab: true,
   // Genesis only, in two sections: 1-1 (chapter 1) and 2-4 (chapters 2 and 3).
   bible: (book, place) => {
     if (book !== 'genesis') return undefined;
@@ -109,15 +108,9 @@ describe('resolveRoute: addresses that name nothing real', () => {
     expect(at('/nowhere/at/all')).toEqual({ name: 'home' });
   });
 
-  it('sends Vocab home where there is no Vocab section (the live site, for now)', () => {
-    const live = (url: string) => resolveRoute(url, { ...known, vocab: false });
-    expect(live('/vocab')).toEqual({ name: 'home' });
-    expect(live('/vocab/elohim')).toEqual({ name: 'home' });
-    expect(routePath(at('/vocab/'))).toBe('/vocab');
-  });
-
   it('tidies trailing slashes and index.html', () => {
     expect(routePath(at('/practice/'))).toBe('/practice');
+    expect(routePath(at('/vocab/'))).toBe('/vocab');
     expect(routePath(at('/lessons/'))).toBe('/lessons');
     expect(routePath(at('/index.html'))).toBe('/');
     expect(routePath(at('/lessons/welcome/'))).toBe('/lessons/welcome');

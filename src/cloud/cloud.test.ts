@@ -3,6 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyState, type SavedState } from '../engine/storage';
+import { dayKey, shiftDay } from '../engine/streak';
 import { mergeRemote } from '../engine/sync';
 
 type AuthUser = { uid: string; displayName: string | null; email: string | null };
@@ -42,7 +43,11 @@ const fake = vi.hoisted(() => {
     const queued = state.queued.filter((w) => w.path === path);
     const doc = state.docs.get(path);
     const data = queued.length > 0 ? queued.reduce((d, w) => merge(d, w.data), { ...doc }) : doc;
-    return { data: () => data, metadata: { hasPendingWrites: queued.length > 0, fromCache: state.offline }, forEach: () => {} };
+    // The documents in a collection (the session log's months).
+    const forEach = (cb: (d: { id: string; data: () => unknown }) => void) => {
+      for (const [p, d] of state.docs) if (p.startsWith(`${path}/`)) cb({ id: p.slice(path.length + 1), data: () => d });
+    };
+    return { data: () => data, metadata: { hasPendingWrites: queued.length > 0, fromCache: state.offline }, forEach };
   };
   /** As when the document at `path` changes from somewhere else: every listener gets it again. */
   const emit = (path: string) => state.listeners.filter((l) => l.path === path).forEach((l) => l.next());
@@ -252,6 +257,49 @@ describe('signing out', () => {
     expect(local.vocab).toEqual({ words: {}, collected: {}, verseDays: {} });
     await signIn(alice);
     expect(local.vocab).toEqual(vocab);
+  });
+
+  it('saves when the streak reminder is due along with a finished session, and only then', async () => {
+    const at = Date.now();
+    const day = dayKey(at);
+    const cloud = await startCloud(alice, finished('welcome'));
+    expect(fake.state.docs.get('users/alice')).not.toHaveProperty('streakReminder');
+    local = { ...local, sessions: { s1: { id: 's1', day, at, kind: 'lesson', lessonId: 'welcome' } } };
+    cloud.retry();
+    await settle();
+    // One lesson is a weak fire, so it's down to embers tomorrow.
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ lessons: { welcome: { completedAt: 1 } }, streakReminder: { day: shiftDay(day, 1) } });
+  });
+
+  it('counts sessions that have only just arrived from the account in the streak reminder', async () => {
+    const at = Date.now();
+    const day = dayKey(at);
+    const session = (id: string) => ({ id, day, at, kind: 'round' as const, lessonId: 'x' });
+    // Two rounds on the laptop. The app's state only takes them in when it next renders, after the push.
+    fake.state.docs.set(`users/alice/sessions/${day.slice(0, 7)}`, { a: session('a'), b: session('b') });
+    fake.state.currentUser = alice;
+    const { Cloud } = await import('./cloud');
+    const start = { ...emptyState(), sessions: { c: session('c') } };
+    await new Cloud().start({ getLocal: () => start, applyRemote: () => {}, replaceLocal: () => {} });
+    await settle();
+    // Three rounds between them: steady, so embers in two days, not one.
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ streakReminder: { day: shiftDay(day, 2) } });
+  });
+
+  it('puts right an older streak reminder another device wrote over a newer one, but leaves a later one', async () => {
+    const at = Date.now();
+    const day = dayKey(at);
+    const sessions = { s1: { id: 's1', day, at, kind: 'lesson' as const, lessonId: 'welcome' } };
+    fake.state.docs.set(`users/alice/sessions/${day.slice(0, 7)}`, sessions);
+    fake.state.docs.set('users/alice', { streakReminder: { day, at: 1 } });
+    const cloud = await startCloud(alice, { ...emptyState(), sessions });
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ streakReminder: { day: shiftDay(day, 1) } });
+    // The same day at another time is a device in another time zone: not fought over.
+    const theirs = { day: shiftDay(day, 1), at: 2 };
+    await cloud.signOut();
+    fake.state.docs.set('users/alice', { streakReminder: theirs });
+    await signIn(alice);
+    expect(fake.state.docs.get('users/alice')).toMatchObject({ streakReminder: theirs });
   });
 
   it("takes Vocab out of the account for the dev tools' Start over", async () => {

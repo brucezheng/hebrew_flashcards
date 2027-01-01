@@ -159,7 +159,7 @@ export const SlipNote = ({ copy, testId }: { copy: UiKey; testId?: string }) => 
 export function wordSlip({ item, typed, letterOnly = false, known, vowelsNote }: { item: WordItem; typed: string; letterOnly?: boolean; known: LessonItem[]; vowelsNote: UiKey }): ReactNode | null {
   if (letterOnly && isRight(item, typed)) return null;
   // God's name read by its letters (`yehvah`): it's read as another word, which is knowing the custom.
-  if (isDivineNameSpelledOut(item, typed)) return <SlipNote copy="quiz.word-divine-name" testId="word-divine-name" />;
+  if (isDivineNameSpelledOut(item, typed)) return <DivineNameSlip item={item} />;
   // The letters without their vowels, as every practice before this one: the vowels count here.
   if (item.pointed) return isLettersOnly(item, typed) ? <SlipNote copy="quiz.word-letters-only" testId="word-letters-only" /> : null;
   if (letterOnly && typedBoth(typed, item.letters[0])) return <SlipNote copy="quiz.letter-both" />;
@@ -388,13 +388,23 @@ export function VowelSlipNote({ item, slip }: { item: WordItem; slip: VowelSlip 
   );
 }
 
+/** Copy about God's name, with how this word writes it, what it's read as and what that means. */
+const divineNameText = (key: UiKey, { word, letters: [name] }: WordItem) =>
+  ui(key).text.replaceAll('{word}', word).replaceAll('{answer}', name.translit).replaceAll('{meaning}', name.sound ?? '');
+
+/** "The letters יהוה are God's name…": it was read by its letters, or as another name for God, so they try again. */
+export const DivineNameSlip = ({ item }: { item: WordItem }) => (
+  <div data-testid="word-divine-name">
+    <RichText text={divineNameText('quiz.word-divine-name', item)} />
+  </div>
+);
+
 /**
  * "This one isn't sounded out…": God's name, missed. It's read as another word,
  * so there are no letters to look at again, just the custom.
  */
 export function DivineNameNote({ item }: { item: WordItem }) {
-  const name = item.letters[0];
-  const text = ui('quiz.word-divine-name-miss').text.replaceAll('{word}', item.word).replaceAll('{answer}', name.translit).replaceAll('{meaning}', name.sound ?? '');
+  const text = divineNameText('quiz.word-divine-name-miss', item);
   return (
     <div className="word-mixup" data-testid="word-divine-name-miss">
       <RichText text={text} />
