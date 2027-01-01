@@ -12,7 +12,7 @@ import { course } from '../data/course';
 import { readerPassages } from '../data/readerPassages';
 import { nextRound, READER_REQUIRES, readerBank, roundVerses, sectionProgress } from '../engine/bibleReader';
 import { buildCourse, lessonsIn } from '../engine/lessons';
-import type { RoundPlace } from '../engine/phraseReading';
+import { MAQAF, type RoundPlace } from '../engine/phraseReading';
 import { deriveStreak } from '../engine/streak';
 import { LeaveRound } from './reader/LeaveRound';
 import { ReaderRound, RoundEnd } from './reader/ReaderRound';
@@ -38,13 +38,14 @@ const filled = (page: string) => /data-testid="reader-up-next"[^>]*>(?:<[^>]+>)*
 
 const reader = readerAt(15);
 const indices = nextRound(section, reader.readsOf(book));
-const passage = (place: RoundPlace | null, at = reader) => html(createElement(ReaderSection, { book, section, slug: '1-1', part: 1, reader: at, beside: { indices, place } }));
+const passage = (place: RoundPlace | null, at = reader, saying: number | null = null) => html(createElement(ReaderSection, { book, section, slug: '1-1', part: 1, reader: at, beside: { indices, place, saying } }));
 
 describe('a section before a round', () => {
   const page = html(createElement(ReaderSection, { book, section, slug: '1-1', part: 1, reader }));
 
   it('says where the next round reads from, and can be played', () => {
     expect(words(page)).toContain('Read from 1:16');
+    expect(filled(page)).toBe('16');
     expect(has(page, 'reader-play')).toBe(true);
     expect(has(page, 'reader-now')).toBe(false);
   });
@@ -53,8 +54,7 @@ describe('a section before a round', () => {
 describe('the text beside a round', () => {
   it('shows the verse, the phrase and the word being typed, and nothing that gives them away', () => {
     const page = passage({ verse: 0, read: 0, words: [0, 1], word: 1 });
-    expect(words(page)).toContain('Reading: 1:16–1:20');
-    expect(filled(page)).toBe('16');
+    expect(words(page)).toContain('Reading 1:16–20');
     expect(has(page, 'reader-phrase') && has(page, 'reader-typing')).toBe(true);
     expect(has(page, 'reader-play') || has(page, 'reader-read')).toBe(false);
     // Nothing to tap: the only way out of it is the link back.
@@ -66,16 +66,26 @@ describe('the text beside a round', () => {
   it('tints all of a verse once it is checked, with no word to type', () => {
     const last = roundVerses(book, indices, bank)[0].verse.words.length - 1;
     const page = passage({ verse: 0, read: 1, words: [0, last], word: null });
-    expect(filled(page)).toBe('16');
     expect(has(page, 'reader-phrase')).toBe(true);
     expect(has(page, 'reader-typing')).toBe(false);
+  });
+
+  it('lights the word of a checked verse that is being said', () => {
+    const verse = roundVerses(book, indices, bank)[0].verse;
+    const place: RoundPlace = { verse: 0, read: 1, words: [0, verse.words.length - 1], word: null };
+    const lit = (saying: number | null) => [...passage(place, reader, saying).matchAll(/class="saying"[^>]*>([^<]*)</g)].map((m) => m[1].replace(MAQAF, ''));
+    expect(lit(2)).toEqual([verse.words[2].item.word]);
+    expect(lit(null)).toEqual([]);
+  });
+
+  it('never fills in a number, which would move the text', () => {
+    for (const place of [{ verse: 0, read: 0, words: [0, 1], word: 1 }, { verse: 3, read: 3, words: [0, 1], word: 0 }, null] as (RoundPlace | null)[]) expect(filled(passage(place))).toBeUndefined();
   });
 
   it('goes back to what it was once the round is done', () => {
     const page = passage(null, readerAt(20));
     expect(has(page, 'reader-now') || has(page, 'reader-phrase')).toBe(false);
     expect(has(page, 'reader-play')).toBe(true);
-    expect(filled(page)).toBe('21');
   });
 });
 
@@ -139,10 +149,10 @@ describe("a round's end", () => {
 });
 
 describe('leaving a round part-way', () => {
-  const ask = (verses: number) => words(html(createElement(LeaveRound, { place: 'Genesis 1:16–1:20', verses, onStay: () => {}, onExit: () => {} })));
+  const ask = (verses: number) => words(html(createElement(LeaveRound, { place: 'Genesis 1:16–20', verses, onStay: () => {}, onExit: () => {} })));
 
   it('says what a round takes, with keeping on first', () => {
-    expect(ask(5)).toBe("Are you sure you want to exit? You're partway through Genesis 1:16–1:20. A round counts once you've read all five verses. Keep reading Enter Exit");
+    expect(ask(5)).toBe("Are you sure you want to exit? You're partway through Genesis 1:16–20. A round counts once you've read all five verses. Keep reading Enter Exit");
   });
 
   it('reads right for a short round, and never as a failure', () => {

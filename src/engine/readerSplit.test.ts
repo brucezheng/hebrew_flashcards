@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { panelLimits, panelWidth } from './readerSplit';
+import { panelLimits, panelWidth, slideOf } from './readerSplit';
 
 describe('panelWidth', () => {
   it('is as drawn at the widths it was drawn at, and in between them elsewhere', () => {
@@ -25,5 +25,21 @@ describe('panelWidth', () => {
       expect(panelWidth(total)).toBeGreaterThanOrEqual(min);
       expect(panelWidth(total)).toBeLessThanOrEqual(max);
     }
+  });
+});
+
+describe('slideOf', () => {
+  const page = '/practice/bible/genesis/1-1';
+
+  it("is in from a section's page to its round, and out on the way back", () => {
+    expect(slideOf(page, `${page}/read`)).toBe('in');
+    expect(slideOf(`${page}/read`, page)).toBe('out');
+  });
+
+  it('is neither for the next round in the same panel, or anywhere else', () => {
+    expect(slideOf(`${page}/read`, `${page}/read`)).toBeNull();
+    expect(slideOf(`${page}/read`, '/practice/bible/genesis/part-1')).toBeNull();
+    expect(slideOf('/lessons', `${page}/read`)).toBeNull();
+    expect(slideOf(page, '/practice/bible/genesis/2-4/read')).toBeNull();
   });
 });

@@ -7,7 +7,7 @@ import { countWord } from '../../copy/numbers';
 import { SnappedTarget } from '../PracticeTarget';
 import { say } from './parts';
 
-/** `place`: the round's verses, "Genesis 1:16–1:20". `verses`: how many there are. */
+/** `place`: the round's verses, "Genesis 1:16–20". `verses`: how many there are. */
 export function LeaveRound({ place, verses, onStay, onExit }: { place: string; verses: number; onStay: () => void; onExit: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stay = useRef<HTMLButtonElement>(null);

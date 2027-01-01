@@ -21,6 +21,12 @@ const GAP = 3;
 /** A verse that starts this close to the start of its line, as a share of the line, starts at the top of it. */
 const SNAP = 0.04;
 
+/** One piece from the first of `verses` to the last, without the gaps between them: verses one after another. Null with none, or before they're drawn. */
+export function pieceAlong(pieces: GutterPiece[], verses: number[]): GutterPiece | null {
+  const [first, last] = [pieces[verses[0]], pieces[verses[verses.length - 1]]];
+  return first && last ? { y: first.y, height: last.y + last.height - first.y } : null;
+}
+
 /** A piece for each verse, in order, from its rects. The lines are read from the right. */
 export function verseGutter(verses: TextRect[][], { width, lineHeight }: { width: number; lineHeight: number }): GutterPiece[] {
   const lineOf = (r: TextRect) => Math.floor((r.top + r.bottom) / 2 / lineHeight);

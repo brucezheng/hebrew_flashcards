@@ -717,12 +717,18 @@
 }
 
 .reader-verse-number {
-  margin-inline: 0.15em 0.5em;
   color: var(--muted);
   font-family: var(--font-ui);
   font-size: 0.6em;
   font-weight: 600;
   vertical-align: 0.5em;
+  unicode-bidi: isolate;
+}
+
+/* The number itself is written left to right, and has the box and the space around it: on the right-to-left text
+   around it, Safari draws the box in two pieces, and Chrome squares off its ends. */
+.reader-verse-label {
+  margin: 0 0.15em 0 0.5em;
   unicode-bidi: isolate;
 }
 
@@ -745,8 +751,7 @@
 }
 
 /* The verse the next round starts at. The gutter has a line beside it too. */
-.reader-verse-number.next,
-.reader-text .can-pick:hover .reader-verse-number.next {
+.reader-verse-number.next .reader-verse-label {
   padding: 0.15em 0.5em;
   border-radius: 999px;
   background: var(--accent);
@@ -1272,8 +1277,10 @@
 .reader-now {
   flex: none;
   padding: 0.25rem 0.7rem;
+  /* As the line beside the round's verses. */
+  border: 1.5px solid var(--accent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  background: var(--surface);
   color: var(--accent);
   font-size: 0.8rem;
   font-weight: 600;
@@ -1300,14 +1307,14 @@
   box-shadow: 0 0 0 2px var(--tint);
 }
 
-/* The line between the two. */
+/* The line between the two: all of it can be dragged, and it gets wider and blue to say so. */
 .reader-grip {
   position: absolute;
   top: 0;
-  right: calc(var(--panel) - 8px);
+  right: calc(var(--panel) - 7px);
   bottom: 0;
   z-index: 3;
-  width: 16px;
+  width: 13px;
   cursor: col-resize;
   touch-action: none;
 }
@@ -1315,18 +1322,15 @@
 .reader-grip::after {
   content: '';
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 5px;
-  height: 44px;
-  margin: -22px 0 0 -2.5px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--muted) 45%, var(--surface));
-  box-shadow: 0 0 0 3px var(--surface);
-  transition: background 0.15s;
+  inset: 0 6px;
+  background: var(--line);
+  transition:
+    inset 0.15s,
+    background 0.15s;
 }
 
 .reader-grip:is(:hover, .dragging, :focus-visible)::after {
+  inset: 0 5px;
   background: var(--accent);
 }
 
@@ -1334,9 +1338,105 @@
   outline: none;
 }
 
-.reader-grip:focus-visible::after {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
+/* Opening and closing it (slideRound): the panel slides in from the right and the text moves over, and back again. Only what moves is named, so the top bar stays put. */
+:root[data-slide] .reader-panel {
+  view-transition-name: reader-panel;
+}
+
+:root[data-slide] .reader-split-text {
+  view-transition-name: reader-beside;
+}
+
+:root[data-slide] main > .reader-section {
+  view-transition-name: reader-alone;
+}
+
+:root[data-slide]::view-transition-old(root) {
+  display: none;
+}
+
+:root[data-slide]::view-transition-new(root) {
+  animation: none;
+}
+
+:root[data-slide]::view-transition-old(*),
+:root[data-slide]::view-transition-new(*) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+:root[data-slide='in']::view-transition-new(reader-panel) {
+  animation-name: reader-panel-in;
+}
+
+:root[data-slide='out']::view-transition-old(reader-panel) {
+  animation-name: reader-panel-out;
+}
+
+:root[data-slide='in']::view-transition-old(reader-alone) {
+  animation-name: reader-text-left-out;
+}
+
+:root[data-slide='in']::view-transition-new(reader-beside) {
+  animation-name: reader-text-left-in;
+}
+
+:root[data-slide='out']::view-transition-old(reader-beside) {
+  animation-name: reader-text-right-out;
+}
+
+:root[data-slide='out']::view-transition-new(reader-alone) {
+  animation-name: reader-text-right-in;
+}
+
+@keyframes reader-panel-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes reader-panel-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* The text wraps differently in the two, so one fades into the other on the way. */
+@keyframes reader-text-left-out {
+  50%,
+  to {
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(calc(-1 * var(--slide)));
+  }
+}
+
+@keyframes reader-text-left-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide));
+  }
+}
+
+@keyframes reader-text-right-out {
+  50%,
+  to {
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(var(--slide));
+  }
+}
+
+@keyframes reader-text-right-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--slide)));
+  }
 }
 
 /* The round, at the panel's size rather than the window's. */

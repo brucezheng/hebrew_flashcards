@@ -9,8 +9,9 @@
 //
 // On a computer it stays beside a round of it (ReaderSplit), with one bar over
 // the text in place of its heading. While the round is on, the text shows where
-// it has got to, and nothing plays and no verse can be tapped: hearing one would
-// give its words away. Once the round is done it's all back.
+// it has got to, and nothing here plays and no verse can be tapped: hearing one
+// would give its words away. A checked verse that's played in the panel has its
+// words lit here too. Once the round is done it's all back.
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { speaker } from '../../audio/speaker';
@@ -18,7 +19,7 @@ import { useSpeaker } from '../../audio/useSpeaker';
 import { sayVerse } from '../../audio/verseTimes';
 import { ui } from '../../copy/content';
 import { Markdown } from '../../copy/Markdown';
-import { isPrepared, nextRound, rangeRef, roundVerses, sectionProgress, spanRef, verseAt, type BibleBook, type BibleSection } from '../../engine/bibleReader';
+import { isPrepared, nextRound, rangeRef, roundVerses, sectionProgress, verseAt, type BibleBook, type BibleSection } from '../../engine/bibleReader';
 import { MAQAF, verseText, type PhraseVerse, type RoundPlace } from '../../engine/phraseReading';
 import { isTapHintOff, turnOffTapHint } from '../../engine/readerNews';
 import { Link } from '../../router/router';
@@ -33,6 +34,8 @@ import { Player, PlayerPill, PlayIcon, StopIcon, VerseSheet } from './VersePlaye
 export interface RoundBeside {
   indices: number[];
   place: RoundPlace | null;
+  /** The word of its checked verse that's being said, if it's playing. */
+  saying?: number | null;
 }
 
 export function ReaderSection({
@@ -61,8 +64,8 @@ export function ReaderSection({
   const reads = reader.readsOf(book);
   const progress = sectionProgress(section, reads);
   const place = beside?.place ?? null;
-  /** The round's verses still to read, and the one being read, from 0 in the section. */
-  const left = place && beside!.indices.slice(place.read).map((i) => i - section.from);
+  /** The round's verses, and the one being read, from 0 in the section. */
+  const inRound = place && beside!.indices.map((i) => i - section.from);
   const current = place && beside!.indices[place.verse] - section.from;
   /** How many times each of its verses has been read. One the round beside it has just read shows at once, though it's only saved with the round. */
   const own = indices.map((i) => reads[i] + (place && beside!.indices.indexOf(i) >= 0 && beside!.indices.indexOf(i) < place.read ? 1 : 0));
@@ -71,8 +74,8 @@ export function ReaderSection({
   const next = nextRound(section, reads);
   /** The verse it starts at. With all of it read, and not started again, nothing is. */
   const upNext = ready && (progress.reads === 0 || progress.through > 0) ? next[0] - section.from : null;
-  /** The verse whose number is filled in. */
-  const filled = place ? current : upNext;
+  /** The verse whose number is filled in. None beside a round: it's wider filled in, and the text would wrap again each time it moved on. */
+  const filled = beside ? null : upNext;
 
   /** The verse whose sheet is open, from 0 in the section. */
   const [picked, setPicked] = useState<number | null>(null);
@@ -156,7 +159,7 @@ export function ReaderSection({
           <div className="reader-passage-title">{heading}</div>
           {place ? (
             <span className="reader-now" data-testid="reader-now">
-              {say('reader.reading-now', { ref: spanRef(book, beside.indices[0], beside.indices.length) })}
+              {say('reader.reading-now', { ref: rangeRef(book, beside.indices[0], beside.indices.length) })}
             </span>
           ) : (
             playButton
@@ -203,16 +206,18 @@ export function ReaderSection({
                   // line: with one in it, the line could break there, and leave the number on its own.
                   <span key={index} className={canPick ? 'can-pick' : undefined} data-verse={i} onClick={canPick ? () => tapVerse(i) : undefined}>
                     <span className={i === filled ? 'reader-verse-number next' : 'reader-verse-number'} data-testid={i === filled ? 'reader-up-next' : undefined}>
-                      <span aria-hidden={canPick}>{verseLabel(book, index, i === 0)}</span>
+                      <span className="reader-verse-label" dir="ltr" aria-hidden={canPick}>
+                        {verseLabel(book, index, i === 0)}
+                      </span>
                       {canPick && <button type="button" className="visually-hidden" aria-current={i === filled || undefined} aria-label={say(playing ? 'reader.play-from' : 'reader.verse', { ref: refOf(i) })} />}
                     </span>
                     <span className={picked === i ? 'reader-verse on picked' : said ? 'reader-verse on' : 'reader-verse'}>
-                      {verses ? <VerseWords verse={verses[i]} saying={said ? playhead.word : null} typing={place && i === current ? place : null} /> : text![index]}
+                      {verses ? <VerseWords verse={verses[i]} saying={said ? playhead.word : place && i === current ? (beside!.saying ?? null) : null} typing={place && i === current ? place : null} /> : text![index]}
                     </span>{' '}
                   </span>
                 );
               })}
-              {ready && <VerseGutter reads={own} next={left ?? (upNext === null ? [] : [upNext])} filled={filled} />}
+              {ready && <VerseGutter reads={own} next={inRound ?? (upNext === null ? [] : [upNext])} filled={filled} />}
             </p>
           </div>
         </>

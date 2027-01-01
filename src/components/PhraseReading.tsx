@@ -85,11 +85,13 @@ interface Props {
   onExit: () => void;
   /** Where the round has got to, each time that changes: the Bible reader shows it in the passage too. */
   onPlace?: (place: RoundPlace) => void;
+  /** Which word of the checked verse is being said as it plays, then null: lit in the passage too. */
+  onSaying?: (word: number | null) => void;
   /** After the bar's count (RunProgress). */
   end?: ReactNode;
 }
 
-export function PhraseReadingSession({ start, words: bank, known: knownItems, lookAlikes, onFinish, onExit, onPlace, end }: Props) {
+export function PhraseReadingSession({ start, words: bank, known: knownItems, lookAlikes, onFinish, onExit, onPlace, onSaying, end }: Props) {
   const [practice, setPractice] = useState(start);
   /** How each word so far was typed, in order. */
   const [typed, setTyped] = useState<string[]>([]);
@@ -166,6 +168,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   // Before it's drawn, so the two never show different words.
   const place = useMemo(() => roundPlace(practice, typed.length, shown), [practice, typed.length, shown]);
   useLayoutEffect(() => onPlace?.(place), [place]);
+  useLayoutEffect(() => onSaying?.(saying), [saying]);
 
   // Straight after rendering, before the next key press: back into the box, just after the character.
   useLayoutEffect(() => {
@@ -1221,7 +1224,7 @@ export function LineFeedback({
     );
   }
   return (
-    <FeedbackSheet result={missed.length === 0 ? 'right' : 'missed'} keep={keep} onContinue={onContinue} continueLabel={closes && item && look ? ui('phrases.close').text.trim() : undefined}>
+    <FeedbackSheet result={missed.length === 0 ? 'right' : 'missed'} keep={keep} reveal={looking !== null} onContinue={onContinue} continueLabel={closes && item && look ? ui('phrases.close').text.trim() : undefined}>
       {item && look ? (
         <div key={looking} className="phrase-look" data-testid="phrase-look">
           <p className="visually-hidden">{look.head}</p>

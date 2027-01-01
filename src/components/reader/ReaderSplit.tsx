@@ -4,12 +4,15 @@
 // on a phone, and a round goes on from one to the other as the window is resized.
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { panelLimits, panelWidth } from '../../engine/readerSplit';
+import { flushSync } from 'react-dom';
+import { isPhraseGuideSeen } from '../../engine/phraseOptions';
+import { panelLimits, panelWidth, slideOf } from '../../engine/readerSplit';
 import { useMatches } from '../usePinned';
 import { say } from './parts';
 
 /** Room for both, on a computer: a tablet on its side can be as wide, but there a round has the page. */
-export const useSplit = (): boolean => useMatches('(min-width: 960px) and (pointer: fine)');
+const SPLIT = '(min-width: 960px) and (pointer: fine)';
+export const useSplit = (): boolean => useMatches(SPLIT);
 
 /** How far under the top of the text's column a round's first verse starts. */
 const FIRST_VERSE_PX = 112;
@@ -18,6 +21,35 @@ const KEY_PX = 24;
 
 /** The width the panel was dragged to, until the page is next loaded; null if it wasn't. */
 let dragged: number | null = null;
+
+/** The slide that's running, so one that's cut short doesn't tidy up after the next. */
+let sliding: ViewTransition | null = null;
+
+/**
+ * Shows another screen (`show`). When that opens the panel, it slides in from the right as the text moves over to
+ * make room, and out again when it closes, by any way there is (×, Back). The browser moves pictures of the two
+ * screens (a view transition), so nothing is laid out again on the way. Without one, or with less motion asked for, it just shows it.
+ */
+export function slideRound(from: string, to: string, show: () => void) {
+  const way = slideOf(from, to);
+  // The first time, the guide opens over it, and would be under the pictures as they move.
+  if (way === 'in' && !isPhraseGuideSeen()) return show();
+  if (!way || !document.startViewTransition || !window.matchMedia(SPLIT).matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
+  const root = document.documentElement;
+  root.dataset.slide = way;
+  // The middle of what's left of the window is half the panel away from the middle of it.
+  root.style.setProperty('--slide', `${panelWidth(window.innerWidth, dragged) / 2}px`);
+  const slide = (sliding = document.startViewTransition(() => flushSync(show)));
+  const over = () => {
+    if (sliding !== slide) return;
+    sliding = null;
+    delete root.dataset.slide;
+    root.style.removeProperty('--slide');
+  };
+  slide.finished.then(over, over);
+  // A hidden window skips it, which isn't an error: the screen is shown all the same.
+  slide.ready.catch(() => {});
+}
 
 /**
  * `children`, the round, stays the same one whether or not it's `on` beside `passage`.

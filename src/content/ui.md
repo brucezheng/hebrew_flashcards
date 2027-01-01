@@ -1066,7 +1066,7 @@ You read {ref}.
 
 ## reader.reading-now
 
-Reading: {ref}
+Reading {ref}
 
 ## reader.keep-on
 

@@ -12,7 +12,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ui } from '../../copy/content';
 import { Markdown } from '../../copy/Markdown';
 import { LOOK_ALIKES } from '../../data/course';
-import { nextRound, rangeRef, roundVerses, sectionProgress, spanRef, type BibleBook, type BibleSection, type SectionProgress } from '../../engine/bibleReader';
+import { nextRound, rangeRef, roundVerses, sectionProgress, type BibleBook, type BibleSection, type SectionProgress } from '../../engine/bibleReader';
 import type { Lesson } from '../../engine/lessons';
 import { roundPlace, startPhrasePractice, type PhraseVerse, type ReadTogether } from '../../engine/phraseReading';
 import type { PracticeRecord } from '../../engine/storage';
@@ -73,10 +73,13 @@ export function ReaderRound({ book, section, slug, part, reader, record, lesson,
   useScrollTop(done ? 'done' : 'reading');
   const split = useSplit();
   const [place, setPlace] = useState(() => roundPlace(startPhrasePractice(verses), 0, false));
+  /** The word of the checked verse being said. */
+  const [saying, setSaying] = useState<number | null>(null);
 
   /** What leaves, while it's being asked about. */
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
-  useLeaveGuard(!done, (leave) => setLeaving(() => leave));
+  // A moment later, not while the key that asked is still being pressed: the browser would close it again with the same Esc.
+  useLeaveGuard(!done, (leave) => void setTimeout(() => setLeaving(() => leave)));
   const round = useRef<HTMLDivElement>(null);
   const stay = () => {
     setLeaving(null);
@@ -115,7 +118,7 @@ export function ReaderRound({ book, section, slug, part, reader, record, lesson,
   const inSplit = (children: ReactNode) => (
     <ReaderSplit
       on={split}
-      passage={<ReaderSection book={book} section={section} slug={slug} part={part} reader={reader} beside={{ indices, place: done ? null : place }} />}
+      passage={<ReaderSection book={book} section={section} slug={slug} part={part} reader={reader} beside={{ indices, place: done ? null : place, saying }} />}
       first={indices[0] - section.from}
       at={indices[place.verse] - section.from}
     >
@@ -138,9 +141,10 @@ export function ReaderRound({ book, section, slug, part, reader, record, lesson,
           }}
           onExit={onExit}
           onPlace={setPlace}
+          onSaying={setSaying}
           end={close}
         />
-        {leaving && <LeaveRound place={`${book.refName} ${spanRef(book, indices[0], indices.length)}`} verses={indices.length} onStay={stay} onExit={leave} />}
+        {leaving && <LeaveRound place={bookRef(book, indices[0], indices.length)} verses={indices.length} onStay={stay} onExit={leave} />}
       </>,
     );
   }

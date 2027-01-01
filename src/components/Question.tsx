@@ -140,6 +140,7 @@ export function FeedbackSheet({
   continueLabel = 'Continue',
   continueRef,
   keep,
+  reveal = false,
   testId = 'lesson-feedback',
 }: Feedback & {
   /** Something that isn't about the answer (a tip), after the explanation. */
@@ -148,6 +149,8 @@ export function FeedbackSheet({
   continueLabel?: ReactNode;
   continueRef?: Ref<HTMLButtonElement>;
   keep?: HTMLElement | null;
+  /** In the page: the card was asked for (a word was tapped to look closer), so it's scrolled to if it's out of sight. */
+  reveal?: boolean;
   testId?: string;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
@@ -173,7 +176,7 @@ export function FeedbackSheet({
     // Another one: what's said about it starts at its top.
     if (body.current) body.current.scrollTop = 0;
     let by: number;
-    if (inPage) by = scrollToSheet(sheet.current);
+    if (inPage) by = (reveal && scrollToCard(sheet.current)) || scrollToSheet(sheet.current);
     else if (!after.current) return;
     else if (keep) by = scrollToShow(keep, sheet.current);
     else {
@@ -241,6 +244,25 @@ function scrollToSheet(sheet: HTMLElement): number {
   const by = Math.max(0, on.getBoundingClientRect().bottom + CLEAR - window.innerHeight);
   const head = sheet.closest('.question');
   return head ? Math.min(by, Math.max(0, head.getBoundingClientRect().top - CLEAR)) : by;
+}
+
+/** A card with no more of it than this showing is out of sight: that's only its edge. */
+const EDGE = 40;
+
+/** How far to scroll, up or down, so that a card that's out of sight in `view` is in it: all of it, or its top if it's taller. 0 if some of it can be seen already. */
+export function toReveal(card: { top: number; bottom: number }, view: { top: number; bottom: number }): number {
+  const showing = Math.min(card.bottom, view.bottom) - Math.max(card.top, view.top);
+  if (showing > Math.min(EDGE, (card.bottom - card.top) / 2)) return 0;
+  const toTop = card.top - CLEAR - view.top;
+  return Math.min(toTop, card.bottom + CLEAR - view.bottom);
+}
+
+/** In the page: how far to scroll to the card, if it's out of sight, in the window or the panel it's in. */
+function scrollToCard(sheet: HTMLElement): number {
+  const card = sheet.querySelector('.sheet-more');
+  if (!card) return 0;
+  const panel = sheet.closest('[data-scrolls]')?.getBoundingClientRect();
+  return toReveal(card.getBoundingClientRect(), { top: Math.max(0, panel?.top ?? 0), bottom: Math.min(window.innerHeight, panel?.bottom ?? window.innerHeight) });
 }
 
 /**

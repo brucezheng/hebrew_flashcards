@@ -103,7 +103,8 @@ export interface Router {
   up: (to?: Route) => void;
 }
 
-export function useRouter(known: Known): Router {
+/** `change` shows a screen, going from one address to another: by running `show`, at once or a moment later, as part of an animation. */
+export function useRouter(known: Known, change: (from: string, to: string, show: () => void) => void = (_from, _to, show) => show()): Router {
   const [location, setLocation] = useState(() => {
     // Every entry has a key, the one the app opened on too.
     if (!entryState().key) window.history.replaceState({ ...entryState(), key: newKey() } satisfies EntryState, '');
@@ -116,6 +117,10 @@ export function useRouter(known: Known): Router {
   shownKey.current = location.state.key;
   const shown = useRef(location);
   shown.current = location;
+  const changeRef = useRef(change);
+  changeRef.current = change;
+  /** Show the screen of the address as it is now. It's read again when it's shown, in case it has changed by then. */
+  const show = useCallback(() => changeRef.current(shown.current.pathname, window.location.pathname, () => setLocation(read())), []);
 
   useEffect(() => {
     // The app puts the scroll back itself (App.tsx), per screen.
@@ -129,7 +134,7 @@ export function useRouter(known: Known): Router {
         return;
       }
       if (shownKey.current) scrolls.set(shownKey.current, window.scrollY);
-      setLocation(read());
+      show();
       // What waited for this Back runs now, before the screen it landed on has
       // rendered. If that opens another screen, the landed one was never shown,
       // so the scroll it was left at stays as it was, not the page's scroll now.
@@ -174,7 +179,7 @@ export function useRouter(known: Known): Router {
           if (current.key) scrolls.set(current.key, window.scrollY);
           window.history.pushState({ key: newKey(), place: place + 1, from: here(), ...state } satisfies EntryState, '', path);
         }
-        setLocation(read());
+        show();
       };
       if (path === window.location.pathname) open();
       else guard.before(() => whenSettled(open));

@@ -1,13 +1,13 @@
 // The bar down the side of a section's text, where its lines start: a piece a
 // verse, in the blue of how many times it's been read (readStep), and beside it
-// a thin line along the verse to read next, or each one a round has still to read. Drawn from where the verses are on
-// the page (verseGutter), and again when that changes.
+// a thin line along the verse to read next, or all of the round that's on.
+// Drawn from where the verses are on the page (verseGutter), and again when that changes.
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { readStep } from '../../engine/bibleReader';
-import { verseGutter, type GutterPiece } from '../../engine/verseGutter';
+import { pieceAlong, verseGutter, type GutterPiece } from '../../engine/verseGutter';
 
-/** Goes in the text, after its verses: elements with `data-verse`. `reads`: how many times each has been read. `next`: the ones with a line beside them, from 0. `filled`: the one whose number is filled in. */
+/** Goes in the text, after its verses: elements with `data-verse`. `reads`: how many times each has been read. `next`: the ones with a line beside them, one after another, from 0. `filled`: the one whose number is filled in. */
 export function VerseGutter({ reads, next, filled }: { reads: number[]; next: number[]; filled: number | null }) {
   const svg = useRef<SVGSVGElement>(null);
   const [pieces, setPieces] = useState<GutterPiece[]>([]);
@@ -35,12 +35,13 @@ export function VerseGutter({ reads, next, filled }: { reads: number[]; next: nu
       document.fonts?.removeEventListener('loadingdone', measure);
     };
   }, [reads.length, filled]);
+  const line = pieceAlong(pieces, next);
   return (
     <svg ref={svg} className="reader-gutter" aria-hidden="true">
       {pieces.map((piece, i) => (
         <rect key={i} className={`read-${readStep(reads[i] ?? 0)}`} width="6" rx="3" {...piece} />
       ))}
-      {next.map((i) => pieces[i] && <rect key={`next-${i}`} className="next" x="9" width="3" rx="1.5" {...pieces[i]} />)}
+      {line && <rect className="next" x="9" width="3" rx="1.5" {...line} />}
     </svg>
   );
 }

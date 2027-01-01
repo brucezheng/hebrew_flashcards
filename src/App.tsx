@@ -15,6 +15,7 @@ import { ReaderMap } from './components/reader/ReaderMap';
 import { ReaderNext } from './components/reader/ReaderNext';
 import { ReaderNotOpen, ReaderRound } from './components/reader/ReaderRound';
 import { ReaderSection } from './components/reader/ReaderSection';
+import { slideRound } from './components/reader/ReaderSplit';
 import { ReaderTabNews } from './components/reader/ReaderTab';
 import { say, sectionTitle } from './components/reader/parts';
 import { useReader } from './components/reader/useReader';
@@ -112,7 +113,7 @@ export function App() {
     const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
     return { lessonPages: (id) => lessonPages.get(id), bible: biblePlace };
   }, [allLessons]);
-  const router = useRouter(known);
+  const router = useRouter(known, slideRound);
   const { route, navigate, up } = router;
   // Up a level from a screen's own Home button. Not `up` itself: a click handler
   // would pass it the click event, which it would take for the screen to go to.

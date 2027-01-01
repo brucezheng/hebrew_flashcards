@@ -27,7 +27,6 @@ import {
   sectionBySlug,
   sectionProgress,
   sectionSlug,
-  spanRef,
   stageOf,
   verseAt,
   verseIndex,
@@ -114,10 +113,6 @@ describe('verses, references and addresses', () => {
     expect(rangeRef(genesis, 0, 1)).toBe('1:1');
     expect(rangeRef(genesis, 0, 5)).toBe('1:1–5');
     expect(rangeRef(genesis, 0, 34)).toBe('1:1–2:3');
-    // With the chapter at both ends, where it's said on its own.
-    expect(spanRef(genesis, 15, 5)).toBe('1:16–1:20');
-    expect(spanRef(genesis, 30, 4)).toBe('1:31–2:3');
-    expect(spanRef(genesis, 0, 1)).toBe('1:1');
   });
 
   it('finds a section by any verse in it, so an address outlives how the book is divided', () => {
