@@ -32,7 +32,8 @@
 // → (or Enter) does whatever the main button on screen does, the plus included; S plays the verse, until the plus is pressed.
 //
 // Until day 1 is done, it takes over the app (App.tsx): `locked`, it has no ×,
-// and App leaves Esc alone. Signed in, the Start screen says which account this
+// and App leaves Esc alone (but for dev tools builds, where both get out of it,
+// so nobody working on the app has to do the verse first). Signed in, the Start screen says which account this
 // is, with "Not you?" to switch (`account`), which goes once Start is pressed.
 
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -91,6 +92,7 @@ interface Props {
    * Day 1's takeover: no way out until it's done. Finishing it here ends the
    * takeover, and it stays shut through the fade at the end; ended any other way
    * (the account turns out to have done it elsewhere), the × comes back.
+   * Dev tools builds keep the × all the same, to skip it.
    */
   locked?: boolean;
   /** Signed in during the takeover: the account, and a way to switch it, under Start. Resolves once it has, or couldn't. */
@@ -188,7 +190,7 @@ export function VerseOfTheDay({ day, plays = 2, locked = false, account, onColle
   const [card, setCard] = useState(false);
   /** After the card: the card put away, then the screen fading out over the page that says it's complete, then gone. */
   const [ending, setEnding] = useState<'no' | 'put-away' | 'fading' | 'gone'>('no');
-  const noExit = locked || (wasLocked.current && ending !== 'no');
+  const noExit = !DEV_TOOLS && (locked || (wasLocked.current && ending !== 'no'));
   /** "Not you?" pressed: signing out waits a moment for the last changes to save, and Start waits with it. */
   const [leaving, setLeaving] = useState(false);
   const notYou = () => {
