@@ -416,13 +416,20 @@ describe('a line’s English', () => {
     expect(englishOf(said, 2)).toBe('Let there be');
   });
 
-  it('comes in with its word, and a word Hebrew doesn’t write with the piece before it', () => {
+  it('comes in with its word, and a word Hebrew doesn’t write with the piece after it', () => {
     const first = verse('1:1').phrases[0];
     // "In the beginning" (word 1), "God" (word 3), "created" (word 2): typing two words leaves a gap for "God".
     expect(englishOwners(first)).toEqual([0, 2, 1]);
     const darkness = verse('1:2').phrases[1];
     expect(darkness.english.map((e) => e.text)).toEqual(['and darkness', 'was', 'over', 'the face of', 'the deep.']);
-    expect(englishOwners(darkness)).toEqual([0, 0, 1, 2, 3]);
+    // "was" comes in with "over", which it leads into.
+    expect(englishOwners(darkness)).toEqual([0, 1, 1, 2, 3]);
+    // "has" goes with "not" (לֹא), not with "and", whose word also has "in the seat of" further on.
+    const seat = psalms.rounds!.phrases![0].phrases[4];
+    expect(seat.english.map((e) => e.text)).toEqual(['and', 'has', 'not', 'sat', 'in the seat of', 'mockers.']);
+    expect(englishOwners(seat)).toEqual([0, 2, 2, 3, 0, 1]);
+    // Last in its line, there's only the piece before it.
+    expect(englishOwners({ ...seat, english: [{ text: 'God', word: 0 }, { text: 'is', word: null }] })).toEqual([0, 0]);
   });
 });
 

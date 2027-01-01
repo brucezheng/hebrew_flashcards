@@ -351,6 +351,8 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
     setNextChoice(!showNext);
   };
   const light = (word: number) => setLit(lit === word ? null : word);
+  /** Whether a piece of the checked verse's English is lit: with the word being said as the verse plays, or with the word that's lit. */
+  const litPiece = (i: number) => (saying !== null ? phrase.english[i].word === saying : lit === owners[i]);
   /** The word the box is for is the line's last: its button checks. */
   const last = typed.length === phrase.words.length - 1;
   const hearVerse = ui('phrases.verse-play').text.trim();
@@ -489,11 +491,19 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
               <p className="phrase-english" lang="en" data-testid="phrase-english">
                 {phrase.english.map((piece, i) => {
                   const owner = owners[i];
-                  const on = saying !== null ? piece.word === saying : lit === owner;
+                  const on = litPiece(i);
+                  // Pieces lit side by side are one tinted stretch, the space between them too, not a box each.
+                  const [joinsBefore, joinsAfter] = [on && i > 0 && litPiece(i - 1), on && i < phrase.english.length - 1 && litPiece(i + 1)];
                   return (
                     <Fragment key={i}>
-                      {i > 0 && ' '}
-                      <button type="button" className={`phrase-piece shown ${piece.word === null ? 'supplied' : ''} ${on ? 'lit' : ''}`} aria-pressed={lit === owner} onMouseDown={keepFocus} onClick={() => light(owner)}>
+                      {i > 0 && (joinsBefore ? <span className="phrase-gap"> </span> : ' ')}
+                      <button
+                        type="button"
+                        className={`phrase-piece shown ${piece.word === null ? 'supplied' : ''} ${on ? 'lit' : ''} ${joinsBefore ? 'joins-before' : ''} ${joinsAfter ? 'joins-after' : ''}`}
+                        aria-pressed={lit === owner}
+                        onMouseDown={keepFocus}
+                        onClick={() => light(owner)}
+                      >
                         {piece.text}
                       </button>
                     </Fragment>

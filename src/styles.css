@@ -9194,13 +9194,34 @@ button.phrase-piece:hover {
   box-shadow: 0 0 0 3px var(--surface-2);
 }
 
-/* Lit with its Hebrew word: tinted, as the word is. */
+/* Lit with its Hebrew word: tinted, as the word is. The tint is solid (the word's, on the page), so where two lit pieces meet nothing shows. */
+.phrase-english {
+  --lit: color-mix(in srgb, var(--accent) 16%, var(--bg));
+}
+
 .phrase-piece.lit,
 button.phrase-piece.lit:hover {
-  --lit: color-mix(in srgb, var(--accent) 16%, transparent);
   border-radius: 3px;
   background: var(--lit);
   box-shadow: 0 0 0 3px var(--lit);
+}
+
+/* Lit pieces side by side are one stretch: square where they meet, and the space between them tinted too. */
+.phrase-piece.lit.joins-before {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.phrase-piece.lit.joins-after {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.phrase-gap {
+  background: var(--lit);
+  box-shadow:
+    0 3px 0 var(--lit),
+    0 -3px 0 var(--lit);
 }
 
 /* The box, and its button under it. */
