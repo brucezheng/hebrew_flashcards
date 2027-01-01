@@ -176,10 +176,6 @@ Learn your first word, and it'll come back here tomorrow.
 
 Description
 
-## video-ai-note
-
-This lesson was created using artificial intelligence and draws on BibleProject materials. BibleProject wasn't involved in creating it, and hasn't reviewed or endorsed it.
-
 ## watch-first
 
 Watch the video to the end, then you can go on.
