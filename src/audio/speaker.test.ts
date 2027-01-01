@@ -354,6 +354,19 @@ describe('Speaker.speakTimed', () => {
     expect(times).toEqual([0, 3, null]);
   });
 
+  it('leaves a file the browser won’t play to onFileFail, with no null first', async () => {
+    vi.stubGlobal('Audio', class extends FakeAudio {
+      paused = true;
+      play = () => Promise.reject(new Error('not allowed'));
+    });
+    const times: (number | null)[] = [];
+    const failed = vi.fn();
+    withRecording().speakTimed('א', (t) => times.push(t), failed);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(failed).toHaveBeenCalledOnce();
+    expect(times).not.toContain(null);
+  });
+
   it('gives null when something else is played, and nothing after', () => {
     const sp = withRecording();
     const times: (number | null)[] = [];

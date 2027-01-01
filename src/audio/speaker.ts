@@ -244,10 +244,13 @@ export class Speaker {
     playing?.addEventListener('timeupdate', () => {
       if (!ended && this.audio === playing && !playing.paused) onTime(time());
     });
+    // One the browser won't play is never anything but paused, and is about to say it failed: that isn't being paused.
+    let begun = false;
     const tick = () => {
       if (ended) return;
+      begun ||= !!playing && !playing.paused;
       // Paused from outside the app (a phone call, a media key): no `ended` is coming.
-      if (!playing || this.audio !== playing || (playing.paused && !playing.ended)) return end();
+      if (!playing || this.audio !== playing || (begun && playing.paused && !playing.ended)) return end();
       onTime(time());
       requestAnimationFrame(tick);
     };
