@@ -239,16 +239,26 @@ export function saveSignedOut(uid: string, state: SavedState | null): void {
 /** An account's choice about streak emails that may not have reached it yet (see Cloud.setStreakEmails). By account, like SIGNED_OUT_KEY. */
 const STREAK_EMAILS_KEY = 'hebrew.streakEmails:';
 
-/** The choice about streak emails this device still has to save to an account, or null. */
-export function loadStreakEmailsChoice(uid: string): boolean | null {
-  const saved = getItem(STREAK_EMAILS_KEY + uid);
-  return saved === null ? null : saved === 'on';
+export interface StreakEmailsChoice {
+  on: boolean;
+  /** What the account had when they chose; null if nothing. */
+  was: unknown;
 }
 
-export function saveStreakEmailsChoice(uid: string, on: boolean | null): void {
+/** The choice about streak emails this device still has to save to an account, or null. */
+export function loadStreakEmailsChoice(uid: string): StreakEmailsChoice | null {
   try {
-    if (on === null) localStorage.removeItem(STREAK_EMAILS_KEY + uid);
-    else localStorage.setItem(STREAK_EMAILS_KEY + uid, on ? 'on' : 'off');
+    const { on, was = null } = JSON.parse(getItem(STREAK_EMAILS_KEY + uid) ?? '{}') as Partial<StreakEmailsChoice>;
+    return typeof on === 'boolean' ? { on, was } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveStreakEmailsChoice(uid: string, choice: StreakEmailsChoice | null): void {
+  try {
+    if (choice) localStorage.setItem(STREAK_EMAILS_KEY + uid, JSON.stringify(choice));
+    else localStorage.removeItem(STREAK_EMAILS_KEY + uid);
   } catch {
     // Storage unavailable; it still saves unless the page closes first.
   }

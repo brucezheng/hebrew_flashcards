@@ -345,6 +345,41 @@ describe('signing out', () => {
     expect((await startCloud(alice)).getStreakEmails()).toBe(true);
   });
 
+  it("drops a choice made offline when the account's has changed since", async () => {
+    fake.state.docs.set('users/alice/emails/streak', { on: false });
+    const cloud = await startCloud(alice);
+    fake.state.offline = true;
+    cloud.setStreakEmails(true);
+    await settle();
+    fake.state.queued = [];
+    fake.state.offline = false;
+    fake.state.onAuth = [];
+    // Unsubscribed from an email in the meantime.
+    fake.state.docs.set('users/alice/emails/streak', { on: 'a-key' });
+    const reopened = await startCloud(alice);
+    await settle();
+    expect(reopened.getStreakEmails()).toBe(false);
+    expect(fake.state.docs.get('users/alice/emails/streak')).toEqual({ on: 'a-key' });
+    expect([...storage.items.keys()].filter((k) => k.startsWith('hebrew.streakEmails'))).toEqual([]);
+  });
+
+  it('keeps the last of several choices made quickly, until that one is saved', async () => {
+    const cloud = await startCloud(alice);
+    cloud.setStreakEmails(false);
+    cloud.setStreakEmails(true);
+    // The connection drops with the first two saved and the third on its way.
+    fake.state.offline = true;
+    cloud.setStreakEmails(false);
+    await settle();
+    fake.state.queued = [];
+    fake.state.offline = false;
+    fake.state.onAuth = [];
+    expect(fake.state.docs.get('users/alice/emails/streak')).toMatchObject({ on: true });
+    await startCloud(alice);
+    await settle();
+    expect(fake.state.docs.get('users/alice/emails/streak')).toMatchObject({ on: false });
+  });
+
   it('leaves a sync error on show when streak emails are turned off', async () => {
     const cloud = await startCloud(alice);
     fake.state.refused = 'users/alice';
