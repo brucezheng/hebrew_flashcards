@@ -36,6 +36,7 @@ import { LOOK_ALIKES, course } from './data/course';
 import { ONBOARDING } from './data/onboarding';
 import { addReads, isPrepared, READER_ID, READER_REQUIRES, readerSessionId, readerVerses, sectionBySlug, sectionSlug, type BibleBook } from './engine/bibleReader';
 import { isReaderDotOff, turnOffReaderDot } from './engine/readerNews';
+import { hasNewWord, loadNewWord, saveNewWord } from './engine/vocabNews';
 import { buildCourse, chooseSection, lessonPageCount, lessonsIn, lockedBy, nextLesson, nextPractice, unlockedPractices, type Lesson } from './engine/lessons';
 import { addReading, type Reading } from './engine/words';
 import { readingTogether } from './engine/phraseReading';
@@ -424,6 +425,13 @@ export function App() {
     turnOffReaderDot();
     setDotOff(true);
   }, [dotOff, readerOpen, inPractice]);
+  // Vocab wears one from when a word is collected until its tab, where the word is, is opened.
+  const onVocabTab = route.name === 'vocab' && !route.screen;
+  const [newWord, setNewWord] = useState(loadNewWord);
+  useEffect(() => saveNewWord(newWord), [newWord]);
+  useEffect(() => {
+    if (onVocabTab) setNewWord(null);
+  }, [onVocabTab]);
 
   /** The end of a lesson, a round, or something in Vocab: what to do next. */
   const renderWhatsNext: RenderWhatsNext = ({ just, vocab = vocabNext?.(saved.vocab, lessons), ...end }) => (
@@ -496,7 +504,12 @@ export function App() {
             <span className="brand-text">{appName}</span>
             <span className="alpha-label">{alpha}</span>
           </Link>
-          <SectionNav route={route} practice={practices.length > 0} practiceNews={readerOpen && !dotOff && !inPractice ? <ReaderTabNews page={routePath(route)} /> : undefined} />
+          <SectionNav
+            route={route}
+            practice={practices.length > 0}
+            newWord={!onVocabTab && hasNewWord(saved.vocab, newWord)}
+            practiceNews={readerOpen && !dotOff && !inPractice ? <ReaderTabNews page={routePath(route)} /> : undefined}
+          />
           <div className="top-actions">
             <StreakBadge state={streak} flares={flares} />
             <SettingsMenu settings={settings} onChange={updateSettings} voiceName={speakerState.voiceName} noVoice={speakerState.noVoice} />
@@ -592,7 +605,7 @@ export function App() {
           {route.name === 'vocab' && (
             <VocabFailed onError={vocabFailed}>
               <Suspense>
-                <VocabApp vocab={saved.vocab} setVocab={setVocab} screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} takeover={onDayOne ? takeoverProps : undefined} />
+                <VocabApp vocab={saved.vocab} setVocab={setVocab} onCollected={setNewWord} screen={route.screen} visit={router.state.key ?? ''} go={goVocab} settings={settings} lessons={lessons} onHeld={setBarHeld} onExit={exit} record={(kind, what) => recordSession(what, kind)} streak={streak} whatsNext={renderWhatsNext} takeover={onDayOne ? takeoverProps : undefined} />
               </Suspense>
             </VocabFailed>
           )}

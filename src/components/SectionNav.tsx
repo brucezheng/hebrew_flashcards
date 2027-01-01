@@ -35,9 +35,10 @@ function sectionOf(route: Route): Section | null {
 
 /**
  * `practice`: whether to show Practice, which is there once a practice is unlocked.
+ * `newWord`: whether Vocab wears a dot, for a word collected since it was last opened (src/engine/vocabNews.ts).
  * `practiceNews`: what Practice wears while something in it is new (ReaderTabNews).
  */
-export function SectionNav({ route, practice, practiceNews }: { route: Route; practice: boolean; practiceNews?: ReactNode }) {
+export function SectionNav({ route, practice, newWord, practiceNews }: { route: Route; practice: boolean; newWord: boolean; practiceNews?: ReactNode }) {
   const here = sectionOf(route);
   const shown = { lessons: true, vocab: true, practice };
   return (
@@ -48,6 +49,12 @@ export function SectionNav({ route, practice, practiceNews }: { route: Route; pr
           <Link key={s.id} to={s.route} up className={`section-link${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>
             {s.icon}
             <span className="section-label">{s.label()}</span>
+            {s.id === 'vocab' && newWord && (
+              <>
+                <span className="tab-dot" data-testid="new-word-dot" />
+                <span className="visually-hidden">{ui('nav.vocab-new').text.trim()}</span>
+              </>
+            )}
             {s.id === 'practice' && practiceNews}
           </Link>
         );
