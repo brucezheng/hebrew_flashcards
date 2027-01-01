@@ -607,17 +607,34 @@ await enterApp(p3);
 await p3.screenshot({ path: SHOTS + '09-phone-light-lessons.png' });
 await light.close();
 
-// ---------- Day 1's takeover: the only screen until it's done (dev tools builds only) ----------
+// ---------- Day 1's takeover: the only screen until it's done ----------
+// In dev tools builds, which is all this can run against, it can be skipped: a link to another page
+// stays there, and the verse has its × and Esc. Production has neither, and sends every address to it.
 {
   const fresh = await browser.newContext({ viewport: { width: 1100, height: 900 } });
   if (!AUDIO) await fresh.addInitScript(FAKE_SPEECH);
   const p4 = await fresh.newPage();
+  const path = () => new URL(p4.url()).pathname;
+  /** The × or Esc pressed: off for this tab. Forgotten, so that the next load at Home is taken over again. */
+  const forgetSkip = () => p4.evaluate(() => sessionStorage.removeItem('hebrew-flashcards:skip-day-one'));
   await p4.goto(new URL('/lessons', APP).href);
   await p4.getByTestId('votd-start').or(p4.locator('.course')).first().waitFor();
-  check(new URL(p4.url()).pathname === '/vocab/verse', "day 1 not done: any address opens day 1's verse");
+  check(path() === '/lessons', 'day 1 not done: a link to another page still opens that page (dev tools)');
+  await p4.goto(APP);
+  await p4.getByTestId('votd-start').or(p4.getByTestId('home')).first().waitFor();
+  check(path() === '/vocab/verse' && (await p4.getByTestId('votd-close').isVisible()), "day 1 not done: Home opens day 1's verse, with its × (dev tools)");
   await p4.keyboard.press('Escape');
-  await p4.waitForTimeout(300);
-  check((await p4.getByTestId('votd-start').isVisible()) && !(await p4.getByTestId('votd-close').count()), "day 1's verse has no way out: no ×, and Esc does nothing");
+  await p4.getByTestId('home').waitFor({ timeout: 5000 }).catch(() => {});
+  check(path() === '/' && (await p4.getByTestId('home').isVisible()), "Esc gets out of day 1's verse, to Home (dev tools)");
+  await forgetSkip();
+  await p4.goto(APP);
+  await p4.getByTestId('votd-close').click();
+  await p4.getByTestId('home').waitFor();
+  await p4.goto(APP);
+  await p4.getByTestId('home').or(p4.getByTestId('votd-start')).first().waitFor();
+  check(path() === '/' && !(await savedState(p4)).vocab?.verseDays?.['1'], 'so does its ×, for the rest of the tab: day 1 is still to do, and Home stays after a reload');
+  await forgetSkip();
+  await p4.goto(APP);
   await p4.getByTestId('votd-start').click();
   // Two plays, each until its words are all in.
   const word = p4.getByTestId('votd-plus');

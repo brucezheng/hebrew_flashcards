@@ -26,7 +26,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { speaker } from '../audio/speaker';
-import { DEV_TOOLS, DevChips } from '../components/DevChips';
+import { DEV_TOOLS, DevChips, skipDayOne } from '../components/DevChips';
 import type { RenderWhatsNext } from '../components/WhatsNext';
 import { He } from '../components/Hebrew';
 import { Markdown } from '../copy/Markdown';
@@ -385,9 +385,10 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
 
 /** Dev tools' controls, under the learner's words: how far through the course to treat them as being, the clock, sample words, every day's verse, and Start over. */
 function DevControls({ state, setState, setDev, go }: { state: VocabState; setState: (update: (s: VocabState) => VocabState) => void; setDev: (update: (d: VocabDev) => VocabDev) => void; go: (to: string) => void }) {
-  /** Their words and verse days gone, here and in their account, and the clock back to now. Does nothing while the account can't be reached. */
+  /** Their words and verse days gone, here and in their account, and the clock back to now: day 1's takeover is back, skipped or not. Does nothing while the account can't be reached. */
   const startOver = () => {
     if (!cloud.resetVocab()) return;
+    skipDayOne(false);
     setState(() => ({ ...EMPTY_VOCAB, ...EMPTY_DEV }));
     setDev((d) => ({ ...EMPTY_DEV, stage: d.stage }));
   };
