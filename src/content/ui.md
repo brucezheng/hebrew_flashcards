@@ -86,6 +86,10 @@ Lessons
 
 Vocab
 
+## nav.vocab-new
+
+New word
+
 ## title.vocab
 
 Vocab

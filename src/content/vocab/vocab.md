@@ -1,4 +1,4 @@
-The words on the vocab prototype's screens (src/vocab/). Only `npm run dev` and the PR previews have them.
+The words on Vocab's screens (src/vocab/). `every`, `controls`, the `stage`s, `verse-day`, `next-verse-day` and the `cards` are dev tools' own, in `npm run dev` and the PR previews only.
 
 ## your-words
 

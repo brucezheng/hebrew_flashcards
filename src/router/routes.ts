@@ -3,7 +3,7 @@
 //
 //   /                               Home: the next lesson and practice (sign-in, when signed out)
 //   /lessons                        The course: every lesson, by section
-//   /vocab                          Vocab: the learner's words, and their word lessons and reviews (dev tools only, for now)
+//   /vocab                          Vocab: the learner's words, and their word lessons and reviews
 //   /vocab/:screen…                 One of its screens: a word lesson's parts, a review (src/vocab/VocabApp.tsx)
 //   /practice                       Practice: the practices the learner has unlocked
 //   /practice/bible                 The Bible reader: all 24 books
@@ -39,8 +39,6 @@ export type Route =
 export interface Known {
   /** How many pages a lesson has, or undefined if there's no such lesson. */
   lessonPages(id: string): number | undefined;
-  /** Whether there's a Vocab section: in `npm run dev` and the PR previews only, for now. */
-  vocab?: boolean;
   /** What a book of the Bible reader has at a place in it: a part ("part-1"), or the section a verse is in ("2-4") and its part. With no place, {} if the book has a map. Undefined if there's no such thing. */
   bible?(book: string, place?: string): { part?: number; section?: string } | undefined;
 }
@@ -101,7 +99,7 @@ export function resolveRoute(pathname: string, known: Known): Route {
     return at?.section && rest[1] === 'read' ? { ...route, read: true } : route;
   }
 
-  if (first === 'vocab') return known.vocab ? { name: 'vocab', screen: [second, third, ...rest].filter((s) => s !== undefined).join('/') } : HOME;
+  if (first === 'vocab') return { name: 'vocab', screen: [second, third, ...rest].filter((s) => s !== undefined).join('/') };
 
   if (first === 'streak') return { name: 'streak' };
 

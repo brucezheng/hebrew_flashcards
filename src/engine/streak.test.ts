@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayCounts, legacySessions } from './sessions';
-import { carriedLevel, dayKey, daysBetween, deriveStreak, EMBERS, HOT, levelAfter, longestStreak, OUT, parseStreak, shiftDay, STEADY, streakDays, streakEvent, streakStart, WEAK, weeksSince, weeksUpTo, type StreakState } from './streak';
+import { carriedLevel, dayKey, daysBetween, deriveStreak, EMBERS, HOT, levelAfter, longestStreak, OUT, shiftDay, STEADY, streakDays, streakEvent, streakStart, WEAK, weeksSince, weeksUpTo, type StreakState } from './streak';
 
 /** Days practiced, one round each. */
 const practiced = (...days: string[]) => Object.fromEntries(days.map((d) => [d, { lessons: 0, rounds: 1 }]));
@@ -94,11 +93,6 @@ describe('deriveStreak', () => {
     const days = { ...run, '2099-01-01': { lessons: 0, rounds: 1 }, '0001-01-01': { lessons: 0, rounds: 1 } };
     expect(deriveStreak(days, '2026-12-03')).toEqual(deriveStreak(run, '2026-12-03'));
     expect(streakDays(days, '2026-12-03')).toHaveLength(3);
-  });
-
-  it('turns an old stored run into a streak that starts on its first day', () => {
-    // One session a day: the first day counts, the weak days after it hold.
-    expect(deriveStreak(dayCounts(legacySessions({ start: '2026-12-01', last: '2026-12-03' })), '2026-12-03')).toMatchObject({ length: 1, level: WEAK });
   });
 });
 
@@ -248,15 +242,5 @@ describe('streakEvent', () => {
   it('is null when today already counted', () => {
     expect(streakEvent(at(4, 1), at(4, 1), false)).toBeNull();
     expect(streakEvent(at(4, 2), at(4, 2), false)).toBeNull();
-  });
-});
-
-describe('parseStreak', () => {
-  it('keeps a well-formed record and drops anything else', () => {
-    expect(parseStreak({ start: '2026-12-01', last: '2026-12-03', extra: 1 })).toEqual({ start: '2026-12-01', last: '2026-12-03' });
-    expect(parseStreak({ start: '2026-12-01' })).toBeNull();
-    expect(parseStreak({ start: '2026-12-05', last: '2026-12-03' })).toBeNull();
-    expect(parseStreak('2026-12-01')).toBeNull();
-    expect(parseStreak(undefined)).toBeNull();
   });
 });

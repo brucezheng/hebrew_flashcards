@@ -1,4 +1,4 @@
-// A vocab word's card, the one way the prototype shows a word outside a question.
+// A vocab word's card, the one way Vocab shows a word outside a question.
 // It comes in four sizes, and each says how well the word is known (levelOf in
 // store.ts) as a plant at that stage of growing, except a card that's given no level:
 //   VocabCard        the whole card: the word large, then everything about it,
