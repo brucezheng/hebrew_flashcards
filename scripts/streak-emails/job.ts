@@ -1,5 +1,6 @@
 // The hourly job: email everyone whose streak reminder has come due. See docs/STREAK_EMAILS.md.
 
+import { unsubscribeUrl } from '../../src/engine/reminder.ts';
 import type { Send } from './resend.ts';
 import type { Store } from './store.ts';
 import { reminderEmail, settingsLink } from './template.ts';
@@ -46,13 +47,22 @@ export async function sendDueReminders({ store, send, testers, url, now, dryRun 
         notTesters++;
         continue;
       }
-      const days = await (dryRun ? store.atRisk(uid, now) : store.claim(uid, now));
-      if (days === null) {
-        notNeeded++;
-        continue;
+      if (dryRun) {
+        const days = await store.atRisk(uid, now);
+        if (days === null) {
+          notNeeded++;
+          continue;
+        }
+        log(`Would email ${masked(to.email)} about a fire that has burned for ${days} ${days === 1 ? 'day' : 'days'}.`);
+      } else {
+        const claimed = await store.claim(uid, now);
+        if (claimed === null) {
+          notNeeded++;
+          continue;
+        }
+        const unsubscribe = unsubscribeUrl(url, { uid, key: claimed.unsubscribeKey });
+        await send(to.email, reminderEmail({ days: claimed.days, name: to.name, url, unsubscribe, settings: settingsLink(url) }));
       }
-      if (dryRun) log(`Would email ${masked(to.email)} about a fire that has burned for ${days} ${days === 1 ? 'day' : 'days'}.`);
-      else await send(to.email, reminderEmail({ days, name: to.name, url, settings: settingsLink(url) }));
       sent++;
     } catch (e) {
       failed++;

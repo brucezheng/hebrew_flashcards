@@ -38,7 +38,9 @@ const addresses = to ? [to] : [...parseTesters(needed('STREAK_EMAIL_TESTERS'))];
 if (addresses.length === 0) fail('STREAK_EMAIL_TESTERS has no addresses in it.');
 const send = resendSender(needed('RESEND_API_KEY'), needed('STREAK_EMAIL_FROM'));
 const url = needed('APP_URL');
-const email = reminderEmail({ days, name, url, settings: settingsLink(url) });
+// It isn't for an account, so its Unsubscribe link opens the page but has nothing to unsubscribe.
+const unsubscribe = new URL('/unsubscribe', url).href;
+const email = reminderEmail({ days, name, url, unsubscribe, settings: settingsLink(url) });
 let failed = 0;
 // One email each, so testers don't see each other's addresses, and one that fails doesn't stop the rest.
 for (const address of addresses) {

@@ -3,6 +3,8 @@ import { LATEST_MS, parseTesters, sendDueReminders } from './job.ts';
 import type { Store } from './store.ts';
 import type { Email } from './template.ts';
 
+const KEY = 'k'.repeat(32);
+
 /** Runs the job with these accounts due: uid → address, and the streak at risk (null once there's no need), and the name. */
 async function run(due: Record<string, { email: string | null; streak: number | null; name?: string }>, { testers = 'a@example.com, B@example.com', failing = '', dryRun = false } = {}) {
   const claimed: string[] = [];
@@ -13,7 +15,11 @@ async function run(due: Record<string, { email: string | null; streak: number | 
     due: async (from, to) => ((asked = asked.length ? asked : [from, to]), Object.keys(due)),
     recipient: async (uid) => (due[uid].email ? { email: due[uid].email, name: due[uid].name ?? null } : null),
     atRisk: async (uid) => due[uid].streak,
-    claim: async (uid) => (claimed.push(uid), due[uid].streak),
+    claim: async (uid) => {
+      claimed.push(uid);
+      const days = due[uid].streak;
+      return days === null ? null : { days, unsubscribeKey: KEY };
+    },
   };
   const failed = await sendDueReminders({
     store,
@@ -41,6 +47,7 @@ describe('sendDueReminders', () => {
     expect(sent[0].email.html).toContain('https://app.example');
     expect(sent[0].email.text).toContain('https://app.example');
     expect(sent[0].email.html).toContain('href="https://app.example/settings"');
+    expect(sent[0].email.text).toContain(`Unsubscribe: https://app.example/unsubscribe?id=a&key=${KEY}`);
   });
 
   it('has their name in the subject, and never in the log', async () => {
