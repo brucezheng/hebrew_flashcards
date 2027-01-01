@@ -41,8 +41,8 @@ export async function sendDueReminders({ store, send, testers, url, now, dryRun 
   let failed = 0;
   for (const uid of due) {
     try {
-      const email = await store.emailOf(uid);
-      if (!email || !testers.has(email.toLowerCase())) {
+      const to = await store.recipient(uid);
+      if (!to || !testers.has(to.email.toLowerCase())) {
         notTesters++;
         continue;
       }
@@ -51,8 +51,8 @@ export async function sendDueReminders({ store, send, testers, url, now, dryRun 
         notNeeded++;
         continue;
       }
-      if (dryRun) log(`Would email ${masked(email)} about a fire that has burned for ${days} ${days === 1 ? 'day' : 'days'}.`);
-      else await send(email, reminderEmail({ days, url }));
+      if (dryRun) log(`Would email ${masked(to.email)} about a fire that has burned for ${days} ${days === 1 ? 'day' : 'days'}.`);
+      else await send(to.email, reminderEmail({ days, name: to.name, url }));
       sent++;
     } catch (e) {
       failed++;
