@@ -166,6 +166,8 @@ export function FeedbackSheet({
 
   /** Where the page was before it moved for the sheet. */
   const before = useRef<number | null>(null);
+  /** What moves when the page does: the page, or a panel that scrolls on its own (the Bible reader's). */
+  const scroller = useRef<Element | null>(null);
   useLayoutEffect(() => {
     if (!sheet.current) return;
     // Another one: what's said about it starts at its top.
@@ -180,13 +182,14 @@ export function FeedbackSheet({
       if (clear.room !== null) sheet.current.style.setProperty('--room', `${clear.room}px`);
     }
     if (by === 0) return;
-    before.current ??= window.scrollY;
+    scroller.current = sheet.current.closest('[data-scrolls]') ?? document.scrollingElement;
+    before.current ??= scroller.current?.scrollTop ?? 0;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
+    scroller.current?.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
   }, [keep, inPage]);
   useLayoutEffect(
     () => () => {
-      if (before.current !== null) window.scrollTo({ top: before.current, behavior: 'instant' });
+      if (before.current !== null) scroller.current?.scrollTo({ top: before.current, behavior: 'instant' });
       before.current = null;
     },
     [],

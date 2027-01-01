@@ -117,6 +117,8 @@ export function App() {
   // Up a level from a screen's own Home button. Not `up` itself: a click handler
   // would pass it the click event, which it would take for the screen to go to.
   const exit = useCallback(() => up(), [up]);
+  /** From a round of the Bible reader to its section's page, wherever the round was opened from: in place of the round, so Back doesn't start it again. */
+  const closeRound = (section: Route) => (entryState().from === routePath(section) ? up(section) : navigate(section, { replace: true }));
   /** To another of Vocab's screens, by its path (/vocab/review). */
   const goVocab = useCallback((to: string) => navigate({ name: 'vocab', screen: to.replace(/^\/vocab\/?/, '') }), [navigate]);
   const [vocabNext, setVocabNext] = useState<((vocab: VocabProgress, lessons: Record<string, unknown>) => VocabNext) | null>(null);
@@ -596,6 +598,8 @@ export function App() {
               key={`${routePath(bible)}#${run}`}
               book={bibleBook}
               section={bibleAt}
+              slug={bible.section!}
+              part={bible.part}
               reader={reader}
               record={practice[READER_ID]}
               lesson={allLessons.find((l) => l.id === READER_REQUIRES)!}
@@ -605,6 +609,7 @@ export function App() {
               // In place of the round just read, so Back goes to where reading started.
               onNext={(to) => navigate(to, { replace: true, state: { run: run + 1 } })}
               onExit={exit}
+              onClose={() => closeRound({ ...bible, read: undefined })}
             />
           )}
 

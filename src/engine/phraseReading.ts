@@ -398,6 +398,36 @@ export function answerPhrase(practice: PhrasePractice, right: boolean[], readMs:
   return { ...practice, phrases, again, answered: next, reading };
 }
 
+/** Where a round has got to, for showing it somewhere else: in the passage beside it (ReaderSection). */
+export interface RoundPlace {
+  /** The verse being read, from 0 in the round. */
+  verse: number;
+  /** How many of the round's verses are read. One is once it's checked, before the words of it that come back. */
+  read: number;
+  /** The first and last word of what's being read: a phrase of the verse, all of it once it's checked, or the one word that's come back. */
+  words: [number, number];
+  /** The word to type; null with nothing left to. */
+  word: number | null;
+}
+
+/** `typed`: how many of the current line's words are. `shown`: whether all of it is shown, checked. */
+export function roundPlace({ verses, phrases, again, answered }: PhrasePractice, typed: number, shown: boolean): RoundPlace {
+  const line = phrases[answered];
+  const verse = verses.findIndex((v) => v.ref === line.ref);
+  const whole = verses[verse].verse;
+  if (again[answered]) {
+    const word = whole.words.findIndex((_, i) => {
+      const part = whole.parts[partOf(whole, i)];
+      return wordLine(part.phrase, i - part.at).id === line.id;
+    });
+    return { verse, read: verse + 1, words: [word, word], word };
+  }
+  const last = whole.words.length - 1;
+  if (shown) return { verse, read: verse + 1, words: [0, last], word: null };
+  const part = whole.parts[partOf(whole, Math.min(typed, last))];
+  return { verse, read: verse, words: [part.at, part.at + part.phrase.words.length - 1], word: typed > last ? null : typed };
+}
+
 export function isPhraseRoundOver(practice: PhrasePractice): boolean {
   return practice.answered >= practice.phrases.length;
 }

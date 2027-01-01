@@ -1,18 +1,24 @@
 // Reading a section: a round of its next few verses on the reading practices'
 // own screen (PhraseReadingSession), then the app's round card, how far through
 // the section that got, the book's wall with it filled in, and what's next.
+//
+// On a computer it's in a panel beside the section's text (ReaderSplit), which
+// shows where the round has got to. Its end there is only the streak, the round
+// card and the way on: the text beside it has just filled in.
+//
+// Part-way through, leaving it asks first (LeaveRound), at any width.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ui } from '../../copy/content';
 import { Markdown } from '../../copy/Markdown';
 import { LOOK_ALIKES } from '../../data/course';
-import { nextRound, roundVerses, sectionProgress, type BibleBook, type BibleSection } from '../../engine/bibleReader';
+import { nextRound, rangeRef, roundVerses, sectionProgress, spanRef, type BibleBook, type BibleSection, type SectionProgress } from '../../engine/bibleReader';
 import type { Lesson } from '../../engine/lessons';
-import { startPhrasePractice, type ReadTogether } from '../../engine/phraseReading';
+import { roundPlace, startPhrasePractice, type PhraseVerse, type ReadTogether } from '../../engine/phraseReading';
 import type { PracticeRecord } from '../../engine/storage';
 import type { StreakChange, StreakState } from '../../engine/streak';
 import { readingRank, type Reading } from '../../engine/words';
-import { Link } from '../../router/router';
+import { Link, useLeaveGuard } from '../../router/router';
 import type { Route } from '../../router/routes';
 import { Confetti } from '../Confetti';
 import { isTypingTarget } from '../keys';
@@ -21,13 +27,19 @@ import { PhraseReadingSession } from '../PhraseReading';
 import { StreakUp } from '../Streak';
 import { useScrollTop } from '../useScrollTop';
 import { VersesRead } from '../VersesRead';
+import { LeaveRound } from './LeaveRound';
 import { bookRef, say, sectionTitle, Wall } from './parts';
 import { nextRoundRoute, ReaderNext } from './ReaderNext';
+import { ReaderSection } from './ReaderSection';
+import { ReaderSplit, useSplit } from './ReaderSplit';
 import type { Reader } from './useReader';
 
 interface Props {
   book: BibleBook;
   section: BibleSection;
+  /** The section's address, and the part of the book it's in (ReaderSection). */
+  slug: string;
+  part?: number;
   reader: Reader;
   /** The reader's rounds so far, all books together. */
   record?: PracticeRecord;
@@ -40,17 +52,43 @@ interface Props {
   /** Read the next round. */
   onNext: (to: Route) => void;
   onExit: () => void;
+  /** Close the panel: the section's own page. */
+  onClose: () => void;
 }
 
-export function ReaderRound({ book, section, reader, record, lesson, together, streak, onRound, onNext, onExit }: Props) {
+interface Done {
+  reading: Reading;
+  rank: number | null;
+  streakUp: StreakChange | null;
+}
+
+export function ReaderRound({ book, section, slug, part, reader, record, lesson, together, streak, onRound, onNext, onExit, onClose }: Props) {
   // As the round started: what it reads, and how often the section had been read. Reading it changes both.
   const [{ indices, verses, before }] = useState(() => {
     const reads = reader.readsOf(book);
     const indices = nextRound(section, reads);
     return { indices, verses: roundVerses(book, indices, reader.bank), before: sectionProgress(section, reads) };
   });
-  const [done, setDone] = useState<{ reading: Reading; rank: number | null; streakUp: StreakChange | null } | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
   useScrollTop(done ? 'done' : 'reading');
+  const split = useSplit();
+  const [place, setPlace] = useState(() => roundPlace(startPhrasePractice(verses), 0, false));
+
+  /** What leaves, while it's being asked about. */
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  useLeaveGuard(!done, (leave) => setLeaving(() => leave));
+  const round = useRef<HTMLDivElement>(null);
+  const stay = () => {
+    setLeaving(null);
+    // Back to the box. With nothing to type, off whatever was pressed, so Enter goes on.
+    const box = round.current?.querySelector<HTMLElement>('.word-input');
+    if (box) box.focus();
+    else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  };
+  const leave = () => {
+    setLeaving(null);
+    leaving?.();
+  };
 
   const next = reader.nextIn(book);
   const nextRoute = next && nextRoundRoute(book, next);
@@ -67,27 +105,83 @@ export function ReaderRound({ book, section, reader, record, lesson, together, s
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  const close = split && (
+    <button type="button" className="phrase-tool reader-panel-close" aria-label={say('reader.close')} title={say('reader.close')} data-testid="reader-panel-close" onClick={onClose}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  );
+  const inSplit = (children: ReactNode) => (
+    <ReaderSplit
+      on={split}
+      passage={<ReaderSection book={book} section={section} slug={slug} part={part} reader={reader} beside={{ indices, place: done ? null : place }} />}
+      first={indices[0] - section.from}
+      at={indices[place.verse] - section.from}
+    >
+      <div ref={round}>{children}</div>
+    </ReaderSplit>
+  );
+
   if (!done) {
-    return (
-      <PhraseReadingSession
-        start={() => startPhrasePractice(verses)}
-        words={reader.bank.words}
-        known={reader.bank.known}
-        lookAlikes={LOOK_ALIKES}
-        onFinish={(reading) => {
-          // Ranked against the rounds before it: `record` doesn't have this one yet.
-          const rank = readingRank(record?.reading, reading);
-          setDone({ reading, rank, streakUp: onRound(book, indices, reading) });
-        }}
-        onExit={onExit}
-      />
+    return inSplit(
+      <>
+        <PhraseReadingSession
+          start={() => startPhrasePractice(verses)}
+          words={reader.bank.words}
+          known={reader.bank.known}
+          lookAlikes={LOOK_ALIKES}
+          onFinish={(reading) => {
+            // Ranked against the rounds before it: `record` doesn't have this one yet.
+            const rank = readingRank(record?.reading, reading);
+            setDone({ reading, rank, streakUp: onRound(book, indices, reading) });
+          }}
+          onExit={onExit}
+          onPlace={setPlace}
+          end={close}
+        />
+        {leaving && <LeaveRound place={`${book.refName} ${spanRef(book, indices[0], indices.length)}`} verses={indices.length} onStay={stay} onExit={leave} />}
+      </>,
     );
   }
 
+  return inSplit(
+    <RoundEnd
+      book={book}
+      section={section}
+      reader={reader}
+      record={record}
+      lesson={lesson}
+      together={together}
+      streak={streak}
+      indices={indices}
+      verses={verses}
+      before={before}
+      done={done}
+      panel={split ? close : null}
+      onNext={onNext}
+    />,
+  );
+}
+
+interface EndProps extends Pick<Props, 'book' | 'section' | 'reader' | 'record' | 'lesson' | 'together' | 'streak' | 'onNext'> {
+  /** What the round read, and how often the section had been read before it. */
+  indices: number[];
+  verses: PhraseVerse[];
+  before: SectionProgress;
+  done: Done;
+  /** In the panel beside the text: what closes it. Null with the page to itself. */
+  panel: ReactNode;
+}
+
+/** The end of a round. In the panel it's only the streak, the round card and the way on. */
+export function RoundEnd({ book, section, reader, record, lesson, together, streak, indices, verses, before, done, panel, onNext }: EndProps) {
+  const next = reader.nextIn(book);
+  const nextRoute = next && nextRoundRoute(book, next);
   const read = bookRef(book, indices[0], indices.length);
   const finished = before.through + indices.length === section.length;
-  return (
-    <div className="session-done end-screen reader-done" data-testid="reader-done">
+  const head = (
+    <>
       {finished && <Confetti variant="fall" />}
       <p className="end-name">
         {say('reader.title')} · {book.name}
@@ -95,7 +189,27 @@ export function ReaderRound({ book, section, reader, record, lesson, together, s
       <h2>{say(finished ? 'reader.section-done' : 'reader.round-done')}</h2>
       <p className="lesson-complete-text">{say('reader.round-read', { ref: read })}</p>
       <StreakUp state={streak} change={done.streakUp} />
-      <RoundCard lesson={lesson} record={record} reading={done.reading} rank={done.rank} stage={4} completed verses={together.verses} together={together} />
+      <RoundCard lesson={lesson} record={record} reading={done.reading} rank={done.rank} stage={4} completed verses={together.verses} together={together} stats={!panel} />
+    </>
+  );
+  if (panel) {
+    return (
+      <>
+        <div className="run-progress">{panel}</div>
+        <div className="session-done end-screen reader-done" data-testid="reader-done">
+          {head}
+          {next && nextRoute && (
+            <button type="button" className="primary wide" data-testid="reader-keep-on" onClick={() => onNext(nextRoute)}>
+              {say('reader.keep-on', { ref: rangeRef(book, next.verses[0], next.verses.length) })} <kbd>Enter</kbd>
+            </button>
+          )}
+        </div>
+      </>
+    );
+  }
+  return (
+    <div className="session-done end-screen reader-done" data-testid="reader-done">
+      {head}
       <VersesRead
         passage={{ name: sectionTitle(section), verses: section.length }}
         verses={verses}

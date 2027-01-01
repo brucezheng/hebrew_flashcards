@@ -1526,6 +1526,7 @@ export function RoundCard({
   completed,
   verses,
   together,
+  stats = true,
 }: {
   lesson: Lesson;
   /** The practice's record, this round included. */
@@ -1540,6 +1541,8 @@ export function RoundCard({
   /** For verses, how many have been read, in place of the rounds done. */
   verses?: number;
   together?: ReadTogether;
+  /** Whether it has the practice's record under the round's speed. */
+  stats?: boolean;
 }) {
   const rate = reading ? perMinute(reading) : null;
   /** What the round's speed counts: letters read, or syllables split. */
@@ -1574,7 +1577,7 @@ export function RoundCard({
         </div>
       )}
       {/* Rounds done and how much has been read, as the practice's intro shows them. */}
-      <PracticeStats lesson={lesson} record={record} completed={completed} best={false} verses={verses} together={together} />
+      {stats && <PracticeStats lesson={lesson} record={record} completed={completed} best={false} verses={verses} together={together} />}
     </div>
   );
 }

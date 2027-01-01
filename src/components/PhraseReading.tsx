@@ -52,10 +52,12 @@ import {
   isPhraseRoundOver,
   isRightOnLine,
   MAQAF,
+  roundPlace,
   takeWords,
   type Phrase,
   type PhrasePractice,
   type PhraseWord,
+  type RoundPlace,
 } from '../engine/phraseReading';
 import { isDivineNameSpelledOut, isLettersOnly } from '../engine/pointedWords';
 import { specialCharacters, type Reading, type WordItem, type WordLetter } from '../engine/words';
@@ -81,9 +83,13 @@ interface Props {
   lookAlikes: string[][];
   onFinish: (reading: Reading) => void;
   onExit: () => void;
+  /** Where the round has got to, each time that changes: the Bible reader shows it in the passage too. */
+  onPlace?: (place: RoundPlace) => void;
+  /** After the bar's count (RunProgress). */
+  end?: ReactNode;
 }
 
-export function PhraseReadingSession({ start, words: bank, known: knownItems, lookAlikes, onFinish, onExit }: Props) {
+export function PhraseReadingSession({ start, words: bank, known: knownItems, lookAlikes, onFinish, onExit, onPlace, end }: Props) {
   const [practice, setPractice] = useState(start);
   /** How each word so far was typed, in order. */
   const [typed, setTyped] = useState<string[]>([]);
@@ -156,6 +162,10 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   const missedAt = right.indexOf(false);
   const at = done ? (missedAt === -1 ? phrase.words.length - 1 : missedAt) : Math.min(typed.length, phrase.words.length - 1);
   const { pans, wraps, away, back } = useLine(line, redo ? null : phrase, typed, at, done, [part.at, part.at + part.phrase.words.length - 1]);
+
+  // Before it's drawn, so the two never show different words.
+  const place = useMemo(() => roundPlace(practice, typed.length, shown), [practice, typed.length, shown]);
+  useLayoutEffect(() => onPlace?.(place), [place]);
 
   // Straight after rendering, before the next key press: back into the box, just after the character.
   useLayoutEffect(() => {
@@ -358,13 +368,13 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
   const verseRef = phrase.ref;
   const options = ui('phrases.options').text.trim();
   /** Where the box is in the line: "Word 2 of 3". How far along, not how it's going. */
-  const place = ui('phrases.word-of')
+  const wordOf = ui('phrases.word-of')
     .text.trim()
     .replace('{n}', String(Math.min(typed.length + 1, phrase.words.length)))
     .replace('{total}', String(phrase.words.length));
 
   return (
-    <QuestionRun label={verseRef} className="phrase-session" progress={progressThrough(practice.answered, practice.phrases.length - practice.answered)}>
+    <QuestionRun label={verseRef} className="phrase-session" progress={progressThrough(practice.answered, practice.phrases.length - practice.answered)} end={end}>
       {/* Under the bar: which verse it is, and beside it what the reader can change or look up. */}
       <div className="phrase-top">
         <PhraseRef verse={verseRef} />
@@ -427,7 +437,7 @@ export function PhraseReadingSession({ start, words: bank, known: knownItems, lo
           prompt={
             // Where the box is in the line, which a line wider than the screen doesn't show. Once it's typed: what a tap does.
             <p className="phrase-place" data-testid="phrase-place">
-              <span role="status">{done ? ui('phrases.tap-word').text.trim() : place}</span>
+              <span role="status">{done ? ui('phrases.tap-word').text.trim() : wordOf}</span>
               {/* The line was dragged away from the word the box is for: the way back to it. */}
               {away && !full && (
                 <button type="button" className="link phrase-back" data-testid="phrase-back" onMouseDown={keepFocus} onClick={back}>

@@ -264,6 +264,12 @@ export function rangeRef(book: BibleBook, from: number, length: number): string 
   return a.chapter === b.chapter ? `${start}–${b.verse}` : `${start}–${b.chapter}:${b.verse}`;
 }
 
+/** Verses in a row with the chapter at both ends, where it's said on its own: "1:16–1:20". */
+export function spanRef(book: BibleBook, from: number, length: number): string {
+  const end = rangeRef(book, from + length - 1, 1);
+  return length === 1 ? end : `${rangeRef(book, from, 1)}–${end}`;
+}
+
 /** A section's address: the chapter and verse it starts at, "2-4". */
 export function sectionSlug(book: BibleBook, section: BibleSection): string {
   const { chapter, verse } = verseAt(book, section.from);

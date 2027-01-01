@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backSteps, navigation, upSteps, type Timer } from './history';
+import { backSteps, entriesBack, leaveGuard, navigation, upSteps, type Timer } from './history';
 
 /** A history.go that lands only when told to, and a timer that fires only when told to. */
 function setup() {
@@ -103,5 +103,53 @@ describe('navigation', () => {
     expect(navigation('/', '/practice', false)).toBe('push');
     expect(navigation('/practice', '/practice', false)).toBe('replace');
     expect(navigation('/', '/practice', true)).toBe('replace');
+  });
+});
+
+describe('leaveGuard', () => {
+  it('leaves at once with nothing to ask about', () => {
+    const guard = leaveGuard();
+    const left: string[] = [];
+    guard.before(() => left.push('a'));
+    expect(left).toEqual(['a']);
+    expect(guard.isOn()).toBe(false);
+  });
+
+  it("asks first, and leaves only if that's the answer", () => {
+    const guard = leaveGuard();
+    const left: string[] = [];
+    let leave: (() => void) | null = null;
+    guard.set((go) => (leave = go));
+    guard.before(() => left.push('a'));
+    expect(left).toEqual([]);
+    // Kept reading, then left another way: that one is what runs.
+    guard.before(() => left.push('b'));
+    leave!();
+    expect(left).toEqual(['b']);
+  });
+
+  it("doesn't ask again about what leaving itself does, or once it's over", () => {
+    const guard = leaveGuard();
+    const left: string[] = [];
+    let asked = 0;
+    guard.set((go) => (asked++, go()));
+    guard.before(() => guard.before(() => left.push('a')));
+    guard.set(() => asked++);
+    guard.set(null);
+    guard.before(() => left.push('b'));
+    expect({ left, asked }).toEqual({ left: ['a', 'b'], asked: 1 });
+  });
+});
+
+describe('entriesBack', () => {
+  it('counts how far Back or Forward went, to undo it', () => {
+    expect(entriesBack(3, 2)).toBe(1);
+    expect(entriesBack(3, 0)).toBe(3);
+    expect(entriesBack(3, 4)).toBe(-1);
+  });
+
+  it('takes an entry from before places were kept to be the one before', () => {
+    expect(entriesBack(3, undefined)).toBe(1);
+    expect(entriesBack(undefined, undefined)).toBe(1);
   });
 });
