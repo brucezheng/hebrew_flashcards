@@ -912,6 +912,10 @@ Verse {ref}
 
 Tap a verse to hear it
 
+## reader.tap-hint-click
+
+Click a verse to hear it
+
 ## reader.play-here
 
 Play from here
@@ -943,6 +947,10 @@ Paused at {ref}
 ## reader.jump-hint
 
 Tap a verse to jump
+
+## reader.jump-hint-click
+
+Click a verse to jump to it
 
 ## reader.pause
 

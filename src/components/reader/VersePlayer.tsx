@@ -4,7 +4,7 @@
 
 import { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import type { Phrase } from '../../engine/phraseReading';
-import { usePinned } from '../usePinned';
+import { useMatches, usePinned } from '../usePinned';
 import { ReaderFoot, say } from './parts';
 
 /** A verse's English, the words for the Hebrew one being said lit. */
@@ -135,6 +135,9 @@ export function VerseSheet({
   );
 }
 
+/** Room enough for the player to float over the page rather than stand on its foot (reader.css). */
+const FLOATS = '(min-width: 761px) and (min-height: 501px)';
+
 const TRANSLATE = 'M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6';
 
 /** While verses play, and once they're paused or over: the English of the one it's on, and what can be done about it. */
@@ -165,6 +168,7 @@ export function Player({
   onToggle: () => void;
   onHide: () => void;
 }) {
+  const floats = useMatches(FLOATS);
   return (
     <Sheet label={say(playing ? 'reader.playing' : 'reader.paused', { ref: verse.ref })} handle focus={null} onHide={onHide}>
       {caption && (
@@ -183,8 +187,8 @@ export function Player({
           <Icon d="M16 5h2v14h-2zM4 5l10 7-10 7z" />
         </button>
         <span className="reader-player-where">
-          <strong>{say(playing ? 'reader.playing' : 'reader.paused', { ref: place })}</strong>
-          <span>{say(playing ? 'reader.jump-hint' : 'reader.tap-hint')}</span>
+          <strong>{say(playing ? 'reader.playing' : 'reader.paused', { ref: floats ? verse.ref : place })}</strong>
+          <span>{say(floats ? (playing ? 'reader.jump-hint-click' : 'reader.tap-hint-click') : playing ? 'reader.jump-hint' : 'reader.tap-hint')}</span>
         </span>
         <button type="button" className="reader-icon toggle" aria-label={say('reader.caption')} aria-pressed={caption} data-testid="reader-caption-toggle" onClick={onCaption}>
           <Icon line d={TRANSLATE} />

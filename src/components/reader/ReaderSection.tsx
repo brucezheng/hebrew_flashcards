@@ -95,8 +95,10 @@ export function ReaderSection({
     was.current = up;
     // Closing a sheet leaves the page where it is, though the player may be paused somewhere else.
     if (at === null || (closed && !playing)) return;
-    // A frame later, once the page has made room for it (usePinned).
-    const frame = requestAnimationFrame(() => document.querySelector(`.reader-text [data-verse="${at}"]`)?.scrollIntoView({ block: 'nearest' }));
+    // Two frames later, once the page has made room for it (usePinned), which it does at the end of the first when a longer caption makes the player taller.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => document.querySelector(`.reader-text [data-verse="${at}"]`)?.scrollIntoView({ block: 'nearest' }));
+    });
     return () => cancelAnimationFrame(frame);
     // Not when it's only paused: the page may have been scrolled somewhere else since.
   }, [at, up]);
