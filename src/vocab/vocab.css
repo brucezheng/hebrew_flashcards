@@ -441,6 +441,47 @@
 
 /* ---------- Home ---------- */
 
+/* Ready to learn, with New's seeds before it, and Your words. */
+.vocab-home-title {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+}
+
+/* The words ready to learn, other than the next one, over the learner's own. */
+.vocab-ready-words {
+  margin-bottom: 1.75rem;
+}
+
+.vocab-ready {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-decoration: none;
+}
+
+.vocab-ready:hover {
+  border-color: var(--accent);
+}
+
+/* At the top, so the words in a row line up however long what they mean is. */
+.vocab-ready-text {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .vocab-home-cards {
   display: grid;
   gap: 0.9rem;
@@ -458,7 +499,7 @@
   grid-column: 1 / -1;
 }
 
-/* Words are ready: the one thing on the page in the accent color. */
+/* Words are ready: the biggest thing on the page in the accent color. */
 .vocab-review-card {
   display: flex;
   flex-direction: column;
@@ -468,11 +509,6 @@
   background: var(--accent);
   color: var(--accent-ink);
   text-decoration: none;
-}
-
-.vocab-review-card .vocab-label {
-  color: inherit;
-  opacity: 0.85;
 }
 
 .vocab-review-card-title {
@@ -499,16 +535,12 @@
   font-weight: 600;
 }
 
-/* Nothing to review, or no word to learn until tomorrow. */
+/* Nothing to review, or no word to learn until the next verse. */
 .vocab-review-card.none {
   align-items: flex-start;
   border: 1px dashed var(--line);
   background: transparent;
   color: var(--muted);
-}
-
-.vocab-review-card.none .vocab-label {
-  opacity: 1;
 }
 
 .vocab-review-card.none .markdown {
@@ -554,20 +586,9 @@
   line-height: 1.5;
 }
 
-.vocab-lesson-card-verse {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
 .vocab-lesson-card-translit {
   font-size: 1rem;
   font-style: italic;
-  color: var(--muted);
-}
-
-.vocab-lesson-card-parts {
-  font-size: 0.875rem;
   color: var(--muted);
 }
 

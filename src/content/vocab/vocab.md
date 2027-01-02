@@ -1,5 +1,9 @@
 The words on Vocab's screens (src/vocab/). `every`, `controls`, the `stage`s, `verse-day`, `next-verse-day` and the `cards` are dev tools' own, in `npm run dev` and the PR previews only.
 
+## ready-to-learn
+
+Ready to learn
+
 ## your-words
 
 Your words
@@ -12,9 +16,9 @@ Every word and word lesson, whatever you've learned. Only dev tools show this.
 
 Next word lesson
 
-## lesson-from-verse
+## lesson-today
 
-New words come from the verse of the day. Here's today's.
+Your next word comes with today's verse.
 
 ## lesson-tomorrow
 
@@ -92,18 +96,6 @@ New word
 
 Today's word
 
-## next-word-collected
-
-You collected this one in {verse}.
-
-## next-word-video
-
-Watch a short video about it, then practice it.
-
-## next-word-card
-
-Meet the word, then practice it.
-
 ## next-word-go
 
 Learn this word
@@ -155,6 +147,10 @@ Back {when}
 ## no-words
 
 Words you learn will show up here.
+
+## review-one
+
+Review 1 word
 
 ## review-ready
 
@@ -263,10 +259,6 @@ Medium, without the verse
 ## cards-long
 
 Long, with everything
-
-## collected-status
-
-Collected in {verse}, and ready to learn.
 
 ## role-subject
 
