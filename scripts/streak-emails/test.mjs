@@ -36,7 +36,7 @@ const { reminderEmail, settingsLink } = await load('./template.ts');
 const { resendSender } = await load('./resend.ts');
 const addresses = to ? [to] : [...parseTesters(needed('STREAK_EMAIL_TESTERS'))];
 if (addresses.length === 0) fail('STREAK_EMAIL_TESTERS has no addresses in it.');
-// From its own address, fire+test@… for fire@…, so an inbox can tell tests from real reminders. The domain stays the verified one.
+// From its own address, hello+test@… for hello@…, so an inbox can tell tests from real reminders. The domain stays the verified one.
 const from = needed('STREAK_EMAIL_FROM').replace(/@(?=[^@]*$)/, '+test@');
 const send = resendSender(needed('RESEND_API_KEY'), from);
 const url = needed('APP_URL');
