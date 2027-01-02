@@ -38,6 +38,18 @@ describe('whatsNext', () => {
     expect(cards(upTo('alphabet-2'), { just: 'alphabet-2', vocab: [word] })).toEqual(['vocab elohim', next]);
   });
 
+  it('puts the welcome lessons before everything, the day\'s practice too', () => {
+    const welcome = all.filter((l) => l.section === 'introduction');
+    expect(welcome.map((l) => l.id)).toContain('welcome');
+    for (const lesson of welcome) {
+      const completed = done(...all.slice(0, all.indexOf(lesson)).map((l) => l.id));
+      expect(cards(completed, { practiced: false, vocab: [word] })).toEqual([`lesson ${lesson.id}`, 'vocab elohim']);
+    }
+    // After them, what there is to practice comes first again.
+    const last = welcome.at(-1)!;
+    expect(cards(upTo(last.id), { just: last.id, practiced: false, vocab: [word] })).toEqual(['vocab elohim', `lesson ${all[all.indexOf(last) + 1].id}`]);
+  });
+
   it('puts the practice first until one has been done today, then the next lesson', () => {
     const completed = upTo('transliteration');
     const next = `lesson ${all[all.indexOf(byId('transliteration')) + 1].id}`;

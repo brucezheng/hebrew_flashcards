@@ -12,6 +12,7 @@
 // The practice card comes first until they've done today's practice: nothing
 // left in Vocab, and a round of some practice (or of the Bible reader) today.
 // Then the course card does. Words ready again, or a new day, turn it back.
+// A lesson that welcomes them to the course (WELCOME_SECTION) comes before any of it.
 //
 // It never says anything about how they did, or suggests something because of it.
 
@@ -82,6 +83,9 @@ export function nextVerses(lesson: Lesson, rounds: number): PhraseVerse[] {
 export const practicedOn = (sessions: SessionLog, day: string): boolean =>
   Object.values(sessions).some((s) => s.day === day && s.kind === 'round' && !s.lessonId.startsWith('vocab-'));
 
+/** The section that welcomes someone to the course (src/data/course.ts): while the next lesson is in it, that comes first. */
+const WELCOME_SECTION = 'introduction';
+
 /** The cards to show, in order: two at most. */
 export function whatsNext({ all, completed, rounds, lockOf, just, vocab = [], reader = false, practiced = false }: Learner): NextUp[] {
   const did = all.find((l) => l.id === just);
@@ -95,7 +99,8 @@ export function whatsNext({ all, completed, rounds, lockOf, just, vocab = [], re
   const practice: NextUp | undefined =
     vocab.length > 0 ? { kind: 'vocab', card: vocab[0] } : reader ? { kind: 'reader' } : newest && { kind: 'practice', lesson: newest };
 
-  const courseFirst = practiced && vocab.length === 0;
+  const welcoming = course?.kind === 'lesson' && course.lesson.section === WELCOME_SECTION;
+  const courseFirst = welcoming || (practiced && vocab.length === 0);
   return (courseFirst ? [course, practice] : [practice, course]).filter((n) => n !== undefined);
 }
 
