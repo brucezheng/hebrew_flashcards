@@ -8,7 +8,7 @@
 //
 // Part-way through, leaving it asks first (LeaveRound), at any width. Not before its first word is typed: there's nothing to lose yet.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ui } from '../../copy/content';
 import { Markdown } from '../../copy/Markdown';
 import { LOOK_ALIKES } from '../../data/course';
@@ -81,12 +81,17 @@ export function ReaderRound({ book, section, slug, part, reader, record, lesson,
   // A moment later, not while the key that asked is still being pressed: the browser would close it again with the same Esc.
   useLeaveGuard(!done && isRoundBegun(place), (leave) => void setTimeout(() => setLeaving(() => leave)));
   const round = useRef<HTMLDivElement>(null);
+  // The panel scrolls on its own, and the round's end starts at its top, as on a page (useScrollTop).
+  useLayoutEffect(() => {
+    if (done) round.current?.closest('[data-scrolls]')?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [done]);
   const stay = () => {
     setLeaving(null);
     // Back to the box. With nothing to type, off whatever was pressed, so Enter goes on.
     const box = round.current?.querySelector<HTMLElement>('.word-input');
-    if (box) box.focus();
-    else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    // Off the box itself too: closing the dialog may have put the focus there without the cursor, and then what's typed goes nowhere.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    box?.focus();
   };
   const leave = () => {
     setLeaving(null);

@@ -106,8 +106,9 @@ export interface Router {
 /** `change` shows a screen, going from one address to another: by running `show`, at once or a moment later, as part of an animation. */
 export function useRouter(known: Known, change: (from: string, to: string, show: () => void) => void = (_from, _to, show) => show()): Router {
   const [location, setLocation] = useState(() => {
-    // Every entry has a key, the one the app opened on too.
-    if (!entryState().key) window.history.replaceState({ ...entryState(), key: newKey() } satisfies EntryState, '');
+    // Every entry has a key and a place, the one the app opened on too.
+    const { key = newKey(), place = 0 } = entryState();
+    if (entryState().key !== key || entryState().place !== place) window.history.replaceState({ ...entryState(), key, place } satisfies EntryState, '');
     return read();
   });
   const knownRef = useRef(known);

@@ -76,6 +76,8 @@ export function ReaderSplit({ on, passage, first, at, children }: { on: boolean;
     const place = () => {
       const verse = column.querySelector(`[data-verse="${first}"]`)?.getClientRects()[0];
       if (verse) column.scrollTop += verse.top - column.getBoundingClientRect().top - FIRST_VERSE_PX;
+      // The window was made wider part-way through the round: a later verse may not be in sight from there.
+      if (at !== first) column.querySelector(`[data-verse="${at}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     };
     place();
     // The Hebrew font may still be coming in, which moves the text.
@@ -105,6 +107,8 @@ export function ReaderSplit({ on, passage, first, at, children }: { on: boolean;
     // Not when the text has just wrapped and is about to be put back.
     const note = () => void (column.clientWidth === wide && (held = top()));
     const wrapped = new ResizeObserver(() => {
+      // As it starts to watch, and when only the height changed. Setting the scroll then, even to where it is, would stop one on its way to the next verse.
+      if (column.clientWidth === wide) return;
       wide = column.clientWidth;
       const now = top();
       if (now !== undefined && held !== undefined) column.scrollTop += now - held;

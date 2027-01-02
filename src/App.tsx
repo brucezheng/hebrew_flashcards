@@ -187,7 +187,8 @@ export function App() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  useScrollTop(`${window.location.pathname}#${run}`, () => router.savedScroll ?? (route.name === 'lessons' ? homeScroll.current : 0));
+  // By the screen that's showing, not the address: a round's panel sliding out shows the page under it a moment after the address is its.
+  useScrollTop(`${routePath(route)}#${run}`, () => router.savedScroll ?? (route.name === 'lessons' ? homeScroll.current : 0));
 
   useEffect(() => {
     if (cloud.ownsDevice()) saveState(saved);
