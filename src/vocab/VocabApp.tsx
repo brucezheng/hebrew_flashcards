@@ -356,21 +356,10 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
         <ArrowIcon />
       </span>
     </VocabLink>
-  ) : !today || !coming || state.words[coming.word] ? null : !today.done ? (
-    <VocabLink to={`${BASE}/verse`} go={go} className="vocab-lesson-card">
-      <span className="vocab-lesson-card-text" data-testid="next-from-verse">
-        <span className="vocab-label">{vocab('next-verse').text}</span>
-        <span className="vocab-lesson-card-verse">{today.verse.ref}</span>
-        <span className="vocab-lesson-card-parts">{vocab('lesson-from-verse').text}</span>
-      </span>
-      <span className="vocab-lesson-card-go" aria-hidden="true">
-        <ArrowIcon />
-      </span>
-    </VocabLink>
-  ) : (
-    <div className="vocab-review-card none" data-testid="next-tomorrow">
+  ) : !today || !coming || state.words[coming.word] ? null : (
+    <div className="vocab-review-card none" data-testid="next-from-verse">
       <span className="vocab-label">{vocab('lesson-next').text}</span>
-      <Markdown copy={vocab('lesson-tomorrow')} />
+      <Markdown copy={vocab(today.done ? 'lesson-tomorrow' : 'lesson-today')} />
     </div>
   );
   const review =

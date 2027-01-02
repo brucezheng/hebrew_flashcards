@@ -535,7 +535,7 @@
   font-weight: 600;
 }
 
-/* Nothing to review, or no word to learn until tomorrow. */
+/* Nothing to review, or no word to learn until the next verse. */
 .vocab-review-card.none {
   align-items: flex-start;
   border: 1px dashed var(--line);
@@ -586,20 +586,9 @@
   line-height: 1.5;
 }
 
-.vocab-lesson-card-verse {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
 .vocab-lesson-card-translit {
   font-size: 1rem;
   font-style: italic;
-  color: var(--muted);
-}
-
-.vocab-lesson-card-parts {
-  font-size: 0.875rem;
   color: var(--muted);
 }
 

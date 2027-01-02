@@ -16,9 +16,9 @@ Every word and word lesson, whatever you've learned. Only dev tools show this.
 
 Next word lesson
 
-## lesson-from-verse
+## lesson-today
 
-New words come from the verse of the day. Here's today's.
+Your next word comes with today's verse.
 
 ## lesson-tomorrow
 
