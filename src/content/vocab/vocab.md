@@ -96,14 +96,6 @@ New word
 
 Today's word
 
-## next-word-video
-
-Watch a short video about it, then practice it.
-
-## next-word-card
-
-Meet the word, then practice it.
-
 ## next-word-go
 
 Learn this word

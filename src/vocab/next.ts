@@ -34,14 +34,13 @@ export function vocabNext(state: VocabState, lessons: Record<string, unknown>, n
     });
   const collected = nextLesson(state);
   if (collected) {
-    const { word, video } = collected;
-    // Right after today's verse they've just seen what the word means, so the card says what its lesson is. An older word says what it means.
+    const { word } = collected;
     const fromToday = verseDone && word.id === today?.verse.word;
     cards.push({
       screen: word.id,
       label: vocab(fromToday ? 'next-word-today' : 'next-word'),
       word: { hebrew: word.hebrew, translit: needsTranslit(state.stage, lessons) ? word.translit : undefined },
-      status: fromToday ? vocab(video ? 'next-word-video' : 'next-word-card') : word.meaning,
+      status: word.meaning,
       go: vocab('next-word-go'),
     });
   }
