@@ -44,10 +44,9 @@ In the GitHub repository, under **Settings → Secrets and variables → Actions
 | `FIREBASE_SERVICE_ACCOUNT_STREAK_EMAILS` | Secret | The JSON key of a service account with two roles: **Cloud Datastore User** and **Firebase Authentication Viewer** |
 | `RESEND_API_KEY` | Secret | A Resend key with "Sending access" |
 | `STREAK_EMAIL_TESTERS` | Secret | The addresses that may get email, separated by commas. With none, nobody does |
-| `STREAK_EMAIL_FROM` | Variable | The sender: `Learn Biblical Hebrew <fire@updates.learnbiblicalhebrew.app>` (see below) |
 | `STREAK_EMAILS` | Variable | `on` to run the job. Without it, the job skips itself |
 
-The sender's address has to be at the exact domain verified in Resend, `updates.learnbiblicalhebrew.app`. The DMARC record for `learnbiblicalhebrew.app` tells mail providers to reject anything else, so an email from an address at `learnbiblicalhebrew.app` itself wouldn't arrive.
+The sender is `Learn Biblical Hebrew <hello@updates.learnbiblicalhebrew.app>`, set as `STREAK_EMAIL_FROM` in both workflows, [`streak-emails.yml`](../.github/workflows/streak-emails.yml) and [`test-streak-email.yml`](../.github/workflows/test-streak-email.yml). The name before the `@` can be anything, but the address has to be at the exact domain verified in Resend, `updates.learnbiblicalhebrew.app`. The DMARC record for `learnbiblicalhebrew.app` tells mail providers to reject anything else, so an email from an address at `learnbiblicalhebrew.app` itself wouldn't arrive.
 
 To stop the emails, delete `STREAK_EMAILS` or set it to anything else.
 
@@ -67,10 +66,10 @@ It logs a line for each email, with only the first letter of the address (`b***@
 
 ## Sending a test email
 
-To see the email in a real inbox: on GitHub, **Actions → Test streak email → Run workflow**. Leave the address blank to send it to everyone in `STREAK_EMAIL_TESTERS`, or give one address, which doesn't have to be on that list. It sends the email in `template.ts` with a made-up streak, 12 days unless you change it. Give a name to see it in the subject, as learners do; the test doesn't look one up. It needs `RESEND_API_KEY` and `STREAK_EMAIL_FROM`, and doesn't use Firebase. As the email isn't for an account, its Unsubscribe link opens the page but says it isn't working.
+To see the email in a real inbox: on GitHub, **Actions → Test streak email → Run workflow**. Leave the address blank to send it to everyone in `STREAK_EMAIL_TESTERS`, or give one address, which doesn't have to be on that list. It sends the email in `template.ts` with a made-up streak, 12 days unless you change it. Give a name to see it in the subject, as learners do; the test doesn't look one up. It needs `RESEND_API_KEY`, and doesn't use Firebase. As the email isn't for an account, its Unsubscribe link opens the page but says it isn't working.
 
-Tests come from their own address, with `+test` added to the one in `STREAK_EMAIL_FROM`: `fire+test@updates.learnbiblicalhebrew.app`. Filter on it to keep them apart from real reminders. In Gmail, search for `from:fire+test@updates.learnbiblicalhebrew.app`.
+Tests come from their own address, with `+test` added to the sender's: `hello+test@updates.learnbiblicalhebrew.app`. Filter on it to keep them apart from real reminders. In Gmail, search for `from:hello+test@updates.learnbiblicalhebrew.app`.
 
 To try a change to the email before it's merged, pick its branch under "Use workflow from". Its images come from the live app, so new ones show only once they're deployed. The address isn't logged.
 
-From a terminal, with those two and `APP_URL` set: `npm run streak-emails:test -- you@example.com`, or with no address and `STREAK_EMAIL_TESTERS` set.
+From a terminal, with `RESEND_API_KEY`, `STREAK_EMAIL_FROM` and `APP_URL` set: `npm run streak-emails:test -- you@example.com`, or with no address and `STREAK_EMAIL_TESTERS` set.
