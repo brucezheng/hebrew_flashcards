@@ -717,12 +717,18 @@
 }
 
 .reader-verse-number {
-  margin-inline: 0.15em 0.5em;
   color: var(--muted);
   font-family: var(--font-ui);
   font-size: 0.6em;
   font-weight: 600;
   vertical-align: 0.5em;
+  unicode-bidi: isolate;
+}
+
+/* The number itself is written left to right, and has the box and the space around it: on the right-to-left text
+   around it, Safari draws the box in two pieces, and Chrome squares off its ends. */
+.reader-verse-label {
+  margin: 0 0.15em 0 0.5em;
   unicode-bidi: isolate;
 }
 
@@ -745,8 +751,7 @@
 }
 
 /* The verse the next round starts at. The gutter has a line beside it too. */
-.reader-verse-number.next,
-.reader-text .can-pick:hover .reader-verse-number.next {
+.reader-verse-number.next .reader-verse-label {
   padding: 0.15em 0.5em;
   border-radius: 999px;
   background: var(--accent);
@@ -1101,4 +1106,488 @@
   .reader-caption span {
     transition: none;
   }
+}
+
+/* ---------- A round beside the text, on a computer (ReaderSplit) ---------- */
+
+/* The window is the page: the text scrolls on its own, and the panel when it has to. */
+.app:has(.reader-split) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app:has(.reader-split) > .top {
+  flex: none;
+  margin-bottom: 0;
+}
+
+.app:has(.reader-split) > main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+}
+
+/* --panel is the panel's width (panelWidth). Sizes here go by the window's width, smallest first. */
+.reader-split {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) var(--panel);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  --passage: 640px;
+  --passage-text: 1.4rem;
+  --round: 30rem;
+  --round-he: 2.6rem;
+  /* How small a checked verse that's too long for a row may be, of its full size. */
+  --round-least: 0.69;
+}
+
+.reader-split-text {
+  overflow-y: auto;
+  /* ReaderSplit keeps the verse being read in place. */
+  overflow-anchor: none;
+  padding: 0 22px 5rem;
+}
+
+.reader-panel {
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 1rem 1.25rem 1.25rem;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.reader-panel-in,
+.reader-panel-in > div {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.reader-panel-in {
+  max-width: var(--round);
+  min-height: 100%;
+  margin: 0 auto;
+}
+
+.reader-panel-in > div {
+  flex: 1;
+}
+
+@media (min-width: 1200px) {
+  .reader-split {
+    --passage-text: 1.55rem;
+    --round-he: 3rem;
+    --round-least: 0.667;
+  }
+
+  .reader-split-text {
+    padding-inline: 44px;
+  }
+
+  .reader-panel {
+    padding: 1.1rem 2.25rem 1.5rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  .reader-split {
+    --passage: 720px;
+    --passage-text: 1.75rem;
+    --round: 32.5rem;
+    --round-he: 3.75rem;
+    --round-least: 0.6;
+  }
+}
+
+.reader-split .reader-section {
+  max-width: var(--passage);
+  margin-inline: auto;
+}
+
+.reader-split .reader-text.he {
+  font-size: var(--passage-text);
+}
+
+/* Over the text, and always in sight: the way back, what it is, and what the round is reading. */
+.reader-passage-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.6rem;
+  /* As wide as the white page that goes under it. */
+  margin-inline: -4px;
+  padding-inline: 4px;
+  background: var(--bg);
+}
+
+.reader-passage-bar :is(.reader-back, .play-verse) {
+  flex: none;
+  white-space: nowrap;
+}
+
+.reader-passage-bar .play-verse {
+  min-height: 2.4rem;
+  padding: 0.3rem 0.9rem;
+}
+
+.reader-passage-bar .play-verse svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: currentColor;
+}
+
+.reader-passage-title {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.reader-passage-title > * {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reader-passage-title .reader-title {
+  font-size: 1.05rem;
+}
+
+.reader-passage-title .reader-title-ref {
+  font-size: 0.8rem;
+}
+
+.reader-now {
+  flex: none;
+  padding: 0.25rem 0.7rem;
+  /* As the line beside the round's verses. */
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reader-passage-bar + .reader-page {
+  margin-top: 0.2rem;
+}
+
+/* What the round is on, the same as in the panel: a soft tint, and a stronger one on the word to type. It takes no room, so the text doesn't move. */
+.reader-phrase {
+  --tint: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border-radius: 5px;
+  background: var(--tint);
+  box-shadow: 0 0 0 3px var(--tint);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.reader-phrase .typing {
+  --tint: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  background: var(--tint);
+  box-shadow: 0 0 0 2px var(--tint);
+}
+
+/* The line between the two: all of it can be dragged, and it gets wider and blue to say so. */
+.reader-grip {
+  position: absolute;
+  top: 0;
+  right: calc(var(--panel) - 7px);
+  bottom: 0;
+  z-index: 3;
+  width: 13px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.reader-grip::after {
+  content: '';
+  position: absolute;
+  inset: 0 6px;
+  background: var(--line);
+  transition:
+    inset 0.15s,
+    background 0.15s;
+}
+
+.reader-grip:is(:hover, .dragging, :focus-visible)::after {
+  inset: 0 5px;
+  background: var(--accent);
+}
+
+.reader-grip:focus-visible {
+  outline: none;
+}
+
+/* Opening and closing it (slideRound): the panel slides in from the right and the text moves over, and back again. Only what moves is named, so the top bar stays put. */
+:root[data-slide] .reader-panel {
+  view-transition-name: reader-panel;
+}
+
+:root[data-slide] .reader-split-text {
+  view-transition-name: reader-beside;
+}
+
+:root[data-slide] main > .reader-section {
+  view-transition-name: reader-alone;
+}
+
+:root[data-slide]::view-transition-old(root) {
+  display: none;
+}
+
+:root[data-slide]::view-transition-new(root) {
+  animation: none;
+}
+
+:root[data-slide]::view-transition-old(*),
+:root[data-slide]::view-transition-new(*) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+:root[data-slide='in']::view-transition-new(reader-panel) {
+  animation-name: reader-panel-in;
+}
+
+:root[data-slide='out']::view-transition-old(reader-panel) {
+  animation-name: reader-panel-out;
+}
+
+:root[data-slide='in']::view-transition-old(reader-alone) {
+  animation-name: reader-text-left-out;
+}
+
+:root[data-slide='in']::view-transition-new(reader-beside) {
+  animation-name: reader-text-left-in;
+}
+
+:root[data-slide='out']::view-transition-old(reader-beside) {
+  animation-name: reader-text-right-out;
+}
+
+:root[data-slide='out']::view-transition-new(reader-alone) {
+  animation-name: reader-text-right-in;
+}
+
+@keyframes reader-panel-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes reader-panel-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* The text wraps differently in the two, so one fades into the other on the way. */
+@keyframes reader-text-left-out {
+  50%,
+  to {
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(calc(-1 * var(--slide)));
+  }
+}
+
+@keyframes reader-text-left-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide));
+  }
+}
+
+@keyframes reader-text-right-out {
+  50%,
+  to {
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(var(--slide));
+  }
+}
+
+@keyframes reader-text-right-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--slide)));
+  }
+}
+
+/* The round, at the panel's size rather than the window's. */
+.reader-panel .phrase-line {
+  --line-least: 0.85;
+  gap: 0.5rem;
+}
+
+.reader-panel .phrase-word-tap {
+  padding-inline: 0.45rem;
+}
+
+.reader-panel .phrase-he {
+  font-size: calc(var(--line-scale, 1) * var(--round-he));
+}
+
+.reader-panel .phrase-line.wraps .phrase-he {
+  font-size: calc(max(var(--line-scale, 1), var(--round-least)) * var(--round-he));
+}
+
+.reader-panel .phrase-line.wraps .phrase-word-tap {
+  min-width: 0;
+  padding-inline: 0.3rem;
+}
+
+.reader-panel .phrase-english {
+  font-size: 1.35rem;
+}
+
+@media (min-width: 1200px) {
+  .reader-panel .phrase-english {
+    font-size: 1.5rem;
+  }
+}
+
+.reader-panel .word-input:not(.right, .yours, .too-long) {
+  background: var(--bg);
+}
+
+/* In the same corner whatever the panel is showing. */
+.reader-panel-close {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+
+.reader-panel-close svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.reader-panel .run-progress {
+  min-height: 2rem;
+}
+
+.reader-panel .reader-done {
+  --done-width: 100%;
+  margin: auto 0;
+  padding: 0 0 1rem;
+}
+
+.reader-panel .reader-done > .wide {
+  width: 100%;
+  margin-top: 0.4rem;
+}
+
+/* The player, or a verse's sheet, once the round is done: over the text, not the panel. */
+.reader-split .pinned {
+  right: var(--panel);
+}
+
+.reader-split .reader-text [data-verse] {
+  scroll-margin-top: 4.6rem;
+}
+
+:root[data-pinned] .app:has(.reader-split.reader-split) {
+  padding-bottom: 0;
+}
+
+:root[data-pinned] .app:has(.reader-split.reader-split) > main {
+  padding-bottom: 0;
+}
+
+:root[data-pinned] .reader-split-text {
+  padding-bottom: calc(var(--pinned, 0px) + var(--lift, 0px) + 2rem);
+}
+
+/* In the corner all the same: in the page, it would take room from both sides. */
+:root[data-pinned] .app:has(.reader-split.reader-split) > .dev-chips {
+  position: fixed;
+  padding: 0;
+}
+
+/* ---------- Leaving a round part-way (LeaveRound) ---------- */
+
+.reader-leave {
+  box-sizing: border-box;
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 1.5rem 1.5rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.22);
+  line-height: 1.45;
+  text-align: center;
+}
+
+.reader-leave::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  .reader-leave::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+}
+
+.reader-leave .practice-target {
+  height: 6.5rem;
+  margin: 0 auto 0.5rem;
+}
+
+.target-snap {
+  fill: none;
+  stroke: var(--muted);
+}
+
+.reader-leave h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.reader-leave p {
+  margin: 0.5rem 0 1.2rem;
+  color: var(--muted);
+}
+
+.reader-leave .primary.wide {
+  width: 100%;
+}
+
+.reader-leave-exit {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.35rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
 }

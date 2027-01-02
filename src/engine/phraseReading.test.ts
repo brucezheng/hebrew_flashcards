@@ -18,6 +18,7 @@ import {
   englishOf,
   englishOwners,
   isPhraseRoundOver,
+  isRoundBegun,
   isRightOnLine,
   MAQAF,
   PHRASE_RAMP,
@@ -25,6 +26,7 @@ import {
   phraseRounds,
   phraseBankWords,
   phraseRound,
+  roundPlace,
   versesRead,
   partOf,
   startPhrasePractice,
@@ -459,5 +461,48 @@ describe('readingTogether', () => {
 
   it('is nothing before any reading practice has a round', () => {
     expect(readingTogether(lessons, {})).toEqual({ verses: 0, words: 0, letters: 0 });
+  });
+});
+
+describe('roundPlace', () => {
+  const verses = phraseRound(bank, 0);
+  const start = startPhrasePractice(verses);
+  const first = verses[0].verse;
+
+  it('is on the phrase of the word to type, with the verse not read yet', () => {
+    const second = first.parts[1];
+    expect(roundPlace(start, 0, false)).toEqual({ verse: 0, read: 0, words: [0, first.parts[0].phrase.words.length - 1], word: 0 });
+    expect(roundPlace(start, second.at, false)).toMatchObject({ verse: 0, read: 0, words: [second.at, second.at + second.phrase.words.length - 1], word: second.at });
+  });
+
+  it('has no word to type once every one is, and has read all of it once it is checked', () => {
+    const all = first.words.length;
+    expect(roundPlace(start, all, false)).toMatchObject({ verse: 0, read: 0, word: null });
+    expect(roundPlace(start, all, true)).toEqual({ verse: 0, read: 1, words: [0, all - 1], word: null });
+  });
+
+  it('is on just the word, in a verse already read, when one comes back', () => {
+    const missed = answerPhrase(start, first.words.map((_, i) => i !== 2), 0);
+    expect(roundPlace(missed, 0, false)).toEqual({ verse: 0, read: 1, words: [2, 2], word: 2 });
+    const on = answerPhrase(start, first.words.map(() => true), 0);
+    expect(roundPlace(on, 0, false)).toMatchObject({ verse: 1, read: 1, word: 0 });
+  });
+});
+
+describe('isRoundBegun', () => {
+  const start = startPhrasePractice(phraseRound(bank, 0));
+  const all = start.phrases[0].words.length;
+
+  it("isn't until the first word is typed, and is from then on", () => {
+    expect(isRoundBegun(roundPlace(start, 0, false))).toBe(false);
+    expect(isRoundBegun(roundPlace(start, 1, false))).toBe(true);
+    expect(isRoundBegun(roundPlace(start, all, false))).toBe(true);
+    expect(isRoundBegun(roundPlace(start, all, true))).toBe(true);
+  });
+
+  it('is at the start of a later verse, and of a word of the first that comes back', () => {
+    const right = Array.from({ length: all }, () => true);
+    expect(isRoundBegun(roundPlace(answerPhrase(start, right, 0), 0, false))).toBe(true);
+    expect(isRoundBegun(roundPlace(answerPhrase(start, right.map((_, i) => i !== 0), 0), 0, false))).toBe(true);
   });
 });

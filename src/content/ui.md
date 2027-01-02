@@ -1068,9 +1068,9 @@ The text didn't load. Check your connection, then reload the page to try again.
 
 {n} of {total} verses read
 
-## reader.continue-at
+## reader.read-from
 
-Continue at {ref}
+Read from {ref}
 
 ## reader.read-this
 
@@ -1099,6 +1099,46 @@ You read the whole section!
 ## reader.round-read
 
 You read {ref}.
+
+## reader.reading-now
+
+Reading {ref}
+
+## reader.keep-on
+
+Continue reading at {ref}
+
+## reader.resize
+
+Resize the practice panel
+
+## reader.resize-hint
+
+Drag to resize. Double-click to reset.
+
+## reader.leave-title
+
+Are you sure you want to exit?
+
+## reader.leave-text
+
+You're partway through {ref}. A round counts once you've read all {n} verses.
+
+## reader.leave-text-two
+
+You're partway through {ref}. A round counts once you've read both verses.
+
+## reader.leave-text-one
+
+You're partway through {ref}. A round counts once you've read the verse.
+
+## reader.leave-stay
+
+Keep reading
+
+## reader.leave-exit
+
+Exit
 
 ## reader.on-the-map
 

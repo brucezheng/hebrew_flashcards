@@ -129,7 +129,7 @@ export function SettingsMenu({ settings, onChange, voiceName, noVoice }: Props) 
         onPointerDown={() => (returnFocus.current = document.activeElement as HTMLElement | null)}
         onClick={() =>
           whenSettled(() => {
-            if (!entryState().settings) window.history.pushState({ ...entryState(), settings: true } satisfies EntryState, '');
+            if (!entryState().settings) window.history.pushState({ ...entryState(), place: (entryState().place ?? 0) + 1, settings: true } satisfies EntryState, '');
             show();
           })
         }

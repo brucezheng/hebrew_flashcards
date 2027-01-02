@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { verseGutter, type TextRect } from './verseGutter';
+import { pieceAlong, verseGutter, type TextRect } from './verseGutter';
 
 const page = { width: 300, lineHeight: 40 };
 /** Text on a line (from 0), from `right` to `left`. */
@@ -29,5 +29,23 @@ describe('verseGutter', () => {
 
   it('always draws something', () => {
     expect(Math.min(...verseGutter([[on(0, 300, 296)], [on(0, 285, 0)]], page).map((p) => p.height))).toBe(3);
+  });
+});
+
+describe('pieceAlong', () => {
+  const pieces = [
+    { y: 1, height: 20 },
+    { y: 24, height: 30 },
+    { y: 57, height: 10 },
+  ];
+
+  it('is one piece from the first verse to the last', () => {
+    expect(pieceAlong(pieces, [0, 1, 2])).toEqual({ y: 1, height: 66 });
+    expect(pieceAlong(pieces, [1])).toEqual(pieces[1]);
+  });
+
+  it('is nothing with no verses, or before they are drawn', () => {
+    expect(pieceAlong(pieces, [])).toBeNull();
+    expect(pieceAlong([], [0, 1])).toBeNull();
   });
 });

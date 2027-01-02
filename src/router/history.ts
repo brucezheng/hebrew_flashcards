@@ -84,3 +84,30 @@ export function upSteps(entry: { from?: string; origin?: string; depth?: number 
 export function navigation(here: string, path: string, replace: boolean): 'push' | 'replace' {
   return replace || path === here ? 'replace' : 'push';
 }
+
+/** Asks before a screen is left part-way through something that leaving would drop. */
+export interface LeaveGuard {
+  /** What asks: it's given what to run if the learner does want to leave. Null with nothing to ask about. */
+  set(ask: ((leave: () => void) => void) | null): void;
+  isOn(): boolean;
+  /** Leave by running `act`: at once, or if there's something to ask about, once that's been answered. Asked again meanwhile, the newest counts. */
+  before(act: () => void): void;
+}
+
+export function leaveGuard(): LeaveGuard {
+  let asks: ((leave: () => void) => void) | null = null;
+  return {
+    set: (ask) => void (asks = ask),
+    isOn: () => asks !== null,
+    before(act) {
+      if (!asks) return act();
+      asks(() => {
+        asks = null; // answered: what `act` does isn't asked about again
+        act();
+      });
+    },
+  };
+}
+
+/** How many entries back the browser has gone, from the places of the entry it left and the one it landed on (negative for forward). An entry with no place is from before they were kept: taken to be the one before. */
+export const entriesBack = (left: number | undefined, landed: number | undefined): number => (left ?? 0) - (landed ?? (left ?? 0) - 1) || 1;

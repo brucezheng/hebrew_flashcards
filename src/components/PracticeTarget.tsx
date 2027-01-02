@@ -58,3 +58,40 @@ export function PracticeTarget({ stage, className }: { stage: number; className?
     </svg>
   );
 }
+
+/** The arrow in two: the front of its shaft, still in the middle, and the tail, feathers and all, hanging off where it snapped. */
+const FRONT = 'M44 58L54.6 47.4';
+const TAIL = 'M57.8 44.2L74.4 27.6';
+const HANGING = 'rotate(58 56.2 45.8) translate(1.4 1)';
+/** Three small ticks at the break. */
+const SNAP = 'M51.9 42.3L48.8 39.8M54.7 40.5L53.6 36.7M58 40.6L59.3 36.8';
+
+/** The target with its arrow snapped, for leaving a round part-way: its rings are outlines, as the round isn't finished. */
+export function SnappedTarget({ className }: { className?: string }) {
+  const gap = `target-gap-${useId().replace(/[^\w-]/g, '')}`;
+  return (
+    <svg className={`practice-target${className ? ` ${className}` : ''}`} viewBox="4 10 88 88" aria-hidden="true" focusable="false">
+      <mask id={gap}>
+        <rect x="4" y="10" width="88" height="88" fill="white" />
+        <path d={FRONT} stroke="black" strokeWidth="7.5" strokeLinecap="round" />
+        <g transform={HANGING} stroke="black">
+          <path d={TAIL} strokeWidth="7.5" strokeLinecap="round" />
+          <path d={FEATHERS} strokeWidth="4" />
+        </g>
+      </mask>
+      <g mask={`url(#${gap})`}>
+        {RINGS.map((r) => (
+          <circle key={r} className="target-line" cx={C.x} cy={C.y} r={r - GAP / 2} strokeWidth={GAP} />
+        ))}
+      </g>
+      <g className="target-arrow">
+        <path d={FRONT} strokeWidth="3.2" strokeLinecap="round" />
+        <g transform={HANGING}>
+          <path d={TAIL} strokeWidth="3.2" strokeLinecap="round" />
+          <path d={FEATHERS} stroke="none" />
+        </g>
+      </g>
+      <path className="target-snap" d={SNAP} strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}

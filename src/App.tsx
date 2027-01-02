@@ -15,6 +15,7 @@ import { ReaderMap } from './components/reader/ReaderMap';
 import { ReaderNext } from './components/reader/ReaderNext';
 import { ReaderNotOpen, ReaderRound } from './components/reader/ReaderRound';
 import { ReaderSection } from './components/reader/ReaderSection';
+import { slideRound } from './components/reader/ReaderSplit';
 import { ReaderTabNews } from './components/reader/ReaderTab';
 import { say, sectionTitle } from './components/reader/parts';
 import { useReader } from './components/reader/useReader';
@@ -112,11 +113,13 @@ export function App() {
     const lessonPages = new Map(allLessons.map((l) => [l.id, lessonPageCount(l)]));
     return { lessonPages: (id) => lessonPages.get(id), bible: biblePlace };
   }, [allLessons]);
-  const router = useRouter(known);
+  const router = useRouter(known, slideRound);
   const { route, navigate, up } = router;
   // Up a level from a screen's own Home button. Not `up` itself: a click handler
   // would pass it the click event, which it would take for the screen to go to.
   const exit = useCallback(() => up(), [up]);
+  /** From a round of the Bible reader to its section's page, wherever the round was opened from: in place of the round, so Back doesn't start it again. */
+  const closeRound = (section: Route) => (entryState().from === routePath(section) ? up(section) : navigate(section, { replace: true }));
   /** To another of Vocab's screens, by its path (/vocab/review). */
   const goVocab = useCallback((to: string) => navigate({ name: 'vocab', screen: to.replace(/^\/vocab\/?/, '') }), [navigate]);
   const [vocabNext, setVocabNext] = useState<((vocab: VocabProgress, lessons: Record<string, unknown>) => VocabNext) | null>(null);
@@ -184,7 +187,8 @@ export function App() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  useScrollTop(`${window.location.pathname}#${run}`, () => router.savedScroll ?? (route.name === 'lessons' ? homeScroll.current : 0));
+  // By the screen that's showing, not the address: a round's panel sliding out shows the page under it a moment after the address is its.
+  useScrollTop(`${routePath(route)}#${run}`, () => router.savedScroll ?? (route.name === 'lessons' ? homeScroll.current : 0));
 
   useEffect(() => {
     if (cloud.ownsDevice()) saveState(saved);
@@ -598,6 +602,8 @@ export function App() {
               key={`${routePath(bible)}#${run}`}
               book={bibleBook}
               section={bibleAt}
+              slug={bible.section!}
+              part={bible.part}
               reader={reader}
               record={practice[READER_ID]}
               lesson={allLessons.find((l) => l.id === READER_REQUIRES)!}
@@ -608,6 +614,7 @@ export function App() {
               onNext={(to) => navigate(to, { replace: true, state: { run: run + 1 } })}
               whatsNext={renderWhatsNext}
               onExit={exit}
+              onClose={() => closeRound({ ...bible, read: undefined })}
             />
           )}
 

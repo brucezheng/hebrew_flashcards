@@ -38,6 +38,16 @@ export function readsText({ reads, through }: SectionProgress, total: number): s
 /** Whether the page is wider than its column. A bar under the top bar would stop short of the window's edges, so there it's the page's heading. */
 export const useWide = (): boolean => useMatches('(min-width: 761px)');
 
+/** The way back up, to a part's sections or the book's. */
+export const ReaderBack = ({ to, children }: { to: Route; children: ReactNode }) => (
+  <Link to={to} up className="reader-back" data-testid="reader-back">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+    {children}
+  </Link>
+);
+
 /**
  * Under the top bar: the way back, where this is, and how much of it has been read. On a wide screen it's a
  * heading instead (useWide), with room for `detail` after what's been read, and `action`, a button, beside it.
@@ -58,14 +68,7 @@ export function ReaderBar({
   action?: ReactNode;
 }) {
   const wide = useWide();
-  const way = (
-    <Link to={backTo} up className="reader-back">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M15 6l-6 6 6 6" />
-      </svg>
-      {back}
-    </Link>
-  );
+  const way = <ReaderBack to={backTo}>{back}</ReaderBack>;
   const where = children && <h2 className="reader-where">{children}</h2>;
   if (!wide) {
     return (

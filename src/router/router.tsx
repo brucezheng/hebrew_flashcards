@@ -17,13 +17,15 @@ import {
   type AnchorHTMLAttributes,
   type ReactNode,
 } from 'react';
-import { backSteps, navigation, upSteps } from './history';
+import { backSteps, entriesBack, leaveGuard, navigation, upSteps } from './history';
 import { resolveRoute, routePath, upTargets, type Known, type Route } from './routes';
 
 /** What the app keeps with a history entry, beside its address. */
 export interface EntryState {
   /** This entry, to remember how far it was scrolled when it was left. */
   key?: string;
+  /** Its place among the app's entries, counting up, to tell how far Back or Forward went. */
+  place?: number;
   /** Bumped to open the same screen afresh: a lesson opened again. */
   run?: number;
   /** The address of the entry this one was opened from, so going up can go back to it instead of stacking a copy. */
@@ -50,9 +52,9 @@ const newKey = () => Math.random().toString(36).slice(2, 10);
  */
 export function openSettingsLink(): void {
   if (!/^\/settings\/?$/.test(window.location.pathname)) return;
-  const state: EntryState = { key: newKey() };
+  const state: EntryState = { key: newKey(), place: 0 };
   window.history.replaceState(state, '', '/');
-  window.history.pushState({ ...state, settings: true } satisfies EntryState, '');
+  window.history.pushState({ ...state, place: 1, settings: true } satisfies EntryState, '');
 }
 
 interface Location {
@@ -72,6 +74,22 @@ const steps = backSteps((delta) => window.history.go(delta));
 export const whenSettled = steps.whenSettled;
 /** Back `steps` entries (history.go), at most once until it lands. */
 export const goBack = steps.goBack;
+
+const guard = leaveGuard();
+
+/**
+ * While `on`, leaving this screen asks first: by a link, Esc, or the browser's own Back. `ask` is given what leaves, to
+ * run if that's what they want. Another entry at the same address (Settings) isn't leaving. Closing the tab isn't asked about.
+ */
+export function useLeaveGuard(on: boolean, ask: (leave: () => void) => void) {
+  const latest = useRef(ask);
+  latest.current = ask;
+  useLayoutEffect(() => {
+    if (!on) return;
+    guard.set((leave) => latest.current(leave));
+    return () => guard.set(null);
+  }, [on]);
+}
 
 /**
  * Whether a Back is on its way: until it lands, the address is one it's passing
@@ -97,10 +115,12 @@ export interface Router {
   up: (to?: Route) => void;
 }
 
-export function useRouter(known: Known): Router {
+/** `change` shows a screen, going from one address to another: by running `show`, at once or a moment later, as part of an animation. */
+export function useRouter(known: Known, change: (from: string, to: string, show: () => void) => void = (_from, _to, show) => show()): Router {
   const [location, setLocation] = useState(() => {
-    // Every entry has a key, the one the app opened on too.
-    if (!entryState().key) window.history.replaceState({ ...entryState(), key: newKey() } satisfies EntryState, '');
+    // Every entry has a key and a place, the one the app opened on too.
+    const { key = newKey(), place = 0 } = entryState();
+    if (entryState().key !== key || entryState().place !== place) window.history.replaceState({ ...entryState(), key, place } satisfies EntryState, '');
     return read();
   });
   const knownRef = useRef(known);
@@ -108,13 +128,26 @@ export function useRouter(known: Known): Router {
   // The entry on screen: on popstate the page still shows it, scrolled as it was left.
   const shownKey = useRef(location.state.key);
   shownKey.current = location.state.key;
+  const shown = useRef(location);
+  shown.current = location;
+  const changeRef = useRef(change);
+  changeRef.current = change;
+  /** Show the screen of the address as it is now. It's read again when it's shown, in case it has changed by then. */
+  const show = useCallback(() => changeRef.current(shown.current.pathname, window.location.pathname, () => setLocation(read())), []);
 
   useEffect(() => {
     // The app puts the scroll back itself (App.tsx), per screen.
     window.history.scrollRestoration = 'manual';
     const onPop = () => {
+      // The browser has already gone back. Go forward again to what's on screen, and ask; leaving is then the same Back once more.
+      if (guard.isOn() && !steps.isGoingBack() && window.location.pathname !== shown.current.pathname) {
+        const by = entriesBack(shown.current.state.place, entryState().place);
+        steps.goBack(-by);
+        guard.before(() => whenSettled(() => steps.goBack(by)));
+        return;
+      }
       if (shownKey.current) scrolls.set(shownKey.current, window.scrollY);
-      setLocation(read());
+      show();
       // What waited for this Back runs now, before the screen it landed on has
       // rendered. If that opens another screen, the landed one was never shown,
       // so the scroll it was left at stays as it was, not the page's scroll now.
@@ -149,15 +182,20 @@ export function useRouter(known: Known): Router {
     if (replace && steps.isGoingBack()) return;
     whenSettled(() => {
       const path = routePath(to);
-      const current = entryState();
-      if (navigation(here(), path, replace) === 'replace') {
-        // A new key: what's showing now opens at its top, not where this entry was once left.
-        window.history.replaceState({ key: newKey(), from: current.from, ...state } satisfies EntryState, '', path);
-      } else {
-        if (current.key) scrolls.set(current.key, window.scrollY);
-        window.history.pushState({ key: newKey(), from: here(), ...state } satisfies EntryState, '', path);
-      }
-      setLocation(read());
+      const open = () => {
+        const current = entryState();
+        const place = current.place ?? 0;
+        if (navigation(here(), path, replace) === 'replace') {
+          // A new key: what's showing now opens at its top, not where this entry was once left.
+          window.history.replaceState({ key: newKey(), place, from: current.from, ...state } satisfies EntryState, '', path);
+        } else {
+          if (current.key) scrolls.set(current.key, window.scrollY);
+          window.history.pushState({ key: newKey(), place: place + 1, from: here(), ...state } satisfies EntryState, '', path);
+        }
+        show();
+      };
+      if (path === window.location.pathname) open();
+      else guard.before(() => whenSettled(open));
     });
   }, []);
 
@@ -167,11 +205,15 @@ export function useRouter(known: Known): Router {
       whenSettled(() => {
         const targets = to ? [to] : upTargets(resolveRoute(window.location.pathname, knownRef.current));
         if (targets.length === 0) return;
-        for (const target of targets) {
-          const back = upSteps(entryState(), routePath(target));
-          if (back > 0) return goBack(back);
-        }
-        navigate(targets[0]);
+        guard.before(() =>
+          whenSettled(() => {
+            for (const target of targets) {
+              const back = upSteps(entryState(), routePath(target));
+              if (back > 0) return goBack(back);
+            }
+            navigate(targets[0]);
+          }),
+        );
       });
     },
     [navigate],

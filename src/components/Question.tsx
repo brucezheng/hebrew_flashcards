@@ -140,6 +140,7 @@ export function FeedbackSheet({
   continueLabel = 'Continue',
   continueRef,
   keep,
+  reveal = false,
   testId = 'lesson-feedback',
 }: Feedback & {
   /** Something that isn't about the answer (a tip), after the explanation. */
@@ -148,6 +149,8 @@ export function FeedbackSheet({
   continueLabel?: ReactNode;
   continueRef?: Ref<HTMLButtonElement>;
   keep?: HTMLElement | null;
+  /** In the page: the card was asked for (a word was tapped to look closer), so it's scrolled to if it's out of sight. */
+  reveal?: boolean;
   testId?: string;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
@@ -166,27 +169,33 @@ export function FeedbackSheet({
 
   /** Where the page was before it moved for the sheet. */
   const before = useRef<number | null>(null);
+  /** What moves when the page does: the page, or a panel that scrolls on its own (the Bible reader's). */
+  const scroller = useRef<Element | null>(null);
   useLayoutEffect(() => {
     if (!sheet.current) return;
     // Another one: what's said about it starts at its top.
     if (body.current) body.current.scrollTop = 0;
-    let by: number;
-    if (inPage) by = scrollToSheet(sheet.current);
-    else if (!after.current) return;
-    else if (keep) by = scrollToShow(keep, sheet.current);
-    else {
-      const clear = scrollToClear(after.current, sheet.current);
-      by = clear.by;
-      if (clear.room !== null) sheet.current.style.setProperty('--room', `${clear.room}px`);
+    const move = (by: number) => {
+      if (by === 0 || !sheet.current) return;
+      scroller.current = sheet.current.closest('[data-scrolls]') ?? document.scrollingElement;
+      before.current ??= scroller.current?.scrollTop ?? 0;
+      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      scroller.current?.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
+    };
+    if (inPage) {
+      // Once what's over it has settled, still before it's drawn: a checked verse goes onto more rows, which moves the sheet down.
+      const frame = requestAnimationFrame(() => sheet.current && move((reveal && scrollToCard(sheet.current)) || scrollToSheet(sheet.current)));
+      return () => cancelAnimationFrame(frame);
     }
-    if (by === 0) return;
-    before.current ??= window.scrollY;
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
+    if (!after.current) return;
+    if (keep) return move(scrollToShow(keep, sheet.current));
+    const clear = scrollToClear(after.current, sheet.current);
+    if (clear.room !== null) sheet.current.style.setProperty('--room', `${clear.room}px`);
+    move(clear.by);
   }, [keep, inPage]);
   useLayoutEffect(
     () => () => {
-      if (before.current !== null) window.scrollTo({ top: before.current, behavior: 'instant' });
+      if (before.current !== null) scroller.current?.scrollTo({ top: before.current, behavior: 'instant' });
       before.current = null;
     },
     [],
@@ -235,9 +244,32 @@ function scrollToShow(el: HTMLElement, sheet: HTMLElement): number {
 function scrollToSheet(sheet: HTMLElement): number {
   // The sheet doesn't move on its way in (only its card does), so where it is now is where it rests.
   const on = sheet.querySelector(':scope > button') ?? sheet;
-  const by = Math.max(0, on.getBoundingClientRect().bottom + CLEAR - window.innerHeight);
+  const by = Math.max(0, on.getBoundingClientRect().bottom + CLEAR - viewOf(sheet).bottom);
   const head = sheet.closest('.question');
-  return head ? Math.min(by, Math.max(0, head.getBoundingClientRect().top - CLEAR)) : by;
+  return head ? Math.min(by, Math.max(0, head.getBoundingClientRect().top - CLEAR - viewOf(sheet).top)) : by;
+}
+
+/** What shows of the page, or of the panel it's in when that scrolls on its own. */
+function viewOf(sheet: HTMLElement): { top: number; bottom: number } {
+  const panel = sheet.closest('[data-scrolls]')?.getBoundingClientRect();
+  return { top: Math.max(0, panel?.top ?? 0), bottom: Math.min(window.innerHeight, panel?.bottom ?? window.innerHeight) };
+}
+
+/** A card with no more of it than this showing is out of sight: that's only its edge. */
+const EDGE = 40;
+
+/** How far to scroll, up or down, so that a card that's out of sight in `view` is in it: all of it, or its top if it's taller. 0 if some of it can be seen already. */
+export function toReveal(card: { top: number; bottom: number }, view: { top: number; bottom: number }): number {
+  const showing = Math.min(card.bottom, view.bottom) - Math.max(card.top, view.top);
+  if (showing > Math.min(EDGE, (card.bottom - card.top) / 2)) return 0;
+  const toTop = card.top - CLEAR - view.top;
+  return Math.min(toTop, card.bottom + CLEAR - view.bottom);
+}
+
+/** In the page: how far to scroll to the card, if it's out of sight, in the window or the panel it's in. */
+function scrollToCard(sheet: HTMLElement): number {
+  const card = sheet.querySelector('.sheet-more');
+  return card ? toReveal(card.getBoundingClientRect(), viewOf(sheet)) : 0;
 }
 
 /**
