@@ -65,6 +65,15 @@ const PLANTS: Record<Level, ReactNode> = {
   ),
 };
 
+/** A graduation cap: a word ready to learn, where a learned word's tile has its plant. Drawn like the plants. */
+export const CapIcon = () => (
+  <svg className="vocab-plant" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M12 4.5 1.8 9.5 12 14.5l10.2-5Z" />
+    <path d="M6 11.6v4.6c0 1.6 2.7 2.9 6 2.9s6-1.3 6-2.9v-4.6" />
+    <path d="M22.2 9.5v6" />
+  </svg>
+);
+
 export function LevelPlant({ level }: { level: Level }) {
   return (
     <svg className="vocab-plant" data-level={level} viewBox="0 0 24 24" aria-hidden="true" focusable="false">

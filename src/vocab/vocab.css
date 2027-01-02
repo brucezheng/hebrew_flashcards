@@ -434,9 +434,15 @@
   margin: 0.2rem -0.2rem 0 0;
 }
 
-.vocab-tile .vocab-plant {
+.vocab-tile .vocab-plant,
+.vocab-ready .vocab-plant {
   width: 1.35rem;
   height: 1.35rem;
+}
+
+/* The cap has no meter around it to put it in the corner. */
+.vocab-tile-top > .vocab-plant {
+  margin: 0.2rem -0.2rem 0 0;
 }
 
 /* ---------- Home ---------- */

@@ -45,7 +45,7 @@ import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
 import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
 import { EMPTY_VOCAB } from '../engine/storage';
 import { TranslitShown, useTranslitShown } from './translit';
-import { ArrowIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
+import { ArrowIcon, CapIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
 import { ELOHIM, LESSONS, lessonFor, nextLesson, SAMPLE_WORDS, wordById, WORDS, type LearnedWord, type WordLesson } from './words';
 import './vocab.css';
 
@@ -314,7 +314,10 @@ function ReadyTile({ word, go }: { word: LearnedWord; go: (to: string) => void }
   return (
     <li data-word={word.id}>
       <VocabLink to={`${BASE}/${word.id}`} go={go} className="vocab-ready">
-        <He className="vocab-tile-he">{word.hebrew}</He>
+        <span className="vocab-tile-top">
+          <He className="vocab-tile-he">{word.hebrew}</He>
+          <CapIcon />
+        </span>
         {translit && <span className="vocab-tile-translit">{word.translit}</span>}
         <span className="vocab-tile-meaning">{word.meaning}</span>
         <span className="vocab-ready-go">{vocab('next-word-go').text}</span>
