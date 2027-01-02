@@ -160,6 +160,10 @@ Back {when}
 
 Words you learn will show up here.
 
+## review-one
+
+Review 1 word
+
 ## review-ready
 
 Seeing a word again after a day or two is what makes it stick.

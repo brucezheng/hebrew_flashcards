@@ -45,7 +45,7 @@ import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
 import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
 import { EMPTY_VOCAB } from '../engine/storage';
 import { TranslitShown, useTranslitShown } from './translit';
-import { ArrowIcon, CapIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
+import { ArrowIcon, LevelMeter, LevelPlant, VocabCard, WordGrid, WordTile } from './VocabCard';
 import { ELOHIM, LESSONS, lessonFor, nextLesson, SAMPLE_WORDS, wordById, WORDS, type LearnedWord, type WordLesson } from './words';
 import './vocab.css';
 
@@ -308,19 +308,20 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 /** The words with a word lesson, in the order they're taught. */
 const LESSON_WORDS = LESSONS.map((l) => l.word);
 
-/** A word ready to learn. All of it is the link to its lesson, with what looks like a button at its foot. */
+/** A word ready to learn. All of it is the link to its lesson, with the next word lesson's arrow. */
 function ReadyTile({ word, go }: { word: LearnedWord; go: (to: string) => void }) {
   const translit = useTranslitShown();
   return (
     <li data-word={word.id}>
       <VocabLink to={`${BASE}/${word.id}`} go={go} className="vocab-ready">
-        <span className="vocab-tile-top">
+        <span className="vocab-ready-text">
           <He className="vocab-tile-he">{word.hebrew}</He>
-          <CapIcon />
+          {translit && <span className="vocab-tile-translit">{word.translit}</span>}
+          <span className="vocab-tile-meaning">{word.meaning}</span>
         </span>
-        {translit && <span className="vocab-tile-translit">{word.translit}</span>}
-        <span className="vocab-tile-meaning">{word.meaning}</span>
-        <span className="vocab-ready-go">{vocab('next-word-go').text}</span>
+        <span className="vocab-lesson-card-go" aria-hidden="true">
+          <ArrowIcon />
+        </span>
       </VocabLink>
     </li>
   );
@@ -376,9 +377,8 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
   const review =
     due.length > 0 ? (
       <VocabLink to={`${BASE}/review`} go={go} className="vocab-review-card">
-        <span className="vocab-label">Review</span>
         <span className="vocab-review-card-title" data-testid="due">
-          {plural(due.length, 'word')} ready
+          {due.length === 1 ? vocab('review-one').text : vocab('next-review-title').text.replace('{n}', String(due.length))}
         </span>
         <span className="vocab-review-card-text">{vocab('review-ready').text}</span>
         <span className="vocab-review-card-go">Review</span>
@@ -405,6 +405,7 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
       {ready.length > 0 && (
         <section className="vocab-ready-words" aria-labelledby="vocab-ready-title">
           <h3 id="vocab-ready-title" className="vocab-home-title">
+            <LevelPlant level="new" />
             {vocab('ready-to-learn').text}
           </h3>
           <WordGrid testId="ready-to-learn">
