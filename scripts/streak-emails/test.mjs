@@ -31,10 +31,9 @@ const name = process.argv[4] ?? inputs?.name;
 if (to && !/^[^\s@,<>]+@[^\s@,<>]+$/.test(to)) fail('Give one email address to send to, or none to send to the testers.');
 if (!Number.isInteger(days) || days < 1) fail('The streak is a whole number of days, 1 or more.');
 
-const { parseTesters } = await load('./job.ts');
 const { reminderEmail, settingsLink } = await load('./template.ts');
 const { resendSender } = await load('./resend.ts');
-const addresses = to ? [to] : [...parseTesters(needed('STREAK_EMAIL_TESTERS'))];
+const addresses = to ? [to] : [...new Set(needed('STREAK_EMAIL_TESTERS').split(',').map((a) => a.trim().toLowerCase()).filter(Boolean))];
 if (addresses.length === 0) fail('STREAK_EMAIL_TESTERS has no addresses in it.');
 // From its own address, fire+test@… for fire@…, so an inbox can tell tests from real reminders. The domain stays the verified one.
 const from = needed('STREAK_EMAIL_FROM').replace(/@(?=[^@]*$)/, '+test@');

@@ -42,6 +42,5 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STREAK_EMAILS }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          STREAK_EMAIL_TESTERS: ${{ secrets.STREAK_EMAIL_TESTERS }}
           STREAK_EMAIL_FROM: ${{ vars.STREAK_EMAIL_FROM }}
           APP_URL: https://learnbiblicalhebrew.app
