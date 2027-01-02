@@ -200,6 +200,34 @@ Tap the word that means "{meaning}".
 
 Type this word's letters.
 
+## ask-variants
+
+Type this word's letters and dots.
+
+## ask-vowels
+
+Type this word's letters and vowels.
+
+## retry-near
+
+**Close!** Look again at {letter}. The rest is right.
+
+## retry-letters
+
+**Not quite.** Go one letter at a time from the right. Silent letters count too.
+
+## retry-variants
+
+**Not quite.** Go one letter at a time from the right. A dot can change how a letter reads.
+
+## retry-vowels
+
+**Not quite.** Go one letter at a time from the right, each with its vowel.
+
+## retry-doubled
+
+**Close!** Every sound is right. One letter is doubled here, though, so type it twice.
+
 ## controls
 
 Dev controls. The learner's progress and the clock change in this browser only. When you're signed in, everything else changes your account: sample words, Start over, and whatever you do while skipped ahead, which keeps its later dates.
@@ -223,6 +251,18 @@ Before Sight Reading Letters
 ## stage-letters
 
 Sight Reading Letters done
+
+## stage-words
+
+Sight Reading Words done
+
+## stage-variants
+
+Sight Reading Letter Variants done
+
+## stage-vowels
+
+Sight Reading Vowels done
 
 ## stage-reads
 

@@ -52,6 +52,10 @@ Press + to collect this word
 
 Today's word
 
+## back
+
+Back to the verse
+
 ## ask
 
 Which of these is the pronunciation for this word?

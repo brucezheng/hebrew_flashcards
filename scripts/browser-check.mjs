@@ -667,6 +667,22 @@ await light.close();
   await p4.goto(new URL('/lessons', APP).href);
   await p4.locator('.course').waitFor();
   check((await dot.count()) === 0, 'and none after leaving it');
+
+  // Someone who reads whole words types the day's word before they hear the verse.
+  await p4.evaluate(() => localStorage.setItem('hebrew-flashcards:vocab-dev', JSON.stringify({ stage: 'words' })));
+  await p4.goto(new URL('/vocab/verse/2', APP).href);
+  await p4.locator('[data-testid=votd-next]:not([disabled])').click();
+  check(await p4.getByTestId('votd-play').isDisabled(), 'after Sight Reading Words, the word comes before the verse is heard');
+  await p4.getByTestId('votd-plus').click();
+  await p4.getByTestId('word-input').fill('zz');
+  await p4.keyboard.press('Enter');
+  check((await p4.getByTestId('answer-note').isVisible()) && (await p4.getByTestId('continue').count()) === 0, 'a first miss gets a hint and another try');
+  await p4.getByTestId('word-input').fill("'vr");
+  await p4.keyboard.press('Enter');
+  await p4.getByTestId('continue').click();
+  await p4.getByTestId('votd-card-go').click();
+  check(await p4.getByTestId('votd-play').isEnabled(), 'then the verse is there to hear');
+  await p4.evaluate(() => localStorage.removeItem('hebrew-flashcards:vocab-dev'));
   await fresh.close();
 }
 

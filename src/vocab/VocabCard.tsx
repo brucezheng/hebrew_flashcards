@@ -157,28 +157,32 @@ interface CardProps {
   size?: 'long' | 'medium';
   /** Whether to show the note on the word, if it has one. */
   note?: boolean;
+  /** No button that says it: the verse of the day's word, before the verse has been heard. */
+  quiet?: boolean;
   /** Goes to the word's lesson: a button beside the one that says it, for a word that has one. */
   onLesson?: () => void;
   /** Closes the card, when it's open over the page: a button in its top corner. */
   onClose?: () => void;
 }
 
-export function VocabCard({ word, level, due, size = 'long', note = true, onLesson, onClose }: CardProps) {
+export function VocabCard({ word, level, due, size = 'long', note = true, quiet = false, onLesson, onClose }: CardProps) {
   const cardNote = note ? vocabCopyIf(word.id, 'Card note') : undefined;
   return (
     <article className={`vocab-card ${size}`} data-testid={`vocab-${size}-card`}>
       {level && <CardStatus level={level} due={due} onClose={onClose} />}
       <div className="vocab-card-hero">
         <He className="vocab-card-he">{word.hebrew}</He>
-        <div className="vocab-card-buttons">
-          <SayPill word={word} />
-          {onLesson && (
-            <button type="button" className="vocab-say" onClick={onLesson}>
-              <LessonIcon />
-              {vocab('lesson')}
-            </button>
-          )}
-        </div>
+        {(!quiet || onLesson) && (
+          <div className="vocab-card-buttons">
+            {!quiet && <SayPill word={word} />}
+            {onLesson && (
+              <button type="button" className="vocab-say" onClick={onLesson}>
+                <LessonIcon />
+                {vocab('lesson')}
+              </button>
+            )}
+          </div>
+        )}
       </div>
       <div className="vocab-card-means">
         <p className="vocab-card-meaning">{word.meaning}</p>

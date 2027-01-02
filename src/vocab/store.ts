@@ -20,8 +20,8 @@ export const READS_AFTER = 'full-sight-reading';
 /** Whoever has done this knows every letter, so they can type a word by its letters. */
 export const LETTERS_AFTER = 'sight-reading-letters';
 
-/** How far through the course Vocab treats the learner as being, chosen in the dev controls. `own` is as far as they really are. */
-export const STAGES = ['own', 'learning', 'letters', 'reads'] as const;
+/** How far through the course Vocab treats the learner as being, chosen in the dev controls. `own` is as far as they really are. The rest are in the order they're reached. */
+export const STAGES = ['own', 'learning', 'letters', 'words', 'variants', 'vowels', 'reads'] as const;
 export type Stage = (typeof STAGES)[number];
 
 /**
@@ -89,8 +89,29 @@ export type Reading = 'letters' | 'full';
 /** The reading question the learner is ready for, if any. Reading in full takes the place of reading by letters. */
 export function readingFor(stage: Stage, lessons: Record<string, unknown>): Reading | null {
   if (!needsTranslit(stage, lessons)) return 'full';
-  return (stage === 'own' ? lessons[LETTERS_AFTER] : stage === 'letters') ? 'letters' : null;
+  return (stage === 'own' ? lessons[LETTERS_AFTER] : stage !== 'learning') ? 'letters' : null;
 }
+
+/**
+ * How the verse of the day asks about its word once it asks before the verse is heard (ReadWord.tsx): bare letters, with
+ * the marks of its letter variants, with its vowel marks too, or in full.
+ */
+export type VerseAsk = Reading | 'variants' | 'vowels';
+
+/** The practice each comes after, the furthest along first. */
+export const VERSE_ASKS: readonly { ask: VerseAsk; after: string; stage: Stage }[] = [
+  { ask: 'full', after: READS_AFTER, stage: 'reads' },
+  { ask: 'vowels', after: 'sight-reading-vowels', stage: 'vowels' },
+  { ask: 'variants', after: 'sight-reading-variants', stage: 'variants' },
+  { ask: 'letters', after: 'transliteration', stage: 'words' },
+];
+
+/**
+ * The reading question the verse of the day asks first, from the furthest sight reading practice they've done. Null
+ * until they've read whole words (Sight Reading Words): then they hear the verse first, and pick the word from four.
+ */
+export const verseAskFor = (stage: Stage, lessons: Record<string, unknown>): VerseAsk | null =>
+  VERSE_ASKS.find((a) => (stage === 'own' ? lessons[a.after] : stage === a.stage))?.ask ?? null;
 
 const ahead = (n: unknown): number => (Number.isInteger(n) ? Math.max(0, n as number) : 0);
 
