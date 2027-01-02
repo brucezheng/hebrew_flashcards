@@ -4,6 +4,7 @@
 //
 //   /review/vocab                    The verse of the day's days, then every word lesson, a row of frames each (?wide for desktop width)
 //   /review/vocab/verse/:day         One day's verse of the day, from its start
+//   /review/vocab/verse/:day/:ask    The same, as someone who reads whole words gets it: its word asked first (VERSE_ASKS in store.ts)
 //   /review/vocab/:word/:stopId      One screen of one, as the Vocab tab shows it: what each frame loads
 //
 // Each frame is the real WordLessonScreen, opened at that screen with nothing
@@ -14,7 +15,8 @@ import { useEffect, useState } from 'react';
 import type { RenderWhatsNext } from '../components/WhatsNext';
 import { dayKey, deriveStreak } from '../engine/streak';
 import { vocabNext } from '../vocab/next';
-import { collect, EMPTY, type VocabState } from '../vocab/store';
+import { collect, EMPTY, VERSE_ASKS, type VerseAsk, type VocabState } from '../vocab/store';
+import { TranslitShown } from '../vocab/translit';
 import { WordLessonScreen, type LessonStep } from '../vocab/Lesson';
 import { dayVerse } from '../vocab/dayVerse';
 import { DAYS, dayOf, type DayVerse } from '../vocab/days';
@@ -39,6 +41,14 @@ const QUESTION_NAMES: Record<VocabQuestion['kind'], string> = {
   read: 'read it',
 };
 
+/** How the verse of the day asks its word first, for someone who reads whole words, the easiest first. */
+const ASKED_FIRST: readonly { ask: VerseAsk; label: string }[] = [
+  { ask: 'letters', label: 'after Sight Reading Words' },
+  { ask: 'variants', label: 'after Sight Reading Letter Variants' },
+  { ask: 'vowels', label: 'after Sight Reading Vowels' },
+  { ask: 'full', label: 'after Full Sight Reading' },
+];
+
 /** A word lesson's screens, in the order it shows them. */
 export function vocabStops(lesson: WordLesson): Stop[] {
   return [
@@ -51,9 +61,9 @@ export function vocabStops(lesson: WordLesson): Stop[] {
 
 /** /review/vocab and below. `rest`: the path after /review/vocab, split. `whatsNext`: What's next, for a lesson's end. */
 export function VocabReview({ rest, whatsNext }: { rest: string[]; whatsNext: RenderWhatsNext }) {
-  const [word, stopId] = rest;
+  const [word, stopId, how] = rest;
   const day = word === 'verse' ? dayOf(Number(stopId)) : undefined;
-  if (day) return <VerseFrame day={day} whatsNext={whatsNext} />;
+  if (day) return <VerseFrame day={day} ask={VERSE_ASKS.find((a) => a.ask === how)?.ask ?? null} whatsNext={whatsNext} />;
   const lesson = word ? lessonFor(word) : undefined;
   const stop = lesson && vocabStops(lesson).find((s) => s.id === stopId);
   if (lesson && stop) return <Frame lesson={lesson} stop={stop} whatsNext={whatsNext} />;
@@ -99,6 +109,19 @@ function AllLessons() {
             </figure>
           ))}
         </div>
+        <p className="muted small">For someone who reads whole words, its word comes first, asked as the last sight reading practice they did asks it, and the verse is heard after. Press Next, then the plus.</p>
+        <div className="review-frames">
+          {ASKED_FIRST.map(({ ask, label }) => (
+            <figure key={ask}>
+              <figcaption>
+                <a href={`${VOCAB_REVIEW}/verse/2/${ask}`} target="_blank" rel="noreferrer">
+                  Day 2, {label}
+                </a>
+              </figcaption>
+              <iframe src={`${VOCAB_REVIEW}/verse/2/${ask}`} title={`Verse of the day, day 2, ${label}`} loading="lazy" />
+            </figure>
+          ))}
+        </div>
       </section>
       {LESSONS.map((lesson) => {
         const base = `${VOCAB_REVIEW}/${lesson.word.id}`;
@@ -137,20 +160,23 @@ export function vocabFrame(id: string): string | undefined {
   return lesson && `${VOCAB_REVIEW}/${id}/${vocabStops(lesson)[0].id}`;
 }
 
-/** /review/vocab/verse/:day: a day's verse of the day, full screen as it is in the app, from its start. Nothing is saved. */
-function VerseFrame({ day, whatsNext }: { day: DayVerse; whatsNext: RenderWhatsNext }) {
+/** /review/vocab/verse/:day, and /:ask: a day's verse of the day, full screen as it is in the app, from its start. Nothing is saved. */
+function VerseFrame({ day, ask, whatsNext }: { day: DayVerse; ask: VerseAsk | null; whatsNext: RenderWhatsNext }) {
   const [streak] = useState(() => deriveStreak({}, dayKey(Date.now())));
   const [state, setState] = useState<VocabState>(EMPTY);
   return (
     <div className="app review-frame">
       <main>
-        <VerseOfTheDay
-          day={day}
-          onCollect={() => setState((s) => collect(s, day.word))}
-          onClose={() => (window.location.href = `${VOCAB_REVIEW}/verse/${day.day}`)}
-          onFinish={() => {}}
-          end={{ stepped: day.day === 1, streak, streakUp: null, whatsNext: (end) => whatsNext({ vocab: vocabNext(state, {}), ...end }), onWhatsNext: () => {} }}
-        />
+        <TranslitShown value={ask !== 'full'}>
+          <VerseOfTheDay
+            day={day}
+            ask={ask}
+            onCollect={() => setState((s) => collect(s, day.word))}
+            onClose={() => (window.location.href = `${VOCAB_REVIEW}/verse/${day.day}${ask ? `/${ask}` : ''}`)}
+            onFinish={() => {}}
+            end={{ stepped: day.day === 1, streak, streakUp: null, whatsNext: (end) => whatsNext({ vocab: vocabNext(state, {}), ...end }), onWhatsNext: () => {} }}
+          />
+        </TranslitShown>
       </main>
     </div>
   );

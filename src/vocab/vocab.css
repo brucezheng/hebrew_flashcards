@@ -1621,34 +1621,59 @@
   color: var(--muted);
 }
 
-/* The day's word, up from the bottom. */
+/* The day's word and the question about it: the whole screen on a phone, over the verse. (On a wider one it's a card under the verse: below.) */
 .votd-sheet {
   position: fixed;
-  left: 50%;
-  bottom: 0;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
-  width: min(100%, 28rem);
-  padding: 1.5rem 1.5rem 1.75rem;
-  border-radius: 24px 24px 0 0;
-  background: var(--surface);
+  padding: 0 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--bg);
   color: var(--ink);
-  box-shadow: 0 -4px 24px rgb(0 0 0 / 0.08);
-  text-align: start;
-  transform: translate(-50%, calc(100% + 3rem));
+  text-align: center;
+  transform: translateY(100%);
   visibility: hidden;
   transition:
-    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
     visibility 0s 0.6s;
 }
 
+/* No transform once it's up, or what's pinned to the foot of the screen in it would be pinned to this instead. */
 .votd-sheet[data-shown] {
-  transform: translate(-50%, 0);
+  transform: none;
   visibility: visible;
   transition-delay: 0s;
 }
 
+/* Back to the verse, which it covers. */
+.votd-sheet-back {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+}
+
+/* Answered, the way on is Continue. */
+.votd-sheet-back:disabled {
+  visibility: hidden;
+}
+
 .votd-sheet-label {
+  flex-shrink: 0;
   margin: 0;
+  padding-top: 0.75rem;
+  line-height: 2.75rem;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -1656,12 +1681,14 @@
   color: var(--muted);
 }
 
+/* In the middle of the space over the answers, the word over what it means. */
 .votd-sheet-word {
+  flex: 1;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column-reverse;
+  justify-content: center;
   align-items: center;
-  gap: 1rem;
-  margin-top: 0.25rem;
+  padding: 1rem 0;
 }
 
 .votd-sheet-meaning {
@@ -1671,7 +1698,7 @@
 }
 
 .votd-sheet-he {
-  font-size: 3rem;
+  font-size: clamp(3rem, 20vw, 5rem);
   line-height: 1.5;
   color: var(--accent);
   white-space: nowrap;
@@ -1685,6 +1712,7 @@
 }
 
 .votd-sheet-ask {
+  text-wrap: balance;
   margin: 0.5rem 0 0.6rem;
   font-weight: 600;
 }
@@ -1699,9 +1727,35 @@
   min-height: 3rem;
 }
 
-/* Says which word a wrong pick was, or that it's right. No room is kept for it: the sheet grows to fit. */
+/* The word to type out (ReadWord.tsx), as the sight reading practices have it. */
+.votd-sheet > .question {
+  margin-top: 0.25rem;
+}
+
+/* What's said about an answer reads as it does there. */
+.votd-sheet .sheet {
+  text-align: start;
+}
+
+/* A hint after a first miss takes no more room than what it says. */
+.votd-sheet .feedback.hint {
+  width: min(100%, var(--answer-column));
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.votd-sheet .feedback.hint :is(.markdown, p) {
+  margin: 0;
+  padding: 0;
+}
+
+/* Says which word a wrong pick was, or that it's right. Room is kept for it, so the answers stay put. */
 .votd-sheet-feedback {
   display: grid;
+  min-height: 4.5rem;
   grid-template-rows: 0fr;
   color: var(--muted);
   transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1896,12 +1950,18 @@
   }
 
   .votd-sheet {
+    display: block;
     position: absolute;
-    top: 1.75rem;
-    bottom: auto;
+    inset: 1.75rem auto auto 50%;
+    z-index: auto;
+    width: min(100%, 28rem);
+    padding: 1.5rem 1.5rem 1.75rem;
+    overflow: visible;
     scroll-margin-bottom: 1rem;
     border-radius: 24px;
+    background: var(--surface);
     box-shadow: 0 4px 24px rgb(0 0 0 / 0.1);
+    text-align: start;
     opacity: 0;
     transform: translate(-50%, 4rem);
     transition:
@@ -1912,6 +1972,38 @@
 
   .votd-sheet[data-shown] {
     opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* The verse is right over it: nothing to go back to. */
+  .votd-sheet-back {
+    display: none;
+  }
+
+  .votd-sheet-label {
+    padding: 0;
+    line-height: inherit;
+  }
+
+  .votd-sheet-word {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.25rem;
+    padding: 0;
+  }
+
+  .votd-sheet-he {
+    font-size: 3rem;
+  }
+
+  /* No room is kept for it here: the card grows to fit. */
+  .votd-sheet-feedback {
+    min-height: 0;
+  }
+
+  .votd-sheet .quiz-word {
+    font-size: 3.5rem;
   }
 }
 
@@ -1925,8 +2017,64 @@
     font-size: clamp(2.4rem, 13vw, 3rem);
   }
 
+}
+
+@media (max-height: 760px) and (min-width: 40rem) {
   .votd-sheet {
     padding-block: 1rem 1.25rem;
+  }
+}
+
+/* On a phone everything up to the hint fits over the keyboard: the word is a little smaller than in practice, and "I don't know" is beside Check. */
+@media (max-width: 39.99rem) {
+  .votd-sheet .quiz-word {
+    font-size: 3.5rem;
+    line-height: 1.3;
+  }
+
+  .votd-sheet .word-form:not(.answered) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.6rem 1rem;
+    margin-top: 0;
+  }
+
+  .votd-sheet .word-form:not(.answered) > :not(.wide, .give-up) {
+    grid-column: 1 / -1;
+  }
+
+  .votd-sheet .word-form > .wide {
+    grid-area: 2 / 2;
+    width: 100%;
+  }
+
+  .votd-sheet .word-form > .give-up {
+    grid-area: 2 / 1;
+    width: auto;
+    margin: 0;
+    padding: 0 0.5rem;
+    border: 0;
+  }
+}
+
+/* A short phone has less over its keyboard. */
+@media (max-height: 600px) and (max-width: 39.99rem) {
+  .votd-sheet .quiz-word {
+    font-size: 2.5rem;
+    line-height: 1.2;
+  }
+
+  .votd-sheet > .question {
+    gap: 0.5rem;
+    margin-top: 0;
+  }
+
+  .votd-sheet-label {
+    padding-top: 0.25rem;
+  }
+
+  .votd-sheet-back {
+    top: 0.25rem;
   }
 }
 

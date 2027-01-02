@@ -28,6 +28,12 @@ interface Props {
    */
   sendBack: (typed: string) => ReactNode | null;
   /**
+   * For a question that gives another try: what to say about the first miss,
+   * or null to take the answer as it is. It shows as `sendBack`'s note does,
+   * with the box emptied, and stays while they type the next one.
+   */
+  tryAgain?: (typed: string) => ReactNode | null;
+  /**
    * For a question about one letter: whether what's typed so far is too long to
    * be a letter's transliteration. While it is, the box says so and there's
    * nothing to check, so a word, a name or "b or v" never counts as an answer.
@@ -58,9 +64,12 @@ const ROOM = 10;
  * A box to type a transliteration in. Enter checks, then Enter again
  * continues. Give it a new `key` for each question, so it starts empty.
  */
-export function TranslitAnswer({ answer, right, specials, het = false, sendBack, tooLong, longNote = 'quiz.letter-long', onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit, feedback, saysTyped = false }: Props) {
+export function TranslitAnswer({ answer, right, specials, het = false, sendBack, tryAgain, tooLong, longNote = 'quiz.letter-long', onAnswer, onGiveUp, onContinue, continueLabel = 'Continue', onExit, feedback, saysTyped = false }: Props) {
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<ReactNode | null>(null);
+  /** The first miss has had its other try (`tryAgain`), and whether the note is the one about it. */
+  const [tried, setTried] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   /** Showing the tip that x types ẖ. */
   const [hetTip, setHetTip] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -78,8 +87,16 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
     if (answered) return onContinue();
     if (!typed.trim() || long) return;
     const why = sendBack(typed);
+    const again = why || tried ? null : tryAgain?.(typed);
     if (why) {
       setNote(why);
+      setRetrying(false);
+      input.current?.focus();
+    } else if (again) {
+      setNote(again);
+      setRetrying(true);
+      setTried(true);
+      setTyped('');
       input.current?.focus();
     } else {
       setNote(null);
@@ -183,7 +200,7 @@ export function TranslitAnswer({ answer, right, specials, het = false, sendBack,
               } else {
                 setTyped(value);
               }
-              setNote(null); // it was about what was typed before
+              if (!retrying) setNote(null); // it was about what was typed before
             }}
             onKeyDown={(e) => {
               if (e.key === 'Escape') onExit();

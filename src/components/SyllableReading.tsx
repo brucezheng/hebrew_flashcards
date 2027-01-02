@@ -120,6 +120,8 @@ export function WordQuestion({
   lookAlikes,
   full,
   alsoRight,
+  tryAgain,
+  onAnswer,
   onDone,
   onExit,
 }: {
@@ -131,6 +133,10 @@ export function WordQuestion({
   full: boolean;
   /** Takes an answer Full Sight Reading wouldn't: Reading Practice takes a word here however its line would have. */
   alsoRight?: (item: WordItem, answer: string) => boolean;
+  /** What to say about a first miss that gets another try (TranslitAnswer). */
+  tryAgain?: (typed: string) => ReactNode | null;
+  /** It's answered, and its feedback is showing. */
+  onAnswer?: () => void;
   /** Continue, after an answer: whether it was right, and how long the word took to read (not after "I don't know"). */
   onDone: (right: boolean, readMs: number | undefined) => void;
   onExit: () => void;
@@ -163,6 +169,7 @@ export function WordQuestion({
   /** Shows the feedback and says the word: right here, in the key press or tap, as some browsers only play sound from one. */
   const show = (typed: string) => {
     setAnswer(typed);
+    onAnswer?.();
     if (autoPlay) play();
   };
 
@@ -212,6 +219,7 @@ export function WordQuestion({
         specials={specials}
         het={hasHet(item.translit)}
         sendBack={(typed) => syllableSlip({ item, word, typed, full })}
+        tryAgain={tryAgain}
         onAnswer={(typed) => {
           setReadMs(performance.now() - shownAt.current);
           show(typed);

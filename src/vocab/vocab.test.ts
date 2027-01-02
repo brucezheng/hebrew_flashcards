@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import manifest from '../../public/audio/manifest.json';
 import { PHRASE_VERSES } from '../data/phrases';
@@ -11,9 +13,9 @@ import { lessonsIn, buildCourse } from '../engine/lessons';
 import { courseLetters, vowels } from '../data/alphabet';
 import { course } from '../data/course';
 import { vocabNext } from './next';
-import { clock, collect, companyFor, dueWords, EMPTY, EMPTY_DEV, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, loadVocabDev, needsTranslit, parseVocabDev, readingFor, READS_AFTER, reviewed, STICKY, toLearn, verseToday, WAIT_DAYS, whenDue, type VocabState } from './store';
+import { clock, collect, companyFor, dueWords, EMPTY, EMPTY_DEV, finishVerse, learn, LETTERS_AFTER, LEVELS, levelOf, loadVocabDev, needsTranslit, parseVocabDev, readingFor, READS_AFTER, reviewed, STAGES, STICKY, toLearn, VERSE_ASKS, verseAskFor, verseToday, WAIT_DAYS, whenDue, type VerseAsk, type VocabState } from './store';
 import { parseVocabProgress } from '../engine/storage';
-import { readingItem } from './ReadWord';
+import { readingItem, retryHint } from './ReadWord';
 import { joinedRuns } from './translit';
 import { placeAt, timeIn } from './Video';
 import { verseWordAt } from '../audio/verseTimes';
@@ -178,7 +180,52 @@ describe('vocab: reading', () => {
     const letters = { [LETTERS_AFTER]: { completedAt: NOW } };
     const full = { ...letters, [READS_AFTER]: { completedAt: NOW } };
     expect([{}, letters, full].map((done) => readingFor('own', done))).toEqual([null, 'letters', 'full']);
-    expect((['learning', 'letters', 'reads'] as const).map((stage) => readingFor(stage, {}))).toEqual([null, 'letters', 'full']);
+    expect((['learning', 'letters', 'words', 'vowels', 'reads'] as const).map((stage) => readingFor(stage, {}))).toEqual([null, 'letters', 'letters', 'letters', 'full']);
+  });
+
+  it('asks the verse of the day first from Sight Reading Words on, as the furthest practice done asks it', () => {
+    const ids = lessonsIn(buildCourse(course, courseLetters, vowels)).map((l) => l.id);
+    for (const { after } of VERSE_ASKS) expect(ids).toContain(after);
+    // Each comes after the one before it in the course.
+    const order = VERSE_ASKS.map(({ after }) => ids.indexOf(after));
+    expect(order).toEqual([...order].sort((a, b) => b - a));
+    const done: Record<string, unknown> = { [LETTERS_AFTER]: {} };
+    expect(verseAskFor('own', {})).toBeNull();
+    expect(verseAskFor('own', done)).toBeNull();
+    const asked = [...VERSE_ASKS].reverse().map(({ after }) => {
+      done[after] = {};
+      return verseAskFor('own', done);
+    });
+    expect(asked).toEqual(['letters', 'variants', 'vowels', 'full']);
+    expect(STAGES.map((stage) => verseAskFor(stage, {}))).toEqual([null, null, null, 'letters', 'variants', 'vowels', 'full']);
+  });
+
+  it.each(DAYS.map((d) => [d.word, d] as const))("can ask for a day's word, %s, every way", (id) => {
+    const word = wordById(id)!;
+    for (const { ask } of VERSE_ASKS) {
+      const item = readingItem(word, ask);
+      expect([word.hebrew, word.form].filter(Boolean).map((t) => stripPoints(t!)), ask).toContain(stripPoints(item.word));
+      expect(isRight(item, item.translit), ask).toBe(true);
+    }
+  });
+
+  it('shows a word with the marks its practice has', () => {
+    const shown = (id: string) => (['letters', 'variants', 'vowels', 'full'] as const).map((ask) => readingItem(wordById(id)!, ask)).map((i) => [nfc(i.word), i.translit]);
+    expect(shown('or')).toEqual([['אור', "'vr"], ['אוֹר', "'or"], ['אוֹר', 'or'], ['אוֹר', 'or']].map(([w, t]) => [nfc(w), t]));
+    expect(shown('tov').map(([w]) => w)).toEqual(['טוב', 'טוֹב', 'טוֹב', 'טוֹב'].map(nfc));
+    expect(readingItem(wordById('shamayim')!, 'variants').word).toBe(nfc('שׁמים'));
+  });
+
+  it("hints at a first miss without the answer, and says which letter when it's just one", () => {
+    const hint = (id: string, how: VerseAsk, typed: string) => renderToStaticMarkup(retryHint(readingItem(wordById(id)!, how), how, typed) as ReactElement);
+    expect(hint('or', 'letters', "'vd")).toMatch(/Close!.*ר.*The rest is right/s);
+    expect(hint('or', 'letters', "'vd")).not.toMatch(/<code|translit/);
+    expect(hint('or', 'letters', 'zz')).toContain('Silent letters');
+    expect(hint('or', 'variants', 'zz')).toContain('A dot');
+    // A word with no dots isn't told to look for them.
+    expect(hint('kara', 'variants', 'zz')).toContain('Silent letters');
+    expect(hint('or', 'vowels', 'zz')).toContain('with its vowel');
+    expect(hint('or', 'full', 'ur')).toMatch(/Close!.*וֹ/s);
   });
 
   it.each(WORDS.map((w) => [w.id, w] as const))('can ask to read %s both ways', (_, word) => {

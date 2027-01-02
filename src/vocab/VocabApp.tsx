@@ -41,7 +41,7 @@ import { VerseOfTheDay } from './VerseOfTheDay';
 import { DAYS, dayOf, READY_DAYS, todaysVerse, verseOfWord, type DayVerse } from './days';
 import { vocabNext } from './next';
 import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
-import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
+import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, verseAskFor, reviewed, saveVocabDev, STAGES, toLearn, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
 import { EMPTY_VOCAB } from '../engine/storage';
 import { TranslitShown, useTranslitShown } from './translit';
 import { ArrowIcon, LevelMeter, VocabCard, WordGrid, WordTile } from './VocabCard';
@@ -168,9 +168,8 @@ export default function VocabApp({ screen, visit, go, vocab: saved, setVocab, on
   const lessonOf = (id: string) => (lessonFor(id) ? () => go(`${BASE}/${id}`) : undefined);
   const inLesson = lessonScreen(screen);
   let shown: ReactNode;
-  // Day 1 takes two plays for everyone. Days 2 and up take two until Full Sight Reading, then one.
-  const plays = day.day === 1 || needsTranslit(state.stage, lessons) ? 2 : 1;
-  if (verseScreen !== undefined) shown = <VerseOfTheDay key={`${visit} ${day.day} ${plays}`} day={day} plays={plays} locked={!!takeover && day.day === 1} account={takeover?.account} level={levelOf(state, day.word)} onCollect={collectWord} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
+  const ask = verseAskFor(state.stage, lessons);
+  if (verseScreen !== undefined) shown = <VerseOfTheDay key={`${visit} ${day.day} ${ask}`} day={day} ask={ask} locked={!!takeover && day.day === 1} account={takeover?.account} level={levelOf(state, day.word)} onCollect={collectWord} onClose={onExit} onFinish={finishDay} end={{ ...ending, stepped, onWhatsNext: () => setVerseBar(true) }} />;
   else if (inLesson)
     shown = (
       <WordLessonScreen
