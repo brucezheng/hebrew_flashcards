@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { LATEST_MS, parseTesters, sendDueReminders } from './job.ts';
+import { LATEST_MS, sendDueReminders } from './job.ts';
 import type { Store } from './store.ts';
 import type { Email } from './template.ts';
 
 const KEY = 'k'.repeat(32);
 
 /** Runs the job with these accounts due: uid → address, and the streak at risk (null once there's no need), and the name. */
-async function run(due: Record<string, { email: string | null; streak: number | null; name?: string }>, { testers = 'a@example.com, B@example.com', failing = '', dryRun = false } = {}) {
+async function run(due: Record<string, { email: string | null; streak: number | null; name?: string }>, { failing = '', dryRun = false } = {}) {
   const claimed: string[] = [];
   const sent: { to: string; email: Email }[] = [];
   const lines: string[] = [];
@@ -27,7 +27,6 @@ async function run(due: Record<string, { email: string | null; streak: number | 
       if (to === failing) throw new Error('Resend answered 500');
       sent.push({ to, email });
     },
-    testers: parseTesters(testers),
     url: 'https://app.example',
     now: 1_000_000_000,
     dryRun,
@@ -60,23 +59,20 @@ describe('sendDueReminders', () => {
     expect((await run({ a: { email: 'a@example.com', streak: null } })).sent).toEqual([]);
   });
 
-  it("emails only the testers, and doesn't mark anyone else's as sent", async () => {
-    const { sent, claimed } = await run({ x: { email: 'x@example.com', streak: 3 }, none: { email: null, streak: 3 }, b: { email: 'b@example.com', streak: 3 } });
+  it("doesn't email an account with no address, or mark it as sent", async () => {
+    const { sent, claimed, log } = await run({ none: { email: null, streak: 3 }, b: { email: 'b@example.com', streak: 3 } });
     expect(sent.map((s) => s.to)).toEqual(['b@example.com']);
     expect(claimed).toEqual(['b']);
+    expect(log).toContain('1 without an address');
   });
 
-  it('emails nobody with no testers set', async () => {
-    for (const testers of ['', ' , ']) expect((await run({ a: { email: 'a@example.com', streak: 3 }, none: { email: '', streak: 3 } }, { testers })).sent).toEqual([]);
-  });
-
-  it('only logs what it would send in a dry run, with addresses masked', async () => {
-    const { sent, claimed, log } = await run({ a: { email: 'a@example.com', streak: 12 }, b: { email: 'b@example.com', streak: null }, x: { email: 'x@example.com', streak: 3 } }, { dryRun: true });
+  it('only logs what it would send in a dry run, and not who', async () => {
+    const { sent, claimed, log } = await run({ a: { email: 'a@example.com', streak: 12 }, b: { email: 'b@example.com', streak: null }, x: { email: null, streak: 3 } }, { dryRun: true });
     expect(sent).toEqual([]);
     expect(claimed).toEqual([]);
-    expect(log).toContain('Would email a***@*** about a fire that has burned for 12 days.');
-    expect(log).toContain('3 due: 1 would be sent, 1 not needed (practiced since, already sent, or turned off), 1 not on the testers list');
-    expect(log).not.toContain('example.com');
+    expect(log).toContain('Would send one about a fire that has burned for 12 days.');
+    expect(log).toContain('3 due: 1 would be sent, 1 not needed (practiced since, already sent, or turned off), 1 without an address');
+    expect(log).not.toContain('@');
   });
 
   it('carries on past one that fails, and never logs who', async () => {

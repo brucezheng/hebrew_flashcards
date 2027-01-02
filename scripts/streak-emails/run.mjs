@@ -32,7 +32,7 @@ if (args.some((a) => a !== '--dry-run')) {
   process.exit(1);
 }
 
-const { parseTesters, sendDueReminders } = await load('./job.ts');
+const { sendDueReminders } = await load('./job.ts');
 const { firebaseStore } = await load('./store.ts');
 const { resendSender } = await load('./resend.ts');
 
@@ -44,7 +44,6 @@ const failed = await sendDueReminders({
   store: firebaseStore(getFirestore(), getAuth()),
   // A dry run works before Resend is set up.
   send: dryRun ? async () => {} : resendSender(needed('RESEND_API_KEY'), needed('STREAK_EMAIL_FROM')),
-  testers: parseTesters(process.env.STREAK_EMAIL_TESTERS),
   url: needed('APP_URL'),
   now: Date.now(),
   dryRun,

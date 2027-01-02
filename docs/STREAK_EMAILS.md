@@ -2,7 +2,7 @@
 
 When a learner's fire is down to embers, practicing that day is the last chance to keep their streak. That evening they get one email about it, unless they've already practiced.
 
-**For now only the testers get email** (`STREAK_EMAIL_TESTERS`, below). Before anyone else can, the Firestore rules have to be deployed, or the Unsubscribe link won't work (see [Unsubscribing](#unsubscribing)).
+Everyone who signs in gets it, unless they [turn it off](#turning-them-off).
 
 ## How it works
 
@@ -43,7 +43,7 @@ In the GitHub repository, under **Settings → Secrets and variables → Actions
 |---|---|---|
 | `FIREBASE_SERVICE_ACCOUNT_STREAK_EMAILS` | Secret | The JSON key of a service account with two roles: **Cloud Datastore User** and **Firebase Authentication Viewer** |
 | `RESEND_API_KEY` | Secret | A Resend key with "Sending access" |
-| `STREAK_EMAIL_TESTERS` | Secret | The addresses that may get email, separated by commas. With none, nobody does |
+| `STREAK_EMAIL_TESTERS` | Secret | Where a [test email](#sending-a-test-email) goes when it's given no address, separated by commas. It doesn't limit who gets real reminders |
 | `STREAK_EMAILS` | Variable | `on` to run the job. Without it, the job skips itself |
 
 The sender is `Learn Biblical Hebrew <hello@updates.learnbiblicalhebrew.app>`, set as `STREAK_EMAIL_FROM` in both workflows, [`streak-emails.yml`](../.github/workflows/streak-emails.yml) and [`test-streak-email.yml`](../.github/workflows/test-streak-email.yml). The name before the `@` can be anything, but the address has to be at the exact domain verified in Resend, `updates.learnbiblicalhebrew.app`. The DMARC record for `learnbiblicalhebrew.app` tells mail providers to reject anything else, so an email from an address at `learnbiblicalhebrew.app` itself wouldn't arrive.
@@ -54,9 +54,9 @@ The repository's logs are public, so the job logs how many emails it sent and ne
 
 ## Dry run
 
-To see what the job would send, without sending anything or marking anything as sent: on GitHub, **Actions → Streak emails → Run workflow**, with "Only log what would be sent" ticked, as it is to begin with. It needs only `FIREBASE_SERVICE_ACCOUNT_STREAK_EMAILS` and `STREAK_EMAIL_TESTERS`, so it works before Resend is set up and before `STREAK_EMAILS` is `on`.
+To see what the job would send, without sending anything or marking anything as sent: on GitHub, **Actions → Streak emails → Run workflow**, with "Only log what would be sent" ticked, as it is to begin with. It needs only `FIREBASE_SERVICE_ACCOUNT_STREAK_EMAILS`, so it works before Resend is set up and before `STREAK_EMAILS` is `on`.
 
-It logs a line for each email, with only the first letter of the address (`b***@*** about a fire that has burned for 12 days`), then how many more reminders, everyone's, come due in the next 4 days. The testers list applies to the emails, as it does for real. Unticked, Run workflow sends what's due right away, if `STREAK_EMAILS` is `on`.
+It logs a line for each email, without saying who it's for (`Would send one about a fire that has burned for 12 days.`), then how many more reminders come due in the next 4 days. Unticked, Run workflow sends what's due right away, if `STREAK_EMAILS` is `on`.
 
 ## Good to know
 
