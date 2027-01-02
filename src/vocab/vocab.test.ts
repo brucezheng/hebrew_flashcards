@@ -451,9 +451,9 @@ describe("what's next in Vocab", () => {
     expect(review.words).toHaveLength(2);
   });
 
-  it("offers today's word before an older one, which says which verse it's from", () => {
+  it("offers today's word before an older one, which says what it means", () => {
     const dayTwo = finishVerse(collect(EMPTY, 'or', now - 86_400_000), 2, now - 86_400_000);
-    const older = { screen: 'or', label: 'New word', status: 'You collected this one in Psalm 119:105.' };
+    const older = { screen: 'or', label: 'New word', status: 'light' };
     expect(vocabNext(dayTwo, {}, now)).toMatchObject([{ screen: 'verse' }, older]);
     const dayThree = finishVerse(collect(dayTwo, 'tov', now), 3, now);
     expect(vocabNext(dayThree, {}, now)).toMatchObject([{ screen: 'tov', label: "Today's word" }]);

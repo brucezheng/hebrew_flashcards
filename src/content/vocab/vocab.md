@@ -96,10 +96,6 @@ New word
 
 Today's word
 
-## next-word-collected
-
-You collected this one in {verse}.
-
 ## next-word-video
 
 Watch a short video about it, then practice it.
@@ -271,10 +267,6 @@ Medium, without the verse
 ## cards-long
 
 Long, with everything
-
-## collected-status
-
-Collected in {verse}, and ready to learn.
 
 ## role-subject
 

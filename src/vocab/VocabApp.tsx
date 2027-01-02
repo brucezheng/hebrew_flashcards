@@ -39,7 +39,7 @@ import type { StreakChange, StreakState } from '../engine/streak';
 import { vocabCopy } from './copy';
 import { Review } from './Review';
 import { VerseOfTheDay } from './VerseOfTheDay';
-import { DAYS, dayOf, READY_DAYS, todaysVerse, verseOfWord, type DayVerse } from './days';
+import { DAYS, dayOf, READY_DAYS, todaysVerse, type DayVerse } from './days';
 import { vocabNext } from './next';
 import { LESSON_STEPS, WordLessonScreen, type LessonStep } from './Lesson';
 import { collect, dueWords, EMPTY_DEV, finishVerse, learn, LEVELS, levelOf, loadVocabDev, needsTranslit, progressOf, readingFor, reviewed, saveVocabDev, STAGES, toLearn, verseToday, whenDue, type Level, type Stage, type VocabDev, type VocabState } from './store';
@@ -339,7 +339,6 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
   // The other collected words, from the verse of the day, that aren't learned yet. The next one has the card at the top.
   const ready = toLearn(state).flatMap((id) => (id !== next?.word.id && lessonFor(id)?.word) || []);
   const translit = useTranslitShown();
-  const nextFrom = next && verseOfWord(next.word.id);
   /** The verse that could bring the next word: today's, or tomorrow's once today's is done. */
   const coming = today && (today.done ? dayOf(today.day + 1) : today.verse);
   // The next word's lesson. With none waiting, where the next word comes from. Nothing once the ready days have run
@@ -351,7 +350,7 @@ function Home({ state, setState, setDev, lessonOf, go, every }: { state: VocabSt
         <span className="vocab-lesson-card-word" data-testid="next-lesson">
           <He>{next.word.hebrew}</He> {translit && <span className="vocab-lesson-card-translit">{next.word.translit}</span>}
         </span>
-        <span className="vocab-lesson-card-parts">{nextFrom ? vocab('collected-status').text.replace('{verse}', nextFrom) : vocab(next.video ? 'next-word-video' : 'next-word-card').text}</span>
+        <span className="vocab-tile-meaning">{next.word.meaning}</span>
       </span>
       <span className="vocab-lesson-card-go" aria-hidden="true">
         <ArrowIcon />

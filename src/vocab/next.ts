@@ -6,7 +6,7 @@
 import type { VocabCard, VocabNext } from '../engine/whatsNext';
 import { vocabCopy } from './copy';
 import { dayVerse, verseLabel } from './dayVerse';
-import { todaysVerse, verseOfWord } from './days';
+import { todaysVerse } from './days';
 import type { VocabProgress } from '../engine/storage';
 import { dueWords, loadVocabDev, needsTranslit, type VocabState } from './store';
 import { nextLesson, wordById } from './words';
@@ -35,14 +35,13 @@ export function vocabNext(state: VocabState, lessons: Record<string, unknown>, n
   const collected = nextLesson(state);
   if (collected) {
     const { word, video } = collected;
-    // Right after today's verse they know where the word is from, so the card says what its lesson is. An older word says which verse it's from.
+    // Right after today's verse they've just seen what the word means, so the card says what its lesson is. An older word says what it means.
     const fromToday = verseDone && word.id === today?.verse.word;
-    const verse = fromToday ? undefined : verseOfWord(word.id);
     cards.push({
       screen: word.id,
       label: vocab(fromToday ? 'next-word-today' : 'next-word'),
       word: { hebrew: word.hebrew, translit: needsTranslit(state.stage, lessons) ? word.translit : undefined },
-      status: verse ? vocab('next-word-collected').replace('{verse}', verse) : vocab(video ? 'next-word-video' : 'next-word-card'),
+      status: fromToday ? vocab(video ? 'next-word-video' : 'next-word-card') : word.meaning,
       go: vocab('next-word-go'),
     });
   }
