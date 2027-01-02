@@ -11,6 +11,43 @@ import { dayKey, daysBetween, deriveStreak, EMBERS, isDay, levelAfter, OUT, shif
 /** The learner's local hour the email is due: 6 PM. */
 export const REMINDER_HOUR = 18;
 
+/**
+ * Whether someone who hasn't chosen gets the email. Set to false to send it
+ * only to people who turn it on in Settings.
+ */
+export const STREAK_EMAILS_DEFAULT = true;
+
+/**
+ * Whether an account gets the email, from what's saved as `on` in
+ * users/{uid}/emails/streak: true or false, the key from an unsubscribe link
+ * once one was used (off), or nothing until they choose.
+ */
+export const wantsStreakEmails = (saved: unknown): boolean => (saved === undefined ? STREAK_EMAILS_DEFAULT : saved === true);
+
+/** What the email's unsubscribe link carries: whose it is, and the key that proves it came from their email (`unsubscribeKey` in users/{uid}/emails/streak). */
+export interface UnsubscribeLink {
+  uid: string;
+  key: string;
+}
+
+/** An unsubscribe key: 24 random bytes in base64url. firestore.rules checks its length too. */
+export const isUnsubscribeKey = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{32}$/.test(v);
+
+/** The address of the unsubscribe page for a link, on the app at `url`. */
+export function unsubscribeUrl(url: string, { uid, key }: UnsubscribeLink): string {
+  const link = new URL('/unsubscribe', url);
+  link.search = new URLSearchParams({ id: uid, key }).toString();
+  return link.href;
+}
+
+/** What an unsubscribe address's query carries, or null if it's not whole. */
+export function parseUnsubscribeLink(search: string): UnsubscribeLink | null {
+  const params = new URLSearchParams(search);
+  const uid = params.get('id');
+  const key = params.get('key');
+  return uid && /^[A-Za-z0-9_-]{1,128}$/.test(uid) && isUnsubscribeKey(key) ? { uid, key } : null;
+}
+
 /** Saved as `streakReminder` in users/{uid}. */
 export interface StreakReminder {
   /** The learner's local day the fire is down to embers, YYYY-MM-DD. */

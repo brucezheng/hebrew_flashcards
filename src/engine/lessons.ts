@@ -57,6 +57,8 @@ export interface Lesson {
   kind: LessonKind;
   /** 1-based position in its section. */
   number: number;
+  /** ID of the section it's in. */
+  section: string;
   /** Title of the section it's in. */
   sectionTitle: string;
   title: string;
@@ -471,6 +473,7 @@ export function buildCourse(defs: SectionDef[], letters: LetterEntry[], vowels: 
         id: lesson.id,
         kind: lesson.kind,
         number: i + 1,
+        section: def.id,
         sectionTitle: def.title,
         title: lesson.title,
         intro: lesson.intro,

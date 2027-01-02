@@ -90,7 +90,7 @@ describe('the text beside a round', () => {
 });
 
 const streak = deriveStreak({}, '2026-01-01');
-const common = { book, section, reader, lesson: lessons.find((l) => l.id === READER_REQUIRES)!, together: { verses: 20, words: 200, letters: 800 }, streak, onNext: () => {} };
+const common = { book, section, reader, lesson: lessons.find((l) => l.id === READER_REQUIRES)!, together: { verses: 20, words: 200, letters: 800 }, streak, onNext: () => {}, whatsNext: () => createElement('div', { 'data-testid': 'whats-next' }) };
 
 describe('a round', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -134,12 +134,12 @@ describe("a round's end", () => {
     const page = end(15, true);
     expect(words(page)).toMatch(/Bible reader · Genesis Round done You read Genesis 1:16–20\..*Continue reading at 1:21–25 Enter$/);
     expect(page.split('<button').length - 1).toBe(1);
-    expect(has(page, 'reader-next-round')).toBe(false);
+    expect(has(page, 'whats-next') || has(page, 'reader-pick-another')).toBe(false);
   });
 
   it('with the page to itself has the map and what is next, as before', () => {
     const page = end(15, false);
-    expect(has(page, 'reader-next-round')).toBe(true);
+    expect(has(page, 'whats-next') && has(page, 'reader-pick-another')).toBe(true);
     expect(has(page, 'reader-keep-on')).toBe(false);
   });
 

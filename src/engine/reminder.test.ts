@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextReminder, parseReminder, streakAtRisk } from './reminder';
+import { nextReminder, parseReminder, parseUnsubscribeLink, STREAK_EMAILS_DEFAULT, streakAtRisk, unsubscribeUrl, wantsStreakEmails } from './reminder';
 import { deriveStreak } from './streak';
 
 /** Rounds finished each day. */
@@ -56,6 +56,32 @@ describe('streakAtRisk', () => {
   it('is null when practice since moved the reminder to a later day, or the streak is out', () => {
     expect(streakAtRisk({ ...days, ...rounds({ '2026-12-11': 3 }) }, '2026-12-12')).toBeNull();
     expect(streakAtRisk(days, '2026-12-13')).toBeNull();
+  });
+});
+
+describe('wantsStreakEmails', () => {
+  it('is what they chose, and the default until they do', () => {
+    expect(wantsStreakEmails(true)).toBe(true);
+    expect(wantsStreakEmails(false)).toBe(false);
+    expect(wantsStreakEmails(undefined)).toBe(STREAK_EMAILS_DEFAULT);
+  });
+
+  it('is off for anything else saved, rather than email someone who may have said no', () => {
+    for (const odd of [null, 'true', 1, {}, 'k'.repeat(32)]) expect(wantsStreakEmails(odd)).toBe(false);
+  });
+});
+
+describe('the unsubscribe link', () => {
+  const link = { uid: 'aB3dE6', key: 'Az09_-'.padEnd(32, 'x') };
+
+  it('carries whose it is and the key, there and back', () => {
+    const url = new URL(unsubscribeUrl('https://app.example', link));
+    expect(url.pathname).toBe('/unsubscribe');
+    expect(parseUnsubscribeLink(url.search)).toEqual(link);
+  });
+
+  it('is nothing when part of it is missing or cut short', () => {
+    for (const search of ['', '?id=aB3dE6', `?key=${link.key}`, `?id=aB3dE6&key=${link.key.slice(1)}`, `?id=a/b&key=${link.key}`]) expect(parseUnsubscribeLink(search)).toBeNull();
   });
 });
 

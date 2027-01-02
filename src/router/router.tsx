@@ -45,6 +45,18 @@ export const entryState = (): EntryState => (window.history.state ?? {}) as Entr
 const here = () => window.location.pathname + window.location.search;
 const newKey = () => Math.random().toString(36).slice(2, 10);
 
+/**
+ * /settings, the streak email's link: Home with the settings dialog open. Called
+ * before the app first renders. Two entries, as when the dialog is opened from
+ * the gear, so closing it goes back to Home and not out of the app.
+ */
+export function openSettingsLink(): void {
+  if (!/^\/settings\/?$/.test(window.location.pathname)) return;
+  const state: EntryState = { key: newKey(), place: 0 };
+  window.history.replaceState(state, '', '/');
+  window.history.pushState({ ...state, place: 1, settings: true } satisfies EntryState, '');
+}
+
 interface Location {
   pathname: string;
   search: string;

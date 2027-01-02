@@ -47,7 +47,7 @@ import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/s
 import { mergeRemote } from './engine/sync';
 import type { SessionDetails } from './components/LessonScreen';
 import { VocabNextCard, WhatsNext, type RenderWhatsNext } from './components/WhatsNext';
-import { reviewCard, whatsNext, type VocabNext } from './engine/whatsNext';
+import { practicedOn, reviewCard, whatsNext, type VocabNext } from './engine/whatsNext';
 
 /** The Vocab tab and the verse of the day (src/vocab/), loaded on their own the first time they're opened. */
 const loadVocab = () => import('./vocab/VocabApp');
@@ -285,11 +285,13 @@ export function App() {
   const onDayOne = route.name === 'vocab' && route.screen === 'verse';
   /** Dev tools only: a day of the verse opened by its number (/vocab/verse/2), to check it, gets past the takeover. */
   const checkingDay = DEV_TOOLS && route.name === 'vocab' && /^verse\/\d+$/.test(route.screen);
+  /** The streak email's link to Settings (/settings): they can turn the emails off first. The verse comes once it's closed. */
+  const inSettings = !!router.state.settings;
   // Not while a Back is on its way, which would drop it: once that has landed, from there.
   const goingBack = useGoingBack();
   useEffect(() => {
-    if (takeover && !onDayOne && !checkingDay && !goingBack) navigate({ name: 'vocab', screen: 'verse' }, { replace: true });
-  }, [takeover, onDayOne, checkingDay, goingBack]);
+    if (takeover && !onDayOne && !checkingDay && !inSettings && !goingBack) navigate({ name: 'vocab', screen: 'verse' }, { replace: true });
+  }, [takeover, onDayOne, checkingDay, inSettings, goingBack]);
   /** "Not you?" under day 1's Start: the account it's signed in to, and a way to switch. */
   const email = signedIn ? (cloudStatus.user.email ?? cloudStatus.user.name) : null;
   const takeoverProps = useMemo(
@@ -449,13 +451,13 @@ export function App() {
   }, [onVocabTab]);
 
   /** The end of a lesson, a round, or something in Vocab: what to do next. */
-  const renderWhatsNext: RenderWhatsNext = ({ just, vocab = vocabNext?.(saved.vocab, lessons), ...end }) => (
+  const renderWhatsNext: RenderWhatsNext = ({ vocab = vocabNext?.(saved.vocab, lessons), onRead, ...end }) => (
     <WhatsNext
-      items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just, vocab, reader: readerOpen && !!reader.nextIn(reader.current) })}
+      items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just: end.just, vocab, reader: readerOpen && !!reader.nextIn(reader.current), practiced: practicedOn(saved.sessions, dayKey(Date.now())) })}
       sections={sections}
       done={lessons}
       rounds={practice}
-      reader={<ReaderNext reader={reader} book={reader.current} label={ui('reader.title').text.trim()} go={`${ui('reader.read-this').text.trim()} →`} testId="next-reader" />}
+      reader={<ReaderNext reader={reader} book={reader.current} label={say(onRead ? 'next.keep-reading' : 'reader.title')} go={`${say(onRead ? 'next.go-round' : 'reader.read-this')} →`} testId="next-reader" onOpen={onRead} />}
       {...end}
     />
   );
@@ -492,7 +494,7 @@ export function App() {
    * On its way to day 1: nothing of the screen it's leaving shows, nor the app's top bar while Vocab loads.
    * The splash stays up, the same one the sign-in was checked under, so nothing flashes between it and the verse.
    */
-  const openingDayOne = takeover && !checkingDay && (!onDayOne || !vocabLoaded);
+  const openingDayOne = takeover && !checkingDay && !inSettings && (!onDayOne || !vocabLoaded);
   if (showSignIn || openingDayOne) {
     return (
       <>
@@ -610,6 +612,7 @@ export function App() {
               onRound={finishReaderRound}
               // In place of the round just read, so Back goes to where reading started.
               onNext={(to) => navigate(to, { replace: true, state: { run: run + 1 } })}
+              whatsNext={renderWhatsNext}
               onExit={exit}
               onClose={() => closeRound({ ...bible, read: undefined })}
             />

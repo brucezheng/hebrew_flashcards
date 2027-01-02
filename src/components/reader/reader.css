@@ -1097,11 +1097,6 @@
   fill: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 
-.reader-quiet {
-  color: var(--accent);
-  font-weight: 600;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .reader-wall .now.landed {
     animation: none;

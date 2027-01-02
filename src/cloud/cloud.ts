@@ -16,21 +16,21 @@
 //
 // Firebase is only loaded (as a separate chunk) when VITE_FIREBASE_* is set.
 
-import { emptyState, loadOwner, loadSignedOut, loadState, saveOwner, saveSignedOut, saveState, type SavedState } from '../engine/storage';
+import { emptyState, loadOwner, loadSignedOut, loadState, loadStreakEmailsChoice, saveOwner, saveSignedOut, saveState, saveStreakEmailsChoice, type SavedState } from '../engine/storage';
 import { mergeReads } from '../engine/bibleReader';
-import { nextReminder, type StreakReminder } from '../engine/reminder';
+import { nextReminder, wantsStreakEmails, type StreakReminder } from '../engine/reminder';
 import { dayCounts, isMonth, mergeSessions, parseSessions, type SessionLog } from '../engine/sessions';
 import { hasProgress, localChanges, mergeSaved, parseRemote, sessionChanges, withVocab, type RemoteState } from '../engine/sync';
 
 const env = import.meta.env;
-const config = {
+export const firebaseConfig = {
   apiKey: env.VITE_FIREBASE_API_KEY as string | undefined,
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
   projectId: env.VITE_FIREBASE_PROJECT_ID as string | undefined,
   appId: env.VITE_FIREBASE_APP_ID as string | undefined,
 };
 
-export const cloudConfigured = Object.values(config).every(Boolean);
+export const cloudConfigured = Object.values(firebaseConfig).every(Boolean);
 
 const PUSH_DEBOUNCE_MS = 800;
 /** How long signing out waits for the last changes to reach the cloud. Whatever hasn't by then is kept on the device for the account. */
@@ -70,7 +70,7 @@ async function loadFirebase() {
     import('firebase/auth'),
     import('firebase/firestore'),
   ]);
-  const fbApp = app.initializeApp(config as Required<typeof config>);
+  const fbApp = app.initializeApp(firebaseConfig as Required<typeof firebaseConfig>);
   const authInstance = auth.getAuth(fbApp);
   const db = firestore.getFirestore(fbApp);
   if (env.VITE_FIREBASE_EMULATORS === 'true') {
@@ -101,6 +101,12 @@ export class Cloud {
   private remote: RemoteState | null = null;
   /** The remote session log, from the month documents; null until they've loaded. */
   private remoteSessions: SessionLog | null = null;
+  /** Whether the account gets streak emails; null until that has loaded. Only in the cloud, as the job that sends them reads it there. */
+  private streakEmails: boolean | null = null;
+  /** What the account itself has for that, without any choice still on its way; null if nothing. */
+  private streakEmailsSaved: unknown = null;
+  /** Counts the choices made here, to tell which is the latest. */
+  private streakEmailsChoices = 0;
   /**
    * Whether the user document still has `streak`, the streak as it was stored
    * before the session log. Nothing reads it any more; the next push deletes it.
@@ -115,6 +121,7 @@ export class Cloud {
   private lastSynced: number | undefined;
   private unsubscribeDoc: (() => void) | null = null;
   private unsubscribeSessions: (() => void) | null = null;
+  private unsubscribeEmails: (() => void) | null = null;
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
   private inFlight = 0;
   /** Counts sign-ins (and outs), so a write that finishes after its account has gone is ignored. */
@@ -236,6 +243,54 @@ export class Cloud {
   }
   private switching = false;
 
+  /** Whether the account gets streak emails, or null while it isn't known: signed out, or not loaded yet. */
+  getStreakEmails = (): boolean | null => this.streakEmails;
+
+  /** Turn the account's streak emails on or off. */
+  setStreakEmails(on: boolean): void {
+    if (!this.user || !this.fb || this.streakEmails === null) return;
+    this.writeStreakEmails(this.user.uid, on);
+  }
+
+  /**
+   * Kept on this device until the account has it: Firestore's own queue is lost
+   * if the page closes offline, and they'd get emails they had turned off. Apart
+   * from `write`, as it isn't progress: syncing that may have stopped after an
+   * error, which has to stay on show.
+   */
+  private writeStreakEmails(uid: string, on: boolean): void {
+    const { firestore, db } = this.fb!;
+    this.streakEmails = on;
+    this.notify();
+    const choice = ++this.streakEmailsChoices;
+    saveStreakEmailsChoice(uid, { on, was: this.streakEmailsSaved });
+    firestore.setDoc(firestore.doc(db, 'users', uid, 'emails', 'streak'), { on }, { merge: true }).then(
+      () => {
+        if (choice === this.streakEmailsChoices) return saveStreakEmailsChoice(uid, null);
+        // They've changed their mind since, and that's still on its way.
+        const newer = loadStreakEmailsChoice(uid);
+        if (newer) saveStreakEmailsChoice(uid, { ...newer, was: on });
+      },
+      (e) => {
+        // Refused. The snapshot that takes it back puts the switch right.
+        console.warn(`Streak emails not changed: ${errorMessage(e)}`);
+        if (choice === this.streakEmailsChoices) saveStreakEmailsChoice(uid, null);
+      },
+    );
+  }
+
+  /**
+   * Save a choice made here that didn't reach the account before the page
+   * closed. Not if the account's has changed since: they've turned the emails
+   * off somewhere else, say, and this would turn them back on.
+   */
+  private resumeStreakEmails(uid: string): void {
+    const kept = loadStreakEmailsChoice(uid);
+    if (!kept) return;
+    if (kept.was === this.streakEmailsSaved) this.writeStreakEmails(uid, kept.on);
+    else saveStreakEmailsChoice(uid, null);
+  }
+
   /** After an error: try loading the account again, or writing to it. */
   retry(): void {
     this.failed = false;
@@ -273,6 +328,9 @@ export class Cloud {
     this.unsubscribeDoc = null;
     this.unsubscribeSessions?.();
     this.unsubscribeSessions = null;
+    this.unsubscribeEmails?.();
+    this.unsubscribeEmails = null;
+    this.streakEmails = null;
     this.remote = null;
     this.remoteSessions = null;
     this.oldStreak = false;
@@ -344,6 +402,29 @@ export class Cloud {
         this.pushNow();
       },
       (e) => this.sessionsUnavailable(e),
+    );
+    // In a document of its own, so that the rules can treat it apart from their progress.
+    let resumed = false;
+    this.unsubscribeEmails = firestore.onSnapshot(
+      firestore.doc(db, 'users', user.uid, 'emails', 'streak'),
+      { includeMetadataChanges: true },
+      (snap) => {
+        const saved = snap.data();
+        // Nothing there, but only as far as the empty cache knows.
+        if (!saved && snap.metadata.fromCache) return;
+        this.streakEmails = wantsStreakEmails(saved?.on);
+        this.notify();
+        if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+        this.streakEmailsSaved = saved?.on ?? null;
+        if (!resumed) this.resumeStreakEmails(user.uid);
+        resumed = true;
+      },
+      (e) => {
+        // Most likely the Firestore rules for it aren't deployed yet. Settings leaves the switch out.
+        console.warn(`Streak emails setting not loaded: ${errorMessage(e)}`);
+        this.streakEmails = null;
+        this.notify();
+      },
     );
   }
 
@@ -498,6 +579,10 @@ export class Cloud {
 
   private setStatus(status: CloudStatus): void {
     this.status = status;
+    this.notify();
+  }
+
+  private notify(): void {
     for (const l of this.listeners) l();
   }
 }
