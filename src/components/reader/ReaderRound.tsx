@@ -2,11 +2,11 @@
 // own screen (PhraseReadingSession), then the app's round card, how far through
 // the section that got, the book's wall with it filled in, and what's next.
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ui } from '../../copy/content';
 import { Markdown } from '../../copy/Markdown';
 import { LOOK_ALIKES } from '../../data/course';
-import { nextRound, roundVerses, sectionProgress, type BibleBook, type BibleSection } from '../../engine/bibleReader';
+import { nextRound, READER_ID, roundVerses, sectionProgress, type BibleBook, type BibleSection } from '../../engine/bibleReader';
 import type { Lesson } from '../../engine/lessons';
 import { startPhrasePractice, type ReadTogether } from '../../engine/phraseReading';
 import type { PracticeRecord } from '../../engine/storage';
@@ -15,14 +15,14 @@ import { readingRank, type Reading } from '../../engine/words';
 import { Link } from '../../router/router';
 import type { Route } from '../../router/routes';
 import { Confetti } from '../Confetti';
-import { isTypingTarget } from '../keys';
 import { RoundCard } from '../LessonScreen';
 import { PhraseReadingSession } from '../PhraseReading';
 import { StreakUp } from '../Streak';
 import { useScrollTop } from '../useScrollTop';
 import { VersesRead } from '../VersesRead';
+import type { RenderWhatsNext } from '../WhatsNext';
 import { bookRef, say, sectionTitle, Wall } from './parts';
-import { nextRoundRoute, ReaderNext } from './ReaderNext';
+import { nextRoundRoute } from './ReaderNext';
 import type { Reader } from './useReader';
 
 interface Props {
@@ -39,10 +39,11 @@ interface Props {
   onRound: (book: BibleBook, verses: number[], reading: Reading) => StreakChange | null;
   /** Read the next round. */
   onNext: (to: Route) => void;
+  whatsNext: RenderWhatsNext;
   onExit: () => void;
 }
 
-export function ReaderRound({ book, section, reader, record, lesson, together, streak, onRound, onNext, onExit }: Props) {
+export function ReaderRound({ book, section, reader, record, lesson, together, streak, onRound, onNext, whatsNext, onExit }: Props) {
   // As the round started: what it reads, and how often the section had been read. Reading it changes both.
   const [{ indices, verses, before }] = useState(() => {
     const reads = reader.readsOf(book);
@@ -53,19 +54,6 @@ export function ReaderRound({ book, section, reader, record, lesson, together, s
   useScrollTop(done ? 'done' : 'reading');
 
   const next = reader.nextIn(book);
-  const nextRoute = next && nextRoundRoute(book, next);
-  // Enter reads on, as at the end of every round.
-  useEffect(() => {
-    if (!done || !nextRoute) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
-      if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) return;
-      e.preventDefault();
-      onNext(nextRoute);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
 
   if (!done) {
     return (
@@ -110,29 +98,14 @@ export function ReaderRound({ book, section, reader, record, lesson, together, s
           </>
         }
       />
-      <section className="done-part whats-next" aria-label={say('next.heading')}>
-        <h3>{say('next.heading')}</h3>
-        <div className="home-cards">
-          <ReaderNext
-            reader={reader}
-            book={book}
-            label={say('next.keep-reading')}
-            go={
-              <>
-                {say('next.go-round')} <kbd>Enter</kbd>
-              </>
-            }
-            testId="reader-next-round"
-            onOpen={onNext}
-          />
-          <Link to={{ name: 'bible', book: book.id }} up className="home-card">
-            <span className="home-card-label">{say('reader.title')}</span>
-            <span className="home-card-title">{say('reader.pick-another')}</span>
-            <span className="home-card-status">{say('reader.pick-another-note')}</span>
-            <span className="reader-quiet">{say('reader.open-map')} →</span>
-          </Link>
-        </div>
-      </section>
+      {whatsNext({
+        just: READER_ID,
+        onRead: onNext,
+        again: next ? { label: say('next.go-round'), onAgain: () => onNext(nextRoundRoute(book, next)) } : undefined,
+      })}
+      <Link to={{ name: 'bible', book: book.id }} up className="home-all" data-testid="reader-pick-another">
+        {say('reader.pick-another')} →
+      </Link>
     </div>
   );
 }

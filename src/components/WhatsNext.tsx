@@ -12,9 +12,10 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { ui, type UiKey } from '../copy/content';
 import { targetStage, type Section } from '../engine/lessons';
 import type { LessonProgress, PracticeProgress } from '../engine/storage';
-import { nextVerses, refRange, type NextUp, type VocabCard, type VocabNext } from '../engine/whatsNext';
+import { goesAgain, nextVerses, refRange, type NextUp, type VocabCard, type VocabNext } from '../engine/whatsNext';
 import { MAQAF, type PhraseWord } from '../engine/phraseReading';
 import { Link } from '../router/router';
+import type { Route } from '../router/routes';
 import { He } from './Hebrew';
 import { HomeCard, roundsStatus } from './Home';
 import { PracticeTarget } from './PracticeTarget';
@@ -48,9 +49,11 @@ export interface WhatsNextProps {
   rounds: PracticeProgress;
   /** The Bible reader's card, for when it's one of the items. */
   reader?: ReactNode;
+  /** The lesson or practice just finished, or READER_ID for the Bible reader; nothing for something in Vocab. */
+  just?: string;
   /** Another round of the practice just done, right away. */
   onRound?: () => void;
-  /** Going again. Left out when the next round is a card. */
+  /** Going again. Not shown when a card already does (goesAgain). */
   again?: { label: string; onAgain: () => void };
   /** Show it straight away, even the first time: what's around it already brings it in on its own. */
   now?: boolean;
@@ -62,15 +65,15 @@ export interface WhatsNextProps {
  * than App does.
  */
 export type RenderWhatsNext = (
-  end: Pick<WhatsNextProps, 'onRound' | 'again' | 'now'> & {
-    /** The lesson or practice just finished; nothing for something in Vocab. */
-    just?: string;
+  end: Pick<WhatsNextProps, 'just' | 'onRound' | 'again' | 'now'> & {
     /** From Vocab's own screens: what there is to do there now, which may not be saved yet. */
     vocab?: VocabNext;
+    /** From the Bible reader's own rounds: reads its next one, in place of the one just read. */
+    onRead?: (to: Route) => void;
   },
 ) => ReactNode;
 
-export function WhatsNext({ items, sections, done, rounds, reader, onRound, again, now = false }: WhatsNextProps) {
+export function WhatsNext({ items, sections, done, rounds, reader, just, onRound, again, now = false }: WhatsNextProps) {
   const [shown, setShown] = useState(() => now || wasSeen());
   /** Whether Next brought it in just now, so it's scrolled to. */
   const [came, setCame] = useState(false);
@@ -87,7 +90,7 @@ export function WhatsNext({ items, sections, done, rounds, reader, onRound, agai
     setShown(true);
     setCame(true);
   };
-  const offered = items[0]?.kind === 'round' ? undefined : again;
+  const offered = items.some((item) => goesAgain(item, just)) ? undefined : again;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -129,7 +132,7 @@ export function WhatsNext({ items, sections, done, rounds, reader, onRound, agai
               ) : item.kind === 'reader' ? (
                 <Fragment key="reader">{reader}</Fragment>
               ) : (
-                <LessonNextCard key={item.lesson.id} item={item} sections={sections} done={done} rounds={rounds} onRound={onRound} />
+                <LessonNextCard key={item.lesson.id} item={item} sections={sections} done={done} rounds={rounds} onRound={goesAgain(item, just) ? onRound : undefined} />
               ),
             )}
           </div>
@@ -176,7 +179,7 @@ function LessonNextCard({
       go={text(kind === 'round' ? 'next.go-round' : count === 0 ? 'next.go-first-round' : 'next.go-practice')}
       testId={testId}
       mark={mark}
-      onOpen={kind === 'round' ? onRound : undefined}
+      onOpen={onRound}
     >
       {reading && <VerseStart words={verses[0].verse.words} />}
     </HomeCard>

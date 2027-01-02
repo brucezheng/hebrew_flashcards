@@ -46,7 +46,7 @@ import { dayKey, deriveStreak, streakEvent, type StreakChange } from './engine/s
 import { mergeRemote } from './engine/sync';
 import type { SessionDetails } from './components/LessonScreen';
 import { VocabNextCard, WhatsNext, type RenderWhatsNext } from './components/WhatsNext';
-import { reviewCard, whatsNext, type VocabNext } from './engine/whatsNext';
+import { practicedOn, reviewCard, whatsNext, type VocabNext } from './engine/whatsNext';
 
 /** The Vocab tab and the verse of the day (src/vocab/), loaded on their own the first time they're opened. */
 const loadVocab = () => import('./vocab/VocabApp');
@@ -447,13 +447,13 @@ export function App() {
   }, [onVocabTab]);
 
   /** The end of a lesson, a round, or something in Vocab: what to do next. */
-  const renderWhatsNext: RenderWhatsNext = ({ just, vocab = vocabNext?.(saved.vocab, lessons), ...end }) => (
+  const renderWhatsNext: RenderWhatsNext = ({ vocab = vocabNext?.(saved.vocab, lessons), onRead, ...end }) => (
     <WhatsNext
-      items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just, vocab, reader: readerOpen && !!reader.nextIn(reader.current) })}
+      items={whatsNext({ all: allLessons, completed: lessons, rounds: roundsOf, lockOf, just: end.just, vocab, reader: readerOpen && !!reader.nextIn(reader.current), practiced: practicedOn(saved.sessions, dayKey(Date.now())) })}
       sections={sections}
       done={lessons}
       rounds={practice}
-      reader={<ReaderNext reader={reader} book={reader.current} label={ui('reader.title').text.trim()} go={`${ui('reader.read-this').text.trim()} →`} testId="next-reader" />}
+      reader={<ReaderNext reader={reader} book={reader.current} label={say(onRead ? 'next.keep-reading' : 'reader.title')} go={`${say(onRead ? 'next.go-round' : 'reader.read-this')} →`} testId="next-reader" onOpen={onRead} />}
       {...end}
     />
   );
@@ -606,6 +606,7 @@ export function App() {
               onRound={finishReaderRound}
               // In place of the round just read, so Back goes to where reading started.
               onNext={(to) => navigate(to, { replace: true, state: { run: run + 1 } })}
+              whatsNext={renderWhatsNext}
               onExit={exit}
             />
           )}
